@@ -1,12 +1,13 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
 import { activeProfile, candidates, everythingOn, nameOf, resolveProfile, type Profile } from './profile'
+import { goneNeeds, goneText, goneWhy, unobtainable } from './gone'
 
 /**
  * How a catalog mod would fit one of the player's profiles ("Add to profile ▾" in the catalog): already in it, fits (and
  * what comes along), or why not – the same rules the editor's suggestions and its conflict check use.
  */
-export type FitState = 'in' | 'off' | 'fits' | 'avoided' | 'conflict' | 'alternative' | 'other-story' | 'stops' | 'outdated'
+export type FitState = 'in' | 'off' | 'fits' | 'avoided' | 'conflict' | 'alternative' | 'other-story' | 'stops' | 'outdated' | 'gone'
 
 export interface Fit {
   state: FitState
@@ -30,6 +31,9 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
       : { state: 'off', text: 'in this profile, switched off', canAdd: true, adds: [] }
   }
   if (mod?.stopsGame) return { state: 'stops', text: 'the game does not start with it', canAdd: false, adds: [] }
+  if (mod && unobtainable(mod)) return { state: 'gone', text: `nobody can get it any more (${goneWhy(mod)})`, canAdd: false, adds: [] }
+  const gone = mod ? goneNeeds(index, mod) : []
+  if (gone.length) return { state: 'gone', text: goneText(gone).replace(/^Needs/, 'needs').replace(/\.$/, ''), canAdd: false, adds: [] }
   const avoid = (preset.avoid ?? []).find((a) => targetKey(a.target) === key)
   const c = candidates(catalog, index, preset, profile).find((x) => x.key === key)
   const characters = new Set([...preset.playAs, ...(profile.playAs ?? [])].map(norm))
@@ -74,7 +78,7 @@ export function missingNeeds(index: CatalogIndex, mod: Mod, installed: (key: str
       // A requirement another catalog mod supersedes is met by that one (the profile builder does the same).
       const successor = index.mods.get([...index.mods.values()].find((x) => x.relations.some((s) => s.kind === 'supersedes' && 'mod' in s.target && s.target.mod === dep.id))?.id ?? '')
       const need = successor ?? dep
-      if (installed(`mod:${need.id}`) || out.has(need.id)) continue
+      if (installed(`mod:${need.id}`) || out.has(need.id) || unobtainable(need)) continue // nothing to get for one that is gone
       out.set(need.id, need)
       walk(need)
     }

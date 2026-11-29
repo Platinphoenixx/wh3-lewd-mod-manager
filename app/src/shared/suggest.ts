@@ -1,6 +1,7 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
 import { baseKeys, conflictsIn, type Candidate, type Profile } from './profile'
+import { goneNeeds, unobtainable } from './gone'
 
 /**
  * "Fill this profile": mods that fit the template's theme and that other players actually combine with
@@ -183,6 +184,8 @@ export function suggestForProfile(
     if (c.addsDependencies.some((d) => removed.has(d))) continue
     // Nothing the game does not start with (the catalog's launch test), and nothing that pulls such a mod in.
     if (m.stopsGame || c.addsDependencies.some((d) => d.startsWith('mod:') && index.mods.get(d.slice(4))?.stopsGame)) continue
+    // Nothing nobody can get any more, and nothing that cannot work because what it needs is gone.
+    if (unobtainable(m) || goneNeeds(index, m).length) continue
     const tie = c.reasons.find((r) => /^(Recommended by |Recommended for this setup|Optional for |Extends )/.test(r))?.split(':')[0].replace(/^Extends /, 'Adds to ')
     const forChar = m.playAs?.find((p) => isChar(p.character))?.character
     // A patch is for lists that have what it patches; one that would pull that in (SFO for an SFO patch) is not offered.

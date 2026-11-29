@@ -1,6 +1,7 @@
 import type { Catalog, Mod } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { missingDependencies, resolveProfile } from './profile'
+import { goneNeeds, goneText, goneWhy, unobtainable } from './gone'
 import { suggestedFor, tiersFor, type Subject, type Tier, type TierId } from './setups'
 
 /**
@@ -55,11 +56,13 @@ export interface PlayWithOption {
 export interface PlayWith {
   mod: Mod
   /** Why it is not offered: the game does not start with it, or it is outdated. */
-  blocked?: 'stops-game' | 'outdated'
+  blocked?: 'stops-game' | 'outdated' | 'gone'
   /** The mod that replaces an outdated one. */
   successor?: Mod
   /** For "stops-game": the mod it needs that stops the game (itself when that is the mod). */
   blockedBy?: Mod
+  /** What nobody can get any more: the mod itself, or what it needs (then it cannot work). */
+  gone?: Mod[]
   /** The characters the mod is about (its campaign, its look). */
   characters: string[]
   options: PlayWithOption[]
@@ -83,7 +86,8 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
   // It does not start when it or something it needs stops the game.
   const blockedBy = mod.stopsGame ? mod : [...missingDependencies(index, [key], new Set()).keys()]
     .map((k) => (k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined)).find((m) => m?.stopsGame)
-  const blocked = blockedBy ? 'stops-game' as const : ['superseded', 'abandoned'].includes(mod.status ?? '') ? 'outdated' as const : undefined
+  const gone = unobtainable(mod) ? [mod] : goneNeeds(index, mod)
+  const blocked = blockedBy ? 'stops-game' as const : gone.length ? 'gone' as const : ['superseded', 'abandoned'].includes(mod.status ?? '') ? 'outdated' as const : undefined
 
   const options: PlayWithOption[] = []
   for (const f of facts) {
@@ -111,7 +115,7 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
   const SIZE: TierId[] = ['essentials', 'full', 'extended', 'everything']
   const rank = (o: PlayWithOption) => [Number(!!o.conflicts.length), Number(!o.own), ['in', 'fits', 'add'].indexOf(o.how), o.from ? SIZE.indexOf(o.from) : 9]
   options.sort((a, b) => rank(a).map((x, i) => x - rank(b)[i]).find((x) => x !== 0) ?? 0)
-  return { mod, ...(blocked ? { blocked } : {}), ...(blockedBy ? { blockedBy } : {}), ...(successor ? { successor } : {}), characters, options }
+  return { mod, ...(blocked ? { blocked } : {}), ...(blockedBy ? { blockedBy } : {}), ...(gone.length ? { gone } : {}), ...(successor ? { successor } : {}), characters, options }
 }
 
 /** One line for a search result: what the player gets with the mod. */
@@ -120,6 +124,7 @@ export function playWithLine(p: PlayWith): { text: string; tone: 'ok' | 'warn' |
     if (p.blockedBy && p.blockedBy !== p.mod) return { text: `Needs ${p.blockedBy.name}, which the game does not start with`, tone: 'warn' }
     return { text: p.mod.fixes?.length ? 'Does not start as published – players shared a fix' : 'The game does not start with it since the last big update', tone: 'warn' }
   }
+  if (p.blocked === 'gone') return { text: p.gone?.[0] === p.mod ? `Nobody can get it any more (${goneWhy(p.mod)})` : goneText(p.gone ?? []).replace(/ – .*$/, ''), tone: 'warn' }
   if (p.blocked === 'outdated') return { text: p.successor ? `Outdated – replaced by ${p.successor.name}` : 'Outdated', tone: 'warn' }
   const usable = p.options.filter((o) => !o.conflicts.length)
   const n = (how: PlayWithOption['how']) => new Set(usable.filter((o) => o.how === how).map((o) => o.subject.key)).size

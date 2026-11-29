@@ -536,6 +536,48 @@ def wiki_spellings(mods: dict, presets: list) -> None:
         p["name"] = fix(p["name"])
 
 
+def unobtainable(m: dict) -> bool:
+    """Nobody can get the mod any more: every Workshop item and the LoversLab page are gone, nothing else offers it
+    (the app's src/shared/gone.ts reads the same from the catalog)."""
+    s = m.get("sources", {})
+    gone_steam = [x.get("removed") or "(removed)" in (x.get("title") or "").lower() for x in s.get("steam") or []]
+    if not any(gone_steam) and not (s.get("loverslab") or {}).get("removed"):
+        return False  # only what is known to be gone
+    if not all(gone_steam):
+        return False
+    if s.get("loverslab") and not s["loverslab"].get("removed"):
+        return False
+    if s.get("nexus") or s.get("discord") or s.get("downloads") or any(p.get("url") for p in m.get("packs") or []):
+        return False
+    return True
+
+
+def gone_needs(mods: dict) -> None:
+    """A mod whose strict requirement nobody can get any more (and no other mod replaces) cannot work: it says so in its
+    known issues, rebuilt every time from the sources, so a removed Workshop item needs nobody to mark what depends on it."""
+    successor = {r["target"]["mod"]: m["id"] for m in mods.values() for r in m.get("relations", [])
+                 if r.get("kind") == "supersedes" and "mod" in r.get("target", {}) and not unobtainable(m)}
+    gone = {i for i, m in mods.items() if unobtainable(m) and i not in successor}
+
+    def needs(m: dict, seen: set) -> list:
+        out = []
+        for r in m.get("relations", []):
+            t = r.get("target", {}).get("mod")
+            if r.get("kind") != "requires" or r.get("condition") or r.get("whenPack") or not t or t in seen or t not in mods:
+                continue
+            seen.add(t)
+            out += [t] if t in gone else [] if unobtainable(mods[t]) else needs(mods[t], seen)
+        return out
+
+    for m in mods.values():
+        if m["id"] in gone:
+            continue
+        for t in needs(m, {m["id"]}):
+            name = re.sub(r"\s*\(removed\)$", "", mods[t]["name"], flags=re.I)
+            why = "removed from the Steam Workshop" if mods[t].get("sources", {}).get("steam") else "its page was removed"
+            m.setdefault("knownIssues", []).append(f"Needs {name}, which nobody can get any more ({why}); it cannot work without it.")
+
+
 def apply_rule_flags(mods: dict, presets: list) -> dict:
     """
     Rules players flagged as wrong (app: "Flag as wrong"): counts from raw/flags.json (fetch_community.py) and the
@@ -1371,12 +1413,15 @@ def main():
                 ll["downloads"] = int(downloads)
         elif ll and ll_index and m.get("status") not in ("superseded", "abandoned"):
             m["status"] = "abandoned"  # the LL page is gone
+            ll["removed"] = True
             m.setdefault("knownIssues", []).append("The LoversLab page was removed.")
         for s in m.get("sources", {}).get("steam") or []:
             info = steam.get(s["id"], {})
             # Gone from the Workshop (the public API knows nothing and even the logged-in page fails): the app
             # must not try to subscribe, it uses the mod's other source.
-            if not info.get("public") and "removed" in ((steam_gone.get(s["id"]) or {}).get("error") or ""):
+            # The weekly refresh also checks the item's page when the API stops showing it: an item seen gone in two runs
+            # in a row is removed (or made private), so nobody can subscribe to it any more.
+            if not info.get("public") and ("removed" in ((steam_gone.get(s["id"]) or {}).get("error") or "") or info.get("goneRuns", 0) >= 2):
                 s["removed"] = True
             if info.get("updated"):
                 s["updated"] = datetime.fromtimestamp(info["updated"], timezone.utc).date().isoformat()
@@ -1663,6 +1708,7 @@ def main():
     wiki_spellings(mods, presets)
     character_avoid(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
+    gone_needs(mods)
 
     catalog = {
         "schemaVersion": 1,

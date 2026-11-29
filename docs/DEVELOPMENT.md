@@ -198,6 +198,14 @@ community contributions. App UI and catalog texts are English.
     `src/main/sevenzip.ts` runs a marked copy in userData/bin (and `build/after-pack.cjs` marks the packed one).
     Untested with the real game on Linux so far.
     Packs the app installed are matched to their mod via userData/installed.json.
+  - Mods nobody can get any more (`src/shared/gone.ts`, tested; `unobtainable`/`goneNeeds`, the build's `gone_needs` mirrors it):
+    every Workshop item removed, the LoversLab page removed, nothing else offering it. What strictly needs such a mod (also
+    through what it needs, unless a successor supersedes it) cannot work: never suggested, "Add to profile" and Play with a mod
+    say why, and in a profile the gone mod shows "gone" (not counted as missing, nothing to install) and the mod needing it
+    offers "Switch it off". Nobody marks this by hand: `update.py` checks the public page of every Workshop item the API no
+    longer shows (adult items are hidden from it too; a gone one answers with an error), the build marks one seen gone in two
+    weekly runs in a row `removed`, a LoversLab page the crawl no longer finds gets `loverslab.removed`, and every build
+    writes the known issue ("Needs …, which nobody can get any more") afresh.
   - Files the player already has (Settings → Files you already have, `Settings.sourceFolders`, default this PC's Downloads):
     `src/main/localfiles.ts` lists the packs below those folders, loose or inside .7z/.zip/.rar archives (7-Zip / unrar
     listings, nothing extracted; cached in userData/local-files.json; one look at a time, each logged to userData/local-files.log; a folder

@@ -24,6 +24,7 @@ import { ShareDialog } from './ShareDialog'
 import { ProfileCheck, ProfileIdeas } from './ProfileCheck'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { useNavState } from './nav'
+import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 
 const GROUP_TITLE: Record<CandidateGroup, string> = {
   recommended: 'Recommended by mods in this profile',
@@ -177,7 +178,14 @@ export function ProfileEditor({ profile, preset, onChange, onDelete }: {
   const installed = useMemo(() => new Map([...matched.known, ...ownGroups]), [matched, ownGroups])
   // Not installed, or installed only in part: the first missing pack decides what to fetch (its Workshop item); every
   // other Workshop item the mod still lacks is fetched in the same go (a mod made of four items needs no four rounds).
+  // A mod nobody can get any more (its Workshop item and pages are gone) is not something to install.
+  const goneMod = (key: string) => {
+    const t = parseTargetKey(key)
+    const m = 'mod' in t ? data.index.mods.get(t.mod) : undefined
+    return m && unobtainable(m) ? m : undefined
+  }
   const missingEntries = resolved.entries.flatMap((e) => {
+    if (goneMod(e.key)) return []
     const t = parseTargetKey(e.key)
     const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [])
     const downloads = lack.filter((p) => !(p.from === 'steam' && p.steamId)).map((p) => p.file)
@@ -474,7 +482,7 @@ export function ProfileEditor({ profile, preset, onChange, onDelete }: {
   }
   const launch = useMemo(
     () => planLaunch(
-      order.map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, groups: groupsOf(o.key), chosen: profile.variants?.[o.key] })),
+      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, groups: groupsOf(o.key), chosen: profile.variants?.[o.key] })),
       (k) => installed.get(k) ?? []
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -847,6 +855,16 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                           })()}
                         </div>
                       )}
+                      {on && goneMod(o.key) && <div className="small warn-text">Nobody can get it any more ({goneWhy(goneMod(o.key)!)}).</div>}
+                      {on && !goneMod(o.key) && (() => {
+                        const m = 'mod' in parseTargetKey(o.key) ? data.index.mods.get((parseTargetKey(o.key) as { mod: string }).mod) : undefined
+                        const needs = m ? goneNeeds(data.index, m) : []
+                        return needs.length > 0 && (
+                          <div className="small warn-text">
+                            {goneText(needs)} <button className="link" onClick={() => switchKeys([o.key], false)}>Switch it off</button>
+                          </div>
+                        )
+                      })()}
                       {o.own && (
                         <>
                           <div className="small muted">{(installed.get(o.key) ?? []).map((p) => p.file).join(', ')}</div>
@@ -870,7 +888,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                         <span className={`badge origin-${e?.origin}`}>{e?.origin === 'base' ? 'template' : e?.origin === 'extra' ? 'switched on' : `needed by ${e?.requiredBy}`}</span>
                       )}
                     </td>
-                    <td className="state">{!on ? 'off – not loaded' : isInstalled ? 'installed' : 'not installed'}</td>
+                    <td className="state">{!on ? 'off – not loaded' : isInstalled ? 'installed' : goneMod(o.key) ? 'gone' : 'not installed'}</td>
                     <td className="row-actions">
                       {o.own && (
                         <>

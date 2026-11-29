@@ -5,6 +5,7 @@ import type { Subject, TierId } from '@shared/setups'
 import { useData } from './data'
 import { ModCover } from './ModCover'
 import { SupportButton, creatorOfMod } from './Creators'
+import { goneText, goneWhy } from '@shared/gone'
 
 /** A mod the player starts from; with a community fix (its id) when the mod does not work as published. */
 export interface Pin {
@@ -105,7 +106,7 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
   const creator = creatorOfMod(data, mod)
 
   const answer = pw.blocked === 'stops-game' ? null
-    : pw.blocked === 'outdated' ? null
+    : pw.blocked === 'outdated' || pw.blocked === 'gone' ? null
     : subjectsBy('in') ? `It is in the setups of ${subjectsBy('in')} ${subjectsBy('in') === 1 ? 'character' : 'characters'}. Who do you want to play?`
     : subjectsBy('fits') ? `No setup has it yet, but it fits${role ? ` as ${role}` : ` ${subjectsBy('fits')} of them`}. Which setup do you want it in?`
     : usable.length ? 'No setup has it yet. Which setup do you want it in?'
@@ -135,6 +136,11 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
           {!pw.blocked && pw.options.some((o) => o.how === 'add' && !o.conflicts.length) && !subjectsBy('in') && (
             <div className="small muted">It loads above the setup's own mods of the same kind, so it shows in the game.</div>
           )}
+          {pw.blocked === 'gone' && pw.gone && (
+            <div className="play-answer warn">
+              {pw.gone[0] === mod ? `Nobody can get this mod any more: ${goneWhy(mod)}.` : goneText(pw.gone)}
+            </div>
+          )}
           {pw.blocked === 'outdated' && (
             <>
               <div className="play-answer warn">This mod is outdated{pw.successor ? `; ${pw.successor.name} replaces it` : ''}.</div>
@@ -150,7 +156,7 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
           {pw.blocked === 'stops-game' && pw.blockedBy === mod && <Blocked mod={mod} onUseFix={(fix) => best && onStart(best.subject.key, { mod: mod.id, fix: fix.id })} withFixFor={best?.subject.name} />}
         </div>
       </div>
-      {pw.blocked === 'stops-game' && usable.length > 0 && <h3 className="play-section">{pw.characters.join(', ') || 'The setups'} without it</h3>}
+      {(pw.blocked === 'stops-game' || pw.blocked === 'gone') && usable.length > 0 && <h3 className="play-section">{pw.characters.join(', ') || 'The setups'} without it</h3>}
       <div className="play-grid">
         {pw.options.map((o) => (
           <SubjectCard

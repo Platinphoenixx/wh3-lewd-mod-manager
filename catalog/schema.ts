@@ -195,6 +195,8 @@ export interface Mod {
       singleFile?: string
       /** The download leads off LoversLab (Steam, Mega, Nexus…). */
       externalDownload?: boolean
+      /** The page was removed from LoversLab (the weekly crawl no longer finds it). */
+      removed?: boolean
     };
     /** The mod's Nexus Mods page (read by hand; numbers as of that reading). */
     nexus?: { modId: string; url: string; uploaded?: string; endorsements?: number; downloads?: number; adult?: boolean; version?: string; updated?: string };

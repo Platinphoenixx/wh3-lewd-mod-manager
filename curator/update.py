@@ -22,6 +22,7 @@ import json
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import time
 import urllib.request
@@ -32,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CURATOR = ROOT / "curator"
 WORK = CURATOR / "work"
 STEAM_API = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 TODAY = date.today().isoformat()
 
 
@@ -59,6 +61,7 @@ def refresh_steam(extra_ids: set[str]) -> dict:
     steam = load(CURATOR / "raw" / "steam_items.json", {})
     ids = sorted(set(steam) | extra_ids)
     changed = []
+    hidden: list[str] = []
     for i in range(0, len(ids), 100):
         chunk = ids[i:i + 100]
         data = {"itemcount": len(chunk), **{f"publishedfileids[{j}]": x for j, x in enumerate(chunk)}}
@@ -66,7 +69,11 @@ def refresh_steam(extra_ids: set[str]) -> dict:
         for x in json.load(urllib.request.urlopen(req, timeout=60))["response"]["publishedfiledetails"]:
             e = steam.setdefault(x["publishedfileid"], {"public": False})
             if x.get("result") != 1:
+                e["public"] = False
+                hidden.append(x["publishedfileid"])
                 continue
+            e.pop("goneSince", None)
+            e.pop("goneRuns", None)
             if e.get("updated") and e["updated"] != x.get("time_updated"):
                 changed.append(x["publishedfileid"])
             fn = (x.get("filename") or "").rsplit("/", 1)[-1]
@@ -75,8 +82,39 @@ def refresh_steam(extra_ids: set[str]) -> dict:
                      tags=[t["tag"] for t in x.get("tags", [])], description=(x.get("description") or "")[:6000])
             if fn.endswith(".pack") and fn not in e.setdefault("packs", []):
                 e["packs"].append(fn)
+    check_gone(steam, hidden)
     save(CURATOR / "raw" / "steam_items.json", steam)
     return {"steam": steam, "changed": changed}
+
+
+def workshop_page_status(item: str) -> int | None:
+    """HTTP status of an item's public Workshop page: 500 when the item is gone (removed or private), 200 when it is
+    there but the API hides it (adult items need a login); None when Steam did not answer (try again next run)."""
+    req = urllib.request.Request(f"https://steamcommunity.com/sharedfiles/filedetails/?id={item}", headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status
+    except urllib.error.HTTPError as err:
+        return err.code if err.code in (404, 500) else None
+    except OSError:
+        return None
+
+
+def check_gone(steam: dict, hidden: list[str]) -> None:
+    """Items the public API does not show are either hidden (adult content needs a login) or gone. Their public page
+    tells: a gone item answers with an error. Seen gone in two runs in a row (a week apart), the build marks it removed,
+    and the app then knows that nobody can get it nor what needs it – nobody has to mark it by hand."""
+    for i, item in enumerate(sorted(set(hidden))):
+        if i:
+            time.sleep(3)  # gently: a few dozen pages once a week
+        status = workshop_page_status(item)
+        e = steam[item]
+        if status in (404, 500):
+            e.setdefault("goneSince", date.today().isoformat())
+            e["goneRuns"] = e.get("goneRuns", 0) + 1
+        elif status == 200:
+            e.pop("goneSince", None)
+            e.pop("goneRuns", None)
 
 
 def refresh_creators(steam: dict) -> dict:
