@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T14:23:35+00:00",
+  "generatedAt": "2026-11-29T14:32:06+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-11-23T23:18:32+00:00",
+      "fetchedAt": "2026-11-29T14:32:00+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -67057,7 +67057,7 @@
         "ll-42028"
       ],
       "votes": {
-        "up": 60,
+        "up": 64,
         "down": 2,
         "reasons": {
           "campaign": 1,
@@ -67642,7 +67642,7 @@
         "ll-24004"
       ],
       "votes": {
-        "up": 2,
+        "up": 3,
         "down": 0
       },
       "launchTest": {
@@ -69430,7 +69430,7 @@
         "ll-42028"
       ],
       "votes": {
-        "up": 17,
+        "up": 18,
         "down": 2,
         "reasons": {
           "content": 1,
@@ -70783,10 +70783,10 @@
         "ll-27930"
       ],
       "votes": {
-        "up": 11,
-        "down": 5,
+        "up": 12,
+        "down": 6,
         "reasons": {
-          "campaign": 5
+          "campaign": 6
         }
       },
       "launchTest": {
@@ -72340,7 +72340,7 @@
         }
       ],
       "votes": {
-        "up": 15,
+        "up": 18,
         "down": 0
       },
       "launchTest": {
@@ -72671,7 +72671,7 @@
       ],
       "theme": "Khalida's corruption",
       "votes": {
-        "up": 5,
+        "up": 6,
         "down": 0
       },
       "launchTest": {
@@ -72732,7 +72732,10 @@
       ],
       "votes": {
         "up": 5,
-        "down": 0
+        "down": 1,
+        "reasons": {
+          "content": 1
+        }
       },
       "launchTest": {
         "result": "main menu",
@@ -72837,7 +72840,7 @@
         }
       ],
       "votes": {
-        "up": 3,
+        "up": 4,
         "down": 0
       },
       "launchTest": {
@@ -74202,10 +74205,10 @@
         "game": "9.0.5"
       },
       "votes": {
-        "up": 1,
+        "up": 2,
         "down": 0
       },
-      "uses": 4
+      "uses": 5
     },
     {
       "id": "community-d34ee286fa25",
@@ -84699,7 +84702,7 @@
         ],
         "reviewed": false
       },
-      "uses": 1
+      "uses": 3
     },
     {
       "id": "community-3bce2ff64a93",
@@ -85026,6 +85029,189 @@
         "base": "setup-corrupted-ascension",
         "far": "turn 1",
         "game": "9.0.5"
+      }
+    },
+    {
+      "id": "community-897a7c67bcd2",
+      "name": "Valkia the Bloody – Extended",
+      "playAs": [
+        "Valkia the Bloody",
+        "Locephax"
+      ],
+      "phase": "any",
+      "origin": "community",
+      "source": {
+        "type": "community",
+        "author": "Valkya",
+        "date": "2026-11-28"
+      },
+      "entries": [
+        {
+          "pack": "[LIG] Reskin - Valkia",
+          "from": "steam",
+          "steamId": "2858045087",
+          "target": {
+            "mod": "steam-2858045087"
+          }
+        },
+        {
+          "pack": "Valkia_Workshop.pack",
+          "from": "steam",
+          "steamId": "3813939023",
+          "target": {
+            "mod": "ll-24004"
+          }
+        },
+        {
+          "pack": "groovy_mct.pack",
+          "from": "steam",
+          "steamId": "2927955021",
+          "target": {
+            "external": "ext-mct"
+          }
+        },
+        {
+          "pack": "li_valkia_first.pack",
+          "from": "steam",
+          "steamId": "2854943472",
+          "target": {
+            "mod": "dc-lazy-s-valkia-reskin"
+          }
+        },
+        {
+          "pack": "li_valkia_blonde.pack",
+          "from": "steam",
+          "steamId": "2854968438",
+          "target": {
+            "mod": "dc-lazy-s-valkia-reskin"
+          }
+        },
+        {
+          "pack": "@female_unit_cards.pack",
+          "from": "download",
+          "target": {
+            "mod": "ll-24914"
+          }
+        },
+        {
+          "pack": "@anime_loading_screens.pack",
+          "from": "download",
+          "target": {
+            "mod": "nx-117"
+          }
+        },
+        {
+          "pack": "Lin_Summon_Servant.pack",
+          "from": "steam",
+          "steamId": "3552538974",
+          "target": {
+            "mod": "ll-43852"
+          }
+        },
+        {
+          "pack": "TardBannerPackBetter-V1.00.pack",
+          "from": "download",
+          "target": {
+            "mod": "ll-49568"
+          }
+        },
+        {
+          "pack": "(X)_BattleAngel.pack",
+          "from": "download",
+          "target": {
+            "mod": "ll-52245"
+          }
+        },
+        {
+          "pack": "Tits Not Twitch",
+          "from": "download",
+          "target": {
+            "mod": "ll-49991"
+          }
+        },
+        {
+          "pack": "endo_female_auxiliaries.pack",
+          "from": "steam",
+          "steamId": "3835068153",
+          "target": {
+            "mod": "steam-3835068153"
+          }
+        },
+        {
+          "pack": "@@@bettercameramod.pack",
+          "from": "steam",
+          "steamId": "2789858755",
+          "target": {
+            "mod": "steam-2789858755"
+          }
+        },
+        {
+          "pack": "!max_traits.pack",
+          "from": "steam",
+          "steamId": "3029800597",
+          "target": {
+            "mod": "steam-3029800597"
+          }
+        },
+        {
+          "pack": "pj_recruitment_ui.pack",
+          "from": "steam",
+          "steamId": "2790774407",
+          "target": {
+            "mod": "steam-2790774407"
+          }
+        },
+        {
+          "pack": "_disable_intros.pack",
+          "from": "steam",
+          "steamId": "2789854789",
+          "target": {
+            "mod": "steam-2789854789"
+          }
+        },
+        {
+          "pack": "speedyCamera.pack",
+          "from": "steam",
+          "steamId": "2792727547",
+          "target": {
+            "mod": "steam-2792727547"
+          }
+        },
+        {
+          "pack": "!campaign_weather_overhaul!.pack",
+          "from": "steam",
+          "steamId": "2998630271",
+          "target": {
+            "mod": "steam-2998630271"
+          }
+        },
+        {
+          "pack": "cpecific_traits_manager.pack",
+          "from": "steam",
+          "steamId": "2789862740",
+          "target": {
+            "mod": "steam-2789862740"
+          }
+        },
+        {
+          "pack": "aigeneral_iii_pancake.pack",
+          "from": "steam",
+          "steamId": "2799316652",
+          "target": {
+            "mod": "steam-2799316652"
+          }
+        },
+        {
+          "pack": "Lin_Generic_Framework.pack",
+          "from": "steam",
+          "steamId": "3376886102",
+          "target": {
+            "mod": "steam-3376886102"
+          }
+        }
+      ],
+      "community": {
+        "base": "derived-ll-24004"
       }
     },
     {
