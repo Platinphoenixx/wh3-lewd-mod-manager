@@ -20,6 +20,22 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.2.6
+
+**WH3 Lewd Mod Manager 0.2.6 – mods nobody can get any more. 18+ only.**
+
+- When a mod's Workshop item and pages are gone (its author removed it), the app no longer offers it, nor a mod that
+  needs it – such a mod cannot work. In a profile the gone mod shows as *gone* instead of *not installed*, it no longer
+  counts as missing, and the mod that needs it says so with a *Switch it off* button. (Thanks for the report about Dead's
+  Kislev Units and Pretty Reindeer Riders!)
+- The catalog notices removed Workshop items by itself from now on.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
+
 ## Notes for 0.2.5
 
 **WH3 Lewd Mod Manager 0.2.5 – the catalog stays current while the app is open. 18+ only.**
