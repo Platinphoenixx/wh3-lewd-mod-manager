@@ -133,7 +133,7 @@
     }
    ],
    "curation": {
-    "lastChecked": "2026-11-23",
+    "lastChecked": "2026-11-30",
     "confidence": "low",
     "openQuestions": [
      "Automatic entry: requirements, kind and description need review."
@@ -162,7 +162,7 @@
    "packs": [],
    "relations": [],
    "curation": {
-    "lastChecked": "2026-11-23",
+    "lastChecked": "2026-11-30",
     "confidence": "low",
     "openQuestions": [
      "Automatic entry: requirements, kind and description need review."
@@ -236,7 +236,59 @@
     }
    ],
    "curation": {
-    "lastChecked": "2026-11-23",
+    "lastChecked": "2026-11-30",
+    "confidence": "low",
+    "openQuestions": [
+     "Automatic entry: requirements, kind and description need review."
+    ]
+   }
+  },
+  {
+   "id": "ll-53085",
+   "name": "Asrai XxX Compilation for Wood Elves 1.0.0",
+   "authors": [
+    "Dwjliel"
+   ],
+   "kind": "units",
+   "summary": "A compilation of my fave wood elf NSFW mods and my own creations.",
+   "description": "A compilation of my fave wood elf NSFW mods and my own creations.\n\n*Automatic entry from the LoversLab page; not reviewed yet.*",
+   "tags": [],
+   "sources": {
+    "loverslab": {
+     "fileId": "53085",
+     "url": "https://www.loverslab.com/files/file/53085-asrai-xxx-compilation-for-wood-elves/",
+     "version": null,
+     "updated": "2026-11-23T20:37:17Z",
+     "category": "mods"
+    }
+   },
+   "packs": [],
+   "relations": [
+    {
+     "kind": "recommends",
+     "target": {
+      "steamId": "3034986205"
+     },
+     "note": "Linked on the mod page (not reviewed: may be required).",
+     "source": {
+      "type": "loverslab",
+      "url": "https://www.loverslab.com/files/file/53085-asrai-xxx-compilation-for-wood-elves/"
+     }
+    },
+    {
+     "kind": "recommends",
+     "target": {
+      "steamId": "3822818212"
+     },
+     "note": "Linked on the mod page (not reviewed: may be required).",
+     "source": {
+      "type": "loverslab",
+      "url": "https://www.loverslab.com/files/file/53085-asrai-xxx-compilation-for-wood-elves/"
+     }
+    }
+   ],
+   "curation": {
+    "lastChecked": "2026-11-30",
     "confidence": "low",
     "openQuestions": [
      "Automatic entry: requirements, kind and description need review."

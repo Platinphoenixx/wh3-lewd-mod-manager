@@ -1,27 +1,30 @@
-# Catalog update 2026-11-23
+# Catalog update 2026-11-30
 
 ## New mods (automatic entries, please review)
-- Lore Of Athel Loren (Updated 9.0) (`steam-3560344083`)
-- Naru the Huntress (`steam-3242912296`)
-- The Moonlight Twins - Legenday Heroes for Wood Elves (`steam-3566095272`)
-- Trajann's Katalin, The Wild Huntress (`steam-2959914930`)
-- Whores of the Wildwood, Elite Wood Elf Archers. 1.0.0 (`ll-53061`)
-- Wood Elf XxX Heroes and Lords submods 1.0.0 (`ll-53064`)
+- Asrai XxX Compilation for Wood Elves 1.0.0 (`ll-53085`)
+- Dawn or Dusk - Split the Sisters of Twilight (`steam-3822818212`)
+- Sisters of Twilight on Foot (`steam-3034986205`)
+
+## New versions on LoversLab
+- Hero-Swap Harem Skills: 1.8.0 → 1.9.1
 
 ## Updated on Steam
-- Hooveric Reskin (HV Reskin)
-- Improved LOD
-- Lily's Bretonnia Overhaul: Definitive Edition - 9.0
-- Gifts of Athel Loren - Unit Upgrades for the Wood Elves
-- 2866037946
-- Marks of the Wild - Unit Upgrades for the Beastmen
+- Radious Total War Mod - Part 3
+- SFO: Grimhammer III - REALM OF RENOWN
+- 麝香鹿姬骑士团 [全派系] - Musk Deer Knight [For All Factions]
+- Mixu's Legendary Lords
+- Tabletop Caps Compatibility Patch (Various - Loreful)
+- Warband Upgrade Ultimate
 - Roar of the Jade Sea: Yin-Yin, the Sea Dragon: Jade Pirate Submod
-- Masterworks of Vaul's Anvil - Unit Upgrades for High Elves
-- Singe's Skills for Naestra and Arahan, the Sisters of Twilight
-- SCM Marienburg (9.0)
+- Alshua's Ellyrion (High Elf Cavalry)
+- Dynasty of the Damned [7.0]
+- Regiments of Renown Compilation
+- Just Good UI Mod
 - Just Good Babysitter
 - Victory Conditions Overhaul
-- SCM: Tribes of the North - 9.0
-- Force AI Agent Embedding 9.x MOAR' FECTIVE' NOW
-- 3439800142
+- Warband UI Framework
+- Battle Weather Overhaul
+- Tabletop Caps: Reborn
+- 3406868790
+- Wyccc's English Patch Collection
 
