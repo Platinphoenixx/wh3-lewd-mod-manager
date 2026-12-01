@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T07:10:38+00:00",
+  "generatedAt": "2026-12-01T10:49:17+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-01T07:06:57+00:00",
+      "fetchedAt": "2026-12-01T10:43:51+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -4138,7 +4138,13 @@
       "summary": "Suggested by the community.",
       "description": "*Suggested by a player; not reviewed yet.*",
       "tags": [],
-      "packs": [],
+      "packs": [
+        {
+          "file": "[LIG]AIO.pack",
+          "from": "steam",
+          "steamId": "3238119997"
+        }
+      ],
       "relations": [],
       "sources": {
         "steam": [
@@ -16307,7 +16313,13 @@
       "summary": "Suggested by the community.",
       "description": "*Suggested by a player; not reviewed yet.*",
       "tags": [],
-      "packs": [],
+      "packs": [
+        {
+          "file": "ace_confederation_includes_treasury.pack",
+          "from": "steam",
+          "steamId": "3004371352"
+        }
+      ],
       "relations": [],
       "sources": {
         "steam": [
@@ -24378,7 +24390,7 @@
         {
           "kind": "recommends",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           },
           "note": "Page recommends 'Rotate All Lords and Heroes'",
           "source": {
@@ -37688,7 +37700,13 @@
       "summary": "Suggested by the community.",
       "description": "*Suggested by a player; not reviewed yet.*",
       "tags": [],
-      "packs": [],
+      "packs": [
+        {
+          "file": "many_more_ancillary30.pack",
+          "from": "steam",
+          "steamId": "3383955137"
+        }
+      ],
       "relations": [],
       "sources": {
         "steam": [
@@ -48384,8 +48402,16 @@
       "kind": "utility",
       "summary": "This enables rotation of MOST Lord and Hero models while in the character details window",
       "description": "This enables rotation of MOST Lord and Hero models while in the character details window\n\n*Suggested by a player; not reviewed yet.*",
-      "tags": [],
-      "packs": [],
+      "tags": [
+        "general"
+      ],
+      "packs": [
+        {
+          "file": "levie_model_rotate.pack",
+          "from": "steam",
+          "steamId": "2793127003"
+        }
+      ],
       "relations": [],
       "sources": {
         "steam": [
@@ -48422,7 +48448,8 @@
         }
       ],
       "updated": "2026-09-06",
-      "changesData": true
+      "changesData": true,
+      "confirmed": "2026-11-14"
     },
     {
       "id": "ll-28211",
@@ -57389,7 +57416,8 @@
         "Stopped the game while it loaded its database for 4 players (reported through the app, game 9.0.5): database table land_units_to_unit_abilites_junctions, entry ty_hef_cha_tdq_1wh3_main_unit_passive_single_entity (ty_tdqueen3.pack)"
       ],
       "updated": "2024-09-02",
-      "changesData": true
+      "changesData": true,
+      "stopsGame": "The game stops while loading this mod's data since the last big game update (4 players reported it through the app, game 9.0.5)."
     },
     {
       "id": "dc-tdw-corrupted-buildings-merged",
@@ -60680,7 +60708,13 @@
       "summary": "Suggested by the community.",
       "description": "*Suggested by a player; not reviewed yet.*",
       "tags": [],
-      "packs": [],
+      "packs": [
+        {
+          "file": "!ab_mixu_mods_variant_selector_submod.pack",
+          "from": "steam",
+          "steamId": "2985769307"
+        }
+      ],
       "relations": [],
       "sources": {
         "steam": [
@@ -66471,23 +66505,6 @@
       ]
     },
     {
-      "id": "ext-rotate-lords",
-      "name": "Rotate Lords and Heroes",
-      "steamId": "2793127003",
-      "url": "https://steamcommunity.com/workshop/filedetails/?id=2793127003",
-      "note": "Page says 'Rotate All Lords and Heroes'",
-      "authors": [
-        "Levie"
-      ],
-      "authorPages": [
-        {
-          "site": "steam",
-          "name": "Levie",
-          "url": "https://steamcommunity.com/profiles/76561198030955212/myworkshopfiles/?appid=1142710"
-        }
-      ]
-    },
-    {
       "id": "ext-sons-of-ursun",
       "name": "Sons of Ursun (original mod)",
       "note": "Original that 'Edited Sons of Ursun' replaces; author/link not named on the LL page."
@@ -67468,7 +67485,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -68048,7 +68065,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -68410,7 +68427,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -68770,7 +68787,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -69235,7 +69252,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -69837,7 +69854,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -70295,7 +70312,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -70753,7 +70770,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -71192,7 +71209,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -74343,7 +74360,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -75228,7 +75245,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -76109,7 +76126,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -76824,7 +76841,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -77823,7 +77840,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -78974,7 +78991,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -79820,7 +79837,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -81133,7 +81150,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -81810,7 +81827,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -83395,7 +83412,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {
@@ -84674,7 +84691,7 @@
           "from": "steam",
           "steamId": "2793127003",
           "target": {
-            "external": "ext-rotate-lords"
+            "mod": "steam-2793127003"
           }
         },
         {

@@ -13,6 +13,8 @@ export interface CatalogIndex {
    * file counts for all of them, unless one names another item (a re-upload with the same pack name).
    */
   packOwners: Map<string, { mod: string; steamId?: string }[]>
+  /** Every catalog entry that names a Workshop item (a mod and a placeholder for the same tool): an installed item counts for all. */
+  steamOwners?: Map<string, ModTarget[]>
 }
 
 export function targetKey(t: ModTarget): string {
@@ -35,13 +37,24 @@ export function buildIndex(catalog: Catalog): CatalogIndex {
   const rank = (m: Mod, optional?: boolean) =>
     (optional ? 1 : 0) + (m.status === 'superseded' || m.status === 'abandoned' ? 2 : 0)
   const packRank = new Map<string, number>()
+  const steamOwners = new Map<string, ModTarget[]>()
+  const own = (id: string, t: ModTarget) => {
+    const list = steamOwners.get(id) ?? []
+    if (!list.some((x) => targetKey(x) === targetKey(t))) steamOwners.set(id, [...list, t])
+  }
   for (const e of catalog.external) {
-    if (e.steamId) bySteamId.set(e.steamId, { external: e.id })
+    if (e.steamId) {
+      bySteamId.set(e.steamId, { external: e.id })
+      own(e.steamId, { external: e.id })
+    }
   }
   for (const m of catalog.mods) {
     // Collections only bundle other items; they must not claim them.
     if (m.kind === 'collection') continue
-    for (const s of m.sources.steam ?? []) if (!bySteamId.has(s.id)) bySteamId.set(s.id, { mod: m.id })
+    for (const s of m.sources.steam ?? []) {
+      if (!bySteamId.has(s.id)) bySteamId.set(s.id, { mod: m.id })
+      own(s.id, { mod: m.id })
+    }
     for (const p of m.packs ?? []) {
       const r = rank(m, p.optional)
       if (!byPack.has(p.file.toLowerCase()) || r < packRank.get(p.file.toLowerCase())!) {
@@ -67,7 +80,7 @@ export function buildIndex(catalog: Catalog): CatalogIndex {
     if (!list.some((x) => targetKey(x) === targetKey(t))) bare.set(bareName(file), [...list, t])
   }
   const byBarePack = new Map([...bare].filter(([, l]) => l.length === 1).map(([b, l]) => [b, l[0]]))
-  return { mods, bySteamId, byPack, byBarePack, packOwners }
+  return { mods, bySteamId, byPack, byBarePack, packOwners, steamOwners }
 }
 
 export function targetFor(index: CatalogIndex, pack: InstalledPack): ModTarget | undefined {
@@ -94,6 +107,11 @@ export function matchInstalled(index: CatalogIndex, packs: InstalledPack[]) {
     }
     const key = targetKey(t)
     known.set(key, [...(known.get(key) ?? []), p])
+    // A Workshop item is there for every entry that names it (the catalog's mod and a placeholder for the same tool).
+    for (const t2 of p.source === 'workshop' && p.steamId ? index.steamOwners?.get(p.steamId) ?? [] : []) {
+      const other = targetKey(t2)
+      if (other !== key && !(known.get(other) ?? []).some((x) => x.path === p.path)) known.set(other, [...(known.get(other) ?? []), p])
+    }
     // A Workshop file is there for every mod that lists it (e.g. a mod that moved to Steam and its new items).
     for (const o of p.source === 'workshop' ? index.packOwners?.get(p.file.toLowerCase()) ?? [] : []) {
       if (o.steamId && p.steamId && o.steamId !== p.steamId) continue

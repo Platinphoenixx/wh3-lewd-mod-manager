@@ -136,3 +136,19 @@ describe('match', () => {
     expect(staleDataPacks(buildIndex(cat), [ws, byHand])).toHaveLength(1)
   })
 })
+
+describe('a Workshop item two entries name', () => {
+  // Rotate Lords: templates named it as a placeholder, a player's suggestion made it a catalog mod with the same item.
+  it('is installed for both', () => {
+    const c: Catalog = {
+      schemaVersion: 1, generatedAt: '', sources: [], tiers: [], notes: [], campaignGuides: [], presets: [],
+      external: [{ id: 'ext-rotate-lords', name: 'Rotate Lords', steamId: '2793127003' }],
+      mods: [{ id: 'steam-2793127003', name: 'Rotate Lords and Heroes', authors: [], kind: 'utility', summary: '', tags: [],
+        sources: { steam: [{ id: '2793127003' }] }, packs: [], relations: [], curation: { lastChecked: '', confidence: 'low' } } as Mod]
+    }
+    const pack: InstalledPack = { file: 'levie_model_rotate.pack', source: 'workshop', steamId: '2793127003', path: 'w/2793127003/levie_model_rotate.pack', size: 1, mtime: 0 }
+    const { known, unknown } = matchInstalled(buildIndex(c), [pack])
+    expect(unknown).toEqual([])
+    expect([...known.keys()].sort()).toEqual(['external:ext-rotate-lords', 'mod:steam-2793127003'])
+  })
+})

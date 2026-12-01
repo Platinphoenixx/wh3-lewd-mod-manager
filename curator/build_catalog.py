@@ -421,6 +421,21 @@ def vanilla_presets(presets: list, mods: dict, major: str = "") -> list:
 KINDS = {"assets", "campaign", "collection", "framework", "patch", "progression", "reskin", "submod", "translation", "units", "utility"}
 
 
+def community_externals(external: dict, mods: dict) -> dict:
+    """Placeholder (external) -> mod id for accepted mod suggestions of a Workshop item an external names."""
+    path = CURATOR / "community.json"
+    by_steam = {e["steamId"]: e["id"] for e in external.values() if e.get("steamId")}
+    out = {}
+    for c in (load(path).get("accepted", []) if path.exists() else []):
+        if c.get("type") != "new-mod":
+            continue
+        ids = [s for u in c.get("links") or [] for s in re.findall(r"filedetails/\?(?:[^ ]*&)?id=(\d+)", u)]
+        if ids and ids[0] in by_steam and not any(ids[0] == str(x.get("id")) for m in mods.values()
+                                                   for x in (m.get("sources") or {}).get("steam") or [] if isinstance(x, dict)):
+            out[by_steam[ids[0]]] = f"steam-{ids[0]}"
+    return out
+
+
 def apply_community(mods: dict, steam: dict | None = None) -> None:
     """
     Apply accepted community contributions (curator/community.json, written by apply_contribution.py).
@@ -483,6 +498,8 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
                             "downloads": [{"name": u, "url": u} for u in links if "steamcommunity.com" not in u]},
                 "playAs": [{"character": x.strip()} for x in shown_text(c.get("characters") or "", 200).split(",") if x.strip()],
                 "installNotes": [shown_text(c["requirements"], 500)] if shown_text(c.get("requirements") or "", 500) else [],
+                # The pack the player's app read from the installed item ("Pack: x.pack"), exact as written.
+                "_namedPacks": re.findall(r"^Pack: (.+?\.pack)\s*$", c.get("requirements") or "", re.M),
                 "curation": {"lastChecked": c.get("accepted"), "confidence": "low",
                              "openQuestions": [f"Community suggestion, not reviewed in detail: {c.get('url')}"]},
             })
@@ -896,6 +913,12 @@ def main():
     man = load(manual) if manual.exists() else {}
     merge_mods = man.get("mergeMods", {})          # duplicate dc entry -> canonical mod id
     ext_to_mod = man.get("externalToMod", {})      # external placeholder -> real catalog mod
+    # A player's mod suggestion for a Workshop item the catalog only knew as a placeholder (a tool the templates name,
+    # like Rotate Lords) becomes that item's entry: templates and relations point at the one entry, so the installed
+    # item counts for it and the catalog shows it once – nobody has to map it by hand.
+    merged_ext = community_externals(external, mods)
+    for ext, mid in merged_ext.items():
+        ext_to_mod.setdefault(ext, mid)
     ref_aliases = sorted(man.get("refAliases", {}).items(), key=lambda kv: -len(kv[0]))
 
     dc_pending = []  # (mod id, kind, raw string) resolved after ownership is known
@@ -1008,7 +1031,7 @@ def main():
     steam_owner, pack_owner = {}, {}
     for e in external.values():
         if e.get("steamId"):
-            steam_owner.setdefault(e["steamId"], {"external": e["id"]})
+            steam_owner.setdefault(e["steamId"], {"mod": ext_to_mod[e["id"]]} if e["id"] in ext_to_mod else {"external": e["id"]})
     for m in mods.values():
         for s in m.get("sources", {}).get("steam", []) or []:
             if m.get("kind") != "collection":
@@ -1052,6 +1075,23 @@ def main():
 
     unresolved, self_refs = [], []
     apply_community(mods, steam)
+    for ext, mid in merged_ext.items():
+        if mid in mods and ext in external:
+            e, m = external[ext], mods[mid]
+            m["authors"] = m.get("authors") or e.get("authors") or []
+            m["authorPages"] = m.get("authorPages") or e.get("authorPages") or []
+            if "general" not in m.get("tags", []):
+                m["tags"] = [*m.get("tags", []), "general"]  # templates name it as a tool next to the lewd mods
+    # Suggested mods get the packs their Workshop items contain (the step above ran before they existed), else the
+    # pack the player's app named ("Pack: x.pack").
+    for m in mods.values():
+        named = m.pop("_namedPacks", None) or []
+        if m.get("packs") or m.get("kind") == "collection" or not str((m.get("curation", {}).get("openQuestions") or [""])[0]).startswith("Community suggestion"):
+            continue
+        m["packs"] = [{"file": p, "from": "steam", "steamId": s["id"]}
+                      for s in m.get("sources", {}).get("steam") or [] for p in steam.get(s["id"], {}).get("packs") or []]
+        if not m["packs"] and named and len(m.get("sources", {}).get("steam") or []) == 1:
+            m["packs"] = [{"file": named[0], "from": "steam", "steamId": m["sources"]["steam"][0]["id"]}]
 
     for m in deferred:
         if m["id"] in mods:
@@ -1555,6 +1595,7 @@ def main():
     # not enough: an error becomes a known issue once 3 different players reported it, and only until the
     # mod gets an update after the last report.
     reports_path = CURATOR / "raw" / "error_reports.json"
+    db_stops = {}
     for e in load(reports_path) if reports_path.exists() else []:
         m = mods.get(e.get("modId") or "")
         if not m or e["players"] < 3:
@@ -1568,6 +1609,10 @@ def main():
         if message.startswith("game stopped at loading: "):  # the game's database report (app/src/shared/dbstop.ts)
             m.setdefault("knownIssues", []).append(
                 f"Stopped the game while it loaded its database for {e['players']} players (reported through the app{games}): {message.split(': ', 1)[1]}")
+            # Three players whose game stopped on this mod's data since its last update: the game does not start with it,
+            # unless a launch test since the last big update reached the main menu with it (then the stop came from a
+            # combination, as for a mod that refers to another mod's units) – decided below, once that is known.
+            db_stops[m["id"]] = (f"The game stops while loading this mod's data since the last big game update ({e['players']} players reported it through the app{games}).")
         else:
             m.setdefault("knownIssues", []).append(f"Script error reported by {e['players']} players through the app{games}: {message}")
 
@@ -1695,6 +1740,11 @@ def main():
     for mid, r in tested.items():
         if mid in mods and r["date"] >= major:
             mods[mid]["confirmed"] = r["date"]
+    # The app no longer offers it (and offers the fixes players shared); an update of the mod lifts it (no reports after
+    # it count), and so does a decision on the flag "stops|mod:…" (applied after this).
+    for mid, text in db_stops.items():
+        if not mods[mid].get("confirmed"):
+            mods[mid].setdefault("stopsGame", text)
 
     # Lords in the game's own campaign, once every mod's dates and launch-test confirmations are known: a look the app
     # holds back (old and data-changing, not confirmed since the last big update) makes no lord appear.
@@ -1709,6 +1759,19 @@ def main():
     character_avoid(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
     gone_needs(mods)
+    # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
+    # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.
+    def remap(t):
+        return {"mod": ext_to_mod[t["external"]]} if isinstance(t, dict) and t.get("external") in ext_to_mod else t
+    for p in presets:
+        for e in p.get("entries", []):
+            e["target"] = remap(e.get("target"))
+        for k in ("recommends", "avoid"):
+            for x in p.get(k) or []:
+                x["target"] = remap(x.get("target"))
+    for m in mods.values():
+        for r in m.get("relations", []):
+            r["target"] = remap(r.get("target"))
 
     catalog = {
         "schemaVersion": 1,

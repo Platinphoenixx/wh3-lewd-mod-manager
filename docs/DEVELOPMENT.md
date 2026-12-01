@@ -114,7 +114,8 @@ community contributions. App UI and catalog texts are English.
     guess by name, the list as played – the relay puts the whole list into the issue's ```json block). Accept adds the
     label `accepted` (apply-contribution.yml does the rest), Reject comments the reason and closes the issue.
     Tests: `WH3LMM_GITHUB_API=<url>` points it at a fake API.
-  - `src/shared/match.ts` installed packs ↔ catalog, preset status, stale data packs (tested). A pack name several mods
+  - `src/shared/match.ts` installed packs ↔ catalog, preset status, stale data packs (tested); an installed Workshop item
+    counts for every catalog entry that names it (`steamOwners`: a mod and a placeholder for the same tool). A pack name several mods
     list (fixed re-upload, translation, a bundle carrying another mod's pack) means the mod it is a current main pack of;
     a data pack the app installed for a current mod that lists it as a download is no stale copy of a Workshop item with
     the same name (Community Beastmen light from the author vs. the older Workshop copy).
@@ -305,12 +306,17 @@ The project keeps itself current without anyone's manual work or paid service.
   from the raw data on every build.
 - `curator/fetch_reports.py` (called by update.py when the secrets RELAY_URL / RELAY_EXPORT_TOKEN exist) writes
   only counts per error to `curator/raw/error_reports.json`; build_catalog.py makes errors reported by 3+ players
-  a known issue of the mod until the mod is updated.
+  a known issue of the mod until the mod is updated. A database stop reported by 3+ players also sets `Mod.stopsGame`
+  (never suggested, Play with a mod offers the fixes players shared) unless a launch test since the last big update
+  reached the main menu with the mod (`confirmed`: then the stop came from a combination); a flag decision on `stops|…`
+  lifts it.
 - `.github/workflows/apply-contribution.yml`: a maintainer labels an app-created issue `accepted` →
   `curator/apply_contribution.py` records it in `curator/community.json` → `build_catalog.py` applies it
   (rules → relations/load order, feedback → counters + known issues, corrections → community notes,
   new mods → unverified entries (a suggestion that only links to Steam, LoversLab or Nexus Mods is accepted without a
-  maintainer and gets its Workshop item's id, title, picture and creator), shared setups → reviewed, fixes → `Mod.fixes`, http(s) links only;
+  maintainer and gets its Workshop item's id, title, picture and creator, the packs that item holds – else the pack the player's app named
+  ("Pack: x.pack") – and, when a placeholder (`external`) already names the item, takes its place everywhere: templates, setups and
+  relations point at the one entry, as with `externalToMod`), shared setups → reviewed, fixes → `Mod.fixes`, http(s) links only;
   votes for a fix come with the votes of the setup that used it). Every run applies all open issues labelled `accepted`
   (GitHub keeps only one waiting run per concurrency group and cancels the others), starts from the newest main and,
   when its push loses a race, rebuilds on the newer main instead of merging generated files; it can also be started by hand. A mod
