@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T07:06:43+00:00",
+  "generatedAt": "2026-12-01T07:10:38+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-01T07:03:05+00:00",
+      "fetchedAt": "2026-12-01T07:06:57+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -1999,7 +1999,7 @@
             "id": "3683061804",
             "title": "[Endo] Combined Faction Reskins",
             "updated": "2026-11-05",
-            "subscribers": 11225
+            "subscribers": 11226
           }
         ]
       },
@@ -2272,7 +2272,7 @@
             "id": "3702690266",
             "title": "[Endo] Damsel",
             "updated": "2026-04-13",
-            "subscribers": 15574
+            "subscribers": 15573
           }
         ]
       },
@@ -3163,7 +3163,7 @@
             "id": "3616234518",
             "title": "[Endo] High Elves",
             "updated": "2026-10-27",
-            "subscribers": 12218
+            "subscribers": 12217
           }
         ],
         "nexus": {
@@ -3228,7 +3228,7 @@
             "id": "3696036773",
             "title": "[Endo] High Elves - Loreful",
             "updated": "2026-04-02",
-            "subscribers": 6752
+            "subscribers": 6751
           }
         ]
       },
@@ -4129,6 +4129,57 @@
       "changesData": false
     },
     {
+      "id": "steam-3238119997",
+      "name": "[LIG] Reskin - All in one",
+      "authors": [
+        "Less Is Good"
+      ],
+      "kind": "units",
+      "summary": "Suggested by the community.",
+      "description": "*Suggested by a player; not reviewed yet.*",
+      "tags": [],
+      "packs": [],
+      "relations": [],
+      "sources": {
+        "steam": [
+          {
+            "id": "3238119997",
+            "title": "[LIG] Reskin - All in one",
+            "updated": "2026-09-29",
+            "subscribers": 8280
+          }
+        ],
+        "downloads": []
+      },
+      "playAs": [],
+      "installNotes": [
+        "Pack: LIGAIO.pack\nIn my load order it loads below Eustace's Cathay Artillery Pack and loads above Cathayan Dragon Ship.\nLIG Reskin - Valkia overrides 22 of its files.\nAlarielle, Temptation's Bloom overrides 2 of its files.\nThe Cult of Slaanesh overrides 1 of its files."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-01",
+        "confidence": "low",
+        "openQuestions": [
+          "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/25"
+        ]
+      },
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "Less Is Good",
+          "url": "https://steamcommunity.com/profiles/76561198004603225/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/16024225171551214862/C5F301FA6E71D94E0FB00D64913848772BA20BE5/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-09-29",
+      "changesData": true
+    },
+    {
       "id": "steam-2871612719",
       "name": "[LIG] Reskin - Damsel",
       "authors": [
@@ -4516,7 +4567,7 @@
             "id": "3822675029",
             "title": "[Morathi] Marked Unit Cards for Endo's Dark Elves",
             "updated": "2026-10-19",
-            "subscribers": 435
+            "subscribers": 436
           }
         ]
       },
@@ -4589,7 +4640,7 @@
             "title": "[SFO] Double Skill Points",
             "unlisted": false,
             "updated": "2026-11-13",
-            "subscribers": 45768
+            "subscribers": 45769
           }
         ]
       },
@@ -6290,7 +6341,7 @@
             "id": "3057019745",
             "title": "AI Declares War",
             "updated": "2024-09-28",
-            "subscribers": 4603
+            "subscribers": 4602
           }
         ]
       },
@@ -11717,7 +11768,7 @@
             "title": "Beautiful Neferata",
             "unlisted": false,
             "updated": "2026-09-29",
-            "subscribers": 19662
+            "subscribers": 19663
           }
         ]
       },
@@ -12333,7 +12384,7 @@
             "title": "Better Recruitment UI",
             "unlisted": false,
             "updated": "2026-06-17",
-            "subscribers": 26171
+            "subscribers": 26170
           }
         ]
       },
@@ -12580,7 +12631,7 @@
             "title": "Bonepilla Championz",
             "unlisted": false,
             "updated": "2024-12-18",
-            "subscribers": 12322
+            "subscribers": 12321
           }
         ]
       },
@@ -14413,7 +14464,7 @@
             "id": "3357763311",
             "title": "Champions Of Undeath: Blood Knight Heretics - Updated for 9.0",
             "updated": "2026-09-30",
-            "subscribers": 14807
+            "subscribers": 14806
           }
         ]
       },
@@ -14562,7 +14613,7 @@
             "id": "2845365747",
             "title": "Chaosbulls - Updated and fixed !",
             "updated": "2026-09-25",
-            "subscribers": 10933
+            "subscribers": 10935
           }
         ]
       },
@@ -16247,6 +16298,57 @@
       "changesData": true
     },
     {
+      "id": "steam-3004371352",
+      "name": "Confederation Includes Treasury",
+      "authors": [
+        "Acephelos"
+      ],
+      "kind": "units",
+      "summary": "Suggested by the community.",
+      "description": "*Suggested by a player; not reviewed yet.*",
+      "tags": [],
+      "packs": [],
+      "relations": [],
+      "sources": {
+        "steam": [
+          {
+            "id": "3004371352",
+            "title": "Confederation Includes Treasury",
+            "updated": "2026-11-30",
+            "subscribers": 14860
+          }
+        ],
+        "downloads": []
+      },
+      "playAs": [],
+      "installNotes": [
+        "Pack: aceconfederationincludestreasury.pack\nIn my load order it loads below Endo Female Ungors and loads above 占领不降本."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-01",
+        "confidence": "low",
+        "openQuestions": [
+          "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/26"
+        ]
+      },
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "Acephelos",
+          "url": "https://steamcommunity.com/profiles/76561198011173770/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/2135328677591865555/A3487462AF6367456D55D1396BA62CE64A0CA4B8/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-11-30",
+      "changesData": true
+    },
+    {
       "id": "ll-37353",
       "name": "Corrupted Cathay (Miao) Flag",
       "authors": [
@@ -16919,7 +17021,7 @@
             "title": "Corrupted Landmarks",
             "role": "main",
             "updated": "2026-11-30",
-            "subscribers": 42607
+            "subscribers": 42609
           }
         ],
         "discord": [
@@ -17305,7 +17407,7 @@
             "title": "Corrupted Wood Elf Units for Slaanesh",
             "unlisted": false,
             "updated": "2026-09-24",
-            "subscribers": 21375
+            "subscribers": 21376
           }
         ]
       },
@@ -18328,7 +18430,7 @@
             "id": "2895227844",
             "title": "[On Hiatus] Custom Matched Combat Animations",
             "updated": "2024-03-27",
-            "subscribers": 53533
+            "subscribers": 53532
           }
         ]
       },
@@ -22474,7 +22576,7 @@
             "id": "2991431203",
             "title": "Dynasty of the Damned [7.0]",
             "updated": "2026-11-30",
-            "subscribers": 15471
+            "subscribers": 15469
           }
         ]
       },
@@ -23199,7 +23301,7 @@
             "id": "3311294751",
             "title": "Lazy's Elspeth The Graveyard Rose",
             "updated": "2025-12-30",
-            "subscribers": 13224
+            "subscribers": 13225
           }
         ]
       },
@@ -24990,7 +25092,7 @@
             "title": "EXPERIENCE RANKS",
             "unlisted": false,
             "updated": "2023-09-08",
-            "subscribers": 32199
+            "subscribers": 32198
           }
         ]
       },
@@ -26438,7 +26540,7 @@
             "id": "3279560220",
             "title": "Force AI Agent Embedding 9.x MOAR' FECTIVE' NOW",
             "updated": "2026-11-19",
-            "subscribers": 13345
+            "subscribers": 13346
           }
         ]
       },
@@ -27233,7 +27335,7 @@
             "title": "通用框架 (Generic Framework)",
             "unlisted": false,
             "updated": "2026-10-12",
-            "subscribers": 44456
+            "subscribers": 44455
           }
         ]
       },
@@ -28595,7 +28697,7 @@
             "id": "3239114391",
             "title": "Helper UI 汉化",
             "updated": "2026-10-29",
-            "subscribers": 54336
+            "subscribers": 54335
           }
         ]
       },
@@ -29830,7 +29932,7 @@
             "id": "3007996493",
             "title": "Immortal Empires Expanded",
             "updated": "2026-11-17",
-            "subscribers": 248225
+            "subscribers": 248224
           }
         ]
       },
@@ -32453,7 +32555,7 @@
             "id": "2866038031",
             "title": "(Deprecated, human VA voiceover out!) Lazy's Archaon-chan Slaanesh Cultist Voiceover",
             "updated": "2025-09-05",
-            "subscribers": 8168
+            "subscribers": 8167
           }
         ]
       },
@@ -35832,7 +35934,7 @@
             "id": "2858308116",
             "title": "Lily's Bretonnia Overhaul: Definitive Edition - 9.0",
             "updated": "2026-11-22",
-            "subscribers": 36460
+            "subscribers": 36459
           }
         ]
       },
@@ -36272,7 +36374,7 @@
             "id": "3607399515",
             "title": "Lizardmen Units - Amazons",
             "updated": "2026-10-28",
-            "subscribers": 10809
+            "subscribers": 10808
           }
         ]
       },
@@ -36345,7 +36447,7 @@
             "id": "2998525410",
             "title": "Local Recruitment for Warriors of Chaos",
             "updated": "2026-09-25",
-            "subscribers": 43448
+            "subscribers": 43447
           }
         ]
       },
@@ -37953,7 +38055,7 @@
             "id": "2896264280",
             "title": "Matched Combat + Reload Animations Submod",
             "updated": "2024-03-29",
-            "subscribers": 26392
+            "subscribers": 26391
           }
         ]
       },
@@ -39407,7 +39509,7 @@
             "id": "3006052748",
             "title": "Missing Special Herdstones",
             "updated": "2026-06-29",
-            "subscribers": 3587
+            "subscribers": 3588
           }
         ]
       },
@@ -39682,13 +39784,13 @@
             "id": "2867839569",
             "title": "Lazy's Morathi Ascension Stage 2 (6.3)",
             "updated": "2025-09-05",
-            "subscribers": 34457
+            "subscribers": 34458
           },
           {
             "id": "2868970620",
             "title": "Lazy's Morathi Ascension Original Hair",
             "updated": "2025-03-26",
-            "subscribers": 5058
+            "subscribers": 5057
           },
           {
             "id": "3471237702",
@@ -40796,7 +40898,7 @@
             "title": "More High Angle Fire (includes Stop Idling and True Sight features)",
             "unlisted": false,
             "updated": "2026-09-25",
-            "subscribers": 47137
+            "subscribers": 47136
           }
         ]
       },
@@ -41264,7 +41366,7 @@
             "title": "Murranji's Land Encounter Mod (for IE and Roc)",
             "unlisted": false,
             "updated": "2026-09-25",
-            "subscribers": 14620
+            "subscribers": 14619
           }
         ]
       },
@@ -41521,7 +41623,7 @@
             "id": "2803359123",
             "title": "Musk Deer Princess Knight [For SFO]——麝香鹿姬骑士团(SFO数据)",
             "updated": "2026-10-19",
-            "subscribers": 2756
+            "subscribers": 2757
           }
         ]
       },
@@ -42004,7 +42106,7 @@
             "title": "Neferata The Vampire Queen",
             "unlisted": false,
             "updated": "2026-10-17",
-            "subscribers": 4575
+            "subscribers": 4574
           }
         ]
       },
@@ -42146,7 +42248,7 @@
             "id": "3810498134",
             "title": "New Lahmian Lords and Neferata's Handmaidens",
             "updated": "2026-10-03",
-            "subscribers": 12014
+            "subscribers": 12015
           }
         ]
       },
@@ -44253,7 +44355,7 @@
             "title": "Radious Total War Mod - Part 1",
             "unlisted": false,
             "updated": "2026-11-15",
-            "subscribers": 216615
+            "subscribers": 216614
           }
         ]
       },
@@ -44543,7 +44645,7 @@
             "title": "Radious Total War Mod - Part 4 - Assets",
             "unlisted": false,
             "updated": "2026-11-05",
-            "subscribers": 213647
+            "subscribers": 213646
           }
         ]
       },
@@ -48126,7 +48228,7 @@
             "id": "3753323752",
             "title": "RogueTotalWar: Warhammer Spire",
             "updated": "2026-09-26",
-            "subscribers": 12699
+            "subscribers": 12700
           }
         ]
       },
@@ -48291,7 +48393,7 @@
             "id": "2793127003",
             "title": "Rotate Lords and Heroes (v8.1.1)",
             "updated": "2026-09-06",
-            "subscribers": 117466
+            "subscribers": 117463
           }
         ],
         "downloads": []
@@ -48467,7 +48569,7 @@
             "title": "Run 'Em Down - Units Actually Damage Routing Units",
             "unlisted": false,
             "updated": "2025-11-16",
-            "subscribers": 41979
+            "subscribers": 41978
           }
         ]
       },
@@ -52284,7 +52386,7 @@
             "title": "SFO: Grimhammer III - REALM OF RENOWN",
             "unlisted": false,
             "updated": "2026-11-30",
-            "subscribers": 336525
+            "subscribers": 336526
           }
         ]
       },
@@ -53231,7 +53333,7 @@
             "id": "3810029219",
             "title": "Skeletor Inspired Nagash VO",
             "updated": "2026-10-07",
-            "subscribers": 12167
+            "subscribers": 12168
           }
         ]
       },
@@ -56992,7 +57094,7 @@
             "id": "3386989556",
             "title": "Tabletop Caps: Reborn",
             "updated": "2026-11-27",
-            "subscribers": 34910
+            "subscribers": 34909
           }
         ]
       },
@@ -59373,7 +59475,7 @@
             "id": "3578974048",
             "title": "Treasures of the Endless Oceans",
             "updated": "2026-09-25",
-            "subscribers": 14636
+            "subscribers": 14635
           }
         ]
       },
@@ -59530,7 +59632,7 @@
             "id": "3244295546",
             "title": "UI Slider",
             "updated": "2025-09-03",
-            "subscribers": 66271
+            "subscribers": 66268
           }
         ]
       },
@@ -60569,6 +60671,57 @@
       "changesData": true
     },
     {
+      "id": "steam-2985769307",
+      "name": "Variant Selector Support for Mixu's mods",
+      "authors": [
+        "Vaxar Kun"
+      ],
+      "kind": "units",
+      "summary": "Suggested by the community.",
+      "description": "*Suggested by a player; not reviewed yet.*",
+      "tags": [],
+      "packs": [],
+      "relations": [],
+      "sources": {
+        "steam": [
+          {
+            "id": "2985769307",
+            "title": "Variant Selector Support for Mixu's mods",
+            "updated": "2025-06-12",
+            "subscribers": 15504
+          }
+        ],
+        "downloads": []
+      },
+      "playAs": [],
+      "installNotes": [
+        "Pack: !abmixumodsvariantselectorsubmod.pack\nIn my load order it loads below Remove characters traits limit and loads above UI Slider."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-01",
+        "confidence": "low",
+        "openQuestions": [
+          "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/24"
+        ]
+      },
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "Vaxar Kun",
+          "url": "https://steamcommunity.com/profiles/76561198237088858/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/2050872867815150772/94F119DEB362DB44A201D2C66B6F23B088484977/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2025-06-12",
+      "changesData": true
+    },
+    {
       "id": "ll-25600",
       "name": "Various SFO Submods (Soil's Units, Ensign Loi, SEU Extension, Corrupted Ascension)",
       "authors": [
@@ -60859,7 +61012,7 @@
             "id": "3140200173",
             "title": "Victory Conditions Overhaul",
             "updated": "2026-11-28",
-            "subscribers": 246033
+            "subscribers": 246034
           }
         ]
       },
@@ -61293,7 +61446,7 @@
             "id": "2853239091",
             "title": "Warband Upgrade Ultimate",
             "updated": "2026-11-28",
-            "subscribers": 170717
+            "subscribers": 170716
           }
         ]
       },
@@ -63126,7 +63279,7 @@
             "title": "Wyccc的更多建筑槽位 （More Building Slot）",
             "unlisted": false,
             "updated": "2026-09-30",
-            "subscribers": 8518
+            "subscribers": 8517
           }
         ]
       },
@@ -63881,7 +64034,7 @@
             "id": "3746626798",
             "title": "zeta0080's Beautiful Slaanesh heroes",
             "updated": "2026-06-20",
-            "subscribers": 5495
+            "subscribers": 5494
           }
         ]
       },
@@ -63943,7 +64096,7 @@
             "id": "3793414250",
             "title": "zeta0080's Khalida Reborn!",
             "updated": "2026-09-03",
-            "subscribers": 3301
+            "subscribers": 3300
           }
         ]
       },
@@ -64006,7 +64159,7 @@
             "id": "3808748835",
             "title": "Zeta0080's Khalida reskin Stockings Version",
             "updated": "2026-09-26",
-            "subscribers": 4133
+            "subscribers": 4134
           }
         ]
       },
@@ -65029,7 +65182,7 @@
             "id": "3376917062",
             "title": "堕落升魔 (Corrupted Ascension)",
             "updated": "2026-10-23",
-            "subscribers": 19105
+            "subscribers": 19104
           }
         ]
       },
@@ -65724,7 +65877,7 @@
             "id": "3552538974",
             "title": "英灵召唤 (Summon Servant)",
             "updated": "2026-10-12",
-            "subscribers": 17383
+            "subscribers": 17384
           }
         ]
       },
