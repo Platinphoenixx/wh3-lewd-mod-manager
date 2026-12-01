@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { importPlan, parseCaModdata, parseTwmods, parseWh3mm, profileFromImport } from './importlist'
+import { importPlan, parseCaModdata, parseTwmods, parseWh3mm, profileFromImport, withWorkshopIds } from './importlist'
 import { resolveProfile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
@@ -38,6 +38,26 @@ describe('mod list import', () => {
     expect(s.map((x) => x.label)).toEqual(['WH3 Mod Manager – current mod list', 'WH3 Mod Manager – preset “Mine”'])
     expect(s[0].mods).toEqual([{ pack: 'a.pack', steamId: '5' }])
     expect(s[1].mods).toEqual([{ pack: 'c.pack', steamId: '777' }])
+  })
+
+  it('reads the WH3 Mod Manager 2.33+ config (configVersion 3): enabled unless isEnabled is false', () => {
+    const cfg = { configVersion: 3, games: { wh3: {
+      currentPreset: { name: '', mods: [{ name: 'off.pack', isEnabled: false }, { name: 'b.pack' }, { name: 'a.pack' }] },
+      presets: [{ name: 'On Last Game Launch', mods: [{ name: 'c.pack' }, { name: 'd.pack', isEnabled: false }] }]
+    }, wh2: { currentPreset: { mods: [{ name: 'wh2.pack' }] } } } }
+    const s = parseWh3mm(JSON.stringify(cfg))
+    expect(s.map((x) => x.label)).toEqual(['WH3 Mod Manager – current mod list', 'WH3 Mod Manager – preset “On Last Game Launch”'])
+    expect(s[0].mods).toEqual([{ pack: 'a.pack', steamId: undefined }, { pack: 'b.pack', steamId: undefined }])
+    expect(s[1].mods.map((m) => m.pack)).toEqual(['c.pack'])
+  })
+
+  it('gives packs without Workshop id the id of the one installed item that holds them', () => {
+    const src = [{ id: 'x', label: 'x', mods: [{ pack: 'A.pack' }, { pack: 'twice.pack' }, { pack: 'own.pack' }, { pack: 'b.pack', steamId: '9' }] }]
+    const installed = [
+      { file: 'a.pack', source: 'workshop', steamId: '1' }, { file: 'twice.pack', source: 'workshop', steamId: '2' },
+      { file: 'twice.pack', source: 'workshop', steamId: '3' }, { file: 'own.pack', source: 'data' }, { file: 'b.pack', source: 'workshop', steamId: '4' }
+    ]
+    expect(withWorkshopIds(src, installed)[0].mods).toEqual([{ pack: 'A.pack', steamId: '1' }, { pack: 'twice.pack' }, { pack: 'own.pack' }, { pack: 'b.pack', steamId: '9' }])
   })
 
   it('orders the WH3 Mod Manager list by name, a mod with a load order at its place', () => {

@@ -8,7 +8,7 @@ import type { FileHint } from '@shared/install'
 import { DEFAULTS, type FlagDecision, type GameScan, type RelayContribution, type RelayFlag, type RelayReport, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
-import { parseCaModdata, parseTwmods, parseWh3mm, type ImportSource } from '@shared/importlist'
+import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
 import type { Contribution, NewsSeen, SharedRecord, UserRule } from '@shared/community'
 import type { Profile } from '@shared/profile'
 import type { LaunchSnapshot } from '@shared/report'
@@ -256,7 +256,8 @@ ipcMain.handle('game:scan', () => currentScan())
 ipcMain.handle('import:sources', async () => {
   const out: ImportSource[] = []
   // The CA launcher is a Windows program (on Linux it ran inside the game's Proton prefix); the WH3 Mod Manager may be native.
-  const caData = gameAppData(await currentScan(), app.getPath('appData'))
+  const scan = await currentScan()
+  const caData = gameAppData(scan, app.getPath('appData'))
   const ca = caData ? join(caData, 'The Creative Assembly', 'Launcher', '20190104-moddata.dat') : ''
   try {
     const mods = parseCaModdata(await readFile(ca, 'utf8'))
@@ -265,7 +266,7 @@ ipcMain.handle('import:sources', async () => {
   try {
     out.push(...parseWh3mm(await readFile(join(app.getPath('appData'), 'wh3mm', 'config.json'), 'utf8')))
   } catch { /* no WH3 Mod Manager */ }
-  return out
+  return withWorkshopIds(out, scan.packs)
 })
 ipcMain.handle('import:twmods', async (e) => {
   const pick = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, {

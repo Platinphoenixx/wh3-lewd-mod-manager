@@ -20,6 +20,21 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.2.8
+
+**WH3 Lewd Mod Manager 0.2.8 – mod lists of the WH3 Mod Manager can be imported again. 18+ only.**
+
+- *Bring it from another launcher*: newer versions of the WH3 Mod Manager (2.33 and later) save their mod lists in a new
+  way, so the app showed none of them. It reads both the old and the new way now: the current list and every preset.
+  Its newer lists name only the pack files, so the app takes each mod's Workshop item from the mods you have installed.
+  (Thanks for the report!)
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
+
 ## Notes for 0.2.7
 
 **WH3 Lewd Mod Manager 0.2.7 – installed mods are recognised again. 18+ only.**

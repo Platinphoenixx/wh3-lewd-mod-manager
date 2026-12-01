@@ -45,11 +45,23 @@ export function parseCaModdata(json: string): ImportedMod[] {
     .map((m) => ({ pack: fileOf(m.packfile!), steamId: workshopIdOf(m.packfile!) }))
 }
 
-/** Presets of the WH3 Mod Manager (…/wh3mm/config.json): the current list and every named preset. */
+/**
+ * Presets of the WH3 Mod Manager (…/wh3mm/config.json): the current list and every named preset. Up to its version 2.32
+ * the lists sit in `gameToCurrentPreset`/`gameToPresets` with full mod records (`isEnabled: true`, Workshop id, path);
+ * from 2.33 (`configVersion: 3`) in `games.wh3.currentPreset`/`presets`, and a mod is only `{ name }` – enabled unless
+ * it says `isEnabled: false` – so its Workshop id comes from the installed packs (`withWorkshopIds`).
+ */
 export function parseWh3mm(json: string): ImportSource[] {
   type Mm = { name: string; path?: string; workshopId?: string; isEnabled?: boolean; loadOrder?: number }
   type Preset = { name?: string; mods?: Mm[] }
-  const c = JSON.parse(json) as { gameToCurrentPreset?: { wh3?: Preset }; gameToPresets?: { wh3?: Preset[] } }
+  const c = JSON.parse(json) as {
+    gameToCurrentPreset?: { wh3?: Preset }; gameToPresets?: { wh3?: Preset[] }
+    games?: { wh3?: { currentPreset?: Preset; presets?: Preset[] } }
+  }
+  const slim = !!c.games?.wh3
+  const current = slim ? c.games!.wh3!.currentPreset : c.gameToCurrentPreset?.wh3
+  const presets = (slim ? c.games!.wh3!.presets : c.gameToPresets?.wh3) ?? []
+  const enabled = (m: Mm) => (slim ? m.isEnabled !== false : !!m.isEnabled)
   // Its array is in no particular order: mods load by name, and one with a `loadOrder` goes to that place.
   const inOrder = (list: Mm[]) => {
     const key = (m: Mm) => m.name.toLowerCase()
@@ -58,13 +70,33 @@ export function parseWh3mm(json: string): ImportSource[] {
     return out
   }
   const mods = (p: Preset) =>
-    inOrder((p.mods ?? []).filter((m) => m.isEnabled)).map((m) => ({ pack: m.name, steamId: m.workshopId || (m.path ? workshopIdOf(m.path) : undefined) }))
+    inOrder((p.mods ?? []).filter((m) => m.name && enabled(m))).map((m) => ({ pack: m.name, steamId: m.workshopId || (m.path ? workshopIdOf(m.path) : undefined) }))
   const out: ImportSource[] = []
-  if (c.gameToCurrentPreset?.wh3) out.push({ id: 'wh3mm:current', label: 'WH3 Mod Manager – current mod list', mods: mods(c.gameToCurrentPreset.wh3) })
-  for (const [i, p] of (c.gameToPresets?.wh3 ?? []).entries()) {
+  if (current) out.push({ id: 'wh3mm:current', label: 'WH3 Mod Manager – current mod list', mods: mods(current) })
+  for (const [i, p] of presets.entries()) {
     out.push({ id: `wh3mm:${i}`, label: `WH3 Mod Manager – preset “${p.name || i + 1}”`, mods: mods(p) })
   }
   return out.filter((s) => s.mods.length)
+}
+
+/**
+ * Gives a listed pack without Workshop id the id of the installed Workshop item that holds a pack of that name (the WH3
+ * Mod Manager's newer lists name packs only), so the profile counts it as that item. A name two items share stays as it is.
+ */
+export function withWorkshopIds(sources: ImportSource[], installed: { file: string; source: string; steamId?: string }[]): ImportSource[] {
+  const ids = new Map<string, Set<string>>()
+  for (const p of installed) {
+    if (p.source !== 'workshop' || !p.steamId) continue
+    const k = p.file.toLowerCase()
+    ids.set(k, (ids.get(k) ?? new Set()).add(p.steamId))
+  }
+  return sources.map((s) => ({
+    ...s,
+    mods: s.mods.map((m) => {
+      const found = m.steamId ? undefined : ids.get(m.pack.toLowerCase())
+      return found?.size === 1 ? { ...m, steamId: [...found][0] } : m
+    })
+  }))
 }
 
 /** Profile key for an imported mod: its catalog mod when known, else an own-mod key. */
