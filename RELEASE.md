@@ -20,6 +20,23 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.2.7
+
+**WH3 Lewd Mod Manager 0.2.7 – installed mods are recognised again. 18+ only.**
+
+- A Workshop mod that the catalog knew twice (a tool the community lists name, and the same mod suggested by a player) now
+  shows as installed once you have it. Rotate Lords and Heroes kept asking to *Subscribe* although it was there. (Thanks
+  for the report!)
+- Mods players suggest from the app get their pack names, so the app recognises them right away.
+- A mod for which 3 or more players reported that the game stopped while loading its data is no longer suggested,
+  unless a launch test since the last big game update reached the main menu with it.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
+
 ## Notes for 0.2.6
 
 **WH3 Lewd Mod Manager 0.2.6 – mods nobody can get any more. 18+ only.**
