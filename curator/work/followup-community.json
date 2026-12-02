@@ -13,6 +13,18 @@
       "knownIssues+": [
         "With Community Beastmen (Extended list, game 9.0.5) a player saw badly deformed unit models and the ammunition bar on melee units such as Ungor Spearmen; switched off, the campaign ran fine (report with screenshots, 2026-11-19)."
       ]
+    },
+    {
+      "id": "ll-42028",
+      "knownIssues+": [
+        "In a campaign as Miao Ying (Readman's and KPW's Miao lists include ATB) ATB can fire dilemmas meant for the AI Alarielle faction. The mod's author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" for this and has not tested it himself (author on Discord, 2026-12-02)."
+      ]
+    },
+    {
+      "id": "dc-dust-atb-play-as-miao-override",
+      "knownIssues+": [
+        "Unofficial: ATB's author names it as the way to play Miao Ying with ATB but has not tested it himself (2026-12-02); no launch test by this catalog either."
+      ]
     }
   ]
 }

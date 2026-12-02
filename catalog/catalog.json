@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T00:19:26+00:00",
+  "generatedAt": "2026-12-02T19:36:37+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-02T00:19:20+00:00",
+      "fetchedAt": "2026-12-01T10:43:51+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -7986,6 +7986,7 @@
         "Corruption progression can stall because Lazy's dilemma queue does not count turns in which a manual battle was fought; workaround: set the MCT option so one scene triggers every turn.",
         "Vaeri's skill tree was reworked for 9.0 and skill points of old saves can be partly refunded or lost (CA changed the parameters of cm:remove_skill_point). readmans_old_vaeri.pack (shared on Discord 2026-09-27, no guarantee) may restore her old skills on a save that has not passed more turns.",
         "Selecting or fighting the starting Slaanesh army near Gaean Vale (in the Morathi start, the army that spawns next to Gaen Vale) can freeze or crash the game; the author cannot reproduce it reliably and the cause is unknown (still reported 2026-11-01, though one player says it no longer happens).",
+        "In a campaign as Miao Ying (Readman's and KPW's Miao lists include ATB) ATB can fire dilemmas meant for the AI Alarielle faction. The mod's author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" for this and has not tested it himself (author on Discord, 2026-12-02).",
         "3.0 needs a new save",
         "Crash 'first invalid database record is a high elf unit': force Corrupted Landmarks to update (delete local file, resubscribe)",
         "Great Ritual of Nagash end mission cannot be completed with stage 7 Alarielle (2026-10-31)",
@@ -43773,6 +43774,9 @@
           "Not official yet (ATB's author, 2026-11-14)."
         ]
       },
+      "knownIssues": [
+        "Unofficial: ATB's author names it as the way to play Miao Ying with ATB but has not tested it himself (2026-12-02); no launch test by this catalog either."
+      ],
       "changesData": true
     },
     {
@@ -68968,7 +68972,15 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+        }
+      ]
     },
     {
       "id": "readman-miao-late",
@@ -69452,7 +69464,15 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+        }
+      ]
     },
     {
       "id": "readman-morathi",
@@ -71788,7 +71808,15 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+        }
+      ]
     },
     {
       "id": "kpw-azazel-archaon-belakor-sigvald-daemon-pr",
@@ -77174,7 +77202,15 @@
         "up": 1,
         "down": 0
       },
-      "uses": 4
+      "uses": 4,
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+        }
+      ]
     },
     {
       "id": "community-f2517f09072e",
@@ -78192,7 +78228,15 @@
         ],
         "corrected": true
       },
-      "uses": 6
+      "uses": 6,
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+        }
+      ]
     },
     {
       "id": "community-2237b60d5e2d",

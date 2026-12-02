@@ -1,4 +1,13 @@
 {
+  "characterTips": {
+    "_comment": "A hint for every list that plays the character and has the target mod (templates, guides, shared setups): shown as 'Good to know' on the character's page and in Play's review (build_catalog.py character_tips).",
+    "Miao Ying": [
+      {
+        "target": {"mod": "ll-42028"},
+        "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+      }
+    ]
+  },
   "characterAvoid": {
     "_comment": "Mods that run against playing a character; every list that plays the character avoids them (build_catalog.py character_avoid).",
     "Azazel": [

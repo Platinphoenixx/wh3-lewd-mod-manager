@@ -526,6 +526,28 @@ def character_avoid(man: dict, mods: dict, presets: list) -> None:
             p["avoid"] = (p.get("avoid") or []) + [x for x in rules if x["target"]["mod"] not in have]
 
 
+def character_tips(man: dict, mods: dict, presets: list) -> None:
+    """manual.json `characterTips`: a hint for every list that plays a character and has the target mod (ATB in Miao
+    Ying's lists can fire dilemmas for the AI Alarielle faction), as `Preset.tips` – "Good to know" on the character's
+    page and, while the profile has the mod, in Play's review. Shared setups get it too, so nobody adds it per list."""
+    for character, items in (man.get("characterTips") or {}).items():
+        if character.startswith("_"):
+            continue
+        for p in presets:
+            # A list may name the character shorter ("Miao" for "Miao Ying").
+            same = lambda c: c.lower() == character.lower() or character.lower().startswith(c.lower() + " ") or c.lower().startswith(character.lower() + " ")
+            if not any(same(c) for c in p.get("playAs") or []):
+                continue
+            has = {(e.get("target") or {}).get("mod") for e in p.get("entries") or []}
+            tips = p.get("tips") or []
+            for x in items:
+                t = x["target"].get("mod")
+                if t in mods and t in has and not any(y["target"] == x["target"] and y["text"] == x["text"] for y in tips):
+                    tips.append({"target": x["target"], "text": x["text"]})
+            if tips:
+                p["tips"] = tips
+
+
 def wiki_spellings(mods: dict, presets: list) -> None:
     """Lords' names as the game writes them (work/vanilla-lords.json, from the Total War wiki): the sources spell them
     "Bel'akor", "Belakor" or "N'kari"; a name in a playable character or a template's name that differs from a lord's only
@@ -1757,6 +1779,7 @@ def main():
 
     wiki_spellings(mods, presets)
     character_avoid(man, mods, presets)
+    character_tips(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
     gone_needs(mods)
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
