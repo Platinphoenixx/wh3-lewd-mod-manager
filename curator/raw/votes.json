@@ -85,7 +85,7 @@
    "campaign": 1,
    "content": 1
   },
-  "up": 70
+  "up": 76
  },
  "readman-alarielle-late": {
   "down": 0,
@@ -96,14 +96,14 @@
   "reasons": {
    "content": 1
   },
-  "up": 18
+  "up": 19
  },
  "readman-miao-early": {
   "down": 2,
   "reasons": {
    "start": 2
   },
-  "up": 47
+  "up": 48
  },
  "readman-miao-late": {
   "down": 0,
@@ -115,14 +115,14 @@
    "content": 1,
    "start": 1
   },
-  "up": 18
+  "up": 20
  },
  "readman-sigvald-early": {
   "down": 2,
   "reasons": {
    "campaign": 2
   },
-  "up": 2
+  "up": 3
  },
  "readman-slaanesh-daemons-early": {
   "down": 1,
@@ -137,11 +137,11 @@
    "campaign": 6,
    "content": 1
   },
-  "up": 14
+  "up": 16
  },
  "setup-beastmen": {
   "down": 0,
-  "up": 21
+  "up": 23
  },
  "setup-corrupted-ascension": {
   "down": 0,
@@ -152,7 +152,10 @@
   "up": 8
  },
  "setup-imrik": {
-  "down": 0,
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
   "up": 6
  },
  "vanilla-elspeth-von-draken": {
