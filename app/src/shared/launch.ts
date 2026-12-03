@@ -89,7 +89,7 @@ export function pickVariants(all: InstalledPack[], groups: Map<string, string[]>
  * Of a mod's pick-one variants only one is loaded (see `pickVariants`).
  */
 export function planLaunch(
-  entries: { key: string; name: string; pack?: string; packs?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string> }[],
+  entries: { key: string; name: string; pack?: string; packs?: string[]; exact?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string> }[],
   packsFor: (key: string) => InstalledPack[]
 ): LaunchPlan {
   const packs: InstalledPack[] = []
@@ -100,6 +100,8 @@ export function planLaunch(
     // A template names the exact packs; other installed packs of the same mod (variants) stay out.
     const named = (e.packs ?? (e.pack ? [e.pack] : [])).map((p) => p.toLowerCase())
     const exact = named.length ? all.filter((p) => named.includes(p.file.toLowerCase())) : []
+    // A pack a mod in the profile needs exactly has to be there itself; another version would stop the game.
+    if (e.exact?.some((x) => !all.some((p) => p.file.toLowerCase() === x.toLowerCase()))) { missing.push(e.name); continue }
     const found = exact.length ? exact : pickVariants(all, e.groups ?? new Map(), e.chosen)
     if (found.length) packs.push(...found)
     else missing.push(e.name)

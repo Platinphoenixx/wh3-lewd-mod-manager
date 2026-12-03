@@ -1978,7 +1978,10 @@
    "steamIds": [],
    "loversLab": [],
    "requires": [
-    "Community Beastmen (LL 46165)",
+    {
+     "ref": "Community Beastmen (LL 46165)",
+     "pack": "new_community_beastmen.pack"
+    },
     "Marks of the Wild - Unit Upgrades for the Beastmen (Steam 2866545631)"
    ],
    "recommends": [],
@@ -1987,7 +1990,9 @@
    "playAs": [],
    "phase": "",
    "status": "active",
-   "knownIssues": [],
+   "knownIssues": [
+    "Needs the full version of Community Beastmen (new_community_beastmen.pack): its one table row gives Marks of the Wild's upgrades the slave resource bst_khazrak_slave, which only the full version has. With only the Light version loaded the game stops while loading its database (read from the packs, 2026-12-04)."
+   ],
    "notes": "Submod for 'Marks of the Wild - Unit Upgrades for the Beastmen' that lets its upgrades use the slaves Community Beastmen gives; pinned by the Community Beastmen author (2025-12-20).",
    "kind": "submod"
   },

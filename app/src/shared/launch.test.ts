@@ -48,6 +48,18 @@ describe('planLaunch', () => {
     const plan = planLaunch([{ key: 'mod:loi', name: 'Loi', pack: '@@ B Loi variant.pack' }], () => variants)
     expect(plan.packs.map((p) => p.file)).toEqual(['@@ B Loi variant.pack'])
   })
+
+  it('never loads another version for a pack a mod needs exactly: the entry is missing instead', () => {
+    const groups = new Map([['v', ['community_beastmen_light.pack', 'new_community_beastmen.pack']]])
+    const entry = { key: 'mod:cb', name: 'Community Beastmen', pack: 'new_community_beastmen.pack', packs: ['new_community_beastmen.pack'], groups }
+    const light = [data('community_beastmen_light.pack')]
+    expect(planLaunch([entry], () => light).packs.map((p) => p.file)).toEqual(['community_beastmen_light.pack'])
+    const strict = planLaunch([{ ...entry, exact: ['new_community_beastmen.pack'] }], () => light)
+    expect(strict.packs).toEqual([])
+    expect(strict.missing).toEqual(['Community Beastmen'])
+    const both = planLaunch([{ ...entry, exact: ['new_community_beastmen.pack'] }], () => [...light, ws('new_community_beastmen.pack', '3476784883')])
+    expect(both.packs.map((p) => p.file)).toEqual(['new_community_beastmen.pack'])
+  })
 })
 
 describe('pickVariants', () => {

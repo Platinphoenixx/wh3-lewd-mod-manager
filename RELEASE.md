@@ -20,6 +20,21 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.2.9
+
+**WH3 Lewd Mod Manager 0.2.9 – no more database stop from the wrong Community Beastmen version. 18+ only.**
+
+- A mod that needs one exact version of another mod now gets exactly that version. Before, the app counted any installed
+  version as good enough: with only the Light version of Community Beastmen installed, *Beastmen – Extended* started with
+  the Light pack, and dd_bst (Community Beastmen slaves for Marks of the Wild), which needs the full version, stopped the
+  game while loading. Now the install step asks for the full version and the game starts with it. (Thanks for the report!)
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
+
 ## Notes for 0.2.8
 
 **WH3 Lewd Mod Manager 0.2.8 – mod lists of the WH3 Mod Manager can be imported again. 18+ only.**

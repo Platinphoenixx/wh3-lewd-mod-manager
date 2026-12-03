@@ -71,6 +71,11 @@ export interface ResolvedEntry {
   steamId?: string
   from?: 'steam' | 'download'
   requiredBy?: string
+  /**
+   * Packs this entry must load as named: one a mod in the profile needs exactly (`Relation.pack`: dd_bst needs Community
+   * Beastmen's full version). Another installed version of the same pick-one group does not stand in for it.
+   */
+  exact?: string[]
   /** Set by the install step: the download packs of the mod still missing (all are fetched in one go). */
   need?: string[]
 }
@@ -446,6 +451,7 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
       if (r.kind !== 'requires' || !r.pack || r.condition) continue
       const dep = entries.find((x) => x.key === targetKey(r.target))
       if (!dep || listed.has(dep.key)) continue
+      if (!dep.exact?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.exact = [...(dep.exact ?? []), r.pack]
       // A template entry keeps its packs and gets the needed one too; an added mod loads just that version.
       if (dep.origin === 'base') { if (!dep.packs?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.packs = [...(dep.packs ?? []), r.pack] }
       else { dep.pack = r.pack; dep.packs = [r.pack] }

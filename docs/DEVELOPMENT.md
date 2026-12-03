@@ -165,7 +165,9 @@ community contributions. App UI and catalog texts are English.
     version, the first of its pick-one group, from its download, not the Steam full version; a pack posted elsewhere than its mod's page has `PackRef.url`, e.g. Soil's Kislev units on
     Discord, and is fetched from there); every missing Workshop item of a mod is subscribed in one go, and every missing download pack of a mod is asked for in one
     LoversLab/Nexus window (`packsToFetch`: a page with one file per pack, e.g. a base pack and six stage packs). The row names what a mod still lacks (`neededParts`: "Hair (one of 4)"), and a Nexus window says after each file what is still needed; another version of a part counts as done (`hintsLeft`), and a pack a list names from a pick-one group counts as installed when another
-    version of that group is (Ensign Loi from the Workshop for a list that names the LoversLab copy; the launch loads the installed one). Discord drops a
+    version of that group is (Ensign Loi from the Workshop for a list that names the LoversLab copy; the launch loads the installed one) – except a pack a mod in the profile needs exactly (`Relation.pack` →
+    `ResolvedEntry.exact`: dd_bst needs Community Beastmen's full version, its Light pack would stop the game), which must be
+    installed itself. Discord drops a
     leading "@"/"!" from attached file names, so the installer gives such a pack its catalog name back
     (`catalogPackName`), and a pack the catalog marks optional for the mod never overwrites a file already in data (the old
     Soil asset pack vs. its fixed re-upload of the same name). A reskin the player adds goes on top of the load order
@@ -347,7 +349,8 @@ replacing a field never swallows them. When manual.json replaces a field a follo
 build lists it in `work/report.md`; an entry marks a replacement it means with `"_replaces": ["packs"]`. `followup-discord.json` holds the facts of the Discord pass (2026-11-02: the mod's author, a
 Modder-role member or several players; never a single report). Relations and known issues from `discord-mods.json` are
 added after the layers, so fix those in that file; a requirement that only holds in a case is written
-`{"ref": "...", "condition": "..."}` there. A Workshop id a post links that belongs to a tool the catalog knows (Variant
+`{"ref": "...", "condition": "..."}` there, one that needs exactly one pack of a mod with versions
+`{"ref": "...", "pack": "x.pack"}` (`Relation.pack`). A Workshop id a post links that belongs to a tool the catalog knows (Variant
 Selector, MCT) never becomes one of the mod's own items. Texts (`description`, `summary`, `recommendedFor`, `features`) come from `desc-*.json`, which win
 over all layers – fix texts there.
 - `curator/analyze_pack.py` – reads a mod's .pack files (index + reference files only): file list,

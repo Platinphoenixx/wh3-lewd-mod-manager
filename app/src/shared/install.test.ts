@@ -182,6 +182,16 @@ describe('missingPacks', () => {
     expect(missingPacks(loi, '@@All_Loi_Variant_selector.pack', [{ file: '@@All_Loi_Variant_selector_steam.pack' }])).toEqual([])
     expect(missingPacks(loi, '@@All_Loi_Variant_selector.pack', []).map((p) => p.file)).toEqual(['@@All_Loi_Variant_selector.pack'])
   })
+
+  it('does not count another version of a pack a mod in the profile needs exactly (Community Beastmen full, not Light)', () => {
+    const cb = { ...mod('cb', {}), packs: [
+      { file: 'community_beastmen_light.pack', from: 'download' as const, exclusiveGroup: 'v' },
+      { file: 'new_community_beastmen.pack', from: 'steam' as const, steamId: '3476784883', exclusiveGroup: 'v' }] }
+    const light = [{ file: 'community_beastmen_light.pack' }]
+    expect(missingPacks(cb, 'new_community_beastmen.pack', light)).toEqual([])
+    expect(missingPacks(cb, 'new_community_beastmen.pack', light, ['new_community_beastmen.pack']).map((p) => p.file)).toEqual(['new_community_beastmen.pack'])
+    expect(missingPacks(cb, 'new_community_beastmen.pack', [...light, { file: 'new_community_beastmen.pack' }], ['new_community_beastmen.pack'])).toEqual([])
+  })
 })
 
 describe('catalogPackName', () => {

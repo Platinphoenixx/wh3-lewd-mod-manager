@@ -1147,8 +1147,10 @@ def main():
         return None
 
     for mid, kind, raw in dc_pending:
-        # {"ref": "...", "condition": "..."}: a requirement that only holds in a case (e.g. one campaign).
+        # {"ref": "...", "condition": "..."}: a requirement that only holds in a case (e.g. one campaign);
+        # {"ref": "...", "pack": "x.pack"}: it needs exactly that pack of a mod with versions (Relation.pack).
         cond = raw.get("condition") if isinstance(raw, dict) else None
+        need_pack = raw.get("pack") if isinstance(raw, dict) else None
         raw = raw["ref"] if isinstance(raw, dict) else raw
         t = parse_ref(raw)
         if t == {"mod": mid}:  # "Do not combine ATB and X" names the mod itself: it is a rule, not a link
@@ -1162,7 +1164,7 @@ def main():
             unresolved.append(f"{mid} {kind}: Freitext '{raw}' (als installNote übernommen)")
             continue
         mods[mid]["relations"].append({"kind": kind, "target": t, "note": raw, **({"condition": cond} if cond else {}),
-                                       "source": {"type": "discord"}})
+                                       **({"pack": need_pack} if need_pack else {}), "source": {"type": "discord"}})
 
     kpw_path = CURATOR / "work" / "kpw.json"
     kpw = load(kpw_path) if kpw_path.exists() else {"docs": [], "steamNames": {}}

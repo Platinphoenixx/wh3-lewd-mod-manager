@@ -58,8 +58,9 @@ export function installSourceFor(
  * only some of them (e.g. Kerberos' shared assets without the main ATB pack) is not installed. A named pack of a pick-one
  * group is there when any version of that group is installed.
  */
-export function missingPacks(mod: Mod | undefined, templatePacks: string | string[] | undefined, installed: { file: string }[]): PackRef[] {
+export function missingPacks(mod: Mod | undefined, templatePacks: string | string[] | undefined, installed: { file: string }[], exact: string[] = []): PackRef[] {
   const have = new Set(installed.map((p) => p.file.toLowerCase()))
+  const strict = new Set(exact.map((p) => p.toLowerCase()))
   const out: PackRef[] = []
   const listed = (Array.isArray(templatePacks) ? templatePacks : templatePacks ? [templatePacks] : []).filter((p) => /\.pack$/i.test(p))
   let named: PackRef | undefined
@@ -67,8 +68,8 @@ export function missingPacks(mod: Mod | undefined, templatePacks: string | strin
     const ref = mod?.packs.find((p) => p.file.toLowerCase() === t.toLowerCase())
     named ??= ref
     // Another version of the same pick-one group counts (the Steam copy of a mod the list names from LoversLab):
-    // the launch loads the version that is installed.
-    const otherVersion = !!ref?.exclusiveGroup && !!mod?.packs.some((p) => p.exclusiveGroup === ref.exclusiveGroup && have.has(p.file.toLowerCase()))
+    // the launch loads the version that is installed. Not for a pack a mod in the profile needs exactly (`exact`).
+    const otherVersion = !strict.has(t.toLowerCase()) && !!ref?.exclusiveGroup && !!mod?.packs.some((p) => p.exclusiveGroup === ref.exclusiveGroup && have.has(p.file.toLowerCase()))
     if (!have.has(t.toLowerCase()) && !otherVersion) out.push(ref ?? { file: t, from: 'download' })
   }
   const groups = new Map<string, PackRef[]>()

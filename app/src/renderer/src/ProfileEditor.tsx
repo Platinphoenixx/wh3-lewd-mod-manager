@@ -187,7 +187,7 @@ export function ProfileEditor({ profile, preset, onChange, onDelete }: {
   const missingEntries = resolved.entries.flatMap((e) => {
     if (goneMod(e.key)) return []
     const t = parseTargetKey(e.key)
-    const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [])
+    const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [], e.exact)
     const downloads = lack.filter((p) => !(p.from === 'steam' && p.steamId)).map((p) => p.file)
     const first = !installed.has(e.key) ? { ...e, need: downloads }
       : lack.length ? { ...e, pack: lack[0].file, steamId: lack[0].steamId ?? (lack[0].from === 'steam' ? e.steamId : undefined), from: lack[0].from, need: downloads }
@@ -482,7 +482,7 @@ export function ProfileEditor({ profile, preset, onChange, onDelete }: {
   }
   const launch = useMemo(
     () => planLaunch(
-      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, groups: groupsOf(o.key), chosen: profile.variants?.[o.key] })),
+      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, exact: byKey.get(o.key)?.exact, groups: groupsOf(o.key), chosen: profile.variants?.[o.key] })),
       (k) => installed.get(k) ?? []
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps

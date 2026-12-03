@@ -126,6 +126,8 @@ describe('resolveProfile', () => {
       mod('sla', { relations: [{ kind: 'requires', target: { mod: 'beasts' }, pack: 'full.pack', source: src }] })] }
     const r = resolveProfile(c, buildIndex(c), preset, { extras: ['mod:sla'], removed: [] })
     expect(r.entries.find((e) => e.key === 'mod:beasts')?.packs).toEqual(['full.pack'])
+    // No other version stands in for it (dd_bst needs a resource only Community Beastmen's full version has).
+    expect(r.entries.find((e) => e.key === 'mod:beasts')?.exact).toEqual(['full.pack'])
   })
 
   it('applies a requirement tied to one of its own packs when that pack is loaded', () => {
