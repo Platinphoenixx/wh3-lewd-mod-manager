@@ -5,7 +5,7 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
-import { DEFAULTS, type FlagDecision, type GameScan, type RelayContribution, type OwnTip, type RelayFlag, type RelayReport, type RelayTip, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
+import { DEFAULTS, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
@@ -237,12 +237,12 @@ ipcMain.handle('news:save', (_e, seen: NewsSeen) => writeJson('news-seen.json', 
 ipcMain.handle('game:settings', async () => readGameSettings(prefsFile(lastScan ?? (await currentScan()), app.getPath('appData'))))
 ipcMain.handle('game:setSettings', async (_e, changes: Record<string, number>) =>
   writeGameSettings(prefsFile(lastScan ?? (await currentScan()), app.getPath('appData')), changes))
-// Players' tips on a catalog mod (relay /tip): sending, "helpful" votes and reports, and editing or deleting one's own.
-ipcMain.handle('relay:tip', async (_e, t: RelayTip) => relay('/tip', { ...t, app: app.getVersion(), installId: await installId() }))
-ipcMain.handle('relay:tipVote', async (_e, v: { tip: string; vote: 'up' | 'down' | 'report' | 'none' }) => relay('/tip/vote', { ...v, installId: await installId() }))
-ipcMain.handle('relay:tipEdit', async (_e, t: { id: string; text?: string; remove?: boolean }) => relay('/tip/edit', { ...t, installId: await installId() }))
-ipcMain.handle('tips:list', () => readJson<OwnTip[]>('my-tips.json', []))
-ipcMain.handle('tips:save', (_e, list: OwnTip[]) => writeJson('my-tips.json', list))
+// Players' hints on a catalog mod (relay /hint): sending, "helpful" votes and reports, and editing or deleting one's own.
+ipcMain.handle('relay:hint', async (_e, t: RelayHint) => relay('/hint', { ...t, app: app.getVersion(), installId: await installId() }))
+ipcMain.handle('relay:hintVote', async (_e, v: { hint: string; vote: 'up' | 'down' | 'report' | 'none' }) => relay('/hint/vote', { ...v, installId: await installId() }))
+ipcMain.handle('relay:hintEdit', async (_e, t: { id: string; text?: string; remove?: boolean }) => relay('/hint/edit', { ...t, installId: await installId() }))
+ipcMain.handle('hints:list', () => readJson<OwnHint[]>('my-hints.json', []))
+ipcMain.handle('hints:save', (_e, list: OwnHint[]) => writeJson('my-hints.json', list))
 ipcMain.handle('relay:flag', async (_e, f: RelayFlag) => relay('/flag', { ...f, app: app.getVersion(), installId: await installId() }))
 ipcMain.handle('dialog:saveText', async (e, name: string, text: string) => {
   const pick = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender)!, {

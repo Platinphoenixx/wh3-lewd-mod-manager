@@ -7,7 +7,7 @@ import { CreatorSection } from './Creators'
 import { ModActions } from './ModActions'
 import type { InstalledPack } from '@shared/api'
 import { useEscape } from './escape'
-import { GameSettingsSection, TipsSection } from './Tips'
+import { GameSettingsSection, HintsSection } from './Hints'
 
 const RELATION_TITLE: Record<Relation['kind'], string> = {
   requires: 'Requires',
@@ -196,7 +196,7 @@ export function ModDetail({ id, onClose }: { id: string; onClose(): void }) {
           </section>
         )}
         <GameSettingsSection mod={mod} />
-        <TipsSection mod={mod} />
+        <HintsSection mod={mod} />
 
         <section>
           <h3>Sources</h3>

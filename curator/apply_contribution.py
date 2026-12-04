@@ -10,7 +10,7 @@ or, for local use:
 Without a maintainer:
     --auto-ok        exit 0 when the issue may be accepted without review: a suggested mod whose links all point at
                      Steam, LoversLab or Nexus Mods (the build reads the facts from there, marked as not reviewed)
-    --rejected       a shared setup or a tip a maintainer rejected (closed as not planned): it is no longer shown
+    --rejected       a shared setup or a hint a maintainer rejected (closed as not planned): it is no longer shown
     --refresh-steam  public Workshop data (title, picture, creator) for the Workshop items of suggested mods
 
 build_catalog.py applies community.json on every build (no AI involved).
@@ -24,7 +24,7 @@ from datetime import date
 from pathlib import Path
 
 COMMUNITY = Path(__file__).resolve().parent / "community.json"
-TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "tip"}
+TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint"}
 # Hosts a suggested mod may link to and still be taken without review: the build reads its facts from them.
 TRUSTED_HOSTS = ("steamcommunity.com", "loverslab.com", "nexusmods.com")
 
@@ -47,8 +47,8 @@ def parse_block(body: str) -> dict:
         raise ValueError(f"unknown contribution type: {data.get('type')!r}")
     if data["type"] == "setup" and not data.get("setupId"):
         raise ValueError("setupId is missing")
-    if data["type"] == "tip" and not data.get("tipId"):
-        raise ValueError("tipId is missing")
+    if data["type"] == "hint" and not data.get("hintId"):
+        raise ValueError("hintId is missing")
     if data["type"] == "flag":
         # A flagged rule: the app wrote the maintainer's decision into the block before labelling the issue.
         if not data.get("rule") or data.get("decision") not in DECISIONS:
@@ -103,19 +103,19 @@ def main() -> int:
 
 
 def record_rejected(body: str, url: str, number) -> int:
-    """A shared setup or tip a maintainer closed as not planned: the build leaves it out."""
+    """A shared setup or hint a maintainer closed as not planned: the build leaves it out."""
     data = parse_block(body)
     store = json.loads(COMMUNITY.read_text("utf-8")) if COMMUNITY.exists() else {"accepted": []}
-    if data["type"] == "tip":
+    if data["type"] == "hint":
         rejected = store.setdefault("rejected", [])
-        if not any(r.get("tipId") == data["tipId"] for r in rejected):
-            rejected.append({"type": "tip", "tipId": data["tipId"], "url": url, "issue": number, "date": date.today().isoformat()})
-            store["accepted"] = [e for e in store["accepted"] if not (e.get("type") == "tip" and e.get("tipId") == data["tipId"])]
+        if not any(r.get("hintId") == data["hintId"] for r in rejected):
+            rejected.append({"type": "hint", "hintId": data["hintId"], "url": url, "issue": number, "date": date.today().isoformat()})
+            store["accepted"] = [e for e in store["accepted"] if not (e.get("type") == "hint" and e.get("hintId") == data["hintId"])]
             COMMUNITY.write_text(json.dumps(store, ensure_ascii=False, indent=2), "utf-8")
-        print(f"rejected tip {data['tipId']}")
+        print(f"rejected hint {data['hintId']}")
         return 0
     if data["type"] != "setup":
-        print("only a shared setup or a tip is hidden on rejection")
+        print("only a shared setup or a hint is hidden on rejection")
         return 0
     rejected = store.setdefault("rejected", [])
     if any(r.get("setupId") == data["setupId"] for r in rejected):

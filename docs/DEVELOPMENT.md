@@ -96,18 +96,18 @@ community contributions. App UI and catalog texts are English.
     (localStorage `goodStart:<profile>`), keeps the stop until the next start (`dbStop:<profile>`, `dbstopStore.ts`) and shows a
     card; the load order shows a banner and marks the row ("Switch it off and play", "Report it to the catalog": relay report with
     the signature `dbStopLine`, which the build turns into a known issue from 3 players on, like script errors).
-  - Game settings and players' tips (`renderer/src/Tips.tsx`, `src/shared/gamesettings.ts` + `src/main/gamesettings.ts`, tested;
+  - Game settings and players' hints (`renderer/src/Hints.tsx`, `src/shared/gamesettings.ts` + `src/main/gamesettings.ts`, tested;
     mocks/k1–k3): `Mod.gameSettings` (a setting of the game's `preferences.script.txt` and its lowest level, e.g. Total Warmaidens III:
     `gfx_unit_quality` 3 = Unit Detail Ultra, its author on Nexus) is checked in the install step ("Game settings this list needs") and,
     while something is off, above the load order; "Set it for me" raises only that line of the file and only while Warhammer3.exe is
     not running (`WH3LMM_PREFS` / `WH3LMM_GAME_RUNNING` for tests; on Linux the file is in the Proton prefix). Only the settings in
     `GAME_SETTINGS` can be named (Unit Detail, Unit Size, Texture Quality; the relay and the build list the same keys). Every mod page
-    shows its game settings and "Tips from players" with "Leave a tip…" (General / Load order / Game setting / With another mod;
-    relay `/tip` → GitHub issue labelled `tip`; `/tip/vote` Helpful · Not helpful · Report, one per install and tip;
-    `/tip/edit` changes or deletes one's own, only from the install that wrote it; userData/my-tips.json, localStorage `tipVotes`).
-    The daily job brings them to `raw/tips.json`; `apply_tips` in the build puts them on their mods, checked ones and the most helpful
+    shows its game settings and "Hints from players" with "Leave a hint…" (General / Load order / Game setting / With another mod;
+    relay `/hint` → GitHub issue labelled `hint`; `/hint/vote` Helpful · Not helpful · Report, one per install and hint;
+    `/hint/edit` changes or deletes one's own, only from the install that wrote it; userData/my-hints.json, localStorage `hintVotes`).
+    The daily job brings them to `raw/hints.json`; `apply_hints` in the build puts them on their mods, checked ones and the most helpful
     first: a maintainer's Accept (Review tab) marks one checked, Reject (closed as not planned) hides it, 5 reports hide an unchecked
-    one, a tip changed after it was accepted is unchecked again, and a game setting tip a maintainer accepted or that 5+ players found
+    one, a hint changed after it was accepted is unchecked again, and a game setting hint a maintainer accepted or that 5+ players found
     helpful (80 %+, no report) becomes a `gameSettings` entry (`from: "players"`).
   - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default) or Slaanesh, per PC in localStorage `look`, set on
     `<html data-theme>` before the first render (`main.tsx`); the Slaanesh look is a second set of tokens plus ornaments in
@@ -346,7 +346,7 @@ The project keeps itself current without anyone's manual work or paid service.
   its `setup` issue `accepted`, and gone once a maintainer closes it as not planned; Workshop items it named that the catalog
   (or loose packs it named) has learned since become entries; its free text loses links and markup; `community.json` `setupEdits` lets a maintainer
   correct a setup's shown name and character, e.g. an imported list matched to the wrong character's template) and `votes`
-  to every template. Players' tips on mods come along the same way (`raw/tips.json`, see Game settings and players' tips).
+  to every template. Players' hints on mods come along the same way (`raw/hints.json`, see Game settings and players' hints).
   Commits only when something changed.
 - Apps download only `catalog.json` (asked every two hours, downloaded only when it changed: ETag); they never query LoversLab/Steam/Discord
   except for showing images. Sending (reports, contributions, setups, votes) goes to the relay only when the player does it.

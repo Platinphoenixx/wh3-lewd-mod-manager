@@ -28,7 +28,7 @@ describe('game settings', () => {
 
   it('checks the strictest need per setting against the game', () => {
     const tw3 = mod('tw3', { gameSettings: [{ key: 'gfx_unit_quality', min: 3, reason: 'models stretch', from: 'author' }] })
-    const other = mod('other', { gameSettings: [{ key: 'gfx_unit_quality', min: 2, reason: 'x', from: 'players', tip: 't1' }, { key: 'gfx_unit_size', min: 2, reason: 'y', from: 'author' }] })
+    const other = mod('other', { gameSettings: [{ key: 'gfx_unit_quality', min: 2, reason: 'x', from: 'players', hint: 't1' }, { key: 'gfx_unit_size', min: 2, reason: 'y', from: 'author' }] })
     const r = checkSettings([tw3, other, mod('plain')], parsePrefs(PREFS))
     expect(r.map((c) => [c.key, c.min, c.have, c.ok, c.by.map((b) => b.mod.id)])).toEqual([
       ['gfx_unit_quality', 3, 2, false, ['tw3', 'other']],

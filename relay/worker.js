@@ -15,11 +15,11 @@
  *                       new flag opens a new issue with what came after it
  *   POST /setup/edit    the install that shared a setup changes its name, notes or how far it was played
  *   POST /use           a player made a profile from a setup: counted once per install and setup ("N players use it")
- *   POST /tip           a player's tip on a catalog mod (general, load order, a game setting, with another mod) → stored in KV
- *                       and filed as a GitHub issue (label tip) for the maintainers; shown in the app from the next daily update
- *   POST /tip/vote      "helpful" / "not helpful" / "report" on a tip: one per install and tip ("none" takes it back)
- *   POST /tip/edit      the install that wrote a tip changes its text or deletes it
- *   GET  /setups, /votes, /flags, /tips  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
+ *   POST /hint           a player's hint on a catalog mod (general, load order, a game setting, with another mod) → stored in KV
+ *                       and filed as a GitHub issue (label hint) for the maintainers; shown in the app from the next daily update
+ *   POST /hint/vote      "helpful" / "not helpful" / "report" on a hint: one per install and hint ("none" takes it back)
+ *   POST /hint/edit      the install that wrote a hint changes its text or deletes it
+ *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  * Nothing about the sender is stored: no IP address, no name; votes and setups keep only a salted hash of the
  * app's random install id (so one install has one vote per setup). Cloudflare's rate limiter counts
@@ -47,10 +47,10 @@ export default {
       if (request.method === 'GET' && url.pathname === '/setups') return await exportSetups(request, env)
       if (request.method === 'GET' && url.pathname === '/votes') return await exportVotes(request, env)
       if (request.method === 'GET' && url.pathname === '/flags') return await exportFlags(request, env)
-      if (request.method === 'POST' && url.pathname === '/tip') return await tip(request, env)
-      if (request.method === 'POST' && url.pathname === '/tip/vote') return await tipVote(request, env)
-      if (request.method === 'POST' && url.pathname === '/tip/edit') return await editTip(request, env)
-      if (request.method === 'GET' && url.pathname === '/tips') return await exportTips(request, env)
+      if (request.method === 'POST' && url.pathname === '/hint') return await hint(request, env)
+      if (request.method === 'POST' && url.pathname === '/hint/vote') return await hintVote(request, env)
+      if (request.method === 'POST' && url.pathname === '/hint/edit') return await editHint(request, env)
+      if (request.method === 'GET' && url.pathname === '/hints') return await exportHints(request, env)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
       if (!(e instanceof UserError)) console.error(e)
@@ -363,24 +363,24 @@ async function exportVotes(request, env) {
   return json({ ok: true, votes, uses })
 }
 
-const TIP_KINDS = ['general', 'load', 'setting', 'with']
-const TIP_KIND_TEXT = { general: 'General', load: 'Load order', setting: 'Game setting', with: 'With another mod' }
-// The game settings a tip may name (the app's shared/gamesettings.ts) and their highest level.
-const TIP_SETTINGS = { gfx_unit_quality: 3, gfx_unit_size: 3, gfx_texture_quality: 3 }
-const TIP_ID = /^[a-f0-9]{12}$/
+const HINT_KINDS = ['general', 'load', 'setting', 'with']
+const HINT_KIND_TEXT = { general: 'General', load: 'Load order', setting: 'Game setting', with: 'With another mod' }
+// The game settings a hint may name (the app's shared/gamesettings.ts) and their highest level.
+const HINT_SETTINGS = { gfx_unit_quality: 3, gfx_unit_size: 3, gfx_texture_quality: 3 }
+const HINT_ID = /^[a-f0-9]{12}$/
 
-async function tip(request, env) {
+async function hint(request, env) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   const b = await request.json()
   const mod = str(b.mod, 80, 'mod')
   if (!ID.test(mod)) throw new UserError('Unknown mod.')
-  if (!TIP_KINDS.includes(b.kind)) throw new UserError('What is it about? is missing.')
+  if (!HINT_KINDS.includes(b.kind)) throw new UserError('What is it about? is missing.')
   const text = safe(plain(b.text, 1000))
-  if (text.length < 10) throw new UserError('Your tip is too short.')
+  if (text.length < 10) throw new UserError('Your hint is too short.')
   let setting
   if (b.kind === 'setting') {
     const key = b.setting?.key
-    if (!(key in TIP_SETTINGS) || !Number.isInteger(b.setting?.min) || b.setting.min < 0 || b.setting.min > TIP_SETTINGS[key]) throw new UserError('Which setting? is missing.')
+    if (!(key in HINT_SETTINGS) || !Number.isInteger(b.setting?.min) || b.setting.min < 0 || b.setting.min > HINT_SETTINGS[key]) throw new UserError('Which setting? is missing.')
     setting = { key, min: b.setting.min }
   }
   const other = b.kind === 'with' && typeof b.other === 'string' && ID.test(b.other) ? b.other : undefined
@@ -392,26 +392,26 @@ async function tip(request, env) {
     game: optStr(b.game, 20), app: optStr(b.app, 20)
   }
   const body = [
-    `**Tip on** \`${mod}\` (${TIP_KIND_TEXT[entry.kind]}${setting ? `: ${setting.key} ≥ ${setting.min}` : ''}${other ? ` – with \`${other}\`` : ''})`, '',
+    `**Hint on** \`${mod}\` (${HINT_KIND_TEXT[entry.kind]}${setting ? `: ${setting.key} ≥ ${setting.min}` : ''}${other ? ` – with \`${other}\`` : ''})`, '',
     text, '',
-    'It is shown in the app as not checked. Label this issue `accepted` to mark it checked (a game setting tip then becomes a check before Play); close it as not planned to hide it.', '',
-    '```json', JSON.stringify({ type: 'tip', tipId: entry.id, modId: mod, kind: entry.kind, text, ...(setting ? { setting } : {}), ...(other ? { other } : {}) }), '```',
+    'It is shown in the app as not checked. Label this issue `accepted` to mark it checked (a game setting hint then becomes a check before Play); close it as not planned to hide it.', '',
+    '```json', JSON.stringify({ type: 'hint', hintId: entry.id, modId: mod, kind: entry.kind, text, ...(setting ? { setting } : {}), ...(other ? { other } : {}) }), '```',
     '', '---', '*Sent from the app without a GitHub account.*'
   ].join('\n')
-  // The tip counts either way; without GitHub the maintainers only miss its issue.
-  const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Tip: ${text.slice(0, 80)}`, body, labels: ['tip'] }) }).catch(() => null)
+  // The hint counts either way; without GitHub the maintainers only miss its issue.
+  const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Hint: ${text.slice(0, 80)}`, body, labels: ['hint'] }) }).catch(() => null)
   const issue = res?.ok ? await res.json() : null
   if (issue) entry.issue = issue.number
-  await env.REPORTS.put(`tip:${entry.id}`, JSON.stringify(entry))
-  return json({ ok: true, id: entry.id, url: issue?.html_url, message: 'Thank you – your tip shows on the mod’s page within a day, marked as not checked until a maintainer has looked at it.' })
+  await env.REPORTS.put(`hint:${entry.id}`, JSON.stringify(entry))
+  return json({ ok: true, id: entry.id, url: issue?.html_url, message: 'Thank you – your hint shows on the mod’s page within a day, marked as not checked until a maintainer has looked at it.' })
 }
 
-async function tipVote(request, env) {
+async function hintVote(request, env) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   const b = await request.json()
-  const id = str(b.tip, 40, 'tip')
-  if (!TIP_ID.test(id)) throw new UserError('Unknown tip.')
-  const key = `tipvote:${id}:${await hash(env, str(b.installId, 64, 'installId'))}`
+  const id = str(b.hint, 40, 'hint')
+  if (!HINT_ID.test(id)) throw new UserError('Unknown hint.')
+  const key = `hintvote:${id}:${await hash(env, str(b.installId, 64, 'installId'))}`
   if (b.vote === 'none') {
     await env.REPORTS.delete(key)
     return json({ ok: true, message: 'Taken back.' })
@@ -422,44 +422,44 @@ async function tipVote(request, env) {
   return json({ ok: true, message: v === 'r' ? 'Thank you – reported to the maintainers.' : 'Thank you – counted.' })
 }
 
-/** The install that wrote a tip changes its text (it counts as not checked again) or deletes it. */
-async function editTip(request, env) {
+/** The install that wrote a hint changes its text (it counts as not checked again) or deletes it. */
+async function editHint(request, env) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   const b = await request.json()
   const id = str(b.id, 40, 'id')
-  if (!TIP_ID.test(id)) throw new UserError('Unknown tip.')
-  const raw = await env.REPORTS.get(`tip:${id}`)
-  if (!raw) throw new UserError('This tip is not known (any more).')
+  if (!HINT_ID.test(id)) throw new UserError('Unknown hint.')
+  const raw = await env.REPORTS.get(`hint:${id}`)
+  if (!raw) throw new UserError('This hint is not known (any more).')
   const entry = JSON.parse(raw)
-  if (entry.by !== (await hash(env, str(b.installId, 64, 'installId')))) throw new UserError('Only the app that wrote this tip can change it.')
+  if (entry.by !== (await hash(env, str(b.installId, 64, 'installId')))) throw new UserError('Only the app that wrote this hint can change it.')
   if (b.remove) {
-    await env.REPORTS.delete(`tip:${id}`)
+    await env.REPORTS.delete(`hint:${id}`)
     if (entry.issue) await github(env, `/issues/${entry.issue}`, { method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' }) }).catch(() => null)
     return json({ ok: true, message: 'Deleted – it leaves the app with the next update.' })
   }
   const text = safe(plain(b.text, 1000))
-  if (text.length < 10) throw new UserError('Your tip is too short.')
+  if (text.length < 10) throw new UserError('Your hint is too short.')
   Object.assign(entry, { text, edited: new Date().toISOString() })
-  await env.REPORTS.put(`tip:${id}`, JSON.stringify(entry))
+  await env.REPORTS.put(`hint:${id}`, JSON.stringify(entry))
   if (entry.issue) await github(env, `/issues/${entry.issue}/comments`, { method: 'POST', body: JSON.stringify({ body: `Changed by its writer:\n\n${text}` }) }).catch(() => null)
   return json({ ok: true, message: 'Saved – the app shows the change within a day.' })
 }
 
-async function exportTips(request, env) {
+async function exportHints(request, env) {
   if (!allowed(request, env)) return json({ ok: false, message: 'Not allowed' }, 401)
   const counts = {}
-  for (const k of await listAll(env, 'tipvote:')) {
+  for (const k of await listAll(env, 'hintvote:')) {
     const c = (counts[k.name.split(':')[1]] ??= { up: 0, down: 0, reports: 0 })
     if (k.metadata?.v === 'u') c.up++
     else if (k.metadata?.v === 'd') c.down++
     else if (k.metadata?.v === 'r') c.reports++
   }
-  const tips = []
-  for (const k of await listAll(env, 'tip:')) {
+  const hints = []
+  for (const k of await listAll(env, 'hint:')) {
     const v = await env.REPORTS.get(k.name)
     if (!v) continue
     const { by, ...t } = JSON.parse(v)
-    tips.push({ ...t, ...(counts[t.id] ?? { up: 0, down: 0, reports: 0 }) })
+    hints.push({ ...t, ...(counts[t.id] ?? { up: 0, down: 0, reports: 0 }) })
   }
-  return json({ ok: true, tips })
+  return json({ ok: true, hints })
 }

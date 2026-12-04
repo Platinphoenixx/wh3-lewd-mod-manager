@@ -282,12 +282,12 @@ export interface Mod {
   /** Fixes players shared for it (links and what to do), each accepted by a maintainer (community.json, type "fix"). */
   fixes?: CommunityFix[];
   /**
-   * Game settings it needs (Total Warmaidens III: Unit Detail on Ultra): from its author, or from a players' tip a maintainer
+   * Game settings it needs (Total Warmaidens III: Unit Detail on Ultra): from its author, or from a players' hint a maintainer
    * accepted or that enough players found helpful. The app checks the game's preferences file before a profile is played.
    */
   gameSettings?: GameSettingNeed[];
-  /** What players wrote about it (Leave a tip…): shown at once as not checked, until a maintainer accepts or rejects it. */
-  tips?: PlayerTip[];
+  /** What players wrote about it (Leave a hint…): shown at once as not checked, until a maintainer accepts or rejects it. */
+  hints?: PlayerHint[];
   installNotes?: string[];    // things a human must know (MCT settings, start a new campaign...)
 
   /** Accepted community feedback ("how does it work for you"), counted per verdict. */
@@ -359,13 +359,13 @@ export interface GameSettingNeed {
   key: string;                // "gfx_unit_quality"
   min: number;                // 3 = Ultra
   reason: string;             // what goes wrong below it
-  /** "author": the mod's own page; "players": a tip (its id) a maintainer accepted or players found helpful. */
+  /** "author": the mod's own page; "players": a hint (its id) a maintainer accepted or players found helpful. */
   from: "author" | "players";
-  tip?: string;
+  hint?: string;
   url?: string;
 }
 
-export interface PlayerTip {
+export interface PlayerHint {
   id: string;
   kind: "general" | "load" | "setting" | "with";
   text: string;

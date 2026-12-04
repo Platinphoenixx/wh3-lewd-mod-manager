@@ -22,14 +22,14 @@ release is all it takes for players to hear about it.
 
 ## Notes for 0.3.0
 
-**WH3 Lewd Mod Manager 0.3.0 – game settings and tips from players. 18+ only.**
+**WH3 Lewd Mod Manager 0.3.0 – game settings and hints from players. 18+ only.**
 
 - **Game settings a mod needs:** some mods only look right with a certain graphics setting – Total Warmaidens III needs
   *Unit Detail* on *Ultra*, or its models stretch and lose textures. The install step now reads your game's settings and
   shows what a profile's mods need; *Set it for me* changes just that setting (only while the game is closed).
-- **Tips from players:** every mod page has *Tips from players* and *Leave a tip…* – a load-order trick, a setting, what a mod
-  works with. No account needed. Tips show for everyone within a day, marked as not checked until a maintainer has looked at
-  them; mark them *Helpful*, or *Report* the bad ones. A game setting tip that is checked or that enough players find helpful
+- **Hints from players:** every mod page has *Hints from players* and *Leave a hint…* – a load-order trick, a setting, what a mod
+  works with. No account needed. Hints show for everyone within a day, marked as not checked until a maintainer has looked at
+  them; mark them *Helpful*, or *Report* the bad ones. A game setting hint that is checked or that enough players find helpful
   becomes part of the settings check.
 - *Your shared setups* (Community) works again: setups shared since 0.1.3 were sent but not remembered by the app.
 
