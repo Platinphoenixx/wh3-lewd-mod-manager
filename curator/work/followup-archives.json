@@ -1396,6 +1396,30 @@
       "knownIssues+": [
         "The all-in-one pack (@Total Warmaidens III.pack) also replaces Azazel: a female model, new portraits and Dechala's voice lines. The resource packs (@reskin1/@reskin2) do not."
       ]
+    },
+    {
+      "id": "steam-3714453899",
+      "relations+": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-46165"
+          },
+          "pack": "new_community_beastmen.pack",
+          "note": "A fix for the full version: its materials use textures only new_community_beastmen.pack has (captives' bodies and heads, centigor riders' heads)",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "knownIssues+": [
+        "Made for the full version of Community Beastmen (new_community_beastmen.pack): with only the Light version loaded its materials point to textures that are not there, and captives and centigor riders show broken textures (read from the packs, 2026-12-04)."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-04",
+        "confidence": "high",
+        "openQuestions": []
+      }
     }
   ]
 }

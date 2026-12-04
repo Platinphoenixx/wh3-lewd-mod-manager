@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T00:00:11+00:00",
+  "generatedAt": "2026-12-04T00:18:05+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -15960,15 +15960,27 @@
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1025523634745385014/1513463210135519283"
           }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-46165"
+          },
+          "pack": "new_community_beastmen.pack",
+          "note": "A fix for the full version: its materials use textures only new_community_beastmen.pack has (captives' bodies and heads, centigor riders' heads)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
-        "lastChecked": "2026-11-01",
-        "confidence": "medium",
-        "openQuestions": [
-          "Which Community Beastmen edition it targets is not stated; several of its changes are already in the main mod."
-        ]
+        "lastChecked": "2026-12-04",
+        "confidence": "high",
+        "openQuestions": []
       },
+      "knownIssues": [
+        "Made for the full version of Community Beastmen (new_community_beastmen.pack): with only the Light version loaded its materials point to textures that are not there, and captives and centigor riders show broken textures (read from the packs, 2026-12-04)."
+      ],
       "images": [
         {
           "url": "https://images.steamusercontent.com/ugc/11159064731539859032/3FB8C8BDA3E8CEB8D10867D9921F92DBF2D2D516/",
