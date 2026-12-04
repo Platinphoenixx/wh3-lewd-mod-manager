@@ -59,9 +59,11 @@ jobs:
               echo "$n" >> "$RUNNER_TEMP/auto.txt"
             fi
           done < "$RUNNER_TEMP/suggested.txt"
-          # Shared setups a maintainer closed as not planned are no longer shown.
-          gh issue list --repo "$GITHUB_REPOSITORY" --label setup --state closed --limit 200 --json number,stateReason \
-            --jq '.[] | select(.stateReason == "NOT_PLANNED") | .number' > "$RUNNER_TEMP/rejected.txt"
+          # Shared setups and tips a maintainer closed as not planned are no longer shown.
+          for label in setup tip; do
+            gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state closed --limit 200 --json number,stateReason \
+              --jq '.[] | select(.stateReason == "NOT_PLANNED") | .number'
+          done > "$RUNNER_TEMP/rejected.txt"
           gh issue list --repo "$GITHUB_REPOSITORY" --label accepted --state open --limit 100 --json number --jq '.[].number' > "$RUNNER_TEMP/listed.txt"
           # The list can lag behind a label set a moment ago (and a label the bot sets starts no run of its own), so the
           # mods accepted above are applied in this run too.
@@ -73,7 +75,7 @@ jobs:
             git fetch origin main && git reset --hard origin/main
             while read -r n; do
               gh api "repos/$GITHUB_REPOSITORY/issues/$n" > "$RUNNER_TEMP/issue.json"
-              python curator/apply_contribution.py --rejected --issue-file "$RUNNER_TEMP/issue.json" || echo "::warning::setup #$n could not be hidden"
+              python curator/apply_contribution.py --rejected --issue-file "$RUNNER_TEMP/issue.json" || echo "::warning::setup or tip #$n could not be hidden"
             done < "$RUNNER_TEMP/rejected.txt"
             applied=""
             while read -r n; do
@@ -84,7 +86,7 @@ jobs:
             python curator/fetch_community.py
             python curator/build_catalog.py
             git add curator/community.json catalog/catalog.json curator/raw/steam_items.json curator/raw/steam_creators.json
-            git add curator/raw/community_setups.json curator/raw/votes.json curator/raw/uses.json curator/raw/flags.json 2>/dev/null || true
+            git add curator/raw/community_setups.json curator/raw/votes.json curator/raw/uses.json curator/raw/flags.json curator/raw/tips.json 2>/dev/null || true
             git diff --cached --quiet || git commit -m "Apply contributions:$(echo "$applied" | sed 's/ / #/g')"
             if git push origin HEAD:main; then echo "$applied" > "$RUNNER_TEMP/applied.txt"; exit 0; fi
             echo "push lost a race; rebuilding on the newer main"

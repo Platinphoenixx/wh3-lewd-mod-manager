@@ -1,4 +1,5 @@
-"""Shared setups, "it worked / it didn't" votes and flagged rules from the relay → curator/raw/community_setups.json, votes.json, flags.json.
+"""Shared setups, "it worked / it didn't" votes, flagged rules and players' tips from the relay → curator/raw/community_setups.json,
+votes.json, flags.json, tips.json.
 
 Players share their mod lists from the app and vote on the setups they played (relay/worker.js). This script reads
 both with the export token. Into the repository go only the setups (mod list, the template they build on, the
@@ -18,6 +19,7 @@ import urllib.request
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parent / "raw"
+TIP_KEEP = ("id", "at", "edited", "mod", "kind", "text", "setting", "other", "game", "up", "down", "reports")
 KEEP = ("id", "at", "name", "shownAs", "far", "notes", "base", "playAs", "theme", "game", "app", "catalog", "entries", "own", "review")
 
 
@@ -48,6 +50,12 @@ def main() -> int:
         write(RAW / "flags.json", get(base, token, "/flags").get("flags", {}))
     except urllib.error.HTTPError as e:
         print(f"no flags from the relay ({e.code})")
+    # Players' tips on catalog mods with their "helpful" counts and reports (no install ids; the relay keeps only a hash).
+    try:
+        tips = [{k: t[k] for k in TIP_KEEP if t.get(k) not in (None, "", [])} for t in get(base, token, "/tips").get("tips", [])]
+        write(RAW / "tips.json", sorted(tips, key=lambda t: t["at"]))
+    except urllib.error.HTTPError as e:
+        print(f"no tips from the relay ({e.code})")
     print(f"{len(setups)} shared setups, votes for {len(votes)} setups")
     return 0
 

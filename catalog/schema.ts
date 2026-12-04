@@ -281,6 +281,13 @@ export interface Mod {
   harmlessScriptErrors?: { script: string; match: string; note: string }[];
   /** Fixes players shared for it (links and what to do), each accepted by a maintainer (community.json, type "fix"). */
   fixes?: CommunityFix[];
+  /**
+   * Game settings it needs (Total Warmaidens III: Unit Detail on Ultra): from its author, or from a players' tip a maintainer
+   * accepted or that enough players found helpful. The app checks the game's preferences file before a profile is played.
+   */
+  gameSettings?: GameSettingNeed[];
+  /** What players wrote about it (Leave a tip…): shown at once as not checked, until a maintainer accepts or rejects it. */
+  tips?: PlayerTip[];
   installNotes?: string[];    // things a human must know (MCT settings, start a new campaign...)
 
   /** Accepted community feedback ("how does it work for you"), counted per verdict. */
@@ -345,6 +352,33 @@ export interface CommunityFix {
   date: string;
   /** "It worked / it didn't" of players who used it. */
   votes?: { up: number; down: number };
+}
+
+/** A setting of the game's preferences file (shared/gamesettings.ts names the ones the app knows) and its lowest level. */
+export interface GameSettingNeed {
+  key: string;                // "gfx_unit_quality"
+  min: number;                // 3 = Ultra
+  reason: string;             // what goes wrong below it
+  /** "author": the mod's own page; "players": a tip (its id) a maintainer accepted or players found helpful. */
+  from: "author" | "players";
+  tip?: string;
+  url?: string;
+}
+
+export interface PlayerTip {
+  id: string;
+  kind: "general" | "load" | "setting" | "with";
+  text: string;
+  date: string;               // ISO date it was written
+  /** A maintainer accepted it. */
+  checked?: boolean;
+  /** "Helpful" / "Not helpful" of players. */
+  up: number;
+  down: number;
+  /** kind "setting": the setting it is about. */
+  setting?: { key: string; min: number };
+  /** kind "with": the other catalog mod. */
+  other?: string;
 }
 
 export interface PackRef {

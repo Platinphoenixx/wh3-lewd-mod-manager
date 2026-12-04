@@ -5,7 +5,7 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
-import { DEFAULTS, type FlagDecision, type GameScan, type RelayContribution, type RelayFlag, type RelayReport, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
+import { DEFAULTS, type FlagDecision, type GameScan, type RelayContribution, type OwnTip, type RelayFlag, type RelayReport, type RelayTip, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
@@ -20,6 +20,7 @@ import { scanGame } from './game'
 import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
 import { gameAppData, protonFor } from './proton'
+import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate } from './appUpdate'
 import { accept, clearToken, decideFlag, listReview, reject, setToken, status as maintainerStatus } from './maintainer'
 import { contributionStatus } from './contribStatus'
@@ -197,7 +198,7 @@ async function relay(path: string, body: object): Promise<RelayResult> {
   try {
     const res = await net.fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     const r = (await res.json().catch(() => ({}))) as Partial<RelayResult>
-    return { ok: res.ok && !!r.ok, message: r.message ?? `The relay answered ${res.status}.`, url: r.url }
+    return { ok: res.ok && !!r.ok, message: r.message ?? `The relay answered ${res.status}.`, url: r.url, ...(typeof r.id === 'string' ? { id: r.id } : {}) }
   } catch (e) {
     return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
   }
@@ -232,6 +233,16 @@ ipcMain.handle('shared:save', (_e, list: SharedRecord[]) => writeJson('shared-se
 ipcMain.handle('contrib:status', (_e, urls: string[]) => contributionStatus(urls))
 ipcMain.handle('news:seen', () => readJson<NewsSeen>('news-seen.json', { setups: {}, contributions: {}, flags: {} }))
 ipcMain.handle('news:save', (_e, seen: NewsSeen) => writeJson('news-seen.json', seen))
+// The game's own settings (graphics) that mods of a profile need: read, and set only while the game is closed.
+ipcMain.handle('game:settings', async () => readGameSettings(prefsFile(lastScan ?? (await currentScan()), app.getPath('appData'))))
+ipcMain.handle('game:setSettings', async (_e, changes: Record<string, number>) =>
+  writeGameSettings(prefsFile(lastScan ?? (await currentScan()), app.getPath('appData')), changes))
+// Players' tips on a catalog mod (relay /tip): sending, "helpful" votes and reports, and editing or deleting one's own.
+ipcMain.handle('relay:tip', async (_e, t: RelayTip) => relay('/tip', { ...t, app: app.getVersion(), installId: await installId() }))
+ipcMain.handle('relay:tipVote', async (_e, v: { tip: string; vote: 'up' | 'down' | 'report' | 'none' }) => relay('/tip/vote', { ...v, installId: await installId() }))
+ipcMain.handle('relay:tipEdit', async (_e, t: { id: string; text?: string; remove?: boolean }) => relay('/tip/edit', { ...t, installId: await installId() }))
+ipcMain.handle('tips:list', () => readJson<OwnTip[]>('my-tips.json', []))
+ipcMain.handle('tips:save', (_e, list: OwnTip[]) => writeJson('my-tips.json', list))
 ipcMain.handle('relay:flag', async (_e, f: RelayFlag) => relay('/flag', { ...f, app: app.getVersion(), installId: await installId() }))
 ipcMain.handle('dialog:saveText', async (e, name: string, text: string) => {
   const pick = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender)!, {

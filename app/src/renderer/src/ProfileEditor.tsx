@@ -9,6 +9,7 @@ import { KIND_LABEL, useData } from './data'
 import { ModCover, withParents } from './ModCover'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
+import { GameSettingsBox } from './Tips'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
@@ -155,6 +156,8 @@ export function ProfileEditor({ profile, preset, onChange, onDelete }: {
   // What is loaded (mods switched off in the load order left out), and the whole list the load order view shows.
   const active = useMemo(() => activeProfile(profile), [profile])
   const resolved = useMemo(() => resolveProfile(data.catalog, data.index, preset, active), [data.catalog, data.index, preset, active])
+  // Catalog mods the profile loads (for the game settings they need).
+  const loadedMods = useMemo(() => resolved.entries.flatMap((e) => (e.key.startsWith('mod:') ? [data.index.mods.get(e.key.slice(4))!].filter(Boolean) : [])), [resolved, data.index])
   const resolvedAll = useMemo(() => resolveProfile(data.catalog, data.index, preset, everythingOn(profile)), [data.catalog, data.index, preset, profile])
   const suggestions = useMemo(() => suggestForProfile(data.catalog, data.index, preset, profile, options, { decided: true }), [data.catalog, data.index, preset, profile, options])
   // Choices the player turned down stay away; pick-one choices go to "Decide", single suggestions to "Add more".
@@ -766,6 +769,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
 
       {view === 'install' && (
         <section>
+          <GameSettingsBox mods={loadedMods} />
           <InstallPanel missing={q ? missingEntries.filter((e) => hit(e.key, e.name)) : missingEntries} characters={preset.playAs} fixes={usedFixes} />
           <p className="step-next"><button onClick={() => goTo('order')}>Next: 3 · Load order &amp; play →</button></p>
         </section>
@@ -775,6 +779,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
 
       {view === 'order' && (
         <section>
+          <GameSettingsBox mods={loadedMods} onlyProblems />
           {stopOn && dbStop && (
             <div className="stop-box" role="alert">
               <div className="stop-head">✕ Your last start stopped while the game loaded its database ({stopWhen})</div>

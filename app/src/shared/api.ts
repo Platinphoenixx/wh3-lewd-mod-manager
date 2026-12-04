@@ -121,6 +121,24 @@ export interface RelayFlag {
 
 export type FlagDecision = 'retire' | 'change' | 'keep'
 
+/** A player's tip on a catalog mod, as sent to the relay. */
+export interface RelayTip {
+  mod: string
+  kind: 'general' | 'load' | 'setting' | 'with'
+  text: string
+  setting?: { key: string; min: number }
+  other?: string
+  game?: string
+}
+
+/** A tip this install sent (so it can be changed or deleted, and its own tip shows before the next catalog update). */
+export interface OwnTip extends RelayTip {
+  id: string
+  date: string
+  url?: string
+  removed?: boolean
+}
+
 export interface RelayResult {
   ok: boolean
   message: string
@@ -267,6 +285,19 @@ export interface Api {
   saveNewsSeen(seen: NewsSeen): Promise<void>
   /** "It worked" / "it didn't" for the template or setup a played profile is based on (one vote per install and setup). */
   sendVote(v: { setup: string; worked: boolean; reason?: 'start' | 'campaign' | 'content' | 'other' }): Promise<RelayResult>
+  /** The game's numeric settings (preferences.script.txt), or null with the reason. */
+  gameSettings(): Promise<{ values: Record<string, number> | null; error?: string }>
+  /** Raises settings the profile needs in the game's file (only while the game is closed, never lowers one). */
+  setGameSettings(changes: Record<string, number>): Promise<{ ok: boolean; message: string }>
+  /** A tip on a catalog mod (relay /tip): shown to everyone at the next catalog update, marked as not checked. */
+  sendTip(t: RelayTip): Promise<RelayResult & { id?: string }>
+  /** "Helpful", "Not helpful", "Report" (or "none" to take it back) on a tip: one per install and tip. */
+  voteTip(v: { tip: string; vote: 'up' | 'down' | 'report' | 'none' }): Promise<RelayResult>
+  /** Changes or deletes a tip this install wrote. */
+  editTip(t: { id: string; text?: string; remove?: boolean }): Promise<RelayResult>
+  /** Tips this install wrote, and saving that list (userData/my-tips.json). */
+  listTips(): Promise<OwnTip[]>
+  saveTips(list: OwnTip[]): Promise<void>
   /** A newer release of the app on GitHub (checked at most daily), or null. */
   appUpdate(): Promise<{ version: string; url: string } | null>
   /** File overlaps between installed packs; `paths` in load order, highest priority first. */

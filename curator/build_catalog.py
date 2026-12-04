@@ -509,6 +509,51 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
 # at least AUTO_VOTES "Did it work?" votes on them, AUTO_SHARE of them "it worked". Only rules where it is clear which
 # lists go against them (two mods in one list, a mod without what it "needs", a mod that "does not start").
 AUTO_FLAGS, AUTO_VOTES, AUTO_SHARE = 5, 5, 0.8
+# Players' tips (raw/tips.json): one 5 players reported is hidden until a maintainer accepts it; a game setting tip becomes a
+# check before Play when a maintainer accepted it or 5+ players found it helpful (80 %+ of their votes) and nobody reported it.
+TIP_HIDE_REPORTS, TIP_AUTO_UP, TIP_AUTO_SHARE = 5, 5, 0.8
+# The game settings a tip may name, with their highest level (the app's shared/gamesettings.ts; the relay checks the same).
+TIP_SETTINGS = {"gfx_unit_quality": 3, "gfx_unit_size": 3, "gfx_texture_quality": 3}
+
+
+def apply_tips(mods: dict) -> None:
+    """Tips players left on catalog mods: shown as not checked until a maintainer accepts (community.json) or rejects them."""
+    path = CURATOR / "raw" / "tips.json"
+    if not path.exists():
+        return
+    store = load(CURATOR / "community.json") if (CURATOR / "community.json").exists() else {}
+    accepted = {c["tipId"]: c for c in store.get("accepted", []) if c.get("type") == "tip" and c.get("tipId")}
+    rejected = {c.get("tipId") for c in store.get("rejected", []) if c.get("type") == "tip"}
+    for t in load(path):
+        m = mods.get(t.get("mod") or "")
+        if not m or t.get("id") in rejected or t.get("kind") not in ("general", "load", "setting", "with"):
+            continue
+        acc = accepted.get(t["id"])
+        # A tip changed after it was accepted counts as not checked again.
+        checked = bool(acc) and (not t.get("edited") or t["edited"][:10] <= (acc.get("accepted") or ""))
+        up, down, reports = int(t.get("up") or 0), int(t.get("down") or 0), int(t.get("reports") or 0)
+        if reports >= TIP_HIDE_REPORTS and not checked:
+            continue
+        text = shown_text(t.get("text") or "", 1000)
+        if not text:
+            continue
+        s = t.get("setting") if t["kind"] == "setting" else None
+        if s and not (s.get("key") in TIP_SETTINGS and isinstance(s.get("min"), int) and 0 <= s["min"] <= TIP_SETTINGS[s["key"]]):
+            s = None
+        other = t.get("other") if t["kind"] == "with" and t.get("other") in mods else None
+        m.setdefault("tips", []).append({k: v for k, v in {
+            "id": t["id"], "kind": t["kind"], "text": text, "date": (t.get("at") or "")[:10], "checked": checked or None,
+            "up": up, "down": down, "setting": {"key": s["key"], "min": s["min"]} if s else None, "other": other}.items() if v is not None})
+        helpful = up >= TIP_AUTO_UP and up >= TIP_AUTO_SHARE * (up + down) and not reports
+        if s and (checked or helpful):
+            needs = m.setdefault("gameSettings", [])
+            if not any(n["key"] == s["key"] and n["min"] >= s["min"] for n in needs):
+                needs[:] = [n for n in needs if n["key"] != s["key"]]
+                needs.append({k: v for k, v in {"key": s["key"], "min": s["min"], "reason": text, "from": "players", "tip": t["id"],
+                                                "url": acc.get("url") if acc else None}.items() if v is not None})
+    for m in mods.values():
+        if m.get("tips"):
+            m["tips"].sort(key=lambda x: (not x.get("checked"), -(x["up"] - x["down"]), x["date"]))
 
 
 def character_avoid(man: dict, mods: dict, presets: list) -> None:
@@ -850,7 +895,7 @@ def main():
         for side in ("above", "below"):  # placement rules the curator derived (work/nexus-curation.json)
             if det.get(side):
                 m.setdefault("loadOrder", {})[side] = [{"mod": x} for x in det[side]]
-        for k in ("knownIssues", "support"):
+        for k in ("knownIssues", "support", "gameSettings"):
             if det.get(k):
                 m[k] = det[k]
         if det.get("notes"):
@@ -1097,6 +1142,7 @@ def main():
 
     unresolved, self_refs = [], []
     apply_community(mods, steam)
+    apply_tips(mods)
     for ext, mid in merged_ext.items():
         if mid in mods and ext in external:
             e, m = external[ext], mods[mid]
