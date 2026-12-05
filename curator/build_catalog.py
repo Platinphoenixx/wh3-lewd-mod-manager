@@ -323,7 +323,7 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         base = by_id.get(s.get("base") or "")
         notes = shown_text(s.get("notes") or "", 1500)
         out.append({
-            "id": f"community-{s['id']}", "name": shown_text(s["name"], 80) or "Shared setup",
+            "id": f"community-{s['id']}", "name": undouble(shown_text(s["name"], 80)) or "Shared setup",
             "playAs": s.get("playAs") or (base or {}).get("playAs", []),
             **({"theme": s.get("theme") or base.get("theme")} if s.get("theme") or (base or {}).get("theme") else {}),
             "phase": "any", "origin": "community",
@@ -514,6 +514,15 @@ AUTO_FLAGS, AUTO_VOTES, AUTO_SHARE = 5, 5, 0.8
 HINT_HIDE_REPORTS, HINT_AUTO_UP, HINT_AUTO_SHARE = 5, 5, 0.8
 # The game settings a hint may name, with their highest level (the app's shared/gamesettings.ts; the relay checks the same).
 HINT_SETTINGS = {"gfx_unit_quality": 3, "gfx_unit_size": 3, "gfx_texture_quality": 3}
+
+
+def undouble(name: str) -> str:
+    """A setup made from a community setup in app 0.3.0 and earlier was named "Alarielle – Alarielle – Everything": Play put the
+    character before a name that already started with it. The repeated first part goes."""
+    parts = name.split(" – ")
+    while len(parts) > 2 and parts[0].strip().lower() == parts[1].strip().lower():
+        parts.pop(0)
+    return " – ".join(parts)
 
 
 def apply_hints(mods: dict) -> None:

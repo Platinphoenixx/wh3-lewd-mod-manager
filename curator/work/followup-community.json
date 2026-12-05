@@ -25,6 +25,68 @@
       "knownIssues+": [
         "Unofficial: ATB's author names it as the way to play Miao Ying with ATB but has not tested it himself (2026-12-02); no launch test by this catalog either."
       ]
+    },
+    {
+      "id": "steam-3697773988",
+      "kind": "translation",
+      "tags": [
+        "translation",
+        "russian"
+      ],
+      "summary": "Russian translation of Lazy's Corruption Framework (Steam 3464018577), the framework behind Lazy's corruption progressions.",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "note": "Translates Lazy's Corruption Framework (Steam 3464018577)",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3697773988"
+          }
+        }
+      ],
+      "installNotes": [
+        "The campaign mods built on the framework (Katarin, Miao Ying, Morathi, Azazel, Alarielle) have Russian translations of their own; its page links them."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-05",
+        "confidence": "high",
+        "openQuestions": []
+      },
+      "description": "Russian translation of **Lazy's Corruption Framework** (Steam 3464018577), the framework Lazy's corruption progressions build on. Its page links Russian translations of the campaign mods built on it (Katarin, Miao Ying, Morathi, Azazel, Alarielle)."
+    },
+    {
+      "id": "steam-3724069727",
+      "kind": "translation",
+      "tags": [
+        "translation",
+        "russian"
+      ],
+      "summary": "Russian translation of MIXER - Mixu's Unlocker (Steam 2859968660), including its MCT settings.",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Translates MIXER - Mixu's Unlocker (Steam 2859968660)",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3724069727"
+          }
+        }
+      ],
+      "installNotes": [
+        "Load it above MIXER (its page)."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-05",
+        "confidence": "high",
+        "openQuestions": []
+      },
+      "description": "Russian translation of **MIXER - Mixu's Unlocker** (Steam 2859968660), which makes most factions on the map playable; its MCT settings are translated too. Load it above MIXER."
     }
   ]
 }

@@ -326,6 +326,16 @@ export function stepsFor(subject: Subject, picks: PickOne[], hasQol: boolean, lo
 }
 
 /** The profile a guided setup makes: the tier's template and extras, the chosen options, the dropped extras and template mods. */
+/**
+ * The name Play gives a profile: "<character> – <size>", without repeating the character when the size already starts with it
+ * (a community setup named "Alarielle – Everything" made "Alarielle – Alarielle – Everything").
+ */
+export function profileName(subject: string, size: string, pinned?: string): string {
+  const s = size.trim()
+  const base = s.toLowerCase().startsWith(subject.trim().toLowerCase() + ' – ') ? s : `${subject} – ${s}`
+  return pinned ? `${base} + ${pinned}` : base
+}
+
 export function guidedProfile(tier: Tier, chosen: Record<string, string | string[]>, picks: PickOne[], dropped: Set<string>, name: string, index?: CatalogIndex): Profile {
   const now = new Date().toISOString()
   // A choice holds one key ("none" for nothing) or, where options go together, the list of picked ones.

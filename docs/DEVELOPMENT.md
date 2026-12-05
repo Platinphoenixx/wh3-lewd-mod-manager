@@ -21,7 +21,8 @@ community contributions. App UI and catalog texts are English.
     not because it fits the faction (Bestial Gunners rearms all Beastmen); a reskin joins when it fits – with what vouches for each (played by its author,
     launch-tested). Then the pick-one choices as steps with pictures (the character's look, add-ons, looks the list
     already changes, other characters, quality-of-life mods to drop) and a review that saves an ordinary profile and
-    opens it in the Profiles tab at the install step (`openProfile`). "Advanced" links lead to the full editor at
+    opens it in the Profiles tab at the install step (`openProfile`), named "<character> – <size>" once (`profileName`; the build's
+    `undouble` repairs shared setups named "Alarielle – Alarielle – …" by app 0.3.0 and earlier). "Advanced" links lead to the full editor at
     every stage. Suggestions that would bring a conflict along (through a dependency) are not offered.
     Lords no campaign mod makes playable ("In the game's own campaign", `origin: "vanilla"`, from `curator/work/vanilla-lords.json`:
     every legendary lord with race, faction and DLC from the Total War wiki; the build makes a template for each lord the catalog

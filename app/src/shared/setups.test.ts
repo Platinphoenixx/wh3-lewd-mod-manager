@@ -3,8 +3,7 @@ import { unitNames, type PickOne } from './suggest'
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import {
-  communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine
-} from './setups'
+  communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -274,5 +273,13 @@ describe('lords in the game\'s own campaign', () => {
     const c: Catalog = { ...vcat, mods: [...vcat.mods, cb] }
     const tier = { ...tiersFor(vcat, vindex, sisters)[1], extras: ['mod:events', 'mod:cb'] }
     expect(guidedProfile(tier, {}, [], new Set(), 'x', buildIndex(c)).variants).toEqual({ 'mod:cb': { v: 'light.pack' } })
+  })
+})
+
+describe('profileName', () => {
+  it('puts the character before the size once', () => {
+    expect(profileName('Alarielle', 'Full campaign')).toBe('Alarielle – Full campaign')
+    expect(profileName('Alarielle', 'Alarielle – Everything')).toBe('Alarielle – Everything')
+    expect(profileName('Miao Ying', 'Extended', 'Lin AllInOne')).toBe('Miao Ying – Extended + Lin AllInOne')
   })
 })

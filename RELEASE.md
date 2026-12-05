@@ -20,6 +20,19 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.3.1
+
+**WH3 Lewd Mod Manager 0.3.1 – small fix. 18+ only.**
+
+- A profile made in Play from a community setup no longer repeats the character in its name ("Alarielle – Alarielle – Everything");
+  setups already shared with such a name are shown with it once.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
+
 ## Notes for 0.3.0
 
 **WH3 Lewd Mod Manager 0.3.0 – game settings and hints from players. 18+ only.**
