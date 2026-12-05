@@ -58,7 +58,7 @@
  },
  "derived-ll-52142": {
   "down": 0,
-  "up": 8
+  "up": 9
  },
  "kpw-alarielle": {
   "down": 0,
@@ -80,30 +80,32 @@
   "up": 1
  },
  "readman-alarielle-early": {
-  "down": 2,
+  "down": 3,
   "reasons": {
    "campaign": 1,
-   "content": 1
+   "content": 1,
+   "other": 1
   },
-  "up": 80
+  "up": 82
  },
  "readman-alarielle-late": {
   "down": 0,
   "up": 4
  },
  "readman-katarin-early": {
-  "down": 1,
+  "down": 2,
   "reasons": {
+   "campaign": 1,
    "content": 1
   },
-  "up": 21
+  "up": 20
  },
  "readman-miao-early": {
   "down": 2,
   "reasons": {
    "start": 2
   },
-  "up": 54
+  "up": 57
  },
  "readman-miao-late": {
   "down": 0,
@@ -115,7 +117,7 @@
    "content": 1,
    "start": 1
   },
-  "up": 20
+  "up": 21
  },
  "readman-sigvald-early": {
   "down": 3,
@@ -132,15 +134,16 @@
   "up": 5
  },
  "readman-woc-early": {
-  "down": 7,
+  "down": 8,
   "reasons": {
-   "campaign": 7
+   "campaign": 7,
+   "content": 1
   },
-  "up": 17
+  "up": 18
  },
  "setup-beastmen": {
   "down": 0,
-  "up": 26
+  "up": 27
  },
  "setup-corrupted-ascension": {
   "down": 0,
