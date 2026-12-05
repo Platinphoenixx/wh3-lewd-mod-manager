@@ -87,6 +87,26 @@
         "openQuestions": []
       },
       "description": "Russian translation of **MIXER - Mixu's Unlocker** (Steam 2859968660), which makes most factions on the map playable; its MCT settings are translated too. Load it above MIXER."
+    },
+    {
+      "id": "ll-37162",
+      "relations-": [
+        "ext-total-warmaidens-3"
+      ],
+      "relations+": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "nx-22"
+          },
+          "pack": "@Total Warmaidens III (Original Females Edition).pack",
+          "note": "Made for Zeta's Total Warmaidens III, Original Females Edition (its page)",
+          "source": {
+            "type": "loverslab",
+            "url": "https://www.loverslab.com/files/file/37162-slaanesh-expanded-visuals/"
+          }
+        }
+      ]
     }
   ]
 }

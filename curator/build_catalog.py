@@ -258,7 +258,8 @@ def guide_and_derived_presets(mods: dict, external: dict, presets: list, guides:
     return out
 
 
-def community_presets(presets: list, mods: dict, external: dict, pack_owner: dict, unresolved: list, steam_owner: dict | None = None) -> list:
+def community_presets(presets: list, mods: dict, external: dict, pack_owner: dict, unresolved: list, steam_owner: dict | None = None,
+                      ext_to_mod: dict | None = None) -> list:
     """
     Setups players shared from the app (curator/raw/community_setups.json, from fetch_community.py) as templates with
     origin "community", all of them right away: a list with own or unknown packs (the player's own mods, Workshop items
@@ -287,6 +288,8 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         reviewed = not s.get("review") or s["id"] in accepted
         entries = []
         for e in s.get("entries", []):
+            # A placeholder the app knew that became a catalog mod since counts as that mod (its packs, not its name).
+            e = e | ({"mod": (ext_to_mod or {})[e["mod"]]} if e.get("mod") in (ext_to_mod or {}) else {})
             t = {"mod": e["mod"]} if e.get("mod") in mods else {"external": e["mod"]} if e.get("mod") in external \
                 else pack_owner.get(e["pack"].lower())
             packs = [e["pack"]]
@@ -1728,7 +1731,7 @@ def main():
     preset_desc = load(CURATOR / "work" / "preset-desc.json") if (CURATOR / "work" / "preset-desc.json").exists() else {}
     for p in presets:
         p |= {k: v for k, v in preset_desc.get(p["id"], {}).items() if k in ("description", "highlights", "coverMods", "theme")}
-    presets += community_presets(presets, mods, external, pack_owner, unresolved, steam_owner)
+    presets += community_presets(presets, mods, external, pack_owner, unresolved, steam_owner, ext_to_mod)
 
     # Launch test results (curator/launch_test.py) count while the template still has exactly the tested packs;
     # "it worked / it didn't" votes from players (curator/fetch_community.py) belong to every template.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T14:41:20+00:00",
+  "generatedAt": "2026-12-05T14:51:58+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -14067,7 +14067,7 @@
         {
           "kind": "requires",
           "target": {
-            "external": "ext-warmaidens"
+            "mod": "nx-22"
           },
           "note": "'Warmaidens Resource Pack' is REQUIRED; other files are not needed",
           "source": {
@@ -54429,17 +54429,6 @@
       ],
       "relations": [
         {
-          "kind": "requires",
-          "target": {
-            "external": "ext-total-warmaidens-3"
-          },
-          "note": "Zeta's Total Warmaidens III (Original Females Edition).",
-          "source": {
-            "type": "loverslab",
-            "url": "https://www.loverslab.com/files/file/37162-slaanesh-expanded-visuals/"
-          }
-        },
-        {
           "kind": "optional",
           "target": {
             "mod": "ll-36630"
@@ -54456,6 +54445,18 @@
             "mod": "ll-34542"
           },
           "note": "See above (Slaanesh Expanded - Vassal Dilemmas).",
+          "source": {
+            "type": "loverslab",
+            "url": "https://www.loverslab.com/files/file/37162-slaanesh-expanded-visuals/"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "nx-22"
+          },
+          "pack": "@Total Warmaidens III (Original Females Edition).pack",
+          "note": "Made for Zeta's Total Warmaidens III, Original Females Edition (its page)",
           "source": {
             "type": "loverslab",
             "url": "https://www.loverslab.com/files/file/37162-slaanesh-expanded-visuals/"
@@ -66776,12 +66777,6 @@
       ]
     },
     {
-      "id": "ext-total-warmaidens-3",
-      "name": "Total Warmaidens III (Original Females Edition)",
-      "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/22",
-      "note": "Author Zeta; Nexus Mods."
-    },
-    {
       "id": "ext-underways-compilation",
       "name": "The Underways: Compilation",
       "steamId": "3352576361",
@@ -66863,12 +66858,6 @@
     {
       "id": "ext-walk-with-the-dragon",
       "name": "[DEER24/震旦] 与龙同行 (Cathay Units Patch: Walk with the Dragon)"
-    },
-    {
-      "id": "ext-warmaidens",
-      "name": "Warmaidens (Warmaidens Resource Pack)",
-      "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/22",
-      "note": "Nexus mod; named as REQUIRED by LL 49669 (file 'Warmaidens Resource Pack')"
     },
     {
       "id": "ext-zeta-khalida-reskin",
@@ -89218,13 +89207,6 @@
           "steamId": "3731098276",
           "target": {
             "mod": "steam-3731098276"
-          }
-        },
-        {
-          "pack": "Warmaidens (Warmaidens Resource Pack)",
-          "from": "download",
-          "target": {
-            "external": "ext-warmaidens"
           }
         },
         {
