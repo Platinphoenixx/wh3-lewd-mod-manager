@@ -107,6 +107,27 @@
           }
         }
       ]
+    },
+    {
+      "id": "steam-3619883986",
+      "relations+": [
+        {
+          "kind": "optional",
+          "target": {
+            "mod": "steam-3575516470"
+          },
+          "note": "Not needed with ATB: every forest building and Avelorn ritual the patch extends is also in ATB and its Corrupted Landmarks pack (read from the packs). The Workshop page lists it for players of the standalone wood elves campaign.",
+          "source": {
+            "type": "community",
+            "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/33"
+          }
+        }
+      ],
+      "curation": {
+        "lastChecked": "2026-12-05",
+        "confidence": "high",
+        "openQuestions": []
+      }
     }
   ]
 }

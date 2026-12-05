@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T14:51:58+00:00",
+  "generatedAt": "2026-12-05T22:02:20+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -7083,13 +7083,14 @@
           }
         },
         {
-          "kind": "requires",
+          "kind": "optional",
           "target": {
             "mod": "steam-3575516470"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "Not needed with ATB: every forest building and Avelorn ritual the patch extends is also in ATB and its Corrupted Landmarks pack (read from the packs). The Workshop page lists it for players of the standalone wood elves campaign.",
           "source": {
-            "type": "steam"
+            "type": "community",
+            "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/33"
           }
         },
         {
@@ -7104,12 +7105,9 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-11-01",
-        "confidence": "medium",
-        "openQuestions": [
-          "Whether it needs the base 'Alarielle - wood elves campaign' mod (ext-alarielle-wood-elves) or contains everything itself; the excerpt does not say.",
-          "Compatibility with Alarielle, Temptation's Bloom (ll-42028) is not confirmed."
-        ]
+        "lastChecked": "2026-12-05",
+        "confidence": "high",
+        "openQuestions": []
       },
       "status": "stable",
       "installNotes": [
