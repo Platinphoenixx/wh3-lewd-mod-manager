@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Catalog, ExternalMod, Mod, ModTarget } from '@catalog/schema'
-import type { GameScan, ScriptReport, Settings } from '@shared/api'
+import type { AuthorStatus, GameScan, ScriptReport, Settings } from '@shared/api'
 import type { UserRule } from '@shared/community'
 import type { CatalogIndex } from '@shared/match'
 import type { ContributeRequest } from './ContributeDialog'
@@ -38,7 +38,11 @@ export interface AppData {
   /** What openProfile asked for last; the Profiles tab selects it. */
   focus: { profile?: string; preset?: string; at: number } | null
   /** Switches to another tab. */
-  goTab(tab: 'play' | 'profiles' | 'catalog' | 'install' | 'community' | 'settings' | 'review'): void
+  goTab(tab: 'play' | 'profiles' | 'catalog' | 'install' | 'community' | 'settings' | 'review' | 'yours'): void
+  /** The mod-author key on this PC and whose it is (Settings → Mod author); null while unknown. */
+  author: AuthorStatus | null
+  /** Opens an author's page (Author.tsx). */
+  openAuthor(id: string): void
 }
 
 export const DataContext = createContext<AppData | null>(null)

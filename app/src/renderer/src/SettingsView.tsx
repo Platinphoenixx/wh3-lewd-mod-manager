@@ -3,6 +3,7 @@ import { DEFAULTS, type MaintainerStatus, type Settings } from '@shared/api'
 import type { LocalScan } from '@shared/localfiles'
 import { useData } from './data'
 import { LookSetting } from './look'
+import { AuthorSettings, InviteAuthors } from './Author'
 
 export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const data = useData()
@@ -161,6 +162,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
           onBlur={() => save(settings)}
         />
       </section>
+      <AuthorSettings />
       <Maintainer repo={settings.contribRepo || DEFAULTS.contribRepo} />
       <p className="small muted">
         WH3 Lewd Mod Manager {version}
@@ -198,7 +200,9 @@ function Maintainer({ repo }: { repo: string }) {
           <span className={status.ok ? 'ok-text' : 'warn-text'}>{status.ok ? '✓ ' : ''}{status.message}</span>{' '}
           <a onClick={async () => changed(await window.api.clearMaintainerToken())}>Remove token</a>
         </p>
-      ) : (
+      ) : null}
+      {status?.ok && <InviteAuthors />}
+      {status?.hasToken ? null : (
         <>
           <input className="wide" type="password" placeholder="github_pat_…" value={token} onChange={(e) => setToken(e.target.value)} />{' '}
           <button disabled={!token.trim() || busy} onClick={async () => {

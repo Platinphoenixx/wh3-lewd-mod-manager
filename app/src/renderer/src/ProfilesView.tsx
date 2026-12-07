@@ -8,6 +8,7 @@ import { ModCover } from './ModCover'
 import { ProfileEditor } from './ProfileEditor'
 import { ImportDialog } from './ImportDialog'
 import { MadeBy, worksOf } from './Creators'
+import { ManagedBy } from './Author'
 import { useNavState } from './nav'
 import { moveProfile, sortProfiles, usedLabel, type ProfileSort } from '@shared/profileSort'
 
@@ -112,6 +113,7 @@ function PresetDetail({ preset }: { preset: Preset }) {
         <p className="small muted">
           Source: {preset.source.author} – {preset.source.file}
         </p>
+        {preset.managedBy?.length ? <p><ManagedBy preset={preset} /></p> : null}
       </section>
     </div>
   )

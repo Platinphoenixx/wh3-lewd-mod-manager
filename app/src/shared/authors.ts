@@ -1,0 +1,122 @@
+import type { AuthorProfile, Catalog, Mod, ModTarget } from '@catalog/schema'
+import type { AuthorOp } from './api'
+
+/** Spellings of a name count as one: case, spaces and punctuation do not matter ("Kerberos" = "kerberos "). */
+export const normName = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+
+/** The author page behind a name the catalog shows (null when that author has no key). */
+export function authorByName(catalog: Catalog, name: string): AuthorProfile | null {
+  const n = normName(name)
+  return catalog.authors?.find((a) => a.names.some((x) => normName(x) === n)) ?? null
+}
+
+/** Every author name of the catalog with its number of mods, most mods first. */
+export function catalogNames(catalog: Catalog): { name: string; mods: number }[] {
+  const count = new Map<string, { name: string; mods: number }>()
+  for (const m of catalog.mods) {
+    for (const a of m.authors ?? []) {
+      const k = normName(a)
+      if (!k) continue
+      const c = count.get(k) ?? { name: a.trim(), mods: 0 }
+      c.mods++
+      count.set(k, c)
+    }
+  }
+  return [...count.values()].sort((a, b) => b.mods - a.mods || a.name.localeCompare(b.name))
+}
+
+/** Other spellings that are probably the same person ("Kerberos" → "Kerberos 2"): same letters, digits aside. */
+export function similarNames(all: { name: string; mods: number }[], name: string): { name: string; mods: number }[] {
+  const core = normName(name).replace(/\d+$/, '')
+  if (core.length < 3) return []
+  return all.filter((x) => normName(x.name) !== normName(name) && normName(x.name).replace(/\d+$/, '') === core)
+}
+
+/** The catalog mods of an author (by their names or the build's `makers`). */
+export function modsOfAuthor(catalog: Catalog, author: { id: string; names: string[] }): Mod[] {
+  const names = new Set(author.names.map(normName))
+  return catalog.mods.filter((m) => m.makers?.includes(author.id) || (m.authors ?? []).some((a) => names.has(normName(a))))
+}
+
+/** What an author can edit of a mod, as the editor holds it. */
+export interface ModForm {
+  summary: string
+  description: string
+  status: string
+  knownIssues: string[]
+  installNotes: string[]
+  packs: { file: string; optional?: boolean; exclusiveGroup?: string; note?: string }[]
+  gameSettings: { key: string; min: number; reason: string }[]
+  support: { platform: string; url: string }[]
+  relations: { kind: string; target: ModTarget; note?: string }[]
+  loadOrder: { side: 'above' | 'below'; target: ModTarget }[]
+}
+
+export function formOf(mod: Mod): ModForm {
+  return {
+    summary: mod.summary ?? '',
+    description: mod.description ?? '',
+    status: mod.status ?? '',
+    knownIssues: [...(mod.knownIssues ?? [])],
+    installNotes: [...(mod.installNotes ?? [])],
+    packs: mod.packs.map((p) => ({ file: p.file, ...(p.optional ? { optional: true } : {}), ...(p.exclusiveGroup ? { exclusiveGroup: p.exclusiveGroup } : {}), ...(p.note ? { note: p.note } : {}) })),
+    gameSettings: (mod.gameSettings ?? []).map((g) => ({ key: g.key, min: g.min, reason: g.reason })),
+    support: (mod.support ?? []).filter((s) => !s.owner).map((s) => ({ platform: s.platform, url: s.url })),
+    relations: mod.relations.map((r) => ({ kind: r.kind, target: r.target, ...(r.note ? { note: r.note } : {}) })),
+    loadOrder: [
+      ...(mod.loadOrder?.above ?? []).map((t) => ({ side: 'above' as const, target: t })),
+      ...(mod.loadOrder?.below ?? []).map((t) => ({ side: 'below' as const, target: t }))
+    ]
+  }
+}
+
+const tkey = (t: ModTarget) => JSON.stringify(t)
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+/** The changes between the mod as the catalog has it and the author's form, as the relay takes them. */
+export function opsFromForm(mod: Mod, form: ModForm): AuthorOp[] {
+  const was = formOf(mod)
+  const ops: AuthorOp[] = []
+  const set = (field: Extract<AuthorOp, { set: unknown }>['set']['field'], value: unknown, before?: string[]) =>
+    ops.push({ set: { field, value, ...(before ? { before } : {}) } })
+  if (form.summary.trim() !== was.summary.trim()) set('summary', form.summary.trim())
+  if (form.description.trim() !== was.description.trim()) set('description', form.description.trim())
+  if (form.status && form.status !== was.status) set('status', form.status)
+  const lines = (l: string[]) => l.map((x) => x.trim()).filter(Boolean)
+  if (!same(lines(form.knownIssues), was.knownIssues)) set('knownIssues', lines(form.knownIssues), was.knownIssues)
+  if (!same(lines(form.installNotes), was.installNotes)) set('installNotes', lines(form.installNotes), was.installNotes)
+  const packs = form.packs.filter((p) => p.file.trim()).map((p) => ({ ...p, file: p.file.trim() }))
+  if (!same(packs, was.packs)) set('packs', packs)
+  if (!same(form.gameSettings, was.gameSettings)) set('gameSettings', form.gameSettings)
+  const support = form.support.filter((s) => s.url.trim())
+  if (!same(support, was.support)) set('support', support)
+  const rel = (r: { kind: string; target: ModTarget }) => `${r.kind}|${tkey(r.target)}`
+  const before = new Map(was.relations.map((r) => [rel(r), r]))
+  const after = new Map(form.relations.map((r) => [rel(r), r]))
+  for (const [k, r] of before) if (!after.has(k)) ops.push({ removeRelation: { kind: r.kind, target: r.target as { mod: string } } })
+  for (const [k, r] of after) {
+    const old = before.get(k)
+    if (!old || (r.note ?? '') !== (old.note ?? '')) ops.push({ addRelation: { kind: r.kind, target: r.target as { mod: string }, ...(r.note ? { note: r.note } : {}) } })
+  }
+  const lo = (x: { side: string; target: ModTarget }) => `${x.side}|${tkey(x.target)}`
+  const loWas = new Set(was.loadOrder.map(lo))
+  const loNow = new Set(form.loadOrder.map(lo))
+  for (const x of was.loadOrder) if (!loNow.has(lo(x))) ops.push({ loadOrder: { side: x.side, target: x.target as { mod: string }, remove: true } })
+  for (const x of form.loadOrder) if (!loWas.has(lo(x))) ops.push({ loadOrder: { side: x.side, target: x.target as { mod: string } } })
+  return ops
+}
+
+/** "New version" cards: mods in the player's profiles whose author entered a version newer than the last one seen. */
+export function updateNews(catalog: Catalog, profileMods: Set<string>, seen: Record<string, string>): { news: { text: string; mod: string }[]; seen: Record<string, string> } {
+  const next = { ...seen }
+  const news: { text: string; mod: string }[] = []
+  for (const m of catalog.mods) {
+    const u = m.authorUpdate
+    if (!u) continue
+    const known = seen[m.id]
+    next[m.id] = u.date
+    if (!profileMods.has(m.id) || !known || known >= u.date) continue // the first sight of a version is no news
+    news.push({ mod: m.id, text: `New version of ${m.name}${u.version ? ` (${u.version})` : ''} from its author${u.note ? `: ${u.note}` : '.'}` })
+  }
+  return { news, seen: next }
+}

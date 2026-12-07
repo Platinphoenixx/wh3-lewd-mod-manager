@@ -128,6 +128,25 @@ community contributions. App UI and catalog texts are English.
     guess by name, the list as played – the relay puts the whole list into the issue's ```json block). Accept adds the
     label `accepted` (apply-contribution.yml does the rest), Reject comments the reason and closes the issue.
     Tests: `WH3LMM_GITHUB_API=<url>` points it at a fake API.
+  - Mod authors as admins of their own mods (`renderer/src/Author.tsx`, `src/main/author.ts`, `src/shared/authors.ts` tested,
+    `relay/authors.js`, `curator/authors_layer.py`; mocks/a1–a5). An author gets a key – a maintainer invites them (Settings →
+    Maintainer → Invite a mod author: the app opens an `author-key` issue holding the key's hash and shows the key once) or they
+    claim their names themselves (Settings → Mod author: a code to put on one of their mod pages or their profile, the relay looks
+    for it). Spellings of a name count as one; similar ones ("Kerberos 2") are offered. With the key the "Your mods" tab shows
+    quick questions about their mods (`Mod.questions`, yes / no / "I don't know": a requirement nobody confirmed, which version of a
+    mod with versions it needs, and – only with a reason: a disputed flag, a weak source or 3+ shared setups using both – whether it
+    works with a mod the catalog calls incompatible; at most 5 per mod, never twice), open flags, hints and fixes about their mods
+    (decided through the relay like a maintainer would; a decision shows "by the mod's author"), their mods with Edit (about,
+    packs, needs/conflicts, load order, warnings, game settings, support links; `opsFromForm`) and New version… (link, version,
+    what changed, "works with the current game version" → `Mod.authorUpdate`, `Mod.confirmed`, a "New version" card for players
+    with the mod in a profile, `updateNews`), their page (a few words, links) and the playsets managed by them. Every change is a
+    GitHub issue labelled `author` that apply-contribution.yml applies at once (`curator/authors.json`); the build applies the
+    edits as its very last step, so the author's word wins, except fields a maintainer lists in manual.json `authorLocks`
+    (`{mod, field}`); closing an edit's issue as not planned undoes it, closing an `author-key` issue revokes the key.
+    `Mod.makers`, `Preset.managedBy` ("Managed by …" in Play and Profiles) and `Catalog.authors` (the pages) come from the build.
+    "✓ maker" next to a name opens the author's page (`AuthorPage`); the Maker look (ink and gold, a picture of their own mod
+    behind "Your mods") is offered only with an author key. Editing playsets is not built yet (mocks a4/a5).
+    End-to-end test without anything leaving the PC: wh3-dev-tools/scripts/author_local.mjs (relay, fake GitHub, catalog).
   - `src/shared/match.ts` installed packs ↔ catalog, preset status, stale data packs (tested); an installed Workshop item
     counts for every catalog entry that names it (`steamOwners`: a mod and a placeholder for the same tool). A pack name several mods
     list (fixed re-upload, translation, a bundle carrying another mod's pack) means the mod it is a current main pack of;

@@ -1,0 +1,625 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { AuthorQuestion, Mod, ModTarget, Preset } from '@catalog/schema'
+import type { AuthorKeyInfo, AuthorStatus, AuthorWaiting } from '@shared/api'
+import { authorByName, catalogNames, formOf, modsOfAuthor, opsFromForm, similarNames, type ModForm } from '@shared/authors'
+import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
+import { useData } from './data'
+import { useEscape } from './escape'
+import { useLook } from './look'
+
+/*
+ * Mod authors as admins of their own mods (mocks/a1–a5). With an author key (Settings → Mod author) the app shows the
+ * "Your mods" tab: quick questions about their mods, what players reported, their mods to edit, a new version in a few
+ * clicks, their page and the playsets managed by them. Every change goes through the relay and becomes a GitHub issue the
+ * catalog applies with its next update (curator/authors_layer.py).
+ */
+
+const KINDS: Record<string, string> = {
+  requires: 'needs', recommends: 'recommends', optional: 'optional add-on', incompatible: 'does not work with', extends: 'builds on', supersedes: 'replaces'
+}
+const STATUS: Record<string, string> = { stable: 'stable', beta: 'beta', wip: 'work in progress', abandoned: 'abandoned', superseded: 'replaced by another' }
+
+/** "✓ maker" next to a name whose author runs their mods in the app; opens their page. */
+export function MakerMark({ name }: { name: string }) {
+  const data = useData()
+  const a = authorByName(data.catalog, name)
+  if (!a) return null
+  return <a className="maker-mark" title={`${a.name} looks after their mods in this app – their page`} onClick={() => data.openAuthor(a.id)}>✓ maker</a>
+}
+
+/** "Managed by …" on a playset made by or built around an author's mods. */
+export function ManagedBy({ preset }: { preset: Preset }) {
+  const data = useData()
+  const who = (preset.managedBy ?? []).map((id) => data.catalog.authors?.find((a) => a.id === id)).filter(Boolean)
+  if (!who.length) return null
+  return (
+    <span className="managed-by small">
+      Managed by{' '}
+      {who.map((a, i) => <span key={a!.id}>{i ? ' · ' : ''}<a onClick={(e) => { e.stopPropagation(); data.openAuthor(a!.id) }}>{a!.name}</a></span>)}
+    </span>
+  )
+}
+
+/** An author's page: their words, their links, their mods and playsets. */
+export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
+  const data = useData()
+  useEscape(onClose)
+  const a = data.catalog.authors?.find((x) => x.id === id)
+  if (!a) return null
+  const mods = modsOfAuthor(data.catalog, a)
+  const playsets = data.catalog.presets.filter((p) => p.managedBy?.includes(a.id))
+  return (
+    <div className="drawer-backdrop" onClick={onClose}>
+      <aside className="drawer author-page" onClick={(e) => e.stopPropagation()}>
+        <button className="drawer-close" title="Close (Esc)" onClick={onClose}>← Close</button>
+        <h2>{a.name} <span className="maker-mark">✓ maker</span></h2>
+        <p className="muted small">
+          Looks after {a.mods} mod{a.mods === 1 ? '' : 's'} in this app{a.since ? ` since ${a.since}` : ''}. What they say about their mods is the last word in the catalog.
+          {a.names.length > 1 && <> Also known as {a.names.filter((n) => n !== a.name).join(', ')}.</>}
+        </p>
+        {a.bio && <div className="author-bio">{a.bio.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
+        {a.links?.length ? (
+          <div className="author-links">
+            {a.links.map((l) => <button key={l.url} onClick={() => window.api.openExternal(l.url)}>{l.label}</button>)}
+          </div>
+        ) : null}
+        <h3>Their mods</h3>
+        <ul className="plain-list">
+          {mods.map((m) => <li key={m.id}><a onClick={() => data.openMod(m.id)}>{m.name}</a> <span className="muted small">{m.summary.split(/(?<=\.)\s/)[0]}</span></li>)}
+        </ul>
+        {playsets.length > 0 && (
+          <>
+            <h3>Playsets they manage</h3>
+            <ul className="plain-list">
+              {playsets.map((p) => <li key={p.id}><a onClick={() => { onClose(); data.openProfile({ preset: p.id }) }}>{p.name}</a></li>)}
+            </ul>
+          </>
+        )}
+      </aside>
+    </div>
+  )
+}
+
+/** Settings → Mod author: the key, or a claim with a code on one of the author's pages. */
+export function AuthorSettings() {
+  const data = useData()
+  const [status, setStatus] = useState<(AuthorStatus & { pages?: string[] }) | null>(null)
+  const [key, setKey] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [names, setNames] = useState<string[]>([])
+  const all = useMemo(() => catalogNames(data.catalog), [data.catalog])
+  useEffect(() => { window.api.authorStatus().then(setStatus) }, [])
+  const changed = (s: AuthorStatus & { pages?: string[] }) => {
+    setStatus(s)
+    window.dispatchEvent(new Event('author-changed'))
+  }
+  const run = async (f: () => Promise<AuthorStatus & { pages?: string[] }>) => {
+    setBusy(true)
+    try { changed(await f()) } finally { setBusy(false) }
+  }
+  const pick = (n: string) => setNames((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n].slice(0, 5)))
+  const suggestions = names.length ? names.flatMap((n) => similarNames(all, n)).filter((x) => !names.includes(x.name)) : []
+  return (
+    <section>
+      <h2>Mod author</h2>
+      <p className="small muted">
+        For people whose mods are in the catalog. As a mod author you decide about your own mods: their facts, versions, requirements,
+        conflicts and load order, the warnings players see, and what players report about them. Your changes reach every player with
+        the next catalog update. No GitHub account is needed.
+      </p>
+      {status?.newKey && (
+        <p className="small callout">Your key, shown only this once – keep it somewhere safe to use the app on another PC: <code>{status.newKey}</code></p>
+      )}
+      {status?.ok ? (
+        <p className="small">
+          <span className="ok-text">✓ You are {status.author?.names.join(' / ')} in the app ({status.mods?.length ?? 0} mods).</span>{' '}
+          <a onClick={() => data.goTab('yours')}>Your mods</a> · <a onClick={() => run(() => window.api.clearAuthorKey())}>Remove key from this PC</a>
+        </p>
+      ) : (
+        <>
+          {status?.hasKey && <p className="small warn-text">{status.message}</p>}
+          <h3 className="sub">I have an author key</h3>
+          <div className="row">
+            <input type="password" value={key} placeholder="wh3lmm-author-…" onChange={(e) => setKey(e.target.value)} style={{ width: 340 }} />
+            <button disabled={busy || !key.trim()} onClick={() => run(() => window.api.setAuthorKey(key))}>Save key</button>
+          </div>
+          <p className="small muted">A maintainer sends it to you when they invite you. It is stored encrypted on this PC and only sent to the app's relay.</p>
+          <h3 className="sub">Claim your mods yourself</h3>
+          {status?.claim ? (
+            <>
+              <p className="small">
+                Your code for {status.claim.names.join(' / ')}: <code>{status.claim.code}</code>{' '}
+                <button onClick={() => navigator.clipboard.writeText(status.claim!.code)}>Copy</button>
+              </p>
+              <ol className="small steps-list">
+                <li>Put the code anywhere in the description of one of your mods – on LoversLab, the Steam Workshop or Nexus Mods – or on your Steam profile.</li>
+                <li>Click <b>Check now</b>. The app looks at the pages the catalog has for your mods and your profile.</li>
+                <li>You can take the code out again afterwards.</li>
+              </ol>
+              <div className="row">
+                <button className="primary" disabled={busy} onClick={() => run(() => window.api.authorClaimCheck())}>{busy ? 'Looking…' : 'Check now'}</button>
+                <a className="small" onClick={() => run(() => window.api.authorClaim(status.claim!.names))}>New code</a>
+              </div>
+              {status.message && <p className="small warn-text">{status.message}</p>}
+              {status.pages?.length ? <p className="small muted">Looked at: {status.pages.join(' · ')}</p> : null}
+            </>
+          ) : (
+            <>
+              <div className="row">
+                <select value="" onChange={(e) => e.target.value && pick(e.target.value)} style={{ width: 280 }}>
+                  <option value="">Your name in the catalog…</option>
+                  {all.slice(0, 400).map((n) => <option key={n.name} value={n.name}>{n.name} – {n.mods} mod{n.mods === 1 ? '' : 's'}</option>)}
+                </select>
+                {names.map((n) => <button key={n} title="Remove" onClick={() => pick(n)}>{n} ×</button>)}
+              </div>
+              {suggestions.length > 0 && (
+                <p className="small">Also yours? {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>
+              )}
+              <div className="row">
+                <button disabled={busy || !names.length} onClick={() => run(() => window.api.authorClaim(names))}>Get my code</button>
+              </div>
+              {status?.message && <p className="small warn-text">{status.message}</p>}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+/** Settings → Maintainer: invite an author (a key shown once) and see or revoke the keys. */
+export function InviteAuthors() {
+  const data = useData()
+  const all = useMemo(() => catalogNames(data.catalog), [data.catalog])
+  const [names, setNames] = useState<string[]>([])
+  const [keys, setKeys] = useState<AuthorKeyInfo[] | null>(null)
+  const [made, setMade] = useState<{ key: string; names: string[] } | null>(null)
+  const [error, setError] = useState('')
+  const load = () => window.api.listAuthorKeys().then(setKeys, (e) => setError((e as Error).message))
+  useEffect(() => { void load() }, [])
+  const pick = (n: string) => setNames((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n].slice(0, 5)))
+  const suggestions = names.flatMap((n) => similarNames(all, n)).filter((x) => !names.includes(x.name))
+  return (
+    <div className="invite-authors">
+      <h3 className="sub">Invite a mod author</h3>
+      <div className="row">
+        <select value="" onChange={(e) => e.target.value && pick(e.target.value)} style={{ width: 280 }}>
+          <option value="">Author…</option>
+          {all.slice(0, 400).map((n) => <option key={n.name} value={n.name}>{n.name} – {n.mods} mod{n.mods === 1 ? '' : 's'}</option>)}
+        </select>
+        {names.map((n) => <button key={n} title="Remove" onClick={() => pick(n)}>{n} ×</button>)}
+        <button disabled={!names.length} onClick={async () => {
+          setError('')
+          try {
+            const r = await window.api.inviteAuthor(names)
+            setMade({ key: r.key, names })
+            setNames([])
+            void load()
+          } catch (e) { setError((e as Error).message) }
+        }}>Create author key</button>
+      </div>
+      {suggestions.length > 0 && <p className="small">Same person? {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>}
+      {made && (
+        <p className="small">
+          Key for <b>{made.names.join(' / ')}</b>, shown only once: <code>{made.key}</code> <button onClick={() => navigator.clipboard.writeText(made.key)}>Copy</button>
+          <br /><span className="muted">Send it to them yourself, e.g. on Discord. It works for every mod under these names and for mods they add later as their own.</span>
+        </p>
+      )}
+      {error && <p className="small warn-text">{error}</p>}
+      {keys && keys.length > 0 && (
+        <table className="small author-keys">
+          <thead><tr className="muted"><td>Author</td><td>How</td><td>Since</td><td></td></tr></thead>
+          <tbody>
+            {keys.map((k) => (
+              <tr key={k.issue} className={k.open ? '' : 'muted'}>
+                <td><b>{k.names.join(' / ')}</b></td>
+                <td>{k.how}</td>
+                <td>{k.since}</td>
+                <td className="right">
+                  <a onClick={() => window.api.openExternal(k.url)}>Issue</a>
+                  {k.open ? <> · <a onClick={async () => { if (confirm(`Revoke the key of ${k.names[0]}? Their changes stay; they cannot make new ones.`)) { await window.api.revokeAuthor(k.issue); void load() } }}>Revoke</a></> : ' · revoked'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      <p className="small muted">To lock a field against an author's changes, add it to <code>authorLocks</code> in curator/manual.json; to undo one change, close its issue as not planned.</p>
+    </div>
+  )
+}
+
+const answeredKey = 'authorAnswered'
+const readAnswered = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(answeredKey) ?? '{}') } catch { return {} } }
+
+/** The "Your mods" tab. */
+export function AuthorView() {
+  const data = useData()
+  const me = data.author
+  const [editing, setEditing] = useState<string | null>(null)
+  const [updating, setUpdating] = useState<string | null>(null)
+  const [waiting, setWaiting] = useState<AuthorWaiting[] | null>(null)
+  const [answered, setAnswered] = useState(readAnswered)
+  const [msg, setMsg] = useState('')
+  const look = useLook()
+  useEffect(() => { window.api.authorWaiting().then((r) => setWaiting(r.items), () => setWaiting([])) }, [])
+  if (!me?.ok || !me.author) return <div className="content"><p className="muted">No author key on this PC. Settings → Mod author.</p></div>
+  const mods = modsOfAuthor(data.catalog, me.author).filter((m) => !me.mods || me.mods.includes(m.id) || m.makers?.includes(me.author!.id))
+  const mine = new Set(mods.map((m) => m.id))
+  const questions = mods.flatMap((m) => (m.questions ?? []).map((q) => ({ m, q }))).filter(({ q }) => !answered[q.id]).slice(0, 5)
+  const playsets = data.catalog.presets.filter((p) => p.managedBy?.includes(me.author!.id))
+  const others = data.catalog.presets.filter((p) => !p.managedBy?.includes(me.author!.id) && p.entries.some((e) => e.target && 'mod' in e.target && mine.has(e.target.mod)))
+  const answer = async (m: Mod, q: AuthorQuestion, value: 'yes' | 'no' | 'unknown') => {
+    const r = await window.api.authorEdit(m.id, [{ answer: { question: q.id, value } }])
+    setMsg(r.message)
+    if (r.ok) {
+      const next = { ...readAnswered(), [q.id]: value }
+      localStorage.setItem(answeredKey, JSON.stringify(next))
+      setAnswered(next)
+    }
+  }
+  if (editing) {
+    const m = data.index.mods.get(editing)
+    if (m) return <ModEditor mod={m} onClose={() => setEditing(null)} />
+  }
+  return (
+    <div className="content author-view">
+      {look === 'maker' && (() => {
+        // The Maker look puts a picture of the author's own work behind the heading.
+        const pic = mods.flatMap((m) => m.images ?? []).find((i) => i.kind === 'cover' || i.kind === 'screenshot')
+        return pic && !data.blurImages ? <div className="author-banner" aria-hidden="true" style={{ backgroundImage: `url("${pic.url}")` }} /> : null
+      })()}
+      <div className="author-head">
+        <h2>Your mods</h2>
+        <span className="muted">{me.author.names.join(' / ')} · {mods.length} mods</span>
+      </div>
+      <p className="small muted">What you change here reaches every player with the next catalog update. Every change is listed publicly on GitHub, and a maintainer can undo it.</p>
+      {msg && <p className="small callout">{msg}</p>}
+      <div className="author-grid">
+        <div>
+          {questions.length > 0 && (
+            <section className="author-box">
+              <h3>Quick questions</h3>
+              <p className="small muted">Yes, no or “I don't know” – a yes or no changes the catalog right away; nobody asks twice.</p>
+              {questions.map(({ m, q }) => (
+                <div key={q.id} className="author-row">
+                  <div><div>{q.text}</div><div className="small muted">{q.why}</div></div>
+                  <div className="nowrap">
+                    <button onClick={() => answer(m, q, 'yes')}>Yes</button> <button onClick={() => answer(m, q, 'no')}>No</button>{' '}
+                    <button onClick={() => answer(m, q, 'unknown')}>I don't know</button>
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+          <WaitingBox items={waiting} onDone={(n, m) => { setMsg(m); setWaiting((w) => (w ?? []).filter((x) => x.issue !== n)) }} />
+          <section className="author-box">
+            <h3>Your mods</h3>
+            {mods.map((m) => (
+              <div key={m.id} className="author-row">
+                <div>
+                  <a className="plain" onClick={() => data.openMod(m.id)}>{m.name}</a>
+                  <div className="small muted">
+                    {m.status ? STATUS[m.status] : 'no status'} · {m.knownIssues?.length ?? 0} warnings · in {data.catalog.presets.filter((p) => p.entries.some((e) => e.target && 'mod' in e.target && e.target.mod === m.id)).length} playsets
+                    {m.authorUpdate ? ` · your version ${m.authorUpdate.version ?? m.authorUpdate.date}` : ''}
+                  </div>
+                </div>
+                <div className="nowrap"><button onClick={() => setUpdating(m.id)}>New version…</button> <button onClick={() => setEditing(m.id)}>Edit</button></div>
+              </div>
+            ))}
+          </section>
+        </div>
+        <div>
+          <ProfileBox />
+          <section className="author-box">
+            <h3>Playsets managed by you</h3>
+            <p className="small muted">Lists you made or that are built around your mods. Players see “Managed by” you on them. Editing playsets comes with the next version of the app; until then, tell the maintainer.</p>
+            {playsets.length ? playsets.map((p) => (
+              <div key={p.id} className="author-row"><div>{p.name}</div><div><button onClick={() => data.openProfile({ preset: p.id })}>Open</button></div></div>
+            )) : <p className="small muted">None yet.</p>}
+          </section>
+          {others.length > 0 && (
+            <section className="author-box">
+              <h3>Other playsets with your mods</h3>
+              <p className="small muted">{others.filter((p) => p.origin !== 'community').length} guides and templates, {others.filter((p) => p.origin === 'community').length} shared setups by players.</p>
+            </section>
+          )}
+        </div>
+      </div>
+      {updating && data.index.mods.get(updating) && <UpdateDialog mod={data.index.mods.get(updating)!} onClose={(m) => { setUpdating(null); if (m) setMsg(m) }} />}
+    </div>
+  )
+}
+
+function WaitingBox({ items, onDone }: { items: AuthorWaiting[] | null; onDone(issue: number, message: string): void }) {
+  const data = useData()
+  const [answering, setAnswering] = useState<{ item: AuthorWaiting; action: string } | null>(null)
+  const [text, setText] = useState('')
+  if (!items?.length) return null
+  const decide = async (item: AuthorWaiting, action: string, answer?: string) => {
+    const r = await window.api.authorDecide(item.issue, action, answer)
+    if (r.ok) onDone(item.issue, r.message)
+    else alert(r.message)
+  }
+  return (
+    <section className="author-box">
+      <h3>Waiting for you <span className="muted">· {items.length}</span></h3>
+      {items.map((i) => (
+        <div key={i.issue} className="author-row">
+          <div>
+            <div><b>{i.kind === 'flag' ? 'Flag' : i.kind === 'hint' ? 'Hint' : 'Fix'}</b> on {data.index.mods.get(i.mod)?.name ?? i.mod}{i.title ? ` · “${i.title}”` : ''}</div>
+            <div className="small muted">{i.kind === 'flag' ? `The catalog says: ${i.says ?? ''} · ${i.reports ?? 0} player(s) think it is wrong.` : i.text}</div>
+            <div className="small"><a onClick={() => window.api.openExternal(i.url)}>What they wrote</a></div>
+          </div>
+          <div className="nowrap">
+            {i.kind === 'flag' ? (
+              <>
+                <button onClick={() => { setAnswering({ item: i, action: 'keep' }); setText('') }}>Keep</button>{' '}
+                <button onClick={() => { setAnswering({ item: i, action: 'change' }); setText(i.says ?? '') }}>Change…</button>{' '}
+                <button onClick={() => decide(i, 'retire')}>Retire</button>
+              </>
+            ) : (
+              <><button onClick={() => decide(i, 'accept')}>{i.kind === 'hint' ? 'Confirm' : 'Accept'}</button> <button onClick={() => decide(i, 'hide')}>{i.kind === 'hint' ? 'Hide' : 'Reject'}</button></>
+            )}
+          </div>
+        </div>
+      ))}
+      {answering && (
+        <div className="author-answer">
+          <div className="small">{answering.action === 'keep' ? 'Why it is right (players see this):' : 'The rule’s new wording:'}</div>
+          <textarea value={text} onChange={(e) => setText(e.target.value)} />
+          <div className="row">
+            <button className="primary" disabled={!text.trim()} onClick={async () => { await decide(answering.item, answering.action, text); setAnswering(null) }}>Send</button>
+            <button onClick={() => setAnswering(null)}>Cancel</button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ProfileBox() {
+  const data = useData()
+  const me = data.author!
+  const page = data.catalog.authors?.find((a) => a.id === me.author!.id)
+  const [open, setOpen] = useState(false)
+  const [bio, setBio] = useState(page?.bio ?? '')
+  const [links, setLinks] = useState(page?.links?.length ? page.links : [{ label: '', url: '' }])
+  const [msg, setMsg] = useState('')
+  return (
+    <section className="author-box">
+      <h3>Your page</h3>
+      <p className="small muted">Players open it from “✓ maker” next to your name and from “Managed by” on your playsets: a few words of yours and your links (Patreon, Ko-fi, Discord …).</p>
+      {!open ? (
+        <div className="row">
+          <button onClick={() => setOpen(true)}>Edit your page</button>
+          {page && <a className="small" onClick={() => data.openAuthor(page.id)}>See it</a>}
+        </div>
+      ) : (
+        <>
+          <textarea className="author-bio-edit" value={bio} placeholder="Who you are, what you make, where players find you." onChange={(e) => setBio(e.target.value)} />
+          {links.map((l, i) => (
+            <div key={i} className="row">
+              <input value={l.label} placeholder="Ko-fi" style={{ width: 120 }} onChange={(e) => setLinks(links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
+              <input value={l.url} placeholder="https://…" style={{ width: 320 }} onChange={(e) => setLinks(links.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
+              <a onClick={() => setLinks(links.filter((_, j) => j !== i))}>×</a>
+            </div>
+          ))}
+          <div className="row">
+            <a className="small" onClick={() => setLinks([...links, { label: '', url: '' }])}>+ Link</a>
+          </div>
+          <div className="row">
+            <button className="primary" onClick={async () => {
+              const r = await window.api.authorProfile({ bio, links: links.filter((l) => l.label.trim() && l.url.trim()) })
+              setMsg(r.message)
+              if (r.ok) setOpen(false)
+            }}>Save</button>
+            <button onClick={() => setOpen(false)}>Cancel</button>
+          </div>
+        </>
+      )}
+      {msg && <p className="small">{msg}</p>}
+    </section>
+  )
+}
+
+/** A new version: the link, what changed, and whether it works with the current game version. */
+function UpdateDialog({ mod, onClose }: { mod: Mod; onClose(message?: string): void }) {
+  const data = useData()
+  useEscape(() => onClose())
+  const page = mod.sources.loverslab?.url ?? mod.sources.nexus?.url ?? (mod.sources.steam?.[0] ? `https://steamcommunity.com/sharedfiles/filedetails/?id=${mod.sources.steam[0].id}` : '')
+  const [link, setLink] = useState(page)
+  const [version, setVersion] = useState('')
+  const [note, setNote] = useState('')
+  const game = data.scan?.gameVersion?.split(' ')[0]
+  const [works, setWorks] = useState(!!game)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  return (
+    <div className="modal-backdrop" onClick={() => onClose()}>
+      <div className="modal share" onClick={(e) => e.stopPropagation()}>
+        <h3>New version of {mod.name}</h3>
+        <p className="small muted">Publish it as always – then tell the app here. Players with it in a profile get a short note.</p>
+        <label className="field">Where it is<input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Workshop, LoversLab, Nexus or Discord link" /></label>
+        <label className="field">Version (optional)<input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="3.2" /></label>
+        <label className="field">What changed (optional, players see it)<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        {game && <label className="check"><input type="checkbox" checked={works} onChange={(e) => setWorks(e.target.checked)} /> It works with the current game version ({game})</label>}
+        <p className="small muted">Pack files renamed or added? Change them under Edit → Packs; otherwise nothing else is needed.</p>
+        {error && <p className="small warn-text">{error}</p>}
+        <div className="row">
+          <button className="primary" disabled={busy || !/^https:\/\//.test(link.trim())} onClick={async () => {
+            setBusy(true)
+            const r = await window.api.authorEdit(mod.id, [{ update: { link: link.trim(), ...(version.trim() ? { version: version.trim() } : {}), ...(note.trim() ? { note: note.trim() } : {}), ...(works && game ? { works: game } : {}) } }])
+            setBusy(false)
+            if (r.ok) onClose(r.message)
+            else setError(r.message)
+          }}>Tell players</button>
+          <button onClick={() => onClose()}>Cancel</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const TABS = ['About', 'Packs', 'Needs & conflicts', 'Load order', 'Warnings', 'Game settings', 'Support links'] as const
+
+/** Editing one of the author's mods (mocks/a3). */
+function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
+  const data = useData()
+  const [tab, setTab] = useState<(typeof TABS)[number]>('About')
+  const [form, setForm] = useState<ModForm>(() => formOf(mod))
+  const [why, setWhy] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const ops = useMemo(() => opsFromForm(mod, form), [mod, form])
+  const name = (t: ModTarget) => ('mod' in t ? data.index.mods.get(t.mod)?.name ?? t.mod : 'external' in t ? data.catalog.external.find((e) => e.id === t.external)?.name ?? t.external : JSON.stringify(t))
+  const upd = (f: Partial<ModForm>) => setForm((x) => ({ ...x, ...f }))
+  const modNames = useMemo(() => new Map(data.catalog.mods.map((m) => [m.name, m.id])), [data.catalog])
+  const [newRel, setNewRel] = useState({ kind: 'requires', mod: '', note: '' })
+  const [newLo, setNewLo] = useState({ side: 'below' as 'above' | 'below', mod: '' })
+  const src = (t: ModTarget, kind?: string) => {
+    const r = mod.relations.find((x) => (!kind || x.kind === kind) && JSON.stringify(x.target) === JSON.stringify(t))
+    return r ? ({ loverslab: 'from your LoversLab page', steam: 'from the Workshop page', nexus: 'from your Nexus page', discord: 'from Discord', inferred: 'worked out from the packs', community: 'from a player', author: 'from you', wiki: 'from the wiki', user: '' } as Record<string, string>)[r.source.type] ?? '' : 'new'
+  }
+  return (
+    <div className="content author-view">
+      <div className="small"><a onClick={onClose}>← Your mods</a></div>
+      <div className="author-head"><h2>{mod.name}</h2><span className="muted">editing as its author</span></div>
+      <div className="row subtabs">{TABS.map((t) => <button key={t} className={tab === t ? 'primary' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      <div className="author-grid">
+        <section className="author-box">
+          {tab === 'About' && (
+            <>
+              <label className="field">Status
+                <select value={form.status} onChange={(e) => upd({ status: e.target.value })}>
+                  <option value="">–</option>
+                  {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
+              </label>
+              <label className="field">Summary (one to three sentences, shown in lists)<textarea value={form.summary} onChange={(e) => upd({ summary: e.target.value })} /></label>
+              <label className="field">Description (shown on the mod's page)<textarea className="tall" value={form.description} onChange={(e) => upd({ description: e.target.value })} /></label>
+            </>
+          )}
+          {tab === 'Packs' && (
+            <>
+              <p className="small muted">The .pack files of your mod. Versions players pick one of share a group name (e.g. “edition”).</p>
+              {form.packs.map((p, i) => (
+                <div key={i} className="row">
+                  <input value={p.file} style={{ width: 300 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, file: e.target.value } : x)) })} />
+                  <label className="check"><input type="checkbox" checked={!!p.optional} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, optional: e.target.checked || undefined } : x)) })} /> optional</label>
+                  <input value={p.exclusiveGroup ?? ''} placeholder="group" style={{ width: 100 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, exclusiveGroup: e.target.value || undefined } : x)) })} />
+                  <input value={p.note ?? ''} placeholder="note" style={{ width: 220 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, note: e.target.value || undefined } : x)) })} />
+                  <a onClick={() => upd({ packs: form.packs.filter((_, j) => j !== i) })}>Remove</a>
+                </div>
+              ))}
+              <a className="small" onClick={() => upd({ packs: [...form.packs, { file: '' }] })}>+ Pack file</a>
+            </>
+          )}
+          {tab === 'Needs & conflicts' && (
+            <>
+              {form.relations.map((r, i) => (
+                <div key={i} className="author-row">
+                  <div>
+                    <div><span className="muted">{KINDS[r.kind] ?? r.kind}</span> {name(r.target)}</div>
+                    <input className="note" value={r.note ?? ''} placeholder="why (optional)" onChange={(e) => upd({ relations: form.relations.map((x, j) => (j === i ? { ...x, note: e.target.value || undefined } : x)) })} />
+                    <div className="small muted">{src(r.target, r.kind)}</div>
+                  </div>
+                  <div><a onClick={() => upd({ relations: form.relations.filter((_, j) => j !== i) })}>Remove</a></div>
+                </div>
+              ))}
+              <div className="row">
+                <select value={newRel.kind} onChange={(e) => setNewRel({ ...newRel, kind: e.target.value })}>
+                  {['requires', 'recommends', 'optional', 'incompatible', 'supersedes'].map((k) => <option key={k} value={k}>{KINDS[k]}</option>)}
+                </select>
+                <input list="author-mod-names" value={newRel.mod} placeholder="mod name" style={{ width: 280 }} onChange={(e) => setNewRel({ ...newRel, mod: e.target.value })} />
+                <input value={newRel.note} placeholder="why (optional)" style={{ width: 220 }} onChange={(e) => setNewRel({ ...newRel, note: e.target.value })} />
+                <button disabled={!modNames.has(newRel.mod)} onClick={() => {
+                  upd({ relations: [...form.relations, { kind: newRel.kind, target: { mod: modNames.get(newRel.mod)! }, ...(newRel.note ? { note: newRel.note } : {}) }] })
+                  setNewRel({ kind: newRel.kind, mod: '', note: '' })
+                }}>Add</button>
+              </div>
+            </>
+          )}
+          {tab === 'Load order' && (
+            <>
+              <p className="small muted">Higher in the load order = loaded later = its files win. “Above X” means your mod must win over X.</p>
+              {form.loadOrder.map((r, i) => (
+                <div key={i} className="author-row">
+                  <div><span className="muted">{r.side}</span> {name(r.target)}</div>
+                  <div><a onClick={() => upd({ loadOrder: form.loadOrder.filter((_, j) => j !== i) })}>Remove</a></div>
+                </div>
+              ))}
+              <div className="row">
+                <select value={newLo.side} onChange={(e) => setNewLo({ ...newLo, side: e.target.value as 'above' | 'below' })}><option value="above">above</option><option value="below">below</option></select>
+                <input list="author-mod-names" value={newLo.mod} placeholder="mod name" style={{ width: 280 }} onChange={(e) => setNewLo({ ...newLo, mod: e.target.value })} />
+                <button disabled={!modNames.has(newLo.mod)} onClick={() => { upd({ loadOrder: [...form.loadOrder, { side: newLo.side, target: { mod: modNames.get(newLo.mod)! } }] }); setNewLo({ ...newLo, mod: '' }) }}>Add</button>
+              </div>
+            </>
+          )}
+          {tab === 'Warnings' && (
+            <>
+              <label className="field">Known issues players should know (one per line)
+                <textarea className="tall" value={form.knownIssues.join('\n')} onChange={(e) => upd({ knownIssues: e.target.value.split('\n') })} />
+              </label>
+              <label className="field">Install notes (one per line)
+                <textarea value={form.installNotes.join('\n')} onChange={(e) => upd({ installNotes: e.target.value.split('\n') })} />
+              </label>
+              <p className="small muted">Warnings the catalog adds later from players' reports stay next to yours.</p>
+            </>
+          )}
+          {tab === 'Game settings' && (
+            <>
+              <p className="small muted">Settings your mod needs; the app checks the game's settings file before a list with your mod is played and offers to set them.</p>
+              {Object.keys(GAME_SETTINGS).map((key) => {
+                const g = form.gameSettings.find((x) => x.key === key)
+                const max = GAME_SETTINGS[key as keyof typeof GAME_SETTINGS].levels.length - 1
+                return (
+                  <div key={key} className="row">
+                    <span style={{ width: 140 }}>{GAME_SETTINGS[key as keyof typeof GAME_SETTINGS].label}</span>
+                    <select value={g ? String(g.min) : ''} onChange={(e) => {
+                      const rest = form.gameSettings.filter((x) => x.key !== key)
+                      upd({ gameSettings: e.target.value === '' ? rest : [...rest, { key, min: +e.target.value, reason: g?.reason ?? '' }] })
+                    }}>
+                      <option value="">not needed</option>
+                      {Array.from({ length: max + 1 }, (_, i) => <option key={i} value={i}>at least {levelLabel(key, i)}</option>)}
+                    </select>
+                    {g && <input value={g.reason} placeholder="why" style={{ width: 320 }} onChange={(e) => upd({ gameSettings: form.gameSettings.map((x) => (x.key === key ? { ...x, reason: e.target.value } : x)) })} />}
+                  </div>
+                )
+              })}
+            </>
+          )}
+          {tab === 'Support links' && (
+            <>
+              {form.support.map((s, i) => (
+                <div key={i} className="row">
+                  <input value={s.platform} placeholder="Patreon" style={{ width: 120 }} onChange={(e) => upd({ support: form.support.map((x, j) => (j === i ? { ...x, platform: e.target.value } : x)) })} />
+                  <input value={s.url} placeholder="https://…" style={{ width: 360 }} onChange={(e) => upd({ support: form.support.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
+                  <a onClick={() => upd({ support: form.support.filter((_, j) => j !== i) })}>Remove</a>
+                </div>
+              ))}
+              <a className="small" onClick={() => upd({ support: [...form.support, { platform: '', url: '' }] })}>+ Link</a>
+            </>
+          )}
+          <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
+        </section>
+        <section className="author-box">
+          <h3>Your changes</h3>
+          {ops.length ? <p className="small">{ops.length} change{ops.length === 1 ? '' : 's'} not saved yet</p> : <p className="small muted">Nothing changed yet.</p>}
+          <label className="field">Why (optional, shown with the change)<input value={why} onChange={(e) => setWhy(e.target.value)} /></label>
+          <p className="small muted">Saved changes reach every player with the next catalog update (usually within an hour). They are listed publicly as issues of the catalog repository.</p>
+          <div className="row">
+            <button className="primary" disabled={busy || !ops.length} onClick={async () => {
+              setBusy(true)
+              const r = await window.api.authorEdit(mod.id, ops, why)
+              setBusy(false)
+              setMsg(r.message)
+            }}>Save changes</button>
+            <button onClick={() => setForm(formOf(mod))}>Discard</button>
+          </div>
+          {msg && <p className="small">{msg}</p>}
+        </section>
+      </div>
+    </div>
+  )
+}

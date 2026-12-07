@@ -21,6 +21,9 @@
  *   POST /hint/edit      the install that wrote a hint changes its text or deletes it
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
+ *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
+ *                       waiting, decide – all but the claim need the author's key
+ *
  * Nothing about the sender is stored: no IP address, no name; votes and setups keep only a salted hash of the
  * app's random install id (so one install has one vote per setup). Cloudflare's rate limiter counts
  * requests per minute under a salted hash of the IP (kept in memory only, not in KV).
@@ -28,6 +31,8 @@
  * Bindings (wrangler.toml): KV namespace REPORTS, rate limiter LIMITER, variable REPO ("owner/name").
  * Secrets: GITHUB_TOKEN (issues: write on REPO only), EXPORT_TOKEN, SALT.
  */
+
+import * as authors from './authors.js'
 
 const MAX_TEXT = 30000
 const TYPES = ['new-mod', 'feedback', 'rule', 'correction', 'fix']
@@ -51,10 +56,12 @@ export default {
       if (request.method === 'POST' && url.pathname === '/hint/vote') return await hintVote(request, env)
       if (request.method === 'POST' && url.pathname === '/hint/edit') return await editHint(request, env)
       if (request.method === 'GET' && url.pathname === '/hints') return await exportHints(request, env)
+      if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      if (!(e instanceof UserError)) console.error(e)
-      return json({ ok: false, message: e instanceof UserError ? e.message : 'Something went wrong; please try again later.' }, e instanceof UserError ? 400 : 500)
+      const user = e instanceof UserError || e instanceof authors.AuthorError
+      if (!user) console.error(e)
+      return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
   }
 }
@@ -462,4 +469,22 @@ async function exportHints(request, env) {
     hints.push({ ...t, ...(counts[t.id] ?? { up: 0, down: 0, reports: 0 }) })
   }
   return json({ ok: true, hints })
+}
+
+/** The author endpoints (authors.js). A wrong key counts against the sender's limit; a right one does not. */
+async function author(request, env, action) {
+  const run = { claim: authors.claim, 'claim/check': authors.claimCheck, me: authors.me, edit: authors.edit, profile: authors.profile,
+    waiting: authors.waiting, decide: authors.decide }[action]
+  if (!run) return json({ ok: false, message: 'Not found' }, 404)
+  if (action.startsWith('claim') && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  try {
+    const r = await run(request, env, github)
+    const { status, ...body } = r
+    return json(body, status ?? (r.ok || r.found === false ? 200 : 400))
+  } catch (e) {
+    if (e instanceof authors.AuthorError && /key is not known/.test(e.message) && (await limited(request, env))) {
+      return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+    }
+    throw e
+  }
 }

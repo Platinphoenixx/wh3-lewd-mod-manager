@@ -16,6 +16,7 @@ import { ImportDialog } from './ImportDialog'
 import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
+import { ManagedBy } from './Author'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { OtherApps } from './OtherApps'
 import { keepStagesLabel, untilLabel } from './Suggestions'
@@ -189,6 +190,7 @@ function SubjectPage({ subject, pin, onUnpin, onBack, onHome, onContinue, onOpen
           </div>
           {subject.kind === 'theme' && <p className="small muted">{subject.characters.join(', ')}</p>}
           {subject.alsoAs && <p className="small muted">These lists also play {subject.alsoAs.join(', ')}.</p>}
+          {main?.preset.managedBy?.length ? <p><ManagedBy preset={main.preset} /></p> : null}
           <div className="markdown play-lead"><Markdown>{main?.preset.description ?? ''}</Markdown></div>
           {guide && guide.dlc?.length > 0 && <p className="small muted">Needs the DLC {guide.dlc.map((d) => d.name).join(', ')}.</p>}
           {main?.preset.origin === 'vanilla' && <p className="small muted">{[dlcLine(main.preset.dlc), ...(subject.factions ?? [])].filter(Boolean).join(' · ')}</p>}

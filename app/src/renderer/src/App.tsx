@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import type { Catalog } from '@catalog/schema'
-import { DEFAULTS, SUPPORT_URL, type GameScan, type ScriptReport, type Settings } from '@shared/api'
+import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type UserRule } from '@shared/community'
+import { updateNews } from '@shared/authors'
 import { buildIndex } from '@shared/match'
 import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
 import { PlayView } from './PlayView'
 import { PageGuard } from './PageGuard'
 import { ReviewView } from './ReviewView'
+import { AuthorPage, AuthorView } from './Author'
 import { CatalogView } from './CatalogView'
 import { InstallView } from './InstallView'
 import { SettingsView } from './SettingsView'
@@ -52,9 +54,9 @@ function SupportBubble({ onClose }: { onClose(): void }) {
   )
 }
 
-const TABS = ['play', 'profiles', 'catalog', 'install', 'community', 'settings', 'review'] as const
+const TABS = ['play', 'profiles', 'catalog', 'install', 'community', 'settings', 'yours', 'review'] as const
 type Tab = (typeof TABS)[number]
-const TAB_LABEL: Record<Tab, string> = { play: 'Play', profiles: 'Profiles', catalog: 'Catalog', install: 'Installation', community: 'Community', settings: 'Settings', review: 'Review' }
+const TAB_LABEL: Record<Tab, string> = { play: 'Play', profiles: 'Profiles', catalog: 'Catalog', install: 'Installation', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review' }
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
@@ -69,6 +71,9 @@ export function App() {
   const [focus, setFocus] = useState<AppData['focus']>(null)
   // Maintainers (a working GitHub token in Settings) get the Review tab with what waits for a decision.
   const [maintainer, setMaintainer] = useState(false)
+  // Mod authors (an author key in Settings) get the "Your mods" tab.
+  const [author, setAuthor] = useState<AuthorStatus | null>(null)
+  const [openAuthorId, setOpenAuthorId] = useNavState<string | null>('author', null)
   const openProfile = useCallback<AppData['openProfile']>((target, view) => {
     // The editor opens at the step named in the address (#profiles-install).
     location.hash = view ? `profiles-${view}` : 'profiles'
@@ -113,6 +118,12 @@ export function App() {
     window.addEventListener('maintainer-changed', check)
     return () => window.removeEventListener('maintainer-changed', check)
   }, [setTabCount])
+  useEffect(() => {
+    const check = () => window.api.authorStatus().then(setAuthor, () => setAuthor(null))
+    void check()
+    window.addEventListener('author-changed', check)
+    return () => window.removeEventListener('author-changed', check)
+  }, [])
 
   const rescan = useCallback(() => {
     window.api.scanGame().then(setScan, (e) => setError(String(e)))
@@ -168,6 +179,18 @@ export function App() {
       const flagged = Object.fromEntries(profiles.flatMap((p) => Object.entries(p.flagged ?? {})))
       const r = newsFor(catalog, shared, contributions, statuses, flagged, seen)
       if (stop) return
+      // A new version an author entered for a mod in one of the player's profiles (Your mods → New version…).
+      const inProfiles = new Set(profiles.flatMap((p) => [
+        ...(catalog.presets.find((x) => x.id === p.presetId)?.entries ?? []).flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : [])),
+        ...p.extras.flatMap((k) => (k.startsWith('mod:') ? [k.slice(4)] : []))
+      ]))
+      let seenUpdates: Record<string, string> = {}
+      try { seenUpdates = JSON.parse(localStorage.getItem('authorUpdatesSeen') ?? '{}') } catch { /* starts empty */ }
+      const u = updateNews(catalog, inProfiles, seenUpdates)
+      localStorage.setItem('authorUpdatesSeen', JSON.stringify(u.seen))
+      for (const n of u.news.slice(0, 3)) {
+        notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: 'See the mod', run: () => setOpenModId(n.mod) }] })
+      }
       await window.api.saveNewsSeen(r.seen)
       for (const n of r.news.slice(0, 3)) {
         notify({
@@ -337,7 +360,7 @@ export function App() {
   const data: AppData = {
     catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab
+    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, openAuthor: setOpenAuthorId
   }
 
   return (
@@ -358,7 +381,7 @@ export function App() {
         <header className="topbar">
           <h1><span className="brand"><span className="brand-name">WH3 Lewd Mod Manager</span><span className="tagline">Excess in all things</span></span></h1>
           <nav>
-            {TABS.filter((t) => t !== 'review' || maintainer).map((t) => (
+            {TABS.filter((t) => (t !== 'review' || maintainer) && (t !== 'yours' || author?.ok)).map((t) => (
               <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
                 {TAB_LABEL[t]}
                 {tabCounts[t] && <span className={`tab-count${tabCounts[t].error ? ' error' : ''}`} title={tabCounts[t].title}>{tabCounts[t].n}</span>}
@@ -382,10 +405,12 @@ export function App() {
           {tab === 'install' && <InstallView />}
           {tab === 'community' && <CommunityView />}
           {tab === 'settings' && <SettingsView onSaved={(s) => setSettings(s)} />}
+          {tab === 'yours' && author?.ok && <AuthorView />}
           {tab === 'review' && maintainer && <ReviewView onCount={(n) => setTabCount('review', n ? { n, title: `${n} waiting for review` } : null)} />}
           </PageGuard>
         </main>
         {openModId && <ModDetail id={openModId} onClose={() => setOpenModId(null)} />}
+        {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
         <LookCorner />

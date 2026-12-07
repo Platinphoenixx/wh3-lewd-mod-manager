@@ -18,13 +18,17 @@ build_catalog.py applies community.json on every build (no AI involved).
 
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import date
 from pathlib import Path
 
 COMMUNITY = Path(__file__).resolve().parent / "community.json"
-TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint"}
+# Mod authors (issues the relay or the maintainer's app opened): their keys, pages and changes, applied without review.
+AUTHORS = Path(__file__).resolve().parent / "authors.json"
+AUTHOR_TYPES = {"author", "author-key", "author-profile"}
+TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint"} | AUTHOR_TYPES
 # Hosts a suggested mod may link to and still be taken without review: the build reads its facts from them.
 TRUSTED_HOSTS = ("steamcommunity.com", "loverslab.com", "nexusmods.com")
 
@@ -55,6 +59,13 @@ def parse_block(body: str) -> dict:
             raise ValueError("a flag needs its rule and the maintainer's decision")
         if data["decision"] in ("change", "keep") and not data.get("answer"):
             raise ValueError(f"the decision {data['decision']} needs the maintainer's text")
+    elif data["type"] in AUTHOR_TYPES:
+        if not data.get("authorId"):
+            raise ValueError("authorId is missing")
+        if data["type"] == "author" and (not data.get("mod") or not isinstance(data.get("ops"), list)):
+            raise ValueError("an author's change needs its mod and what changes")
+        if data["type"] == "author-key" and (not data.get("names") or not data.get("keyHash")):
+            raise ValueError("an author key needs the author's names and the key's hash")
     elif data["type"] not in ("new-mod", "setup") and not data.get("modId"):
         raise ValueError("modId is missing")
     return data
@@ -87,7 +98,10 @@ def main() -> int:
     if args.rejected:
         return record_rejected(body, url, number)
 
-    entry = parse_block(body) | {"url": url, "issue": number, "accepted": date.today().isoformat()}
+    data = parse_block(body)
+    if data["type"] in AUTHOR_TYPES:
+        return record_author(data, url, number, issue_user(args))
+    entry = data | {"url": url, "issue": number, "accepted": date.today().isoformat()}
     entry.pop("setup", None)  # a shared setup's list stays with the relay (fetch_community.py); only its id is recorded
     entry.pop("reports", None)  # what players wrote stays in the issue; the catalog needs the rule and the decision
     store = json.loads(COMMUNITY.read_text("utf-8")) if COMMUNITY.exists() else {"accepted": []}
@@ -102,9 +116,84 @@ def main() -> int:
     return 0
 
 
+def issue_user(args) -> str:
+    if not args.issue_file:
+        return ""
+    return ((json.loads(Path(args.issue_file).read_text("utf-8")).get("user") or {}).get("login") or "")
+
+
+def load_authors() -> dict:
+    data = json.loads(AUTHORS.read_text("utf-8")) if AUTHORS.exists() else {}
+    for k, v in (("authors", []), ("profiles", {}), ("edits", [])):
+        data.setdefault(k, v)
+    return data
+
+
+def save_authors(data: dict) -> None:
+    AUTHORS.write_text(json.dumps(data, ensure_ascii=False, indent=2) + chr(10), "utf-8")
+
+
+def record_author(data: dict, url: str, number, user: str) -> int:
+    """An author's key, page or change (authors.json). Keys count only from issues the repository's owner opened."""
+    store = load_authors()
+    today = date.today().isoformat()
+    if data["type"] == "author-key":
+        owner = os.environ.get("GITHUB_REPOSITORY", "").split("/")[0]
+        if owner and user.lower() != owner.lower():
+            print(f"ignored: an author key from {user}, not from the repository's owner")
+            return 1
+        old = next((a for a in store["authors"] if a["id"] == data["authorId"]), {})
+        if old.get("issue") == number and not old.get("revoked"):
+            print("already recorded")
+            return 0
+        store["authors"] = [a for a in store["authors"] if a["id"] != data["authorId"]]
+        store["authors"].append({"id": data["authorId"], "names": data["names"], "how": data.get("how", "invited"),
+                                 "since": old.get("since") or today, "issue": number, "url": url})
+        save_authors(store)
+        print(f"author {data['authorId']}: key recorded")
+        return 0
+    if not any(a["id"] == data["authorId"] for a in store["authors"]):
+        print(f"ignored: {data['authorId']} has no key")
+        return 1
+    if data["type"] == "author-profile":
+        store["profiles"][data["authorId"]] = {**data.get("profile", {}), "date": today, "url": url, "issue": number}
+        save_authors(store)
+        print(f"author {data['authorId']}: page updated")
+        return 0
+    if any(e.get("issue") == number and number for e in store["edits"]):
+        print("already recorded")
+        return 0
+    store["edits"].append({"issue": number, "url": url, "date": today, "authorId": data["authorId"], "mod": data["mod"],
+                           "ops": data["ops"], **({"note": data["note"]} if data.get("note") else {})})
+    save_authors(store)
+    print(f"author {data['authorId']}: change to {data['mod']} recorded")
+    return 0
+
+
+def reject_author(data: dict, number) -> int:
+    """A maintainer undid an author's change (closed as not planned) or revoked a key (closed its issue)."""
+    store = load_authors()
+    if data["type"] == "author-key":
+        for a in store["authors"]:
+            if a["id"] == data["authorId"]:
+                a["revoked"] = date.today().isoformat()
+        print(f"author {data['authorId']}: key revoked")
+    elif data["type"] == "author-profile":
+        if (store["profiles"].get(data["authorId"]) or {}).get("issue") == number:
+            store["profiles"].pop(data["authorId"])
+        print(f"author {data['authorId']}: page taken back")
+    else:
+        store["edits"] = [e for e in store["edits"] if e.get("issue") != number]
+        print(f"author change #{number} undone")
+    save_authors(store)
+    return 0
+
+
 def record_rejected(body: str, url: str, number) -> int:
     """A shared setup or hint a maintainer closed as not planned: the build leaves it out."""
     data = parse_block(body)
+    if data["type"] in AUTHOR_TYPES:
+        return reject_author(data, number)
     store = json.loads(COMMUNITY.read_text("utf-8")) if COMMUNITY.exists() else {"accepted": []}
     if data["type"] == "hint":
         rejected = store.setdefault("rejected", [])

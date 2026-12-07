@@ -722,3 +722,61 @@ table.entries tr.ask td { background: var(--panel-2); }
 .form .hint-kinds label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 14px; }
 .form .hint-kinds input[type='radio'] { width: auto; flex: none; margin: 0; }
 .form .hint-setting select { width: auto; }
+
+/* -- Mod authors (Author.tsx; mocks/a1–a5): the maker mark, "Managed by", the Your mods tab, an author's page. -- */
+.maker-mark { font-size: 11px; font-weight: 600; color: var(--accent); white-space: nowrap; letter-spacing: .02em; }
+a.maker-mark { cursor: pointer; }
+.managed-by { color: var(--muted); }
+.managed-by a { font-weight: 600; }
+.author-view .author-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 2px; }
+.author-view .author-head h2 { margin: 0; }
+.author-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 12px; }
+.author-box { border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 0 0 16px; background: var(--panel); }
+.author-box h3 { margin: 0 0 4px; font-size: 15px; }
+.author-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.author-row .note { width: 100%; margin-top: 4px; font-size: 12px; }
+.author-answer { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.author-answer textarea, .author-bio-edit { width: 100%; min-height: 70px; }
+.author-view .subtabs { margin: 10px 0 0; flex-wrap: wrap; }
+.author-view .field, .modal .field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 13px; }
+.author-view .field textarea, .modal .field textarea { min-height: 70px; }
+.author-view .field textarea.tall { min-height: 180px; }
+.author-view .row, .author-page .row, .invite-authors .row, .settings .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.nowrap { white-space: nowrap; }
+.right { text-align: right; }
+.settings h3.sub, .invite-authors h3.sub { margin: 14px 0 6px; font-size: 14px; }
+.steps-list { margin: 8px 0; padding-left: 20px; line-height: 1.6; }
+.author-keys { border-collapse: collapse; width: 100%; max-width: 760px; margin-top: 8px; }
+.author-keys td { padding: 4px 8px 4px 0; border-top: 1px solid var(--line); }
+.author-page .author-bio p { margin: 0 0 8px; }
+.author-page .author-links { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+.plain-list { list-style: none; padding: 0; margin: 4px 0 12px; }
+.plain-list li { padding: 4px 0; border-top: 1px solid var(--line-soft); }
+.author-banner { height: 120px; border-radius: 6px; margin: 0 0 12px; background: center 30% / cover no-repeat; position: relative; }
+.author-banner::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(90deg, var(--bg) 0%, transparent 45%, transparent 70%, var(--bg)); }
+
+/* The Maker look, only for mod authors: ink and gold. Bronze's layout with other tokens, a gold rule and the maker mark. */
+:root[data-theme="maker"] {
+  --bg: #0e1013; --panel: #15181d; --panel-2: #1c2027; --hover: #232833; --line: #2b313b; --line-soft: #20252d;
+  --text: #efe9dc; --text-2: #d8d1c2; --muted: #9a9486; --accent: #d8b25c; --on-accent: #1a1408;
+  --ok: #8fbf8f; --warn: #e0a95e; --danger: #e0675a; --link: #e6c77f;
+}
+:root[data-theme="maker"] body { background: radial-gradient(1100px 480px at 50% -200px, rgba(216, 178, 92, .10), transparent 70%), var(--bg); }
+:root[data-theme="maker"] a { color: var(--link); }
+:root[data-theme="maker"] .topbar { background: linear-gradient(180deg, #171b21, #15181d); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #d8b25c 30%, #f0d99a 50%, #d8b25c 70%, transparent) 1; }
+:root[data-theme="maker"] .topbar h1 .brand-name { background: linear-gradient(90deg, #f0d99a, #d8b25c 55%, #b48a3c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="maker"] .topbar h1 .brand-name::after { content: ' \2713 maker'; font-size: 11px; letter-spacing: .08em; -webkit-text-fill-color: #d8b25c; }
+:root[data-theme="maker"] .topbar nav button.active { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #b48a3c, #f0d99a, #b48a3c) 1; }
+:root[data-theme="maker"] button.primary { background: linear-gradient(135deg, #f0d99a, #d8b25c 50%, #b48a3c); border-color: transparent; color: #1a1408; }
+:root[data-theme="maker"] h2, :root[data-theme="maker"] .profile-name { font-family: Georgia, 'Times New Roman', serif; letter-spacing: .01em; }
+:root[data-theme="maker"] .content h2 { display: flex; align-items: center; gap: 12px; }
+:root[data-theme="maker"] .content h2::after { content: ''; flex: 1; height: 1px; max-width: 300px; background: linear-gradient(90deg, rgba(216, 178, 92, .65), transparent); }
+:root[data-theme="maker"] .author-box { border-color: #343a45; }
+:root[data-theme="maker"] ::selection { background: rgba(216, 178, 92, .4); color: #fff; }
+.look-preview.maker { background: #0e1013; border-color: #2b313b; }
+.look-preview.maker .lp-bar { background: #15181d; }
+.look-preview.maker .lp-name { color: #e6c77f; }
+.look-preview.maker .lp-maker { color: #d8b25c; font-size: 9px; }
+.look-preview.maker .lp-play { background: #d8b25c; color: #1a1408; }
+.look-preview.maker .lp-cards i { border-color: #2b313b; background: linear-gradient(#1c2027 66%, #15181d 66%); }
+.look-preview.maker .lp-cards i.hot { border-color: #d8b25c; }

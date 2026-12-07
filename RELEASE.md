@@ -4,7 +4,7 @@ The app checks GitHub's *latest release* once a day and shows a card when a newe
 release is all it takes for players to hear about it.
 
 1. Raise `version` in `app/package.json` (e.g. `0.1.0` → `0.2.0`).
-2. Check: `cd app && npm run typecheck && npm test && node ../relay/worker.test.mjs`.
+2. Check: `cd app && npm run typecheck && npm test && node ../relay/worker.test.mjs && node ../relay/authors.test.mjs`.
 3. Build: `npm run dist` → `app/release/WH3-Lewd-Mod-Manager-Setup-<version>.exe` and
    `WH3-Lewd-Mod-Manager-<version>-portable.exe`. Start the portable one once to check it opens.
 4. Commit and push the version bump.
@@ -19,6 +19,26 @@ release is all it takes for players to hear about it.
    without a tag it only builds one for testers (the run's artifact). It builds the branch it is started on (main), so a
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
+
+## Notes for 0.4.0
+
+**WH3 Lewd Mod Manager 0.4.0 – mod authors in charge of their own mods. 18+ only.**
+
+- **For mod authors:** with an author key (from the maintainer, or claimed yourself with a short code on one of your mod pages)
+  the new **Your mods** tab lets you correct everything the app says about your mods – versions and packs, requirements,
+  conflicts, load order, warnings, game settings, support links – and your word wins over what was collected from forums.
+  - **New version?** Publish it as always, then enter the link in the app; players with your mod in a profile get a short note.
+  - **Quick questions:** the app asks only what it is unsure about ("Does your mod need X?") – yes, no or "I don't know".
+  - Decide on what players report about your mods (flagged rules, hints, shared fixes), and write your own page with your links.
+  - A **Maker look** for the app, only for mod authors.
+- **For players:** "✓ maker" next to an author who looks after their mods here opens their page; playsets show who manages them;
+  a card tells you when the author of a mod in your profile releases a new version.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
 
 ## Notes for 0.3.1
 

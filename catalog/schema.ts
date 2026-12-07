@@ -31,6 +31,34 @@ export interface Catalog {
    * decided (a retired rule is already out of the catalog's relations; the app no longer shows it).
    */
   ruleFlags?: Record<string, RuleFlag>;
+  /**
+   * Mod authors who are admins of their own mods in the app (curator/authors.json: a key, claimed with a code on their mod
+   * page or handed out by a maintainer). Their page in the app: a few words of their own and their links.
+   */
+  authors?: AuthorProfile[];
+}
+
+export interface AuthorProfile {
+  id: string;
+  /** The name shown; `names` are all spellings of it in the catalog (LoversLab, Steam …). */
+  name: string;
+  names: string[];
+  since?: string;
+  /** How many catalog mods are theirs. */
+  mods: number;
+  bio?: string;
+  links?: { label: string; url: string }[];
+}
+
+/** A small question the catalog asks a mod's author (answered yes, no or "I don't know"; Your mods tab). */
+export interface AuthorQuestion {
+  id: string;
+  kind: "requires" | "version" | "compatible";
+  text: string;
+  /** Why the catalog asks. */
+  why: string;
+  target: ModTarget;
+  pack?: string;
 }
 
 export interface StageLook {
@@ -53,8 +81,11 @@ export interface RuleFlag {
   decision?: "retired" | "kept" | "changed";
   answer?: string;
   date?: string;
-  /** "players": retired without a maintainer – enough flags, and the voted lists that go against the rule mostly worked. */
-  by?: "players";
+  /**
+   * "players": retired without a maintainer – enough flags, and the voted lists that go against the rule mostly worked.
+   * "author": decided by the mod's author (Your mods tab).
+   */
+  by?: "players" | "author";
   /** The templates whose votes counted for `by: "players"`. */
   lists?: string[];
 }
@@ -77,6 +108,8 @@ export interface CampaignGuide {
 export interface Preset {
   id: string;                 // e.g. "readman-alarielle-early"
   name: string;
+  /** Mod authors (AuthorProfile ids) who made the list or whose mod it is built around: "Managed by". */
+  managedBy?: string[];
   playAs: string[];
   /** Campaigns are played in phases; "late" lists must only be switched to mid-campaign. */
   phase: "early" | "late" | "any";
@@ -288,6 +321,12 @@ export interface Mod {
   gameSettings?: GameSettingNeed[];
   /** What players wrote about it (Leave a hint…): shown at once as not checked, until a maintainer accepts or rejects it. */
   hints?: PlayerHint[];
+  /** Authors with an author key who made it (AuthorProfile ids): their changes are the last word on it. */
+  makers?: string[];
+  /** What the catalog still wants to know from its makers. */
+  questions?: AuthorQuestion[];
+  /** The newest version its maker entered in the app (link, version, what changed, the game version it works with). */
+  authorUpdate?: { date: string; link: string; version?: string; note?: string; works?: string };
   installNotes?: string[];    // things a human must know (MCT settings, start a new campaign...)
 
   /** Accepted community feedback ("how does it work for you"), counted per verdict. */
@@ -429,7 +468,7 @@ export interface Relation {
   /** Alternatives: of all "recommends"/"optional" relations sharing a group, pick at most one. */
   exclusiveGroup?: string;
   /** "community" = accepted community contribution, "user" = the local user's own rule (never in catalog.json). */
-  source: { type: "loverslab" | "discord" | "wiki" | "steam" | "nexus" | "inferred" | "community" | "user"; url?: string };
+  source: { type: "loverslab" | "discord" | "wiki" | "steam" | "nexus" | "inferred" | "community" | "user" | "author"; url?: string; date?: string };
 }
 
 export interface LoadOrderRule {

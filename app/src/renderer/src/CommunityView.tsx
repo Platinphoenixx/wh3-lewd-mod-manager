@@ -42,7 +42,7 @@ export function CommunityView() {
     const f = data.catalog.ruleFlags?.[rule]
     if (f?.decision === 'retired') return f.by === 'players' ? 'rule retired – enough players agreed' : 'rule retired after the flags'
     if (f?.decision === 'changed') return `rule changed${f.answer ? `: ${f.answer}` : ''}`
-    if (f?.decision === 'kept') return `checked, the rule stays${f.answer ? `: ${f.answer}` : ''}`
+    if (f?.decision === 'kept') return `checked${f.by === 'author' ? ' by its author' : ''}, the rule stays${f.answer ? `: ${f.answer}` : ''}`
     return f?.flags ? `waiting – ${f.flags} players flagged it` : 'waiting'
   }
 

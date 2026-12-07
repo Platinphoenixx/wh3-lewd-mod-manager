@@ -27,6 +27,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import authors_layer
+
 ROOT = Path(__file__).resolve().parent.parent
 CURATOR = ROOT / "curator"
 OUT = ROOT / "catalog" / "catalog.json"
@@ -725,6 +727,8 @@ def apply_rule_flags(mods: dict, presets: list) -> dict:
                           "date": c.get("accepted")}
         if c.get("answer"):
             out[c["rule"]]["answer"] = c["answer"]
+        if str(c.get("by", "")).startswith("author:"):  # decided by the mod's author in the app (relay /author/decide)
+            out[c["rule"]]["by"] = "author"
         apply(c["rule"], c["decision"], c.get("answer"))
 
     decided = {c["rule"] for c in decisions}
@@ -1842,6 +1846,14 @@ def main():
     character_tips(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
     gone_needs(mods)
+    # Mod authors (authors.json): who made which mod and template, then their own changes as the very last word.
+    authors_path = CURATOR / "authors.json"
+    author_data = load(authors_path) if authors_path.exists() else {}
+    author_list = authors_layer.mark_makers(mods, presets, author_data)
+    author_report = []
+    authors_layer.apply_author_edits(mods, presets, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
+                                     rule_flags, author_report)
+    unresolved += author_report
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
     # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.
     def remap(t):
@@ -1878,6 +1890,7 @@ def main():
         # Major game updates (update.py reads them from the game's Steam announcements).
         "gameUpdates": load(CURATOR / "raw" / "game_updates.json") if (CURATOR / "raw" / "game_updates.json").exists() else [],
         **({"ruleFlags": rule_flags} if rule_flags else {}),
+        **({"authors": author_list} if author_list else {}),
     }
     # Only a real content change gets a new timestamp: otherwise every scheduled build would commit a
     # "new" catalog and every app would download it again.

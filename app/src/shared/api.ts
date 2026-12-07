@@ -155,6 +155,60 @@ export interface MaintainerStatus {
   message?: string
 }
 
+/**
+ * Mod-author access (Settings → Mod author; main/author.ts): whether a key is stored and whose it is, and a claim in progress
+ * (the code to put on one of the author's pages).
+ */
+export interface AuthorStatus {
+  hasKey: boolean
+  ok: boolean
+  message?: string
+  author?: { id: string; names: string[] }
+  /** Catalog mods that are theirs (the relay's view, current even before the next catalog update). */
+  mods?: string[]
+  claim?: { code: string; names: string[] }
+  /** A key just got by a claim: shown once. */
+  newKey?: string
+}
+
+/** A change an author makes to one of their mods (checked again by the relay and the build). */
+export type AuthorOp =
+  | { set: { field: 'summary' | 'description' | 'status' | 'knownIssues' | 'installNotes' | 'gameSettings' | 'support' | 'packs'; value: unknown; before?: string[] } }
+  | { addRelation: { kind: string; target: { mod: string } | { external: string }; note?: string; pack?: string } }
+  | { removeRelation: { kind: string; target: { mod: string } | { external: string } } }
+  | { loadOrder: { side: 'above' | 'below'; target: { mod: string } | { external: string }; remove?: boolean; note?: string } }
+  | { update: { link: string; version?: string; note?: string; works?: string } }
+  | { answer: { question: string; value: 'yes' | 'no' | 'unknown' } }
+
+export interface AuthorProfileEdit {
+  bio: string
+  links: { label: string; url: string }[]
+}
+
+/** An open flag, hint or fix about one of the author's mods. */
+export interface AuthorWaiting {
+  issue: number
+  url: string
+  kind: 'flag' | 'hint' | 'fix'
+  mod: string
+  rule?: string
+  title?: string
+  says?: string
+  reports?: number
+  text?: string
+}
+
+/** An author key a maintainer can see (Settings → Maintainer): its GitHub issue, open while the key is valid. */
+export interface AuthorKeyInfo {
+  issue: number
+  id: string
+  names: string[]
+  how: string
+  since: string
+  open: boolean
+  url: string
+}
+
 /** A contribution or shared setup waiting for a maintainer (an open GitHub issue of the catalog repository). */
 export interface ReviewItem {
   number: number
@@ -267,6 +321,20 @@ export interface Api {
   reviewReject(issue: number, reason: string): Promise<void>
   /** A flagged rule: retire it, change its reason (`answer` = the new text) or keep it (`answer` = why). */
   reviewFlag(issue: number, decision: FlagDecision, answer?: string): Promise<void>
+  /** Mod authors: invite one (the key is returned once), list the keys, revoke one (maintainer token needed). */
+  inviteAuthor(names: string[]): Promise<{ key: string; id: string }>
+  listAuthorKeys(): Promise<AuthorKeyInfo[]>
+  revokeAuthor(issue: number): Promise<void>
+  /** The mod-author key on this PC, a claim with a code on the author's page, and what an author does (relay /author/…). */
+  authorStatus(): Promise<AuthorStatus>
+  setAuthorKey(key: string): Promise<AuthorStatus>
+  clearAuthorKey(): Promise<AuthorStatus>
+  authorClaim(names: string[]): Promise<AuthorStatus>
+  authorClaimCheck(): Promise<AuthorStatus & { pages?: string[] }>
+  authorEdit(mod: string, ops: AuthorOp[], note?: string): Promise<{ ok: boolean; message: string; url?: string }>
+  authorProfile(profile: AuthorProfileEdit): Promise<{ ok: boolean; message: string }>
+  authorWaiting(): Promise<{ ok: boolean; message?: string; items: AuthorWaiting[] }>
+  authorDecide(issue: number, action: string, answer?: string): Promise<{ ok: boolean; message: string }>
   /** Flags a rule of the catalog as wrong (relay /flag), or takes the flag back. */
   sendFlag(f: RelayFlag): Promise<RelayResult>
   /** Shares a profile as a setup other players can install (relay /setup; shown after the daily catalog update). */

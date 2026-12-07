@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ExternalMod, Mod, ModTarget, Preset } from '@catalog/schema'
 import { useData, type AppData } from './data'
+import { MakerMark } from './Author'
 
 /**
  * "Made by": everyone whose mods are in a template or profile, one line each – their mods, what those
@@ -111,7 +112,11 @@ export function SupportButton({ c }: { c: Creator }) {
 
 function CreatorName({ c }: { c: Creator }) {
   const label = c.page ? (c.page.site === 'loverslab' ? 'LoversLab profile' : 'Workshop files') : undefined
-  return c.page ? <a title={label} onClick={() => window.api.openExternal(c.page!.url)}>{c.name}</a> : <span>{c.name}</span>
+  return (
+    <>
+      {c.page ? <a title={label} onClick={() => window.api.openExternal(c.page!.url)}>{c.name}</a> : <span>{c.name}</span>} <MakerMark name={c.name} />
+    </>
+  )
 }
 
 /** Made by: one line per creator with their mods and what those do. */

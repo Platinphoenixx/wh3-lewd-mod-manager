@@ -4,6 +4,10 @@
 # (its facts come from there, marked as not reviewed); a shared setup is shown anyway (as not reviewed), and only a
 # maintainer closing its issue as "not planned" takes it out again.
 #
+# Mod authors: an issue labelled "author" (a change an author made to their own mod, or their page) needs no maintainer and
+# is applied as soon as it is opened; closing it as not planned undoes it. An open "author-key" issue the repository's owner
+# opened holds an author's key (as a hash): it stays open while the key is valid, closing it revokes the key.
+#
 # Every run applies ALL open issues labelled "accepted", not only the one that started it: GitHub keeps just one
 # waiting run per concurrency group and cancels the others, so several issues accepted at once would otherwise be
 # lost. Each run starts from the newest main (an issues event checks out the commit of the moment the label was set)
@@ -12,7 +16,7 @@ name: Apply accepted contribution
 
 on:
   issues:
-    types: [labeled, closed]
+    types: [labeled, closed, opened]
   workflow_dispatch:
 
 permissions:
@@ -28,7 +32,9 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.action == 'labeled' && (github.event.label.name == 'accepted' || github.event.label.name == 'new-mod')) ||
-      (github.event.action == 'closed' && github.event.issue.state_reason == 'not_planned' && contains(github.event.issue.labels.*.name, 'setup'))
+      (github.event.action == 'opened' && (contains(github.event.issue.labels.*.name, 'author') || contains(github.event.issue.labels.*.name, 'author-key'))) ||
+      (github.event.action == 'closed' && contains(github.event.issue.labels.*.name, 'author-key')) ||
+      (github.event.action == 'closed' && github.event.issue.state_reason == 'not_planned' && (contains(github.event.issue.labels.*.name, 'setup') || contains(github.event.issue.labels.*.name, 'hint') || contains(github.event.issue.labels.*.name, 'author')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -67,7 +73,9 @@ jobs:
           gh issue list --repo "$GITHUB_REPOSITORY" --label accepted --state open --limit 100 --json number --jq '.[].number' > "$RUNNER_TEMP/listed.txt"
           # The list can lag behind a label set a moment ago (and a label the bot sets starts no run of its own), so the
           # mods accepted above are applied in this run too.
-          cat "$RUNNER_TEMP/listed.txt" "$RUNNER_TEMP/auto.txt" | sort -un > "$RUNNER_TEMP/issues.txt"
+          # Keys first, so a change made right after a claim finds its author.
+          cat "$RUNNER_TEMP/keys.txt" > "$RUNNER_TEMP/issues.txt"
+          cat "$RUNNER_TEMP/listed.txt" "$RUNNER_TEMP/auto.txt" | sort -un | grep -vxF -f "$RUNNER_TEMP/keys.txt" >> "$RUNNER_TEMP/issues.txt" || true
           echo "accepted and open: $(tr '\n' ' ' < "$RUNNER_TEMP/issues.txt")"
           echo "rejected setups: $(tr '\n' ' ' < "$RUNNER_TEMP/rejected.txt")"
           if [ ! -s "$RUNNER_TEMP/issues.txt" ] && [ ! -s "$RUNNER_TEMP/rejected.txt" ]; then exit 0; fi
@@ -85,7 +93,7 @@ jobs:
             python curator/apply_contribution.py --refresh-steam
             python curator/fetch_community.py
             python curator/build_catalog.py
-            git add curator/community.json catalog/catalog.json curator/raw/steam_items.json curator/raw/steam_creators.json
+            git add curator/community.json curator/authors.json catalog/catalog.json curator/raw/steam_items.json curator/raw/steam_creators.json
             git add curator/raw/community_setups.json curator/raw/votes.json curator/raw/uses.json curator/raw/flags.json curator/raw/hints.json 2>/dev/null || true
             git diff --cached --quiet || git commit -m "Apply contributions:$(echo "$applied" | sed 's/ / #/g')"
             if git push origin HEAD:main; then echo "$applied" > "$RUNNER_TEMP/applied.txt"; exit 0; fi
@@ -97,5 +105,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for n in $(cat "$RUNNER_TEMP/applied.txt" 2>/dev/null); do
+            # A key's issue stays open: it is the key.
+            if grep -qxF "$n" "$RUNNER_TEMP/keys.txt" 2>/dev/null; then continue; fi
             gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Applied to the catalog. Apps get it with the next catalog update. Thank you!"
           done

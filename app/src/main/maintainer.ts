@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs'
 import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { createHash, randomBytes } from 'node:crypto'
 import { app, net, safeStorage } from 'electron'
-import type { FlagDecision, MaintainerStatus, ReviewItem } from '@shared/api'
+import type { AuthorKeyInfo, FlagDecision, MaintainerStatus, ReviewItem } from '@shared/api'
 
 /**
  * Maintainer access: a GitHub token the maintainer enters in Settings (fine-grained, issues of the catalog repository).
@@ -19,7 +20,7 @@ const API = process.env.WH3LMM_GITHUB_API || 'https://api.github.com'
  * Whether the token can be kept protected: on Windows by the system, on Linux only with a keyring (GNOME Keyring,
  * KWallet); without one Electron falls back to a fixed key ("basic_text"), and the token is not stored.
  */
-function canProtect(): boolean {
+export function canProtect(): boolean {
   if (!safeStorage.isEncryptionAvailable()) return false
   if (process.platform !== 'linux') return true
   const backend = safeStorage.getSelectedStorageBackend()
@@ -119,4 +120,49 @@ export async function decideFlag(repo: string, n: number, decision: FlagDecision
 export async function reject(repo: string, n: number, reason: string): Promise<void> {
   await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: `Not added to the catalog: ${reason}` } })
   await github(repo, `/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } })
+}
+
+/**
+ * Mod authors (relay/authors.js): a maintainer invites one by opening an `author-key` issue that holds the hash of a new
+ * key. The key itself is shown once here and sent to the author by the maintainer; it is never written down anywhere.
+ * Closing the issue revokes it.
+ */
+const KEY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+export function newAuthorKey(): string {
+  const chars = [...randomBytes(20)].map((b) => KEY_ALPHABET[b % KEY_ALPHABET.length]).join('')
+  return `wh3lmm-author-${chars.match(/.{4}/g)!.join('-')}`
+}
+const authorSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'author'
+
+export async function inviteAuthor(repo: string, names: string[]): Promise<{ key: string; id: string }> {
+  const clean = [...new Set(names.map((n) => n.trim()).filter(Boolean))].slice(0, 5)
+  if (!clean.length) throw new Error('Choose the author first.')
+  const key = newAuthorKey()
+  const id = authorSlug(clean[0])
+  const keyHash = createHash('sha256').update(key).digest('hex')
+  const body = [
+    `**Mod author:** ${clean.join(' / ')}`, '**How:** invited by a maintainer', '',
+    'This issue holds the author key (as a hash). Close it to revoke the key; the app then shows their changes as before, but they cannot make new ones.', '',
+    '```json', JSON.stringify({ type: 'author-key', authorId: id, names: clean, keyHash, how: 'invited' }), '```'
+  ].join('\n')
+  await github(repo, '/issues', { method: 'POST', body: { title: `Mod author: ${clean[0]}`, body, labels: ['author-key'] } })
+  return { key, id }
+}
+
+export async function listAuthorKeys(repo: string): Promise<AuthorKeyInfo[]> {
+  const issues = (await github(repo, '/issues?labels=author-key&state=all&per_page=100')) as
+    { number: number; state: string; created_at: string; body: string | null; html_url: string }[]
+  const out: AuthorKeyInfo[] = []
+  for (const i of issues) {
+    const m = /```json\s*(\{[\s\S]*?\})\s*```/.exec(i.body ?? '')
+    if (!m) continue
+    const b = JSON.parse(m[1]) as { authorId: string; names: string[]; how?: string }
+    out.push({ issue: i.number, id: b.authorId, names: b.names, how: b.how ?? 'invited', since: i.created_at.slice(0, 10), open: i.state === 'open', url: i.html_url })
+  }
+  return out
+}
+
+export async function revokeAuthor(repo: string, n: number): Promise<void> {
+  await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: 'Key revoked by a maintainer.' } })
+  await github(repo, `/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'completed' } })
 }

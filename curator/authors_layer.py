@@ -1,0 +1,224 @@
+"""Mod authors as admins of their own mods (build part).
+
+curator/authors.json is written by apply_contribution.py from GitHub issues the relay opened for an author:
+  authors   who has a key (type "author-key"; a closed key issue marks them revoked)
+  profiles  their page in the app (type "author-profile")
+  edits     their changes to their mods (type "author"), applied without review, undone when a maintainer closes the
+            issue as not planned
+
+The build applies the edits as its last step, so an author's word wins over everything curated or derived, except the
+fields a maintainer locked (manual.json "authorLocks": [{"mod": id, "field": "packs" | "relations" | "loadOrder" | …}]).
+It also asks the authors small questions about their mods (Mod.questions), answered with yes, no or "I don't know".
+"""
+
+import hashlib
+import re
+from datetime import date
+
+FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "packs"}
+MAX_QUESTIONS = 5          # per mod at a time
+MAX_COMPAT = 2             # compatibility questions per mod: only where something points at it
+COUSE_LISTS = 3            # shared setups that use two "incompatible" mods together before the author is asked
+WEAK = {"steam", "inferred", "discord", "community", "wiki"}
+
+
+def norm(s) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+
+
+def active(data: dict) -> list:
+    return [a for a in data.get("authors", []) if not a.get("revoked")]
+
+
+def mark_makers(mods: dict, presets: list, data: dict) -> list:
+    """Mod.makers, Preset.managedBy and the catalog's list of authors with a page of their own."""
+    who = active(data)
+    by_name = {norm(n): a["id"] for a in who for n in a["names"]}
+    count = {}
+    for m in mods.values():
+        makers = sorted({by_name[norm(n)] for n in m.get("authors", []) if norm(n) in by_name})
+        if makers:
+            m["makers"] = makers
+            for a in makers:
+                count[a] = count.get(a, 0) + 1
+    for p in presets:
+        names = re.split(r"\s*(?:/|&|,| and )\s*", (p.get("source") or {}).get("author") or "")
+        managed = {by_name[norm(n)] for n in names if norm(n) in by_name}
+        # A template the build derived from one mod belongs to that mod's makers.
+        core = mods.get(p["id"][len("derived-"):]) if p["id"].startswith("derived-") else None
+        managed |= set((core or {}).get("makers", []))
+        if managed and p.get("origin") != "community":
+            p["managedBy"] = sorted(managed)
+    profiles = data.get("profiles", {})
+    out = []
+    for a in who:
+        prof = profiles.get(a["id"], {})
+        out.append({"id": a["id"], "name": a["names"][0], "names": a["names"], "since": a.get("since"), "mods": count.get(a["id"], 0),
+                    **({"bio": prof["bio"]} if prof.get("bio") else {}), **({"links": prof["links"]} if prof.get("links") else {})})
+    return sorted(out, key=lambda a: a["name"].lower())
+
+
+def qid(*parts) -> str:
+    return "q-" + hashlib.sha1("|".join(parts).encode()).hexdigest()[:10]
+
+
+def target_key(t: dict) -> str:
+    return f"mod:{t['mod']}" if "mod" in t else f"ext:{t.get('external')}"
+
+
+def same_target(a: dict, b: dict) -> bool:
+    return target_key(a or {}) == target_key(b or {})
+
+
+def candidates(m: dict, mods: dict, presets: list, rule_flags: dict) -> list:
+    """Questions about a mod: requirements nobody confirmed, which version of a mod with versions it needs, and – only
+    where something points at it – whether it works with another mod."""
+    name = lambda t: (mods.get(t.get("mod")) or {}).get("name") or t.get("mod") or t.get("external")
+    out = []
+    for r in m.get("relations", []):
+        t = r.get("target") or {}
+        src = (r.get("source") or {}).get("type")
+        if r["kind"] == "requires" and src in WEAK and "mod" in t and t["mod"] in mods:
+            out.append({"id": qid("requires", m["id"], target_key(t)), "kind": "requires", "target": t,
+                        "text": f"Does {m['name']} need {name(t)}?",
+                        "why": {"steam": "It is listed as required on the Workshop page.", "inferred": "The catalog read it from the packs.",
+                                "discord": "Players said so on Discord."}.get(src, "Someone added it to the catalog.")})
+        if r["kind"] == "requires" and "mod" in t and not r.get("pack"):
+            versions = [p for p in (mods.get(t["mod"]) or {}).get("packs", []) if p.get("exclusiveGroup")]
+            if len(versions) >= 2:
+                every = qid("version-any", m["id"], target_key(t))
+                out.append({"id": every, "kind": "version", "target": t,
+                            "text": f"Does {m['name']} work with every version of {name(t)} ({', '.join(p['file'] for p in versions[:4])})?",
+                            "why": f"{name(t)} comes in versions; the app needs to know which one to load."})
+                for p in versions:
+                    out.append({"id": qid("version", m["id"], target_key(t), p["file"]), "kind": "version", "target": t, "pack": p["file"],
+                                "after": every, "text": f"Does {m['name']} need {p['file']} of {name(t)}?",
+                                "why": "You said it does not work with every version."})
+    compat = []
+    for r in m.get("relations", []):
+        t = r.get("target") or {}
+        if r["kind"] == "incompatible" and "mod" in t and t["mod"] in mods:
+            weak = (r.get("source") or {}).get("type") in WEAK
+            disputed = any(k.startswith("conflict|") and f"mod:{m['id']}" in k and f"mod:{t['mod']}" in k and not v.get("decision")
+                           for k, v in rule_flags.items())
+            together = sum(1 for p in presets if p.get("origin") == "community"
+                           and {e.get("target", {}).get("mod") for e in p.get("entries", [])} >= {m["id"], t["mod"]})
+            if weak or disputed or together >= COUSE_LISTS:
+                why = ("Players flagged this conflict as wrong." if disputed else
+                       f"{together} shared setups use both." if together >= COUSE_LISTS else "The conflict comes from a single report.")
+                compat.append({"id": qid("compatible", m["id"], target_key(t)), "kind": "compatible", "target": t,
+                               "text": f"Do {m['name']} and {name(t)} work together?", "why": why,
+                               "weight": (2 if disputed else 0) + (1 if together >= COUSE_LISTS else 0)})
+    compat.sort(key=lambda q: -q["weight"])
+    out += [{k: v for k, v in q.items() if k != "weight"} for q in compat[:MAX_COMPAT]]
+    return out
+
+
+def apply_answer(m: dict, q: dict, value: str, src: dict) -> None:
+    t = q["target"]
+    rels = m.setdefault("relations", [])
+    if q["kind"] == "requires":
+        hit = [r for r in rels if r["kind"] == "requires" and same_target(r.get("target"), t)]
+        if value == "yes":
+            for r in hit:
+                r["source"] = src
+        elif value == "no":
+            m["relations"] = [r for r in rels if r not in hit]
+    elif q["kind"] == "version" and q.get("pack") and value == "yes":
+        for r in rels:
+            if r["kind"] == "requires" and same_target(r.get("target"), t):
+                r["pack"], r["source"] = q["pack"], src
+    elif q["kind"] == "compatible":
+        hit = [r for r in rels if r["kind"] == "incompatible" and same_target(r.get("target"), t)]
+        if value == "yes":
+            m["relations"] = [r for r in rels if r not in hit]
+        elif value == "no":
+            for r in hit:
+                r["source"] = src
+
+
+def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_flags: dict, report: list) -> None:
+    locked = {(l["mod"], l["field"]) for l in locks}
+    asked = {}
+    for m in mods.values():
+        if m.get("makers"):
+            asked[m["id"]] = {q["id"]: q for q in candidates(m, mods, presets, rule_flags)}
+    answered = {}
+    for e in sorted(data.get("edits", []), key=lambda e: (e.get("date") or "", e.get("issue") or 0)):
+        m = mods.get(e.get("mod"))
+        if not m:
+            report.append(f"author edit #{e.get('issue')}: unknown mod {e.get('mod')}")
+            continue
+        if e.get("authorId") not in m.get("makers", []):
+            report.append(f"author edit #{e.get('issue')}: {e.get('authorId')} is not (any more) a maker of {m['id']}")
+            continue
+        src = {"type": "author", "url": e.get("url"), "date": e.get("date")}
+        for op in e.get("ops", []):
+            if "set" in op:
+                field, value = op["set"]["field"], op["set"]["value"]
+                if field not in FIELDS or (m["id"], field) in locked:
+                    report.append(f"author edit #{e.get('issue')}: {m['id']}.{field} is locked" if field in FIELDS else f"unknown field {field}")
+                    continue
+                if field == "packs":
+                    old = {p["file"].lower(): p for p in m.get("packs", [])}
+                    base = next(iter(m.get("packs", [])), {"from": "download"})
+                    value = [{**{k: v for k, v in old.get(p["file"].lower(), {"from": base.get("from", "download"),
+                              **({"steamId": base["steamId"]} if base.get("steamId") else {})}).items()
+                              if k not in ("optional", "exclusiveGroup", "note")}, **p} for p in value]
+                if field in ("knownIssues", "installNotes") and "before" in op["set"]:
+                    # Warnings the build added since the author looked (players' reports) stay.
+                    value = list(value) + [x for x in m.get(field, []) if x not in op["set"]["before"] and x not in value]
+                if value in ("", []):
+                    m.pop(field, None)
+                else:
+                    m[field] = value
+            elif "addRelation" in op or "removeRelation" in op:
+                if (m["id"], "relations") in locked:
+                    report.append(f"author edit #{e.get('issue')}: {m['id']}.relations is locked")
+                    continue
+                r = op.get("addRelation") or op["removeRelation"]
+                m["relations"] = [x for x in m.get("relations", []) if not (x["kind"] == r["kind"] and same_target(x.get("target"), r["target"]))]
+                if "addRelation" in op:
+                    m["relations"].append({**r, "source": src})
+            elif "loadOrder" in op:
+                if (m["id"], "loadOrder") in locked:
+                    report.append(f"author edit #{e.get('issue')}: {m['id']}.loadOrder is locked")
+                    continue
+                lo = op["loadOrder"]
+                rule = m.setdefault("loadOrder", {})
+                for side in ("above", "below"):
+                    rule[side] = [t for t in rule.get(side, []) if not same_target(t, lo["target"])]
+                if not lo.get("remove"):
+                    rule[lo["side"]].append(lo["target"])
+                for side in ("above", "below"):
+                    if not rule[side]:
+                        rule.pop(side)
+                if lo.get("note"):
+                    rule["note"] = lo["note"]
+                if not rule:
+                    m.pop("loadOrder")
+            elif "update" in op:
+                u = op["update"]
+                day = (e.get("date") or date.today().isoformat())[:10]
+                m["authorUpdate"] = {"date": day, "link": u["link"], **{k: u[k] for k in ("version", "note", "works") if u.get(k)}}
+                if (m.get("updated") or "") < day:
+                    m["updated"] = day
+                if u.get("works"):
+                    # The author says it works with the current game version: like a launch test that reached the main menu.
+                    m["confirmed"] = max(m.get("confirmed") or "", day)
+                    m.pop("stopsGame", None)
+            elif "answer" in op:
+                a = op["answer"]
+                answered[a["question"]] = a["value"]
+                q = asked.get(m["id"], {}).get(a["question"])
+                if q and a["value"] in ("yes", "no"):
+                    apply_answer(m, q, a["value"], src)
+    # What is still worth asking: not answered yet, a follow-up only after its first question was answered "no".
+    for mid in asked:
+        m = mods[mid]
+        left = [q for q in candidates(m, mods, presets, rule_flags) if q["id"] not in answered
+                and (not q.get("after") or answered.get(q["after"]) == "no")]
+        if left:
+            m["questions"] = [{k: v for k, v in q.items() if k != "after"} for q in left[:MAX_QUESTIONS]]
+        else:
+            m.pop("questions", None)

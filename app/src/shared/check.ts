@@ -59,6 +59,7 @@ const SOURCE: Record<Relation['source']['type'], string> = {
   nexus: 'Nexus Mods page',
   inferred: 'Worked out by the catalog from the packs and pages',
   community: 'Accepted from a player',
+  author: 'Its author, in the app',
   user: 'Your own rule'
 }
 
@@ -86,7 +87,7 @@ export function withFlag(point: CheckPoint, flags?: Record<string, RuleFlag>): C
   if (!f) return point
   if (f.decision === 'retired') return null
   if (f.decision === 'changed') return { ...point, ...(f.answer ? { why: f.answer } : {}) }
-  if (f.decision === 'kept') return { ...point, status: `Flagged before and checked${f.date ? ` ${f.date}` : ''}: the rule stays.${f.answer ? ` ${f.answer}` : ''}` }
+  if (f.decision === 'kept') return { ...point, status: `Flagged before and checked${f.by === 'author' ? ' by the mod’s author' : ''}${f.date ? ` ${f.date}` : ''}: the rule stays.${f.answer ? ` ${f.answer}` : ''}` }
   return f.flags ? { ...point, status: `${f.flags} players flagged this as wrong · a maintainer has not looked at it yet` } : point
 }
 

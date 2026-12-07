@@ -5,7 +5,7 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
-import { DEFAULTS, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
+import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
@@ -22,7 +22,8 @@ import { launchGame } from './launch'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate } from './appUpdate'
-import { accept, clearToken, decideFlag, listReview, reject, setToken, status as maintainerStatus } from './maintainer'
+import { accept, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
+import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { subscribeWorkshop, workshopDetails } from './steam'
 import {
@@ -223,6 +224,19 @@ ipcMain.handle('maint:list', async () => listReview(await repo()))
 ipcMain.handle('maint:accept', async (_e, n: number) => accept(await repo(), n))
 ipcMain.handle('maint:reject', async (_e, n: number, reason: string) => reject(await repo(), n, reason))
 ipcMain.handle('maint:flag', async (_e, n: number, decision: FlagDecision, answer?: string) => decideFlag(await repo(), n, decision, answer))
+ipcMain.handle('maint:inviteAuthor', async (_e, names: string[]) => inviteAuthor(await repo(), names))
+ipcMain.handle('maint:authorKeys', async () => listAuthorKeys(await repo()))
+ipcMain.handle('maint:revokeAuthor', async (_e, n: number) => revokeAuthor(await repo(), n))
+// Mod authors (author.ts): their key, a claim, and what they change.
+ipcMain.handle('author:status', () => authorStatus())
+ipcMain.handle('author:setKey', (_e, k: string) => setAuthorKey(k))
+ipcMain.handle('author:clear', () => clearAuthorKey())
+ipcMain.handle('author:claim', (_e, names: string[]) => authorClaim(names))
+ipcMain.handle('author:claimCheck', () => authorClaimCheck())
+ipcMain.handle('author:edit', (_e, mod: string, ops: AuthorOp[], note?: string) => authorEdit(mod, ops, note))
+ipcMain.handle('author:profile', (_e, profile: AuthorProfileEdit) => authorProfile(profile))
+ipcMain.handle('author:waiting', () => authorWaiting())
+ipcMain.handle('author:decide', (_e, issue: number, action: string, answer?: string) => authorDecide(issue, action, answer))
 ipcMain.handle('relay:vote', async (_e, v: { setup: string; worked: boolean; reason?: string }) => relay('/vote', { ...v, installId: await installId() }))
 // The player's own shared setups (edit their words, count a profile made from one) and what became of their contributions.
 ipcMain.handle('relay:setupEdit', async (_e, s: { id: string; name: string; shownAs?: string; far?: string; notes?: string }) =>
