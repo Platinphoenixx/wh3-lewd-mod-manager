@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AuthorQuestion, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
-import { OTHER_APPS, type AuthorKeyInfo, type AuthorStatus, type AuthorWaiting } from '@shared/api'
+import { DEFAULTS, OTHER_APPS, type AuthorKeyInfo, type AuthorStatus, type AuthorWaiting } from '@shared/api'
 import wh3lmmIcon from './assets/wh3lmm-icon.png'
 import stellarisIcon from './assets/stellaris-icon.png'
+import makerLogo from './assets/maker-logo.png' // the app's maker (the catalog repository's owner): their own logo
 import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, type ModForm } from '@shared/authors'
 import type { Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
@@ -38,7 +39,11 @@ export const MAINTAINER_WORKS = [wh3lmmIcon, ...OTHER_APPS.map((a) => (a.id === 
 export const PREVIEW_ME = '' // the stored choice for "yourself" (also what nothing chosen means)
 export function previewAuthor(catalog: Catalog, name: string, me?: { login: string; avatar?: string } | null): { name: string; color: string; picture?: string; images: string[] } {
   if (name === PREVIEW_ME || !name) {
-    if (me) return { name: me.login, color: PREVIEW_COLORS[hashName(me.login) % PREVIEW_COLORS.length], ...(me.avatar ? { picture: me.avatar } : {}), images: MAINTAINER_WORKS }
+    if (me) {
+      const maker = me.login.toLowerCase() === DEFAULTS.contribRepo.split('/')[0].toLowerCase()
+      const picture = maker ? makerLogo : me.avatar
+      return { name: me.login, color: PREVIEW_COLORS[hashName(me.login) % PREVIEW_COLORS.length], ...(picture ? { picture } : {}), images: MAINTAINER_WORKS }
+    }
     name = catalog.authors?.[0]?.name ?? catalogNames(catalog)[0]?.name ?? 'Mod author'
   }
   const keyed = authorByName(catalog, name)
