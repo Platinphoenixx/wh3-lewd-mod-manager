@@ -11,14 +11,13 @@ import {
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
-import { bigImages, ModCover } from './ModCover'
-import { ImportDialog } from './ImportDialog'
+import { ModCover } from './ModCover'
+import { Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
 import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
 import { ManagedBy } from './Author'
 import { FlagDialog, FlagLink } from './FlagDialog'
-import { OtherApps } from './OtherApps'
 import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
 import { dlcLine, ModSearch, PlayWithPage, type Pin } from './PlayWith'
@@ -55,13 +54,17 @@ export function PlayView() {
   // A mod page the back button returns to needs them too.
   const facts = useMemo(() => (factsOn || withMod ? subjectFacts(data.catalog, data.index, subjects) : null), [factsOn, withMod, data.catalog, data.index, subjects])
   const [query, setQuery] = useState('')
-  // Without a choice the first character is shown: the page is never empty.
-  const subject = subjects.find((s) => s.key === subjectKey) ?? subjects.find((s) => s.kind === 'character' && !s.vanilla) ?? subjects[0]
-  const home = () => { setTier(null); setSetup(null); setSubjectKey(null); setPin(null); setWithMod(null); setCommunity(false) }
-  const start = (key: string, p?: Pin) => { setPin(p ?? null); setSubjectKey(key); setWithMod(null); setCommunity(false) }
-  const choose = (key: string) => { setSubjectKey(key); setSetup(null); setWithMod(null); setCommunity(false); setPin(null) }
+  // Themes or the game's own lords as a grid of their own (from the start page's tiles).
+  const [group, setGroup] = useNavState<'themes' | 'vanilla' | null>('play.group', null)
+  // Without a choice the start page shows.
+  const subject = subjects.find((s) => s.key === subjectKey)
+  // The search's words go with the start page: an empty field after coming back shows every tile.
+  const home = () => { setTier(null); setSetup(null); setSubjectKey(null); setPin(null); setWithMod(null); setCommunity(false); setGroup(null); setQuery('') }
+  const start = (key: string, p?: Pin) => { setPin(p ?? null); setSubjectKey(key); setWithMod(null); setCommunity(false); setQuery('') }
+  const choose = (key: string) => { setSubjectKey(key); setSetup(null); setWithMod(null); setCommunity(false); setPin(null); setQuery('') }
   // A mod that belongs to one setup only (her campaign) goes straight to its sizes; otherwise its page asks.
   const openMod = (id: string) => {
+    setQuery('')
     setFactsOn(true)
     setWithMod(id)
     const all = facts ?? subjectFacts(data.catalog, data.index, subjects)
@@ -73,73 +76,17 @@ export function PlayView() {
   }
 
   if (subject && tier) return <Guide subject={subject} tier={tier} pin={pin} onBack={() => setTier(null)} onHome={home} />
-  const roster = (
-    <Roster subjects={subjects} selected={withMod && !pin ? null : subject?.key ?? null} query={query} onSelect={choose}
-      search={<ModSearch compact facts={facts} onQuery={setQuery} onFocus={() => !factsOn && setTimeout(() => setFactsOn(true), 50)} onPick={openMod} />} />
+  if (subject && setup) return <div className="cpage-wide"><SetupPage subject={subject} setup={setup} onBack={() => setSetup(null)} onHome={home} onContinue={setTier} /></div>
+  if (withMod && facts && !pin) return <div className="cpage-wide"><PlayWithPage modId={withMod} facts={facts} onBack={home} onStart={start} onOpen={openMod} /></div>
+  if (subject && community) return <div className="cpage-wide"><CommunitySetups subject={subject} onBack={() => setCommunity(false)} onOpenSetup={setSetup} /></div>
+  if (subject) return <SubjectView key={subject.key + (pin?.mod ?? '')} subject={subject} pin={pin} onHome={home} onUnpin={() => setPin(null)} onContinue={setTier} onOpenSetup={setSetup} onCommunity={() => setCommunity(true)} />
+  if (group) return (
+    <SubjectGrid title={group === 'themes' ? t('Themes') : t("The game's own campaign")} onBack={home} onSelect={choose}
+      subjects={group === 'themes' ? subjects.filter((s) => s.kind === 'theme') : subjects.filter((s) => s.vanilla).sort((a, b) => a.name.localeCompare(b.name))} />
   )
-  let main: React.ReactNode
-  if (subject && setup) main = <div className="camp-wide"><SetupPage subject={subject} setup={setup} onBack={() => setSetup(null)} onHome={home} onContinue={setTier} /></div>
-  else if (withMod && facts && !pin) main = <div className="camp-wide"><PlayWithPage modId={withMod} facts={facts} onBack={home} onStart={start} onOpen={openMod} /></div>
-  else if (subject && community) main = <div className="camp-wide"><CommunitySetups subject={subject} onBack={() => setCommunity(false)} onOpenSetup={setSetup} /></div>
-  else if (subject) main = (
-    <>
-      <SubjectView key={subject.key + (pin?.mod ?? '')} subject={subject} pin={pin} onUnpin={() => setPin(null)} onContinue={setTier} onOpenSetup={setSetup} onCommunity={() => setCommunity(true)} />
-    </>
-  )
-  return <div className={`camp${main && (setup || community || (withMod && !pin)) ? ' wide' : ''}`}>{roster}{main}</div>
-}
-
-/** Left: every character and theme, the search on top (it filters the list and finds mods to play with). */
-function Roster({ subjects, selected, query, search, onSelect }: { subjects: Subject[]; selected: string | null; query: string; search: React.ReactNode; onSelect(key: string): void }) {
-  const data = useData()
-  const slaanesh = useLook() === 'slaanesh'
-  const [importing, setImporting] = useState(false)
-  const q = query.trim().toLowerCase()
-  const hit = (s: Subject) => !q || s.name.toLowerCase().includes(q) || s.characters.some((c) => c.toLowerCase().includes(q)) || (s.alsoAs ?? []).some((c) => c.toLowerCase().includes(q))
-  const groups: [string, Subject[]][] = [
-    [slaanesh ? t('Indulge as') : t('Play as'), subjects.filter((s) => s.kind === 'character' && !s.vanilla)],
-    [t('Themes'), subjects.filter((s) => s.kind === 'theme')],
-    [t("In the game's own campaign"), subjects.filter((s) => s.vanilla).sort((a, b) => a.name.localeCompare(b.name))]
-  ]
   return (
-    <aside className="roster">
-      <div className="roster-head">
-        <h2>{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
-        {search}
-      </div>
-      <div className="roster-list">
-        {groups.map(([title, list]) => {
-          const shown = list.filter(hit)
-          return shown.length ? (
-            <div key={title}>
-              <div className="kicker roster-group">{title}</div>
-              {shown.map((s) => (
-                <div key={s.key} className={`roster-item${s.key === selected ? ' on' : ''}`} onClick={() => onSelect(s.key)}>
-                  <span className="ph"><ModCover mods={s.coverMods.map((id) => data.index.mods.get(id))} placeholder={s.name.slice(0, 1)} /></span>
-                  <span className="tx">
-                    <b>{s.name}</b>
-                    <small>{s.vanilla ? (s.factions ?? []).join(', ') : s.kind === 'theme' ? s.characters.slice(0, 3).join(', ') + (s.characters.length > 3 ? ' …' : '') : tn(s.presets.length, '{n} playset', '{n} playsets')}</small>
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : null
-        })}
-        <div className="roster-foot">
-          <a onClick={() => setImporting(true)}>{t('Import a list from another launcher')}</a>
-          <OtherApps />
-        </div>
-      </div>
-      {importing && (
-        <ImportDialog
-          onClose={() => setImporting(false)}
-          onCreate={(p) => {
-            setImporting(false)
-            void window.api.saveProfile(p).then(() => data.openProfile({ profile: p.id }, 'install'))
-          }}
-        />
-      )}
-    </aside>
+    <StartPage subjects={subjects} query={query} onSelect={choose} onGroup={setGroup}
+      search={<ModSearch compact facts={facts} onQuery={setQuery} onFocus={() => !factsOn && setTimeout(() => setFactsOn(true), 50)} onPick={openMod} />} />
   )
 }
 
@@ -152,8 +99,8 @@ function setupTier(p: Preset): Tier {
  * A character's page: the picture with the name, the sizes and Begin in the middle (no scrolling for the main
  * choice); the campaign in a few words and the setups players shared on the right.
  */
-function SubjectView({ subject, pin, onUnpin, onContinue, onOpenSetup, onCommunity }: {
-  subject: Subject; pin: Pin | null; onUnpin(): void; onContinue(ti: Tier): void; onOpenSetup(p: Preset): void; onCommunity(): void
+function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, onCommunity }: {
+  subject: Subject; pin: Pin | null; onHome(): void; onUnpin(): void; onContinue(ti: Tier): void; onOpenSetup(p: Preset): void; onCommunity(): void
 }) {
   const data = useData()
   const pinned = pin ? data.index.mods.get(pin.mod) : undefined
@@ -181,89 +128,93 @@ function SubjectView({ subject, pin, onUnpin, onContinue, onOpenSetup, onCommuni
   const late = lateListOf(subject)
   const desc = main?.preset.description ?? ''
   const first = desc.split(/\n\s*\n/)[0]
-  // The picture: the character's mods' big images, the next one when one does not load.
-  const urls = bigImages(subject.coverMods.map((id) => data.index.mods.get(id)))
-  const [img, setImg] = useState(0)
+  // The pictures: the character's mods' pictures, never shown larger than they are (Start.tsx).
+  const pics = subjectPictures(data, subject)
   const most = [...subject.presets].filter((x) => x.votes && x.votes.up + x.votes.down >= 3).sort((x, y) => (y.votes!.up + y.votes!.down) - (x.votes!.up + x.votes!.down))[0]
   const best = most ? Math.round((100 * most.votes!.up) / (most.votes!.up + most.votes!.down)) : null
   const tested = subject.presets.some((x) => x.launchTest?.result === 'main menu')
   const kicker = subject.vanilla ? (subject.factions ?? []).join(' · ') : subject.kind === 'theme' ? t('Theme') : subject.factions?.join(' · ') ?? ''
   const topShared = shared.filter((x) => x !== favourite).slice(0, 5)
   return (
-    <>
-      <main className="stage">
-        {img < urls.length && <img key={urls[img]} className="art" src={urls[img]} referrerPolicy="no-referrer" onError={() => setImg(img + 1)} />}
-        <div className="plate">
-          {pinned && (
-            <div className="pin-note">
-              <span className="ph"><ModCover mods={[pinned]} /></span>
-              <span>{t('With {mod}', { mod: pinned.name })}{pin?.fix ? ' ' + t('and the community fix') : ''}</span>
-              <a onClick={onUnpin}>{t('Remove')}</a>
+    <div className="cpage">
+      <aside className="cpage-pics">
+        <div className="crumb"><a onClick={onHome}>← {t('Start')}</a></div>
+        <Pic className="portrait" urls={pics} first={pics.chosen} letter={subject.name.slice(0, 1)} />
+        {pics.length > 2 && (
+          <div className="thumbs">
+            {[...new Set(pics.filter((_, i) => i % 2 === 0))].slice(1, 5).map((u) => <Pic key={u} urls={[u]} />)}
+          </div>
+        )}
+        {pics.length > 2 && <div className="muted small">{t('Pictures from the mods in this campaign')}</div>}
+      </aside>
+      <main className="cpage-main">
+        {pinned && (
+          <div className="pin-note">
+            <span className="ph"><ModCover mods={[pinned]} /></span>
+            <span>{t('With {mod}', { mod: pinned.name })}{pin?.fix ? ' ' + t('and the community fix') : ''}</span>
+            <a onClick={onUnpin}>{t('Remove')}</a>
+          </div>
+        )}
+        {kicker && <div className="kicker">{kicker}</div>}
+        <h1 className="fd">{subject.name}</h1>
+        <div className="markdown lead"><Markdown>{more ? desc : first}</Markdown></div>
+        {desc !== first && <a className="more" onClick={() => setMore(!more)}>{more ? t('Less') : t('More about this campaign')}</a>}
+        <div className="line">
+          {!subject.vanilla && <span>{tn(subject.presets.length, '{n} playset', '{n} playsets')}</span>}
+          {best !== null && <span className="ok-text">{t('{p}% of players: it worked', { p: best })}</span>}
+          {tested && <span>{t('Launch-tested')}</span>}
+          {subject.alsoAs && <span>{t('Also as {names}', { names: subject.alsoAs.join(', ') })}</span>}
+          {main?.preset.managedBy?.length ? <span className="managed"><ManagedBy preset={main.preset} /></span> : null}
+        </div>
+        <div className="kicker">{t('How much do you want?')}</div>
+        <div className="sizes">
+          {sized.map(({ ti, has, conflicts }) => (
+            <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
+              <div className="top"><b className="fd">{ti.name}</b><span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span></div>
+              {ti.recommended && <div className="rec">{t('Recommended')}</div>}
+              <p>{pinned ? (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name })) : ti.lines[0] ?? ''}</p>
+              <p className="proof">{ti.proof}{!ti.extras.length && ti.preset.votes ? ` · ▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ''}</p>
+            </div>
+          ))}
+          {favourite && favTier && (
+            <div className={`size${chosen?.id === 'community' ? ' on' : ''}`} onClick={() => setChosen(favTier)}>
+              <div className="top"><b className="fd">{favourite.name}</b><span className="num">{tn(favourite.entries.length, '{n} mod', '{n} mods')}</span></div>
+              <div className="rec">{t('Community favourite')}</div>
+              <p className="proof"><SetupFacts p={favourite} /> · ▲ {favourite.votes!.up} · ▼ {favourite.votes!.down}</p>
             </div>
           )}
-          {kicker && <div className="kicker">{kicker}</div>}
-          <h1>{subject.name}</h1>
-          <div className="line">
-            {!subject.vanilla && <span>{tn(subject.presets.length, '{n} playset', '{n} playsets')}</span>}
-            {best !== null && <span>{t('{p}% of players: it worked', { p: best })}</span>}
-            {tested && <span>{t('Launch-tested')}</span>}
-            {subject.alsoAs && <span>{t('Also as {names}', { names: subject.alsoAs.join(', ') })}</span>}
-          </div>
-          <div className="stage-sizes">
-            {sized.map(({ ti, has, conflicts }) => (
-              <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
-                <span className="rec">{ti.recommended ? t('Recommended') : ''}</span>
-                <b>{ti.name}</b>
-                <span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span>
-                <span className="d">
-                  {pinned ? (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name }))
-                    : !ti.extras.length && ti.preset.votes ? `▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ti.tested ? t('Launch-tested') : ''}
-                </span>
-              </div>
-            ))}
-            {favourite && favTier && (
-              <div className={`size${chosen?.id === 'community' ? ' on' : ''}`} onClick={() => setChosen(favTier)}>
-                <span className="rec">{t('Community favourite')}</span>
-                <b>{favourite.name}</b>
-                <span className="num">{tn(favourite.entries.length, '{n} mod', '{n} mods')}</span>
-                <span className="d">▲ {favourite.votes!.up} · ▼ {favourite.votes!.down}</span>
-              </div>
-            )}
-          </div>
-          <div className="stage-go">
-            {chosen && <button className="btn primary big play" onClick={() => onContinue(chosen)}>{t('Begin')}</button>}
-            <span className="hint">{chosen?.lines[0] ?? ''}</span>
-            {main && <a onClick={() => data.openProfile({ preset: main.preset.id })}>{t('Open in the editor')}</a>}
-          </div>
+        </div>
+        <div className="go">
+          {chosen && <button className="btn primary big play" onClick={() => onContinue(chosen)}>{t('Begin: {size}', { size: chosen.name })}</button>}
+          <span className="muted">{t('Next: a few choices with pictures, then install.')}</span>
+          {main && <a onClick={() => data.openProfile({ preset: main.preset.id })}>{t('Open in the editor')}</a>}
         </div>
       </main>
-      <aside className="side camp-panel">
-        <div className="pad">
-          {main?.preset.managedBy?.length ? <div className="managed"><ManagedBy preset={main.preset} /></div> : null}
-          <div className="markdown lead"><Markdown>{more ? desc : first}</Markdown></div>
-          {desc !== first && <a className="more" onClick={() => setMore(!more)}>{more ? t('Less') : t('More about this campaign')}</a>}
-          <div className="facts">
-            {guide && guide.dlc?.length > 0 && <><span>{t('DLC')}</span><span>{guide.dlc.map((d) => d.name.replace(/^Total War: WARHAMMER (II|III)? ?- ?/, '')).join(', ')}</span></>}
-            {main?.preset.origin === 'vanilla' && <><span>{t('DLC')}</span><span>{dlcLine(main.preset.dlc) || t('Base game')}</span></>}
-            {main?.preset.avoid?.length ? <><span>{t('Not with')}</span><span>{main.preset.avoid.map((a) => ('mod' in a.target ? data.index.mods.get(a.target.mod)?.name : '') || '').filter(Boolean).join(', ')}</span></> : null}
-            {late && <><span>{t('Late game')}</span><span><a onClick={() => data.openProfile({ preset: late.id })}>{late.name}</a></span></>}
-          </div>
-          {main?.preset.tips?.length ? <Tips tips={main.preset.tips} /> : null}
-          <div className="comm-head">
-            <h3 className="fd">{t('From the community')}</h3>
-            <a onClick={() => setSharing(true)}>{t('Share yours')}</a>
-          </div>
-          {topShared.length ? topShared.map((x) => (
-            <div key={x.id} className="comm-row" onClick={() => onOpenSetup(x)}>
-              <div className="tx"><b>{x.name}</b><small>{tn(x.entries.length, '{n} mod', '{n} mods')}{x.uses ? ' · ' + tn(x.uses, '{n} player uses it', '{n} players use it') : ''}</small></div>
-              <span className="v">{x.votes ? `▲ ${x.votes.up} · ▼ ${x.votes.down}` : t('new')}</span>
+      <aside className="cpage-side">
+        <div className="comm-head">
+          <h3 className="fd">{t('From the community')}</h3>
+          <a onClick={() => setSharing(true)}>{t('Share yours')}</a>
+        </div>
+        {topShared.length ? topShared.map((x) => (
+          <div key={x.id} className="comm-row" onClick={() => onOpenSetup(x)}>
+            <div className="tx">
+              <b>{x.name}</b>
+              <small>{tn(x.entries.length, '{n} mod', '{n} mods')}{x.uses ? ' · ' + tn(x.uses, '{n} player uses it', '{n} players use it') : ''}{x.community?.far ? ' · ' + t('played to {far}', { far: x.community.far }) : ''}{x.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}{x.community?.reviewed === false ? ' · ' + t('not reviewed') : ''}</small>
             </div>
-          )) : <p className="hint">{t('No shared setups yet.')}</p>}
-          {shared.length > topShared.length && <a className="all" onClick={onCommunity}>{t('All {n} setups', { n: shared.length })} ›</a>}
+            <span className="v">{x.votes ? `▲ ${x.votes.up} · ▼ ${x.votes.down}` : t('new')}</span>
+          </div>
+        )) : <p className="hint">{t('No shared setups yet.')}</p>}
+        {shared.length > topShared.length && <a className="all" onClick={onCommunity}>{t('All {n} setups', { n: shared.length })} ›</a>}
+        {main?.preset.tips?.length ? <Tips tips={main.preset.tips} /> : null}
+        <div className="facts">
+          {guide && guide.dlc?.length > 0 && <><span>{t('DLC')}</span><span>{guide.dlc.map((d) => d.name.replace(/^Total War: WARHAMMER (II|III)? ?- ?/, '')).join(', ')}</span></>}
+          {main?.preset.origin === 'vanilla' && <><span>{t('DLC')}</span><span>{dlcLine(main.preset.dlc).replace(/^DLC: /, '') || t('Base game')}</span></>}
+          {main?.preset.avoid?.length ? <><span>{t('Not with')}</span><span>{main.preset.avoid.map((a) => ('mod' in a.target ? data.index.mods.get(a.target.mod)?.name : '') || '').filter(Boolean).join(', ')}</span></> : null}
+          {late && <><span>{t('Late game')}</span><span><a onClick={() => data.openProfile({ preset: late.id })}>{late.name}</a></span></>}
         </div>
       </aside>
       {sharing && <ShareDialog presetIds={subject.presets.map((x) => x.id)} onClose={() => setSharing(false)} />}
-    </>
+    </div>
   )
 }
 
@@ -360,7 +311,7 @@ function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Su
   }
   return (
     <div className="content play">
-      <div className="play-crumbs"><a onClick={onHome}>{t('Campaigns')}</a> › <a onClick={onBack}>{subject.name}</a> › {t('Shared setup')}</div>
+      <div className="play-crumbs"><a onClick={onHome}>{t('Start')}</a> › <a onClick={onBack}>{subject.name}</a> › {t('Shared setup')}</div>
       <div className="play-head"><h2>{setup.name}</h2><Votes p={setup} /></div>
       <p className="small muted"><SetupFacts p={setup} /></p>
       {setup.community?.reviewed === false && <p className="small muted">{t('Not reviewed yet. It has mods the catalog does not know.')}</p>}
@@ -561,7 +512,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
       {flagging && <FlagDialog point={flagging} order={[]} onClose={() => setFlagging(null)} onSent={(rule) => { setFlagging(null); setFlagged((f) => ({ ...f, [rule]: new Date().toISOString().slice(0, 10) })) }} />}
       <aside className="roster">
         <div className="roster-head">
-          <div className="crumbs"><a onClick={onHome}>{t('Campaigns')}</a> › <a onClick={onBack}>{subject.name}</a> › {tier.name}</div>
+          <div className="crumbs"><a onClick={onHome}>{t('Start')}</a> › <a onClick={onBack}>{subject.name}</a> › {tier.name}</div>
           <h2>{t('Your choices')}</h2>
         </div>
         <div className="roster-list">

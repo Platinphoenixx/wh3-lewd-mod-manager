@@ -191,10 +191,12 @@
    "Author.tsx"
   ],
   "{n} extra": [
-   "ProfilesView.tsx"
+   "ProfilesView.tsx",
+   "Start.tsx"
   ],
   "{n} extras": [
-   "ProfilesView.tsx"
+   "ProfilesView.tsx",
+   "Start.tsx"
   ],
   "{n} file": [
    "SettingsView.tsx"
@@ -220,6 +222,12 @@
   "{n} kept": [
    "PlayView.tsx"
   ],
+  "{n} lord": [
+   "Start.tsx"
+  ],
+  "{n} lords": [
+   "Start.tsx"
+  ],
   "{n} LoversLab downloads": [
    "shared/suggest.ts"
   ],
@@ -233,6 +241,7 @@
    "PlayView.tsx",
    "ProfileEditor.tsx",
    "ProfilesView.tsx",
+   "Start.tsx",
    "look.tsx"
   ],
   "{n} mod · in your browser": [
@@ -264,6 +273,7 @@
    "PlayWith.tsx",
    "ProfileEditor.tsx",
    "ProfilesView.tsx",
+   "Start.tsx",
    "look.tsx"
   ],
   "{n} mods · {date}": [
@@ -375,7 +385,8 @@
   ],
   "{n} player uses it": [
    "CommunityView.tsx",
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "{n} player uses it now.": [
    "shared/community.ts"
@@ -388,16 +399,19 @@
   ],
   "{n} players use it": [
    "CommunityView.tsx",
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "{n} players use it now.": [
    "shared/community.ts"
   ],
   "{n} playset": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "{n} playsets": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "{n} ready-made playset": [
    "PlayWith.tsx"
@@ -431,6 +445,9 @@
   ],
   "{n} texts": [
    "ReviewView.tsx"
+  ],
+  "{n} to install": [
+   "Start.tsx"
   ],
   "{n} waiting for review": [
    "App.tsx"
@@ -760,6 +777,9 @@
   "All {n}": [
    "CatalogView.tsx"
   ],
+  "All {n} playsets": [
+   "Start.tsx"
+  ],
   "All {n} setups": [
    "PlayView.tsx"
   ],
@@ -890,7 +910,7 @@
   "Before you save": [
    "Author.tsx"
   ],
-  "Begin": [
+  "Begin: {size}": [
    "PlayView.tsx"
   ],
   "below": [
@@ -913,6 +933,9 @@
   ],
   "Blur images": [
    "look.tsx"
+  ],
+  "Bring your own list": [
+   "Start.tsx"
   ],
   "Broken": [
    "ContributeDialog.tsx"
@@ -957,6 +980,9 @@
   "by hand": [
    "ModActions.tsx"
   ],
+  "CA launcher, WH3 Mod Manager, .twmods": [
+   "Start.tsx"
+  ],
   "Camera, UI, sound …": [
    "shared/setups.ts"
   ],
@@ -964,11 +990,6 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx"
-  ],
-  "Campaigns": [
-   "App.tsx",
-   "PlayView.tsx",
-   "PlayWith.tsx"
   ],
   "Cancel": [
    "Author.tsx",
@@ -1192,7 +1213,8 @@
    "App.tsx"
   ],
   "Continue": [
-   "App.tsx"
+   "App.tsx",
+   "Start.tsx"
   ],
   "Contributions": [
    "SettingsView.tsx"
@@ -1302,7 +1324,7 @@
   "Details (what happened, which other mods, tips)": [
    "ContributeDialog.tsx"
   ],
-  "Did “{playset}” work for you? Your answer counts for “{list}” in Campaigns.": [
+  "Did “{playset}” work for you? Your answer counts for “{list}” for other players.": [
    "App.tsx"
   ],
   "Differences from the base list": [
@@ -1476,6 +1498,9 @@
   ],
   "Everything in this playset is installed.": [
    "InstallPanel.tsx"
+  ],
+  "Everything installed": [
+   "Start.tsx"
   ],
   "Everything is translated.": [
    "Translate.tsx"
@@ -1667,7 +1692,8 @@
    "ProfilesView.tsx"
   ],
   "From the community": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "From the mod’s own files": [
    "shared/check.ts"
@@ -1898,6 +1924,9 @@
    "CommunityView.tsx",
    "ShareDialog.tsx"
   ],
+  "How much do you want?": [
+   "PlayView.tsx"
+  ],
   "How should {name} look?": [
    "shared/setups.ts"
   ],
@@ -1932,7 +1961,6 @@
    "ContributeDialog.tsx"
   ],
   "Import a list from another launcher": [
-   "PlayView.tsx",
    "ProfilesView.tsx"
   ],
   "Import a mod list": [
@@ -1983,9 +2011,6 @@
   "in the catalog now": [
    "CommunityView.tsx"
   ],
-  "In the game's own campaign": [
-   "PlayView.tsx"
-  ],
   "in the list, not in the catalog": [
    "ReviewView.tsx"
   ],
@@ -2016,14 +2041,12 @@
   "Incompatible": [
    "ModDetail.tsx"
   ],
-  "Indulge as": [
-   "PlayView.tsx"
-  ],
   "Info": [
    "Notices.tsx"
   ],
   "Install": [
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Start.tsx"
   ],
   "Install it": [
    "ProfileEditor.tsx"
@@ -2234,7 +2257,9 @@
    "PlayView.tsx"
   ],
   "launch-tested": [
-   "PlayWith.tsx"
+   "PlayView.tsx",
+   "PlayWith.tsx",
+   "Start.tsx"
   ],
   "Launch-tested": [
    "PlayView.tsx"
@@ -2620,7 +2645,8 @@
   ],
   "new": [
    "Author.tsx",
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "New code": [
    "Author.tsx"
@@ -2673,6 +2699,9 @@
    "Notices.tsx"
   ],
   "Next": [
+   "PlayView.tsx"
+  ],
+  "Next: a few choices with pictures, then install.": [
    "PlayView.tsx"
   ],
   "Next: Install": [
@@ -2764,7 +2793,8 @@
    "PlayWith.tsx"
   ],
   "No shared setups yet.": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "no status": [
    "Author.tsx"
@@ -2828,7 +2858,7 @@
   "None yet. Played a list that works? Share it from its playset.": [
    "CommunityView.tsx"
   ],
-  "None yet. Start one in Campaigns, or take a ready-made one below.": [
+  "None yet. Start one on the start page, or take a ready-made one below.": [
    "ProfilesView.tsx"
   ],
   "None, keep the look from {mod}": [
@@ -2874,9 +2904,6 @@
   "Not in a setup yet. You pick the one it goes into.": [
    "shared/playwith.ts"
   ],
-  "not in Campaigns (taken out by a maintainer, or the daily update has not run)": [
-   "CommunityView.tsx"
-  ],
   "Not in the catalog": [
    "InstallView.tsx"
   ],
@@ -2910,6 +2937,9 @@
   ],
   "Not sent: {error}": [
    "ReportDialog.tsx"
+  ],
+  "not shown (taken out by a maintainer, or the daily update has not run)": [
+   "CommunityView.tsx"
   ],
   "Not there?": [
    "ProfileEditor.tsx"
@@ -3069,6 +3099,9 @@
   ],
   "Open on GitHub": [
    "Translate.tsx"
+  ],
+  "Open playset": [
+   "Start.tsx"
   ],
   "Open post": [
    "Hints.tsx",
@@ -3260,6 +3293,9 @@
   "Picture:": [
    "look.tsx"
   ],
+  "Pictures from the mods in this campaign": [
+   "PlayView.tsx"
+  ],
   "Pictures in the Slaanesh look, from the mods' own pages:": [
    "look.tsx"
   ],
@@ -3273,6 +3309,7 @@
    "shared/own.ts"
   ],
   "Play": [
+   "Start.tsx",
    "look.tsx"
   ],
   "PLAY": [
@@ -3282,8 +3319,7 @@
    "PlayWith.tsx"
   ],
   "Play as": [
-   "ModDetail.tsx",
-   "PlayView.tsx"
+   "ModDetail.tsx"
   ],
   "Play with {mod}": [
    "PlayWith.tsx"
@@ -3310,7 +3346,8 @@
    "ReviewView.tsx"
   ],
   "played to {far}": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "Players": [
    "ReviewView.tsx"
@@ -3862,13 +3899,13 @@
   "Shown as “Good to know” on the playset’s page and before a profile with the mod is played.": [
    "Author.tsx"
   ],
-  "shown in Campaigns": [
+  "shown on the start page": [
    "CommunityView.tsx"
   ],
   "shown to everyone from the next catalog update": [
    "Hints.tsx"
   ],
-  "shows up in Campaigns within a day": [
+  "shows up on the start page within a day": [
    "CommunityView.tsx"
   ],
   "Since": [
@@ -3920,6 +3957,15 @@
   ],
   "stable": [
    "Author.tsx"
+  ],
+  "Start": [
+   "App.tsx",
+   "PlayView.tsx",
+   "PlayWith.tsx",
+   "Start.tsx"
+  ],
+  "Start a new campaign": [
+   "Start.tsx"
   ],
   "Start the game with the {n} installed packs anyway?": [
    "ProfileEditor.tsx"
@@ -4201,6 +4247,8 @@
    "App.tsx"
   ],
   "The game's own campaign": [
+   "PlayView.tsx",
+   "Start.tsx",
    "shared/setups.ts"
   ],
   "The game's report:": [
@@ -4274,10 +4322,12 @@
    "Author.tsx"
   ],
   "Theme": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "Themes": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "Then the campaign's models take over. The Variant Selector can switch back.": [
    "PlayView.tsx"
@@ -4628,11 +4678,11 @@
    "look.tsx"
   ],
   "Who will you indulge as?": [
-   "PlayView.tsx",
+   "Start.tsx",
    "look.tsx"
   ],
   "Who will you play?": [
-   "PlayView.tsx"
+   "Start.tsx"
   ],
   "Who you are, what you make, where players find you.": [
    "Author.tsx"
@@ -4777,7 +4827,7 @@
   "You get it from a maintainer. It is stored encrypted on this PC and only sent to the app's relay.": [
    "Author.tsx"
   ],
-  "You have no playset for this yet. Make one in Campaigns or import your list, play it, then share it.": [
+  "You have no playset for this yet. Make one on the start page or import your list, play it, then share it.": [
    "ShareDialog.tsx"
   ],
   "You pick one look per character on the way": [
@@ -4900,6 +4950,9 @@
   ],
   "Your playset so far": [
    "PlayView.tsx"
+  ],
+  "Your playsets": [
+   "Start.tsx"
   ],
   "Your profile plays the old list until you decide. In a running campaign, keeping your list is safer.": [
    "Author.tsx"

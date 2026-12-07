@@ -153,7 +153,7 @@ function sharedState(s: SharedRecord, p?: Preset): string {
   const days = (Date.now() - Date.parse(s.at)) / 86400000
   return [
     t('Shared {date}', { date: s.at.slice(0, 10) }),
-    p ? t('shown in Campaigns') : days < 3 ? t('shows up in Campaigns within a day') : t('not in Campaigns (taken out by a maintainer, or the daily update has not run)'),
+    p ? t('shown on the start page') : days < 3 ? t('shows up on the start page within a day') : t('not shown (taken out by a maintainer, or the daily update has not run)'),
     p?.community?.reviewed === false ? t('not reviewed yet') : '',
     p?.community?.corrected ? t('a maintainer corrected its name or character') : ''
   ].filter(Boolean).join(' · ')

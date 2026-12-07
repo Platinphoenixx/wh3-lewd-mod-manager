@@ -544,6 +544,13 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.message })
   }
+  // ▶ Play on the start page opens this playset and starts it here, once, when the game's folder has been read.
+  useEffect(() => {
+    if (sessionStorage.getItem('playNow') !== profile.id || !data.scan) return
+    sessionStorage.removeItem('playNow')
+    void play()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.id, data.scan])
   // The last start of this profile stopped while the game loaded its database (App.tsx reads the game's report):
   // a banner over the load order and the mod's row marked while it is still on (mocks/e2_crash_list.png).
   const dbStop = useDbStop(profile.id)

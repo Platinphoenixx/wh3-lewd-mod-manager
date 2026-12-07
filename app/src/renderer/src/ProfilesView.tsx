@@ -277,7 +277,7 @@ export function ProfilesView() {
             )}
           </div>
           {sortBy === 'own' && profiles.length > 1 && <p className="roster-note">{t('Drag a playset to move it.')}</p>}
-          {profiles.length === 0 && <p className="roster-note">{t('None yet. Start one in Campaigns, or take a ready-made one below.')}</p>}
+          {profiles.length === 0 && <p className="roster-note">{t('None yet. Start one on the start page, or take a ready-made one below.')}</p>}
           {sorted.map((pr) => {
             const base = data.catalog.presets.find((x) => x.id === pr.presetId)
             const when = sortBy === 'used' ? usedLabel(used[pr.id] ?? pr.updatedAt) : ''

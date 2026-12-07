@@ -75,7 +75,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
           </>
         ) : !profiles.length ? (
           <>
-            <p>{t('You have no playset for this yet. Make one in Campaigns or import your list, play it, then share it.')}</p>
+            <p>{t('You have no playset for this yet. Make one on the start page or import your list, play it, then share it.')}</p>
             <button onClick={onClose}>{t('Close')}</button>
           </>
         ) : (

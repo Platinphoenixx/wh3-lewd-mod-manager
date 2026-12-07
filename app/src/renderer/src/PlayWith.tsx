@@ -128,7 +128,7 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
 
   return (
     <div className="content play">
-      <div className="play-crumbs"><a onClick={onBack}>{t('Campaigns')}</a> › {t('Play with {mod}', { mod: mod.name })}</div>
+      <div className="play-crumbs"><a onClick={onBack}>{t('Start')}</a> › {t('Play with {mod}', { mod: mod.name })}</div>
       <div className="play-hero">
         <div className="ph"><ModCover mods={[mod]} placeholder={mod.name} /></div>
         <div>

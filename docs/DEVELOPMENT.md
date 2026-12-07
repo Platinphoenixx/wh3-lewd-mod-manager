@@ -10,6 +10,17 @@ community contributions. App UI and catalog texts are English.
 - `app/` – Electron 45 + electron-vite + React 19 + TypeScript.
   - `src/main/` game/Workshop detection and pack scan (`game.ts`), catalog loading with an ETag update
     check every two hours, also while the app stays open (`catalog.ts`, `catalog:refresh`; a newer catalog replaces the shown one quietly), JSON storage of profiles/settings/rules/contributions in the app's userData (`store.ts`)
+  - Look (2026-12, mocks/st1_home.png, st2_character.png): `design.css` over `styles.css` – Steel & Ember with Cormorant
+    Garamond + Inter (Slaanesh and Exalted are palettes of it), the menu at the bottom, the app's own title bar
+    (`TitleBar.tsx`, frameless window), most views in three columns (list · the picked item · details).
+    Pictures go through `Pic` (`renderer/src/Start.tsx`): never larger than they are – of a subject's pictures the first
+    that fills the frame, else the biggest at its own size on a blur of itself; `PORTRAITS` names a hand-picked one per
+    character where the first ones carry writing or are strips of small figures.
+  - Start (`renderer/src/Start.tsx`): Continue (the playset played last, ▶ Play opens it and starts it once through
+    sessionStorage `playNow`, or Install when something is missing), "Start a new campaign" as tiles of every character
+    plus Themes, the game's own campaign and Bring your own list (the search narrows the tiles and finds mods to play
+    with), on the right the player's playsets and what the community plays. A character's page: portrait, sizes with
+    what vouches for each, Begin, the community's setups and Good to know.
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates
     are grouped by character ("Play as", the first playAs, spellings joined; lords' names take the game's spelling from
     `curator/work/vanilla-lords.json`, `wiki_spellings` in the build) or by `theme`; a character's card names the other lords its

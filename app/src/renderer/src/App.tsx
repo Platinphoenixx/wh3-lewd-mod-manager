@@ -59,8 +59,8 @@ function SupportBubble({ onClose }: { onClose(): void }) {
 const TABS = ['play', 'profiles', 'catalog', 'install', 'community', 'settings', 'yours', 'review'] as const
 type Tab = (typeof TABS)[number]
 // The bottom menu: named by what you do there (the ids stay as they were: links and saved places use them).
-const TAB_LABEL: Record<Tab, string> = { play: 'Campaigns', profiles: 'Playsets', catalog: 'Mods', install: 'Game check', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review' }
-const TAB_ICON: Record<Tab, string> = { play: '⚔', profiles: '❖', catalog: '▦', install: '⚑', community: '✶', settings: '⚙', yours: '✦', review: '⚖' }
+const TAB_LABEL: Record<Tab, string> = { play: 'Start', profiles: 'Playsets', catalog: 'Mods', install: 'Game check', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review' }
+const TAB_ICON: Record<Tab, string> = { play: '⌂', profiles: '❖', catalog: '▦', install: '⚑', community: '✶', settings: '⚙', yours: '✦', review: '⚖' }
 const MENU_ORDER: Tab[] = ['play', 'profiles', 'catalog', 'install', 'community', 'yours', 'review', 'settings']
 
 /** "Continue": the playset played or opened last (ProfilesView keeps it in localStorage). */
@@ -345,7 +345,7 @@ export function App() {
     })
     notify({
       kind: 'info', timeout: 0,
-      text: t('Did “{playset}” work for you? Your answer counts for “{list}” in Campaigns.', { playset: snap.profile.name, list: snap.template.name }),
+      text: t('Did “{playset}” work for you? Your answer counts for “{list}” for other players.', { playset: snap.profile.name, list: snap.template.name }),
       actions: [
         { label: `▲ ${t('It worked')}`, run: () => { void vote(true); thanks() } },
         { label: `▼ ${t('It didn’t')}`, run: why },
@@ -451,7 +451,7 @@ export function App() {
           ))}
           <div className="right">
             <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}>♥</a>
-            <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />
+            {tab !== 'play' && <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />}
           </div>
         </nav>
         {look === 'exalted' && exalted && <ExaltedGallery images={exalted.images ?? []} blur={blurImages} />}
