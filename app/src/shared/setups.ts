@@ -120,6 +120,8 @@ export type TierId = 'essentials' | 'full' | 'extended' | 'everything' | 'commun
 export interface Tier {
   id: TierId
   name: string
+  /** The size's English name: a playset's stored name uses it, so names stay the same in every language and when shared. */
+  en?: string
   preset: Preset
   /** Switched-on mods on top of the template. */
   extras: string[]
@@ -180,17 +182,17 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   const tiers: Tier[] = []
   // A lord in the game's own campaign: the smallest size is just the looks (chosen on the way), nothing else.
   if (vanilla && base === vanilla) {
-    tiers.push({ id: 'essentials', name: say('Looks'), preset: vanilla, extras: [], size: 0,
+    tiers.push({ id: 'essentials', name: say('Looks'), en: 'Looks', preset: vanilla, extras: [], size: 0,
       lines: [say("The game's own campaign"), say("{name}'s look and the army's look, one choice each", { name: subject.name })],
       proof: say('Nothing else changes'), tested: false, recommended: false })
   }
   const lines = (p: Preset) => (p.highlights?.length ? p.highlights.slice(0, 3) : [firstSentence(p.description) ?? p.name])
   if (essentials) {
-    tiers.push({ id: 'essentials', name: say('Essentials'), preset: essentials, extras: [], size: size(essentials, []), lines: lines(essentials),
+    tiers.push({ id: 'essentials', name: say('Essentials'), en: 'Essentials', preset: essentials, extras: [], size: size(essentials, []), lines: lines(essentials),
       proof: proofOf(essentials), tested: !!essentials.launchTest, recommended: !full })
   }
   if (full) {
-    tiers.push({ id: 'full', name: say('Full campaign'), preset: full, extras: [], size: size(full, []),
+    tiers.push({ id: 'full', name: say('Full campaign'), en: 'Full campaign', preset: full, extras: [], size: size(full, []),
       lines: essentials ? [say(essentials.entries.length < full.entries.length ? 'More than Essentials: the list as its author plays it' : 'More than the guide: the list as its author plays it'), ...lines(full).slice(0, 2)] : lines(full),
       proof: proofOf(full), tested: true, recommended: true })
   }
@@ -235,7 +237,7 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   const label = tiers[tiers.length - 1]?.name ?? base.name
   if (more.length) {
     const extras = withEnglish(catalog, index, base, more.map((x) => x.key))
-    tiers.push({ id: 'extended', name: say(base === vanilla ? 'Lewd add-ons' : 'Extended'), preset: base, extras, size: size(base, extras),
+    tiers.push({ id: 'extended', name: say(base === vanilla ? 'Lewd add-ons' : 'Extended'), en: base === vanilla ? 'Lewd add-ons' : 'Extended', preset: base, extras, size: size(base, extras),
       lines: [say('Everything in {size}', { size: label }),
         // A setup whose community names what goes with it says so: that is what Extended is made of.
         base === vanilla ? sayN(more.length, "{n} add-on recommended for the game's own campaign: events and animations", "{n} add-ons recommended for the game's own campaign: events and animations")
@@ -248,7 +250,7 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   // Only when it adds something: a setup whose community names everything it goes with has no bigger size.
   if ((s.lewd.length > SUGGESTED || base === vanilla) && everything.length > more.length) {
     const extras = withEnglish(catalog, index, base, everything)
-    tiers.push({ id: 'everything', name: say('Everything'), preset: base, extras, size: size(base, extras),
+    tiers.push({ id: 'everything', name: say('Everything'), en: 'Everything', preset: base, extras, size: size(base, extras),
       lines: [say('Everything in {size}', { size: base === vanilla ? tiers[tiers.length - 1].name : label }), say('Every lewd mod that works with it ({n})', { n: s.lewd.length }), say('You pick one look per character on the way')],
       proof: say('No known conflicts · nobody has played all of it together'), tested: false, recommended: false })
   }

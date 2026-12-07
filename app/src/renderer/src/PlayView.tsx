@@ -650,7 +650,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     const clash = new Set(conflictsIn(data.index, [...picked.map((m) => `mod:${m.id}`), ...tier.extras])
       .flatMap((c) => [c.a, c.b]).filter((k) => tier.extras.includes(k) && !picked.some((m) => `mod:${m.id}` === k)))
     const kept = tier.extras.filter((k) => { const m = k.startsWith('mod:') ? data.index.mods.get(k.slice(4)) : undefined; return !clash.has(k) && (!m || !containedIn(picked, m)) })
-    const p = guidedProfile({ ...tier, extras: kept }, effective, picks, dropped, profileName(subject.name, tier.name, pinned?.name), data.index)
+    const p = guidedProfile({ ...tier, extras: kept }, effective, picks, dropped, profileName(subject.name, tier.en ?? tier.name, pinned?.name), data.index)
     const withFlags = Object.keys(flagged).length ? { ...p, flagged } : p
     return pin?.fix ? { ...withFlags, fixes: { [pin.mod]: pin.fix } } : withFlags
   }

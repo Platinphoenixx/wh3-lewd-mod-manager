@@ -33,7 +33,7 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
   const create = () => {
     if (!chosen || !plan) return
     const now = new Date().toISOString()
-    onCreate({ id: crypto.randomUUID(), name: t('Imported: {name}', { name: chosen.label }), ...importPlan(data.catalog, data.index, chosen, now), createdAt: now, updatedAt: now })
+    onCreate({ id: crypto.randomUUID(), name: `Imported: ${chosen.label}`, ...importPlan(data.catalog, data.index, chosen, now), createdAt: now, updatedAt: now })
   }
 
   return (

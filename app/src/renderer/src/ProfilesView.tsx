@@ -231,7 +231,7 @@ export function ProfilesView() {
 
   const create = (preset: Preset) => {
     const now = new Date().toISOString()
-    const p: Profile = { id: crypto.randomUUID(), name: t('My {name}', { name: preset.name }), presetId: preset.id, extras: [], removed: [], createdAt: now, updatedAt: now }
+    const p: Profile = { id: crypto.randomUUID(), name: `My ${preset.name}`, presetId: preset.id, extras: [], removed: [], createdAt: now, updatedAt: now }
     void window.api.saveProfile(p).then(setProfiles)
     setSelected({ kind: 'profile', id: p.id })
   }

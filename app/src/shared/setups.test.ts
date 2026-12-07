@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { unitNames, type PickOne } from './suggest'
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
+import { setTranslator } from './text'
 import {
   communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
 
@@ -68,6 +69,15 @@ describe('guided setups', () => {
     expect(tiers[0].tested).toBe(false) // the guide has no launch test here
     expect(tiers[2].extras).toContain('mod:cathay-units')
     expect(lateListOf(miao)?.id).toBe('miao-late')
+    // Shown in the player's language, stored in English: a playset's name stays the same everywhere and when shared.
+    setTranslator((s, vars) => `[de] ${vars ? s.replace(/\{(\w+)\}/g, (_m, k: string) => String(vars[k])) : s}`)
+    try {
+      const shown = tiersFor(catalog, index, miao).find((x) => x.id === 'full')!
+      expect(shown.name).toBe('[de] Full campaign')
+      expect(profileName(miao.name, shown.en ?? shown.name)).toBe('Miao Ying – Full campaign')
+    } finally {
+      setTranslator((s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s))
+    }
   })
 
   it('takes a general gameplay mod into a size only when players of the list want it, not because it fits the faction', () => {
