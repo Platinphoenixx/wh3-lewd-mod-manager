@@ -14,6 +14,8 @@ export interface AppData {
   rescan(): void
   openMod(id: string): void
   blurImages: boolean
+  /** Settings → Look: blur the mods' pictures (screenshots, streams). */
+  setBlurImages(on: boolean): void
   rules: UserRule[]
   saveRules(rules: UserRule[]): void
   /** Opens the contribution dialog. */

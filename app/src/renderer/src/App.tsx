@@ -25,16 +25,17 @@ import { useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
+import { t } from './i18n'
 
 const SUPPORT_ASKED = 'supportAsked'
 
 /** The one-time support bubble under "♥ Support this app" (mocks/d1_donate_bubble.png). */
 function SupportBubble({ onClose }: { onClose(): void }) {
-  const [at, setAt] = useState<{ top: number; right: number } | null>(null)
+  const [at, setAt] = useState<{ bottom: number; right: number } | null>(null)
   useLayoutEffect(() => {
     const place = () => {
-      const r = document.querySelector('.topbar .support')?.getBoundingClientRect()
-      setAt(r ? { top: r.bottom + 12, right: Math.max(8, window.innerWidth - r.right) } : { top: 64, right: 16 })
+      const r = document.querySelector('.menu .support')?.getBoundingClientRect()
+      setAt(r ? { bottom: window.innerHeight - r.top + 12, right: Math.max(8, window.innerWidth - r.right - 40) } : { bottom: 72, right: 16 })
     }
     place()
     window.addEventListener('resize', place)
@@ -42,7 +43,7 @@ function SupportBubble({ onClose }: { onClose(): void }) {
   }, [])
   if (!at) return null
   return (
-    <div className="support-bubble" role="dialog" aria-label="Support this app" style={{ top: at.top, right: at.right }}>
+    <div className="support-bubble" role="dialog" aria-label="Support this app" style={{ bottom: at.bottom, right: at.right }}>
       <div className="support-bubble-arrow" />
       <b>Glad your game ran well!</b>
       <p className="small">If the app saved you the hours of piecing a mod list together, a small tip on Ko-fi helps keep the catalog current. This shows only once.</p>
@@ -56,7 +57,32 @@ function SupportBubble({ onClose }: { onClose(): void }) {
 
 const TABS = ['play', 'profiles', 'catalog', 'install', 'community', 'settings', 'yours', 'review'] as const
 type Tab = (typeof TABS)[number]
-const TAB_LABEL: Record<Tab, string> = { play: 'Play', profiles: 'Profiles', catalog: 'Catalog', install: 'Installation', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review' }
+// The bottom menu: named by what you do there (the ids stay as they were: links and saved places use them).
+const TAB_LABEL: Record<Tab, string> = { play: 'Campaigns', profiles: 'Playsets', catalog: 'Mods', install: 'Game check', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review' }
+const TAB_ICON: Record<Tab, string> = { play: '⚔', profiles: '❖', catalog: '▦', install: '⚑', community: '✶', settings: '⚙', yours: '✦', review: '⚖' }
+const MENU_ORDER: Tab[] = ['play', 'profiles', 'catalog', 'install', 'community', 'yours', 'review', 'settings']
+
+/** "Continue": the playset played or opened last (ProfilesView keeps it in localStorage). */
+function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
+  const [last, setLast] = useState<{ id: string; name: string } | null>(null)
+  useEffect(() => {
+    const read = () => {
+      const id = localStorage.getItem('lastProfile')
+      if (!id) return setLast(null)
+      void window.api.listProfiles().then((ps) => { const p = ps.find((x) => x.id === id); setLast(p ? { id: p.id, name: p.name } : null) }, () => {})
+    }
+    read()
+    window.addEventListener('focus', read)
+    return () => window.removeEventListener('focus', read)
+  }, [])
+  if (!last) return null
+  return (
+    <div className="cont" title={t('Open this playset')} onClick={() => onOpen(last.id)}>
+      <div><small>{t('Continue')}</small><b>{last.name}</b></div>
+      <span className="btn primary play">▸ {t('Open')}</span>
+    </div>
+  )
+}
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog | null>(null)
@@ -379,7 +405,7 @@ export function App() {
     document.documentElement.style.setProperty('--ex-accent', shade(exalted.color, 0.45))
   }
   const data: AppData = {
-    catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages,
+    catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
     notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, maintainerUser, openAuthor: setOpenAuthorId
   }
@@ -399,25 +425,6 @@ export function App() {
         onDrop={onDrop}
       >
         {dragging && <div className="drop-overlay">Drop .pack, .7z, .zip or .rar files to install them</div>}
-        <header className="topbar">
-          <h1>{look === 'exalted' && exalted ? <ExaltedTitle author={exalted} /> : <span className="brand"><span className="brand-name">WH3 Lewd Mod Manager</span><span className="tagline">Excess in all things</span></span>}</h1>
-          <nav>
-            {TABS.filter((t) => (t !== 'review' || maintainer) && (t !== 'yours' || author?.ok)).map((t) => (
-              <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-                {TAB_LABEL[t]}
-                {tabCounts[t] && <span className={`tab-count${tabCounts[t].error ? ' error' : ''}`} title={tabCounts[t].title}>{tabCounts[t].n}</span>}
-              </button>
-            ))}
-          </nav>
-          <label className="toggle">
-            <input type="checkbox" checked={blurImages} onChange={(e) => setBlurImages(e.target.checked)} />
-            Blur images
-          </label>
-          <span className="meta">
-            {effective.mods.filter((m) => m.kind !== 'collection').length} mods · catalog {effective.generatedAt.slice(0, 10)}
-          </span>
-          <a className="support" title="Support this app on Ko-fi" onClick={() => window.api.openExternal(SUPPORT_URL)}>♥ Support this app</a>
-        </header>
         <main>
           <PageGuard key={tab} onReset={() => setTab('play')}>
           {tab === 'play' && <PlayView />}
@@ -430,6 +437,19 @@ export function App() {
           {tab === 'review' && maintainer && <ReviewView onCount={(n) => setTabCount('review', n ? { n, title: `${n} waiting for review` } : null)} />}
           </PageGuard>
         </main>
+        <nav className="menu">
+          {look === 'exalted' && exalted && <span className="who"><ExaltedTitle author={exalted} /></span>}
+          {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok)).map((k) => (
+            <button key={k} className={`m${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
+              <i aria-hidden="true">{TAB_ICON[k]}</i>{t(TAB_LABEL[k])}
+              {tabCounts[k] && <span className={`count${tabCounts[k].error ? ' error' : ''}`} title={tabCounts[k].title}>{tabCounts[k].n}</span>}
+            </button>
+          ))}
+          <div className="right">
+            <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}>♥</a>
+            <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />
+          </div>
+        </nav>
         {look === 'exalted' && exalted && <ExaltedGallery images={exalted.images ?? []} blur={blurImages} />}
         {openModId && <ModDetail id={openModId} onClose={() => setOpenModId(null)} />}
         {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}

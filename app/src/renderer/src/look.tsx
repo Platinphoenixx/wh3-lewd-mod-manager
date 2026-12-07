@@ -208,11 +208,15 @@ export function LookSetting() {
           <label key={l} className={`look-choice${look === l ? ' on' : ''}`}>
             <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
             <LookPreview look={l} />
-            <span>{l === 'bronze' ? <>Bronze <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Exalted <span className="muted small">(only for mod authors – your banner, your picture, your works{!data.author?.ok && data.maintainer ? '; as a maintainer you can try it as any author' : ''})</span></>}</span>
+            <span>{l === 'bronze' ? <>Steel &amp; Ember <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Exalted <span className="muted small">(only for mod authors – your banner, your picture, your works{!data.author?.ok && data.maintainer ? '; as a maintainer you can try it as any author' : ''})</span></>}</span>
           </label>
         ))}
       </div>
       {look === 'exalted' && !data.author?.ok && data.maintainer && <ExaltedPreviewPicker />}
+      <label className="toggle" style={{ marginTop: 10 }}>
+        <input type="checkbox" checked={data.blurImages} onChange={(e) => data.setBlurImages(e.target.checked)} />
+        Blur images <span className="muted small">(for screenshots and streams)</span>
+      </label>
       <p className="small muted">Only changes colours, ornaments, a few headings and pictures; everything else stays the same. Switches right away.</p>
       {pics.length > 0 && (
         <p className="small muted">
