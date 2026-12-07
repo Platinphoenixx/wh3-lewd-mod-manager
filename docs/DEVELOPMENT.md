@@ -135,9 +135,10 @@ community contributions. App UI and catalog texts are English.
     looks for it there first; LoversLab and Nexus Mods show automatic visitors a challenge page, so authors only there get an invite).
     Spellings of a name count as one, in every script (`normName`: 混沌破龍斩 and 워령 stay apart; an id without Latin letters is
     `author-<hash>`); similar ones ("Kerberos 2") are offered. With the key the "Your mods" tab shows
-    quick questions about their mods (`Mod.questions`, yes / no / "I don't know": a requirement nobody confirmed, which version of a
-    mod with versions it needs, and – only with a reason: a disputed flag, a weak source or 3+ shared setups using both – whether it
-    works with a mod the catalog calls incompatible; at most 5 per mod, never twice), open flags, hints and fixes about their mods
+    quick questions about their mods (`Mod.questions`, yes / no / "I don't know": a requirement only Discord, one player or the wiki names – not the
+    Workshop's own required items, the packs or a note quoting the author, and never whether a submod, patch or translation needs the
+    campaign or framework it builds on –, which version of a mod with versions it needs, and – only with a reason: a disputed flag, such
+    an unsure source or 3+ shared setups using both – whether it works with a mod the catalog calls incompatible; at most 5 per mod, never twice), open flags, hints and fixes about their mods
     (decided through the relay like a maintainer would; a decision shows "by the mod's author"), their mods with Edit (about,
     packs, needs/conflicts, load order, warnings, game settings, support links; `opsFromForm`) and New version… (link, version,
     what changed, "works with the current game version" → `Mod.authorUpdate`, `Mod.confirmed`, a "New version" card for players

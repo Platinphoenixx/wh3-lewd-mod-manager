@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T14:01:02+00:00",
+  "generatedAt": "2026-12-07T14:02:49+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-07T14:00:47+00:00",
+      "fetchedAt": "2026-12-01T10:43:51+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -8631,26 +8631,6 @@
       "confirmed": "2026-11-15",
       "makers": [
         "mrdustv"
-      ],
-      "questions": [
-        {
-          "id": "q-4172bff117",
-          "kind": "compatible",
-          "target": {
-            "mod": "steam-3820276885"
-          },
-          "text": "Do Alivia's Lake Tales (Heroes: Ymira, Nymeria and Lyra) and Nymeria (9.0.3) work together?",
-          "why": "The conflict comes from a single report."
-        },
-        {
-          "id": "q-70112128cf",
-          "kind": "compatible",
-          "target": {
-            "mod": "steam-2996269472"
-          },
-          "text": "Do Alivia's Lake Tales (Heroes: Ymira, Nymeria and Lyra) and Lyra the Lioness: Legendary Hero work together?",
-          "why": "The conflict comes from a single report."
-        }
       ]
     },
     {
@@ -15027,7 +15007,7 @@
             "mod": "dc-dust-s-corrupted-heroes-dch"
           },
           "text": "Do Citadel of Dusk Standalone (Dust) and Dust's Corrupted Heroes (DCH) work together?",
-          "why": "The conflict comes from a single report."
+          "why": "Players said so on Discord."
         }
       ]
     },
@@ -30284,26 +30264,6 @@
       "confirmed": "2026-11-14",
       "makers": [
         "mrdustv"
-      ],
-      "questions": [
-        {
-          "id": "q-9f079b1146",
-          "kind": "compatible",
-          "target": {
-            "mod": "ll-23878"
-          },
-          "text": "Do Imrik Dragon Taming (MrDustV) and Lazy's Corrupted Miao Ying Progression (STAGES + RESKINS) work together?",
-          "why": "The conflict comes from a single report."
-        },
-        {
-          "id": "q-f4445cabe4",
-          "kind": "compatible",
-          "target": {
-            "mod": "ll-27930"
-          },
-          "text": "Do Imrik Dragon Taming (MrDustV) and Azazel's Realm (Miao and Azazel campaigns) work together?",
-          "why": "The conflict comes from a single report."
-        }
       ]
     },
     {
@@ -43860,17 +43820,6 @@
       "changesData": true,
       "makers": [
         "mrdustv"
-      ],
-      "questions": [
-        {
-          "id": "q-05e9d0bce0",
-          "kind": "requires",
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Does Play as Miao Ying in ATB (MrDustV) need Alarielle, Temptation's Bloom?",
-          "why": "Players said so on Discord."
-        }
       ]
     },
     {
@@ -56181,24 +56130,6 @@
           },
           "text": "Does Soil Merged Pack (Azazel + Miao + Elf corrupted units) need Soil Corrupted assets (fixed vanilla overwrites)?",
           "why": "Players said so on Discord."
-        },
-        {
-          "id": "q-98387851fa",
-          "kind": "compatible",
-          "target": {
-            "mod": "ll-32374"
-          },
-          "text": "Do Soil Merged Pack (Azazel + Miao + Elf corrupted units) and Soil's Corrupted Units work together?",
-          "why": "The conflict comes from a single report."
-        },
-        {
-          "id": "q-c758a7a692",
-          "kind": "compatible",
-          "target": {
-            "mod": "ll-40114"
-          },
-          "text": "Do Soil Merged Pack (Azazel + Miao + Elf corrupted units) and Miao Ying's Corrupting Alchemy work together?",
-          "why": "The conflict comes from a single report."
         }
       ]
     },

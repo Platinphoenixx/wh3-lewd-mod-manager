@@ -20,7 +20,10 @@ FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "ga
 MAX_QUESTIONS = 5          # per mod at a time
 MAX_COMPAT = 2             # compatibility questions per mod: only where something points at it
 COUSE_LISTS = 3            # shared setups that use two "incompatible" mods together before the author is asked
-WEAK = {"steam", "inferred", "discord", "community", "wiki"}
+# Sources the catalog is unsure about. Not: the Workshop's required items (the author lists them), facts read from the packs.
+WEAK = {"discord", "community", "wiki"}
+WHY = {"discord": "Players said so on Discord.", "community": "A player reported it.", "wiki": "It comes from the wiki."}
+BASES = {"campaign", "framework", "progression"}  # what a submod, patch or translation obviously builds on
 # Banner colours of the Exalted look when an author chose none (picked by their id): crimson, teal, royal blue, olive,
 # bronze, iron, ochre, wine.
 COLORS = ["#8e1f3a", "#1f4f52", "#2c3e66", "#4a5a24", "#6b3a1f", "#3d3d44", "#7a5a12", "#5c1f2e"]
@@ -195,15 +198,21 @@ def candidates(m: dict, mods: dict, presets: list, rule_flags: dict) -> list:
     """Questions about a mod: requirements nobody confirmed, which version of a mod with versions it needs, and – only
     where something points at it – whether it works with another mod."""
     name = lambda t: (mods.get(t.get("mod")) or {}).get("name") or t.get("mod") or t.get("external")
+    makers = [a.lower() for a in m.get("authors", []) if len(a) >= 3]
+
+    def weak(r: dict) -> bool:
+        """Unsure: from Discord, one player or the wiki – unless the note says the mod's author said it."""
+        note = (r.get("note") or "").lower()
+        by_author = any(a in note for a in makers) or re.search(r"\b(its|the) author\b", note)
+        return (r.get("source") or {}).get("type") in WEAK and not by_author
     out = []
     for r in m.get("relations", []):
         t = r.get("target") or {}
         src = (r.get("source") or {}).get("type")
-        if r["kind"] == "requires" and src in WEAK and "mod" in t and t["mod"] in mods:
+        base = m.get("kind") in ("submod", "patch", "translation") and (mods.get(t.get("mod")) or {}).get("kind") in BASES
+        if r["kind"] == "requires" and weak(r) and not base and "mod" in t and t["mod"] in mods:
             out.append({"id": qid("requires", m["id"], target_key(t)), "kind": "requires", "target": t,
-                        "text": f"Does {m['name']} need {name(t)}?",
-                        "why": {"steam": "It is listed as required on the Workshop page.", "inferred": "The catalog read it from the packs.",
-                                "discord": "Players said so on Discord."}.get(src, "Someone added it to the catalog.")})
+                        "text": f"Does {m['name']} need {name(t)}?", "why": WHY.get(src, "Someone added it to the catalog.")})
         if r["kind"] == "requires" and "mod" in t and not r.get("pack"):
             versions = [p for p in (mods.get(t["mod"]) or {}).get("packs", []) if p.get("exclusiveGroup")]
             if len(versions) >= 2:
@@ -219,14 +228,15 @@ def candidates(m: dict, mods: dict, presets: list, rule_flags: dict) -> list:
     for r in m.get("relations", []):
         t = r.get("target") or {}
         if r["kind"] == "incompatible" and "mod" in t and t["mod"] in mods:
-            weak = (r.get("source") or {}).get("type") in WEAK
+            unsure = weak(r)
             disputed = any(k.startswith("conflict|") and f"mod:{m['id']}" in k and f"mod:{t['mod']}" in k and not v.get("decision")
                            for k, v in rule_flags.items())
             together = sum(1 for p in presets if p.get("origin") == "community"
                            and {e.get("target", {}).get("mod") for e in p.get("entries", [])} >= {m["id"], t["mod"]})
-            if weak or disputed or together >= COUSE_LISTS:
+            if unsure or disputed or together >= COUSE_LISTS:
                 why = ("Players flagged this conflict as wrong." if disputed else
-                       f"{together} shared setups use both." if together >= COUSE_LISTS else "The conflict comes from a single report.")
+                       f"{together} shared setups use both." if together >= COUSE_LISTS
+                       else WHY.get((r.get("source") or {}).get("type"), "Someone added it to the catalog."))
                 compat.append({"id": qid("compatible", m["id"], target_key(t)), "kind": "compatible", "target": t,
                                "text": f"Do {m['name']} and {name(t)} work together?", "why": why,
                                "weight": (2 if disputed else 0) + (1 if together >= COUSE_LISTS else 0)})
