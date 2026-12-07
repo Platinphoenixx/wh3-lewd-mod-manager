@@ -21,9 +21,10 @@ import { FlagDialog, FlagLink } from './FlagDialog'
 import { OtherApps } from './OtherApps'
 import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
-import { dlcLine, ModSearch, PlayWithPage, SubjectCard, type Pin } from './PlayWith'
+import { dlcLine, ModSearch, PlayWithPage, type Pin } from './PlayWith'
 import { useNavState } from './nav'
-import { LookBanner, useLook } from './look'
+import { useLook } from './look'
+import { t, tn } from './i18n'
 
 /** Where a mod comes from, as the player meets it (the order the installer uses: Steam > LoversLab > Discord > Nexus). */
 function sourceLabel(m: Mod): string {
@@ -45,6 +46,7 @@ export function PlayView() {
   const [subjectKey, setSubjectKey] = useNavState<string | null>('play.subject', null)
   const [tier, setTier] = useNavState<Tier | null>('play.tier', null)
   const [setup, setSetup] = useNavState<Preset | null>('play.setup', null)
+  const [community, setCommunity] = useNavState<boolean>('play.community', false)
   // "Play with a mod…": the mod's page, and the mod the chosen setup has to include.
   const [withMod, setWithMod] = useNavState<string | null>('play.withMod', null)
   const [pin, setPin] = useNavState<Pin | null>('play.pin', null)
@@ -52,9 +54,12 @@ export function PlayView() {
   const [factsOn, setFactsOn] = useState(false)
   // A mod page the back button returns to needs them too.
   const facts = useMemo(() => (factsOn || withMod ? subjectFacts(data.catalog, data.index, subjects) : null), [factsOn, withMod, data.catalog, data.index, subjects])
-  const subject = subjects.find((s) => s.key === subjectKey)
-  const home = () => { setTier(null); setSetup(null); setSubjectKey(null); setPin(null); setWithMod(null) }
-  const start = (key: string, p?: Pin) => { setPin(p ?? null); setSubjectKey(key) }
+  const [query, setQuery] = useState('')
+  // Without a choice the first character is shown: the page is never empty.
+  const subject = subjects.find((s) => s.key === subjectKey) ?? subjects.find((s) => s.kind === 'character' && !s.vanilla) ?? subjects[0]
+  const home = () => { setTier(null); setSetup(null); setSubjectKey(null); setPin(null); setWithMod(null); setCommunity(false) }
+  const start = (key: string, p?: Pin) => { setPin(p ?? null); setSubjectKey(key); setWithMod(null); setCommunity(false) }
+  const choose = (key: string) => { setSubjectKey(key); setSetup(null); setWithMod(null); setCommunity(false); setPin(null) }
   // A mod that belongs to one setup only (her campaign) goes straight to its sizes; otherwise its page asks.
   const openMod = (id: string) => {
     setFactsOn(true)
@@ -66,51 +71,66 @@ export function PlayView() {
     const only = !pw.blocked && (own.length === 1 && own[0].how !== 'add' ? own[0] : usable.length === 1 ? usable[0] : undefined)
     if (only) start(only.subject.key, { mod: id })
   }
-  const back = () => { setSubjectKey(null); setPin(null) }
 
   if (subject && tier) return <Guide subject={subject} tier={tier} pin={pin} onBack={() => setTier(null)} onHome={home} />
-  if (subject && setup) return <SetupPage subject={subject} setup={setup} onBack={() => setSetup(null)} onHome={home} onContinue={setTier} />
-  if (subject) return <SubjectPage subject={subject} pin={pin} onUnpin={() => setPin(null)} onBack={withMod ? back : home} onHome={home} onContinue={setTier} onOpenSetup={setSetup} />
-  if (withMod && facts) return <PlayWithPage modId={withMod} facts={facts} onBack={home} onStart={start} onOpen={openMod} />
-  return <Home subjects={subjects} onOpen={setSubjectKey} search={<ModSearch facts={facts} onFocus={() => !factsOn && setTimeout(() => setFactsOn(true), 50)} onPick={openMod} />} />
+  const roster = (
+    <Roster subjects={subjects} selected={withMod && !pin ? null : subject?.key ?? null} query={query} onSelect={choose}
+      search={<ModSearch compact facts={facts} onQuery={setQuery} onFocus={() => !factsOn && setTimeout(() => setFactsOn(true), 50)} onPick={openMod} />} />
+  )
+  let main: React.ReactNode
+  if (subject && setup) main = <div className="camp-wide"><SetupPage subject={subject} setup={setup} onBack={() => setSetup(null)} onHome={home} onContinue={setTier} /></div>
+  else if (withMod && facts && !pin) main = <div className="camp-wide"><PlayWithPage modId={withMod} facts={facts} onBack={home} onStart={start} onOpen={openMod} /></div>
+  else if (subject && community) main = <div className="camp-wide"><CommunitySetups subject={subject} onBack={() => setCommunity(false)} onOpenSetup={setSetup} /></div>
+  else if (subject) main = (
+    <>
+      <Stage subject={subject} />
+      <SubjectPanel key={subject.key + (pin?.mod ?? '')} subject={subject} pin={pin} onUnpin={() => setPin(null)} onContinue={setTier} onOpenSetup={setSetup} onCommunity={() => setCommunity(true)} />
+    </>
+  )
+  return <div className={`camp${main && (setup || community || (withMod && !pin)) ? ' wide' : ''}`}>{roster}{main}</div>
 }
 
-function Home({ subjects, onOpen, search }: { subjects: Subject[]; onOpen(key: string): void; search: React.ReactNode }) {
+/** Left: every character and theme, the search on top (it filters the list and finds mods to play with). */
+function Roster({ subjects, selected, query, search, onSelect }: { subjects: Subject[]; selected: string | null; query: string; search: React.ReactNode; onSelect(key: string): void }) {
   const data = useData()
-  const [profiles, setProfiles] = useState<Profile[]>([])
-  const [importing, setImporting] = useState(false)
-  useEffect(() => { window.api.listProfiles().then(setProfiles) }, [])
-  const recent = [...profiles].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3)
-  const card = (s: Subject) => <SubjectCard key={s.key} s={s} onClick={() => onOpen(s.key)} />
-  const characters = subjects.filter((s) => s.kind === 'character' && !s.vanilla)
-  const vanilla = subjects.filter((s) => s.vanilla).sort((a, b) => a.name.localeCompare(b.name))
-  const themes = subjects.filter((s) => s.kind === 'theme')
-  // The Slaanesh look speaks in the theme's voice in its headings; instructions stay as they are.
   const slaanesh = useLook() === 'slaanesh'
+  const [importing, setImporting] = useState(false)
+  const q = query.trim().toLowerCase()
+  const hit = (s: Subject) => !q || s.name.toLowerCase().includes(q) || s.characters.some((c) => c.toLowerCase().includes(q)) || (s.alsoAs ?? []).some((c) => c.toLowerCase().includes(q))
+  const groups: [string, Subject[]][] = [
+    [slaanesh ? t('Indulge as') : t('Play as'), subjects.filter((s) => s.kind === 'character' && !s.vanilla)],
+    [t('Themes'), subjects.filter((s) => s.kind === 'theme')],
+    [t("In the game's own campaign"), subjects.filter((s) => s.vanilla).sort((a, b) => a.name.localeCompare(b.name))]
+  ]
   return (
-    <div className="content play">
-      <LookBanner />
-      <div className="play-head">
-        <h2>{slaanesh ? 'Who will you indulge as?' : 'Who do you want to play?'}</h2>
-        <a className="play-advanced" onClick={() => data.goTab('profiles')}>Advanced: all templates and the full editor</a>
+    <aside className="roster">
+      <div className="roster-head">
+        <h2>{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
+        {search}
       </div>
-      <p className="play-lead">{slaanesh
-        ? 'Choose your desire – a character, a theme, or a mod you crave. Decide how much you want, and the app leads you through every temptation (looks, add-ons, heroes) and installs it all.'
-        : 'Pick a character or a theme – or start from a mod you want in your game. You choose how much content you want, the app walks you through the choices (looks, add-ons, heroes) and installs everything.'}</p>
-      {search}
-      <div className="play-mine">
-        {recent.map((p) => (
-          <div key={p.id} className="play-small" onClick={() => data.openProfile({ profile: p.id })}>
-            <div className="small muted">Continue</div><b>{p.name}</b>
-            <div className="small muted">{data.catalog.presets.find((x) => x.id === p.presetId)?.name ?? 'template missing'} · {p.extras.length} extras</div>
-          </div>
-        ))}
-        <div className="play-small" onClick={() => setImporting(true)}>
-          <div className="small muted">Already have a list that works?</div><b>Bring it from another launcher</b>
-          <div className="small muted">CA launcher, WH3 Mod Manager or a .twmods file</div>
+      <div className="roster-list">
+        {groups.map(([title, list]) => {
+          const shown = list.filter(hit)
+          return shown.length ? (
+            <div key={title}>
+              <div className="kicker roster-group">{title}</div>
+              {shown.map((s) => (
+                <div key={s.key} className={`roster-item${s.key === selected ? ' on' : ''}`} onClick={() => onSelect(s.key)}>
+                  <span className="ph"><ModCover mods={s.coverMods.map((id) => data.index.mods.get(id))} placeholder={s.name.slice(0, 1)} /></span>
+                  <span className="tx">
+                    <b>{s.name}</b>
+                    <small>{s.vanilla ? (s.factions ?? []).join(', ') : s.kind === 'theme' ? s.characters.slice(0, 3).join(', ') + (s.characters.length > 3 ? ' …' : '') : tn(s.presets.length, '{n} playset', '{n} playsets')}</small>
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : null
+        })}
+        <div className="roster-foot">
+          <a onClick={() => setImporting(true)}>{t('Import a list from another launcher')}</a>
+          <OtherApps />
         </div>
       </div>
-      <OtherApps />
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}
@@ -120,23 +140,40 @@ function Home({ subjects, onOpen, search }: { subjects: Subject[]; onOpen(key: s
           }}
         />
       )}
-      <h3 className="play-section">{slaanesh ? 'Indulge as' : 'Play as'}</h3>
-      <div className="play-grid">{characters.map(card)}</div>
-      {themes.length > 0 && (
-        <>
-          <h3 className="play-section">Themes</h3>
-          <p className="small muted">Lists about a group or a story rather than one character.</p>
-          <div className="play-grid">{themes.map(card)}</div>
-        </>
-      )}
-      {vanilla.length > 0 && (
-        <>
-          <h3 className="play-section">In the game's own campaign</h3>
-          <p className="small muted">No mod tells a story for these lords. You play their normal campaign; the app adds what fits them: their look, their army's look, events and animations.</p>
-          <div className="play-grid">{vanilla.map(card)}</div>
-        </>
-      )}
-    </div>
+    </aside>
+  )
+}
+
+/** The big pictures of a subject's mods: full images first (the cover's thumbnail only as a fallback). */
+function bigImages(mods: (Mod | undefined)[]): string[] {
+  return [...new Set(mods.flatMap((m) => [...(m?.images ?? [])].filter((i) => i.kind !== 'loadorder')
+    .sort((a, b) => Number(b.kind === 'cover') - Number(a.kind === 'cover')).flatMap((i) => [i.url, i.thumb]).filter((u): u is string => !!u)))]
+}
+
+/** Middle: the character's picture with the name plate. */
+function Stage({ subject }: { subject: Subject }) {
+  const data = useData()
+  const urls = bigImages(subject.coverMods.map((id) => data.index.mods.get(id)))
+  const [i, setI] = useState(0)
+  // The playset most players voted on speaks for the character (not the best of a few votes).
+  const most = [...subject.presets].filter((p) => p.votes && p.votes.up + p.votes.down >= 3).sort((a, b) => (b.votes!.up + b.votes!.down) - (a.votes!.up + a.votes!.down))[0]
+  const best = most ? Math.round((100 * most.votes!.up) / (most.votes!.up + most.votes!.down)) : null
+  const tested = subject.presets.some((p) => p.launchTest?.result === 'main menu')
+  const kicker = subject.vanilla ? (subject.factions ?? []).join(' · ') : subject.kind === 'theme' ? t('Theme') : subject.factions?.join(' · ') ?? ''
+  return (
+    <main className="stage">
+      {i < urls.length && <img key={urls[i]} className="art" src={urls[i]} referrerPolicy="no-referrer" onError={() => setI(i + 1)} />}
+      <div className="plate">
+        {kicker && <div className="kicker">{kicker}</div>}
+        <h1>{subject.name}</h1>
+        <div className="line">
+          {!subject.vanilla && <span>{tn(subject.presets.length, '{n} playset', '{n} playsets')}</span>}
+          {best !== null && <span>{t('{p}% of players: it worked', { p: best })}</span>}
+          {tested && <span>{t('Launch-tested')}</span>}
+          {subject.alsoAs && <span>{t('Also as {names}', { names: subject.alsoAs.join(', ') })}</span>}
+        </div>
+      </div>
+    </main>
   )
 }
 
@@ -145,130 +182,109 @@ function setupTier(p: Preset): Tier {
   return { id: 'full', name: p.name, preset: p, extras: [], size: p.entries.length, lines: [], proof: '', tested: false, recommended: false }
 }
 
-function SubjectPage({ subject, pin, onUnpin, onBack, onHome, onContinue, onOpenSetup }: {
-  subject: Subject; pin: Pin | null; onUnpin(): void; onBack(): void; onHome(): void; onContinue(t: Tier): void; onOpenSetup(p: Preset): void
+/** Right: the campaign in a few words, the sizes and Begin. */
+function SubjectPanel({ subject, pin, onUnpin, onContinue, onOpenSetup, onCommunity }: {
+  subject: Subject; pin: Pin | null; onUnpin(): void; onContinue(ti: Tier): void; onOpenSetup(p: Preset): void; onCommunity(): void
 }) {
   const data = useData()
   const pinned = pin ? data.index.mods.get(pin.mod) : undefined
   // With a mod to play with: every size includes it (added where it is not part of the list), unless it conflicts.
-  const sized = useMemo(() => tiersFor(data.catalog, data.index, subject).map((t) => {
-    if (!pin) return { t, has: false, conflicts: [] as string[] }
+  const sized = useMemo(() => tiersFor(data.catalog, data.index, subject).map((ti) => {
+    if (!pin) return { ti, has: false, conflicts: [] as string[] }
     const key = `mod:${pin.mod}`
-    if (resolveProfile(data.catalog, data.index, t.preset, { extras: t.extras, removed: [] }).entries.some((e) => e.key === key)) return { t, has: true, conflicts: [] }
-    const extras = [...t.extras, key]
-    const r = resolveProfile(data.catalog, data.index, t.preset, { extras, removed: [] })
+    if (resolveProfile(data.catalog, data.index, ti.preset, { extras: ti.extras, removed: [] }).entries.some((e) => e.key === key)) return { ti, has: true, conflicts: [] }
+    const extras = [...ti.extras, key]
+    const r = resolveProfile(data.catalog, data.index, ti.preset, { extras, removed: [] })
     const mine = new Set([key, ...r.entries.filter((e) => e.origin === 'dependency').map((e) => e.key)])
     const conflicts = [...new Set(r.conflicts.filter((c) => mine.has(c.a) !== mine.has(c.b)).map((c) => r.entries.find((e) => e.key === (mine.has(c.a) ? c.b : c.a))?.name ?? ''))]
-    return { t: { ...t, extras, size: r.entries.length }, has: false, conflicts }
+    return { ti: { ...ti, extras, size: r.entries.length }, has: false, conflicts }
   }), [data.catalog, data.index, subject, pin])
-  const tiers = sized.filter((x) => !x.conflicts.length).map((x) => x.t)
+  const tiers = sized.filter((x) => !x.conflicts.length).map((x) => x.ti)
   const shared = communityOf(subject)
   const favourite = pin ? undefined : favouriteOf(shared)
-  // The community favourite stands next to the sizes and is chosen like one; Continue takes it as it was shared.
+  // The community favourite stands next to the sizes and is chosen like one; Begin takes it as it was shared.
   const favTier = useMemo<Tier | undefined>(() => (favourite ? { ...setupTier(favourite), id: 'community' } : undefined), [favourite])
-  const [sharing, setSharing] = useState(false)
-  const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.find((x) => x.has)?.t : undefined) ?? tiers.find((t) => t.recommended) ?? tiers[0])
-  const main = tiers.find((t) => t.recommended) ?? tiers[0]
+  const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.find((x) => x.has)?.ti : undefined) ?? tiers.find((ti) => ti.recommended) ?? tiers[0])
+  const [more, setMore] = useState(false)
+  const main = tiers.find((ti) => ti.recommended) ?? tiers[0]
   const guide = main && guideFor(data.catalog.campaignGuides, main.preset)
   const late = lateListOf(subject)
+  const desc = main?.preset.description ?? ''
+  const first = desc.split(/\n\s*\n/)[0]
   return (
-    <div className="content play">
-      <div className="play-crumbs"><a onClick={onHome}>Play</a> › {pinned && <><a onClick={onBack}>Play with {pinned.name}</a> › </>}{subject.name}</div>
-      {pinned && (
-        <div className="play-pin">
-          <span className="ph"><ModCover mods={[pinned]} /></span>
-          <span>With <b>{pinned.name}</b>{pin?.fix ? ' and the community fix' : ''} – every size below includes it.</span>
-          <a className="small" onClick={onUnpin}>Remove</a>
-        </div>
-      )}
-      <div className="play-hero">
-        <div className="ph"><ModCover mods={subject.coverMods.map((id) => data.index.mods.get(id))} placeholder={subject.name} /></div>
-        <div>
-          <div className="play-head">
-            <h2>{subject.name}</h2>
-            {main && <a className="play-advanced" onClick={() => data.openProfile({ preset: main.preset.id })}>Advanced: open the template in the full editor</a>}
+    <aside className="side camp-panel">
+      <div className="pad">
+        {pinned && (
+          <div className="pin-note">
+            <span className="ph"><ModCover mods={[pinned]} /></span>
+            <span>{t('With {mod}', { mod: pinned.name })}{pin?.fix ? ' ' + t('and the community fix') : ''}</span>
+            <a onClick={onUnpin}>{t('Remove')}</a>
           </div>
-          {subject.kind === 'theme' && <p className="small muted">{subject.characters.join(', ')}</p>}
-          {subject.alsoAs && <p className="small muted">These lists also play {subject.alsoAs.join(', ')}.</p>}
-          {main?.preset.managedBy?.length ? <p><ManagedBy preset={main.preset} /></p> : null}
-          <div className="markdown play-lead"><Markdown>{main?.preset.description ?? ''}</Markdown></div>
-          {guide && guide.dlc?.length > 0 && <p className="small muted">Needs the DLC {guide.dlc.map((d) => d.name).join(', ')}.</p>}
-          {main?.preset.origin === 'vanilla' && <p className="small muted">{[dlcLine(main.preset.dlc), ...(subject.factions ?? [])].filter(Boolean).join(' · ')}</p>}
-          {main?.preset.avoid?.length ? (
-            <p className="callout">
-              <b>Not with these:</b>{' '}
-              {main.preset.avoid.map((a, i) => {
-                const m = 'mod' in a.target ? data.index.mods.get(a.target.mod) : undefined
-                return <span key={i}>{i > 0 ? '; ' : ''}{m?.name ?? JSON.stringify(a.target)} – {a.note}</span>
-              })}. The app never suggests them for this list.
-            </p>
-          ) : null}
-          {main?.preset.tips?.length ? <Tips tips={main.preset.tips} /> : null}
+        )}
+        {main?.preset.managedBy?.length ? <div className="managed"><ManagedBy preset={main.preset} /></div> : null}
+        <div className="markdown lead"><Markdown>{more ? desc : first}</Markdown></div>
+        {desc !== first && <a className="more" onClick={() => setMore(!more)}>{more ? t('Less') : t('More about this campaign')}</a>}
+        <div className="facts">
+          {guide && guide.dlc?.length > 0 && <><span>{t('DLC')}</span><span>{guide.dlc.map((d) => d.name.replace(/^Total War: WARHAMMER (II|III)? ?- ?/, '')).join(', ')}</span></>}
+          {main?.preset.origin === 'vanilla' && <><span>{t('DLC')}</span><span>{dlcLine(main.preset.dlc) || t('Base game')}</span></>}
+          {main?.preset.avoid?.length ? <><span>{t('Not with')}</span><span>{main.preset.avoid.map((a) => ('mod' in a.target ? data.index.mods.get(a.target.mod)?.name : '') || '').filter(Boolean).join(', ')}</span></> : null}
         </div>
-      </div>
-      <h3>How much do you want?</h3>
-      <div className="play-tiers">
-        {sized.map(({ t, has, conflicts }) => (
-          <div key={t.id} className={`play-tier${chosen?.id === t.id ? ' sel' : ''}${conflicts.length ? ' dim' : ''}`} onClick={() => !conflicts.length && setChosen(t)}>
-            <div className="rec">{t.recommended ? 'Recommended' : ' '}</div>
-            <h3>{t.name}</h3>
-            <div><span className="size">{t.size}</span> <span className="muted">mods</span></div>
-            <ul>{t.lines.map((l) => <li key={l}>{l}</li>)}</ul>
-            {pinned && (conflicts.length
-              ? <div className="pin-line no">✕ Does not work with {conflicts.slice(0, 2).join(', ')}</div>
-              : <div className={`pin-line${has ? '' : ' add'}`}>{has ? '✓ Includes' : '+'} {pinned.name}</div>)}
-            <div className="spacer" />
-            {!t.extras.length && voteLine(t.preset.votes) && <div className="small">{voteLine(t.preset.votes)} said it worked</div>}
-            <div className={`proof${t.tested ? '' : ' no'}`}>{t.tested ? '✓ ' : ''}{t.proof}{pinned && !has && t.tested ? ` (without ${pinned.name})` : ''}</div>
+        {main?.preset.tips?.length ? <Tips tips={main.preset.tips} /> : null}
+        <div className="kicker sizes-head">{t('How much do you want?')}</div>
+        {sized.map(({ ti, has, conflicts }) => (
+          <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
+            <b>{ti.name}{ti.recommended && <span className="rec">{t('Recommended')}</span>}</b>
+            <span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span>
+            <span className="d">
+              {pinned ? (conflicts.length ? t('Does not work with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name }))
+                : [ti.lines[0], !ti.extras.length && voteLine(ti.preset.votes) ? t('{v} said it worked', { v: voteLine(ti.preset.votes)! }) : ''].filter(Boolean).join(' · ')}
+            </span>
           </div>
         ))}
         {favourite && favTier && (
-          <div className={`play-tier${chosen?.id === 'community' ? ' sel' : ''}`} onClick={() => setChosen(favTier)}>
-            <div className="rec">Community favourite</div>
-            <h3>{favourite.name}</h3>
-            <div><span className="size">{favourite.entries.length}</span> <span className="muted">mods</span></div>
-            <ul><FavouriteLines p={favourite} /></ul>
-            <div className="spacer" />
-            <div className="small">▲ {favourite.votes!.up} worked · ▼ {favourite.votes!.down} didn't</div>
-            <div className="proof">Most popular shared setup · <a onClick={(e) => { e.stopPropagation(); onOpenSetup(favourite) }}>look inside</a></div>
+          <div className={`size${chosen?.id === 'community' ? ' on' : ''}`} onClick={() => setChosen(favTier)}>
+            <b>{favourite.name}<span className="rec">{t('Community favourite')}</span></b>
+            <span className="num">{tn(favourite.entries.length, '{n} mod', '{n} mods')}</span>
+            <span className="d">▲ {favourite.votes!.up} · ▼ {favourite.votes!.down} · <a onClick={(e) => { e.stopPropagation(); onOpenSetup(favourite) }}>{t('Look inside')}</a></span>
           </div>
         )}
+        {late && <div className="late">{t('Later corruption stages: {name}', { name: late.name })} · <a onClick={() => data.openProfile({ preset: late.id })}>{t('Open')}</a></div>}
       </div>
-      {late && (
-        <p className="callout">
-          This campaign has a late-game list for the later corruption stages ({late.name}, {late.entries.length} mods).{' '}
-          <a onClick={() => data.openProfile({ preset: late.id })}>Open it in the full editor</a>
-        </p>
-      )}
-      <div className="play-foot">
-        {chosen && <button className="primary" onClick={() => onContinue(chosen)}>Continue with {chosen.name} →</button>}
-        <span className="small muted">Next: a few choices with pictures, then the download.</span>
+      <div className="go">
+        {chosen && <button className="btn primary big play" onClick={() => onContinue(chosen)}>{t('Begin')}</button>}
+        <div className="go-links">
+          <a onClick={onCommunity}>{tn(shared.length, '{n} setup from the community', '{n} setups from the community')}</a>
+          {main && <a onClick={() => data.openProfile({ preset: main.preset.id })}>{t('Open in the editor')}</a>}
+        </div>
       </div>
-      <div className="play-head play-section">
-        <h3>Setups from the community</h3>
-        <button onClick={() => setSharing(true)}>Share your setup</button>
-      </div>
-      {shared.filter((p) => p !== favourite).length ? (
-        <>
-          <p className="small muted">Lists players shared from the app, best rated first. Votes come from players who played a setup; they are counted once a day.</p>
-          <table className="play-comm">
-            <tbody>
-              {shared.filter((p) => p !== favourite).map((p) => (
-                <tr key={p.id} onClick={() => onOpenSetup(p)}>
-                  <td>
-                    <b>{p.name}</b>
-                    <div className="small muted"><SetupFacts p={p} /></div>
-                    <SetupWarnings p={p} />
-                  </td>
-                  <td className="votes"><Votes p={p} /><div><a>Look inside</a></div></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
-      ) : !favourite ? (
-        <p className="small muted">No shared setups yet. Played a list that works well? Share it – other players can then install it with one click.</p>
-      ) : null}
+    </aside>
+  )
+}
+
+/** "Setups from the community": every list players shared for this subject, best rated first. */
+function CommunitySetups({ subject, onBack, onOpenSetup }: { subject: Subject; onBack(): void; onOpenSetup(p: Preset): void }) {
+  const shared = communityOf(subject)
+  const [sharing, setSharing] = useState(false)
+  return (
+    <div className="content play">
+      <div className="play-crumbs"><a onClick={onBack}>{subject.name}</a> › {t('Setups from the community')}</div>
+      <div className="play-head"><h2>{t('Setups from the community')}</h2><button className="btn" onClick={() => setSharing(true)}>{t('Share your setup')}</button></div>
+      {shared.length ? (
+        <table className="play-comm">
+          <tbody>
+            {shared.map((p) => (
+              <tr key={p.id} onClick={() => onOpenSetup(p)}>
+                <td>
+                  <b>{p.name}</b>
+                  <div className="small muted"><SetupFacts p={p} /></div>
+                  <SetupWarnings p={p} />
+                </td>
+                <td className="votes"><Votes p={p} /><div><a>{t('Look inside')}</a></div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : <p className="muted">{t('No shared setups yet.')}</p>}
       {sharing && <ShareDialog presetIds={subject.presets.map((p) => p.id)} onClose={() => setSharing(false)} />}
     </div>
   )
@@ -515,63 +531,98 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
   )
   const keepLabel = (st: Step) => (st.subtitle === 'Already in your list' ? "Keep the list's look" : st.title.endsWith("'s look") ? "Keep the game's look" : 'None of these')
 
+  // What the player has picked so far, one line per step (right column).
+  const pickedLabel = (st: Step): string => {
+    if (st.kind === 'pick') {
+      const g = st.groups[0]
+      const keys = sel(g)
+      if (!keys.length) return g.stage ? t("The campaign's own looks") : keepLabel(st)
+      return keys.map((k) => g.pick.find((s) => s.key === k)?.mod.name ?? '').filter(Boolean).join(', ')
+    }
+    if (st.kind === 'others') { const n = st.groups.filter((g) => sel(g).length).length; return n ? tn(n, '{n} picked', '{n} picked') : t('None') }
+    if (st.kind === 'qol') return t('{n} kept', { n: qol.length - dropped.size })
+    return ''
+  }
+  const last = at >= steps.length - 1
   return (
-    <div className="content play">
-      <div className="play-crumbs"><a onClick={onHome}>Play</a> › <a onClick={onBack}>{subject.name}</a> › {tier.name}</div>
+    <div className="camp guide">
       {flagging && <FlagDialog point={flagging} order={[]} onClose={() => setFlagging(null)} onSent={(rule) => { setFlagging(null); setFlagged((f) => ({ ...f, [rule]: new Date().toISOString().slice(0, 10) })) }} />}
-      <div className="play-wizard">
-        <ul className="play-steps">
-          {steps.map((s, i) => (
-            <li key={s.id} className={i === at ? 'on' : i < at ? 'done' : ''} onClick={() => setAt(i)}>
-              {s.title}{s.subtitle && <span className="sub">{s.subtitle}</span>}
-            </li>
-          ))}
-          <li className="adv"><a className="play-advanced" onClick={() => save('choices')}>Advanced: full editor</a></li>
-        </ul>
-        <div>
-          {step.kind === 'review' ? <Review /> : (
-            <>
-              <h2>{step.question}</h2>
-              {step.kind === 'pick' && step.groups[0].stage && <p className="play-lead">{step.groups[0].stage.campaign ? 'Her campaign brings' : 'Your list brings'} its own look for every stage. You don't have to choose anything here.</p>}
-              {step.kind === 'pick' && group(step.groups[0], keepLabel(step))}
-              {step.kind === 'others' && (
-                <>
-                  <p className="play-lead">Optional. Each changes how one character looks; nothing is added unless you pick it.</p>
-                  {step.groups.map((g) => (
-                    <div key={g.pick[0].key}>
-                      <h3 className="play-section">{g.stage?.character ?? /^(?:They all change|It changes) how (.+) looks$/.exec(g.note)?.[1] ?? g.note}</h3>
-                      {group(g, "Keep the game's look")}
-                    </div>
-                  ))}
-                </>
-              )}
-              {step.kind === 'qol' && (
-                <>
-                  <p className="play-lead">These come with the list and change no lewd content. Untick what you don't want.</p>
-                  <div className="play-toggles">
-                    {qol.map(({ key, mod }) => (
-                      <label key={key} className="play-toggle">
-                        <input type="checkbox" checked={!dropped.has(key)} onChange={(e) => setDropped((d) => { const n = new Set(d); if (e.target.checked) n.delete(key); else n.add(key); return n })} />
-                        {/* The picture and "details" open the mod's page (the tick box and the rest of the card tick it). */}
-                        <div className="ph" title="Details" onClick={(e) => { e.preventDefault(); data.openMod(mod.id) }}><ModCover mods={[mod]} /></div>
-                        <div>
-                          <b>{mod.name}</b><div className="small muted">{mod.summary}</div>
-                          <a className="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); data.openMod(mod.id) }}>details</a>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                </>
-              )}
-              <div className="play-foot">
-                <button disabled={at === 0} onClick={() => setAt(at - 1)}>← Back</button>
-                <button className="primary" onClick={() => setAt(at + 1)}>Next →</button>
-                <span className="small muted">Step {at + 1} of {steps.length} · every choice can be changed later in the profile</span>
-              </div>
-            </>
-          )}
+      <aside className="roster">
+        <div className="roster-head">
+          <div className="crumbs"><a onClick={onHome}>{t('Campaigns')}</a> › <a onClick={onBack}>{subject.name}</a> › {tier.name}</div>
+          <h2>{t('Your choices')}</h2>
         </div>
+        <div className="roster-list">
+          {steps.map((s, i) => (
+            <div key={s.id} className={`step-item${i === at ? ' on' : i < at ? ' done' : ''}`} onClick={() => setAt(i)}>
+              <span className="dot">{i < at ? '✓' : i + 1}</span>
+              <span className="tx"><b>{s.title}</b>{s.subtitle && <small>{s.subtitle}</small>}</span>
+            </div>
+          ))}
+          <div className="roster-foot"><a onClick={() => save('choices')}>{t('Open in the editor instead')}</a></div>
+        </div>
+      </aside>
+      <div className="content play guide-main">
+        {step.kind === 'review' ? <Review /> : (
+          <>
+            <div className="crumbs">{t('Step {a} of {b}', { a: at + 1, b: steps.length })}</div>
+            <h1 className="question">{step.question}</h1>
+            {step.kind === 'pick' && step.groups[0].stage && <p className="play-lead">{step.groups[0].stage.campaign ? t('Her campaign brings its own look for every stage.') : t('Your list brings its own look for every stage.')}</p>}
+            {step.kind === 'pick' && group(step.groups[0], keepLabel(step))}
+            {step.kind === 'others' && (
+              <>
+                <p className="play-lead">{t('Optional. Each changes how one character looks.')}</p>
+                {step.groups.map((g) => (
+                  <div key={g.pick[0].key}>
+                    <h3 className="play-section">{g.stage?.character ?? /^(?:They all change|It changes) how (.+) looks$/.exec(g.note)?.[1] ?? g.note}</h3>
+                    {group(g, "Keep the game's look")}
+                  </div>
+                ))}
+              </>
+            )}
+            {step.kind === 'qol' && (
+              <>
+                <p className="play-lead">{t('They come with the list and change no lewd content. Untick what you don\'t want.')}</p>
+                <div className="play-toggles">
+                  {qol.map(({ key, mod }) => (
+                    <label key={key} className="play-toggle">
+                      <input type="checkbox" checked={!dropped.has(key)} onChange={(e) => setDropped((d) => { const n = new Set(d); if (e.target.checked) n.delete(key); else n.add(key); return n })} />
+                      {/* The picture and "details" open the mod's page (the tick box and the rest of the card tick it). */}
+                      <div className="ph" title="Details" onClick={(e) => { e.preventDefault(); data.openMod(mod.id) }}><ModCover mods={[mod]} /></div>
+                      <div>
+                        <b>{mod.name}</b><div className="small muted">{mod.summary}</div>
+                        <a className="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); data.openMod(mod.id) }}>{t('details')}</a>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
       </div>
+      <aside className="side guide-side">
+        <div className="pad">
+          <div className="kicker">{t('Your playset so far')}</div>
+          <h3 className="fd so-far">{subject.name} · {tier.name}</h3>
+          <div className="so-far-rows">
+            <div><span>{t('Base')}</span><span>{tn(tier.size, '{n} mod', '{n} mods')}</span></div>
+            {steps.filter((s) => s.kind !== 'review').map((s) => (
+              <div key={s.id} className={steps.indexOf(s) === at ? 'on' : ''}><span>{s.title}</span><span>{pickedLabel(s)}</span></div>
+            ))}
+          </div>
+        </div>
+        <div className="go">
+          {last
+            ? <button className="btn primary big" onClick={() => save('install')}>{t('Save and install')}</button>
+            : <button className="btn primary big" onClick={() => setAt(at + 1)}>{t('Next')} →</button>}
+          {!last && <div className="next-name">{steps[at + 1]?.title}</div>}
+          <div className="go-links">
+            <a className={at === 0 ? 'off' : ''} onClick={() => at > 0 && setAt(at - 1)}>← {t('Back')}</a>
+            {!last && <a onClick={() => setAt(steps.length - 1)}>{t('Use the recommended for the rest')}</a>}
+          </div>
+        </div>
+      </aside>
     </div>
   )
 

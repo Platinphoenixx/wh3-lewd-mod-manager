@@ -6,6 +6,7 @@ import { useData } from './data'
 import { ModCover } from './ModCover'
 import { SupportButton, creatorOfMod } from './Creators'
 import { goneText, goneWhy } from '@shared/gone'
+import { t } from './i18n'
 
 /** A mod the player starts from; with a community fix (its id) when the mod does not work as published. */
 export interface Pin {
@@ -50,21 +51,25 @@ export function dlcLine(dlc?: string): string {
 }
 
 /** "Play with a mod…": a search over the catalog by name or link; each result says what the player gets with it. */
-export function ModSearch({ facts, onFocus, onPick }: { facts: SubjectFacts[] | null; onFocus(): void; onPick(id: string): void }) {
+export function ModSearch({ facts, onFocus, onPick, compact, onQuery }: {
+  facts: SubjectFacts[] | null; onFocus(): void; onPick(id: string): void
+  /** The search field on top of the Campaigns list: it also filters the list (onQuery); mods show below it. */
+  compact?: boolean; onQuery?(q: string): void
+}) {
   const data = useData()
   const [q, setQ] = useState('')
   const results = useMemo(() => searchMods(data.catalog, q), [data.catalog, q])
   const count = data.catalog.mods.filter((m) => m.kind !== 'collection' && m.kind !== 'translation').length
   return (
-    <div className="play-with">
+    <div className={`play-with${compact ? ' compact' : ''}`}>
       <div className="play-with-bar">
-        <span className="label">Play with a mod…</span>
+        {!compact && <span className="label">{t('Play with a mod…')}</span>}
         <input
-          value={q} onFocus={onFocus} onChange={(e) => { setQ(e.target.value); if (!facts) onFocus() }}
-          onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) onPick(results[0].id); if (e.key === 'Escape') setQ('') }}
-          placeholder="Name of a mod, or paste its Steam / LoversLab / Nexus link"
+          value={q} onFocus={onFocus} onChange={(e) => { setQ(e.target.value); onQuery?.(e.target.value); if (!facts) onFocus() }}
+          onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) onPick(results[0].id); if (e.key === 'Escape') { setQ(''); onQuery?.('') } }}
+          placeholder={compact ? t('Lord, theme or mod…') : t('Name of a mod, or paste its Steam / LoversLab / Nexus link')}
         />
-        <span className="small muted">{count} mods</span>
+        {!compact && <span className="small muted">{t('{n} mods', { n: count })}</span>}
       </div>
       {q.trim() && (
         <div className="play-with-results">
