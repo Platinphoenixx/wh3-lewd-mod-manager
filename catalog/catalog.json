@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T14:50:18+00:00",
+  "generatedAt": "2026-12-07T15:11:05+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-07T14:50:02+00:00",
+      "fetchedAt": "2026-12-07T15:10:50+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -8739,7 +8739,10 @@
       "description": "Blender source files with the base models and assets of the Corrupted Valkia mod (version 0.9). This is not a playable mod file, but material for modders who want to build on Corrupted Valkia.",
       "recommendedFor": "Only for modders; do not install for normal play.",
       "updated": "2023-05-16",
-      "changesData": false
+      "changesData": false,
+      "makers": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "steam-3032439976",
@@ -13993,7 +13996,10 @@
         "Alpha: expect errors, Realm of Chaos not supported"
       ],
       "updated": "2025-05-05",
-      "changesData": true
+      "changesData": true,
+      "makers": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "ll-50407",
@@ -15436,7 +15442,10 @@
         "Dark setting, non-con themes according to the tag"
       ],
       "updated": "2022-12-11",
-      "changesData": true
+      "changesData": true,
+      "makers": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "ll-43659",
@@ -17056,7 +17065,10 @@
       "recommendedFor": "For everyone who plays Lazy's Miao Ying corruption mod and wants more content about her descent; also part of the recommendations for Azazel's Realm. Useless without Lazy's Miao mod.",
       "updated": "2026-05-07",
       "changesData": true,
-      "confirmed": "2026-11-16"
+      "confirmed": "2026-11-16",
+      "makers": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "steam-3754256443",
@@ -43653,7 +43665,21 @@
       ],
       "updated": "2026-10-05",
       "changesData": true,
-      "confirmed": "2026-11-15"
+      "confirmed": "2026-11-15",
+      "makers": [
+        "passingbyposts"
+      ],
+      "questions": [
+        {
+          "id": "q-eb70487f62",
+          "kind": "compatible",
+          "target": {
+            "mod": "steam-3808407319"
+          },
+          "text": "Do Passing's Corrupted Valkia and Passing's Corrupted Valkia (old Workshop upload) work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "steam-3808407319",
@@ -43701,7 +43727,21 @@
       ],
       "description": "The first Workshop upload of Passing's Corrupted Valkia (2026-09-26). In October 2026 the author created a new item (Steam 3813939023) and asked players to unsubscribe from this one and delete old .pack files from the data folder: both versions use the same pack name, which leads to a startup crash or an invisible mod.\n\nThe Workshop item no longer exists: on 2026-10-31 Steam answered with an error page instead of the item, so it was most likely removed by its author.",
       "summary": "Earlier Workshop upload of Passing's Corrupted Valkia, replaced by Steam 3813939023 and no longer available.",
-      "changesData": true
+      "changesData": true,
+      "makers": [
+        "passingbyposts"
+      ],
+      "questions": [
+        {
+          "id": "q-28508052c7",
+          "kind": "compatible",
+          "target": {
+            "mod": "ll-24004"
+          },
+          "text": "Do Passing's Corrupted Valkia (old Workshop upload) and Passing's Corrupted Valkia work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "nx-2",
@@ -52795,7 +52835,10 @@
         ]
       },
       "changesData": true,
-      "confirmed": "2026-11-15"
+      "confirmed": "2026-11-15",
+      "makers": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "steam-2846183349",
@@ -68922,7 +68965,7 @@
         "ll-23966"
       ],
       "votes": {
-        "up": 23,
+        "up": 24,
         "down": 1,
         "reasons": {
           "content": 1
@@ -73737,7 +73780,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "derived-dc-shenzoo-faction-mod-passingbyposts",
@@ -73798,7 +73844,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "passingbyposts"
+      ]
     },
     {
       "id": "derived-ll-27663",
@@ -96408,7 +96457,7 @@
       "since": "2026-12-07",
       "mods": 8,
       "color": "#5c1f2e",
-      "picture": "https://avatars.fastly.steamstatic.com/2ace028458bc1c3785a89ee6bd584bd12a72b45a_full.jpg",
+      "picture": "https://avatars.akamai.steamstatic.com/2ace028458bc1c3785a89ee6bd584bd12a72b45a_full.jpg",
       "images": [
         "https://raw.githubusercontent.com/Platinphoenixx/wh3-lewd-mod-manager/main/catalog/images/dc-tdw-corrupted-buildings-merged-1.jpg",
         "https://images.steamusercontent.com/ugc/15111376570512367148/ECC0A240FC44D319ED5C2226FEED839C2DB9361E/",
@@ -96416,6 +96465,25 @@
         "https://images.steamusercontent.com/ugc/15817605857248498131/6FE634A4EA00A6DE59A7277928AA86649F5617A8/",
         "https://images.steamusercontent.com/ugc/17225873339787916335/E41B84E987453319B09A4398C363834773F9A708/",
         "https://images.steamusercontent.com/ugc/14596782322847947996/AA0C055A98FE57D64D5CFA08C58A52B3EA22D35E/"
+      ]
+    },
+    {
+      "id": "passingbyposts",
+      "name": "PassingByPosts",
+      "names": [
+        "PassingByPosts"
+      ],
+      "since": "2026-12-07",
+      "mods": 7,
+      "color": "#4a5a24",
+      "picture": "https://static.loverslab.com/uploads/profiles/profile/photo-1003423.jpg",
+      "images": [
+        "https://imgpile.com/images/biSkbr.png",
+        "https://cdn.imgpile.com/f/vVELsJX_xl.png",
+        "https://imgpile.com/images/dfORWk.png",
+        "https://images.steamusercontent.com/ugc/12220389727889296665/FDDF98F380A8BE5A676842A298176D64FF1B915E/?imw=268&imh=268&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true",
+        "https://imgpile.com/images/bcSLbF.png",
+        "https://imgpile.com/images/TgMBv1.png"
       ]
     }
   ]
