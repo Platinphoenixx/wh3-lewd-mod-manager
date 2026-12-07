@@ -152,9 +152,9 @@ export function CatalogView() {
         <div className="roster-head"><h2>{t('Mods')}</h2></div>
         <div className="roster-list">
           <Facet title={t('Content')} values={contentCounts} selected={contents} onToggle={toggler(contents, setContents)} label={(c) => t(CONTENT_LABEL[c])} />
-          <Facet title={t('Kind')} values={kindCounts} selected={kinds} onToggle={toggler(kinds, setKinds)} label={(k) => KIND_LABEL[k]} />
+          <Facet title={t('Kind')} values={kindCounts} selected={kinds} onToggle={toggler(kinds, setKinds)} label={(k) => t(KIND_LABEL[k])} />
           <Facet title={t('Character')} values={charCounts} selected={chars} onToggle={toggler(chars, setChars)} label={(c) => c} />
-          <Facet title={t('Source')} values={sourceCounts} selected={sources} onToggle={toggler(sources, setSources)} label={(x) => SOURCE_LABEL[x]} />
+          <Facet title={t('Source')} values={sourceCounts} selected={sources} onToggle={toggler(sources, setSources)} label={(x) => t(SOURCE_LABEL[x])} />
           <div className="facet2">
             <div className="kicker roster-group">{t('Show')}</div>
             {flag(onlyInstalled, t('Installed only'), setOnlyInstalled)}
@@ -179,11 +179,11 @@ export function CatalogView() {
             const isInstalled = installed.has(targetKey({ mod: m.id }))
             return (
               <article key={m.id} className={`mod-tile${m.id === shownId ? ' on' : ''}`} onClick={() => setSelectedId(m.id)} onDoubleClick={() => data.openMod(m.id)}>
-                <div className="im"><ModCover mods={withParents(data.index.mods, m)} placeholder={KIND_LABEL[m.kind]} /></div>
+                <div className="im"><ModCover mods={withParents(data.index.mods, m)} placeholder={t(KIND_LABEL[m.kind])} /></div>
                 <div className="tx">
                   <div className="k">
-                    <span>{KIND_LABEL[m.kind]}</span>
-                    {m.status && m.status !== 'stable' && <span className="st">{m.status}</span>}
+                    <span>{t(KIND_LABEL[m.kind])}</span>
+                    {m.status && m.status !== 'stable' && <span className="st">{t(m.status)}</span>}
                     {m.curation.confidence === 'low' && <span className="st">{t('unverified')}</span>}
                     {isInstalled && <span className="have">✓ {t('Installed')}</span>}
                   </div>

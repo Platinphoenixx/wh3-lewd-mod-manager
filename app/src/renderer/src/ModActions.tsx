@@ -9,6 +9,7 @@ import { useData } from './data'
 import { InstallPanel } from './InstallPanel'
 import { openPlace } from './nav'
 import { useEscape } from './escape'
+import { t } from './i18n'
 
 /** Where the mod itself comes from, as its button says it. */
 function sourceOf(mod: Mod): { label: string; where: string } {
@@ -45,12 +46,12 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
     if (sources.every((s) => s.kind === 'steam')) {
       const ids = [...new Set(sources.map((s) => (s as { id: string }).id))]
       setBusy(true)
-      data.notify({ id: `get-${mod.id}`, kind: 'info', text: `Subscribing to ${mod.name}${ids.length > 1 ? ` and ${ids.length - 1} it needs` : ''}…`, timeout: 0 })
+      data.notify({ id: `get-${mod.id}`, kind: 'info', text: ids.length > 1 ? t('Subscribing to {mod} and {n} it needs…', { mod: mod.name, n: ids.length - 1 }) : t('Subscribing to {mod}…', { mod: mod.name }), timeout: 0 })
       const r = await window.api.subscribeWorkshop(ids)
       setBusy(false)
       const done = r.results.filter((x) => x.status === 'installed').length
       data.notify({ id: `get-${mod.id}`, kind: r.ok && done === ids.length ? 'done' : 'error',
-        text: r.ok ? `${mod.name}: ${done} of ${ids.length} Workshop item${ids.length === 1 ? '' : 's'} installed.` : r.message ?? 'Steam failed.' })
+        text: r.ok ? t(ids.length === 1 ? '{mod}: {done} of {n} Workshop item installed.' : '{mod}: {done} of {n} Workshop items installed.', { mod: mod.name, done, n: ids.length }) : r.message ?? t('Steam failed.') })
       data.rescan()
       return
     }
@@ -60,19 +61,19 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
   return (
     <div className="mod-actions" onClick={(e) => e.stopPropagation()}>
       {has(key)
-        ? <span className="small ok-text">✓ Installed</span>
-        : <button disabled={busy} onClick={() => void get()}>{busy ? 'Subscribing…' : src.label}</button>}
+        ? <span className="small ok-text">✓ {t('Installed')}</span>
+        : <button disabled={busy} onClick={() => void get()}>{busy ? t('Subscribing…') : t(src.label)}</button>}
       <AddToProfile mod={mod} />
       <span className="small muted">
-        {has(key) ? '' : src.where}
-        {needs.length > 0 && <span title={needs.map((m) => m.name).join(', ')}>{has(key) ? '' : ' · '}+ {needs.length} it needs</span>}
+        {has(key) ? '' : t(src.where)}
+        {needs.length > 0 && <span title={needs.map((m) => m.name).join(', ')}>{has(key) ? '' : ' · '}{t('+ {n} it needs', { n: needs.length })}</span>}
       </span>
       {dialog && (
         <div className="modal-backdrop" onClick={() => { setDialog(null); data.rescan() }}>
           <div className="modal install-dialog" onClick={(e) => e.stopPropagation()}>
             <button className="close" onClick={() => { setDialog(null); data.rescan() }}>×</button>
-            <h2>Get {mod.name}</h2>
-            {dialog.length > 1 && <p className="small muted">With what it needs: {dialog.filter((e) => e.key !== key).map((e) => e.name).join(', ')}.</p>}
+            <h2>{t('Get {mod}', { mod: mod.name })}</h2>
+            {dialog.length > 1 && <p className="small muted">{t('With what it needs: {list}.', { list: dialog.filter((e) => e.key !== key).map((e) => e.name).join(', ') })}</p>}
             <InstallPanel missing={dialog} characters={mod.playAs?.map((p) => p.character) ?? []} />
           </div>
         </div>
@@ -105,33 +106,33 @@ function AddToProfile({ mod }: { mod: Mod }) {
     await window.api.saveProfile(next)
     setOpen(false)
     data.notify({
-      kind: 'done', text: `${mod.name} is in “${p.name}”.`,
-      actions: [{ label: 'Install what is missing', run: () => data.openProfile({ profile: p.id }, 'install') }]
+      kind: 'done', text: t('{mod} is in “{playset}”.', { mod: mod.name, playset: p.name }),
+      actions: [{ label: t('Install what is missing'), run: () => data.openProfile({ profile: p.id }, 'install') }]
     })
   }
 
   return (
     <span className={`add-profile ${open ? 'open' : ''}`}>
-      <button onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>Add to profile ▾</button>
+      <button onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>{t('Add to playset')} ▾</button>
       {open && (
         <div className="add-profile-pop" onClick={(e) => e.stopPropagation()}>
-          <div className="small muted add-profile-head">Add {mod.name} to</div>
-          {profiles === null && <div className="small muted add-profile-row">Loading…</div>}
-          {profiles?.length === 0 && <div className="small muted add-profile-row">No profiles yet.</div>}
+          <div className="small muted add-profile-head">{t('Add {mod} to', { mod: mod.name })}</div>
+          {profiles === null && <div className="small muted add-profile-row">{t('Loading…')}</div>}
+          {profiles?.length === 0 && <div className="small muted add-profile-row">{t('No playsets yet.')}</div>}
           {fits.map(({ p, fit }) => (
             <div key={p.id} className="add-profile-row">
               <div className="add-profile-name">
                 <div>{p.name}</div>
                 <div className={`small ${fit.state === 'in' ? 'ok-text' : fit.state === 'fits' || fit.state === 'off' ? 'muted' : fit.state === 'avoided' ? 'warn-text' : 'danger'}`}
-                  title={fit.adds.length ? `Comes along: ${fit.adds.join(', ')}` : undefined}>
+                  title={fit.adds.length ? t('Comes along: {list}', { list: fit.adds.join(', ') }) : undefined}>
                   {fit.state === 'in' ? '✓ ' : ''}{fit.text}
                 </div>
               </div>
-              {fit.canAdd && <button onClick={() => void add(p)}>{fit.state === 'avoided' ? 'Add anyway' : fit.state === 'off' ? 'Switch on' : 'Add'}</button>}
+              {fit.canAdd && <button onClick={() => void add(p)}>{fit.state === 'avoided' ? t('Add anyway') : fit.state === 'off' ? t('Switch on') : t('Add')}</button>}
             </div>
           ))}
           <div className="add-profile-row">
-            <a onClick={() => { setOpen(false); openPlace({ mod: null, tab: 'play', 'play.withMod': mod.id }) }}>New profile with this mod…</a>
+            <a onClick={() => { setOpen(false); openPlace({ mod: null, tab: 'play', 'play.withMod': mod.id }) }}>{t('New playset with this mod…')}</a>
           </div>
         </div>
       )}

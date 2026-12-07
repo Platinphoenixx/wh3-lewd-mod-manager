@@ -10,6 +10,7 @@ import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { useLook } from './look'
+import { t, tn, mark } from './i18n'
 
 /*
  * Mod authors as admins of their own mods (mocks/a1–a5). With an author key (Settings → Mod author) the app shows the
@@ -68,7 +69,7 @@ export function ExaltedMark({ name }: { name: string }) {
   const data = useData()
   const a = authorByName(data.catalog, name)
   if (!a) return null
-  return <a className="ex-mark" title={`${a.name} looks after their mods in this app – their page`} onClick={() => data.openAuthor(a.id)}>Exalted</a>
+  return <a className="ex-mark" title={t('{name} looks after their mods in this app. Click for their page.', { name: a.name })} onClick={() => data.openAuthor(a.id)}>{t('Exalted')}</a>
 }
 
 /** "Managed by …" on a playset made by or built around an author's mods. */
@@ -78,7 +79,7 @@ export function ManagedBy({ preset }: { preset: Preset }) {
   if (!who.length) return null
   return (
     <span className="managed-by small">
-      Managed by{' '}
+      {t('Managed by')}{' '}
       {who.map((a, i) => <span key={a!.id}>{i ? ' · ' : ''}<a onClick={(e) => { e.stopPropagation(); data.openAuthor(a!.id) }}>{a!.name}</a></span>)}
     </span>
   )
@@ -95,12 +96,15 @@ export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer author-page" onClick={(e) => e.stopPropagation()}>
-        <button className="drawer-close" title="Close (Esc)" onClick={onClose}>← Close</button>
+        <button className="drawer-close" title={t('Close (Esc)')} onClick={onClose}>{t('← Close')}</button>
         <div className="author-page-banner"><ExaltedBanner author={a} width={170} /></div>
-        <h2>{a.name} <span className="ex-mark">Exalted</span></h2>
+        <h2>{a.name} <span className="ex-mark">{t('Exalted')}</span></h2>
         <p className="muted small">
-          Looks after {a.mods} mod{a.mods === 1 ? '' : 's'} in this app{a.since ? ` since ${a.since}` : ''}. What they say about their mods is the last word in the catalog.
-          {a.names.length > 1 && <> Also known as {a.names.filter((n) => n !== a.name).join(', ')}.</>}
+          {a.since
+            ? t(a.mods === 1 ? 'Looks after {n} mod in this app since {since}.' : 'Looks after {n} mods in this app since {since}.', { n: a.mods, since: a.since })
+            : tn(a.mods, 'Looks after {n} mod in this app.', 'Looks after {n} mods in this app.')}{' '}
+          {t('Their word on their mods is final in the catalog.')}
+          {a.names.length > 1 && <> {t('Also known as {names}.', { names: a.names.filter((n) => n !== a.name).join(', ') })}</>}
         </p>
         {a.bio && <div className="author-bio">{a.bio.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
         {a.links?.length ? (
@@ -108,13 +112,13 @@ export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
             {a.links.map((l) => <button key={l.url} onClick={() => window.api.openExternal(l.url)}>{l.label}</button>)}
           </div>
         ) : null}
-        <h3>Their mods</h3>
+        <h3>{t('Their mods')}</h3>
         <ul className="plain-list">
           {mods.map((m) => <li key={m.id}><a onClick={() => data.openMod(m.id)}>{m.name}</a> <span className="muted small">{m.summary.split(/(?<=\.)\s/)[0]}</span></li>)}
         </ul>
         {playsets.length > 0 && (
           <>
-            <h3>Playsets they manage</h3>
+            <h3>{t('Playsets they manage')}</h3>
             <ul className="plain-list">
               {playsets.map((p) => <li key={p.id}><a onClick={() => { onClose(); data.openProfile({ preset: p.id }) }}>{p.name}</a></li>)}
             </ul>
@@ -148,66 +152,63 @@ export function AuthorSettings() {
   const suggestions = names.length ? names.flatMap((n) => similarNames(all, n)).filter((x) => !names.includes(x.name)) : []
   return (
     <section>
-      <h2>Mod author</h2>
+      <h2>{t('Mod author')}</h2>
       <p className="small muted">
-        For people whose mods are in the catalog. As a mod author you decide about your own mods: their facts, versions, requirements,
-        conflicts and load order, the warnings players see, and what players report about them. Your changes reach every player with
-        the next catalog update. No GitHub account is needed.
+        {t('Manage your own mods in the catalog: facts, versions, needs, conflicts, load order, warnings and what players report. Your changes reach every player with the next catalog update. No GitHub account needed.')}
       </p>
       {status?.newKey && (
-        <p className="small callout">Your key, shown only this once – keep it somewhere safe to use the app on another PC: <code>{status.newKey}</code></p>
+        <p className="small callout">{t('Save your key now. The app shows it only once, and you need it to use the app on another PC:')} <code>{status.newKey}</code></p>
       )}
       {status?.ok ? (
         <p className="small">
-          <span className="ok-text">✓ You are {status.author?.names.join(' / ')} in the app ({status.mods?.length ?? 0} mods).</span>{' '}
-          <a onClick={() => data.goTab('yours')}>Your mods</a> · <a onClick={() => run(() => window.api.clearAuthorKey())}>Remove key from this PC</a>
+          <span className="ok-text">{t((status.mods?.length ?? 0) === 1 ? '✓ You are {names} ({n} mod).' : '✓ You are {names} ({n} mods).', { names: status.author?.names.join(' / ') ?? '', n: status.mods?.length ?? 0 })}</span>{' '}
+          <a onClick={() => data.goTab('yours')}>{t('Your mods')}</a> · <a onClick={() => run(() => window.api.clearAuthorKey())}>{t('Remove key from this PC')}</a>
         </p>
       ) : (
         <>
           {status?.hasKey && <p className="small warn-text">{status.message}</p>}
-          <h3 className="sub">I have an author key</h3>
+          <h3 className="sub">{t('I have an author key')}</h3>
           <div className="row">
             <input type="password" value={key} placeholder="wh3lmm-author-…" onChange={(e) => setKey(e.target.value)} style={{ width: 340 }} />
-            <button disabled={busy || !key.trim()} onClick={() => run(() => window.api.setAuthorKey(key))}>Save key</button>
+            <button disabled={busy || !key.trim()} onClick={() => run(() => window.api.setAuthorKey(key))}>{t('Save key')}</button>
           </div>
-          <p className="small muted">A maintainer sends it to you when they invite you. It is stored encrypted on this PC and only sent to the app's relay.</p>
-          <h3 className="sub">Claim your mods yourself</h3>
+          <p className="small muted">{t("You get it from a maintainer. It is stored encrypted on this PC and only sent to the app's relay.")}</p>
+          <h3 className="sub">{t('Claim your mods yourself')}</h3>
           {status?.claim ? (
             <>
               <p className="small">
-                Your code for {status.claim.names.join(' / ')}: <code>{status.claim.code}</code>{' '}
-                <button onClick={() => navigator.clipboard.writeText(status.claim!.code)}>Copy</button>
+                {t('Your code for {names}:', { names: status.claim.names.join(' / ') })} <code>{status.claim.code}</code>{' '}
+                <button onClick={() => navigator.clipboard.writeText(status.claim!.code)}>{t('Copy')}</button>
               </p>
               <ol className="small steps-list">
-                <li>Put the code in your Steam profile’s summary or in the description of one of your public Workshop items.</li>
-                <li>Click <b>Check now</b>. The app looks at the pages the catalog has for your mods and your profile.</li>
-                <li>You can take the code out again afterwards.</li>
+                <li>{t('Put the code in your Steam profile’s summary or in the description of one of your public Workshop items.')}</li>
+                <li>{t('Click “Check now”. The app reads your profile and the pages of your mods in the catalog.')}</li>
+                <li>{t('Then you can remove the code again.')}</li>
               </ol>
               <p className="small muted">
-                LoversLab and Nexus Mods block automatic visitors, and adult Workshop items need a login, so the app usually cannot see a
-                code there. If your mods are only there, ask for an invite on the app’s LoversLab page instead: you get a key.
+                {t('The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.')}
               </p>
               <div className="row">
-                <button className="primary" disabled={busy} onClick={() => run(() => window.api.authorClaimCheck())}>{busy ? 'Looking…' : 'Check now'}</button>
-                <a className="small" onClick={() => run(() => window.api.authorClaim(status.claim!.names))}>New code</a>
+                <button className="primary" disabled={busy} onClick={() => run(() => window.api.authorClaimCheck())}>{busy ? t('Looking…') : t('Check now')}</button>
+                <a className="small" onClick={() => run(() => window.api.authorClaim(status.claim!.names))}>{t('New code')}</a>
               </div>
               {status.message && <p className="small warn-text">{status.message}</p>}
-              {status.pages?.length ? <p className="small muted">Looked at: {status.pages.join(' · ')}</p> : null}
+              {status.pages?.length ? <p className="small muted">{t('Looked at: {pages}', { pages: status.pages.join(' · ') })}</p> : null}
             </>
           ) : (
             <>
               <div className="row">
                 <select value="" onChange={(e) => e.target.value && pick(e.target.value)} style={{ width: 280 }}>
-                  <option value="">Your name in the catalog…</option>
-                  {all.slice(0, 400).map((n) => <option key={n.name} value={n.name}>{n.name} – {n.mods} mod{n.mods === 1 ? '' : 's'}</option>)}
+                  <option value="">{t('Your name in the catalog…')}</option>
+                  {all.slice(0, 400).map((n) => <option key={n.name} value={n.name}>{n.name} ({tn(n.mods, '{n} mod', '{n} mods')})</option>)}
                 </select>
-                {names.map((n) => <button key={n} title="Remove" onClick={() => pick(n)}>{n} ×</button>)}
+                {names.map((n) => <button key={n} title={t('Remove')} onClick={() => pick(n)}>{n} ×</button>)}
               </div>
               {suggestions.length > 0 && (
-                <p className="small">Also yours? {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>
+                <p className="small">{t('Also yours?')} {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>
               )}
               <div className="row">
-                <button disabled={busy || !names.length} onClick={() => run(() => window.api.authorClaim(names))}>Get my code</button>
+                <button disabled={busy || !names.length} onClick={() => run(() => window.api.authorClaim(names))}>{t('Get my code')}</button>
               </div>
               {status?.message && <p className="small warn-text">{status.message}</p>}
             </>
@@ -230,15 +231,15 @@ function MissingNames({ issue, names, onAdded }: { issue: number; names: string[
   const [error, setError] = useState('')
   if (!variants.length && !shared.length) return null
   const add = async (n: string) => {
-    if (!confirm(`Add "${n}" to the key of ${names[0]}? Their mods under that name become theirs too; the key stays the same.`)) return
+    if (!confirm(t('Add "{name}" to the key of {author}? Mods under that name become theirs too. The key stays the same.', { name: n, author: names[0] }))) return
     setBusy(true); setError('')
     try { await window.api.addAuthorNames(issue, [n]); onAdded() } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
   }
   const link = (x: { name: string; mods: number }) => <a key={x.name} className={busy ? 'muted' : ''} onClick={() => !busy && add(x.name)}>+ {x.name} ({x.mods})</a>
   return (
     <div className="small">
-      {variants.length > 0 && <div className="warn-text">Also listed as: {variants.map(link)} – these mods are not theirs in the app yet</div>}
-      {shared.length > 0 && <div className="muted">Same person? (shares a profile page): {shared.map(link)}</div>}
+      {variants.length > 0 && <div className="warn-text">{t('Also listed as (mods not on their key yet):')} {variants.map(link)}</div>}
+      {shared.length > 0 && <div className="muted">{t('Same person? Shares a profile page:')} {shared.map(link)}</div>}
       {error && <div className="warn-text">{error}</div>}
     </div>
   )
@@ -266,13 +267,13 @@ export function InviteAuthors() {
   const suggestions = [...related.variants, ...related.shared]
   return (
     <div className="invite-authors">
-      <h3 className="sub">Invite a mod author</h3>
+      <h3 className="sub">{t('Invite a mod author')}</h3>
       <div className="row">
         <select value="" onChange={(e) => e.target.value && pick(e.target.value)} style={{ width: 280 }}>
-          <option value="">Author…</option>
-          {all.slice(0, 400).map((n) => <option key={n.name} value={n.name}>{n.name} – {n.mods} mod{n.mods === 1 ? '' : 's'}</option>)}
+          <option value="">{t('Author…')}</option>
+          {all.slice(0, 400).map((n) => <option key={n.name} value={n.name}>{n.name} ({tn(n.mods, '{n} mod', '{n} mods')})</option>)}
         </select>
-        {names.map((n) => <button key={n} title="Remove" onClick={() => pick(n)}>{n} ×</button>)}
+        {names.map((n) => <button key={n} title={t('Remove')} onClick={() => pick(n)}>{n} ×</button>)}
         <button disabled={!names.length} onClick={async () => {
           setError('')
           try {
@@ -281,22 +282,22 @@ export function InviteAuthors() {
             setNames([])
             void load()
           } catch (e) { setError((e as Error).message) }
-        }}>Create author key</button>
+        }}>{t('Create author key')}</button>
       </div>
       {names.some((n) => also.includes(n)) && (
-        <p className="small">Added as the same person: {names.filter((n) => also.includes(n)).join(', ')} – take a name off (×) if it is someone else.</p>
+        <p className="small">{t('Added as the same person: {names}. Take a name off (×) if it is someone else.', { names: names.filter((n) => also.includes(n)).join(', ') })}</p>
       )}
-      {suggestions.length > 0 && <p className="small">Same person? {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>}
+      {suggestions.length > 0 && <p className="small">{t('Same person?')} {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>}
       {made && (
         <p className="small">
-          Key for <b>{made.names.join(' / ')}</b>, shown only once: <code>{made.key}</code> <button onClick={() => navigator.clipboard.writeText(made.key)}>Copy</button>
-          <br /><span className="muted">Send it to them yourself, e.g. on Discord. It works for every mod under these names and for mods they add later as their own.</span>
+          {t('Key for {names}, shown only once:', { names: made.names.join(' / ') })} <code>{made.key}</code> <button onClick={() => navigator.clipboard.writeText(made.key)}>{t('Copy')}</button>
+          <br /><span className="muted">{t('Send it to them yourself, e.g. on Discord. It covers every mod under these names and mods they add later.')}</span>
         </p>
       )}
       {error && <p className="small warn-text">{error}</p>}
       {keys && keys.length > 0 && (
         <table className="small author-keys">
-          <thead><tr className="muted"><td>Author</td><td>How</td><td>Since</td><td></td></tr></thead>
+          <thead><tr className="muted"><td>{t('Author')}</td><td>{t('How')}</td><td>{t('Since')}</td><td></td></tr></thead>
           <tbody>
             {keys.map((k) => (
               <tr key={k.issue} className={k.open ? '' : 'muted'}>
@@ -304,15 +305,15 @@ export function InviteAuthors() {
                 <td>{k.how}</td>
                 <td>{k.since}</td>
                 <td className="right">
-                  <a onClick={() => window.api.openExternal(k.url)}>Issue</a>
-                  {k.open ? <> · <a onClick={async () => { if (confirm(`Revoke the key of ${k.names[0]}? Their changes stay; they cannot make new ones.`)) { await window.api.revokeAuthor(k.issue); void load() } }}>Revoke</a></> : ' · revoked'}
+                  <a onClick={() => window.api.openExternal(k.url)}>{t('Issue')}</a>
+                  {k.open ? <> · <a onClick={async () => { if (confirm(t('Revoke the key of {name}? Their changes stay, but they cannot make new ones.', { name: k.names[0] }))) { await window.api.revokeAuthor(k.issue); void load() } }}>{t('Revoke')}</a></> : ` · ${t('revoked')}`}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      <p className="small muted">To lock a field against an author's changes, add it to <code>authorLocks</code> in curator/manual.json; to undo one change, close its issue as not planned.</p>
+      <p className="small muted">{t("To lock a field against an author's changes, add it to authorLocks in curator/manual.json. To undo a change, close its issue as not planned.")}</p>
     </div>
   )
 }
@@ -333,7 +334,7 @@ export function AuthorView() {
   const [msg, setMsg] = useState('')
   const look = useLook()
   useEffect(() => { window.api.authorWaiting().then((r) => setWaiting(r.items), () => setWaiting([])) }, [])
-  if (!me?.ok || !me.author) return <div className="content"><p className="muted">No author key on this PC. Settings → Mod author.</p></div>
+  if (!me?.ok || !me.author) return <div className="content"><p className="muted">{t('No author key on this PC. Add one under Settings → Mod author.')}</p></div>
   const mods = modsOfAuthor(data.catalog, me.author).filter((m) => !me.mods || me.mods.includes(m.id) || m.makers?.includes(me.author!.id))
   const mine = new Set(mods.map((m) => m.id))
   const questions = mods.flatMap((m) => (m.questions ?? []).map((q) => ({ m, q }))).filter(({ q }) => !answered[q.id]).slice(0, 5)
@@ -365,23 +366,23 @@ export function AuthorView() {
         return look === 'exalted' ? <ExaltedHero author={shown} line={mods.slice(0, 3).map((m) => m.name).join(' · ')} /> : null
       })()}
       <div className="author-head">
-        <h2>Your mods</h2>
-        <span className="muted">{me.author.names.join(' / ')} · {mods.length} mods</span>
+        <h2>{t('Your mods')}</h2>
+        <span className="muted">{me.author.names.join(' / ')} · {tn(mods.length, '{n} mod', '{n} mods')}</span>
       </div>
-      <p className="small muted">What you change here reaches every player with the next catalog update. Every change is listed publicly on GitHub, and a maintainer can undo it.</p>
+      <p className="small muted">{t('Your changes reach every player with the next catalog update. Each one is public on GitHub, and a maintainer can undo it.')}</p>
       {msg && <p className="small callout">{msg}</p>}
       <div className="author-grid">
         <div>
           {questions.length > 0 && (
             <section className="author-box">
-              <h3>Quick questions</h3>
-              <p className="small muted">Yes, no or “I don't know” – a yes or no changes the catalog right away; nobody asks twice.</p>
+              <h3>{t('Quick questions')}</h3>
+              <p className="small muted">{t('A yes or no changes the catalog right away. You are never asked twice.')}</p>
               {questions.map(({ m, q }) => (
                 <div key={q.id} className="author-row">
                   <div><div>{q.text}</div><div className="small muted">{q.why}</div></div>
                   <div className="nowrap">
-                    <button onClick={() => answer(m, q, 'yes')}>Yes</button> <button onClick={() => answer(m, q, 'no')}>No</button>{' '}
-                    <button onClick={() => answer(m, q, 'unknown')}>I don't know</button>
+                    <button onClick={() => answer(m, q, 'yes')}>{t('Yes')}</button> <button onClick={() => answer(m, q, 'no')}>{t('No')}</button>{' '}
+                    <button onClick={() => answer(m, q, 'unknown')}>{t("I don't know")}</button>
                   </div>
                 </div>
               ))}
@@ -389,17 +390,17 @@ export function AuthorView() {
           )}
           <WaitingBox items={waiting} onDone={(n, m) => { setMsg(m); setWaiting((w) => (w ?? []).filter((x) => x.issue !== n)) }} />
           <section className="author-box">
-            <h3>Your mods</h3>
+            <h3>{t('Your mods')}</h3>
             {mods.map((m) => (
               <div key={m.id} className="author-row">
                 <div>
                   <a className="plain" onClick={() => data.openMod(m.id)}>{m.name}</a>
                   <div className="small muted">
-                    {m.status ? STATUS[m.status] : 'no status'} · {m.knownIssues?.length ?? 0} warnings · in {data.catalog.presets.filter((p) => p.entries.some((e) => e.target && 'mod' in e.target && e.target.mod === m.id)).length} playsets
-                    {m.authorUpdate ? ` · your version ${m.authorUpdate.version ?? m.authorUpdate.date}` : ''}
+                    {m.status ? t(STATUS[m.status]) : t('no status')} · {tn(m.knownIssues?.length ?? 0, '{n} warning', '{n} warnings')} · {tn(data.catalog.presets.filter((p) => p.entries.some((e) => e.target && 'mod' in e.target && e.target.mod === m.id)).length, 'in {n} playset', 'in {n} playsets')}
+                    {m.authorUpdate ? ` · ${t('your version {version}', { version: m.authorUpdate.version ?? m.authorUpdate.date })}` : ''}
                   </div>
                 </div>
-                <div className="nowrap"><button onClick={() => setUpdating(m.id)}>New version…</button> <button onClick={() => setEditing(m.id)}>Edit</button></div>
+                <div className="nowrap"><button onClick={() => setUpdating(m.id)}>{t('New version…')}</button> <button onClick={() => setEditing(m.id)}>{t('Edit')}</button></div>
               </div>
             ))}
           </section>
@@ -407,20 +408,20 @@ export function AuthorView() {
         <div>
           <ProfileBox />
           <section className="author-box">
-            <h3>Playsets managed by you</h3>
-            <p className="small muted">Lists you made or that are built around your mods – you can change everything in them. Players see “Managed by” you on them, and are asked before their profiles take your changes over.</p>
+            <h3>{t('Playsets managed by you')}</h3>
+            <p className="small muted">{t('You can change everything in these lists. Players see your name on them and are asked before their profiles take your changes.')}</p>
             {playsets.length ? playsets.map((p) => (
               <div key={p.id} className="author-row">
-                <div>{p.name}<div className="small muted">{p.entries.length} mods{p.launchTest ? ` · launch-tested ${p.launchTest.game}` : ''}{p.authorChanges?.length ? ` · last changed ${p.authorChanges.at(-1)!.date}` : ''}</div></div>
-                <div className="nowrap"><button onClick={() => setEditingPlayset(p.id)}>Edit</button></div>
+                <div>{p.name}<div className="small muted">{tn(p.entries.length, '{n} mod', '{n} mods')}{p.launchTest ? ` · ${t('launch-tested {game}', { game: p.launchTest.game })}` : ''}{p.authorChanges?.length ? ` · ${t('last changed {date}', { date: p.authorChanges.at(-1)!.date })}` : ''}</div></div>
+                <div className="nowrap"><button onClick={() => setEditingPlayset(p.id)}>{t('Edit')}</button></div>
               </div>
-            )) : <p className="small muted">None yet.</p>}
+            )) : <p className="small muted">{t('None yet.')}</p>}
           </section>
           {others.length > 0 && (
             <section className="author-box">
-              <h3>Other playsets with your mods</h3>
-              <p className="small muted">{others.filter((p) => p.origin !== 'community').length} guides and templates, {others.filter((p) => p.origin === 'community').length} shared setups by players. Here you change only the entries of your own mods: their files, take them out, add a note.</p>
-              <div className="row"><button onClick={() => setOthersOpen(true)}>Open</button></div>
+              <h3>{t('Other playsets with your mods')}</h3>
+              <p className="small muted">{t('{guides} guides and templates, {shared} shared by players. You can change only your own mods in them: their files, take them out or add a note.', { guides: others.filter((p) => p.origin !== 'community').length, shared: others.filter((p) => p.origin === 'community').length })}</p>
+              <div className="row"><button onClick={() => setOthersOpen(true)}>{t('Open')}</button></div>
             </section>
           )}
         </div>
@@ -442,34 +443,34 @@ function WaitingBox({ items, onDone }: { items: AuthorWaiting[] | null; onDone(i
   }
   return (
     <section className="author-box">
-      <h3>Waiting for you <span className="muted">· {items.length}</span></h3>
+      <h3>{t('Waiting for you')} <span className="muted">· {items.length}</span></h3>
       {items.map((i) => (
         <div key={i.issue} className="author-row">
           <div>
-            <div><b>{i.kind === 'flag' ? 'Flag' : i.kind === 'hint' ? 'Hint' : 'Fix'}</b> on {data.index.mods.get(i.mod)?.name ?? i.mod}{i.title ? ` · “${i.title}”` : ''}</div>
-            <div className="small muted">{i.kind === 'flag' ? `The catalog says: ${i.says ?? ''} · ${i.reports ?? 0} player(s) think it is wrong.` : i.text}</div>
-            <div className="small"><a onClick={() => window.api.openExternal(i.url)}>What they wrote</a></div>
+            <div><b>{i.kind === 'flag' ? t('Flag') : i.kind === 'hint' ? t('Hint') : t('Fix')}</b> {t('on {mod}', { mod: data.index.mods.get(i.mod)?.name ?? i.mod })}{i.title ? ` · “${i.title}”` : ''}</div>
+            <div className="small muted">{i.kind === 'flag' ? `${t('The catalog says: {says}', { says: i.says ?? '' })} · ${tn(i.reports ?? 0, '{n} player thinks it is wrong.', '{n} players think it is wrong.')}` : i.text}</div>
+            <div className="small"><a onClick={() => window.api.openExternal(i.url)}>{t('What they wrote')}</a></div>
           </div>
           <div className="nowrap">
             {i.kind === 'flag' ? (
               <>
-                <button onClick={() => { setAnswering({ item: i, action: 'keep' }); setText('') }}>Keep</button>{' '}
-                <button onClick={() => { setAnswering({ item: i, action: 'change' }); setText(i.says ?? '') }}>Change…</button>{' '}
-                <button onClick={() => decide(i, 'retire')}>Retire</button>
+                <button onClick={() => { setAnswering({ item: i, action: 'keep' }); setText('') }}>{t('Keep')}</button>{' '}
+                <button onClick={() => { setAnswering({ item: i, action: 'change' }); setText(i.says ?? '') }}>{t('Change…')}</button>{' '}
+                <button onClick={() => decide(i, 'retire')}>{t('Retire')}</button>
               </>
             ) : (
-              <><button onClick={() => decide(i, 'accept')}>{i.kind === 'hint' ? 'Confirm' : 'Accept'}</button> <button onClick={() => decide(i, 'hide')}>{i.kind === 'hint' ? 'Hide' : 'Reject'}</button></>
+              <><button onClick={() => decide(i, 'accept')}>{i.kind === 'hint' ? t('Confirm') : t('Accept')}</button> <button onClick={() => decide(i, 'hide')}>{i.kind === 'hint' ? t('Hide') : t('Reject')}</button></>
             )}
           </div>
         </div>
       ))}
       {answering && (
         <div className="author-answer">
-          <div className="small">{answering.action === 'keep' ? 'Why it is right (players see this):' : 'The rule’s new wording:'}</div>
+          <div className="small">{answering.action === 'keep' ? t('Why it is right (players see this):') : t('New wording of the rule:')}</div>
           <textarea value={text} onChange={(e) => setText(e.target.value)} />
           <div className="row">
-            <button className="primary" disabled={!text.trim()} onClick={async () => { await decide(answering.item, answering.action, text); setAnswering(null) }}>Send</button>
-            <button onClick={() => setAnswering(null)}>Cancel</button>
+            <button className="primary" disabled={!text.trim()} onClick={async () => { await decide(answering.item, answering.action, text); setAnswering(null) }}>{t('Send')}</button>
+            <button onClick={() => setAnswering(null)}>{t('Cancel')}</button>
           </div>
         </div>
       )}
@@ -495,36 +496,36 @@ function ProfileBox() {
   const preview = { name: page?.name ?? me.author!.names[0], picture: picture || undefined, color, images }
   return (
     <section className="author-box">
-      <h3>Your page</h3>
-      <p className="small muted">Players open it from “Exalted” next to your name and from “Managed by” on your playsets: your banner, a few words of yours and your links (Patreon, Ko-fi, Discord …). The same banner, picture and works make your Exalted look of the app.</p>
+      <h3>{t('Your page')}</h3>
+      <p className="small muted">{t('Your banner, a few words and your links (Patreon, Ko-fi, Discord …). Players open it from “Exalted” next to your name. The same banner and pictures make your Exalted look.')}</p>
       {!open ? (
         <div className="row">
-          <button onClick={() => setOpen(true)}>Edit your page</button>
-          {page && <a className="small" onClick={() => data.openAuthor(page.id)}>See it</a>}
+          <button onClick={() => setOpen(true)}>{t('Edit your page')}</button>
+          {page && <a className="small" onClick={() => data.openAuthor(page.id)}>{t('See it')}</a>}
         </div>
       ) : (
         <>
           <div className="author-page-edit">
             <ExaltedBanner author={preview} width={150} />
             <div>
-              <label className="field">Your picture (a link; your Steam or LoversLab picture by default)
+              <label className="field">{t('Your picture (a link; empty uses your Steam or LoversLab picture)')}
                 <input value={picture} placeholder="https://…" onChange={(e) => setPicture(e.target.value)} />
               </label>
-              <div className="small">Your banner's colour</div>
+              <div className="small">{t("Your banner's colour")}</div>
               <div className="row">
                 {BANNER_COLORS.map((c) => <button key={c} className={`swatch${c === color ? ' on' : ''}`} style={{ background: c }} title={c} onClick={() => setColor(c)} />)}
-                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} title="Another colour" />
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} title={t('Another colour')} />
               </div>
             </div>
           </div>
-          <div className="small" style={{ marginTop: 8 }}>Pictures of your works for your banner and the background ({images.length}/8; none chosen = the first picture of each of your mods)</div>
+          <div className="small" style={{ marginTop: 8 }}>{t('Pictures of your work for the banner and background ({n}/8). None picked: the first picture of each mod.', { n: images.length })}</div>
           <div className="author-picks">
             {pictures.map((u) => (
               <button key={u} className={`pick${images.includes(u) ? ' on' : ''}${data.blurImages ? ' blur' : ''}`} style={{ backgroundImage: `url("${u}")` }}
                 onClick={() => setImages(images.includes(u) ? images.filter((x) => x !== u) : [...images, u].slice(0, 8))}>{images.includes(u) ? images.indexOf(u) + 1 : ''}</button>
             ))}
           </div>
-          <textarea className="author-bio-edit" value={bio} placeholder="Who you are, what you make, where players find you." onChange={(e) => setBio(e.target.value)} />
+          <textarea className="author-bio-edit" value={bio} placeholder={t('Who you are, what you make, where players find you.')}onChange={(e) => setBio(e.target.value)} />
           {links.map((l, i) => (
             <div key={i} className="row">
               <input value={l.label} placeholder="Ko-fi" style={{ width: 120 }} onChange={(e) => setLinks(links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
@@ -533,7 +534,7 @@ function ProfileBox() {
             </div>
           ))}
           <div className="row">
-            <a className="small" onClick={() => setLinks([...links, { label: '', url: '' }])}>+ Link</a>
+            <a className="small" onClick={() => setLinks([...links, { label: '', url: '' }])}>{t('+ Link')}</a>
           </div>
           <div className="row">
             <button className="primary" onClick={async () => {
@@ -543,8 +544,8 @@ function ProfileBox() {
               })
               setMsg(r.message)
               if (r.ok) setOpen(false)
-            }}>Save</button>
-            <button onClick={() => setOpen(false)}>Cancel</button>
+            }}>{t('Save')}</button>
+            <button onClick={() => setOpen(false)}>{t('Cancel')}</button>
           </div>
         </>
       )}
@@ -568,13 +569,13 @@ function UpdateDialog({ mod, onClose }: { mod: Mod; onClose(message?: string): v
   return (
     <div className="modal-backdrop" onClick={() => onClose()}>
       <div className="modal share" onClick={(e) => e.stopPropagation()}>
-        <h3>New version of {mod.name}</h3>
-        <p className="small muted">Publish it as always – then tell the app here. Players with it in a profile get a short note.</p>
-        <label className="field">Where it is<input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Workshop, LoversLab, Nexus or Discord link" /></label>
-        <label className="field">Version (optional)<input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="3.2" /></label>
-        <label className="field">What changed (optional, players see it)<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
-        {game && <label className="check"><input type="checkbox" checked={works} onChange={(e) => setWorks(e.target.checked)} /> It works with the current game version ({game})</label>}
-        <p className="small muted">Pack files renamed or added? Change them under Edit → Packs; otherwise nothing else is needed.</p>
+        <h3>{t('New version of {mod}', { mod: mod.name })}</h3>
+        <p className="small muted">{t('Publish it as usual, then tell the app here. Players who have it in a profile get a short note.')}</p>
+        <label className="field">{t('Link')}<input value={link} onChange={(e) => setLink(e.target.value)} placeholder={t('Workshop, LoversLab, Nexus or Discord link')} /></label>
+        <label className="field">{t('Version (optional)')}<input value={version} onChange={(e) => setVersion(e.target.value)} placeholder="3.2" /></label>
+        <label className="field">{t('What changed (optional, players see it)')}<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        {game && <label className="check"><input type="checkbox" checked={works} onChange={(e) => setWorks(e.target.checked)} /> {t('It works with the current game version ({game})', { game })}</label>}
+        <p className="small muted">{t('Renamed or added pack files? Change them under Edit → Packs.')}</p>
         {error && <p className="small warn-text">{error}</p>}
         <div className="row">
           <button className="primary" disabled={busy || !/^https:\/\//.test(link.trim())} onClick={async () => {
@@ -583,8 +584,8 @@ function UpdateDialog({ mod, onClose }: { mod: Mod; onClose(message?: string): v
             setBusy(false)
             if (r.ok) onClose(r.message)
             else setError(r.message)
-          }}>Tell players</button>
-          <button onClick={() => onClose()}>Cancel</button>
+          }}>{t('Tell players')}</button>
+          <button onClick={() => onClose()}>{t('Cancel')}</button>
         </div>
       </div>
     </div>
@@ -602,47 +603,49 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const ops = useMemo(() => opsFromForm(mod, form), [mod, form])
-  const name = (t: ModTarget) => ('mod' in t ? data.index.mods.get(t.mod)?.name ?? t.mod : 'external' in t ? data.catalog.external.find((e) => e.id === t.external)?.name ?? t.external : JSON.stringify(t))
+  const name = (tg: ModTarget) => ('mod' in tg ? data.index.mods.get(tg.mod)?.name ?? tg.mod : 'external' in tg ? data.catalog.external.find((e) => e.id === tg.external)?.name ?? tg.external : JSON.stringify(tg))
   const upd = (f: Partial<ModForm>) => setForm((x) => ({ ...x, ...f }))
   const modNames = useMemo(() => new Map(data.catalog.mods.map((m) => [m.name, m.id])), [data.catalog])
   const [newRel, setNewRel] = useState({ kind: 'requires', mod: '', note: '' })
   const [newLo, setNewLo] = useState({ side: 'below' as 'above' | 'below', mod: '' })
-  const src = (t: ModTarget, kind?: string) => {
-    const r = mod.relations.find((x) => (!kind || x.kind === kind) && JSON.stringify(x.target) === JSON.stringify(t))
-    return r ? ({ loverslab: 'from your LoversLab page', steam: 'from the Workshop page', nexus: 'from your Nexus page', discord: 'from Discord', inferred: 'worked out from the packs', community: 'from a player', author: 'from you', wiki: 'from the wiki', user: '' } as Record<string, string>)[r.source.type] ?? '' : 'new'
+  const src = (tg: ModTarget, kind?: string) => {
+    const r = mod.relations.find((x) => (!kind || x.kind === kind) && JSON.stringify(x.target) === JSON.stringify(tg))
+    if (!r) return t('new')
+    const from = ({ loverslab: mark('from your LoversLab page'), steam: mark('from the Workshop page'), nexus: mark('from your Nexus page'), discord: mark('from Discord'), inferred: mark('worked out from the packs'), community: mark('from a player'), author: mark('from you'), wiki: mark('from the wiki'), user: '' } as Record<string, string>)[r.source.type] ?? ''
+    return from ? t(from) : ''
   }
   return (
     <div className="content author-view">
-      <div className="small"><a onClick={onClose}>← Your mods</a></div>
-      <div className="author-head"><h2>{mod.name}</h2><span className="muted">editing as its author</span></div>
-      <div className="row subtabs">{TABS.map((t) => <button key={t} className={tab === t ? 'primary' : ''} onClick={() => setTab(t)}>{t}</button>)}</div>
+      <div className="small"><a onClick={onClose}>{t('← Your mods')}</a></div>
+      <div className="author-head"><h2>{mod.name}</h2><span className="muted">{t('editing as its author')}</span></div>
+      <div className="row subtabs">{TABS.map((x) => <button key={x} className={tab === x ? 'primary' : ''} onClick={() => setTab(x)}>{t(x)}</button>)}</div>
       <div className="author-grid">
         <section className="author-box">
           {tab === 'About' && (
             <>
-              <label className="field">Status
+              <label className="field">{t('Status')}
                 <select value={form.status} onChange={(e) => upd({ status: e.target.value })}>
                   <option value="">–</option>
-                  {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{t(v)}</option>)}
                 </select>
               </label>
-              <label className="field">Summary (one to three sentences, shown in lists)<textarea value={form.summary} onChange={(e) => upd({ summary: e.target.value })} /></label>
-              <label className="field">Description (shown on the mod's page)<textarea className="tall" value={form.description} onChange={(e) => upd({ description: e.target.value })} /></label>
+              <label className="field">{t('Summary (one to three sentences, shown in lists)')}<textarea value={form.summary} onChange={(e) => upd({ summary: e.target.value })} /></label>
+              <label className="field">{t("Description (shown on the mod's page)")}<textarea className="tall" value={form.description} onChange={(e) => upd({ description: e.target.value })} /></label>
             </>
           )}
           {tab === 'Packs' && (
             <>
-              <p className="small muted">The .pack files of your mod. Versions players pick one of share a group name (e.g. “edition”).</p>
+              <p className="small muted">{t('Your mod’s .pack files. Versions players pick one of share a group name (e.g. “edition”).')}</p>
               {form.packs.map((p, i) => (
                 <div key={i} className="row">
                   <input value={p.file} style={{ width: 300 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, file: e.target.value } : x)) })} />
-                  <label className="check"><input type="checkbox" checked={!!p.optional} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, optional: e.target.checked || undefined } : x)) })} /> optional</label>
-                  <input value={p.exclusiveGroup ?? ''} placeholder="group" style={{ width: 100 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, exclusiveGroup: e.target.value || undefined } : x)) })} />
-                  <input value={p.note ?? ''} placeholder="note" style={{ width: 220 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, note: e.target.value || undefined } : x)) })} />
-                  <a onClick={() => upd({ packs: form.packs.filter((_, j) => j !== i) })}>Remove</a>
+                  <label className="check"><input type="checkbox" checked={!!p.optional} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, optional: e.target.checked || undefined } : x)) })} /> {t('optional')}</label>
+                  <input value={p.exclusiveGroup ?? ''} placeholder={t('group')} style={{ width: 100 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, exclusiveGroup: e.target.value || undefined } : x)) })} />
+                  <input value={p.note ?? ''} placeholder={t('note')} style={{ width: 220 }} onChange={(e) => upd({ packs: form.packs.map((x, j) => (j === i ? { ...x, note: e.target.value || undefined } : x)) })} />
+                  <a onClick={() => upd({ packs: form.packs.filter((_, j) => j !== i) })}>{t('Remove')}</a>
                 </div>
               ))}
-              <a className="small" onClick={() => upd({ packs: [...form.packs, { file: '' }] })}>+ Pack file</a>
+              <a className="small" onClick={() => upd({ packs: [...form.packs, { file: '' }] })}>{t('+ Pack file')}</a>
             </>
           )}
           {tab === 'Needs & conflicts' && (
@@ -650,70 +653,70 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
               {form.relations.map((r, i) => (
                 <div key={i} className="author-row">
                   <div>
-                    <div><span className="muted">{KINDS[r.kind] ?? r.kind}</span> {name(r.target)}</div>
-                    <input className="note" value={r.note ?? ''} placeholder="why (optional)" onChange={(e) => upd({ relations: form.relations.map((x, j) => (j === i ? { ...x, note: e.target.value || undefined } : x)) })} />
+                    <div><span className="muted">{KINDS[r.kind] ? t(KINDS[r.kind]) : r.kind}</span> {name(r.target)}</div>
+                    <input className="note" value={r.note ?? ''} placeholder={t('why (optional)')} onChange={(e) => upd({ relations: form.relations.map((x, j) => (j === i ? { ...x, note: e.target.value || undefined } : x)) })} />
                     <div className="small muted">{src(r.target, r.kind)}</div>
                   </div>
-                  <div><a onClick={() => upd({ relations: form.relations.filter((_, j) => j !== i) })}>Remove</a></div>
+                  <div><a onClick={() => upd({ relations: form.relations.filter((_, j) => j !== i) })}>{t('Remove')}</a></div>
                 </div>
               ))}
               <div className="row">
                 <select value={newRel.kind} onChange={(e) => setNewRel({ ...newRel, kind: e.target.value })}>
-                  {['requires', 'recommends', 'optional', 'incompatible', 'supersedes'].map((k) => <option key={k} value={k}>{KINDS[k]}</option>)}
+                  {['requires', 'recommends', 'optional', 'incompatible', 'supersedes'].map((k) => <option key={k} value={k}>{t(KINDS[k])}</option>)}
                 </select>
-                <input list="author-mod-names" value={newRel.mod} placeholder="mod name" style={{ width: 280 }} onChange={(e) => setNewRel({ ...newRel, mod: e.target.value })} />
-                <input value={newRel.note} placeholder="why (optional)" style={{ width: 220 }} onChange={(e) => setNewRel({ ...newRel, note: e.target.value })} />
+                <input list="author-mod-names" value={newRel.mod} placeholder={t('mod name')} style={{ width: 280 }} onChange={(e) => setNewRel({ ...newRel, mod: e.target.value })} />
+                <input value={newRel.note} placeholder={t('why (optional)')} style={{ width: 220 }} onChange={(e) => setNewRel({ ...newRel, note: e.target.value })} />
                 <button disabled={!modNames.has(newRel.mod)} onClick={() => {
                   upd({ relations: [...form.relations, { kind: newRel.kind, target: { mod: modNames.get(newRel.mod)! }, ...(newRel.note ? { note: newRel.note } : {}) }] })
                   setNewRel({ kind: newRel.kind, mod: '', note: '' })
-                }}>Add</button>
+                }}>{t('Add')}</button>
               </div>
             </>
           )}
           {tab === 'Load order' && (
             <>
-              <p className="small muted">Higher in the load order = loaded later = its files win. “Above X” means your mod must win over X.</p>
+              <p className="small muted">{t('Higher = loaded later = its files win. “Above X” means your mod wins over X.')}</p>
               {form.loadOrder.map((r, i) => (
                 <div key={i} className="author-row">
-                  <div><span className="muted">{r.side}</span> {name(r.target)}</div>
-                  <div><a onClick={() => upd({ loadOrder: form.loadOrder.filter((_, j) => j !== i) })}>Remove</a></div>
+                  <div><span className="muted">{r.side === 'above' ? t('above') : t('below')}</span> {name(r.target)}</div>
+                  <div><a onClick={() => upd({ loadOrder: form.loadOrder.filter((_, j) => j !== i) })}>{t('Remove')}</a></div>
                 </div>
               ))}
               <div className="row">
-                <select value={newLo.side} onChange={(e) => setNewLo({ ...newLo, side: e.target.value as 'above' | 'below' })}><option value="above">above</option><option value="below">below</option></select>
-                <input list="author-mod-names" value={newLo.mod} placeholder="mod name" style={{ width: 280 }} onChange={(e) => setNewLo({ ...newLo, mod: e.target.value })} />
-                <button disabled={!modNames.has(newLo.mod)} onClick={() => { upd({ loadOrder: [...form.loadOrder, { side: newLo.side, target: { mod: modNames.get(newLo.mod)! } }] }); setNewLo({ ...newLo, mod: '' }) }}>Add</button>
+                <select value={newLo.side} onChange={(e) => setNewLo({ ...newLo, side: e.target.value as 'above' | 'below' })}><option value="above">{t('above')}</option><option value="below">{t('below')}</option></select>
+                <input list="author-mod-names" value={newLo.mod} placeholder={t('mod name')} style={{ width: 280 }} onChange={(e) => setNewLo({ ...newLo, mod: e.target.value })} />
+                <button disabled={!modNames.has(newLo.mod)} onClick={() => { upd({ loadOrder: [...form.loadOrder, { side: newLo.side, target: { mod: modNames.get(newLo.mod)! } }] }); setNewLo({ ...newLo, mod: '' }) }}>{t('Add')}</button>
               </div>
             </>
           )}
           {tab === 'Warnings' && (
             <>
-              <label className="field">Known issues players should know (one per line)
+              <label className="field">{t('Known issues players should know (one per line)')}
                 <textarea className="tall" value={form.knownIssues.join('\n')} onChange={(e) => upd({ knownIssues: e.target.value.split('\n') })} />
               </label>
-              <label className="field">Install notes (one per line)
+              <label className="field">{t('Install notes (one per line)')}
                 <textarea value={form.installNotes.join('\n')} onChange={(e) => upd({ installNotes: e.target.value.split('\n') })} />
               </label>
-              <p className="small muted">Warnings the catalog adds later from players' reports stay next to yours.</p>
+              <p className="small muted">{t('Warnings from player reports stay next to yours.')}</p>
             </>
           )}
           {tab === 'Game settings' && (
             <>
-              <p className="small muted">Settings your mod needs; the app checks the game's settings file before a list with your mod is played and offers to set them.</p>
+              <p className="small muted">{t('Settings your mod needs. Before a list with your mod is played, the app checks them and offers to set them.')}</p>
               {Object.keys(GAME_SETTINGS).map((key) => {
                 const g = form.gameSettings.find((x) => x.key === key)
                 const max = GAME_SETTINGS[key as keyof typeof GAME_SETTINGS].levels.length - 1
                 return (
                   <div key={key} className="row">
-                    <span style={{ width: 140 }}>{GAME_SETTINGS[key as keyof typeof GAME_SETTINGS].label}</span>
+                    <span style={{ width: 140 }}>{t(GAME_SETTINGS[key as keyof typeof GAME_SETTINGS].label)}</span>
                     <select value={g ? String(g.min) : ''} onChange={(e) => {
                       const rest = form.gameSettings.filter((x) => x.key !== key)
                       upd({ gameSettings: e.target.value === '' ? rest : [...rest, { key, min: +e.target.value, reason: g?.reason ?? '' }] })
                     }}>
-                      <option value="">not needed</option>
-                      {Array.from({ length: max + 1 }, (_, i) => <option key={i} value={i}>at least {levelLabel(key, i)}</option>)}
+                      <option value="">{t('not needed')}</option>
+                      {Array.from({ length: max + 1 }, (_, i) => <option key={i} value={i}>{t('at least {level}', { level: t(levelLabel(key, i)) })}</option>)}
                     </select>
-                    {g && <input value={g.reason} placeholder="why" style={{ width: 320 }} onChange={(e) => upd({ gameSettings: form.gameSettings.map((x) => (x.key === key ? { ...x, reason: e.target.value } : x)) })} />}
+                    {g && <input value={g.reason} placeholder={t('why')}style={{ width: 320 }} onChange={(e) => upd({ gameSettings: form.gameSettings.map((x) => (x.key === key ? { ...x, reason: e.target.value } : x)) })} />}
                   </div>
                 )
               })}
@@ -725,27 +728,27 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
                 <div key={i} className="row">
                   <input value={s.platform} placeholder="Patreon" style={{ width: 120 }} onChange={(e) => upd({ support: form.support.map((x, j) => (j === i ? { ...x, platform: e.target.value } : x)) })} />
                   <input value={s.url} placeholder="https://…" style={{ width: 360 }} onChange={(e) => upd({ support: form.support.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
-                  <a onClick={() => upd({ support: form.support.filter((_, j) => j !== i) })}>Remove</a>
+                  <a onClick={() => upd({ support: form.support.filter((_, j) => j !== i) })}>{t('Remove')}</a>
                 </div>
               ))}
-              <a className="small" onClick={() => upd({ support: [...form.support, { platform: '', url: '' }] })}>+ Link</a>
+              <a className="small" onClick={() => upd({ support: [...form.support, { platform: '', url: '' }] })}>{t('+ Link')}</a>
             </>
           )}
           <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
         </section>
         <section className="author-box">
-          <h3>Your changes</h3>
-          {ops.length ? <p className="small">{ops.length} change{ops.length === 1 ? '' : 's'} not saved yet</p> : <p className="small muted">Nothing changed yet.</p>}
-          <label className="field">Why (optional, shown with the change)<input value={why} onChange={(e) => setWhy(e.target.value)} /></label>
-          <p className="small muted">Saved changes reach every player with the next catalog update (usually within an hour). They are listed publicly as issues of the catalog repository.</p>
+          <h3>{t('Your changes')}</h3>
+          {ops.length ? <p className="small">{tn(ops.length, '{n} change not saved yet', '{n} changes not saved yet')}</p> : <p className="small muted">{t('Nothing changed yet.')}</p>}
+          <label className="field">{t('Why (optional, shown with the change)')}<input value={why} onChange={(e) => setWhy(e.target.value)} /></label>
+          <p className="small muted">{t('Saved changes reach every player with the next catalog update, usually within an hour. They are public as GitHub issues.')}</p>
           <div className="row">
             <button className="primary" disabled={busy || !ops.length} onClick={async () => {
               setBusy(true)
               const r = await window.api.authorEdit(mod.id, ops, why)
               setBusy(false)
               setMsg(r.message)
-            }}>Save changes</button>
-            <button onClick={() => setForm(formOf(mod))}>Discard</button>
+            }}>{t('Save changes')}</button>
+            <button onClick={() => setForm(formOf(mod))}>{t('Discard')}</button>
           </div>
           {msg && <p className="small">{msg}</p>}
         </section>
@@ -811,7 +814,7 @@ export function ExaltedBanner({ author, width = 210 }: { author: { name: string;
   // Always a fixed width for the name: never wider than the cloth, whatever the font makes of it.
   const nameWidth = Math.min(est(size), room)
   return (
-    <svg className="ex-banner" width={width} height={(width * 124) / 132} viewBox="0 0 132 124" aria-label={`${author.name}, Exalted`}>
+    <svg className="ex-banner" width={width} height={(width * 124) / 132} viewBox="0 0 132 124" aria-label={t('{name}, Exalted', { name: author.name })}>
       <defs>
         <GoldDefs id={id} />
         <linearGradient id={`${id}-cloth`} x1="0" x2="1">
@@ -825,7 +828,7 @@ export function ExaltedBanner({ author, width = 210 }: { author: { name: string;
       <path d="M12 9 H120 V105 L104 96 L86 113 L66 100 L46 113 L28 96 L12 105 Z" fill="none" stroke="#d9b25c" strokeWidth="1.2" opacity=".85" />
       <text x="66" y="31" textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontWeight="700" fontSize={size} 
         fill={`url(#${id}-gold)`} stroke="rgba(0,0,0,.35)" strokeWidth=".3" textLength={nameWidth} lengthAdjust="spacingAndGlyphs">{name}</text>
-      <text x="66" y="44" textAnchor="middle" fontFamily="'Segoe UI',sans-serif" fontWeight="700" fontSize="5.6" letterSpacing="2" fill="#f0d996">EXALTED</text>
+      <text x="66" y="44" textAnchor="middle" fontFamily="'Segoe UI',sans-serif" fontWeight="700" fontSize="5.6" letterSpacing="2" fill="#f0d996">{t('Exalted').toUpperCase()}</text>
       <path fill={`url(#${id}-ring)`} d={ringPath(66, 74, 21)} />
       <circle cx="66" cy="74" r="15" fill={shade(author.color, -0.3)} />
       {author.picture
@@ -879,7 +882,7 @@ export function ExaltedTitle({ author }: { author: { name: string; picture?: str
   return (
     <span className="ex-title">
       <ExaltedSeal author={author} />
-      <span className="ex-title-names"><b ref={ref}>{author.name}</b><i>Exalted <span>· WH3 Lewd Mod Manager</span></i></span>
+      <span className="ex-title-names"><b ref={ref}>{author.name}</b><i>{t('Exalted')} <span>· WH3 Lewd Mod Manager</span></i></span>
     </span>
   )
 }
@@ -908,12 +911,12 @@ export function PlaysetChanged({ profile, onChange }: { profile: Profile; onChan
   const who = [...new Set(pending.map((c) => data.catalog.authors?.find((a) => a.id === c.by)?.name ?? c.by))]
   return (
     <div className="callout playset-changed">
-      <div><b>Updated by its makers</b> <span className="muted small">– {who.join(', ')}, {pending.at(-1)!.date}</span></div>
+      <div><b>{t('Updated by its makers')}</b> <span className="muted small">· {who.join(', ')}, {pending.at(-1)!.date}</span></div>
       <ul className="small">{[...new Set(pending.flatMap((c) => c.summary))].map((s) => <li key={s}>{s}</li>)}</ul>
-      <div className="small muted">This profile plays the list as it was until you decide. Mid-campaign, keeping it is the safe choice.</div>
+      <div className="small muted">{t('Your profile plays the old list until you decide. In a running campaign, keeping your list is safer.')}</div>
       <div className="row">
-        <button className="primary" onClick={() => onChange({ ...takeOver(profile, base), updatedAt: new Date().toISOString() })}>Take the changes over</button>
-        <button onClick={() => onChange({ ...keepMine(profile, base), updatedAt: new Date().toISOString() })}>Keep my list</button>
+        <button className="primary" onClick={() => onChange({ ...takeOver(profile, base), updatedAt: new Date().toISOString() })}>{t('Take the changes over')}</button>
+        <button onClick={() => onChange({ ...keepMine(profile, base), updatedAt: new Date().toISOString() })}>{t('Keep my list')}</button>
       </div>
     </div>
   )
@@ -942,7 +945,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
   const [entries, setEntries] = useState<Entry[]>(preset.entries)
   const [recommends, setRecommends] = useState(preset.recommends ?? [])
   const [avoid, setAvoid] = useState(preset.avoid ?? [])
-  const [tips, setTips] = useState((preset.tips ?? []).map((t) => ({ target: t.target, text: t.text })))
+  const [tips, setTips] = useState((preset.tips ?? []).map((x) => ({ target: x.target, text: x.text })))
   const [text, setText] = useState(preset.description ?? '')
   const [add, setAdd] = useState('')
   const [rec, setRec] = useState({ kind: 'recommends' as 'recommends' | 'avoid', mod: '', note: '' })
@@ -951,13 +954,13 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const modNames = useMemo(() => new Map(data.catalog.mods.map((m) => [m.name, m.id])), [data.catalog])
-  const name = (t?: ModTarget) => (!t ? '' : 'mod' in t ? data.index.mods.get(t.mod)?.name ?? t.mod : 'external' in t ? data.catalog.external.find((e) => e.id === t.external)?.name ?? t.external : JSON.stringify(t))
+  const name = (tg?: ModTarget) => (!tg ? '' : 'mod' in tg ? data.index.mods.get(tg.mod)?.name ?? tg.mod : 'external' in tg ? data.catalog.external.find((e) => e.id === tg.external)?.name ?? tg.external : JSON.stringify(tg))
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
   const ops: object[] = [
     ...(same(entries, preset.entries) ? [] : [{ setEntries: entries }]),
     ...(same(recommends, preset.recommends ?? []) ? [] : [{ setRecommends: recommends }]),
     ...(same(avoid, preset.avoid ?? []) ? [] : [{ setAvoid: avoid }]),
-    ...(same(tips, (preset.tips ?? []).map((t) => ({ target: t.target, text: t.text }))) ? [] : [{ setTips: tips }]),
+    ...(same(tips, (preset.tips ?? []).map((x) => ({ target: x.target, text: x.text }))) ? [] : [{ setTips: tips }]),
     ...(text.trim() === (preset.description ?? '').trim() ? [] : [{ setDescription: text }])
   ]
   const move = (i: number, by: number) => {
@@ -970,18 +973,18 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
   const files = (e: Entry) => (e.target && 'mod' in e.target ? data.index.mods.get(e.target.mod)?.packs ?? [] : [])
   return (
     <div className="content author-view">
-      <div className="small"><a onClick={onClose}>← Your mods</a></div>
-      <div className="author-head"><h2>{preset.name}</h2><span className="muted">{preset.source.author ? `by ${preset.source.author} · ` : ''}{entries.length} mods{preset.launchTest ? ` · launch-tested ${preset.launchTest.game}` : ''}</span></div>
+      <div className="small"><a onClick={onClose}>{t('← Your mods')}</a></div>
+      <div className="author-head"><h2>{preset.name}</h2><span className="muted">{preset.source.author ? `${t('by {author}', { author: preset.source.author })} · ` : ''}{tn(entries.length, '{n} mod', '{n} mods')}{preset.launchTest ? ` · ${t('launch-tested {game}', { game: preset.launchTest.game })}` : ''}</span></div>
       <div className="row subtabs">
         {([['order', 'Load order'], ['recommends', 'Recommends & avoid'], ['tips', 'Good to know'], ['text', 'Text']] as const).map(([k, l]) => (
-          <button key={k} className={tab === k ? 'primary' : ''} onClick={() => setTab(k)}>{l}</button>
+          <button key={k} className={tab === k ? 'primary' : ''} onClick={() => setTab(k)}>{t(l)}</button>
         ))}
       </div>
       <div className="author-grid">
         <section className="author-box">
           {tab === 'order' && (
             <>
-              <div className="small muted">Top = loaded last = its files win. Play's sizes and the choices are worked out from this list and your recommendations.</div>
+              <div className="small muted">{t('Top = loaded last = its files win. Play builds its sizes and choices from this list and your recommendations.')}</div>
               {entries.map((e, i) => (
                 <div key={`${e.pack}-${i}`} className={`author-row${same(e, preset.entries[i]) ? '' : ' changed'}`}>
                   <div><span className="muted small">{i + 1}</span> {e.target ? name(e.target) : <span className="muted">{e.pack}</span>}
@@ -991,64 +994,64 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
                       </select>
                     ) : e.pack}</div>}
                   </div>
-                  <div className="nowrap small"><a onClick={() => move(i, -1)}>↑</a> <a onClick={() => move(i, 1)}>↓</a> · <a onClick={() => setEntries(entries.filter((_, j) => j !== i))}>Take out</a></div>
+                  <div className="nowrap small"><a onClick={() => move(i, -1)}>↑</a> <a onClick={() => move(i, 1)}>↓</a> · <a onClick={() => setEntries(entries.filter((_, j) => j !== i))}>{t('Take out')}</a></div>
                 </div>
               ))}
               <div className="row">
-                <input list="author-mod-names" value={add} placeholder="Add a mod (it goes on top; move it where it belongs)" style={{ width: 360 }} onChange={(ev) => setAdd(ev.target.value)} />
-                <button disabled={!modNames.has(add)} onClick={() => { const m = data.index.mods.get(modNames.get(add)!)!; setEntries([...packsToAdd(m), ...entries]); setAdd('') }}>Add</button>
+                <input list="author-mod-names" value={add} placeholder={t('Add a mod (it goes on top, then move it)')} style={{ width: 360 }} onChange={(ev) => setAdd(ev.target.value)} />
+                <button disabled={!modNames.has(add)} onClick={() => { const m = data.index.mods.get(modNames.get(add)!)!; setEntries([...packsToAdd(m), ...entries]); setAdd('') }}>{t('Add')}</button>
               </div>
             </>
           )}
           {tab === 'recommends' && (
             <>
-              <h3>Recommended for this playset</h3>
-              <p className="small muted">Play's “Extended” size takes all of these; the editor offers them first.</p>
-              {recommends.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setRecommends(recommends.filter((_, j) => j !== i))}>Remove</a></div></div>)}
-              <h3 style={{ marginTop: 14 }}>Leave out</h3>
-              <p className="small muted">Never suggested for it, never in one of its sizes – with the reason players see.</p>
-              {avoid.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setAvoid(avoid.filter((_, j) => j !== i))}>Remove</a></div></div>)}
+              <h3>{t('Recommended for this playset')}</h3>
+              <p className="small muted">{t('Play’s Extended size includes all of these, and the editor offers them first.')}</p>
+              {recommends.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setRecommends(recommends.filter((_, j) => j !== i))}>{t('Remove')}</a></div></div>)}
+              <h3 style={{ marginTop: 14 }}>{t('Leave out')}</h3>
+              <p className="small muted">{t('Never suggested and never in a size. Players see your reason.')}</p>
+              {avoid.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setAvoid(avoid.filter((_, j) => j !== i))}>{t('Remove')}</a></div></div>)}
               <div className="row">
-                <select value={rec.kind} onChange={(ev) => setRec({ ...rec, kind: ev.target.value as 'recommends' | 'avoid' })}><option value="recommends">recommend</option><option value="avoid">leave out</option></select>
-                <input list="author-mod-names" value={rec.mod} placeholder="mod name" style={{ width: 260 }} onChange={(ev) => setRec({ ...rec, mod: ev.target.value })} />
-                <input value={rec.note} placeholder={rec.kind === 'avoid' ? 'why (needed)' : 'why (optional)'} style={{ width: 240 }} onChange={(ev) => setRec({ ...rec, note: ev.target.value })} />
+                <select value={rec.kind} onChange={(ev) => setRec({ ...rec, kind: ev.target.value as 'recommends' | 'avoid' })}><option value="recommends">{t('recommend')}</option><option value="avoid">{t('leave out')}</option></select>
+                <input list="author-mod-names" value={rec.mod} placeholder={t('mod name')} style={{ width: 260 }} onChange={(ev) => setRec({ ...rec, mod: ev.target.value })} />
+                <input value={rec.note} placeholder={rec.kind === 'avoid' ? t('why (needed)') : t('why (optional)')} style={{ width: 240 }} onChange={(ev) => setRec({ ...rec, note: ev.target.value })} />
                 <button disabled={!modNames.has(rec.mod) || (rec.kind === 'avoid' && !rec.note.trim())} onClick={() => {
                   const item = { target: { mod: modNames.get(rec.mod)! }, ...(rec.note.trim() ? { note: rec.note.trim() } : {}) }
                   if (rec.kind === 'avoid') setAvoid([...avoid, { ...item, note: rec.note.trim() }])
                   else setRecommends([...recommends, item])
                   setRec({ ...rec, mod: '', note: '' })
-                }}>Add</button>
+                }}>{t('Add')}</button>
               </div>
             </>
           )}
           {tab === 'tips' && (
             <>
-              <p className="small muted">Shown as “Good to know” on the playset's page and, for the mods a profile has, before it is played.</p>
-              {tips.map((t, i) => <div key={i} className="author-row"><div>{name(t.target)}<div className="small">{t.text}</div></div><div><a onClick={() => setTips(tips.filter((_, j) => j !== i))}>Remove</a></div></div>)}
+              <p className="small muted">{t('Shown as “Good to know” on the playset’s page and before a profile with the mod is played.')}</p>
+              {tips.map((x, i) => <div key={i} className="author-row"><div>{name(x.target)}<div className="small">{x.text}</div></div><div><a onClick={() => setTips(tips.filter((_, j) => j !== i))}>{t('Remove')}</a></div></div>)}
               <div className="row">
-                <input list="author-mod-names" value={tip.mod} placeholder="about which mod" style={{ width: 240 }} onChange={(ev) => setTip({ ...tip, mod: ev.target.value })} />
-                <input value={tip.text} placeholder="what players should know" style={{ width: 320 }} onChange={(ev) => setTip({ ...tip, text: ev.target.value })} />
-                <button disabled={!modNames.has(tip.mod) || !tip.text.trim()} onClick={() => { setTips([...tips, { target: { mod: modNames.get(tip.mod)! }, text: tip.text.trim() }]); setTip({ mod: '', text: '' }) }}>Add</button>
+                <input list="author-mod-names" value={tip.mod} placeholder={t('about which mod')} style={{ width: 240 }} onChange={(ev) => setTip({ ...tip, mod: ev.target.value })} />
+                <input value={tip.text} placeholder={t('what players should know')} style={{ width: 320 }} onChange={(ev) => setTip({ ...tip, text: ev.target.value })} />
+                <button disabled={!modNames.has(tip.mod) || !tip.text.trim()} onClick={() => { setTips([...tips, { target: { mod: modNames.get(tip.mod)! }, text: tip.text.trim() }]); setTip({ mod: '', text: '' }) }}>{t('Add')}</button>
               </div>
             </>
           )}
-          {tab === 'text' && <label className="field">What the playset is and how to play it (shown on its page)<textarea className="tall" value={text} onChange={(ev) => setText(ev.target.value)} /></label>}
+          {tab === 'text' && <label className="field">{t('What the playset is and how to play it (shown on its page)')}<textarea className="tall" value={text} onChange={(ev) => setText(ev.target.value)} /></label>}
           <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
         </section>
         <section className="author-box">
-          <h3>Before you save</h3>
-          {ops.length ? <p className="small">{ops.length} part{ops.length === 1 ? '' : 's'} changed</p> : <p className="small muted">Nothing changed yet.</p>}
-          {preset.launchTest && !same(entries, preset.entries) && <p className="small muted">The last launch test was with the old list, so “launch-tested” shows again only after the next test.</p>}
-          <p className="small muted">Players of this playset are asked before their profiles take your changes over; new profiles get them right away.</p>
-          <label className="field">Why (optional, shown with the change)<input value={why} onChange={(ev) => setWhy(ev.target.value)} /></label>
+          <h3>{t('Before you save')}</h3>
+          {ops.length ? <p className="small">{tn(ops.length, '{n} part changed', '{n} parts changed')}</p> : <p className="small muted">{t('Nothing changed yet.')}</p>}
+          {preset.launchTest && !same(entries, preset.entries) && <p className="small muted">{t('The launch test was done with the old list. “launch-tested” comes back after the next test.')}</p>}
+          <p className="small muted">{t('Existing profiles are asked before they take your changes. New profiles get them right away.')}</p>
+          <label className="field">{t('Why (optional, shown with the change)')}<input value={why} onChange={(ev) => setWhy(ev.target.value)} /></label>
           <div className="row">
             <button className="primary" disabled={busy || !ops.length} onClick={async () => {
               setBusy(true)
               const r = await window.api.authorPlayset(preset.id, ops, why)
               setBusy(false)
               setMsg(r.message)
-            }}>Save for everyone</button>
-            <button onClick={() => { setEntries(preset.entries); setRecommends(preset.recommends ?? []); setAvoid(preset.avoid ?? []); setTips((preset.tips ?? []).map((t) => ({ target: t.target, text: t.text }))); setText(preset.description ?? '') }}>Discard</button>
+            }}>{t('Save for everyone')}</button>
+            <button onClick={() => { setEntries(preset.entries); setRecommends(preset.recommends ?? []); setAvoid(preset.avoid ?? []); setTips((preset.tips ?? []).map((x) => ({ target: x.target, text: x.text }))); setText(preset.description ?? '') }}>{t('Discard')}</button>
           </div>
           {msg && <p className="small">{msg}</p>}
         </section>
@@ -1071,8 +1074,8 @@ function OwnEntries({ presets, mine, onClose }: { presets: Preset[]; mine: Set<s
   }
   return (
     <div className="content author-view">
-      <div className="small"><a onClick={onClose}>← Your mods</a></div>
-      <div className="author-head"><h2>Other playsets with your mods</h2><span className="muted">you change only your own entries</span></div>
+      <div className="small"><a onClick={onClose}>{t('← Your mods')}</a></div>
+      <div className="author-head"><h2>{t('Other playsets with your mods')}</h2><span className="muted">{t('you can change only your own mods')}</span></div>
       {msg && <p className="small callout">{msg}</p>}
       <div className="author-grid">
         <section className="author-box">
@@ -1081,31 +1084,31 @@ function OwnEntries({ presets, mine, onClose }: { presets: Preset[]; mine: Set<s
             const ids = [...new Set(own.map((e) => (e.target as { mod: string }).mod))]
             return (
               <div key={p.id} className="own-playset">
-                <div><b>{p.name}</b> <span className="small muted">{p.origin === 'community' ? 'shared by a player' : p.source.author ? `by ${p.source.author}` : p.origin} · {p.entries.length} entries, {own.length} yours</span></div>
+                <div><b>{p.name}</b> <span className="small muted">{p.origin === 'community' ? t('shared by a player') : p.source.author ? t('by {author}', { author: p.source.author }) : p.origin} · {tn(p.entries.length, '{n} entry', '{n} entries')}, {t('{n} yours', { n: own.length })}</span></div>
                 {ids.map((id) => {
                   const m = data.index.mods.get(id)
                   if (!m) return null
                   const packs = own.filter((e) => (e.target as { mod: string }).mod === id).map((e) => e.pack)
-                  const note = p.tips?.find((t) => 'mod' in t.target && t.target.mod === id)?.text ?? ''
+                  const note = p.tips?.find((x) => 'mod' in x.target && x.target.mod === id)?.text ?? ''
                   return (
                     <div key={id} className="author-row">
                       <div>{m.name}<div className="small muted">{packs.join(', ')}</div></div>
                       <div className="nowrap small">
                         {m.packs.length > 1 && (
                           <select value="" onChange={(ev) => ev.target.value && send(p, { own: { mod: id, packs: [ev.target.value] } })}>
-                            <option value="">Version ▾</option>
+                            <option value="">{t('Version ▾')}</option>
                             {m.packs.map((f) => <option key={f.file} value={f.file}>{f.file}</option>)}
                           </select>
                         )}{' '}
-                        <a onClick={() => confirm(`Take ${m.name} out of “${p.name}”?`) && send(p, { own: { mod: id, remove: true } })}>Take out</a> ·{' '}
-                        <a onClick={() => setNoting({ preset: p.id, mod: id, text: note })}>Note…</a>
+                        <a onClick={() => confirm(t('Take {mod} out of “{playset}”?', { mod: m.name, playset: p.name })) && send(p, { own: { mod: id, remove: true } })}>{t('Take out')}</a> ·{' '}
+                        <a onClick={() => setNoting({ preset: p.id, mod: id, text: note })}>{t('Note…')}</a>
                       </div>
                       {noting?.preset === p.id && noting.mod === id && (
                         <div className="row" style={{ gridColumn: '1 / -1' }}>
-                          <input value={noting.text} placeholder="What players of this list should know about it (empty removes your note)" style={{ flex: 1 }}
+                          <input value={noting.text} placeholder={t('What players of this list should know (empty removes the note)')} style={{ flex: 1 }}
                             onChange={(ev) => setNoting({ ...noting, text: ev.target.value })} />
-                          <button className="primary" onClick={async () => { await send(p, { note: { mod: id, text: noting.text } }); setNoting(null) }}>Save</button>
-                          <button onClick={() => setNoting(null)}>Cancel</button>
+                          <button className="primary" onClick={async () => { await send(p, { note: { mod: id, text: noting.text } }); setNoting(null) }}>{t('Save')}</button>
+                          <button onClick={() => setNoting(null)}>{t('Cancel')}</button>
                         </div>
                       )}
                     </div>
@@ -1116,14 +1119,14 @@ function OwnEntries({ presets, mine, onClose }: { presets: Preset[]; mine: Set<s
           })}
         </section>
         <section className="author-box">
-          <h3>Change it in every list at once</h3>
-          <p className="small muted">For one of your mods: every playset that still loads a file your mod no longer has gets its current files.</p>
+          <h3>{t('Change it in every list at once')}</h3>
+          <p className="small muted">{t('Every playset that still loads a file your mod no longer has gets its current files.')}</p>
           <div className="row">
             <select value={bulk} onChange={(ev) => setBulk(ev.target.value)}>
-              <option value="">Your mod…</option>
-              {myMods.map((m) => <option key={m.id} value={m.id}>{m.name}{stale(m).length ? ` – ${stale(m).length} with old files` : ''}</option>)}
+              <option value="">{t('Your mod…')}</option>
+              {myMods.map((m) => <option key={m.id} value={m.id}>{m.name}{stale(m).length ? ` (${t('{n} with old files', { n: stale(m).length })})` : ''}</option>)}
             </select>
-            <button disabled={!bulk} onClick={async () => { const r = await window.api.authorEdit(bulk, [{ currentPacks: true }]); setMsg(r.message) }}>Use its current files everywhere</button>
+            <button disabled={!bulk} onClick={async () => { const r = await window.api.authorEdit(bulk, [{ currentPacks: true }]); setMsg(r.message) }}>{t('Use its current files everywhere')}</button>
           </div>
         </section>
       </div>

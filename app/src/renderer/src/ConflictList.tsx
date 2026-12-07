@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { ConflictReport } from '@shared/conflicts'
+import { t, tn } from './i18n'
 
-const KIND_LABEL: Record<string, string> = {
-  db: 'database', text: 'texts', script: 'scripts', ui: 'UI images', audio: 'audio', texture: 'textures', model: 'models', other: 'other'
-}
+const kindLabel = (k: string): string => ({
+  db: t('database'), text: t('texts'), script: t('scripts'), ui: t('UI images'), audio: t('audio'), texture: t('textures'), model: t('models'), other: t('other')
+} as Record<string, string>)[k] ?? k
 
 type Report = ConflictReport & { unreadable: string[] }
 
@@ -20,27 +21,27 @@ export function ConflictList({ paths, orderNote }: { paths: string[]; orderNote:
     }
   }, [key])
 
-  if (paths.length < 2) return <p className="small muted">Fewer than two installed packs – nothing to compare.</p>
-  if (!report) return <p className="small muted">Reading {paths.length} packs…</p>
+  if (paths.length < 2) return <p className="small muted">{t('Fewer than two packs installed. Nothing to compare.')}</p>
+  if (!report) return <p className="small muted">{t('Reading {n} packs…', { n: paths.length })}</p>
 
   return (
     <div className="conflicts">
       {orderNote && <p className="small muted">{orderNote}</p>}
       {report.overlaps.length === 0 ? (
-        <p className="ok-text">No two packs contain the same file.</p>
+        <p className="ok-text">{t('No two packs contain the same file.')}</p>
       ) : (
         <ul>
           {report.overlaps.map((o) => (
             <li key={o.winner + o.loser}>
               <details>
                 <summary>
-                  <strong>{o.winner}</strong> overrides <strong>{o.loser}</strong> in {o.count} file{o.count === 1 ? '' : 's'}{' '}
+                  <strong>{o.winner}</strong> {t('overrides')} <strong>{o.loser}</strong> {tn(o.count, 'in {n} file', 'in {n} files')}{' '}
                   <span className="muted small">
-                    ({Object.entries(o.byKind).map(([k, n]) => `${n} ${KIND_LABEL[k] ?? k}`).join(', ')})
+                    ({Object.entries(o.byKind).map(([k, n]) => `${n} ${kindLabel(k)}`).join(', ')})
                   </span>
                 </summary>
                 <ul className="small muted">{o.samples.map((s) => <li key={s}><code>{s}</code></li>)}</ul>
-                {o.count > o.samples.length && <p className="small muted">…and {o.count - o.samples.length} more</p>}
+                {o.count > o.samples.length && <p className="small muted">{t('…and {n} more', { n: o.count - o.samples.length })}</p>}
               </details>
             </li>
           ))}
@@ -49,7 +50,7 @@ export function ConflictList({ paths, orderNote }: { paths: string[]; orderNote:
       {report.sharedTables.length > 0 && (
         <details>
           <summary className="small">
-            {report.sharedTables.length} pair{report.sharedTables.length === 1 ? '' : 's'} add rows to the same database tables (possible conflicts)
+            {tn(report.sharedTables.length, '{n} pair adds rows to the same database tables (possible conflict)', '{n} pairs add rows to the same database tables (possible conflicts)')}
           </summary>
           <ul className="small">
             {report.sharedTables.map((s) => (
@@ -58,7 +59,7 @@ export function ConflictList({ paths, orderNote }: { paths: string[]; orderNote:
           </ul>
         </details>
       )}
-      {report.unreadable.length > 0 && <p className="small warn-text">Could not read: {report.unreadable.join(', ')}</p>}
+      {report.unreadable.length > 0 && <p className="small warn-text">{t('Could not read: {files}', { files: report.unreadable.join(', ') })}</p>}
     </div>
   )
 }

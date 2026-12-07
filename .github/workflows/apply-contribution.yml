@@ -102,6 +102,7 @@ jobs:
             python curator/apply_contribution.py --refresh-steam
             python curator/fetch_community.py
             python curator/build_catalog.py
+            git add translations 2>/dev/null || true
             git add curator/community.json curator/authors.json catalog/catalog.json curator/raw/steam_items.json curator/raw/steam_creators.json
             git add curator/raw/community_setups.json curator/raw/votes.json curator/raw/uses.json curator/raw/flags.json curator/raw/hints.json curator/raw/author_pictures.json 2>/dev/null || true
             git diff --cached --quiet || git commit -m "Apply contributions:$(echo "$applied" | sed 's/ / #/g')"

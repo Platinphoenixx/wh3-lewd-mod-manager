@@ -1,0 +1,4279 @@
+{
+ "strings": {
+  "… and {n} more lines (all in the report)": [
+   "InstallView.tsx"
+  ],
+  "…and {n} more": [
+   "ConflictList.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "…and shares files with {n} more mods": [
+   "OwnMods.tsx"
+  ],
+  "“Set it for me” changes only that line, and only while the game is closed.": [
+   "Hints.tsx"
+  ],
+  "({off} of its mods off, {added} added)": [
+   "ImportDialog.tsx"
+  ],
+  "(default)": [
+   "look.tsx"
+  ],
+  "(for mod authors: your banner, picture and works; as a maintainer you can try it as any author)": [
+   "look.tsx"
+  ],
+  "(for mod authors: your banner, picture and works)": [
+   "look.tsx"
+  ],
+  "(for screenshots and streams)": [
+   "look.tsx"
+  ],
+  "(installed as {pack})": [
+   "InstallPanel.tsx"
+  ],
+  "{a} and {b} do not go together": [
+   "CommunityView.tsx"
+  ],
+  "{a} changes {who}'s look by stage": [
+   "CommunityView.tsx"
+  ],
+  "{a} does not start": [
+   "CommunityView.tsx"
+  ],
+  "{a} game · {b} in data · {c} Workshop": [
+   "InstallView.tsx"
+  ],
+  "{a} is avoided in a setup": [
+   "CommunityView.tsx"
+  ],
+  "{a} is older than the last big game update": [
+   "CommunityView.tsx"
+  ],
+  "{a} is replaced by {b}": [
+   "CommunityView.tsx"
+  ],
+  "{a} loads above {b}": [
+   "CommunityView.tsx"
+  ],
+  "{a} needs {b}": [
+   "CommunityView.tsx"
+  ],
+  "{a} of {b}": [
+   "CatalogView.tsx"
+  ],
+  "{by} changes how {character} looks by stage. These only show before her first stage.": [
+   "Suggestions.tsx"
+  ],
+  "{by} changes how {character} looks by stage. Those marked “Until her first stage” only show before it.": [
+   "Suggestions.tsx"
+  ],
+  "{by} gives her a new model at each corruption stage. Nothing to install.": [
+   "PlayView.tsx"
+  ],
+  "{by} gives her a new model at each of {n} corruption stages. Nothing to install.": [
+   "PlayView.tsx"
+  ],
+  "{done} of {n} translated": [
+   "Translate.tsx"
+  ],
+  "{factions} · the game's own campaign": [
+   "PlayWith.tsx"
+  ],
+  "{found} in this playset · {n} more in the catalog": [
+   "ProfileEditor.tsx"
+  ],
+  "{found} of {n} mods": [
+   "ProfileEditor.tsx"
+  ],
+  "{found} of {n} to install": [
+   "ProfileEditor.tsx"
+  ],
+  "{guides} guides and templates, {shared} shared by players. You can change only your own mods in them: their files, take them out or add a note.": [
+   "Author.tsx"
+  ],
+  "{installed} installed · {other} other version · {missing} missing": [
+   "ProfilesView.tsx"
+  ],
+  "{message} (copied from your folders)": [
+   "InstallPanel.tsx"
+  ],
+  "{message} (moved from your folders)": [
+   "InstallPanel.tsx"
+  ],
+  "{mod} has its own look for {who}": [
+   "PlayView.tsx"
+  ],
+  "{mod} is in “{playset}”.": [
+   "ModActions.tsx"
+  ],
+  "{mod} mostly until her first corruption stage, then {looks}.": [
+   "PlayView.tsx"
+  ],
+  "{mod} until her first corruption stage, then {looks}.": [
+   "PlayView.tsx"
+  ],
+  "{mod}: {done} of {n} Workshop item installed.": [
+   "ModActions.tsx"
+  ],
+  "{mod}: {done} of {n} Workshop items installed.": [
+   "ModActions.tsx"
+  ],
+  "{n} broken": [
+   "ModDetail.tsx"
+  ],
+  "{n} change not saved yet": [
+   "Author.tsx"
+  ],
+  "{n} changes not saved yet": [
+   "Author.tsx"
+  ],
+  "{n} creator made these mods.": [
+   "Creators.tsx"
+  ],
+  "{n} creators made these mods.": [
+   "Creators.tsx"
+  ],
+  "{n} entries": [
+   "Author.tsx"
+  ],
+  "{n} entry": [
+   "Author.tsx"
+  ],
+  "{n} extra": [
+   "ProfilesView.tsx"
+  ],
+  "{n} extras": [
+   "ProfilesView.tsx"
+  ],
+  "{n} file": [
+   "SettingsView.tsx"
+  ],
+  "{n} files": [
+   "SettingsView.tsx"
+  ],
+  "{n} hint": [
+   "Hints.tsx"
+  ],
+  "{n} hints": [
+   "Hints.tsx"
+  ],
+  "{n} in the last start": [
+   "InstallView.tsx"
+  ],
+  "{n} item · one click": [
+   "InstallPanel.tsx"
+  ],
+  "{n} items · one click": [
+   "InstallPanel.tsx"
+  ],
+  "{n} kept": [
+   "PlayView.tsx"
+  ],
+  "{n} missing": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mod": [
+   "Author.tsx",
+   "ImportDialog.tsx",
+   "InstallView.tsx",
+   "PlayView.tsx",
+   "ProfileEditor.tsx",
+   "ProfilesView.tsx",
+   "look.tsx"
+  ],
+  "{n} mod · in your browser": [
+   "InstallPanel.tsx"
+  ],
+  "{n} mod · your account": [
+   "InstallPanel.tsx"
+  ],
+  "{n} mod changes game data and is older than the last major game update, {date}.": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mod is not installed yet.": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mod of this playset is not fully installed:": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mod of this playset not installed": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mod to get": [
+   "InstallPanel.tsx"
+  ],
+  "{n} mods": [
+   "Author.tsx",
+   "ImportDialog.tsx",
+   "InstallView.tsx",
+   "PlayView.tsx",
+   "PlayWith.tsx",
+   "ProfileEditor.tsx",
+   "ProfilesView.tsx",
+   "look.tsx"
+  ],
+  "{n} mods · {date}": [
+   "SettingsView.tsx"
+  ],
+  "{n} mods · in your browser": [
+   "InstallPanel.tsx"
+  ],
+  "{n} mods · your account": [
+   "InstallPanel.tsx"
+  ],
+  "{n} mods are not installed yet.": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mods change game data and are older than the last major game update, {date}.": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mods of this playset are not fully installed:": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mods of this playset not installed": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mods that fit {name}.": [
+   "Suggestions.tsx"
+  ],
+  "{n} mods to get": [
+   "InstallPanel.tsx"
+  ],
+  "{n} mods; in the file, not in the Discord version": [
+   "ReportDialog.tsx"
+  ],
+  "{n} mods: {known} in the catalog, {own} of your own.": [
+   "ImportDialog.tsx"
+  ],
+  "{n} more option": [
+   "Suggestions.tsx"
+  ],
+  "{n} more options": [
+   "Suggestions.tsx"
+  ],
+  "{n} not installed": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} of your own": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} open": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} pack": [
+   "InstallView.tsx",
+   "SettingsView.tsx"
+  ],
+  "{n} pack in the data folder": [
+   "InstallView.tsx"
+  ],
+  "{n} packs": [
+   "InstallView.tsx",
+   "SettingsView.tsx"
+  ],
+  "{n} packs in the data folder": [
+   "InstallView.tsx"
+  ],
+  "{n} pair adds rows to the same database tables (possible conflict)": [
+   "ConflictList.tsx"
+  ],
+  "{n} pairs add rows to the same database tables (possible conflicts)": [
+   "ConflictList.tsx"
+  ],
+  "{n} part changed": [
+   "Author.tsx"
+  ],
+  "{n} parts changed": [
+   "Author.tsx"
+  ],
+  "{n} picked": [
+   "PlayView.tsx"
+  ],
+  "{n} player thinks it is wrong.": [
+   "Author.tsx"
+  ],
+  "{n} player uses it": [
+   "CommunityView.tsx",
+   "PlayView.tsx"
+  ],
+  "{n} players think it is wrong.": [
+   "Author.tsx"
+  ],
+  "{n} players use it": [
+   "CommunityView.tsx",
+   "PlayView.tsx"
+  ],
+  "{n} playset": [
+   "PlayView.tsx"
+  ],
+  "{n} playsets": [
+   "PlayView.tsx"
+  ],
+  "{n} ready-made playset": [
+   "PlayWith.tsx"
+  ],
+  "{n} ready-made playsets": [
+   "PlayWith.tsx"
+  ],
+  "{n} special case: the template uses these mods together": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} special cases: the template uses these mods together": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} stage look, nothing to install": [
+   "Suggestions.tsx"
+  ],
+  "{n} stage looks, nothing to install": [
+   "Suggestions.tsx"
+  ],
+  "{n} suggested": [
+   "Suggestions.tsx"
+  ],
+  "{n} switched off": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} switched off (not loaded or installed)": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} waiting for review": [
+   "App.tsx"
+  ],
+  "{n} warning": [
+   "Author.tsx"
+  ],
+  "{n} warnings": [
+   "Author.tsx"
+  ],
+  "{n} with issues": [
+   "ModDetail.tsx"
+  ],
+  "{n} with old files": [
+   "Author.tsx"
+  ],
+  "{n} works": [
+   "ModDetail.tsx"
+  ],
+  "{n} yours": [
+   "Author.tsx"
+  ],
+  "{name} (community fix)": [
+   "ProfileEditor.tsx"
+  ],
+  "{name} looks after their mods in this app. Click for their page.": [
+   "Author.tsx"
+  ],
+  "{name} overrides {n} of its files": [
+   "OwnMods.tsx"
+  ],
+  "{name}, Exalted": [
+   "Author.tsx"
+  ],
+  "{name}'s look:": [
+   "PlayView.tsx"
+  ],
+  "{names} need this mod and would not work without it.": [
+   "ProfileEditor.tsx"
+  ],
+  "{names} needs this mod and would not work without it.": [
+   "ProfileEditor.tsx"
+  ],
+  "{note}; some go together": [
+   "Suggestions.tsx"
+  ],
+  "{p}% of players: it worked": [
+   "PlayView.tsx"
+  ],
+  "{role}, playing {who}": [
+   "PlayWith.tsx"
+  ],
+  "{role}, when you meet {who}": [
+   "PlayWith.tsx"
+  ],
+  "{who} without it": [
+   "PlayWith.tsx"
+  ],
+  "•": [
+   "Notices.tsx"
+  ],
+  "← Close": [
+   "Author.tsx"
+  ],
+  "← Your mods": [
+   "Author.tsx"
+  ],
+  "+ {n} it needs": [
+   "ModActions.tsx"
+  ],
+  "+ Link": [
+   "Author.tsx"
+  ],
+  "+ Pack file": [
+   "Author.tsx"
+  ],
+  "+{n} more": [
+   "Creators.tsx"
+  ],
+  "▲ {n} worked": [
+   "CommunityView.tsx"
+  ],
+  "▲ {up} players say it worked · ▼ {down}": [
+   "PlayWith.tsx"
+  ],
+  "▲ {up} worked · ▼ {down} didn't": [
+   "PlayView.tsx"
+  ],
+  "▼ {n} didn't": [
+   "CommunityView.tsx"
+  ],
+  "★": [
+   "Notices.tsx"
+  ],
+  "✓": [
+   "Notices.tsx"
+  ],
+  "✓ Added": [
+   "ProfileCheck.tsx"
+  ],
+  "✓ You are {names} ({n} mod).": [
+   "Author.tsx"
+  ],
+  "✓ You are {names} ({n} mods).": [
+   "Author.tsx"
+  ],
+  "✕": [
+   "Notices.tsx"
+  ],
+  "A changed hint counts as not checked until a maintainer looks again.": [
+   "Hints.tsx"
+  ],
+  "A community guide's list. The order follows the guide and is not tested as a whole.": [
+   "ProfilesView.tsx"
+  ],
+  "a crash in the campaign": [
+   "CommunityView.tsx"
+  ],
+  "A few turns": [
+   "FlagDialog.tsx"
+  ],
+  "A full list someone played with. The load order is tested.": [
+   "ProfilesView.tsx"
+  ],
+  "A link that shows it (optional)": [
+   "FlagDialog.tsx"
+  ],
+  "A long campaign": [
+   "FlagDialog.tsx"
+  ],
+  "a maintainer corrected its name or character": [
+   "CommunityView.tsx"
+  ],
+  "A new look": [
+   "look.tsx"
+  ],
+  "a player": [
+   "Hints.tsx"
+  ],
+  "A yes or no changes the catalog right away. You are never asked twice.": [
+   "Author.tsx"
+  ],
+  "abandoned": [
+   "Author.tsx"
+  ],
+  "About": [
+   "Author.tsx"
+  ],
+  "About {mod}": [
+   "PlayWith.tsx"
+  ],
+  "about which mod": [
+   "Author.tsx"
+  ],
+  "above": [
+   "Author.tsx"
+  ],
+  "Accept": [
+   "Author.tsx"
+  ],
+  "Accept labels it “accepted” and the workflow adds it to the catalog. Reject closes the issue with your reason.": [
+   "ReviewView.tsx"
+  ],
+  "Accept: add it to the catalog": [
+   "ReviewView.tsx"
+  ],
+  "Accept: mark it as checked": [
+   "ReviewView.tsx"
+  ],
+  "Accept: mark it as reviewed": [
+   "ReviewView.tsx"
+  ],
+  "Accept: offer the fix in the app": [
+   "ReviewView.tsx"
+  ],
+  "Accepted #{n}. It is in the catalog in a few minutes.": [
+   "ReviewView.tsx"
+  ],
+  "Add": [
+   "Author.tsx",
+   "ModActions.tsx",
+   "ProfileCheck.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Add \"{name}\" to the key of {author}? Mods under that name become theirs too. The key stays the same.": [
+   "Author.tsx"
+  ],
+  "Add {mod} to": [
+   "ModActions.tsx"
+  ],
+  "Add {n}": [
+   "Suggestions.tsx"
+  ],
+  "Add a mod (it goes on top, then move it)": [
+   "Author.tsx"
+  ],
+  "Add a mod of your own": [
+   "OwnMods.tsx"
+  ],
+  "Add anyway": [
+   "ModActions.tsx"
+  ],
+  "Add file…": [
+   "InstallPanel.tsx"
+  ],
+  "Add folder…": [
+   "SettingsView.tsx"
+  ],
+  "add it": [
+   "OwnMods.tsx"
+  ],
+  "Add more": [
+   "Suggestions.tsx"
+  ],
+  "Add the {n} suggested": [
+   "Suggestions.tsx"
+  ],
+  "Add the {n} you picked": [
+   "ProfileCheck.tsx"
+  ],
+  "Add the fix's file…": [
+   "InstallPanel.tsx"
+  ],
+  "Add to playset": [
+   "ModActions.tsx"
+  ],
+  "Added as the same person: {names}. Take a name off (×) if it is someone else.": [
+   "Author.tsx"
+  ],
+  "Added automatically and not reviewed yet. Requirements may be missing.": [
+   "ModDetail.tsx"
+  ],
+  "Added by you": [
+   "ProfileEditor.tsx"
+  ],
+  "Added to {name}": [
+   "PlayView.tsx"
+  ],
+  "Added to the full campaign with what it needs": [
+   "PlayWith.tsx"
+  ],
+  "Adds {mod}": [
+   "PlayView.tsx"
+  ],
+  "adult, sign-in needed": [
+   "ModDetail.tsx"
+  ],
+  "All": [
+   "Translate.tsx"
+  ],
+  "All {n}": [
+   "CatalogView.tsx"
+  ],
+  "All {n} setups": [
+   "PlayView.tsx"
+  ],
+  "All installed": [
+   "ProfileEditor.tsx"
+  ],
+  "already installed": [
+   "PlayView.tsx"
+  ],
+  "already set": [
+   "Hints.tsx"
+  ],
+  "also adds {names}": [
+   "ProfileEditor.tsx"
+  ],
+  "Also adds: {names}": [
+   "ProfileEditor.tsx"
+  ],
+  "Also as {names}": [
+   "PlayView.tsx",
+   "PlayWith.tsx"
+  ],
+  "Also by the same maker": [
+   "OtherApps.tsx"
+  ],
+  "Also by the same maker: {name}": [
+   "OtherApps.tsx"
+  ],
+  "Also known as {names}.": [
+   "Author.tsx"
+  ],
+  "Also listed as (mods not on their key yet):": [
+   "Author.tsx"
+  ],
+  "Also yours?": [
+   "Author.tsx"
+  ],
+  "Alternative to {names}. Use only one.": [
+   "ProfileEditor.tsx"
+  ],
+  "and {n} more": [
+   "Creators.tsx"
+  ],
+  "and paste its link here.": [
+   "ProfileEditor.tsx"
+  ],
+  "and the community fix": [
+   "PlayView.tsx"
+  ],
+  "anonymous": [
+   "PlayView.tsx"
+  ],
+  "Anonymous (or a nickname)": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Another colour": [
+   "Author.tsx"
+  ],
+  "Apply these {n} choices": [
+   "Suggestions.tsx"
+  ],
+  "Apply this choice": [
+   "Suggestions.tsx"
+  ],
+  "Assets": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "at least {level}": [
+   "Author.tsx"
+  ],
+  "audio": [
+   "ConflictList.tsx"
+  ],
+  "Author": [
+   "Author.tsx"
+  ],
+  "Author…": [
+   "Author.tsx"
+  ],
+  "Authors with a key (their own page)": [
+   "look.tsx"
+  ],
+  "auto": [
+   "ProfileEditor.tsx"
+  ],
+  "Back": [
+   "PlayView.tsx",
+   "Translate.tsx"
+  ],
+  "Back to the start": [
+   "PageGuard.tsx"
+  ],
+  "Base": [
+   "PlayView.tsx"
+  ],
+  "Base game": [
+   "PlayView.tsx",
+   "PlayWith.tsx"
+  ],
+  "Base game script": [
+   "InstallView.tsx"
+  ],
+  "based on": [
+   "ReviewView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Before you save": [
+   "Author.tsx"
+  ],
+  "Begin": [
+   "PlayView.tsx"
+  ],
+  "below": [
+   "Author.tsx"
+  ],
+  "beta": [
+   "Author.tsx"
+  ],
+  "Between installed mods": [
+   "InstallView.tsx"
+  ],
+  "Blur images": [
+   "look.tsx"
+  ],
+  "Broken": [
+   "ContributeDialog.tsx"
+  ],
+  "Broken or incomplete list": [
+   "ReviewView.tsx"
+  ],
+  "Bronze (as now)": [
+   "look.tsx"
+  ],
+  "Browse all {n}": [
+   "ProfileEditor.tsx",
+   "Suggestions.tsx"
+  ],
+  "browser": [
+   "InstallPanel.tsx"
+  ],
+  "builds on": [
+   "Author.tsx"
+  ],
+  "Built": [
+   "SettingsView.tsx"
+  ],
+  "Built from the mod page: the mod and everything it requires.": [
+   "ProfilesView.tsx"
+  ],
+  "Built on {name}": [
+   "ProfileEditor.tsx"
+  ],
+  "by": [
+   "ModDetail.tsx"
+  ],
+  "by {author}": [
+   "Author.tsx"
+  ],
+  "by {name}": [
+   "PlayWith.tsx"
+  ],
+  "by hand": [
+   "ModActions.tsx"
+  ],
+  "Campaign": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Campaigns": [
+   "App.tsx",
+   "PlayView.tsx",
+   "PlayWith.tsx"
+  ],
+  "Cancel": [
+   "Author.tsx",
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "FlagDialog.tsx",
+   "Hints.tsx",
+   "ReviewView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Catalog": [
+   "ReportDialog.tsx",
+   "SettingsView.tsx"
+  ],
+  "Catalog updates": [
+   "SettingsView.tsx"
+  ],
+  "change": [
+   "ContributeDialog.tsx"
+  ],
+  "Change": [
+   "Hints.tsx"
+  ],
+  "Change it in every list at once": [
+   "Author.tsx"
+  ],
+  "Change the text…": [
+   "ReviewView.tsx"
+  ],
+  "Change your hint": [
+   "Hints.tsx"
+  ],
+  "Change…": [
+   "Author.tsx"
+  ],
+  "Changes colours, ornaments, a few headings and pictures. Nothing else.": [
+   "look.tsx"
+  ],
+  "Changes game data and is older than the last major game update.": [
+   "ProfileEditor.tsx"
+  ],
+  "Changes nothing for others until a maintainer decides.": [
+   "ProfileCheck.tsx"
+  ],
+  "Character": [
+   "CatalogView.tsx"
+  ],
+  "Characters / factions": [
+   "ContributeDialog.tsx"
+  ],
+  "Characters, units and buildings": [
+   "PlayView.tsx"
+  ],
+  "Check": [
+   "ProfileEditor.tsx"
+  ],
+  "Check again": [
+   "Hints.tsx"
+  ],
+  "Check now": [
+   "Author.tsx"
+  ],
+  "checked and most helpful first": [
+   "Hints.tsx"
+  ],
+  "Checked before you play a playset with this mod.": [
+   "Hints.tsx"
+  ],
+  "checked by a maintainer": [
+   "Hints.tsx",
+   "PlayWith.tsx"
+  ],
+  "Checked by a maintainer. You need these files yourself.": [
+   "PlayView.tsx"
+  ],
+  "checked by its author, the rule stays": [
+   "CommunityView.tsx"
+  ],
+  "checked, the rule stays": [
+   "CommunityView.tsx"
+  ],
+  "Checking…": [
+   "SettingsView.tsx"
+  ],
+  "Choices": [
+   "ProfileEditor.tsx"
+  ],
+  "Choose a .twmods file…": [
+   "ImportDialog.tsx"
+  ],
+  "Choose a folder with mod downloads": [
+   "SettingsView.tsx"
+  ],
+  "Choose a Proton folder (it has a file called \"proton\")": [
+   "SettingsView.tsx"
+  ],
+  "Choose file…": [
+   "OwnMods.tsx"
+  ],
+  "Choose folder…": [
+   "SettingsView.tsx"
+  ],
+  "Choose Proton folder…": [
+   "SettingsView.tsx"
+  ],
+  "choose the file in the LoversLab window": [
+   "InstallPanel.tsx"
+  ],
+  "choose…": [
+   "ContributeDialog.tsx"
+  ],
+  "Claim your mods yourself": [
+   "Author.tsx"
+  ],
+  "Clear": [
+   "ProfileEditor.tsx"
+  ],
+  "Clear filters ({n})": [
+   "CatalogView.tsx"
+  ],
+  "Click “Check now”. The app reads your profile and the pages of your mods in the catalog.": [
+   "Author.tsx"
+  ],
+  "Close": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx",
+   "Notices.tsx",
+   "ShareDialog.tsx",
+   "TitleBar.tsx"
+  ],
+  "Close (Esc)": [
+   "Author.tsx",
+   "ModDetail.tsx"
+  ],
+  "Close picture (Esc)": [
+   "ModDetail.tsx"
+  ],
+  "Close, not a real report": [
+   "ReviewView.tsx"
+  ],
+  "Closed #{n}.": [
+   "ReviewView.tsx"
+  ],
+  "Closest list:": [
+   "ImportDialog.tsx"
+  ],
+  "Code, e.g. de or pt-BR": [
+   "Translate.tsx"
+  ],
+  "Collection": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Colours and pictures": [
+   "SettingsView.tsx"
+  ],
+  "Comes along: {list}": [
+   "ModActions.tsx"
+  ],
+  "Comes with {name} and is switched on with it": [
+   "ProfileEditor.tsx"
+  ],
+  "Community": [
+   "App.tsx",
+   "CommunityView.tsx"
+  ],
+  "Community favourite": [
+   "PlayView.tsx"
+  ],
+  "Community fixes in this playset": [
+   "InstallPanel.tsx"
+  ],
+  "Community guides": [
+   "ProfilesView.tsx"
+  ],
+  "Community notes": [
+   "ModDetail.tsx"
+  ],
+  "Community:": [
+   "ModDetail.tsx"
+  ],
+  "Compared in alphabetical order. In a playset, its load order decides.": [
+   "InstallView.tsx"
+  ],
+  "Confirm": [
+   "Author.tsx"
+  ],
+  "Conflicts in this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "conflicts with {names}": [
+   "ProfileEditor.tsx"
+  ],
+  "Conflicts with: {names}": [
+   "ProfileEditor.tsx"
+  ],
+  "Content": [
+   "CatalogView.tsx"
+  ],
+  "content missing or broken": [
+   "CommunityView.tsx"
+  ],
+  "Content missing or broken": [
+   "App.tsx"
+  ],
+  "Continue": [
+   "App.tsx"
+  ],
+  "Contributions": [
+   "SettingsView.tsx"
+  ],
+  "copied": [
+   "CommunityView.tsx"
+  ],
+  "Copy": [
+   "Author.tsx"
+  ],
+  "Copy for Discord": [
+   "ReportDialog.tsx"
+  ],
+  "Copy for sending": [
+   "ContributeDialog.tsx"
+  ],
+  "Copy full report": [
+   "ReportDialog.tsx"
+  ],
+  "Copy the file into the game (your folder stays as it is)": [
+   "SettingsView.tsx"
+  ],
+  "Correct information": [
+   "ContributeDialog.tsx"
+  ],
+  "Correction": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
+  ],
+  "could not be read": [
+   "Hints.tsx"
+  ],
+  "Could not download this language. Check your connection and try again.": [
+   "Translate.tsx"
+  ],
+  "Could not look in your folders (Settings → Files you already have).": [
+   "InstallPanel.tsx"
+  ],
+  "Could not read: {files}": [
+   "ConflictList.tsx"
+  ],
+  "Could not read: {folders}.": [
+   "InstallPanel.tsx"
+  ],
+  "Could not send it ({error}). Try again later or use “Open as GitHub issue”.": [
+   "ContributeDialog.tsx"
+  ],
+  "Could not start: {error}": [
+   "App.tsx"
+  ],
+  "Crash at start": [
+   "App.tsx"
+  ],
+  "Crash in the campaign": [
+   "App.tsx"
+  ],
+  "Create author key": [
+   "Author.tsx"
+  ],
+  "Create playset": [
+   "ImportDialog.tsx"
+  ],
+  "Creator": [
+   "Creators.tsx"
+  ],
+  "Custom battle": [
+   "ReportDialog.tsx"
+  ],
+  "data": [
+   "InstallView.tsx"
+  ],
+  "data folder": [
+   "OwnMods.tsx"
+  ],
+  "database": [
+   "ConflictList.tsx"
+  ],
+  "Decide": [
+   "Suggestions.tsx"
+  ],
+  "Decided #{n}. It is in the catalog in a few minutes.": [
+   "ReviewView.tsx"
+  ],
+  "Delete": [
+   "Hints.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Delete the playset “{name}”?": [
+   "ProfileEditor.tsx"
+  ],
+  "description": [
+   "ContributeDialog.tsx"
+  ],
+  "Description (shown on the mod's page)": [
+   "Author.tsx"
+  ],
+  "details": [
+   "PlayView.tsx"
+  ],
+  "Details": [
+   "App.tsx",
+   "PlayView.tsx",
+   "PlayWith.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Details (what happened, which other mods, tips)": [
+   "ContributeDialog.tsx"
+  ],
+  "Did “{playset}” work for you? Your answer counts for “{list}” in Campaigns.": [
+   "App.tsx"
+  ],
+  "Differences from the base list": [
+   "ReportDialog.tsx"
+  ],
+  "Discard": [
+   "Author.tsx"
+  ],
+  "Discord": [
+   "CatalogView.tsx",
+   "ModActions.tsx"
+  ],
+  "Discord · download by hand": [
+   "PlayView.tsx"
+  ],
+  "Discord and other pages": [
+   "InstallPanel.tsx"
+  ],
+  "Discord version copied": [
+   "ReportDialog.tsx"
+  ],
+  "DLC": [
+   "PlayView.tsx"
+  ],
+  "DLC: {name}": [
+   "PlayWith.tsx"
+  ],
+  "does not work with": [
+   "Author.tsx"
+  ],
+  "Does not work with {names}": [
+   "PlayWith.tsx"
+  ],
+  "done": [
+   "ProfileEditor.tsx"
+  ],
+  "Done": [
+   "Notices.tsx"
+  ],
+  "Down": [
+   "ProfileEditor.tsx"
+  ],
+  "Download": [
+   "Hints.tsx",
+   "InstallPanel.tsx",
+   "ModActions.tsx",
+   "ProfilesView.tsx"
+  ],
+  "Download all": [
+   "InstallPanel.tsx"
+  ],
+  "Download all missing LoversLab mods of a playset in one go": [
+   "SettingsView.tsx"
+  ],
+  "Download by hand": [
+   "PlayView.tsx"
+  ],
+  "Download the file there, then add it here or drop it onto this window.": [
+   "InstallPanel.tsx"
+  ],
+  "Download the new one instead": [
+   "InstallPanel.tsx"
+  ],
+  "Download the new version when my copy is older than the one on the mod’s page": [
+   "SettingsView.tsx"
+  ],
+  "Downloaded and switched on.": [
+   "OwnMods.tsx"
+  ],
+  "downloading": [
+   "CatalogView.tsx",
+   "ModDetail.tsx"
+  ],
+  "downloading…": [
+   "InstallPanel.tsx"
+  ],
+  "Downloading…": [
+   "Translate.tsx"
+  ],
+  "Downloads": [
+   "SettingsView.tsx"
+  ],
+  "Drag a playset to move it.": [
+   "ProfilesView.tsx"
+  ],
+  "Drop .pack, .7z, .zip or .rar files on this window, or:": [
+   "OwnMods.tsx"
+  ],
+  "Drop .pack, .7z, .zip or .rar files to install them": [
+   "App.tsx"
+  ],
+  "Duplicate of an existing setup or entry": [
+   "ReviewView.tsx"
+  ],
+  "e.g. {v}": [
+   "ContributeDialog.tsx"
+  ],
+  "e.g. Alarielle, Miao Ying": [
+   "ContributeDialog.tsx"
+  ],
+  "e.g. take both packs from the post instead of the Workshop ones": [
+   "ContributeDialog.tsx"
+  ],
+  "e.g. turn 160, corruption stage 7": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "e.g. turn 40, after building the temple": [
+   "ReportDialog.tsx"
+  ],
+  "early game": [
+   "ProfilesView.tsx"
+  ],
+  "Edit": [
+   "Author.tsx"
+  ],
+  "Edit your notes": [
+   "CommunityView.tsx"
+  ],
+  "Edit your page": [
+   "Author.tsx"
+  ],
+  "Edit your shared setup": [
+   "CommunityView.tsx"
+  ],
+  "editing as its author": [
+   "Author.tsx"
+  ],
+  "entry {id}": [
+   "ProfileEditor.tsx"
+  ],
+  "Error": [
+   "Notices.tsx"
+  ],
+  "Essentials": [
+   "ReportDialog.tsx"
+  ],
+  "Every playset that still loads a file your mod no longer has gets its current files.": [
+   "Author.tsx"
+  ],
+  "every size from Essentials": [
+   "PlayWith.tsx"
+  ],
+  "Everything": [
+   "PlayWith.tsx",
+   "ReportDialog.tsx"
+  ],
+  "Everything goes to the catalog on GitHub and reaches every player with the next update.": [
+   "CommunityView.tsx"
+  ],
+  "Everything in this playset is installed.": [
+   "InstallPanel.tsx"
+  ],
+  "Everything is translated.": [
+   "Translate.tsx"
+  ],
+  "Exalted": [
+   "Author.tsx",
+   "look.tsx"
+  ],
+  "Existing profiles are asked before they take your changes. New profiles get them right away.": [
+   "Author.tsx"
+  ],
+  "Extended and Everything": [
+   "PlayWith.tsx"
+  ],
+  "extends": [
+   "CommunityView.tsx"
+  ],
+  "Extends": [
+   "ModDetail.tsx"
+  ],
+  "External": [
+   "ProfileEditor.tsx"
+  ],
+  "failed": [
+   "InstallPanel.tsx"
+  ],
+  "Features": [
+   "ModDetail.tsx"
+  ],
+  "Feedback": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
+  ],
+  "Fewer": [
+   "CatalogView.tsx"
+  ],
+  "Fewer options": [
+   "Suggestions.tsx"
+  ],
+  "Fewer than two packs installed. Nothing to compare.": [
+   "ConflictList.tsx"
+  ],
+  "File": [
+   "ProfileEditor.tsx"
+  ],
+  "files / packs": [
+   "ContributeDialog.tsx"
+  ],
+  "Files you already have": [
+   "SettingsView.tsx"
+  ],
+  "Find a mod or pack file in this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "Finished a campaign": [
+   "ContributeDialog.tsx"
+  ],
+  "Fix": [
+   "Author.tsx",
+   "CommunityView.tsx",
+   "ContributeDialog.tsx"
+  ],
+  "Fix for a mod": [
+   "ReviewView.tsx"
+  ],
+  "Fix from the community": [
+   "PlayWith.tsx"
+  ],
+  "fix installed": [
+   "InstallPanel.tsx"
+  ],
+  "Fixes and translations": [
+   "PlayView.tsx"
+  ],
+  "Flag": [
+   "Author.tsx",
+   "CommunityView.tsx"
+  ],
+  "Flag as wrong": [
+   "FlagDialog.tsx"
+  ],
+  "Flag as wrong…": [
+   "FlagDialog.tsx"
+  ],
+  "Folder": [
+   "InstallView.tsx"
+  ],
+  "Folders with mod downloads (packs or archives). Installing takes a file from here before downloading it.": [
+   "SettingsView.tsx"
+  ],
+  "for": [
+   "ReviewView.tsx"
+  ],
+  "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
+   "SettingsView.tsx"
+  ],
+  "For mod authors": [
+   "SettingsView.tsx"
+  ],
+  "For your character": [
+   "ProfileEditor.tsx"
+  ],
+  "Found": [
+   "SettingsView.tsx"
+  ],
+  "Found {found} of {n} missing files on your PC": [
+   "InstallPanel.tsx"
+  ],
+  "Found the missing file on your PC": [
+   "InstallPanel.tsx"
+  ],
+  "Found through Steam. Choose it only if that fails.": [
+   "SettingsView.tsx"
+  ],
+  "Framework": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Free lord": [
+   "PlayWith.tsx"
+  ],
+  "from “{name}”": [
+   "ProfileEditor.tsx"
+  ],
+  "from {date}": [
+   "InstallPanel.tsx"
+  ],
+  "from {date} · the mod’s page has one from {newer}": [
+   "InstallPanel.tsx"
+  ],
+  "from a player": [
+   "Author.tsx"
+  ],
+  "from Discord": [
+   "Author.tsx"
+  ],
+  "from Discord or Nexus": [
+   "PlayView.tsx"
+  ],
+  "from its author, {date}": [
+   "ModDetail.tsx"
+  ],
+  "from LoversLab": [
+   "PlayView.tsx"
+  ],
+  "From mod pages": [
+   "ProfilesView.tsx"
+  ],
+  "From the community": [
+   "PlayView.tsx"
+  ],
+  "from the Steam Workshop": [
+   "PlayView.tsx"
+  ],
+  "from the template": [
+   "ProfileEditor.tsx"
+  ],
+  "from the wiki": [
+   "Author.tsx"
+  ],
+  "from the Workshop page": [
+   "Author.tsx"
+  ],
+  "from you": [
+   "Author.tsx"
+  ],
+  "from your LoversLab page": [
+   "Author.tsx"
+  ],
+  "from your Nexus page": [
+   "Author.tsx"
+  ],
+  "Full campaign": [
+   "ReportDialog.tsx"
+  ],
+  "Full campaign and larger": [
+   "PlayWith.tsx"
+  ],
+  "Full load order": [
+   "ReportDialog.tsx"
+  ],
+  "Full report copied": [
+   "ReportDialog.tsx"
+  ],
+  "game": [
+   "ReviewView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Game": [
+   "SettingsView.tsx"
+  ],
+  "game {v}": [
+   "PlayView.tsx",
+   "PlayWith.tsx",
+   "ReportDialog.tsx",
+   "ReviewView.tsx"
+  ],
+  "Game {v}": [
+   "PlayView.tsx"
+  ],
+  "Game check": [
+   "App.tsx",
+   "InstallView.tsx"
+  ],
+  "Game closed. No script errors, only {n} known harmless message.": [
+   "App.tsx"
+  ],
+  "Game closed. No script errors, only {n} known harmless messages.": [
+   "App.tsx"
+  ],
+  "Game closed. No script errors.": [
+   "App.tsx"
+  ],
+  "Game closed. Script errors in {n} mod.": [
+   "App.tsx"
+  ],
+  "Game closed. Script errors in {n} mods.": [
+   "App.tsx"
+  ],
+  "Game folder": [
+   "SettingsView.tsx"
+  ],
+  "game not started from the app": [
+   "ReportDialog.tsx"
+  ],
+  "Game setting": [
+   "Hints.tsx"
+  ],
+  "Game settings": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "Game settings this playset needs": [
+   "Hints.tsx"
+  ],
+  "Game version": [
+   "ContributeDialog.tsx"
+  ],
+  "Game, app and catalog version": [
+   "ReportDialog.tsx"
+  ],
+  "General": [
+   "Hints.tsx"
+  ],
+  "General mods": [
+   "CatalogView.tsx",
+   "Suggestions.tsx"
+  ],
+  "General mods (gameplay, UI, visuals)": [
+   "ProfileEditor.tsx"
+  ],
+  "Get {mod}": [
+   "ModActions.tsx"
+  ],
+  "Get it": [
+   "ModDetail.tsx"
+  ],
+  "Get my code": [
+   "Author.tsx"
+  ],
+  "GitHub issue": [
+   "CommunityView.tsx"
+  ],
+  "GitHub repository (owner/name) that gets suggestions, feedback and rules as issues.": [
+   "SettingsView.tsx"
+  ],
+  "Give feedback": [
+   "ModDetail.tsx"
+  ],
+  "Glad your game ran well!": [
+   "App.tsx"
+  ],
+  "gone": [
+   "ProfileEditor.tsx"
+  ],
+  "Gone from the catalog with the next build, for everyone.": [
+   "ReviewView.tsx"
+  ],
+  "Good to know": [
+   "Author.tsx",
+   "PlayView.tsx"
+  ],
+  "Got it working?": [
+   "PlayWith.tsx"
+  ],
+  "green = not in the base list": [
+   "ReviewView.tsx"
+  ],
+  "group": [
+   "Author.tsx"
+  ],
+  "Has": [
+   "ProfileEditor.tsx"
+  ],
+  "Help the catalog": [
+   "CommunityView.tsx"
+  ],
+  "Help translate": [
+   "Translate.tsx"
+  ],
+  "Helpful": [
+   "Hints.tsx"
+  ],
+  "Helpful ({up}) · Not helpful ({down})": [
+   "Hints.tsx"
+  ],
+  "Her campaign brings its own look for every stage.": [
+   "PlayView.tsx"
+  ],
+  "hide": [
+   "ProfileEditor.tsx"
+  ],
+  "Hide": [
+   "Author.tsx",
+   "OtherApps.tsx"
+  ],
+  "Hide {name}": [
+   "OtherApps.tsx"
+  ],
+  "Hide conflicting": [
+   "ProfileEditor.tsx"
+  ],
+  "Hide the full list": [
+   "ProfileEditor.tsx",
+   "Suggestions.tsx"
+  ],
+  "Hide them": [
+   "Suggestions.tsx"
+  ],
+  "Hide this": [
+   "ProfileEditor.tsx"
+  ],
+  "High": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "Higher = loaded later = its files win. “Above X” means your mod wins over X.": [
+   "Author.tsx"
+  ],
+  "Higher in the list wins": [
+   "ProfileEditor.tsx"
+  ],
+  "Hint": [
+   "Author.tsx"
+  ],
+  "Hint on a mod": [
+   "ReviewView.tsx"
+  ],
+  "Hints come from players, not the mod’s author. New ones show up within a day; 5 reports hide one.": [
+   "Hints.tsx"
+  ],
+  "Hints from players": [
+   "Hints.tsx"
+  ],
+  "How": [
+   "Author.tsx"
+  ],
+  "How does it work for you?": [
+   "ContributeDialog.tsx"
+  ],
+  "How far did you get?": [
+   "ContributeDialog.tsx"
+  ],
+  "How far did you play like this?": [
+   "FlagDialog.tsx"
+  ],
+  "How far did you play?": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "How to make one: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → Repository access: only {repo} → Permissions: Issues “Read and write”.": [
+   "SettingsView.tsx"
+  ],
+  "I don't know": [
+   "Author.tsx"
+  ],
+  "I have an author key": [
+   "Author.tsx"
+  ],
+  "Ideas": [
+   "ProfileEditor.tsx"
+  ],
+  "Ideas for this list are under": [
+   "ProfileEditor.tsx"
+  ],
+  "If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current. You see this only once.": [
+   "App.tsx"
+  ],
+  "images": [
+   "ContributeDialog.tsx"
+  ],
+  "Import a list from another launcher": [
+   "PlayView.tsx",
+   "ProfilesView.tsx"
+  ],
+  "Import a mod list": [
+   "ImportDialog.tsx"
+  ],
+  "Imported from {source} on {date}, with its load order and packs.": [
+   "ProfileEditor.tsx"
+  ],
+  "Imported: {name}": [
+   "ImportDialog.tsx"
+  ],
+  "in {n} file": [
+   "ConflictList.tsx"
+  ],
+  "in {n} files": [
+   "ConflictList.tsx"
+  ],
+  "in {n} playset": [
+   "Author.tsx"
+  ],
+  "in {n} playsets": [
+   "Author.tsx"
+  ],
+  "In {sizes}": [
+   "PlayWith.tsx"
+  ],
+  "In the catalog": [
+   "ProfileEditor.tsx"
+  ],
+  "in the catalog now": [
+   "CommunityView.tsx"
+  ],
+  "In the game's own campaign": [
+   "PlayView.tsx"
+  ],
+  "in the list, not in the catalog": [
+   "ReviewView.tsx"
+  ],
+  "In the setups of {n} character. Who do you want to play?": [
+   "PlayWith.tsx"
+  ],
+  "In the setups of {n} characters. Who do you want to play?": [
+   "PlayWith.tsx"
+  ],
+  "in this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "In this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "Inappropriate name or notes": [
+   "ReviewView.tsx"
+  ],
+  "Include": [
+   "ReportDialog.tsx"
+  ],
+  "Includes {mod}": [
+   "PlayView.tsx"
+  ],
+  "Incompatible": [
+   "ModDetail.tsx"
+  ],
+  "Indulge as": [
+   "PlayView.tsx"
+  ],
+  "Info": [
+   "Notices.tsx"
+  ],
+  "Install": [
+   "ProfileEditor.tsx"
+  ],
+  "Install it": [
+   "ProfileEditor.tsx"
+  ],
+  "Install notes (one per line)": [
+   "Author.tsx"
+  ],
+  "Install them": [
+   "ProfileEditor.tsx"
+  ],
+  "Install what is missing": [
+   "ModActions.tsx"
+  ],
+  "Installation notes": [
+   "ModDetail.tsx"
+  ],
+  "installed": [
+   "InstallPanel.tsx",
+   "ModDetail.tsx",
+   "ProfileEditor.tsx",
+   "ProfilesView.tsx"
+  ],
+  "Installed": [
+   "CatalogView.tsx",
+   "ModActions.tsx",
+   "PlayView.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Installed only": [
+   "CatalogView.tsx"
+  ],
+  "Installed packs: {list}": [
+   "ModDetail.tsx"
+  ],
+  "Installing…": [
+   "App.tsx"
+  ],
+  "Invite a mod author": [
+   "Author.tsx"
+  ],
+  "is incompatible with": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "Hints.tsx"
+  ],
+  "Issue": [
+   "Author.tsx"
+  ],
+  "issue #{n}": [
+   "ReviewView.tsx"
+  ],
+  "it did not start": [
+   "CommunityView.tsx"
+  ],
+  "It didn’t": [
+   "App.tsx"
+  ],
+  "It is out of date": [
+   "ReviewView.tsx"
+  ],
+  "It loads above the setup's mods of the same kind, so it shows in the game.": [
+   "PlayWith.tsx"
+  ],
+  "It needs {mod}, which stops the game since the last big game update.": [
+   "PlayWith.tsx"
+  ],
+  "It shows up within a day.": [
+   "ShareDialog.tsx"
+  ],
+  "It was true once but is out of date": [
+   "FlagDialog.tsx",
+   "Hints.tsx"
+  ],
+  "It worked": [
+   "App.tsx"
+  ],
+  "It works with none of the setups.": [
+   "PlayWith.tsx"
+  ],
+  "It works with the current game version ({game})": [
+   "Author.tsx"
+  ],
+  "its author": [
+   "Hints.tsx"
+  ],
+  "Its database check failed on {pack} (“{mod}”) in {playset}.": [
+   "App.tsx"
+  ],
+  "Its database check failed on {pack}, a pack that is not in “{playset}”.": [
+   "App.tsx"
+  ],
+  "Keep": [
+   "Author.tsx"
+  ],
+  "Keep as it is": [
+   "ProfileCheck.tsx"
+  ],
+  "Keep Bronze": [
+   "look.tsx"
+  ],
+  "Keep it on": [
+   "ProfileEditor.tsx"
+  ],
+  "Keep my list": [
+   "Author.tsx"
+  ],
+  "Keep the campaign's looks": [
+   "Suggestions.tsx"
+  ],
+  "Keep the game's look": [
+   "PlayView.tsx"
+  ],
+  "Keep the list's look": [
+   "PlayView.tsx"
+  ],
+  "Keep the look from {mod}": [
+   "PlayView.tsx"
+  ],
+  "Keep the rule, say why…": [
+   "ReviewView.tsx"
+  ],
+  "Keep these: {list}": [
+   "Translate.tsx"
+  ],
+  "Keep words in curly braces as they are: the app fills them in. Your work is saved on this PC as you type.": [
+   "Translate.tsx"
+  ],
+  "Keep your list's looks": [
+   "Suggestions.tsx"
+  ],
+  "kept": [
+   "ProfileCheck.tsx"
+  ],
+  "Key for {names}, shown only once:": [
+   "Author.tsx"
+  ],
+  "Kind": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx"
+  ],
+  "known and harmless": [
+   "InstallView.tsx"
+  ],
+  "Known issues": [
+   "ModDetail.tsx"
+  ],
+  "Known issues players should know (one per line)": [
+   "Author.tsx"
+  ],
+  "Language": [
+   "SettingsView.tsx",
+   "Translate.tsx"
+  ],
+  "Large": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "last {date}": [
+   "ModDetail.tsx"
+  ],
+  "Last big update": [
+   "InstallView.tsx"
+  ],
+  "last changed {date}": [
+   "Author.tsx"
+  ],
+  "last looked {when}": [
+   "SettingsView.tsx"
+  ],
+  "Last start {when}: {n} mod scripts loaded.": [
+   "InstallView.tsx"
+  ],
+  "Last used": [
+   "ProfilesView.tsx"
+  ],
+  "late game": [
+   "ProfilesView.tsx"
+  ],
+  "Late game": [
+   "PlayView.tsx"
+  ],
+  "launch-tested": [
+   "PlayWith.tsx"
+  ],
+  "Launch-tested": [
+   "PlayView.tsx"
+  ],
+  "launch-tested {game}": [
+   "Author.tsx"
+  ],
+  "Leave a hint for {mod}": [
+   "Hints.tsx"
+  ],
+  "Leave a hint…": [
+   "Hints.tsx"
+  ],
+  "leave out": [
+   "Author.tsx"
+  ],
+  "Leave out": [
+   "Author.tsx"
+  ],
+  "left out": [
+   "ShareDialog.tsx"
+  ],
+  "Left out": [
+   "PlayView.tsx"
+  ],
+  "Less": [
+   "PlayView.tsx"
+  ],
+  "Let the app place it again": [
+   "ProfileEditor.tsx"
+  ],
+  "Lewd mods": [
+   "CatalogView.tsx",
+   "Suggestions.tsx"
+  ],
+  "Link": [
+   "Author.tsx"
+  ],
+  "Links (LoversLab, Steam, Discord message, …), separated by spaces": [
+   "ContributeDialog.tsx"
+  ],
+  "Load order": [
+   "Author.tsx",
+   "Hints.tsx",
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Load order as played": [
+   "ReviewView.tsx"
+  ],
+  "Load order as the player had it. Their picks are already in; the next step shows the rest.": [
+   "PlayView.tsx"
+  ],
+  "Loaded. Switch off to leave it out of the game.": [
+   "ProfileEditor.tsx"
+  ],
+  "Loading catalog…": [
+   "App.tsx"
+  ],
+  "Loading from GitHub…": [
+   "ReviewView.tsx"
+  ],
+  "Loading…": [
+   "ModActions.tsx",
+   "Translate.tsx"
+  ],
+  "loads above": [
+   "CommunityView.tsx"
+  ],
+  "loads below": [
+   "CommunityView.tsx"
+  ],
+  "Look": [
+   "SettingsView.tsx"
+  ],
+  "Look again": [
+   "InstallPanel.tsx",
+   "SettingsView.tsx"
+  ],
+  "Look inside": [
+   "PlayView.tsx"
+  ],
+  "Look of the app": [
+   "look.tsx"
+  ],
+  "Looked {time}.": [
+   "InstallPanel.tsx"
+  ],
+  "Looked at: {pages}": [
+   "Author.tsx"
+  ],
+  "Looking for mod lists on this PC…": [
+   "ImportDialog.tsx"
+  ],
+  "Looking for setups…": [
+   "PlayWith.tsx"
+  ],
+  "Looking in your folders…": [
+   "InstallPanel.tsx"
+  ],
+  "Looking…": [
+   "Author.tsx",
+   "SettingsView.tsx"
+  ],
+  "Looks": [
+   "PlayView.tsx",
+   "ReportDialog.tsx"
+  ],
+  "Looks after {n} mod in this app since {since}.": [
+   "Author.tsx"
+  ],
+  "Looks after {n} mod in this app.": [
+   "Author.tsx"
+  ],
+  "Looks after {n} mods in this app since {since}.": [
+   "Author.tsx"
+  ],
+  "Looks after {n} mods in this app.": [
+   "Author.tsx"
+  ],
+  "Lord, theme or mod…": [
+   "PlayWith.tsx"
+  ],
+  "Lords in the game's own campaign": [
+   "ProfilesView.tsx"
+  ],
+  "LoversLab": [
+   "CatalogView.tsx",
+   "ModActions.tsx"
+  ],
+  "LoversLab · account needed": [
+   "PlayView.tsx"
+  ],
+  "LoversLab downloads": [
+   "SettingsView.tsx"
+  ],
+  "LoversLab offers one file: {file}.": [
+   "ModDetail.tsx"
+  ],
+  "LoversLab profile": [
+   "Creators.tsx"
+  ],
+  "LoversLab: {done} of {n} installed.": [
+   "InstallPanel.tsx"
+  ],
+  "Low": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "low confidence": [
+   "ModDetail.tsx"
+  ],
+  "Made by": [
+   "Creators.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Main menu / loading": [
+   "ReportDialog.tsx"
+  ],
+  "Main menu only": [
+   "FlagDialog.tsx"
+  ],
+  "main mods": [
+   "Creators.tsx"
+  ],
+  "Maintainer": [
+   "SettingsView.tsx"
+  ],
+  "Makes a playset of another launcher’s active mods, in their load order. The other launcher stays as it is.": [
+   "ImportDialog.tsx"
+  ],
+  "Makes your own copy to change, install and play.": [
+   "ProfilesView.tsx"
+  ],
+  "Manage your own mods in the catalog: facts, versions, needs, conflicts, load order, warnings and what players report. Your changes reach every player with the next catalog update. No GitHub account needed.": [
+   "Author.tsx"
+  ],
+  "Managed by": [
+   "Author.tsx"
+  ],
+  "Many still work. If the game crashes, check these first (marked below).": [
+   "ProfileEditor.tsx"
+  ],
+  "Maximize": [
+   "TitleBar.tsx"
+  ],
+  "Medium": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "medium confidence": [
+   "ModDetail.tsx"
+  ],
+  "Minimize": [
+   "TitleBar.tsx"
+  ],
+  "missing": [
+   "ProfilesView.tsx"
+  ],
+  "Missing a mod?": [
+   "CatalogView.tsx"
+  ],
+  "Mod author": [
+   "Author.tsx",
+   "SettingsView.tsx"
+  ],
+  "Mod list (top wins)": [
+   "ProfilesView.tsx"
+  ],
+  "mod name": [
+   "Author.tsx"
+  ],
+  "Mod page": [
+   "ProfileEditor.tsx"
+  ],
+  "Mod page, Discord post, …": [
+   "FlagDialog.tsx"
+  ],
+  "Mod version": [
+   "ContributeDialog.tsx"
+  ],
+  "models": [
+   "ConflictList.tsx"
+  ],
+  "mods": [
+   "ShareDialog.tsx"
+  ],
+  "Mods": [
+   "App.tsx",
+   "CatalogView.tsx"
+  ],
+  "mods in all": [
+   "PlayView.tsx"
+  ],
+  "Mods older than the last big game update": [
+   "ReportDialog.tsx"
+  ],
+  "Mods that fit the ones you have.": [
+   "ProfileCheck.tsx"
+  ],
+  "More": [
+   "PlayView.tsx"
+  ],
+  "More about this campaign": [
+   "PlayView.tsx"
+  ],
+  "More by {name}:": [
+   "Creators.tsx"
+  ],
+  "More lewd mods": [
+   "ProfileEditor.tsx"
+  ],
+  "Most players": [
+   "PlayView.tsx"
+  ],
+  "Most players say it did not work.": [
+   "PlayView.tsx"
+  ],
+  "Mostly until her first stage": [
+   "Suggestions.tsx"
+  ],
+  "Move down (lower priority)": [
+   "ProfileEditor.tsx"
+  ],
+  "Move it (saves disk space; an archive moves only when the playset uses all of it)": [
+   "SettingsView.tsx"
+  ],
+  "Move them to a backup folder": [
+   "InstallView.tsx"
+  ],
+  "Move up (higher priority)": [
+   "ProfileEditor.tsx"
+  ],
+  "Moved {n} pack to:": [
+   "InstallView.tsx"
+  ],
+  "Moved {n} packs to:": [
+   "InstallView.tsx"
+  ],
+  "must load above": [
+   "ContributeDialog.tsx",
+   "Hints.tsx"
+  ],
+  "must load below": [
+   "ContributeDialog.tsx",
+   "Hints.tsx"
+  ],
+  "My {name}": [
+   "ProfilesView.tsx"
+  ],
+  "Name": [
+   "CatalogView.tsx",
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ProfilesView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Name in that language, e.g. Deutsch": [
+   "Translate.tsx"
+  ],
+  "Name of a mod, or paste its Steam / LoversLab / Nexus link": [
+   "PlayWith.tsx"
+  ],
+  "Name, author, character or pack file…": [
+   "CatalogView.tsx"
+  ],
+  "Needed by": [
+   "ProfileEditor.tsx"
+  ],
+  "Needed by {name}": [
+   "ProfileEditor.tsx"
+  ],
+  "needed by another mod": [
+   "ProfileEditor.tsx"
+  ],
+  "needs": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "Needs {pack} (installed, not in this playset)": [
+   "OwnMods.tsx"
+  ],
+  "Needs {pack}, which is not installed.": [
+   "OwnMods.tsx"
+  ],
+  "needs {parts}": [
+   "InstallPanel.tsx"
+  ],
+  "Needs & conflicts": [
+   "Author.tsx"
+  ],
+  "Never suggested and never in a size. Players see your reason.": [
+   "Author.tsx"
+  ],
+  "new": [
+   "Author.tsx",
+   "PlayView.tsx"
+  ],
+  "New code": [
+   "Author.tsx"
+  ],
+  "New Immortal Empires campaign": [
+   "ReportDialog.tsx"
+  ],
+  "New mod": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
+  ],
+  "New playset with this mod…": [
+   "ModActions.tsx"
+  ],
+  "New version of {mod}": [
+   "Author.tsx"
+  ],
+  "New version…": [
+   "Author.tsx"
+  ],
+  "New wording of the rule:": [
+   "Author.tsx"
+  ],
+  "New: a Slaanesh look": [
+   "look.tsx"
+  ],
+  "Newest": [
+   "CatalogView.tsx"
+  ],
+  "Newest version": [
+   "ModDetail.tsx"
+  ],
+  "Newest version {v}": [
+   "ModDetail.tsx"
+  ],
+  "News": [
+   "Notices.tsx"
+  ],
+  "Next": [
+   "PlayView.tsx"
+  ],
+  "Next: Install": [
+   "ProfileEditor.tsx"
+  ],
+  "Next: Load order": [
+   "ProfileEditor.tsx"
+  ],
+  "Nexus Mods": [
+   "CatalogView.tsx",
+   "ModActions.tsx"
+  ],
+  "Nexus Mods · account needed": [
+   "PlayView.tsx"
+  ],
+  "No": [
+   "Author.tsx"
+  ],
+  "No account needed. Links are removed; please don’t name other players. It becomes a public GitHub issue, and only this app can change or delete it later.": [
+   "Hints.tsx"
+  ],
+  "no answer": [
+   "OwnMods.tsx"
+  ],
+  "No author key on this PC. Add one under Settings → Mod author.": [
+   "Author.tsx"
+  ],
+  "no base list": [
+   "ReviewView.tsx"
+  ],
+  "No CA launcher or WH3 Mod Manager lists on this PC.": [
+   "ImportDialog.tsx"
+  ],
+  "No catalog repository is set, so the text is on your clipboard. Post it where the catalog is kept.": [
+   "ContributeDialog.tsx"
+  ],
+  "No folders to look in (Settings → Files you already have).": [
+   "InstallPanel.tsx"
+  ],
+  "No folders. Installing always downloads.": [
+   "SettingsView.tsx"
+  ],
+  "No game start yet": [
+   "InstallView.tsx"
+  ],
+  "No ideas for this list right now.": [
+   "ProfileCheck.tsx"
+  ],
+  "No mod called “{query}” in this playset, your mods or the catalog.": [
+   "ProfileEditor.tsx"
+  ],
+  "No mod of that name in the catalog.": [
+   "PlayWith.tsx"
+  ],
+  "No mods match. Try fewer filters or another search.": [
+   "CatalogView.tsx"
+  ],
+  "No overlap with this playset.": [
+   "OwnMods.tsx"
+  ],
+  "No playsets yet.": [
+   "ModActions.tsx"
+  ],
+  "No problems.": [
+   "InstallView.tsx"
+  ],
+  "No script log yet: the game writes one when it starts.": [
+   "InstallView.tsx"
+  ],
+  "No setup has it yet, but it fits {n} setup. Which one do you want it in?": [
+   "PlayWith.tsx"
+  ],
+  "No setup has it yet, but it fits {n} setups. Which one do you want it in?": [
+   "PlayWith.tsx"
+  ],
+  "No setup has it yet, but it fits as {role}. Which setup do you want it in?": [
+   "PlayWith.tsx"
+  ],
+  "No setup has it yet. Which setup do you want it in?": [
+   "PlayWith.tsx"
+  ],
+  "No shared setups yet.": [
+   "PlayView.tsx"
+  ],
+  "no status": [
+   "Author.tsx"
+  ],
+  "no table named": [
+   "ProfileEditor.tsx"
+  ],
+  "No thanks": [
+   "App.tsx"
+  ],
+  "No translations yet. You can start one below.": [
+   "Translate.tsx"
+  ],
+  "No two packs contain the same file.": [
+   "ConflictList.tsx"
+  ],
+  "no votes yet": [
+   "CommunityView.tsx"
+  ],
+  "No votes yet": [
+   "PlayView.tsx"
+  ],
+  "Nobody can get it any more": [
+   "ProfileEditor.tsx"
+  ],
+  "Nobody can get it any more ({why}).": [
+   "ProfileEditor.tsx"
+  ],
+  "Nobody can get this mod any more: {why}.": [
+   "PlayWith.tsx"
+  ],
+  "None": [
+   "InstallView.tsx",
+   "PlayView.tsx"
+  ],
+  "None in the last start": [
+   "InstallView.tsx"
+  ],
+  "None of these": [
+   "PlayView.tsx",
+   "Suggestions.tsx"
+  ],
+  "none yet": [
+   "Hints.tsx"
+  ],
+  "None yet.": [
+   "Author.tsx"
+  ],
+  "None yet. Open a mod and use “Suggest a rule”.": [
+   "CommunityView.tsx"
+  ],
+  "None yet. Open a mod for feedback, rules and corrections.": [
+   "CommunityView.tsx"
+  ],
+  "None yet. Played a list that works? Share it from its playset.": [
+   "CommunityView.tsx"
+  ],
+  "None yet. Start one in Campaigns, or take a ready-made one below.": [
+   "ProfilesView.tsx"
+  ],
+  "None, keep the look from {mod}": [
+   "Suggestions.tsx"
+  ],
+  "None.": [
+   "InstallView.tsx"
+  ],
+  "None. Everything comes from the catalog.": [
+   "PlayView.tsx"
+  ],
+  "not a mod of this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "Not about a Total War: Warhammer III mod": [
+   "ReviewView.tsx"
+  ],
+  "not added": [
+   "CommunityView.tsx"
+  ],
+  "not added: {reason}": [
+   "CommunityView.tsx"
+  ],
+  "not checked yet": [
+   "Hints.tsx"
+  ],
+  "Not checked yet. You need these files yourself.": [
+   "PlayView.tsx"
+  ],
+  "Not found": [
+   "InstallView.tsx",
+   "SettingsView.tsx"
+  ],
+  "Not found in {folders}.": [
+   "InstallPanel.tsx"
+  ],
+  "Not helpful": [
+   "Hints.tsx"
+  ],
+  "not in Campaigns (taken out by a maintainer, or the daily update has not run)": [
+   "CommunityView.tsx"
+  ],
+  "Not in the catalog": [
+   "InstallView.tsx"
+  ],
+  "not installed": [
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Not installed": [
+   "ProfileEditor.tsx"
+  ],
+  "not looked at yet": [
+   "SettingsView.tsx"
+  ],
+  "not needed": [
+   "Author.tsx"
+  ],
+  "Not now": [
+   "App.tsx"
+  ],
+  "not reviewed": [
+   "PlayView.tsx"
+  ],
+  "not reviewed yet": [
+   "CommunityView.tsx"
+  ],
+  "Not reviewed yet": [
+   "PlayView.tsx"
+  ],
+  "Not reviewed yet. It has mods the catalog does not know.": [
+   "PlayView.tsx"
+  ],
+  "Not sent: {error}": [
+   "ReportDialog.tsx"
+  ],
+  "Not there?": [
+   "ProfileEditor.tsx"
+  ],
+  "Not this one": [
+   "InstallPanel.tsx"
+  ],
+  "Not translated": [
+   "Translate.tsx"
+  ],
+  "Not visible with {mod}": [
+   "PlayView.tsx"
+  ],
+  "Not visible with {mod}, which has its own models for her": [
+   "PlayView.tsx"
+  ],
+  "Not with": [
+   "PlayView.tsx"
+  ],
+  "Not with {names}": [
+   "PlayView.tsx"
+  ],
+  "note": [
+   "Author.tsx"
+  ],
+  "Note…": [
+   "Author.tsx"
+  ],
+  "Notes for players": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Nothing changed yet.": [
+   "Author.tsx"
+  ],
+  "Nothing extra to download": [
+   "PlayView.tsx"
+  ],
+  "Nothing found.": [
+   "Translate.tsx"
+  ],
+  "Nothing is deleted.": [
+   "InstallView.tsx"
+  ],
+  "Nothing more to suggest.": [
+   "Suggestions.tsx"
+  ],
+  "Nothing to decide.": [
+   "ReviewView.tsx"
+  ],
+  "Nothing to install": [
+   "Suggestions.tsx"
+  ],
+  "Nothing to warn about.": [
+   "ProfileCheck.tsx"
+  ],
+  "Nothing was moved.": [
+   "InstallView.tsx"
+  ],
+  "of {n} mods on": [
+   "ProfileEditor.tsx"
+  ],
+  "off, not loaded": [
+   "ProfileEditor.tsx"
+  ],
+  "Offered as an add-on": [
+   "PlayWith.tsx"
+  ],
+  "Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.": [
+   "ProfileEditor.tsx"
+  ],
+  "Old copies in the data folder load instead of the newer Workshop version.": [
+   "InstallView.tsx"
+  ],
+  "on {mod}": [
+   "Author.tsx"
+  ],
+  "once checked, tested before Play": [
+   "Hints.tsx"
+  ],
+  "one of its {n} packs": [
+   "ProfileEditor.tsx"
+  ],
+  "One window works through the list with your LoversLab account. Off: one window per mod, you click the download.": [
+   "SettingsView.tsx"
+  ],
+  "only {condition}": [
+   "ModDetail.tsx"
+  ],
+  "Only links and what you write here are sent, no files. Once a maintainer accepts it, players get it offered with this mod.": [
+   "ContributeDialog.tsx"
+  ],
+  "Only on this PC. Authors without a key have no picture yet.": [
+   "look.tsx"
+  ],
+  "Only this text and a random id of this installation are sent. From 3 players on, the catalog shows the stop as a known problem of the mod.": [
+   "ProfileEditor.tsx"
+  ],
+  "Only to try another catalog: the address of its catalog.json.": [
+   "SettingsView.tsx"
+  ],
+  "Open": [
+   "App.tsx",
+   "Author.tsx"
+  ],
+  "Open {site}": [
+   "InstallPanel.tsx"
+  ],
+  "Open as GitHub issue": [
+   "ContributeDialog.tsx"
+  ],
+  "Open download page": [
+   "App.tsx"
+  ],
+  "Open in the editor": [
+   "CommunityView.tsx",
+   "PlayView.tsx"
+  ],
+  "Open in the editor instead": [
+   "PlayView.tsx"
+  ],
+  "open issues of the catalog on GitHub": [
+   "ReviewView.tsx"
+  ],
+  "open on GitHub": [
+   "ReviewView.tsx"
+  ],
+  "Open on GitHub": [
+   "Translate.tsx"
+  ],
+  "Open post": [
+   "Hints.tsx",
+   "ModActions.tsx"
+  ],
+  "Open questions": [
+   "ModDetail.tsx"
+  ],
+  "Open the mod's page": [
+   "ReportDialog.tsx"
+  ],
+  "Open the page": [
+   "InstallPanel.tsx"
+  ],
+  "Open the post": [
+   "InstallPanel.tsx"
+  ],
+  "Open this playset": [
+   "App.tsx"
+  ],
+  "Opens in its own window; sign in once. The window shows which file to take.": [
+   "InstallPanel.tsx"
+  ],
+  "Opens in its own window: sign in once, then “Manual download”. If it will not let you in, use your browser and drop the file here.": [
+   "InstallPanel.tsx"
+  ],
+  "optional": [
+   "Author.tsx",
+   "ModDetail.tsx"
+  ],
+  "optional add-on": [
+   "Author.tsx"
+  ],
+  "Optional add-ons": [
+   "ModDetail.tsx"
+  ],
+  "optional for": [
+   "CommunityView.tsx"
+  ],
+  "Optional. Each changes how one character looks.": [
+   "PlayView.tsx"
+  ],
+  "Optional. Where most players take one option, it is ticked.": [
+   "Suggestions.tsx"
+  ],
+  "Or a different look": [
+   "PlayView.tsx"
+  ],
+  "Or a different start look": [
+   "PlayView.tsx"
+  ],
+  "or click anywhere": [
+   "ModDetail.tsx"
+  ],
+  "order": [
+   "Author.tsx"
+  ],
+  "other": [
+   "ConflictList.tsx",
+   "ContributeDialog.tsx"
+  ],
+  "Other": [
+   "App.tsx",
+   "ReportDialog.tsx"
+  ],
+  "Other (write a reason)": [
+   "ReviewView.tsx"
+  ],
+  "Other authors (from the catalog)": [
+   "look.tsx"
+  ],
+  "Other mod": [
+   "ContributeDialog.tsx"
+  ],
+  "Other players can install it from Campaigns": [
+   "ProfileEditor.tsx"
+  ],
+  "Other playsets with your mods": [
+   "Author.tsx"
+  ],
+  "other version": [
+   "ProfilesView.tsx"
+  ],
+  "outdated": [
+   "ProfileEditor.tsx"
+  ],
+  "Outdated or removed": [
+   "CatalogView.tsx"
+  ],
+  "Outdated packs": [
+   "InstallView.tsx"
+  ],
+  "Overlaps": [
+   "InstallView.tsx"
+  ],
+  "Overlaps in this load order": [
+   "ProfileEditor.tsx"
+  ],
+  "overrides": [
+   "ConflictList.tsx"
+  ],
+  "Overrides {n} file of {name}": [
+   "OwnMods.tsx"
+  ],
+  "Overrides {n} files of {name}": [
+   "OwnMods.tsx"
+  ],
+  "own mod (the player’s file)": [
+   "ReviewView.tsx"
+  ],
+  "own mods": [
+   "ShareDialog.tsx"
+  ],
+  "Own mods other players cannot get": [
+   "ReviewView.tsx"
+  ],
+  "Own mods, not in the catalog": [
+   "PlayView.tsx"
+  ],
+  "packs": [
+   "ReviewView.tsx"
+  ],
+  "Packs": [
+   "Author.tsx",
+   "InstallView.tsx"
+  ],
+  "Packs that change the same files": [
+   "ReportDialog.tsx"
+  ],
+  "Packs the catalog does not know": [
+   "ReviewView.tsx"
+  ],
+  "partly installed": [
+   "InstallPanel.tsx"
+  ],
+  "Paste a Steam Workshop link": [
+   "OwnMods.tsx"
+  ],
+  "Paste a Workshop link or type a mod name": [
+   "OwnMods.tsx"
+  ],
+  "Patch": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Pick a mod from the list.": [
+   "Hints.tsx"
+  ],
+  "Pick any": [
+   "Suggestions.tsx"
+  ],
+  "Pick as many as you like. Greyed-out ones clash with a pick; click one to swap.": [
+   "PlayView.tsx"
+  ],
+  "Pick one": [
+   "Suggestions.tsx"
+  ],
+  "Pick one ({group}):": [
+   "ModDetail.tsx"
+  ],
+  "Pick one: {note}": [
+   "ProfileCheck.tsx"
+  ],
+  "Picture:": [
+   "look.tsx"
+  ],
+  "Pictures in the Slaanesh look, from the mods' own pages:": [
+   "look.tsx"
+  ],
+  "Pictures of your work for the banner and background ({n}/8). None picked: the first picture of each mod.": [
+   "Author.tsx"
+  ],
+  "Placed by its load-order rules": [
+   "ProfileEditor.tsx"
+  ],
+  "Play": [
+   "look.tsx"
+  ],
+  "PLAY": [
+   "ProfileEditor.tsx"
+  ],
+  "Play {name} with this fix": [
+   "PlayWith.tsx"
+  ],
+  "Play as": [
+   "ModDetail.tsx",
+   "PlayView.tsx"
+  ],
+  "Play with {mod}": [
+   "PlayWith.tsx"
+  ],
+  "Play with {mod} instead": [
+   "PlayWith.tsx"
+  ],
+  "Play with a mod…": [
+   "PlayWith.tsx"
+  ],
+  "Play’s Extended size includes all of these, and the editor offers them first.": [
+   "Author.tsx"
+  ],
+  "Played 20+ turns": [
+   "ContributeDialog.tsx"
+  ],
+  "Played a few turns": [
+   "ContributeDialog.tsx"
+  ],
+  "played to": [
+   "ReviewView.tsx"
+  ],
+  "played to {far}": [
+   "PlayView.tsx"
+  ],
+  "Players": [
+   "ReviewView.tsx"
+  ],
+  "Players find it on the character's page. Their votes decide its place.": [
+   "ShareDialog.tsx"
+  ],
+  "Players see it already, as not checked. A game setting hint becomes a check before Play once accepted. Reject hides it.": [
+   "ReviewView.tsx"
+  ],
+  "Players see it already. Reject hides it.": [
+   "ReviewView.tsx"
+  ],
+  "Players see your answer instead of the flag count.": [
+   "ReviewView.tsx"
+  ],
+  "players’ hint": [
+   "Hints.tsx"
+  ],
+  "Playset": [
+   "ShareDialog.tsx"
+  ],
+  "Playsets": [
+   "App.tsx",
+   "ProfilesView.tsx"
+  ],
+  "Playsets managed by you": [
+   "Author.tsx"
+  ],
+  "Playsets they manage": [
+   "Author.tsx"
+  ],
+  "Preview as": [
+   "look.tsx"
+  ],
+  "Progression": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Public at {url}": [
+   "ContributeDialog.tsx"
+  ],
+  "Publish it as usual, then tell the app here. Players who have it in a profile get a short note.": [
+   "Author.tsx"
+  ],
+  "Put the code in your Steam profile’s summary or in the description of one of your public Workshop items.": [
+   "Author.tsx"
+  ],
+  "Put together by {name}.": [
+   "Creators.tsx"
+  ],
+  "Quality of life": [
+   "PlayView.tsx"
+  ],
+  "Quick questions": [
+   "Author.tsx"
+  ],
+  "Reached the main menu": [
+   "ContributeDialog.tsx"
+  ],
+  "read from the game · {time}": [
+   "Hints.tsx"
+  ],
+  "Reading {n} packs…": [
+   "ConflictList.tsx"
+  ],
+  "Reading the pack…": [
+   "OwnMods.tsx"
+  ],
+  "reading…": [
+   "Hints.tsx"
+  ],
+  "Realm of Chaos campaign": [
+   "ReportDialog.tsx"
+  ],
+  "Reason, shown on GitHub": [
+   "ReviewView.tsx"
+  ],
+  "Recognised mods": [
+   "InstallView.tsx"
+  ],
+  "recommend": [
+   "Author.tsx"
+  ],
+  "Recommended": [
+   "ModDetail.tsx",
+   "PlayView.tsx",
+   "PlayWith.tsx"
+  ],
+  "Recommended by mods in this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "Recommended for this playset": [
+   "Author.tsx"
+  ],
+  "recommends": [
+   "Author.tsx"
+  ],
+  "Recommends & avoid": [
+   "Author.tsx"
+  ],
+  "Refresh": [
+   "ReviewView.tsx"
+  ],
+  "Regular mods unrelated to the lewd scene show up here too.": [
+   "InstallView.tsx"
+  ],
+  "Reject": [
+   "Author.tsx",
+   "ReviewView.tsx"
+  ],
+  "Reject because…": [
+   "ReviewView.tsx"
+  ],
+  "Rejected #{n}.": [
+   "ReviewView.tsx"
+  ],
+  "Relay that sends without a GitHub account (only to test another one).": [
+   "SettingsView.tsx"
+  ],
+  "Releases": [
+   "SettingsView.tsx"
+  ],
+  "remove": [
+   "ProfileEditor.tsx"
+  ],
+  "Remove": [
+   "Author.tsx",
+   "CommunityView.tsx",
+   "PlayView.tsx",
+   "ProfileEditor.tsx",
+   "SettingsView.tsx"
+  ],
+  "Remove it": [
+   "Hints.tsx"
+  ],
+  "Remove key from this PC": [
+   "Author.tsx"
+  ],
+  "Remove token": [
+   "SettingsView.tsx"
+  ],
+  "removed": [
+   "ProfilesView.tsx"
+  ],
+  "Renamed or added pack files? Change them under Edit → Packs.": [
+   "Author.tsx"
+  ],
+  "replaced by another": [
+   "Author.tsx"
+  ],
+  "replaces": [
+   "Author.tsx",
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "Hints.tsx"
+  ],
+  "Replaces": [
+   "ModDetail.tsx"
+  ],
+  "Replaces {names}": [
+   "PlayView.tsx"
+  ],
+  "Report": [
+   "Hints.tsx"
+  ],
+  "Report it to the catalog": [
+   "ProfileEditor.tsx"
+  ],
+  "Report to the modder: {name}": [
+   "ReportDialog.tsx"
+  ],
+  "Report to the modder…": [
+   "App.tsx",
+   "InstallView.tsx"
+  ],
+  "Reported": [
+   "Hints.tsx"
+  ],
+  "Reported. Thank you!": [
+   "ProfileEditor.tsx"
+  ],
+  "Required DLC": [
+   "ProfilesView.tsx"
+  ],
+  "requirements": [
+   "ContributeDialog.tsx"
+  ],
+  "Requirements, incompatibilities, load order": [
+   "ContributeDialog.tsx"
+  ],
+  "requires": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "Hints.tsx"
+  ],
+  "Requires": [
+   "ModDetail.tsx"
+  ],
+  "Rescan": [
+   "InstallView.tsx"
+  ],
+  "Reskin": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Restore": [
+   "TitleBar.tsx"
+  ],
+  "Retire": [
+   "Author.tsx"
+  ],
+  "Retire the rule": [
+   "ReviewView.tsx"
+  ],
+  "Review": [
+   "App.tsx"
+  ],
+  "Review contributions": [
+   "SettingsView.tsx"
+  ],
+  "Revoke": [
+   "Author.tsx"
+  ],
+  "Revoke the key of {name}? Their changes stay, but they cannot make new ones.": [
+   "Author.tsx"
+  ],
+  "revoked": [
+   "Author.tsx"
+  ],
+  "Rose and lilac, silk ornaments, pictures from Slaanesh mods and a few headings in the Dark Prince's voice. Everything works as before.": [
+   "look.tsx"
+  ],
+  "Rule": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
+  ],
+  "rule changed": [
+   "CommunityView.tsx"
+  ],
+  "rule changed: {answer}": [
+   "CommunityView.tsx"
+  ],
+  "Rule flagged": [
+   "ReviewView.tsx"
+  ],
+  "rule retired after the flags": [
+   "CommunityView.tsx"
+  ],
+  "rule retired: enough players agreed": [
+   "CommunityView.tsx"
+  ],
+  "Running Immortal Empires campaign": [
+   "ReportDialog.tsx"
+  ],
+  "Same person?": [
+   "Author.tsx"
+  ],
+  "Same person? Shares a profile page:": [
+   "Author.tsx"
+  ],
+  "Save": [
+   "Author.tsx",
+   "CommunityView.tsx",
+   "Hints.tsx"
+  ],
+  "Save and check": [
+   "SettingsView.tsx"
+  ],
+  "Save and install": [
+   "PlayView.tsx"
+  ],
+  "Save as file…": [
+   "ReportDialog.tsx"
+  ],
+  "Save changes": [
+   "Author.tsx"
+  ],
+  "Save for everyone": [
+   "Author.tsx"
+  ],
+  "Save key": [
+   "Author.tsx"
+  ],
+  "Save the decision": [
+   "ReviewView.tsx"
+  ],
+  "Save your key now. The app shows it only once, and you need it to use the app on another PC:": [
+   "Author.tsx"
+  ],
+  "Saved": [
+   "ReportDialog.tsx"
+  ],
+  "Saved changes reach every player with the next catalog update, usually within an hour. They are public as GitHub issues.": [
+   "Author.tsx"
+  ],
+  "Saved. Catalog changes apply after restarting the app.": [
+   "SettingsView.tsx"
+  ],
+  "Saving…": [
+   "CommunityView.tsx"
+  ],
+  "Scanning…": [
+   "InstallView.tsx"
+  ],
+  "Script errors": [
+   "InstallView.tsx"
+  ],
+  "Script errors in {n} mod at the last game start": [
+   "App.tsx"
+  ],
+  "Script errors in {n} mods at the last game start": [
+   "App.tsx"
+  ],
+  "scripts": [
+   "ConflictList.tsx"
+  ],
+  "Search": [
+   "Translate.tsx"
+  ],
+  "Search a mod…": [
+   "ContributeDialog.tsx"
+  ],
+  "Search the Steam Workshop for “{query}”": [
+   "ProfileEditor.tsx"
+  ],
+  "See it": [
+   "Author.tsx"
+  ],
+  "See it on LoversLab": [
+   "OtherApps.tsx"
+  ],
+  "See the mod": [
+   "App.tsx"
+  ],
+  "See your contributions": [
+   "App.tsx"
+  ],
+  "See your setups": [
+   "App.tsx"
+  ],
+  "Selected": [
+   "ProfileEditor.tsx"
+  ],
+  "Send": [
+   "Author.tsx"
+  ],
+  "Send (no account needed)": [
+   "ContributeDialog.tsx"
+  ],
+  "Send {n} text": [
+   "Translate.tsx"
+  ],
+  "Send {n} texts": [
+   "Translate.tsx"
+  ],
+  "Send anonymously to the catalog…": [
+   "ReportDialog.tsx"
+  ],
+  "Send flag": [
+   "FlagDialog.tsx"
+  ],
+  "Send hint": [
+   "Hints.tsx"
+  ],
+  "Send it to them yourself, e.g. on Discord. It covers every mod under these names and mods they add later.": [
+   "Author.tsx"
+  ],
+  "Send the report on the right to the catalog maintainers?\n\nSent: this text and a random id of this install, so each player counts once. From 3 players with the same error, the catalog lists it as a known problem.": [
+   "ReportDialog.tsx"
+  ],
+  "Send this report to the catalog maintainers?": [
+   "ProfileEditor.tsx"
+  ],
+  "Sending…": [
+   "ReportDialog.tsx",
+   "ShareDialog.tsx",
+   "Translate.tsx"
+  ],
+  "sent": [
+   "CommunityView.tsx"
+  ],
+  "Sent along: the rule and your game version. No user name, no folders, not your list.": [
+   "FlagDialog.tsx"
+  ],
+  "Sent along: the rule, the order of these two mods in your list ({order}) and your game version. No user name, no folders, not the rest of your list.": [
+   "FlagDialog.tsx"
+  ],
+  "Sent contributions": [
+   "CommunityView.tsx"
+  ],
+  "Sent: the mod list in its load order, the list it is based on, the game version and what you wrote. Not sent: your name, folders, your other playsets.": [
+   "ShareDialog.tsx"
+  ],
+  "Set it for me": [
+   "Hints.tsx"
+  ],
+  "Set it in the game’s graphics settings.": [
+   "Hints.tsx"
+  ],
+  "Setting": [
+   "Hints.tsx"
+  ],
+  "Settings": [
+   "App.tsx",
+   "SettingsView.tsx"
+  ],
+  "Settings your mod needs. Before a list with your mod is played, the app checks them and offers to set them.": [
+   "Author.tsx"
+  ],
+  "Setups from the community": [
+   "PlayView.tsx"
+  ],
+  "Several versions are installed. Only the chosen one is loaded.": [
+   "ProfileEditor.tsx"
+  ],
+  "share": [
+   "ProfileEditor.tsx"
+  ],
+  "Share": [
+   "ProfileEditor.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Share a fix…": [
+   "PlayWith.tsx"
+  ],
+  "Share a playset that works": [
+   "CommunityView.tsx"
+  ],
+  "Share another fix…": [
+   "PlayWith.tsx"
+  ],
+  "Share the fix you use…": [
+   "Hints.tsx"
+  ],
+  "Share the link to your fix or patched version. Once a maintainer checks it, everyone sees it here.": [
+   "PlayWith.tsx"
+  ],
+  "Share this setup": [
+   "ShareDialog.tsx"
+  ],
+  "Share your setup": [
+   "PlayView.tsx"
+  ],
+  "Share yours": [
+   "PlayView.tsx"
+  ],
+  "shared {date}": [
+   "PlayWith.tsx"
+  ],
+  "Shared {date}": [
+   "CommunityView.tsx"
+  ],
+  "Shared before the last big game update ({update}). It may not start.": [
+   "PlayView.tsx"
+  ],
+  "shared by {name}": [
+   "PlayView.tsx"
+  ],
+  "Shared by {name}": [
+   "PlayView.tsx"
+  ],
+  "shared by a player": [
+   "Author.tsx"
+  ],
+  "Shared by a player, in the order they played it.": [
+   "ProfilesView.tsx"
+  ],
+  "Shared by players": [
+   "ProfilesView.tsx"
+  ],
+  "Shared setup": [
+   "PlayView.tsx",
+   "ReviewView.tsx"
+  ],
+  "show": [
+   "ProfileEditor.tsx"
+  ],
+  "Show": [
+   "CatalogView.tsx"
+  ],
+  "Show {n} more": [
+   "InstallPanel.tsx",
+   "ProfileCheck.tsx",
+   "Suggestions.tsx",
+   "Translate.tsx"
+  ],
+  "Show again": [
+   "ProfileCheck.tsx"
+  ],
+  "Show all {n}": [
+   "Creators.tsx"
+  ],
+  "Show all {n} matches": [
+   "ProfileEditor.tsx"
+  ],
+  "Show fewer": [
+   "Creators.tsx",
+   "InstallPanel.tsx",
+   "Suggestions.tsx"
+  ],
+  "Show it in the list": [
+   "App.tsx"
+  ],
+  "Show the list": [
+   "App.tsx"
+  ],
+  "Show them": [
+   "Suggestions.tsx"
+  ],
+  "shown as": [
+   "ReviewView.tsx"
+  ],
+  "Shown as": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Shown as “Good to know” on the playset’s page and before a profile with the mod is played.": [
+   "Author.tsx"
+  ],
+  "shown in Campaigns": [
+   "CommunityView.tsx"
+  ],
+  "shown to everyone from the next catalog update": [
+   "Hints.tsx"
+  ],
+  "shows up in Campaigns within a day": [
+   "CommunityView.tsx"
+  ],
+  "Since": [
+   "Author.tsx"
+  ],
+  "skipped": [
+   "InstallPanel.tsx"
+  ],
+  "Slaanesh": [
+   "look.tsx"
+  ],
+  "Small": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "something else": [
+   "CommunityView.tsx"
+  ],
+  "Something else": [
+   "FlagDialog.tsx",
+   "Hints.tsx",
+   "ReviewView.tsx"
+  ],
+  "Sort your playsets": [
+   "ProfilesView.tsx"
+  ],
+  "source": [
+   "Hints.tsx",
+   "ModDetail.tsx"
+  ],
+  "Source": [
+   "CatalogView.tsx"
+  ],
+  "Source (link to a post, page, …)": [
+   "ContributeDialog.tsx"
+  ],
+  "Source (link)": [
+   "ContributeDialog.tsx"
+  ],
+  "Source: {author}, {file}": [
+   "ProfilesView.tsx"
+  ],
+  "Sources": [
+   "ModDetail.tsx"
+  ],
+  "stable": [
+   "Author.tsx"
+  ],
+  "Start the game with the {n} installed packs anyway?": [
+   "ProfileEditor.tsx"
+  ],
+  "Start translating": [
+   "Translate.tsx"
+  ],
+  "Start typing a mod’s name": [
+   "Hints.tsx"
+  ],
+  "starts like a pack of {mod}, maybe a new upload or version": [
+   "ReviewView.tsx"
+  ],
+  "State": [
+   "ProfileEditor.tsx"
+  ],
+  "Status": [
+   "Author.tsx"
+  ],
+  "status (outdated, broken, …)": [
+   "ContributeDialog.tsx"
+  ],
+  "Steam failed.": [
+   "InstallPanel.tsx",
+   "ModActions.tsx",
+   "OwnMods.tsx"
+  ],
+  "Steam must be running; big downloads go on in Steam.": [
+   "InstallPanel.tsx"
+  ],
+  "Steam Workshop": [
+   "CatalogView.tsx",
+   "ModActions.tsx"
+  ],
+  "Steam Workshop · one click": [
+   "PlayView.tsx"
+  ],
+  "Steam: {done} of {n} installed.": [
+   "InstallPanel.tsx"
+  ],
+  "Steam: {status}": [
+   "OwnMods.tsx"
+  ],
+  "Steel & Ember": [
+   "look.tsx"
+  ],
+  "Stellaris Lewd Playset Builder": [
+   "ReportDialog.tsx"
+  ],
+  "Step {a} of {b}": [
+   "PlayView.tsx"
+  ],
+  "Story and corruption": [
+   "PlayView.tsx"
+  ],
+  "Submod": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Subscribe": [
+   "Hints.tsx",
+   "ModActions.tsx",
+   "OwnMods.tsx"
+  ],
+  "Subscribe to all": [
+   "InstallPanel.tsx"
+  ],
+  "subscribed": [
+   "CatalogView.tsx",
+   "ModDetail.tsx"
+  ],
+  "Subscribing in Steam…": [
+   "OwnMods.tsx"
+  ],
+  "Subscribing to {mod} and {n} it needs…": [
+   "ModActions.tsx"
+  ],
+  "Subscribing to {mod}…": [
+   "ModActions.tsx"
+  ],
+  "Subscribing…": [
+   "ModActions.tsx"
+  ],
+  "Suggest a correction": [
+   "ModDetail.tsx"
+  ],
+  "Suggest a mod": [
+   "CommunityView.tsx"
+  ],
+  "Suggest a mod that is missing, or open a mod to give feedback, add a rule or correct it.": [
+   "CommunityView.tsx"
+  ],
+  "Suggest a rule": [
+   "ModDetail.tsx"
+  ],
+  "Suggest it": [
+   "PlayWith.tsx"
+  ],
+  "Suggest this mod and its place to the catalog": [
+   "ProfileEditor.tsx"
+  ],
+  "suggested": [
+   "SettingsView.tsx"
+  ],
+  "Summary (one to three sentences, shown in lists)": [
+   "Author.tsx"
+  ],
+  "Support": [
+   "Creators.tsx"
+  ],
+  "Support links": [
+   "Author.tsx"
+  ],
+  "Support on Ko-fi": [
+   "App.tsx"
+  ],
+  "Support this app": [
+   "App.tsx",
+   "SettingsView.tsx"
+  ],
+  "Support this app on Ko-fi": [
+   "App.tsx"
+  ],
+  "Switch all off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch all on": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch both off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch it off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch it off and play": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch it off and play again": [
+   "App.tsx"
+  ],
+  "Switch off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch on": [
+   "ModActions.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "switched off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switched off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switched off, not loaded": [
+   "ProfileEditor.tsx"
+  ],
+  "switched on": [
+   "ProfileEditor.tsx"
+  ],
+  "Switched on": [
+   "ProfileEditor.tsx"
+  ],
+  "Switched on ({n})": [
+   "ProfileEditor.tsx"
+  ],
+  "table {name}": [
+   "ProfileEditor.tsx"
+  ],
+  "Take {mod} out of “{playset}”?": [
+   "Author.tsx"
+  ],
+  "take it back": [
+   "FlagDialog.tsx"
+  ],
+  "Take it out of this playset": [
+   "ProfileEditor.tsx"
+  ],
+  "Take out": [
+   "Author.tsx"
+  ],
+  "Take the changes over": [
+   "Author.tsx"
+  ],
+  "Tell players": [
+   "Author.tsx"
+  ],
+  "Template": [
+   "ProfileEditor.tsx"
+  ],
+  "Tested by the community": [
+   "ProfilesView.tsx"
+  ],
+  "text": [
+   "Author.tsx"
+  ],
+  "Text": [
+   "Author.tsx"
+  ],
+  "texts": [
+   "ConflictList.tsx"
+  ],
+  "Texts a translation lacks stay English.": [
+   "Translate.tsx"
+  ],
+  "Texture Quality": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "textures": [
+   "ConflictList.tsx"
+  ],
+  "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": [
+   "Author.tsx"
+  ],
+  "The app has {n} text.": [
+   "Translate.tsx"
+  ],
+  "The app has {n} texts.": [
+   "Translate.tsx"
+  ],
+  "The app reads each pack and places it in the load order.": [
+   "OwnMods.tsx"
+  ],
+  "The app starts the game with the Proton Steam uses for it. Choose another Proton folder only if the game does not start.": [
+   "SettingsView.tsx"
+  ],
+  "The campaign's own looks": [
+   "PlayView.tsx"
+  ],
+  "the campaign's stage looks": [
+   "PlayView.tsx"
+  ],
+  "The catalog says: {says}": [
+   "Author.tsx"
+  ],
+  "The check runs again after every game start.": [
+   "InstallView.tsx"
+  ],
+  "the community favourite": [
+   "PlayWith.tsx"
+  ],
+  "The game does not start with it since the last big game update.": [
+   "PlayWith.tsx"
+  ],
+  "The game named": [
+   "ProfileEditor.tsx"
+  ],
+  "The game stopped on {pack} at your last start ({when})": [
+   "ProfileEditor.tsx"
+  ],
+  "The game stopped while loading.": [
+   "App.tsx"
+  ],
+  "The game's report:": [
+   "ProfileEditor.tsx"
+  ],
+  "The launch test was done with the old list. “launch-tested” comes back after the next test.": [
+   "Author.tsx"
+  ],
+  "The LoversLab download leads to another site.": [
+   "ModDetail.tsx"
+  ],
+  "The mod list stays as shared. To change it, share it again.": [
+   "CommunityView.tsx"
+  ],
+  "The new reason, shown to players": [
+   "ReviewView.tsx"
+  ],
+  "The other tabs still work. If this keeps happening, report it with the text below.": [
+   "PageGuard.tsx"
+  ],
+  "The others change more; see their pages.": [
+   "PlayView.tsx"
+  ],
+  "The published version does not start since the last big game update. Players found a fix.": [
+   "PlayWith.tsx"
+  ],
+  "The reason or source is wrong": [
+   "ReviewView.tsx"
+  ],
+  "The reason or the source is wrong": [
+   "FlagDialog.tsx",
+   "Hints.tsx"
+  ],
+  "The rule stays, with a new reason.": [
+   "ReviewView.tsx"
+  ],
+  "The rule works in your app now (Community → My rules).": [
+   "ContributeDialog.tsx"
+  ],
+  "The same for Stellaris: one playset around Lustful Void.": [
+   "OtherApps.tsx"
+  ],
+  "The setups": [
+   "PlayWith.tsx"
+  ],
+  "the template": [
+   "PlayView.tsx"
+  ],
+  "The template keeps this order": [
+   "ProfileEditor.tsx"
+  ],
+  "The Variant Selector in the campaign can switch back.": [
+   "PlayView.tsx"
+  ],
+  "Their mods": [
+   "Author.tsx"
+  ],
+  "Their word on their mods is final in the catalog.": [
+   "Author.tsx"
+  ],
+  "Theme": [
+   "PlayView.tsx"
+  ],
+  "Themes": [
+   "PlayView.tsx"
+  ],
+  "Then the campaign's models take over. The Variant Selector can switch back.": [
+   "PlayView.tsx"
+  ],
+  "Then you can remove the code again.": [
+   "Author.tsx"
+  ],
+  "Then your list's models take over. The Variant Selector can switch back.": [
+   "PlayView.tsx"
+  ],
+  "These change her look and portrait until her first corruption stage.": [
+   "PlayView.tsx"
+  ],
+  "These come with the list and add no lewd content. Untick what you don't want.": [
+   "PlayView.tsx"
+  ],
+  "They apply in this app at once: playsets and load orders follow them.": [
+   "CommunityView.tsx"
+  ],
+  "They are copied into the game’s data folder.": [
+   "InstallPanel.tsx"
+  ],
+  "They are moved into the game’s data folder.": [
+   "InstallPanel.tsx"
+  ],
+  "They work together": [
+   "ReviewView.tsx"
+  ],
+  "They work together, I play them that way": [
+   "FlagDialog.tsx",
+   "Hints.tsx"
+  ],
+  "This is the Linux version, the \"Potentially Shitty Vibecoded Version\" (beta). If something does not work, please tell us.": [
+   "SettingsView.tsx"
+  ],
+  "This issue has no readable data.": [
+   "ReviewView.tsx"
+  ],
+  "This lord needs no mod. The editor suggests looks and add-ons that fit.": [
+   "ProfilesView.tsx"
+  ],
+  "This mod is outdated.": [
+   "PlayWith.tsx"
+  ],
+  "This mod is outdated. {mod} replaces it.": [
+   "PlayWith.tsx"
+  ],
+  "This page ran into a problem": [
+   "PageGuard.tsx"
+  ],
+  "This playset's template is no longer in the catalog.": [
+   "ProfilesView.tsx"
+  ],
+  "Those marked “until her first stage” change her look and portrait only until then.": [
+   "PlayView.tsx"
+  ],
+  "tips": [
+   "Author.tsx"
+  ],
+  "To lock a field against an author's changes, add it to authorLocks in curator/manual.json. To undo a change, close its issue as not planned.": [
+   "Author.tsx"
+  ],
+  "Token works": [
+   "SettingsView.tsx"
+  ],
+  "Top = loaded last = its files win. Play builds its sizes and choices from this list and your recommendations.": [
+   "Author.tsx"
+  ],
+  "Translate as many as you like; a maintainer checks them before they reach other players.": [
+   "Translate.tsx"
+  ],
+  "Translation": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Translations": [
+   "CatalogView.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Try the Slaanesh look": [
+   "look.tsx"
+  ],
+  "UI images": [
+   "ConflictList.tsx"
+  ],
+  "Ultra": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "Unit Detail": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "Unit Size": [
+   "Author.tsx",
+   "Hints.tsx"
+  ],
+  "Units": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "unknown": [
+   "ContributeDialog.tsx"
+  ],
+  "Unknown source": [
+   "InstallView.tsx"
+  ],
+  "unlisted": [
+   "ModDetail.tsx"
+  ],
+  "Until her first stage": [
+   "Suggestions.tsx"
+  ],
+  "unverified": [
+   "CatalogView.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Up": [
+   "ProfileEditor.tsx"
+  ],
+  "Updated by its makers": [
+   "Author.tsx"
+  ],
+  "Updated to the newest versions ({n} change)": [
+   "ProfilesView.tsx"
+  ],
+  "Updated to the newest versions ({n} changes)": [
+   "ProfilesView.tsx"
+  ],
+  "Use {n} file": [
+   "InstallPanel.tsx"
+  ],
+  "Use {n} files": [
+   "InstallPanel.tsx"
+  ],
+  "Use all {n} files": [
+   "InstallPanel.tsx"
+  ],
+  "Use auto-detection": [
+   "SettingsView.tsx"
+  ],
+  "Use its current files everywhere": [
+   "Author.tsx"
+  ],
+  "Use mine anyway": [
+   "InstallPanel.tsx"
+  ],
+  "Use Steam's choice": [
+   "SettingsView.tsx"
+  ],
+  "Use the file": [
+   "InstallPanel.tsx"
+  ],
+  "Use the recommended for the rest": [
+   "PlayView.tsx"
+  ],
+  "Use this list": [
+   "ProfilesView.tsx"
+  ],
+  "Use this one": [
+   "InstallPanel.tsx"
+  ],
+  "Use this rule in my app now": [
+   "ContributeDialog.tsx"
+  ],
+  "Use this setup": [
+   "PlayView.tsx"
+  ],
+  "User names and folders are removed. Nothing is sent unless you send it.": [
+   "ReportDialog.tsx"
+  ],
+  "Utility": [
+   "CatalogView.tsx",
+   "ContributeDialog.tsx",
+   "ModDetail.tsx"
+  ],
+  "Version": [
+   "InstallView.tsx",
+   "SettingsView.tsx"
+  ],
+  "Version (optional)": [
+   "Author.tsx"
+  ],
+  "Version {v} of WH3 Lewd Mod Manager is out.": [
+   "App.tsx"
+  ],
+  "version / download link": [
+   "ContributeDialog.tsx"
+  ],
+  "Version ▾": [
+   "Author.tsx"
+  ],
+  "waiting": [
+   "CommunityView.tsx"
+  ],
+  "Waiting": [
+   "InstallPanel.tsx"
+  ],
+  "waiting for a maintainer": [
+   "CommunityView.tsx"
+  ],
+  "Waiting for you": [
+   "Author.tsx",
+   "ReviewView.tsx"
+  ],
+  "waiting, {n} player flagged it": [
+   "CommunityView.tsx"
+  ],
+  "waiting, {n} players flagged it": [
+   "CommunityView.tsx"
+  ],
+  "Warnings": [
+   "Author.tsx"
+  ],
+  "Warnings from player reports stay next to yours.": [
+   "Author.tsx"
+  ],
+  "WH3 Mod Manager – current mod list": [
+   "Hints.tsx"
+  ],
+  "What changed (optional, players see it)": [
+   "Author.tsx"
+  ],
+  "What do you know?": [
+   "FlagDialog.tsx"
+  ],
+  "What does a player have to do?": [
+   "ContributeDialog.tsx"
+  ],
+  "What does it do?": [
+   "ContributeDialog.tsx"
+  ],
+  "What happens in your game, what you checked": [
+   "FlagDialog.tsx"
+  ],
+  "What is it about?": [
+   "Hints.tsx"
+  ],
+  "What is wrong about it?": [
+   "FlagDialog.tsx"
+  ],
+  "What is wrong or missing?": [
+   "ContributeDialog.tsx"
+  ],
+  "What it is good for, what you changed and why (no links)": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "What players of this list should know (empty removes the note)": [
+   "Author.tsx"
+  ],
+  "What players say about the lists you shared. Nobody sees who voted.": [
+   "CommunityView.tsx"
+  ],
+  "what players should know": [
+   "Author.tsx"
+  ],
+  "What should other players know? It shows here within a day, marked “not checked yet”.": [
+   "Hints.tsx"
+  ],
+  "What the app says:": [
+   "FlagDialog.tsx"
+  ],
+  "What the catalog says:": [
+   "ReviewView.tsx"
+  ],
+  "What the catalog would warn about. Your list stays as it is unless you change it.": [
+   "ProfileCheck.tsx"
+  ],
+  "What the playset is and how to play it (shown on its page)": [
+   "Author.tsx"
+  ],
+  "What they need comes along.": [
+   "Suggestions.tsx"
+  ],
+  "What they wrote": [
+   "Author.tsx"
+  ],
+  "What went wrong?": [
+   "App.tsx"
+  ],
+  "What you get": [
+   "PlayView.tsx"
+  ],
+  "What you write is public on the catalog's GitHub. A maintainer decides; from 3 flags on, players see the rule as disputed.": [
+   "FlagDialog.tsx"
+  ],
+  "Where did it happen?": [
+   "ReportDialog.tsx"
+  ],
+  "Where is the fix? One link per line (Discord post, LoversLab, Steam Workshop, Nexus Mods, Mega, Google Drive)": [
+   "ContributeDialog.tsx"
+  ],
+  "Where two packs have the same file, the game uses the higher one's.": [
+   "ProfileEditor.tsx"
+  ],
+  "Which mod?": [
+   "Hints.tsx"
+  ],
+  "Who do you want to play?": [
+   "look.tsx"
+  ],
+  "Who will you indulge as?": [
+   "PlayView.tsx",
+   "look.tsx"
+  ],
+  "Who will you play?": [
+   "PlayView.tsx"
+  ],
+  "Who you are, what you make, where players find you.": [
+   "Author.tsx"
+  ],
+  "whole campaign": [
+   "ProfilesView.tsx"
+  ],
+  "why": [
+   "Author.tsx"
+  ],
+  "why (needed)": [
+   "Author.tsx"
+  ],
+  "Why (optional, shown with the change)": [
+   "Author.tsx"
+  ],
+  "why (optional)": [
+   "Author.tsx"
+  ],
+  "Why / details": [
+   "ContributeDialog.tsx"
+  ],
+  "Why here": [
+   "ProfileEditor.tsx"
+  ],
+  "Why it is right (players see this):": [
+   "Author.tsx"
+  ],
+  "Why the rule stays, shown to players": [
+   "ReviewView.tsx"
+  ],
+  "with": [
+   "Hints.tsx"
+  ],
+  "With {mod}": [
+   "PlayView.tsx"
+  ],
+  "With another mod": [
+   "Hints.tsx"
+  ],
+  "With none picked, the game's look stays.": [
+   "PlayView.tsx"
+  ],
+  "With what it needs: {list}.": [
+   "ModActions.tsx"
+  ],
+  "Without it": [
+   "PlayWith.tsx"
+  ],
+  "work in progress": [
+   "Author.tsx"
+  ],
+  "worked out from the packs": [
+   "Author.tsx"
+  ],
+  "Works fine": [
+   "ContributeDialog.tsx"
+  ],
+  "works well with": [
+   "CommunityView.tsx"
+  ],
+  "works well with (recommends)": [
+   "ContributeDialog.tsx",
+   "Hints.tsx"
+  ],
+  "works with game {v}": [
+   "ModDetail.tsx"
+  ],
+  "Works with issues": [
+   "ContributeDialog.tsx"
+  ],
+  "Workshop": [
+   "OwnMods.tsx"
+  ],
+  "Workshop {id}": [
+   "InstallView.tsx"
+  ],
+  "Workshop {id}: {error}": [
+   "InstallPanel.tsx"
+  ],
+  "Workshop files": [
+   "Creators.tsx"
+  ],
+  "Workshop page": [
+   "OwnMods.tsx"
+  ],
+  "Workshop, LoversLab, Nexus or Discord link": [
+   "Author.tsx"
+  ],
+  "Worth adding if…": [
+   "ModDetail.tsx"
+  ],
+  "Would go:": [
+   "OwnMods.tsx"
+  ],
+  "Writes to the same database tables as {names} (only a problem if they change the same rows)": [
+   "OwnMods.tsx"
+  ],
+  "Writes to the same database tables as {names} and {n} more (only a problem if they change the same rows)": [
+   "OwnMods.tsx"
+  ],
+  "Yes": [
+   "Author.tsx"
+  ],
+  "You ({login}): the apps you made": [
+   "look.tsx"
+  ],
+  "You can change everything in these lists. Players see your name on them and are asked before their profiles take your changes.": [
+   "Author.tsx"
+  ],
+  "you can change only your own mods": [
+   "Author.tsx"
+  ],
+  "You can switch in Settings → Look of the app.": [
+   "look.tsx"
+  ],
+  "You find it under Community → Your shared setups.": [
+   "ShareDialog.tsx"
+  ],
+  "You flagged this": [
+   "FlagDialog.tsx"
+  ],
+  "you flagged this {when}": [
+   "ProfileCheck.tsx"
+  ],
+  "You found it helpful": [
+   "Hints.tsx"
+  ],
+  "You get it from a maintainer. It is stored encrypted on this PC and only sent to the app's relay.": [
+   "Author.tsx"
+  ],
+  "You have no playset for this yet. Make one in Campaigns or import your list, play it, then share it.": [
+   "ShareDialog.tsx"
+  ],
+  "You switched it on after the last start that worked.": [
+   "App.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Your banner, a few words and your links (Patreon, Ko-fi, Discord …). Players open it from “Exalted” next to your name. The same banner and pictures make your Exalted look.": [
+   "Author.tsx"
+  ],
+  "Your banner's colour": [
+   "Author.tsx"
+  ],
+  "Your browser opened a filled-in GitHub issue. Check it and press “Submit new issue”.": [
+   "ContributeDialog.tsx"
+  ],
+  "Your changes": [
+   "Author.tsx"
+  ],
+  "Your changes reach every player with the next catalog update. Each one is public on GitHub, and a maintainer can undo it.": [
+   "Author.tsx"
+  ],
+  "Your choices": [
+   "PlayView.tsx"
+  ],
+  "Your code for {names}:": [
+   "Author.tsx"
+  ],
+  "Your folders, LoversLab": [
+   "SettingsView.tsx"
+  ],
+  "Your game": [
+   "InstallView.tsx"
+  ],
+  "Your hint": [
+   "Hints.tsx"
+  ],
+  "Your installed mods": [
+   "ProfileEditor.tsx"
+  ],
+  "Your key works": [
+   "SettingsView.tsx"
+  ],
+  "Your last start stopped while the game loaded its database ({when})": [
+   "ProfileEditor.tsx"
+  ],
+  "Your list brings its own look for every stage.": [
+   "PlayView.tsx"
+  ],
+  "your list's stage looks": [
+   "PlayView.tsx"
+  ],
+  "Your load order stays. New mods go where the rules place them.": [
+   "ProfileCheck.tsx"
+  ],
+  "your mod": [
+   "OwnMods.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Your mod": [
+   "ProfileEditor.tsx"
+  ],
+  "Your mod, placed by you": [
+   "ProfileEditor.tsx"
+  ],
+  "Your mod…": [
+   "Author.tsx"
+  ],
+  "Your mod’s .pack files. Versions players pick one of share a group name (e.g. “edition”).": [
+   "Author.tsx"
+  ],
+  "Your mods": [
+   "App.tsx",
+   "Author.tsx",
+   "look.tsx"
+  ],
+  "Your mods ({n})": [
+   "ProfileEditor.tsx"
+  ],
+  "Your name in the catalog…": [
+   "Author.tsx"
+  ],
+  "Your order": [
+   "ProfilesView.tsx"
+  ],
+  "Your own mods go by pack name only. It shows up within a day, marked \"not reviewed\" until a maintainer checks them.": [
+   "ShareDialog.tsx"
+  ],
+  "Your own rules": [
+   "CommunityView.tsx"
+  ],
+  "Your page": [
+   "Author.tsx"
+  ],
+  "Your picture (a link; empty uses your Steam or LoversLab picture)": [
+   "Author.tsx"
+  ],
+  "Your playset": [
+   "ProfileEditor.tsx"
+  ],
+  "Your playset so far": [
+   "PlayView.tsx"
+  ],
+  "Your profile plays the old list until you decide. In a running campaign, keeping your list is safer.": [
+   "Author.tsx"
+  ],
+  "Your shared setups": [
+   "CommunityView.tsx"
+  ],
+  "your version {version}": [
+   "Author.tsx"
+  ],
+  "yours": [
+   "Hints.tsx"
+  ],
+  "Yours": [
+   "ProfilesView.tsx",
+   "Translate.tsx"
+  ],
+  "yours is {level}": [
+   "Hints.tsx"
+  ]
+ }
+}

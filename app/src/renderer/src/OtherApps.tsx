@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { OTHER_APPS } from '@shared/api'
 import stellarisIcon from './assets/stellaris-icon.png'
+import { t } from './i18n'
 
 const ICONS: Record<string, string> = { stellaris: stellarisIcon }
 const KEY = 'otherAppsHidden'
@@ -23,15 +24,15 @@ export function OtherApps() {
   return (
     <div className="other-apps">
       {shown.map((a) => (
-        <aside key={a.id} className="other-app" aria-label={`Also by the same maker: ${a.name}`}>
+        <aside key={a.id} className="other-app" aria-label={t('Also by the same maker: {name}', { name: a.name })}>
           {ICONS[a.id] && <img src={ICONS[a.id]} alt="" width={40} height={40} />}
           <div className="other-app-text">
-            <div className="small muted">Also by the same maker</div>
+            <div className="small muted">{t('Also by the same maker')}</div>
             <b>{a.name}</b>
-            <div className="small muted">{a.pitch}</div>
-            <a className="small" onClick={() => window.api.openExternal(a.url)}>See it on LoversLab ↗</a>
+            <div className="small muted">{t(a.pitch)}</div>
+            <a className="small" onClick={() => window.api.openExternal(a.url)}>{t('See it on LoversLab')} ↗</a>
           </div>
-          <button className="link other-app-close" title="Hide" aria-label={`Hide ${a.name}`} onClick={() => hide(a.id)}>×</button>
+          <button className="link other-app-close" title={t('Hide')} aria-label={t('Hide {name}', { name: a.name })} onClick={() => hide(a.id)}>×</button>
         </aside>
       ))}
     </div>

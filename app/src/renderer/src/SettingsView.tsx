@@ -4,7 +4,8 @@ import type { LocalScan } from '@shared/localfiles'
 import { useData } from './data'
 import { LookSetting } from './look'
 import { AuthorSettings, InviteAuthors } from './Author'
-import { t } from './i18n'
+import { languageName, t, tn } from './i18n'
+import { LanguageSetting } from './Translate'
 
 export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const data = useData()
@@ -16,7 +17,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const [looking, setLooking] = useState(false)
   const [proton, setProton] = useState<{ proton?: string; error?: string } | null>(null)
   // The section shown (before any early return: hooks run in the same order every time).
-  const [at, setAt] = useState<'look' | 'game' | 'downloads' | 'catalog' | 'author' | 'maintainer'>('look')
+  const [at, setAt] = useState<'look' | 'language' | 'game' | 'downloads' | 'catalog' | 'author' | 'maintainer'>('look')
 
   useEffect(() => {
     window.api.getSettings().then(setSettings)
@@ -39,6 +40,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
 
   const sections = [
     { id: 'look' as const, title: t('Look'), sub: t('Colours and pictures') },
+    { id: 'language' as const, title: t('Language'), sub: languageName() },
     { id: 'game' as const, title: t('Game'), sub: data.scan?.gamePath ? t('Found') : t('Not found') },
     { id: 'downloads' as const, title: t('Downloads'), sub: t('Your folders, LoversLab') },
     { id: 'catalog' as const, title: t('Catalog'), sub: data.catalog.generatedAt.slice(0, 10) },
@@ -59,47 +61,47 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
       </aside>
       <div className="content settings set-main">
         {at === 'look' && <LookSetting />}
+        {at === 'language' && <LanguageSetting settings={settings} save={save} />}
         {at === 'game' && <>
       <section>
         <h2>{t('Game folder')}</h2>
         <p className="small muted">{t('Found through Steam. Choose it only if that fails.')}</p>
-        <p>{data.scan?.gamePath ?? 'Not found'}</p>
+        <p>{data.scan?.gamePath ?? t('Not found')}</p>
         <button
           onClick={async () => {
             const dir = await window.api.pickFolder()
             if (dir) await save({ ...settings, gamePath: dir })
           }}
         >
-          Choose folder…
+          {t('Choose folder…')}
         </button>{' '}
-        {settings.gamePath && <button onClick={() => save({ ...settings, gamePath: undefined })}>Use auto-detection</button>}
+        {settings.gamePath && <button onClick={() => save({ ...settings, gamePath: undefined })}>{t('Use auto-detection')}</button>}
       </section>
       {proton && (
         <section>
           <h2>Proton</h2>
           <p className="small muted">
-            This is the Linux version – the "Potentially Shitty Vibecoded Version" (beta): if something does not work, please tell us.
-            On Linux the game runs through Steam's Proton. The app starts it with the Proton Steam uses for the game. Choose
-            another Proton folder only if the game does not start that way.
+            {t('This is the Linux version, the "Potentially Shitty Vibecoded Version" (beta). If something does not work, please tell us.')}{' '}
+            {t('The app starts the game with the Proton Steam uses for it. Choose another Proton folder only if the game does not start.')}
           </p>
-          <p>{proton.proton ?? 'Not found'}</p>
+          <p>{proton.proton ?? t('Not found')}</p>
           {proton.error && <p className="small warn-text">{proton.error}</p>}
           <button
             onClick={async () => {
-              const dir = await window.api.pickFolder('Choose a Proton folder (it has a file called "proton")')
+              const dir = await window.api.pickFolder(t('Choose a Proton folder (it has a file called "proton")'))
               if (dir) await save({ ...settings, protonPath: dir })
             }}
           >
-            Choose Proton folder…
+            {t('Choose Proton folder…')}
           </button>{' '}
-          {settings.protonPath && <button onClick={() => save({ ...settings, protonPath: undefined })}>Use Steam's choice</button>}
+          {settings.protonPath && <button onClick={() => save({ ...settings, protonPath: undefined })}>{t("Use Steam's choice")}</button>}
         </section>
       )}
         </>}
         {at === 'downloads' && <>
       <section>
-        <h2>Files you already have</h2>
-        <p className="small muted">{t('Folders with mod downloads (packs or archives). The install step uses a file from here before it downloads it again.')}</p>
+        <h2>{t('Files you already have')}</h2>
+        <p className="small muted">{t('Folders with mod downloads (packs or archives). Installing takes a file from here before downloading it.')}</p>
         {(() => {
           const folders = settings.sourceFolders ?? local?.folders.map((f) => f.path) ?? []
           const look = async (next?: Settings) => {
@@ -116,40 +118,40 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
                   return (
                     <li key={f}>
                       <code>{f}</code>
-                      <span className={`small ${s?.error && !s.files ? 'warn-text' : 'muted'}`}>{s ? `${s.files} file${s.files === 1 ? '' : 's'} · ${s.packs} pack${s.packs === 1 ? '' : 's'}${s.error ? ` · ${s.error}` : ''}` : 'not looked at yet'}{!settings.sourceFolders && ' · suggested'}</span>
-                      <button className="link" onClick={() => void look({ ...settings, sourceFolders: folders.filter((x) => x !== f) })}>Remove</button>
+                      <span className={`small ${s?.error && !s.files ? 'warn-text' : 'muted'}`}>{s ? `${tn(s.files, '{n} file', '{n} files')} · ${tn(s.packs, '{n} pack', '{n} packs')}${s.error ? ` · ${s.error}` : ''}` : t('not looked at yet')}{!settings.sourceFolders && ` · ${t('suggested')}`}</span>
+                      <button className="link" onClick={() => void look({ ...settings, sourceFolders: folders.filter((x) => x !== f) })}>{t('Remove')}</button>
                     </li>
                   )
                 })}
-                {!folders.length && <li className="small muted">No folders – the install step always downloads.</li>}
+                {!folders.length && <li className="small muted">{t('No folders. Installing always downloads.')}</li>}
               </ul>
               <p>
                 <button onClick={async () => {
-                  const dir = await window.api.pickFolder('Choose a folder with mod downloads')
+                  const dir = await window.api.pickFolder(t('Choose a folder with mod downloads'))
                   if (dir && !folders.includes(dir)) await look({ ...settings, sourceFolders: [...folders, dir] })
-                }}>Add folder…</button>{' '}
-                <button disabled={looking} onClick={() => void look()}>{looking ? 'Looking…' : 'Look again'}</button>{' '}
-                {local && <span className="small muted">last looked {new Date(local.scannedAt).toLocaleString()}</span>}
+                }}>{t('Add folder…')}</button>{' '}
+                <button disabled={looking} onClick={() => void look()}>{looking ? t('Looking…') : t('Look again')}</button>{' '}
+                {local && <span className="small muted">{t('last looked {when}', { when: new Date(local.scannedAt).toLocaleString() })}</span>}
               </p>
             </>
           )
         })()}
-        <label className="toggle"><input type="radio" name="source-mode" checked={!settings.sourceMove} onChange={() => save({ ...settings, sourceMove: false })} /> Copy the file into the game (keeps your folder as it is)</label>
-        <label className="toggle"><input type="radio" name="source-mode" checked={!!settings.sourceMove} onChange={() => save({ ...settings, sourceMove: true })} /> Move it (saves disk space; an archive is only moved when the profile uses all of it)</label>
-        <label className="toggle"><input type="checkbox" checked={settings.preferNewer !== false} onChange={(e) => save({ ...settings, preferNewer: e.target.checked })} /> When my copy is older than the version on the mod’s page, download the new one instead</label>
+        <label className="toggle"><input type="radio" name="source-mode" checked={!settings.sourceMove} onChange={() => save({ ...settings, sourceMove: false })} /> {t('Copy the file into the game (your folder stays as it is)')}</label>
+        <label className="toggle"><input type="radio" name="source-mode" checked={!!settings.sourceMove} onChange={() => save({ ...settings, sourceMove: true })} /> {t('Move it (saves disk space; an archive moves only when the playset uses all of it)')}</label>
+        <label className="toggle"><input type="checkbox" checked={settings.preferNewer !== false} onChange={(e) => save({ ...settings, preferNewer: e.target.checked })} /> {t('Download the new version when my copy is older than the one on the mod’s page')}</label>
       </section>
       <section>
-        <h2>LoversLab downloads</h2>
+        <h2>{t('LoversLab downloads')}</h2>
         <label className="toggle">
           <input type="checkbox" checked={settings.autoLoversLab !== false} onChange={(e) => save({ ...settings, autoLoversLab: e.target.checked })} />
-          Download all missing LoversLab mods of a profile in one go
+          {t('Download all missing LoversLab mods of a playset in one go')}
         </label>
         <p className="small muted">{t('One window works through the list with your LoversLab account. Off: one window per mod, you click the download.')}</p>
       </section>
         </>}
         {at === 'catalog' && <>
       <section>
-        <h2>Catalog updates</h2>
+        <h2>{t('Catalog updates')}</h2>
         <p className="small muted">{t('Only to try another catalog: the address of its catalog.json.')}</p>
         <input
           className="wide"
@@ -160,8 +162,8 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         />
       </section>
       <section>
-        <h2>Contributions</h2>
-        <p className="small muted">GitHub repository (owner/name) that receives suggestions, feedback and rules as issues.</p>
+        <h2>{t('Contributions')}</h2>
+        <p className="small muted">{t('GitHub repository (owner/name) that gets suggestions, feedback and rules as issues.')}</p>
         <input
           className="wide"
           placeholder={DEFAULTS.contribRepo || 'owner/repository'}
@@ -169,7 +171,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
           onChange={(e) => setSettings({ ...settings, contribRepo: e.target.value.trim() })}
           onBlur={() => save(settings)}
         />
-        <p className="small muted">Relay that sends suggestions and problem reports without a GitHub account (only for testing another one).</p>
+        <p className="small muted">{t('Relay that sends without a GitHub account (only to test another one).')}</p>
         <input
           className="wide"
           placeholder={DEFAULTS.relayUrl || 'https://…workers.dev'}
@@ -217,15 +219,14 @@ function Maintainer({ repo }: { repo: string }) {
   }
   return (
     <section>
-      <h2>Maintainer</h2>
+      <h2>{t('Maintainer')}</h2>
       <p className="small muted">
-        Only for people who maintain the catalog. With a GitHub token that may edit the issues of <b>{repo}</b>, the app shows a
-        Review tab with shared setups and contributions waiting for a decision. The token is stored encrypted on this PC and sent only to GitHub.
+        {t('For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.', { repo })}
       </p>
       {status?.hasToken ? (
         <p className="small">
           <span className={status.ok ? 'ok-text' : 'warn-text'}>{status.ok ? '✓ ' : ''}{status.message}</span>{' '}
-          <a onClick={async () => changed(await window.api.clearMaintainerToken())}>Remove token</a>
+          <a onClick={async () => changed(await window.api.clearMaintainerToken())}>{t('Remove token')}</a>
         </p>
       ) : null}
       {status?.ok && <InviteAuthors />}
@@ -238,11 +239,10 @@ function Maintainer({ repo }: { repo: string }) {
             setBusy(false)
             if (s.hasToken) setToken('')
             changed(s)
-          }}>{busy ? 'Checking…' : 'Save and check'}</button>
+          }}>{busy ? t('Checking…') : t('Save and check')}</button>
           {status?.message && <p className="small warn-text">{status.message}</p>}
           <p className="small muted">
-            How to make one: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → Repository access:
-            only {repo} → Permissions: Issues “Read and write”.
+            {t('How to make one: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → Repository access: only {repo} → Permissions: Issues “Read and write”.', { repo })}
           </p>
         </>
       )}

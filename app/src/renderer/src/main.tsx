@@ -12,6 +12,7 @@ import '@fontsource/cormorant-garamond/700-italic.css'
 import './styles.css'
 import './design.css'
 import { applyLook } from './look'
+import { setTranslation } from './i18n'
 
 // The chosen look before the first paint, so the app never flashes the other one.
 applyLook()
@@ -23,8 +24,20 @@ for (const type of ['load', 'error']) {
   }, true)
 }
 
-createRoot(document.getElementById('root')!).render(
+// The player's language from the kept copy, so the first paint is already in it; a newer file is fetched for the next start.
+async function language(): Promise<void> {
+  try {
+    const lang = (await window.api.getSettings()).language
+    if (!lang) return
+    setTranslation(await window.api.translation(lang))
+    void window.api.translation(lang, true)
+  } catch {
+    // English then
+  }
+}
+
+void language().then(() => createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>
-)
+))

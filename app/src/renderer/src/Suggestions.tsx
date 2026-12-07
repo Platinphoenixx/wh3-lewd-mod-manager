@@ -3,12 +3,12 @@ import { lookPoint, type CheckPoint } from '@shared/check'
 import type { LookUntil, PickOne, Suggestion } from '@shared/suggest'
 import { useData } from './data'
 import { FlagLink } from './FlagDialog'
-import { t } from './i18n'
+import { t, tn } from './i18n'
 
 /** What keeping a character's looks by stage is called. */
-export const keepStagesLabel = (s: LookUntil) => (s.campaign ? "Keep the campaign's looks" : "Keep your list's looks")
+export const keepStagesLabel = (s: LookUntil) => (s.campaign ? t("Keep the campaign's looks") : t("Keep your list's looks"))
 /** How long a look holds in a list that changes it by stage. */
-export const untilLabel = (s: LookUntil) => (s.partly ? 'Mostly until her first stage' : 'Until her first stage')
+export const untilLabel = (s: LookUntil) => (s.partly ? t('Mostly until her first stage') : t('Until her first stage'))
 
 const SHOWN = 10
 const PICK_SHOWN = 5
@@ -59,9 +59,11 @@ export function DecideChoices({ picks, onApply, flagged, onFlag, onUnflag }: {
       <div className="fill-col" style={{ marginTop: 12 }}>
         {picks.map((p) => (
           <div key={id(p)} className="fill-row fill-pick">
-            <div className="pick-head">{p.multi ? 'Pick any' : 'Pick one'} <span className="muted">– {p.stage
-              ? `her look. ${p.stage.by} changes how ${p.stage.character} looks by stage; ${p.pick.every((s) => s.until) ? 'these only apply' : 'those marked “Until her first stage” only apply'} before it.`
-              : p.multi ? `${p.note}; some go together, what does not is said` : p.note}</span></div>
+            <div className="pick-head">{p.multi ? t('Pick any') : t('Pick one')}: <span className="muted">{p.stage
+              ? (p.pick.every((s) => s.until)
+                ? t('{by} changes how {character} looks by stage. These only show before her first stage.', { by: p.stage.by, character: p.stage.character })
+                : t('{by} changes how {character} looks by stage. Those marked “Until her first stage” only show before it.', { by: p.stage.by, character: p.stage.character }))
+              : p.multi ? t('{note}; some go together', { note: p.note }) : p.note}</span></div>
             {[...(expanded.has(id(p)) ? p.pick : p.pick.slice(0, PICK_SHOWN)).map((s) => ({ key: s.key, s })), ...(p.multi ? [] : [{ key: NONE, s: null }])].map(({ key, s }) => p.multi && s ? (
               <label key={key} className="pick-option">
                 <input type="checkbox" checked={sel(p).includes(key)} onChange={() => toggle(p, key)} />
@@ -70,7 +72,7 @@ export function DecideChoices({ picks, onApply, flagged, onFlag, onUnflag }: {
             ) : (
               <label key={key} className="pick-option">
                 <input type="radio" name={`pick-${id(p)}`} checked={choice(p) === key} onChange={() => set(p, key === NONE ? [] : [key])} />
-                {s ? <span><SuggestionName s={s} /><span className="why">{[...(s.until ? [untilLabel(s.until)] : []), ...s.reasons].join(' · ')}</span></span> : p.stage ? <span>{keepStagesLabel(p.stage)}<span className="why">{p.stage.stages ? `${p.stage.stages} stage looks, nothing to install` : 'Nothing to install'}</span></span> : <span className="muted">{p.kept ? `None of these – the look from ${p.kept} stays` : 'None of these'}</span>}
+                {s ? <span><SuggestionName s={s} /><span className="why">{[...(s.until ? [untilLabel(s.until)] : []), ...s.reasons].join(' · ')}</span></span> : p.stage ? <span>{keepStagesLabel(p.stage)}<span className="why">{p.stage.stages ? tn(p.stage.stages, '{n} stage look, nothing to install', '{n} stage looks, nothing to install') : t('Nothing to install')}</span></span> : <span className="muted">{p.kept ? t('None, keep the look from {mod}', { mod: p.kept }) : t('None of these')}</span>}
               </label>
             ))}
             {p.stage && onFlag && (() => {
@@ -80,7 +82,7 @@ export function DecideChoices({ picks, onApply, flagged, onFlag, onUnflag }: {
             {p.pick.length > PICK_SHOWN && (
               <div className="more">
                 <a onClick={() => setExpanded((prev) => new Set(prev.has(id(p)) ? [...prev].filter((x) => x !== id(p)) : [...prev, id(p)]))}>
-                  {expanded.has(id(p)) ? 'Fewer options' : `${p.pick.length - PICK_SHOWN} more options`}
+                  {expanded.has(id(p)) ? t('Fewer options') : tn(p.pick.length - PICK_SHOWN, '{n} more option', '{n} more options')}
                 </a>
               </div>
             )}
@@ -133,22 +135,22 @@ export function SuggestedMods({ lewd, general, character, total, browsing, onAdd
       </p>
       {open && count > 0 && (
         <div className="fill-cols">
-          {column('lewd', 'Lewd mods', lewd)}
-          {column('general', 'General mods', general)}
+          {column('lewd', t('Lewd mods'), lewd)}
+          {column('general', t('General mods'), general)}
         </div>
       )}
     </section>
   )
 
   function column(id: string, title: string, list: Suggestion[]) {
-    if (!list.length) return <div className="fill-col"><h3>{title}</h3><p className="small muted">Nothing more to suggest.</p></div>
+    if (!list.length) return <div className="fill-col"><h3>{title}</h3><p className="small muted">{t('Nothing more to suggest.')}</p></div>
     const shown = visible(id, list)
     const keys = chosen(shown)
     return (
       <div className="fill-col">
         <h3>
-          {title} <span className="muted">{list.length} suggested</span>
-          <button disabled={!keys.length} onClick={() => onAdd(keys)}>Add {keys.length}</button>
+          {title} <span className="muted">{t('{n} suggested', { n: list.length })}</span>
+          <button disabled={!keys.length} onClick={() => onAdd(keys)}>{t('Add {n}', { n: keys.length })}</button>
         </h3>
         {shown.map((s) => (
           <label key={s.key} className="fill-row">
@@ -159,7 +161,7 @@ export function SuggestedMods({ lewd, general, character, total, browsing, onAdd
         ))}
         {list.length > SHOWN && (
           <div className="more">
-            <a onClick={() => toggle(setExpanded, id)}>{expanded.has(id) ? 'Show fewer' : `Show ${list.length - SHOWN} more that fit`}</a>
+            <a onClick={() => toggle(setExpanded, id)}>{expanded.has(id) ? t('Show fewer') : t('Show {n} more', { n: list.length - SHOWN })}</a>
           </div>
         )}
       </div>

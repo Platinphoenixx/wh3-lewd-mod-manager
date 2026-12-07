@@ -23,26 +23,26 @@ export function guideFor(guides: CampaignGuide[], preset: Preset): CampaignGuide
   })
 }
 
-const STATE_LABEL: Record<PresetEntryStatus['state'], string> = {
-  installed: 'installed',
-  missing: 'missing',
-  'other-version': 'other version'
-}
+const stateLabel = (state: PresetEntryStatus['state']): string => ({
+  installed: t('installed'),
+  missing: t('missing'),
+  'other-version': t('other version')
+})[state]
 
 function EntryRow({ e, pos }: { e: PresetEntryStatus; pos: number }) {
   const data = useData()
-  const t = e.target ? resolveTarget(data, e.target) : null
-  const name = t?.kind === 'mod' ? t.mod.name : t?.kind === 'external' ? t.ext.name : e.pack
+  const target = e.target ? resolveTarget(data, e.target) : null
+  const name = target?.kind === 'mod' ? target.mod.name : target?.kind === 'external' ? target.ext.name : e.pack
   return (
     <tr className={`state-${e.state}`}>
       <td className="num">{pos}</td>
       <td>
-        {t?.kind === 'mod' ? <a onClick={() => data.openMod(t.mod.id)}>{name}</a> : name}
+        {target?.kind === 'mod' ? <a onClick={() => data.openMod(target.mod.id)}>{name}</a> : name}
         <div className="small muted">{e.pack}</div>
       </td>
-      <td>{e.from === 'steam' ? 'Steam' : 'Download'}</td>
+      <td>{e.from === 'steam' ? 'Steam' : t('Download')}</td>
       <td className="state">
-        {STATE_LABEL[e.state]}
+        {stateLabel(e.state)}
         {e.found && <div className="small muted">{e.found.file} ({e.found.source})</div>}
       </td>
     </tr>
@@ -65,21 +65,21 @@ function PresetDetail({ preset }: { preset: Preset }) {
         {covers.map((m) => <ModCover key={m.id} mods={[m]} onClick={() => data.openMod(m.id)} />)}
       </div>
       <h2>{preset.name}</h2>
-      <p className="small muted">{ORIGIN_NOTE[preset.origin ?? 'tested']}</p>
+      <p className="small muted">{originNote(preset.origin ?? 'tested')}</p>
       <div className="badges">
-        <span className={`badge origin-${preset.origin}`}>{ORIGIN_TITLE[preset.origin ?? 'tested']}</span>
-        <span className={`badge phase-${preset.phase}`}>{preset.phase === 'any' ? 'whole campaign' : `${preset.phase} game`}</span>
-        <span className="badge">{preset.entries.length} mods</span>
+        <span className={`badge origin-${preset.origin}`}>{originTitle(preset.origin ?? 'tested')}</span>
+        <span className={`badge phase-${preset.phase}`}>{preset.phase === 'any' ? t('whole campaign') : preset.phase === 'early' ? t('early game') : t('late game')}</span>
+        <span className="badge">{tn(preset.entries.length, '{n} mod', '{n} mods')}</span>
         {guide?.campaigns?.map((c) => <span key={c} className="badge">{c}</span>)}
       </div>
       {preset.phaseNote && <p className="callout">{preset.phaseNote}</p>}
       {preset.modernized && preset.modernized.length > 0 && (
         <details className="callout ok">
-          <summary>Updated to the newest versions ({preset.modernized.length} changes since the original list)</summary>
+          <summary>{tn(preset.modernized.length, 'Updated to the newest versions ({n} change)', 'Updated to the newest versions ({n} changes)')}</summary>
           <ul className="small">
             {preset.modernized.map((m) => (
               <li key={m.from}>
-                <code>{m.from}</code> → {m.to === 'removed' ? <em>removed</em> : <code>{m.to}</code>}
+                <code>{m.from}</code> → {m.to === 'removed' ? <em>{t('removed')}</em> : <code>{m.to}</code>}
                 {m.note && <div className="muted">{m.note}</div>}
               </li>
             ))}
@@ -93,16 +93,16 @@ function PresetDetail({ preset }: { preset: Preset }) {
 
       {guide && guide.dlc?.length > 0 && (
         <section>
-          <h3>Required DLC</h3>
-          <ul>{guide.dlc.map((d) => <li key={d.name}>{d.name}{d.why ? <span className="muted"> – {d.why}</span> : null}</li>)}</ul>
+          <h3>{t('Required DLC')}</h3>
+          <ul>{guide.dlc.map((d) => <li key={d.name}>{d.name}{d.why ? <span className="muted">: {d.why}</span> : null}</li>)}</ul>
         </section>
       )}
 
       <section>
-        <h3>Mod list (top = highest priority)</h3>
+        <h3>{t('Mod list (top wins)')}</h3>
         {counts && (
           <p className="small">
-            {counts.installed ?? 0} installed · {counts['other-version'] ?? 0} other version · {counts.missing ?? 0} missing
+            {t('{installed} installed · {other} other version · {missing} missing', { installed: counts.installed ?? 0, other: counts['other-version'] ?? 0, missing: counts.missing ?? 0 })}
           </p>
         )}
         <table className="entries">
@@ -113,7 +113,7 @@ function PresetDetail({ preset }: { preset: Preset }) {
           </tbody>
         </table>
         <p className="small muted">
-          Source: {preset.source.author} – {preset.source.file}
+          {t('Source: {author}, {file}', { author: preset.source.author ?? '', file: preset.source.file ?? '' })}
         </p>
         {preset.managedBy?.length ? <p><ManagedBy preset={preset} /></p> : null}
       </section>
@@ -121,21 +121,21 @@ function PresetDetail({ preset }: { preset: Preset }) {
   )
 }
 
-const ORIGIN_TITLE: Record<Preset['origin'], string> = {
-  tested: 'Tested by the community',
-  guide: 'Community guides',
-  derived: 'From mod pages',
-  community: 'Shared by players',
-  vanilla: "Lords in the game's own campaign"
-}
+const originTitle = (o: Preset['origin']): string => ({
+  tested: t('Tested by the community'),
+  guide: t('Community guides'),
+  derived: t('From mod pages'),
+  community: t('Shared by players'),
+  vanilla: t("Lords in the game's own campaign")
+})[o]
 
-const ORIGIN_NOTE: Record<Preset['origin'], string> = {
-  tested: 'A complete list someone played with; the load order is tested.',
-  guide: "A community guide's list; the order follows the guide and is not tested as a whole.",
-  derived: 'Built automatically from the mod page: the mod plus everything it requires. Add options in your profile.',
-  community: 'A list a player shared from the app; the load order is the one they played with.',
-  vanilla: 'No mod is needed to play this lord: the template is empty, and the editor suggests looks, the army look and add-ons that fit.'
-}
+const originNote = (o: Preset['origin']): string => ({
+  tested: t('A full list someone played with. The load order is tested.'),
+  guide: t("A community guide's list. The order follows the guide and is not tested as a whole."),
+  derived: t('Built from the mod page: the mod and everything it requires.'),
+  community: t('Shared by a player, in the order they played it.'),
+  vanilla: t('This lord needs no mod. The editor suggests looks and add-ons that fit.')
+})[o]
 
 function presetCover(data: ReturnType<typeof useData>, p: Preset) {
   // Cover mods first, then the preset's own entries, so every template gets a picture.
@@ -231,7 +231,7 @@ export function ProfilesView() {
 
   const create = (preset: Preset) => {
     const now = new Date().toISOString()
-    const p: Profile = { id: crypto.randomUUID(), name: `My ${preset.name}`, presetId: preset.id, extras: [], removed: [], createdAt: now, updatedAt: now }
+    const p: Profile = { id: crypto.randomUUID(), name: t('My {name}', { name: preset.name }), presetId: preset.id, extras: [], removed: [], createdAt: now, updatedAt: now }
     void window.api.saveProfile(p).then(setProfiles)
     setSelected({ kind: 'profile', id: p.id })
   }
@@ -289,7 +289,7 @@ export function ProfilesView() {
             if (!list.length) return null
             return (
               <div key={origin}>
-                <div className="roster-group kicker">{t(ORIGIN_TITLE[origin])}</div>
+                <div className="roster-group kicker">{originTitle(origin)}</div>
                 {list.map((x) => item(x.id, selected?.kind === 'preset' && selected.id === x.id, presetCover(data, x), x.name, tn(x.entries.length, '{n} mod', '{n} mods'), () => setSelected({ kind: 'preset', id: x.id })))}
               </div>
             )
@@ -309,12 +309,12 @@ export function ProfilesView() {
       </aside>
       <div className="content playset-main">
         {profile && preset && <ProfileEditor key={profile.id} profile={profile} preset={preset} cover={presetCover(data, preset)} onChange={save} onDelete={() => remove(profile.id)} />}
-        {profile && !preset && <p className="callout warn">The template of this profile is no longer in the catalog.</p>}
+        {profile && !preset && <p className="callout warn">{t("This playset's template is no longer in the catalog.")}</p>}
         {selected?.kind === 'preset' && preset && (
           <>
             <div className="use-list">
-              <button className="primary" onClick={() => create(preset)}>Use this list</button>
-              <span className="small muted">Makes your own copy of the list. In it you decide the optional parts, install what is missing and start the game.</span>
+              <button className="primary" onClick={() => create(preset)}>{t('Use this list')}</button>
+              <span className="small muted">{t('Makes your own copy to change, install and play.')}</span>
             </div>
             <PresetDetail preset={preset} />
           </>

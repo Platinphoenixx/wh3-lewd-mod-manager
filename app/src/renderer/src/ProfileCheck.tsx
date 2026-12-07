@@ -6,6 +6,7 @@ import { KIND_LABEL, useData } from './data'
 import { ModCover, withParents } from './ModCover'
 import { FlagLink } from './FlagDialog'
 import { untilLabel } from './Suggestions'
+import { t as tr } from './i18n'
 
 /**
  * Check tab of an imported list: what the catalog would warn about, with its reasons. The list runs for the player, so
@@ -25,33 +26,30 @@ export function ProfileCheck({ points, kept, flagged, onAction, onKeep, onShowAg
   const sorted = [...points].sort((a, b) => Number(isKept(a)) - Number(isKept(b)))
   return (
     <section>
-      <p className="callout small">
-        This list works for you, so it stays as it is. These are the things the catalog would warn about, with its reasons. Change what you like; <strong>Keep as it is</strong> hides
-        a point for this profile. If the app has it wrong, <strong>Flag as wrong</strong> tells the maintainers why, and other players see that it is disputed.
-      </p>
-      {!points.length && <p className="muted">The catalog has nothing to say about this list.</p>}
+      <p className="callout small">{tr('What the catalog would warn about. Your list stays as it is unless you change it.')}</p>
+      {!points.length && <p className="muted">{tr('Nothing to warn about.')}</p>}
       {sorted.map((p) => (
         <article key={p.rule} className={`doubt ${isKept(p) ? 'kept' : ''}`}>
           <div className="doubt-thumb"><ModCover mods={cover(p)} placeholder={CHECK_LABEL[p.kind]} /></div>
           <div>
             <div className={`doubt-kind ${p.info ? 'info' : ''}`}>
               {CHECK_LABEL[p.kind]}
-              {isKept(p) && <span className="doubt-state"> · kept, it works for you</span>}
-              {flagged?.[p.rule] && <span className="doubt-state flagged"> · you flagged this {flagged[p.rule]}</span>}
+              {isKept(p) && <span className="doubt-state"> · {tr('kept')}</span>}
+              {flagged?.[p.rule] && <span className="doubt-state flagged"> · {tr('you flagged this {when}', { when: flagged[p.rule] })}</span>}
             </div>
             <strong>{p.title}</strong>
             <div className="doubt-why">{p.why}</div>
             <div className="small muted">
               {p.sourceUrl ? <a onClick={() => window.api.openExternal(p.sourceUrl!)}>{p.source}</a> : p.source}
             </div>
-            {flagged?.[p.rule] && <div className="doubt-status">Nothing changes for other players until a maintainer has looked at it.</div>}
+            {flagged?.[p.rule] && <div className="doubt-status">{tr('Changes nothing for others until a maintainer decides.')}</div>}
             {p.status && <div className="doubt-status">{p.status}</div>}
           </div>
           <div className="doubt-acts">
-            {isKept(p) ? <button onClick={() => onShowAgain(p.rule)}>Show again</button> : (
+            {isKept(p) ? <button onClick={() => onShowAgain(p.rule)}>{tr('Show again')}</button> : (
               <>
                 {p.actions.map((a) => <button key={a.type + a.key} className={a.primary ? 'primary' : ''} onClick={() => onAction(a)}>{a.label}</button>)}
-                <button onClick={() => onKeep(p.rule)}>Keep as it is</button>
+                <button onClick={() => onKeep(p.rule)}>{tr('Keep as it is')}</button>
               </>
             )}
             <FlagLink rule={p.rule} flagged={flagged} onFlag={() => onFlag(p)} onUnflag={() => onUnflag(p.rule)} />
@@ -83,8 +81,8 @@ export function ProfileIdeas({ entries, declined, onAdd }: { entries: Suggestion
   const n = picked.size
   return (
     <section>
-      <p className="callout small">Things that fit the mods you already have. Nothing is added until you pick it, and each idea says why it fits.</p>
-      {!groups.length && <p className="muted">No ideas for this list right now.</p>}
+      <p className="callout small">{tr('Mods that fit the ones you have.')}</p>
+      {!groups.length && <p className="muted">{tr('No ideas for this list right now.')}</p>}
       {groups.map((g) => (
         <div key={g.id}>
           <h3>{g.title}</h3>
@@ -96,20 +94,20 @@ export function ProfileIdeas({ entries, declined, onAdd }: { entries: Suggestion
                 <div className="idea-body">
                   <strong><a className="plain" onClick={() => data.openMod(s.mod.id)}>{s.mod.name}</a></strong>
                   {s.until && <div className="small warn-text">{untilLabel(s.until)}</div>}
-                  {note && <div className="small warn-text">Pick one: {note}</div>}
+                  {note && <div className="small warn-text">{tr('Pick one: {note}', { note })}</div>}
                   <div className="small muted">{s.reasons.join(' · ')}</div>
-                  <button className={picked.has(s.key) ? 'primary' : ''} onClick={() => toggle(s.key, pickOf)}>{picked.has(s.key) ? '✓ Added' : 'Add'}</button>
+                  <button className={picked.has(s.key) ? 'primary' : ''} onClick={() => toggle(s.key, pickOf)}>{picked.has(s.key) ? tr('✓ Added') : tr('Add')}</button>
                 </div>
               </article>
             ))}
           </div>
-          {g.ideas.length > SHOWN && !open.has(g.id) && <p><a onClick={() => setOpen((o) => new Set([...o, g.id]))}>Show {g.ideas.length - SHOWN} more</a></p>}
+          {g.ideas.length > SHOWN && !open.has(g.id) && <p><a onClick={() => setOpen((o) => new Set([...o, g.id]))}>{tr('Show {n} more', { n: g.ideas.length - SHOWN })}</a></p>}
         </div>
       ))}
       {groups.length > 0 && (
         <div className="step-next ideas-foot">
-          <button className="primary" disabled={!n} onClick={() => { onAdd([...picked.keys()]); setPicked(new Map()) }}>Add the {n} you picked</button>
-          <span className="small muted">They go to the Install step; your load order stays, new mods are placed by the catalog's rules.</span>
+          <button className="primary" disabled={!n} onClick={() => { onAdd([...picked.keys()]); setPicked(new Map()) }}>{tr('Add the {n} you picked', { n })}</button>
+          <span className="small muted">{tr('Your load order stays. New mods go where the rules place them.')}</span>
         </div>
       )}
     </section>

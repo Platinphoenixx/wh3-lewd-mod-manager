@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import type { FlagDecision, ReviewItem } from '@shared/api'
 import { useData } from './data'
+import { t } from './i18n'
 
 const KIND: Record<string, string> = { flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
 const REASONS = [
@@ -70,38 +71,38 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
     if (!item) return
     void run(
       () => (accepting ? window.api.reviewAccept(item.number) : window.api.reviewReject(item.number, reason === 'other' ? other.trim() : reason)),
-      accepting ? `Accepted #${item.number} – it is in the catalog in a few minutes.` : `Rejected #${item.number}.`
+      accepting ? t('Accepted #{n}. It is in the catalog in a few minutes.', { n: item.number }) : t('Rejected #{n}.', { n: item.number })
     )
   }
   const decideFlag = (decision: FlagDecision, text?: string) => {
     if (!item) return
-    void run(() => window.api.reviewFlag(item.number, decision, text), `Decided #${item.number} – it is in the catalog in a few minutes.`)
+    void run(() => window.api.reviewFlag(item.number, decision, text), t('Decided #{n}. It is in the catalog in a few minutes.', { n: item.number }))
   }
 
   return (
     <div className="split review">
       <div className="sidebar-list">
-        <h4>Waiting for you{items ? ` · ${items.length}` : ''}</h4>
+        <h4>{t('Waiting for you')}{items ? ` · ${items.length}` : ''}</h4>
         {error && <p className="small warn-text pad">{error}</p>}
-        {!items && !error && <p className="small muted pad">Loading from GitHub…</p>}
-        {items?.length === 0 && <p className="small muted pad">Nothing waits for a decision.</p>}
+        {!items && !error && <p className="small muted pad">{t('Loading from GitHub…')}</p>}
+        {items?.length === 0 && <p className="small muted pad">{t('Nothing to decide.')}</p>}
         <ul>
           {items?.map((i) => (
             <li key={i.number} className={i.number === open ? 'active' : ''} onClick={() => setOpen(i.number)}>
               <div>
-                <div className="review-kind">{KIND[i.kind] ?? i.kind}</div>
+                <div className="review-kind">{KIND[i.kind] ? t(KIND[i.kind]) : i.kind}</div>
                 <strong>{i.title.replace(/^(Setup|Flag): /, '')}</strong>
                 <div className="small muted">#{i.number} · {(i.created ?? "").slice(0, 10)}</div>
               </div>
             </li>
           ))}
         </ul>
-        <p className="small muted pad"><a onClick={() => void load()}>Refresh</a> · open GitHub issues of the catalog repository</p>
+        <p className="small muted pad"><a onClick={() => void load()}>{t('Refresh')}</a> · {t('open issues of the catalog on GitHub')}</p>
       </div>
       <div className="content">
         {item && (
           <>
-            <div className="small muted">{KIND[item.kind] ?? item.kind} · issue #{item.number} · {(item.created ?? "").slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>open on GitHub</a></div>
+            <div className="small muted">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind} · {t('issue #{n}', { n: item.number })} · {(item.created ?? "").slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>{t('open on GitHub')}</a></div>
             <h2>{item.title.replace(/^(Setup|Flag|Hint): /, '')}</h2>
             {item.kind === 'flag' && <FlagDetails item={block(item.body)} />}
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
@@ -110,33 +111,33 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
             )}
             {item.kind === 'flag' && (
               <div className="review-flag">
-                <div><button className="primary" disabled={busy} onClick={() => decideFlag('retire')}>Retire the rule</button><span className="small muted">It goes out of the catalog with the next build, for everyone.</span></div>
-                <div><button disabled={busy} onClick={() => setAnswer({ decision: 'change', text: '' })}>Change the text…</button><span className="small muted">The rule stays, with a new reason.</span></div>
-                <div><button disabled={busy} onClick={() => setAnswer({ decision: 'keep', text: '' })}>Keep the rule, say why…</button><span className="small muted">Players see your answer on this point instead of the flag count.</span></div>
-                <div><button disabled={busy} onClick={() => void run(() => window.api.reviewReject(item.number, 'Not a real report'), `Closed #${item.number}.`)}>Close, not a real report</button></div>
+                <div><button className="primary" disabled={busy} onClick={() => decideFlag('retire')}>{t('Retire the rule')}</button><span className="small muted">{t('Gone from the catalog with the next build, for everyone.')}</span></div>
+                <div><button disabled={busy} onClick={() => setAnswer({ decision: 'change', text: '' })}>{t('Change the text…')}</button><span className="small muted">{t('The rule stays, with a new reason.')}</span></div>
+                <div><button disabled={busy} onClick={() => setAnswer({ decision: 'keep', text: '' })}>{t('Keep the rule, say why…')}</button><span className="small muted">{t('Players see your answer instead of the flag count.')}</span></div>
+                <div><button disabled={busy} onClick={() => void run(() => window.api.reviewReject(item.number, 'Not a real report'), t('Closed #{n}.', { n: item.number }))}>{t('Close, not a real report')}</button></div>
                 {answer && (
                   <div className="form">
-                    <label>{answer.decision === 'change' ? 'The new reason, shown to players' : 'Why the rule stays, shown to players'}
+                    <label>{answer.decision === 'change' ? t('The new reason, shown to players') : t('Why the rule stays, shown to players')}
                       <textarea rows={3} value={answer.text} onChange={(e) => setAnswer({ ...answer, text: e.target.value })} />
                     </label>
                     <div className="form-actions">
-                      <button className="primary" disabled={busy || !answer.text.trim()} onClick={() => decideFlag(answer.decision, answer.text)}>Save the decision</button>
-                      <button onClick={() => setAnswer(null)}>Cancel</button>
+                      <button className="primary" disabled={busy || !answer.text.trim()} onClick={() => decideFlag(answer.decision, answer.text)}>{t('Save the decision')}</button>
+                      <button onClick={() => setAnswer(null)}>{t('Cancel')}</button>
                     </div>
                   </div>
                 )}
               </div>
             )}
             {item.kind !== 'flag' && <div className="review-decide">
-              <button className="primary" disabled={busy} onClick={() => void decide(true)}>Accept – {item.kind === 'setup' ? 'mark it as reviewed' : item.kind === 'hint' ? 'mark it as checked' : item.kind === 'fix' ? 'offer the fix in the app' : 'add it to the catalog'}</button>
+              <button className="primary" disabled={busy} onClick={() => void decide(true)}>{item.kind === 'setup' ? t('Accept: mark it as reviewed') : item.kind === 'hint' ? t('Accept: mark it as checked') : item.kind === 'fix' ? t('Accept: offer the fix in the app') : t('Accept: add it to the catalog')}</button>
               <select value={reason} onChange={(e) => setReason(e.target.value)}>
-                <option value="">Reject because…</option>
-                {REASONS.map((r) => <option key={r} value={r}>{r}</option>)}
-                <option value="other">Other (write a reason)</option>
+                <option value="">{t('Reject because…')}</option>
+                {REASONS.map((r) => <option key={r} value={r}>{t(r)}</option>)}
+                <option value="other">{t('Other (write a reason)')}</option>
               </select>
-              {reason === 'other' && <input value={other} placeholder="Reason, shown on GitHub" onChange={(e) => setOther(e.target.value)} />}
-              <button disabled={busy || !reason || (reason === 'other' && !other.trim())} onClick={() => void decide(false)}>Reject</button>
-              <span className="small muted">{item.kind === 'setup' ? 'It is shown already. Reject hides it from the app.' : item.kind === 'hint' ? 'It is shown already, as not checked. Accept marks it checked (a game setting hint then becomes a check before Play); Reject hides it.' : "Accept adds the label “accepted”: the repository's workflow puts it into the catalog. Reject closes the issue with the reason as a comment."}</span>
+              {reason === 'other' && <input value={other} placeholder={t('Reason, shown on GitHub')} onChange={(e) => setOther(e.target.value)} />}
+              <button disabled={busy || !reason || (reason === 'other' && !other.trim())} onClick={() => void decide(false)}>{t('Reject')}</button>
+              <span className="small muted">{item.kind === 'setup' ? t('Players see it already. Reject hides it.') : item.kind === 'hint' ? t('Players see it already, as not checked. A game setting hint becomes a check before Play once accepted. Reject hides it.') : t('Accept labels it “accepted” and the workflow adds it to the catalog. Reject closes the issue with your reason.')}</span>
             </div>}
           </>
         )}
@@ -147,18 +148,18 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
 
 /** A flagged rule: what the catalog says and everything players wrote about it. */
 function FlagDetails({ item }: { item: ReturnType<typeof block> }) {
-  if (!item) return <p className="warn-text">This issue has no readable data.</p>
+  if (!item) return <p className="warn-text">{t('This issue has no readable data.')}</p>
   return (
     <>
       <div className="flag-says">
-        <strong>What the catalog says:</strong> {item.says}
+        <strong>{t('What the catalog says:')}</strong> {item.says}
         <div className="small muted">{item.source}</div>
       </div>
-      <h4>Players · {item.reports?.length ?? 0}</h4>
+      <h4>{t('Players')} · {item.reports?.length ?? 0}</h4>
       {item.reports?.map((r, i) => (
         <div key={i} className="flag-report">
           {r.text}{r.link && <> <a onClick={() => window.api.openExternal(r.link!)}>{r.link}</a></>}
-          <div className="small muted">{[FLAG_WHY[r.why] ?? r.why, r.far, r.game && `game ${r.game}`, r.order].filter(Boolean).join(' · ')}</div>
+          <div className="small muted">{[FLAG_WHY[r.why] ? t(FLAG_WHY[r.why]) : r.why, r.far, r.game && t('game {v}', { v: r.game }), r.order].filter(Boolean).join(' · ')}</div>
         </div>
       ))}
     </>
@@ -178,29 +179,29 @@ function SetupDetails({ list }: { list: SharedList }) {
   const guess = (pack: string) => {
     const k = norm(pack)
     const hit = packs.find((p) => p.key !== k && k.length >= 8 && p.key.slice(0, 12) === k.slice(0, 12))
-    return hit ? `starts like a pack of ${hit.mod} – maybe a new upload or variant` : undefined
+    return hit ? t('starts like a pack of {mod}, maybe a new upload or version', { mod: hit.mod }) : undefined
   }
   const added = new Set(entries.filter((e) => e.mod && !baseIds.has(e.mod)).map((e) => e.mod))
   return (
     <>
       <p className="share-sum">
-        {list.playAs?.length ? <>for <b>{list.playAs.join(', ')}</b> · </> : null}
-        based on <b>{base?.name ?? list.base ?? 'no template'}</b> · <b>{entries.length}</b> packs
-        {list.far ? <> · played to <b>{list.far}</b></> : null}{list.game ? <> · game <b>{list.game}</b></> : null}
-        {list.shownAs ? <> · shown as <b>{list.shownAs}</b></> : null}
+        {list.playAs?.length ? <>{t('for')} <b>{list.playAs.join(', ')}</b> · </> : null}
+        {t('based on')} <b>{base?.name ?? list.base ?? t('no base list')}</b> · <b>{entries.length}</b> {t('packs')}
+        {list.far ? <> · {t('played to')} <b>{list.far}</b></> : null}{list.game ? <> · {t('game')} <b>{list.game}</b></> : null}
+        {list.shownAs ? <> · {t('shown as')} <b>{list.shownAs}</b></> : null}
       </p>
       {list.notes && <p className="play-lead">“{list.notes}”</p>}
       {unknown.length > 0 && (
         <div className="review-unknown">
-          <h4>Packs the catalog does not know · {unknown.length}</h4>
+          <h4>{t('Packs the catalog does not know')} · {unknown.length}</h4>
           <ul>
             {unknown.map((u) => (
-              <li key={u.pack}><code>{u.pack}</code> <span className="small muted">{u.own ? 'own mod – the player’s file' : 'in the list, not in the catalog'}{guess(u.pack) ? ` · ${guess(u.pack)}` : ''}</span></li>
+              <li key={u.pack}><code>{u.pack}</code> <span className="small muted">{u.own ? t('own mod (the player’s file)') : t('in the list, not in the catalog')}{guess(u.pack) ? ` · ${guess(u.pack)}` : ''}</span></li>
             ))}
           </ul>
         </div>
       )}
-      <h4>Load order as played · <span className="ok-text">green = not in the template</span></h4>
+      <h4>{t('Load order as played')} · <span className="ok-text">{t('green = not in the base list')}</span></h4>
       <ol className="review-list">
         {entries.map((e, i) => <li key={i} className={added.has(e.mod) ? 'ok-text' : ''}>{name(e.mod) ?? e.pack}</li>)}
       </ol>

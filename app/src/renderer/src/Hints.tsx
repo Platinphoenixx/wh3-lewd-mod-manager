@@ -4,6 +4,7 @@ import type { OwnHint, RelayHint } from '@shared/api'
 import { checkSettings, GAME_SETTINGS, levelLabel, needLabel, settingLabel, type SettingCheck } from '@shared/gamesettings'
 import { useData } from './data'
 import { useEscape } from './escape'
+import { t, tn } from './i18n'
 
 const KIND_TEXT: Record<PlayerHint['kind'], string> = { general: 'General', load: 'Load order', setting: 'Game setting', with: 'With another mod' }
 type Vote = 'up' | 'down' | 'report'
@@ -29,16 +30,16 @@ export function GameSettingsSection({ mod }: { mod: Mod }) {
   if (!mod.gameSettings?.length) return null
   return (
     <section>
-      <h3>Game settings</h3>
+      <h3>{t('Game settings')}</h3>
       <ul>
         {mod.gameSettings.map((n) => (
           <li key={n.key}>
-            <strong>{settingLabel(n.key)}: {needLabel(n.key, n.min)}.</strong> <span className="muted">{n.reason}</span>{' '}
-            <span className="small muted">({n.from === 'author' ? 'its author' : 'players’ hint'}{n.url ? <>, <a href={n.url} target="_blank">source</a></> : null})</span>
+            <strong>{t(settingLabel(n.key))}: {needLabel(n.key, n.min)}.</strong> <span className="muted">{n.reason}</span>{' '}
+            <span className="small muted">({n.from === 'author' ? t('its author') : t('players’ hint')}{n.url ? <>, <a href={n.url} target="_blank">{t('source')}</a></> : null})</span>
           </li>
         ))}
       </ul>
-      <p className="small muted">The app checks your game’s settings before you play a profile with this mod.</p>
+      <p className="small muted">{t('Checked before you play a playset with this mod.')}</p>
     </section>
   )
 }
@@ -52,11 +53,11 @@ export function HintsSection({ mod }: { mod: Mod }) {
   useEffect(() => {
     void window.api.listHints().then(setOwn)
   }, [])
-  const mine = new Set(own.map((t) => t.id))
+  const mine = new Set(own.map((h) => h.id))
   const shown: (PlayerHint & { pending?: boolean })[] = [
-    ...(mod.hints ?? []).filter((t) => !own.some((o) => o.id === t.id && o.removed)),
+    ...(mod.hints ?? []).filter((h) => !own.some((o) => o.id === h.id && o.removed)),
     // The player's own hint before the next catalog update brings it to everyone.
-    ...own.filter((o) => o.mod === mod.id && !o.removed && !mod.hints?.some((t) => t.id === o.id))
+    ...own.filter((o) => o.mod === mod.id && !o.removed && !mod.hints?.some((h) => h.id === o.id))
       .map((o) => ({ id: o.id, kind: o.kind, text: o.text, date: o.date, up: 0, down: 0, setting: o.setting, other: o.other, pending: true }))
   ]
 
@@ -71,11 +72,11 @@ export function HintsSection({ mod }: { mod: Mod }) {
     saveVotes(all)
     if (next === 'report') data.notify({ kind: 'done', text: r.message })
   }
-  const remove = async (t: OwnHint) => {
-    const r = await window.api.editHint({ id: t.id, remove: true })
+  const remove = async (h: OwnHint) => {
+    const r = await window.api.editHint({ id: h.id, remove: true })
     data.notify({ kind: r.ok ? 'done' : 'error', text: r.message })
     if (!r.ok) return
-    const list = own.map((o) => (o.id === t.id ? { ...o, removed: true } : o))
+    const list = own.map((o) => (o.id === h.id ? { ...o, removed: true } : o))
     setOwn(list)
     await window.api.saveHints(list)
   }
@@ -83,47 +84,44 @@ export function HintsSection({ mod }: { mod: Mod }) {
   return (
     <section className="hints">
       <div className="hints-head">
-        <h3>Hints from players</h3>
-        <span className="small muted">{shown.length ? `${shown.length} ${shown.length === 1 ? 'hint' : 'hints'} · checked and most helpful first` : 'none yet'}</span>
-        <button onClick={() => setWriting('new')}>Leave a hint…</button>
+        <h3>{t('Hints from players')}</h3>
+        <span className="small muted">{shown.length ? tn(shown.length, '{n} hint', '{n} hints') + ' · ' + t('checked and most helpful first') : t('none yet')}</span>
+        <button onClick={() => setWriting('new')}>{t('Leave a hint…')}</button>
       </div>
-      {shown.map((t) => {
-        const ownHint = own.find((o) => o.id === t.id)
+      {shown.map((h) => {
+        const ownHint = own.find((o) => o.id === h.id)
         return (
-          <div key={t.id} className="hint">
+          <div key={h.id} className="hint">
             <div className="small muted">
-              {KIND_TEXT[t.kind]}
-              {t.setting ? `: ${settingLabel(t.setting.key)} ${needLabel(t.setting.key, t.setting.min)}` : ''}
-              {t.other ? <> – with <a onClick={() => data.openMod(t.other!)}>{data.index.mods.get(t.other)?.name ?? t.other}</a></> : null}
-              {' · '}{mine.has(t.id) ? 'yours' : 'a player'}, {t.date} · {t.checked ? 'checked by a maintainer' : t.pending ? 'shown to everyone from the next catalog update' : 'not checked yet'}
+              {t(KIND_TEXT[h.kind])}
+              {h.setting ? `: ${t(settingLabel(h.setting.key))} ${needLabel(h.setting.key, h.setting.min)}` : ''}
+              {h.other ? <> · {t('with')} <a onClick={() => data.openMod(h.other!)}>{data.index.mods.get(h.other)?.name ?? h.other}</a></> : null}
+              {' · '}{mine.has(h.id) ? t('yours') : t('a player')}, {h.date} · {h.checked ? t('checked by a maintainer') : h.pending ? t('shown to everyone from the next catalog update') : t('not checked yet')}
             </div>
-            <div>{t.text}</div>
+            <div>{h.text}</div>
             <div className="hint-actions small">
               {ownHint ? (
                 <>
-                  <a onClick={() => setWriting(ownHint)}>Change</a>
-                  <a onClick={() => void remove(ownHint)}>Delete</a>
-                  {!t.pending && <span className="muted">Helpful ({t.up}) · Not helpful ({t.down})</span>}
+                  <a onClick={() => setWriting(ownHint)}>{t('Change')}</a>
+                  <a onClick={() => void remove(ownHint)}>{t('Delete')}</a>
+                  {!h.pending && <span className="muted">{t('Helpful ({up}) · Not helpful ({down})', { up: h.up, down: h.down })}</span>}
                 </>
               ) : (
                 <>
-                  <a className={votes[t.id] === 'up' ? 'on' : ''} onClick={() => void vote(t.id, 'up')}>{votes[t.id] === 'up' ? 'You found it helpful' : 'Helpful'} ({t.up})</a>
-                  <a className={votes[t.id] === 'down' ? 'on' : 'muted'} onClick={() => void vote(t.id, 'down')}>Not helpful</a>
-                  <a className={votes[t.id] === 'report' ? 'on' : 'muted'} onClick={() => void vote(t.id, 'report')}>{votes[t.id] === 'report' ? 'Reported' : 'Report'}</a>
+                  <a className={votes[h.id] === 'up' ? 'on' : ''} onClick={() => void vote(h.id, 'up')}>{votes[h.id] === 'up' ? t('You found it helpful') : t('Helpful')} ({h.up})</a>
+                  <a className={votes[h.id] === 'down' ? 'on' : 'muted'} onClick={() => void vote(h.id, 'down')}>{t('Not helpful')}</a>
+                  <a className={votes[h.id] === 'report' ? 'on' : 'muted'} onClick={() => void vote(h.id, 'report')}>{votes[h.id] === 'report' ? t('Reported') : t('Report')}</a>
                 </>
               )}
             </div>
           </div>
         )
       })}
-      <p className="small muted">
-        Hints are from players, not from the mod’s author. A new hint shows here for everyone from the next catalog update (within a day), marked
-        as not checked until a maintainer has looked at it; one that 5 players report is hidden until then. A game setting hint that a maintainer checks or 5 players find helpful becomes part of the check before Play.
-      </p>
+      <p className="small muted">{t('Hints come from players, not the mod’s author. New ones show up within a day; 5 reports hide one.')}</p>
       {writing && (
         <HintDialog mod={mod} editing={writing === 'new' ? undefined : writing} onClose={() => setWriting(null)}
-          onSaved={(t) => {
-            const list = [...own.filter((o) => o.id !== t.id), t]
+          onSaved={(h) => {
+            const list = [...own.filter((o) => o.id !== h.id), h]
             setOwn(list)
             void window.api.saveHints(list)
             setWriting(null)
@@ -174,54 +172,51 @@ function HintDialog({ mod, editing, onClose, onSaved }: { mod: Mod; editing?: Ow
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal share" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>{editing ? 'Change your hint' : `Leave a hint for ${mod.name}`}</h2>
+        <h2>{editing ? t('Change your hint') : t('Leave a hint for {mod}', { mod: mod.name })}</h2>
         <p className="muted">
           {editing
-            ? 'Changed hints count as not checked again until a maintainer has looked at them.'
-            : 'Something other players should know – a setting, a load-order trick, what it works with. It shows on this mod’s page from the next catalog update, marked “not checked yet”.'}
+            ? t('A changed hint counts as not checked until a maintainer looks again.')
+            : t('What should other players know? It shows here within a day, marked “not checked yet”.')}
         </p>
         <div className="form">
           {!editing && (
             <>
-              <strong>What is it about?</strong>
+              <strong>{t('What is it about?')}</strong>
               <div className="hint-kinds">
                 {(Object.keys(KIND_TEXT) as RelayHint['kind'][]).map((k) => (
-                  <label key={k}><input type="radio" checked={kind === k} onChange={() => setKind(k)} /> {KIND_TEXT[k]}</label>
+                  <label key={k}><input type="radio" checked={kind === k} onChange={() => setKind(k)} /> {t(KIND_TEXT[k])}</label>
                 ))}
               </div>
               {kind === 'setting' && (
                 <div className="hint-setting">
-                  <span>Setting</span>
+                  <span>{t('Setting')}</span>
                   <select value={key} onChange={(e) => { setKey(e.target.value); setMin((GAME_SETTINGS[e.target.value]?.levels.length ?? 4) - 1) }}>
-                    {Object.entries(GAME_SETTINGS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}
+                    {Object.entries(GAME_SETTINGS).map(([k, s]) => <option key={k} value={k}>{t(s.label)}</option>)}
                   </select>
-                  <span>needs</span>
+                  <span>{t('needs')}</span>
                   <select value={min} onChange={(e) => setMin(Number(e.target.value))}>
                     {levels.map((_, i) => i).reverse().map((i) => <option key={i} value={i}>{needLabel(key, i)}</option>)}
                   </select>
-                  <span className="small muted">once checked, the app tests it before Play</span>
+                  <span className="small muted">{t('once checked, tested before Play')}</span>
                 </div>
               )}
               {kind === 'with' && (
-                <label>Which mod?
-                  <input list="hint-mods" value={otherName} placeholder="Start typing a mod’s name" onChange={(e) => setOtherName(e.target.value)} />
+                <label>{t('Which mod?')}
+                  <input list="hint-mods" value={otherName} placeholder={t('Start typing a mod’s name')} onChange={(e) => setOtherName(e.target.value)} />
                   <datalist id="hint-mods">{[...names.keys()].map((n) => <option key={n} value={n} />)}</datalist>
-                  {otherName && !other && <span className="small muted">Pick a mod from the list.</span>}
+                  {otherName && !other && <span className="small muted">{t('Pick a mod from the list.')}</span>}
                 </label>
               )}
             </>
           )}
-          <label>Your hint
+          <label>{t('Your hint')}
             <textarea rows={4} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} />
           </label>
-          <p className="small muted">
-            No account needed. Links and formatting are removed; please don’t name other players. It becomes a public GitHub issue for the
-            maintainers. Sent with this app’s random install id, so only this app can change or delete it later.
-          </p>
+          <p className="small muted">{t('No account needed. Links are removed; please don’t name other players. It becomes a public GitHub issue, and only this app can change or delete it later.')}</p>
           {error && <p className="error">{error}</p>}
           <div className="form-actions">
-            <button className="primary" disabled={busy || !ready} onClick={() => void send()}>{editing ? 'Save' : 'Send hint'}</button>
-            <button onClick={onClose}>Cancel</button>
+            <button className="primary" disabled={busy || !ready} onClick={() => void send()}>{editing ? t('Save') : t('Send hint')}</button>
+            <button onClick={onClose}>{t('Cancel')}</button>
           </div>
         </div>
       </div>
@@ -259,28 +254,28 @@ export function GameSettingsBox({ mods, onlyProblems }: { mods: Mod[]; onlyProbl
   return (
     <div className="install-group settings-box">
       <div className="settings-head">
-        <h3>Game settings this list needs</h3>
-        <span className="small muted">{error ?? (at ? `read from the game’s settings · ${at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'reading…')}</span>
+        <h3>{t('Game settings this playset needs')}</h3>
+        <span className="small muted">{error ?? (at ? t('read from the game · {time}', { time: at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) : t('reading…'))}</span>
       </div>
       {checks.map((c) => (
         <div key={c.key} className={`settings-row${c.ok ? ' ok' : ''}`}>
           <span className="mark">{c.ok ? '✓' : '!'}</span>
           <div>
             <div>
-              <strong>{c.label}: {needLabel(c.key, c.min)}</strong>{' '}
-              <span className="muted">– {c.ok ? 'already set' : c.have === undefined ? 'could not be read' : `yours is ${levelLabel(c.key, c.have)}`}</span>
+              <strong>{t(c.label)}: {needLabel(c.key, c.min)}</strong>{' '}
+              <span className="muted">· {c.ok ? t('already set') : c.have === undefined ? t('could not be read') : t('yours is {level}', { level: levelLabel(c.key, c.have) })}</span>
             </div>
             <div className="small muted">
-              {c.by.map(({ mod, need }) => `${mod.name}: ${need.reason}${need.from === 'players' ? ' (players’ hint)' : ' (its author)'}`).join(' · ')}
-              {!c.ok && ' Set it in the game’s graphics settings.'}
+              {c.by.map(({ mod, need }) => `${mod.name}: ${need.reason} (${need.from === 'players' ? t('players’ hint') : t('its author')})`).join(' · ')}
+              {!c.ok && ' ' + t('Set it in the game’s graphics settings.')}
             </div>
           </div>
-          {!c.ok && c.have !== undefined && <button disabled={busy} onClick={() => void set([c])}>Set it for me</button>}
+          {!c.ok && c.have !== undefined && <button disabled={busy} onClick={() => void set([c])}>{t('Set it for me')}</button>}
         </div>
       ))}
       <div className="small muted settings-foot">
-        “Set it for me” changes only that line of the game’s settings file, and only while the game is closed.{' '}
-        <a onClick={() => void read()}>Check again</a>
+        {t('“Set it for me” changes only that line, and only while the game is closed.')}{' '}
+        <a onClick={() => void read()}>{t('Check again')}</a>
       </div>
     </div>
   )

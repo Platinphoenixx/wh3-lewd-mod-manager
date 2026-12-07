@@ -25,7 +25,7 @@ import { useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
-import { t } from './i18n'
+import { t, tn } from './i18n'
 import { TitleBar } from './TitleBar'
 
 const SUPPORT_ASKED = 'supportAsked'
@@ -44,13 +44,13 @@ function SupportBubble({ onClose }: { onClose(): void }) {
   }, [])
   if (!at) return null
   return (
-    <div className="support-bubble" role="dialog" aria-label="Support this app" style={{ bottom: at.bottom, right: at.right }}>
+    <div className="support-bubble" role="dialog" aria-label={t('Support this app')} style={{ bottom: at.bottom, right: at.right }}>
       <div className="support-bubble-arrow" />
-      <b>Glad your game ran well!</b>
-      <p className="small">If the app saved you the hours of piecing a mod list together, a small tip on Ko-fi helps keep the catalog current. This shows only once.</p>
+      <b>{t('Glad your game ran well!')}</b>
+      <p className="small">{t('If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current. You see this only once.')}</p>
       <div className="support-bubble-actions">
-        <button className="primary" onClick={() => { void window.api.openExternal(SUPPORT_URL); onClose() }}>♥ Support on Ko-fi</button>
-        <button onClick={onClose}>No thanks</button>
+        <button className="primary" onClick={() => { void window.api.openExternal(SUPPORT_URL); onClose() }}>♥ {t('Support on Ko-fi')}</button>
+        <button onClick={onClose}>{t('No thanks')}</button>
       </div>
     </div>
   )
@@ -127,12 +127,12 @@ export function App() {
     setSupportAsk(true)
   }, [])
   const [tabCounts, setTabCounts] = useState<Partial<Record<Tab, { n: number; error?: boolean; title: string }>>>({})
-  const setTabCount = useCallback<AppData['setTabCount']>((t, c) => setTabCounts((m) => {
-    if (!c && !m[t]) return m
-    if (c && m[t]?.n === c.n && m[t]?.error === c.error && m[t]?.title === c.title) return m
+  const setTabCount = useCallback<AppData['setTabCount']>((tb, c) => setTabCounts((m) => {
+    if (!c && !m[tb]) return m
+    if (c && m[tb]?.n === c.n && m[tb]?.error === c.error && m[tb]?.title === c.title) return m
     const next = { ...m }
-    if (c) next[t] = c
-    else delete next[t]
+    if (c) next[tb] = c
+    else delete next[tb]
     return next
   }), [])
   const [scripts, setScripts] = useState<ScriptReport | null>(null)
@@ -142,7 +142,7 @@ export function App() {
     const check = () => window.api.maintainerStatus().then((s) => {
       setMaintainer(s.ok)
       setMaintainerUser(s.ok && s.login ? { login: s.login, avatar: s.avatar } : null)
-      if (s.ok) window.api.reviewList().then((l) => setTabCount('review', l.length ? { n: l.length, title: `${l.length} waiting for review` } : null), () => {})
+      if (s.ok) window.api.reviewList().then((l) => setTabCount('review', l.length ? { n: l.length, title: t('{n} waiting for review', { n: l.length }) } : null), () => {})
       else setTabCount('review', null)
     }, () => setMaintainer(false))
     void check()
@@ -197,7 +197,7 @@ export function App() {
   const realFailures = (failed: ScriptReport['failed']) => failed.filter((f) => !catalogRef.current || !harmlessNote(catalogRef.current, f))
   useEffect(() => {
     const n = groupFailures(realFailures(scripts?.failed ?? [])).length
-    setTabCount('install', n ? { n, error: true, title: `Script errors in ${n} mod${n === 1 ? '' : 's'} at the last game start` } : null)
+    setTabCount('install', n ? { n, error: true, title: tn(n, 'Script errors in {n} mod at the last game start', 'Script errors in {n} mods at the last game start') } : null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scripts, catalog, setTabCount])
   // News about the player's own setups, contributions and flags (votes, players who use a setup, accepted or retired):
@@ -224,14 +224,14 @@ export function App() {
       const u = updateNews(catalog, inProfiles, seenUpdates)
       localStorage.setItem('authorUpdatesSeen', JSON.stringify(u.seen))
       for (const n of u.news.slice(0, 3)) {
-        notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: 'See the mod', run: () => setOpenModId(n.mod) }] })
+        notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: t('See the mod'), run: () => setOpenModId(n.mod) }] })
       }
       await window.api.saveNewsSeen(r.seen)
       for (const n of r.news.slice(0, 3)) {
         notify({
           kind: 'news', timeout: 0, text: n.text,
           actions: [{
-            label: n.to === 'setups' ? 'See your setups' : 'See your contributions',
+            label: n.to === 'setups' ? t('See your setups') : t('See your contributions'),
             run: () => {
               setTab('community')
               setTimeout(() => document.getElementById(n.to === 'setups' ? 'your-setups' : 'your-contributions')?.scrollIntoView({ block: 'start' }), 300)
@@ -247,8 +247,8 @@ export function App() {
     window.api.appUpdate().then((u) => u && notify({
       kind: 'info',
       timeout: 0,
-      text: `Version ${u.version} of WH3 Lewd Mod Manager is available.`,
-      actions: [{ label: 'Open download page', run: () => void window.api.openExternal(u.url) }]
+      text: t('Version {v} of WH3 Lewd Mod Manager is out.', { v: u.version }),
+      actions: [{ label: t('Open download page'), run: () => void window.api.openExternal(u.url) }]
     }), () => {})
   }, [notify])
   // A start that stopped while the game loaded its database: the game's report names the pack; the card names the mod of
@@ -273,17 +273,19 @@ export function App() {
       timeout: 0,
       text: (
         <>
-          <b>The game stopped while loading.</b> Its database check failed on <b>{dbStop.pack}</b>
-          {mark.name ? <> (“{mark.name}”) in {snap.profile.name}.</> : <> – a pack that is not in “{snap.profile.name}”.</>}
-          {mark.added ? ' You switched it on after the last start that worked.' : ''}
+          <b>{t('The game stopped while loading.')}</b>{' '}
+          {mark.name
+            ? t('Its database check failed on {pack} (“{mod}”) in {playset}.', { pack: dbStop.pack ?? '', mod: mark.name, playset: snap.profile.name })
+            : t('Its database check failed on {pack}, a pack that is not in “{playset}”.', { pack: dbStop.pack ?? '', playset: snap.profile.name })}
+          {mark.added ? ` ${t('You switched it on after the last start that worked.')}` : ''}
         </>
       ),
       actions: mark.key
         ? [
-            { label: 'Switch it off and play again', run: () => { saveDbStop({ ...mark, act: 'off-play' }); show() } },
-            { label: 'Show it in the list', run: show }
+            { label: t('Switch it off and play again'), run: () => { saveDbStop({ ...mark, act: 'off-play' }); show() } },
+            { label: t('Show it in the list'), run: show }
           ]
-        : [{ label: 'Show the list', run: show }]
+        : [{ label: t('Show the list'), run: show }]
     })
   }), [notify, openProfile])
 
@@ -294,7 +296,7 @@ export function App() {
     const real = realFailures(s.failed)
     if (!real.length) {
       const known = s.failed.length - real.length
-      notify({ kind: 'done', text: `Game closed – no script errors${known ? ` (only ${known === 1 ? 'a known, harmless message' : `${known} known, harmless messages`})` : ''}.` })
+      notify({ kind: 'done', text: known ? tn(known, 'Game closed. No script errors, only {n} known harmless message.', 'Game closed. No script errors, only {n} known harmless messages.') : t('Game closed. No script errors.') })
       return
     }
     const n = groupFailures(real).length
@@ -302,10 +304,10 @@ export function App() {
     notify({
       kind: 'error',
       timeout: 0,
-      text: `Game closed – script errors in ${n} mod${n === 1 ? '' : 's'} during the last session.`,
+      text: tn(n, 'Game closed. Script errors in {n} mod.', 'Game closed. Script errors in {n} mods.'),
       actions: [
-        { label: 'Report to the modder…', run: () => { setTab('install'); setReportFor(0) } },
-        { label: 'Details', run: () => setTab('install') }
+        { label: t('Report to the modder…'), run: () => { setTab('install'); setReportFor(0) } },
+        { label: t('Details'), run: () => setTab('install') }
       ]
     })
   }), [notify])
@@ -333,21 +335,21 @@ export function App() {
       return window.api.sendVote({ setup: snap.template.id, worked, reason }).then((r) => notify({ kind: r.ok ? 'done' : 'error', text: r.message }))
     }
     const why = () => notify({
-      kind: 'info', timeout: 0, text: 'What went wrong?',
+      kind: 'info', timeout: 0, text: t('What went wrong?'),
       actions: [
-        { label: 'Crash at start', run: () => void vote(false, 'start') },
-        { label: 'Crash in the campaign', run: () => void vote(false, 'campaign') },
-        { label: 'Content missing or broken', run: () => void vote(false, 'content') },
-        { label: 'Other', run: () => void vote(false, 'other') }
+        { label: t('Crash at start'), run: () => void vote(false, 'start') },
+        { label: t('Crash in the campaign'), run: () => void vote(false, 'campaign') },
+        { label: t('Content missing or broken'), run: () => void vote(false, 'content') },
+        { label: t('Other'), run: () => void vote(false, 'other') }
       ]
     })
     notify({
       kind: 'info', timeout: 0,
-      text: `Did “${snap.profile.name}” work for you? Your answer counts for “${snap.template.name}” on the Play page.`,
+      text: t('Did “{playset}” work for you? Your answer counts for “{list}” in Campaigns.', { playset: snap.profile.name, list: snap.template.name }),
       actions: [
-        { label: '▲ It worked', run: () => { void vote(true); thanks() } },
-        { label: '▼ It didn’t', run: why },
-        { label: 'Not now', run: () => {} }
+        { label: `▲ ${t('It worked')}`, run: () => { void vote(true); thanks() } },
+        { label: `▼ ${t('It didn’t')}`, run: why },
+        { label: t('Not now'), run: () => {} }
       ]
     })
   }), [notify, askSupportOnce])
@@ -380,7 +382,7 @@ export function App() {
     endDrag()
     const paths = [...e.dataTransfer.files].map((f) => window.api.pathForFile(f)).filter(Boolean)
     if (!paths.length) return
-    notify({ id: 'drop', kind: 'info', text: 'Installing…', timeout: 0 })
+    notify({ id: 'drop', kind: 'info', text: t('Installing…'), timeout: 0 })
     const r = await window.api.installPaths(paths)
     notify({ id: 'drop', kind: r.ok ? 'done' : 'error', text: r.message })
     if (r.ok) {
@@ -390,7 +392,7 @@ export function App() {
   }
 
   // The title bar stays while loading or after an error, so the window can always be moved and closed.
-  if (error) return <div className="app"><TitleBar /><div className="fatal">Could not start: {error}</div></div>
+  if (error) return <div className="app"><TitleBar /><div className="fatal">{t('Could not start: {error}', { error })}</div></div>
   if (!effective || !index) return <div className="app"><TitleBar /><div className="loading">{t('Loading catalog…')}</div></div>
 
   // The Exalted look belongs to a mod author: their own page in the catalog (or their names until the next update).
@@ -427,7 +429,7 @@ export function App() {
         onDrop={onDrop}
       >
         <TitleBar who={look === 'exalted' && exalted ? <ExaltedTitle author={exalted} /> : null} />
-        {dragging && <div className="drop-overlay">Drop .pack, .7z, .zip or .rar files to install them</div>}
+        {dragging && <div className="drop-overlay">{t('Drop .pack, .7z, .zip or .rar files to install them')}</div>}
         <main>
           <PageGuard key={tab} onReset={() => setTab('play')}>
           {tab === 'play' && <PlayView />}
@@ -437,7 +439,7 @@ export function App() {
           {tab === 'community' && <CommunityView />}
           {tab === 'settings' && <SettingsView onSaved={(s) => setSettings(s)} />}
           {tab === 'yours' && author?.ok && <AuthorView />}
-          {tab === 'review' && maintainer && <ReviewView onCount={(n) => setTabCount('review', n ? { n, title: `${n} waiting for review` } : null)} />}
+          {tab === 'review' && maintainer && <ReviewView onCount={(n) => setTabCount('review', n ? { n, title: t('{n} waiting for review', { n }) } : null)} />}
           </PageGuard>
         </main>
         <nav className="menu">

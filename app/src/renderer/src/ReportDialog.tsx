@@ -3,6 +3,7 @@ import { matchInstalled, parseTargetKey } from '@shared/match'
 import { anonymize, buildReport, errorSignature, groupFailures, type LaunchSnapshot, type ReportOptions } from '@shared/report'
 import { resolveTarget, steamUrl, useData, type AppData } from './data'
 import { useEscape } from './escape'
+import { t } from './i18n'
 
 const WHERE = ['New Immortal Empires campaign', 'Running Immortal Empires campaign', 'Realm of Chaos campaign', 'Custom battle', 'Main menu / loading', 'Other']
 
@@ -45,7 +46,7 @@ export function ReportDialog({ failure, onClose }: { failure: number; onClose():
   const [copied, setCopied] = useState('')
   const [sending, setSending] = useState(false)
   const send = async () => {
-    if (!confirm('Send the report shown on the right to the catalog maintainers?\n\nOnly this text and a random id of this installation are sent (so the same player counts once). Once 3 or more players report the same error, it is shown in the catalog as a known problem.')) return
+    if (!confirm(t('Send the report on the right to the catalog maintainers?\n\nSent: this text and a random id of this install, so each player counts once. From 3 players with the same error, the catalog lists it as a known problem.'))) return
     setSending(true)
     const key = 'key' in owner && owner.key ? owner.key : `pack:${f.packs[0]?.replace(/^.*[\\/]/, '') ?? 'unknown'}`
     const r = await window.api.sendReport({
@@ -58,7 +59,7 @@ export function ReportDialog({ failure, onClose }: { failure: number; onClose():
       text: report.full
     })
     setSending(false)
-    setCopied(r.ok ? r.message : `Not sent: ${r.message}`)
+    setCopied(r.ok ? r.message : t('Not sent: {error}', { error: r.message }))
   }
 
   useEffect(() => {
@@ -112,40 +113,38 @@ export function ReportDialog({ failure, onClose }: { failure: number; onClose():
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" style={{ width: 'min(1180px, 96vw)' }} onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>✕</button>
-        <h2 style={{ margin: 0 }}>Report to the modder – {owner.name}</h2>
-        <div className="small muted">
-          Everything the modder needs to reproduce it. Windows user names and folders are replaced; nothing is sent by itself.
-        </div>
+        <h2 style={{ margin: 0 }}>{t('Report to the modder: {name}', { name: f.packs.length ? owner.name : t(owner.name) })}</h2>
+        <div className="small muted">{t('User names and folders are removed. Nothing is sent unless you send it.')}</div>
         <div className="report-grid">
           <div>
-            <h3 style={{ marginTop: 0 }}>Include</h3>
-            {check('versions', 'Game, app and catalog version', data.scan?.gameVersion ? `game ${data.scan.gameVersion}` : undefined)}
-            {check('differences', 'Differences from the template', snapshot ? `${diffCount}` : 'game not started from the app', !snapshot)}
-            {check('stale', 'Mods older than the last major update', snapshot ? `${staleCount}` : undefined, !snapshot)}
-            {check('overlaps', 'Packs that change the same files', `${overlaps.length}`, !overlaps.length)}
-            {check('fullOrder', 'Full load order', snapshot ? `${snapshot.entries.length} mods – in the file, not in the Discord version` : undefined, !snapshot)}
-            <h3>Where did it happen?</h3>
+            <h3 style={{ marginTop: 0 }}>{t('Include')}</h3>
+            {check('versions', t('Game, app and catalog version'), data.scan?.gameVersion ? t('game {v}', { v: data.scan.gameVersion }) : undefined)}
+            {check('differences', t('Differences from the base list'), snapshot ? `${diffCount}` : t('game not started from the app'), !snapshot)}
+            {check('stale', t('Mods older than the last big game update'), snapshot ? `${staleCount}` : undefined, !snapshot)}
+            {check('overlaps', t('Packs that change the same files'), `${overlaps.length}`, !overlaps.length)}
+            {check('fullOrder', t('Full load order'), snapshot ? t('{n} mods; in the file, not in the Discord version', { n: snapshot.entries.length }) : undefined, !snapshot)}
+            <h3>{t('Where did it happen?')}</h3>
             <select style={{ width: '100%' }} value={where} onChange={(e) => setWhere(e.target.value)}>
-              {WHERE.map((w) => <option key={w}>{w}</option>)}
+              {WHERE.map((w) => <option key={w} value={w}>{t(w)}</option>)}
             </select>
-            <input style={{ width: '100%', marginTop: 8 }} placeholder="e.g. turn 40, after building the temple" value={detail} onChange={(e) => setDetail(e.target.value)} />
+            <input style={{ width: '100%', marginTop: 8 }} placeholder={t('e.g. turn 40, after building the temple')} value={detail} onChange={(e) => setDetail(e.target.value)} />
             <div className="report-actions">
-              <button className="primary" style={{ margin: 0 }} onClick={() => copy(report.short, 'Discord version copied')}>Copy for Discord</button>
-              <button onClick={() => copy(report.full, 'Full report copied')}>Copy full report</button>
+              <button className="primary" style={{ margin: 0 }} onClick={() => copy(report.short, t('Discord version copied'))}>{t('Copy for Discord')}</button>
+              <button onClick={() => copy(report.full, t('Full report copied'))}>{t('Copy full report')}</button>
               <button onClick={async () => {
                 const p = await window.api.saveTextFile(`problem report – ${owner.name}.md`, report.full)
-                if (p) setCopied('Saved')
-              }}>Save as file…</button>
+                if (p) setCopied(t('Saved'))
+              }}>{t('Save as file…')}</button>
             </div>
             {copied && <p className="small" style={{ color: 'var(--ok)' }}>✓ {copied}</p>}
             {data.relayUrl && (
               <div className="report-actions">
-                <button disabled={sending} onClick={send}>{sending ? 'Sending…' : 'Send anonymously to the catalog…'}</button>
+                <button disabled={sending} onClick={send}>{sending ? t('Sending…') : t('Send anonymously to the catalog…')}</button>
               </div>
             )}
             {'url' in owner && owner.url && (
               <div className="report-actions">
-                <button className="link" style={{ padding: 0 }} onClick={() => window.api.openExternal(owner.url!)}>Open the mod's page ↗</button>
+                <button className="link" style={{ padding: 0 }} onClick={() => window.api.openExternal(owner.url!)}>{t("Open the mod's page")} ↗</button>
               </div>
             )}
           </div>

@@ -110,6 +110,15 @@ community contributions. App UI and catalog texts are English.
     first: a maintainer's Accept (Review tab) marks one checked, Reject (closed as not planned) hides it, 5 reports hide an unchecked
     one, a hint changed after it was accepted is unchecked again, and a game setting hint a maintainer accepted or that 5+ players found
     helpful (80 %+, no report) becomes a `gameSettings` entry (`from: "players"`).
+  - Languages (`renderer/src/i18n.ts`, `Translate.tsx`, `main/translations.ts`): every text the app shows goes through
+    `t('English text', { vars })` / `tn(n, one, many)`; a text is its own key, `mark()` marks texts in label tables that
+    `t(TABLE[x])` shows. `app/scripts/i18n-template.mjs` collects them into `renderer/src/i18n-template.json` (the
+    translators' list) and `translations/template.json` (run it after changing texts; it names calls it cannot read).
+    Settings → Language picks one of `translations/index.json` (next to the catalog; kept in userData/translations so the
+    app starts in it offline, `Settings.language`); what a file lacks stays English. "Help translate" lists every text with
+    a field (draft in userData/translations/draft-<lang>.json); Send goes to the relay (`/translation`, texts whose
+    {placeholders} differ are dropped) → issue labelled `translation`; a maintainer's `accepted` makes
+    apply-contribution.yml merge it into `translations/<lang>.json` (`curator/translations.py`, later sends replace texts).
   - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default) or Slaanesh, per PC in localStorage `look`, set on
     `<html data-theme>` before the first render (`main.tsx`); the Slaanesh look is a second set of tokens plus ornaments in
     `styles.css` (`:root[data-theme="slaanesh"]`), a few headings in Play in the theme's voice (`useLook`; instructions stay

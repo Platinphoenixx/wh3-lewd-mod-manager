@@ -72,7 +72,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
   const useLocal = async () => {
     setBusy('local')
     const r = await window.api.installLocal(chosen)
-    note(r.ok ? `${r.message} – from your folders${data.settings.sourceMove ? '' : '; the originals stay where they are'}.` : r.message)
+    note(r.ok ? (data.settings.sourceMove ? tr('{message} (moved from your folders)', { message: r.message }) : tr('{message} (copied from your folders)', { message: r.message })) : r.message)
     setBusy(null)
     setSkip(new Set())
     data.rescan()
@@ -85,22 +85,24 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
   const unread = (local?.folders ?? []).filter((f) => f.error)
   const lookLine = needed > 0 && found.length < needed && (looking !== 'idle' || !local || unread.length > 0 || found.length === 0) && (
     <p className="small muted local-look">
-      {looking === 'looking' ? 'Looking in your folders for these files…'
-        : looking === 'failed' || !local ? 'Could not look in your folders (Settings → Files you already have).'
-        : !local.folders.length ? 'No folders to look in (Settings → Files you already have).'
-        : unread.length ? <>Not every folder could be read: {unread.map((f) => `${f.path} (${f.error})`).join(', ')}.</>
-        : <>Not found in {local.folders.map((f) => f.path).join(', ')}.</>}
-      {local && looking === 'idle' && <> Looked {new Date(local.scannedAt).toLocaleTimeString()}.</>}{' '}
-      {looking !== 'looking' && <button className="link" onClick={() => void lookLocal(true)}>Look again</button>}
+      {looking === 'looking' ? tr('Looking in your folders…')
+        : looking === 'failed' || !local ? tr('Could not look in your folders (Settings → Files you already have).')
+        : !local.folders.length ? tr('No folders to look in (Settings → Files you already have).')
+        : unread.length ? tr('Could not read: {folders}.', { folders: unread.map((f) => `${f.path} (${f.error})`).join(', ') })
+        : tr('Not found in {folders}.', { folders: local.folders.map((f) => f.path).join(', ') })}
+      {local && looking === 'idle' && <> {tr('Looked {time}.', { time: new Date(local.scannedAt).toLocaleTimeString() })}</>}{' '}
+      {looking !== 'looking' && <button className="link" onClick={() => void lookLocal(true)}>{tr('Look again')}</button>}
     </p>
   )
   const foundGroup = found.length > 0 && (
     <div className="install-group local-found">
       <div className="local-head">
-        <h4>{found.length} of the {needed} missing file{needed === 1 ? '' : 's'} {found.length === 1 ? 'is' : 'are'} already on your PC</h4>
-        <button className="primary" disabled={!!busy || !chosen.length} onClick={() => void useLocal()}>Use {chosen.length === found.length ? 'the' : ''} {chosen.length} file{chosen.length === 1 ? '' : 's'}</button>
+        <h4>{needed === 1 ? tr('Found the missing file on your PC') : tr('Found {found} of {n} missing files on your PC', { found: found.length, n: needed })}</h4>
+        <button className="primary" disabled={!!busy || !chosen.length} onClick={() => void useLocal()}>{chosen.length === found.length
+          ? tn(chosen.length, 'Use the file', 'Use all {n} files')
+          : tn(chosen.length, 'Use {n} file', 'Use {n} files')}</button>
       </div>
-      <p className="small muted">Found in the folders you gave the app (Settings → Files you already have). {data.settings.sourceMove ? 'They are moved into the game’s data folder.' : 'They are copied into the game’s data folder; your files stay where they are.'}</p>
+      <p className="small muted">{data.settings.sourceMove ? tr('They are moved into the game’s data folder.') : tr('They are copied into the game’s data folder.')}</p>
       <table className="local-files small">
         <tbody>
           {(allFound ? found : found.slice(0, 8)).map((m) => {
@@ -108,19 +110,19 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
             return (
               <tr key={id(m)} className={off ? 'off' : ''}>
                 <td className="name">{m.name}{needs.find((n) => n.key === m.key)!.packs.length > 1 && <span className="muted"> · {m.pack}</span>}</td>
-                <td className="path">{m.file.path}{m.file.inArchive ? ` → ${m.file.name}` : ''}{m.file.name.toLowerCase() !== m.pack.toLowerCase() && <span> (installed as {m.pack})</span>}</td>
-                <td className={m.newer ? 'warn-text' : 'ok-text'}>{m.newer ? `from ${m.file.date} · the mod’s page has a version from ${m.newer}` : `from ${m.file.date}`}</td>
+                <td className="path">{m.file.path}{m.file.inArchive ? ` → ${m.file.name}` : ''}{m.file.name.toLowerCase() !== m.pack.toLowerCase() && <span> {tr('(installed as {pack})', { pack: m.pack })}</span>}</td>
+                <td className={m.newer ? 'warn-text' : 'ok-text'}>{m.newer ? tr('from {date} · the mod’s page has one from {newer}', { date: m.file.date, newer: m.newer }) : tr('from {date}', { date: m.file.date })}</td>
                 <td className="act">
                   {m.newer && preferNewer
-                    ? <button className="link" onClick={() => toggle(setUseOlder, id(m))}>{useOlder.has(id(m)) ? 'Download the new one instead' : 'Use mine anyway'}</button>
-                    : <button className="link" onClick={() => toggle(setSkip, id(m))}>{skip.has(id(m)) ? 'Use this one' : 'Not this one'}</button>}
+                    ? <button className="link" onClick={() => toggle(setUseOlder, id(m))}>{useOlder.has(id(m)) ? tr('Download the new one instead') : tr('Use mine anyway')}</button>
+                    : <button className="link" onClick={() => toggle(setSkip, id(m))}>{skip.has(id(m)) ? tr('Use this one') : tr('Not this one')}</button>}
                 </td>
               </tr>
             )
           })}
         </tbody>
       </table>
-      {found.length > 8 && <button className="link small" onClick={() => setAllFound(!allFound)}>{allFound ? 'Show fewer' : `Show ${found.length - 8} more`}</button>}
+      {found.length > 8 && <button className="link small" onClick={() => setAllFound(!allFound)}>{allFound ? tr('Show fewer') : tr('Show {n} more', { n: found.length - 8 })}</button>}
     </div>
   )
 
@@ -128,8 +130,8 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
     setBusy('steam')
     const ids = [...new Set(steam.map((i) => (i.source as { id: string }).id))]
     const r = await window.api.subscribeWorkshop(ids)
-    note(r.ok ? `Steam: ${r.results.filter((x) => x.status === 'installed').length} of ${ids.length} installed.` : r.message ?? 'Steam failed.')
-    r.results.filter((x) => x.error).forEach((x) => note(`Workshop ${x.id}: ${x.error}`))
+    note(r.ok ? tr('Steam: {done} of {n} installed.', { done: r.results.filter((x) => x.status === 'installed').length, n: ids.length }) : r.message ?? tr('Steam failed.'))
+    r.results.filter((x) => x.error).forEach((x) => note(tr('Workshop {id}: {error}', { id: x.id, error: x.error ?? '' })))
     setBusy(null)
     data.rescan()
   }
@@ -173,13 +175,13 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
       }
     })
     const r = await window.api.installQueueFromLoversLab(jobs)
-    note(`LoversLab: ${r.filter((x) => x.ok).length} of ${jobs.length} installed.`)
+    note(tr('LoversLab: {done} of {n} installed.', { done: r.filter((x) => x.ok).length, n: jobs.length }))
     r.filter((x) => !x.ok).forEach((x) => note(`${data.index.mods.get(x.modId)?.name ?? x.modId}: ${x.message}`))
     setBusy(null)
     data.rescan()
   }
   const QUEUE_LABEL: Record<LoversLabProgress['status'], string> = {
-    downloading: 'downloading…', choose: 'choose the file in the LoversLab window', installed: 'installed', failed: 'failed', skipped: 'skipped'
+    downloading: tr('downloading…'), choose: tr('choose the file in the LoversLab window'), installed: tr('installed'), failed: tr('failed'), skipped: tr('skipped')
   }
 
   const fromFile = async (i?: Missing) => {
@@ -200,14 +202,14 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
   }
   const fixGroup = fixes.length > 0 && (
     <div className="install-group install-fixes">
-      <h4>Community fixes this profile uses</h4>
+      <h4>{tr('Community fixes in this playset')}</h4>
       <ul className="small">
         {fixes.map((u) => (
           <li key={u.fix.id}>
-            <b>{u.mod.name}</b> – {u.installed ? <span className="ok-text">fix installed</span> : <span>{u.fix.steps}</span>}
+            <b>{u.mod.name}</b>: {u.installed ? <span className="ok-text">{tr('fix installed')}</span> : <span>{u.fix.steps}</span>}
             <div className="row-actions">
-              {u.fix.links.map((l) => <button key={l} onClick={() => window.api.openExternal(l)}>Open {new URL(l).hostname.replace(/^www\./, '')}</button>)}
-              <button disabled={!!busy} onClick={() => void fixFile(u)}>Add the fix's file…</button>
+              {u.fix.links.map((l) => <button key={l} onClick={() => window.api.openExternal(l)}>{tr('Open {site}', { site: new URL(l).hostname.replace(/^www\./, '') })}</button>)}
+              <button disabled={!!busy} onClick={() => void fixFile(u)}>{tr("Add the fix's file…")}</button>
             </div>
           </li>
         ))}
@@ -287,7 +289,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
         <section className="inst-group">
           <div className="gh"><h3>Nexus Mods</h3><small>{tn(nx.length, '{n} mod · your account', '{n} mods · your account')}</small></div>
           {nx.map(otherRow)}
-          <p className="hint">{tr('Opens in its own window: sign in once, then “Manual download”. If that window will not let you in, use your browser and drop the file here.')}</p>
+          <p className="hint">{tr('Opens in its own window: sign in once, then “Manual download”. If it will not let you in, use your browser and drop the file here.')}</p>
         </section>
       )}
       {pages.length > 0 && (

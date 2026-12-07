@@ -19,6 +19,9 @@
  *                       and filed as a GitHub issue (label hint) for the maintainers; shown in the app from the next daily update
  *   POST /hint/vote      "helpful" / "not helpful" / "report" on a hint: one per install and hint ("none" takes it back)
  *   POST /hint/edit      the install that wrote a hint changes its text or deletes it
+ *   POST /translation    the app's words in another language (all or part of them) → stored in KV and filed as a GitHub
+ *                       issue (label translation); a maintainer's accept merges it into translations/<language>.json
+ *   GET  /translation?id=…  one sent translation, for the run that applies it (Authorization: Bearer EXPORT_TOKEN)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
@@ -56,6 +59,8 @@ export default {
       if (request.method === 'POST' && url.pathname === '/hint/vote') return await hintVote(request, env)
       if (request.method === 'POST' && url.pathname === '/hint/edit') return await editHint(request, env)
       if (request.method === 'GET' && url.pathname === '/hints') return await exportHints(request, env)
+      if (request.method === 'POST' && url.pathname === '/translation') return await translation(request, env)
+      if (request.method === 'GET' && url.pathname === '/translation') return await exportTranslation(request, env, url)
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
@@ -469,6 +474,68 @@ async function exportHints(request, env) {
     hints.push({ ...t, ...(counts[t.id] ?? { up: 0, down: 0, reports: 0 }) })
   }
   return json({ ok: true, hints })
+}
+
+// Translations: a language code like de, pt-BR or zh-Hans; at most this many texts, each this long.
+const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
+const TR_MAX = 6000
+const TR_ID = /^[a-f0-9]{12}$/
+const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',')
+
+/**
+ * A translation of the app's words. Only texts whose {placeholders} match the English are kept; markup is not
+ * needed (the app shows them as plain text). The issue shows a sample; the whole list stays in KV for the apply run.
+ */
+async function translation(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  const language = str(b.language, 20, 'language')
+  if (!LANG.test(language)) throw new UserError('Unknown language code.')
+  const name = plain(str(b.name, 40, 'name'), 40)
+  if (!name) throw new UserError('name is missing.')
+  if (!b.strings || typeof b.strings !== 'object' || Array.isArray(b.strings)) throw new UserError('Nothing to send.')
+  const strings = {}
+  let skipped = 0
+  for (const [en, tr] of Object.entries(b.strings)) {
+    if (Object.keys(strings).length >= TR_MAX) break
+    if (typeof tr !== 'string' || !tr.trim() || en.length > 1000 || tr.length > 1500) { skipped++; continue }
+    const clean = tr.replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim()
+    if (placeholders(en) !== placeholders(clean)) { skipped++; continue }
+    strings[en] = clean
+  }
+  const count = Object.keys(strings).length
+  if (!count) throw new UserError('None of the texts can be used (each must keep the {words in braces} of the English).')
+  const entry = {
+    id: crypto.randomUUID().replace(/-/g, '').slice(0, 12),
+    at: new Date().toISOString(),
+    by: await hash(env, str(b.installId, 64, 'installId')),
+    language, name, strings, count, app: optStr(b.app, 20)
+  }
+  const cell = (s, max) => safe(s).replace(/\|/g, '\\|').replace(/\n/g, ' ').slice(0, max)
+  const sample = Object.entries(strings).slice(0, 25).map(([en, tr]) => `| ${cell(en, 120)} | ${cell(tr, 160)} |`)
+  const body = [
+    `**Translation** into ${safe(name)} (\`${language}\`): ${count} texts${skipped ? ` (${skipped} left out: empty, too long or with other {placeholders})` : ''}.`, '',
+    '| English | Translation |', '|---|---|', ...sample, count > 25 ? `| … | ${count - 25} more |` : '', '',
+    'Label this issue `accepted` to merge it into the language file (texts already there are replaced); close it as not planned to drop it.', '',
+    '```json', JSON.stringify({ type: 'translation', translationId: entry.id, language, name, count }), '```',
+    '', '---', '*Sent from the app without a GitHub account.*'
+  ].join('\n')
+  const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Translation: ${name} (${count} texts)`, body, labels: ['translation'] }) })
+  if (!res.ok) return json({ ok: false, message: 'The catalog repository did not accept it; please try again later.' }, 502)
+  const issue = await res.json()
+  entry.issue = issue.number
+  await env.REPORTS.put(`translation:${entry.id}`, JSON.stringify(entry), { expirationTtl: 365 * 86400 })
+  return json({ ok: true, id: entry.id, url: issue.html_url, message: 'Thank you – a maintainer looks at it, then every player can pick it.' })
+}
+
+async function exportTranslation(request, env, url) {
+  if (!allowed(request, env)) return json({ ok: false, message: 'Not allowed' }, 401)
+  const id = url.searchParams.get('id') ?? ''
+  if (!TR_ID.test(id)) throw new UserError('Unknown translation.')
+  const raw = await env.REPORTS.get(`translation:${id}`)
+  if (!raw) return json({ ok: false, message: 'Not found' }, 404)
+  const { by, ...t } = JSON.parse(raw)
+  return json({ ok: true, translation: t })
 }
 
 /** The author endpoints (authors.js). A wrong key counts against the sender's limit; a right one does not. */

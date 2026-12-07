@@ -29,13 +29,13 @@ import { FlagDialog, FlagLink } from './FlagDialog'
 import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 
-const GROUP_TITLE: Record<CandidateGroup, string> = {
-  recommended: 'Recommended by mods in this profile',
-  character: 'For your character',
-  translation: 'Translations',
-  other: 'More lewd mods',
-  general: 'General mods (gameplay, UI, visuals)'
-}
+const groupTitle = (g: CandidateGroup): string => ({
+  recommended: tr('Recommended by mods in this playset'),
+  character: tr('For your character'),
+  translation: tr('Translations'),
+  other: tr('More lewd mods'),
+  general: tr('General mods (gameplay, UI, visuals)')
+})[g]
 
 const NO_FACTS: FactsReport = { packs: {}, overlaps: [] }
 
@@ -44,7 +44,7 @@ function OptionCard({ c, on, toggle }: { c: Candidate; on: boolean; toggle(): vo
   return (
     <article className={`option ${on ? 'on' : ''} ${c.conflicts.length ? 'has-conflict' : ''}`}>
       <div className="thumb" onClick={() => c.mod && data.openMod(c.mod.id)}>
-        <ModCover mods={c.mod ? withParents(data.index.mods, c.mod) : []} placeholder={c.mod ? KIND_LABEL[c.mod.kind] : 'External'} />
+        <ModCover mods={c.mod ? withParents(data.index.mods, c.mod) : []} placeholder={c.mod ? KIND_LABEL[c.mod.kind] : tr('External')} />
       </div>
       <div className="body">
         <label className="option-head">
@@ -53,21 +53,21 @@ function OptionCard({ c, on, toggle }: { c: Candidate; on: boolean; toggle(): vo
         </label>
         <div className="badges">
           {c.mod && <span className="badge">{KIND_LABEL[c.mod.kind]}</span>}
-          {c.superseded && <span className="badge status-superseded">outdated</span>}
-          {c.mod?.curation.confidence === 'low' && <span className="badge warn">unverified</span>}
+          {c.superseded && <span className="badge status-superseded">{tr('outdated')}</span>}
+          {c.mod?.curation.confidence === 'low' && <span className="badge warn">{tr('unverified')}</span>}
         </div>
         <p className="small">{c.mod?.recommendedFor ?? c.mod?.summary}</p>
         {c.reasons.slice(0, 2).map((r) => <p key={r} className="small muted">{r}</p>)}
         {c.alternativeTo.length > 0 && (
-          <p className="small warn-text">Alternative to {c.alternativeTo.map((k) => nameOf(data.catalog, data.index, k)).join(', ')} – use only one</p>
+          <p className="small warn-text">{tr('Alternative to {names}. Use only one.', { names: c.alternativeTo.map((k) => nameOf(data.catalog, data.index, k)).join(', ') })}</p>
         )}
         {c.conflicts.length > 0 && (
-          <p className="small danger">Conflicts with: {c.conflicts.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</p>
+          <p className="small danger">{tr('Conflicts with: {names}', { names: c.conflicts.map((k) => nameOf(data.catalog, data.index, k)).join(', ') })}</p>
         )}
         {c.addsDependencies.length > 0 && (
-          <p className="small muted">Also adds: {c.addsDependencies.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</p>
+          <p className="small muted">{tr('Also adds: {names}', { names: c.addsDependencies.map((k) => nameOf(data.catalog, data.index, k)).join(', ') })}</p>
         )}
-        {c.mod && <a className="small" onClick={() => data.openMod(c.mod!.id)}>Details</a>}
+        {c.mod && <a className="small" onClick={() => data.openMod(c.mod!.id)}>{tr('Details')}</a>}
       </div>
     </article>
   )
@@ -82,30 +82,30 @@ const WORKSHOP_SEARCH = (q: string) => `https://steamcommunity.com/workshop/brow
 function FindResults({ query, groups }: { query: string; groups: { title: string; items: Found[] }[] }) {
   const [all, setAll] = useState(false)
   const total = groups.reduce((n, g) => n + g.items.length, 0)
-  const shown = groups.map((g) => ({ ...g, items: all ? g.items : g.items.slice(0, g.title.startsWith('In the catalog') ? 4 : 3) }))
+  const shown = groups.map((g) => ({ ...g, items: all ? g.items : g.items.slice(0, g.title === tr('In the catalog') ? 4 : 3) }))
   const hidden = total - shown.reduce((n, g) => n + g.items.length, 0)
   return (
     <div className="find-results">
-      {total === 0 && <p className="small muted find-none">No mod called “{query}” in this profile, among your mods or in the catalog.</p>}
+      {total === 0 && <p className="small muted find-none">{tr('No mod called “{query}” in this playset, your mods or the catalog.', { query })}</p>}
       {shown.filter((g) => g.items.length).map((g) => (
         <div key={g.title}>
           <div className="find-head small muted">{g.title} ({groups.find((x) => x.title === g.title)!.items.length})</div>
           {g.items.map((f) => (
             <div key={f.key} className="find-row">
-              <div className={`find-thumb${f.open ? ' open' : ''}`} title={f.open ? 'Details' : undefined} onClick={f.open}>{f.cover}</div>
+              <div className={`find-thumb${f.open ? ' open' : ''}`} title={f.open ? tr('Details') : undefined} onClick={f.open}>{f.cover}</div>
               <div className="find-name">
                 <div>{f.open ? <a onClick={f.open}>{f.name}</a> : f.name}</div>
                 <div className="small muted">{f.status}</div>
-                {matchedPack(query, f) && <div className="small">Has <strong>{matchedPack(query, f)}</strong>{f.packs.length > 1 ? ` – one of its ${f.packs.length} packs` : ''}</div>}
+                {matchedPack(query, f) && <div className="small">{tr('Has')} <strong>{matchedPack(query, f)}</strong>{f.packs.length > 1 ? ` (${tr('one of its {n} packs', { n: f.packs.length })})` : ''}</div>}
               </div>
-              {f.action ? <button onClick={f.action.run}>{f.action.label}</button> : <span className="small ok-text">in this profile</span>}
+              {f.action ? <button onClick={f.action.run}>{f.action.label}</button> : <span className="small ok-text">{tr('in this playset')}</span>}
             </div>
           ))}
         </div>
       ))}
       <div className="find-foot small">
-        {hidden > 0 && <><a onClick={() => setAll(true)}>Show all {total} matches</a> · </>}
-        Not there? <a onClick={() => window.api.openExternal(WORKSHOP_SEARCH(query))}>Search the Steam Workshop for “{query}” ↗</a> and paste its link here.
+        {hidden > 0 && <><a onClick={() => setAll(true)}>{tr('Show all {n} matches', { n: total })}</a> · </>}
+        {tr('Not there?')} <a onClick={() => window.api.openExternal(WORKSHOP_SEARCH(query))}>{tr('Search the Steam Workshop for “{query}”', { query })} ↗</a> {tr('and paste its link here.')}
       </div>
     </div>
   )
@@ -426,33 +426,33 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       if ('steamId' in t) return () => window.api.openExternal(`https://steamcommunity.com/sharedfiles/filedetails/?id=${t.steamId}`)
       return undefined
     }
-    const ORIGIN = { base: 'from the template', extra: 'switched on', dependency: 'needed by another mod' } as const
+    const ORIGIN = { base: tr('from the template'), extra: tr('switched on'), dependency: tr('needed by another mod') }
     const inList: Found[] = orderAll.map((o) => {
       const on = isOn(o.key)
-      const origin = isOwnKey(o.key) ? 'your mod' : ORIGIN[byKeyAll.get(o.key)?.origin ?? 'extra']
+      const origin = isOwnKey(o.key) ? tr('your mod') : ORIGIN[byKeyAll.get(o.key)?.origin ?? 'extra']
       return {
         key: o.key, name: o.name, packs: packsOf(o.key), cover: coverOf(o.key), open: openOf(o.key),
-        status: on ? origin : `${origin} · switched off`,
-        action: on ? undefined : { label: 'Switch on', run: () => switchOne(o.key) }
+        status: on ? origin : `${origin} · ${tr('switched off')}`,
+        action: on ? undefined : { label: tr('Switch on'), run: () => switchOne(o.key) }
       }
     })
     const inProfile = new Set(orderAll.map((o) => o.key))
     const own: Found[] = [...ownGroups.keys()].filter((k) => !inProfile.has(k)).map((k) => ({
       key: k, name: ownName(data, k, installed.get(k) ?? []), packs: packsOf(k), cover: coverOf(k), open: openOf(k),
-      status: `your mod · ${(installed.get(k) ?? []).map((p) => p.file).join(', ')}`,
-      action: { label: 'Switch on', run: () => toggleExtra(k) }
+      status: `${tr('your mod')} · ${(installed.get(k) ?? []).map((p) => p.file).join(', ')}`,
+      action: { label: tr('Switch on'), run: () => toggleExtra(k) }
     }))
     const cat: Found[] = options.filter((c) => !extras.has(c.key) && !inProfile.has(c.key)).map((c) => ({
       key: c.key, name: c.name, packs: (c.mod?.packs ?? []).map((p) => p.file), cover: coverOf(c.key), open: openOf(c.key), text: [c.mod?.summary],
-      status: [c.mod ? KIND_LABEL[c.mod.kind] : '', c.conflicts.length ? `conflicts with ${c.conflicts.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}` : '',
-        c.addsDependencies.length ? `also adds ${c.addsDependencies.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}` : ''].filter(Boolean).join(' · '),
-      action: { label: 'Add', run: () => addExtras([c.key]) }
+      status: [c.mod ? KIND_LABEL[c.mod.kind] : '', c.conflicts.length ? tr('conflicts with {names}', { names: c.conflicts.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }) : '',
+        c.addsDependencies.length ? tr('also adds {names}', { names: c.addsDependencies.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }) : ''].filter(Boolean).join(' · '),
+      action: { label: tr('Add'), run: () => addExtras([c.key]) }
     }))
     return (
       <FindResults key={text} query={text} groups={[
-        { title: 'In this profile', items: findMods(text, inList) },
-        { title: 'Your installed mods', items: findMods(text, own) },
-        { title: 'In the catalog', items: findMods(text, cat) }
+        { title: tr('In this playset'), items: findMods(text, inList) },
+        { title: tr('Your installed mods'), items: findMods(text, own) },
+        { title: tr('In the catalog'), items: findMods(text, cat) }
       ]} />
     )
   }
@@ -474,15 +474,15 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       const t = parseTargetKey(k)
       const mod = 'mod' in t ? data.index.mods.get(t.mod) : undefined
       const superseded = ['superseded', 'abandoned'].includes(mod?.status ?? '')
-      return { key: k, mod, name: nameOf(data.catalog, data.index, k), group: 'recommended', reasons: ['Switched on'], conflicts: [], alternativeTo: [], addsDependencies: [], superseded }
+      return { key: k, mod, name: nameOf(data.catalog, data.index, k), group: 'recommended', reasons: [tr('Switched on')], conflicts: [], alternativeTo: [], addsDependencies: [], superseded }
     })
   const ownKeys = [...new Set([...ownGroups.keys(), ...profile.extras.filter(isOwnKey)])]
     .map((k) => ({ k, name: ownName(data, k, installed.get(k) ?? []) }))
     .filter((o) => hit(o.k, o.name))
     .sort((a, b) => Number(extras.has(b.k)) - Number(extras.has(a.k)) || a.name.localeCompare(b.name))
-  const findCount = view === 'order' ? `${orderAll.filter((o) => hit(o.key, o.name)).length} of ${orderAll.length} mods`
-    : view === 'install' ? `${missingEntries.filter((e) => hit(e.key, e.name)).length} of ${missingEntries.length} to install`
-    : `${onCards.filter((c) => hit(c.key, c.name)).length + ownKeys.length} in this profile · ${visible.length} more in the catalog`
+  const findCount = view === 'order' ? tr('{found} of {n} mods', { found: orderAll.filter((o) => hit(o.key, o.name)).length, n: orderAll.length })
+    : view === 'install' ? tr('{found} of {n} to install', { found: missingEntries.filter((e) => hit(e.key, e.name)).length, n: missingEntries.length })
+    : tr('{found} in this playset · {n} more in the catalog', { found: onCards.filter((c) => hit(c.key, c.name)).length + ownKeys.length, n: visible.length })
   const groups: CandidateGroup[] = ['recommended', 'character', 'translation', 'other', 'general']
   const baseCount = resolved.entries.filter((e) => e.origin === 'base').length
   const groupsOf = (key: string) => {
@@ -498,7 +498,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     [order, installed, profile.variants]
   )
   // What ▶ Play warns about: mods without any installed pack and mods that miss a required one.
-  const notReady = [...new Set([...missingEntries.map((e) => e.name), ...launch.missing, ...usedFixes.filter((u) => !u.installed).map((u) => `${u.mod.name} (community fix)`)])]
+  const notReady = [...new Set([...missingEntries.map((e) => e.name), ...launch.missing, ...usedFixes.filter((u) => !u.installed).map((u) => tr('{name} (community fix)', { name: u.mod.name }))])]
   // Installed pick-one variants of one entry (two or more of a group), for the version choice in the load order.
   const variantChoices = (key: string) => {
     const all = installed.get(key) ?? []
@@ -517,8 +517,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const play = async () => {
     if (notReady.length) {
       const list = notReady.slice(0, 15).join('\n')
-      const more = notReady.length > 15 ? `\n…and ${notReady.length - 15} more` : ''
-      if (!confirm(`${notReady.length} mods of this profile are not (completely) installed:\n\n${list}${more}\n\nStart the game with the ${launch.packs.length} installed packs anyway?`)) return
+      const more = notReady.length > 15 ? `\n${tr('…and {n} more', { n: notReady.length - 15 })}` : ''
+      if (!confirm(`${tn(notReady.length, '{n} mod of this playset is not fully installed:', '{n} mods of this playset are not fully installed:')}\n\n${list}${more}\n\n${tr('Start the game with the {n} installed packs anyway?', { n: launch.packs.length })}`)) return
     }
     const started = new Set(launch.packs.map((p) => p.path))
     const baseIndex = new Map(resolved.entries.filter((e) => e.origin === 'base').map((e, i) => [e.key, i]))
@@ -583,11 +583,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       overlaps: [],
       options: { versions: true, differences: true, stale: true, overlaps: false, fullOrder: false }
     }, true)
-    if (!confirm(`Send this report to the catalog maintainers?
+    if (!confirm(`${tr('Send this report to the catalog maintainers?')}
 
 ${text}
 
-Only this text and a random id of this installation are sent. Once 3 or more players report the same stop, the catalog shows it as a known problem of the mod.`)) return
+${tr('Only this text and a random id of this installation are sent. From 3 players on, the catalog shows the stop as a known problem of the mod.')}`)) return
     const key = dbStop.key ?? `pack:${dbStop.pack ?? 'unknown'}`
     const r = await window.api.sendReport({
       app: appVersion,
@@ -617,7 +617,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
   // Missing mods of the open profile as a counter on the Profiles tab.
   const missing = notReady.length
   useEffect(() => {
-    data.setTabCount('profiles', missing ? { n: missing, title: `${missing} mod${missing === 1 ? '' : 's'} of this profile not installed` } : null)
+    data.setTabCount('profiles', missing ? { n: missing, title: tn(missing, '{n} mod of this playset not installed', '{n} mods of this playset not installed') } : null)
     return () => data.setTabCount('profiles', null)
   }, [missing, data.setTabCount])
 
@@ -661,30 +661,30 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
       </nav>
       {(view === 'choices' || view === 'install' || view === 'order') && (
         <div className="profile-find">
-          <input placeholder={tr('Find in this playset – name or pack file')} value={query} onChange={(e) => setQuery(e.target.value)}
+          <input placeholder={tr('Find a mod or pack file in this playset')} value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setQuery('')} />
-          {q && <span className="small muted">{findCount} · <a onClick={() => setQuery('')}>Clear</a></span>}
+          {q && <span className="small muted">{findCount} · <a onClick={() => setQuery('')}>{tr('Clear')}</a></span>}
         </div>
       )}
       {!imported && preset.phaseNote && <p className="callout">{preset.phaseNote}</p>}
       {!imported && resolved.notes.length > 0 && (
         <details className="callout small">
-          <summary>{resolved.notes.length} special case{resolved.notes.length === 1 ? '' : 's'} to keep in mind (the template uses these mods together)</summary>
+          <summary>{tn(resolved.notes.length, '{n} special case: the template uses these mods together', '{n} special cases: the template uses these mods together')}</summary>
           <ul>
             {resolved.notes.map((c) => {
               const p = withFlag(conflictPoint(data.catalog, data.index, c, true), data.catalog.ruleFlags)
-              return p && <li key={c.a + c.b}>{nameOf(data.catalog, data.index, c.a)} ↔ {nameOf(data.catalog, data.index, c.b)} – {p.why} {flagLink(p)}{p.status && <div className="doubt-status">{p.status}</div>}</li>
+              return p && <li key={c.a + c.b}>{nameOf(data.catalog, data.index, c.a)} ↔ {nameOf(data.catalog, data.index, c.b)}: {p.why} {flagLink(p)}{p.status && <div className="doubt-status">{p.status}</div>}</li>
             })}
           </ul>
         </details>
       )}
       {!imported && resolved.conflicts.length > 0 && (
         <div className="callout warn">
-          <strong>Conflicts in this profile</strong>
+          <strong>{tr('Conflicts in this playset')}</strong>
           <ul>
             {resolved.conflicts.map((c) => {
               const p = withFlag(conflictPoint(data.catalog, data.index, c), data.catalog.ruleFlags)
-              return p && <li key={c.a + c.b}>{nameOf(data.catalog, data.index, c.a)} ↔ {nameOf(data.catalog, data.index, c.b)} – {p.why} {flagLink(p)}{p.status && <div className="doubt-status">{p.status}</div>}</li>
+              return p && <li key={c.a + c.b}>{nameOf(data.catalog, data.index, c.a)} ↔ {nameOf(data.catalog, data.index, c.b)}: {p.why} {flagLink(p)}{p.status && <div className="doubt-status">{p.status}</div>}</li>
             })}
           </ul>
         </div>
@@ -699,7 +699,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
       {view === 'ideas' && <ProfileIdeas entries={entries} declined={declined} onAdd={addExtras} />}
       {view === 'choices' && (
         <>
-          {imported && <p className="small muted">Ideas for this list are under <a onClick={() => goTo('ideas')}>Ideas</a>; everything else that works with it is here.</p>}
+          {imported && <p className="small muted">{tr('Ideas for this list are under')} <a onClick={() => goTo('ideas')}>{tr('Ideas')}</a>.</p>}
           {!imported && <DecideChoices
             picks={picks}
             flagged={profile.flagged}
@@ -715,7 +715,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
               })
             }}
           />}
-          {imported ? <p><button onClick={() => setBrowsing(!browsing)}>{browsing ? 'Hide the full list' : `Browse all ${options.length}`}</button></p> : <SuggestedMods
+          {imported ? <p><button onClick={() => setBrowsing(!browsing)}>{browsing ? tr('Hide the full list') : tr('Browse all {n}', { n: options.length })}</button></p> : <SuggestedMods
             lewd={singles(suggestions.lewd)}
             general={singles(suggestions.general)}
             character={suggestions.character}
@@ -726,12 +726,12 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
           />}
           {onCards.length > 0 && (
             <section>
-              <h3>Switched on ({onCards.length})</h3>
+              <h3>{tr('Switched on ({n})', { n: onCards.length })}</h3>
               <div className="options">{onCards.filter((c) => hit(c.key, c.name)).map((c) => <OptionCard key={c.key} c={c} on toggle={() => toggleExtra(c.key)} />)}</div>
             </section>
           )}
           <section>
-            <h3>Your mods ({ownKeys.length})</h3>
+            <h3>{tr('Your mods ({n})', { n: ownKeys.length })}</h3>
             <AddOwnMod find={findIn} />
             {ownKeys.length > 0 && (
               <div className="options">
@@ -749,7 +749,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
           </section>
           {(browsing || q) && (
             <div className="filters inline">
-              <label className="toggle"><input type="checkbox" checked={hideConflicts} onChange={(e) => setHideConflicts(e.target.checked)} /> Hide conflicting</label>
+              <label className="toggle"><input type="checkbox" checked={hideConflicts} onChange={(e) => setHideConflicts(e.target.checked)} /> {tr('Hide conflicting')}</label>
             </div>
           )}
           {(browsing || q) && groups.map((g) => {
@@ -760,10 +760,10 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
             return (
               <section key={g}>
                 <h3>
-                  {GROUP_TITLE[g]} ({list.length})
+                  {groupTitle(g)} ({list.length})
                   {collapsible && !q && (
                     <button className="link" onClick={() => setExpanded((s) => new Set(s.has(g) ? [...s].filter((x) => x !== g) : [...s, g]))}>
-                      {collapsed ? 'show' : 'hide'}
+                      {collapsed ? tr('show') : tr('hide')}
                     </button>
                   )}
                 </h3>
@@ -790,39 +790,39 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
           <GameSettingsBox mods={loadedMods} onlyProblems />
           {stopOn && dbStop && (
             <div className="stop-box" role="alert">
-              <div className="stop-head">✕ Your last start stopped while the game loaded its database ({stopWhen})</div>
+              <div className="stop-head">✕ {tr('Your last start stopped while the game loaded its database ({when})', { when: stopWhen })}</div>
               <p>
-                The game named <b>{dbStop.pack}</b>{dbStop.name ? <> from “{dbStop.name}”</> : <>, which is not a mod of this profile</>}.
-                {dbStop.added ? ' You switched it on after the last start that worked.' : ''}{' '}
-                Often the pack itself is broken for this game version; sometimes it needs a mod that is missing or loaded in the wrong place.
+                {tr('The game named')} <b>{dbStop.pack}</b>{dbStop.name ? <> {tr('from “{name}”', { name: dbStop.name })}</> : <> ({tr('not a mod of this playset')})</>}.
+                {dbStop.added ? ` ${tr('You switched it on after the last start that worked.')}` : ''}{' '}
+                {tr('Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.')}
               </p>
               <p className="small muted">
-                From the game's own report: {dbStop.table ? <>table {tableLabel(dbStop.table)}</> : 'no table named'}{dbStop.record ? <>, entry {dbStop.record}</> : null}
+                {tr("The game's report:")} {dbStop.table ? tr('table {name}', { name: tableLabel(dbStop.table) ?? '' }) : tr('no table named')}{dbStop.record ? <>, {tr('entry {id}', { id: dbStop.record ?? '' })}</> : null}
               </p>
               <div className="stop-actions">
-                {dbStop.key && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>Switch it off and play</button>}
-                <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? 'Reported – thank you' : 'Report it to the catalog'}</button>
-                <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? 'Keep it on' : 'Hide this'}</button>
+                {dbStop.key && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
+                <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? tr('Reported. Thank you!') : tr('Report it to the catalog')}</button>
+                <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? tr('Keep it on') : tr('Hide this')}</button>
               </div>
             </div>
           )}
           {missingEntries.length > 0 && (
             <p className="callout warn small">
-              {incomplete.size} mod{incomplete.size === 1 ? ' is' : 's are'} not installed yet.{' '}
-              <button className="link" onClick={() => goTo('install')}>Install {incomplete.size === 1 ? 'it' : 'them'}</button>
+              {tn(incomplete.size, '{n} mod is not installed yet.', '{n} mods are not installed yet.')}{' '}
+              <button className="link" onClick={() => goTo('install')}>{incomplete.size === 1 ? tr('Install it') : tr('Install them')}</button>
             </p>
           )}
           {stale.size > 0 && (
             <p className="callout warn small">
-              {stale.size} mod{stale.size === 1 ? '' : 's'} of this profile change game data and were not updated since the last major game update, {gameDate}.
-              Many still work; if the game crashes, check these first (marked below).
+              {tr(stale.size === 1 ? '{n} mod changes game data and is older than the last major game update, {date}.' : '{n} mods change game data and are older than the last major game update, {date}.', { n: stale.size, date: gameDate })}{' '}
+              {tr('Many still work. If the game crashes, check these first (marked below).')}
             </p>
           )}
           <p className="small order-summary">
-            <span><b>{order.length}</b> of {orderAll.length} mods on · <span className="muted">{tr('Higher in the list wins')}</span></span>
+            <span><b>{order.length}</b> {tr('of {n} mods on', { n: orderAll.length })} · <span className="muted">{tr('Higher in the list wins')}</span></span>
             {offCount > 0 && <>
-              <span className="muted">{offCount} switched off – they stay in the list and are not loaded or installed</span>
-              <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [] })}>Switch all on</button>
+              <span className="muted">{tr('{n} switched off (not loaded or installed)', { n: offCount })}</span>
+              <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [] })}>{tr('Switch all on')}</button>
             </>}
           </p>
           <div className="order-layout">
@@ -838,7 +838,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                     onClick={(ev) => { if (!(ev.target as HTMLElement).closest('button, a, select')) setPicked(o.key) }}>
                     <td className="sw">
                       <button className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on}
-                        title={on ? 'Loaded – switch off to leave it out of the game' : e?.origin === 'dependency' ? `Comes with ${e.requiredBy} – switch on with it` : 'Switched off – not loaded'}
+                        title={on ? tr('Loaded. Switch off to leave it out of the game.') : e?.origin === 'dependency' ? tr('Comes with {name} and is switched on with it', { name: e.requiredBy ?? '' }) : tr('Switched off, not loaded')}
                         onClick={() => switchOne(o.key)} />
                     </td>
                     <td className="num">{on ? loadedKeys.indexOf(o.key) + 1 : ''}</td>
@@ -849,30 +849,30 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                       {!e?.pack && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">
                           {v.caption}{' '}
-                          <select value={v.loaded} onChange={(ev) => chooseVariant(o.key, v.group, ev.target.value)} title="Several versions of this mod are installed; only the chosen one is loaded">
+                          <select value={v.loaded} onChange={(ev) => chooseVariant(o.key, v.group, ev.target.value)} title={tr('Several versions are installed. Only the chosen one is loaded.')}>
                             {v.options.map((x) => <option key={x.file} value={x.file}>{x.label}</option>)}
                           </select>
                         </div>
                       ))}
                       {on && stopOn && dbStop?.key === o.key && (
-                        <div className="small stop-line">✕ The game stopped at loading on {dbStop.pack} at your last start ({stopWhen})</div>
+                        <div className="small stop-line">✕ {tr('The game stopped on {pack} at your last start ({when})', { pack: dbStop.pack ?? '', when: stopWhen })}</div>
                       )}
                       {stale.has(o.key) && (
                         <div className="small warn-text">
-                          Older than the last major game update; changes game data.{' '}
+                          {tr('Changes game data and is older than the last major game update.')}{' '}
                           {major && o.key.startsWith('mod:') && (() => {
                             const p = withFlag(oldPoint(data.catalog, data.index, o.key, data.index.mods.get(o.key.slice(4))?.updated, { date: new Date(major.date).toISOString().slice(0, 10), title: major.title }), data.catalog.ruleFlags)
                             return p && flagLink(p)
                           })()}
                         </div>
                       )}
-                      {on && goneMod(o.key) && <div className="small warn-text">Nobody can get it any more ({goneWhy(goneMod(o.key)!)}).</div>}
+                      {on && goneMod(o.key) && <div className="small warn-text">{tr('Nobody can get it any more ({why}).', { why: goneWhy(goneMod(o.key)!) })}</div>}
                       {on && !goneMod(o.key) && (() => {
                         const m = 'mod' in parseTargetKey(o.key) ? data.index.mods.get((parseTargetKey(o.key) as { mod: string }).mod) : undefined
                         const needs = m ? goneNeeds(data.index, m) : []
                         return needs.length > 0 && (
                           <div className="small warn-text">
-                            {goneText(needs)} <button className="link" onClick={() => switchKeys([o.key], false)}>Switch it off</button>
+                            {goneText(needs)} <button className="link" onClick={() => switchKeys([o.key], false)}>{tr('Switch it off')}</button>
                           </div>
                         )
                       })()}
@@ -885,27 +885,26 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                       )}
                       {ask && (
                         <div className="small ask-line">
-                          {ask.dependents.map((k) => nameOf(data.catalog, data.index, k)).join(', ')} {ask.dependents.length === 1 ? 'needs' : 'need'} this mod
-                          and would not work without it.
-                          <button className="primary" onClick={() => switchKeys([ask.key, ...ask.dependents], false)}>Switch {ask.dependents.length === 1 ? 'both' : 'all'} off</button>
-                          <button onClick={() => setAsking(null)}>Keep it on</button>
+                          {tr(ask.dependents.length === 1 ? '{names} needs this mod and would not work without it.' : '{names} need this mod and would not work without it.', { names: ask.dependents.map((k) => nameOf(data.catalog, data.index, k)).join(', ') })}
+                          <button className="primary" onClick={() => switchKeys([ask.key, ...ask.dependents], false)}>{ask.dependents.length === 1 ? tr('Switch both off') : tr('Switch all off')}</button>
+                          <button onClick={() => setAsking(null)}>{tr('Keep it on')}</button>
                         </div>
                       )}
                     </td>
                     <td>
                       <span className={`who${o.own || e?.origin === 'extra' ? ' you' : ''}`}>{o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                     </td>
-                    <td className="state">{!on ? 'off – not loaded' : isInstalled ? 'installed' : goneMod(o.key) ? 'gone' : 'not installed'}</td>
+                    <td className="state">{!on ? tr('off, not loaded') : isInstalled ? tr('installed') : goneMod(o.key) ? tr('gone') : tr('not installed')}</td>
                     <td className="row-actions">
                       {o.own && (
                         <>
-                          <button className="link" title="Load earlier (higher priority)" onClick={() => move(o.key, -1)}>↑</button>
-                          <button className="link" title="Load later (lower priority)" onClick={() => move(o.key, 1)}>↓</button>
-                          {o.own.pinned && <button className="link" title="Let the app place it again" onClick={() => unpin(o.key)}>auto</button>}
-                          <button className="link" title="Suggest this mod and its place for the catalog" onClick={() => share(o)}>share</button>
+                          <button className="link" title={tr('Move up (higher priority)')} onClick={() => move(o.key, -1)}>↑</button>
+                          <button className="link" title={tr('Move down (lower priority)')} onClick={() => move(o.key, 1)}>↓</button>
+                          {o.own.pinned && <button className="link" title={tr('Let the app place it again')} onClick={() => unpin(o.key)}>{tr('auto')}</button>}
+                          <button className="link" title={tr('Suggest this mod and its place to the catalog')} onClick={() => share(o)}>{tr('share')}</button>
                         </>
                       )}
-                      {(e?.origin === 'extra' || o.own) && <button className="link" title="Take it out of this profile" onClick={() => toggleExtra(o.key)}>remove</button>}
+                      {(e?.origin === 'extra' || o.own) && <button className="link" title={tr('Take it out of this playset')} onClick={() => toggleExtra(o.key)}>{tr('remove')}</button>}
                     </td>
                   </tr>
                 )
@@ -943,10 +942,10 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
             )
           })()}
           </div>
-          <h3>Overlaps in this load order</h3>
+          <h3>{tr('Overlaps in this load order')}</h3>
           <ConflictList
             paths={[...new Set(order.flatMap((o) => o.paths))]}
-            orderNote="Installed mods of this profile, compared in the order above: the higher mod's files are the ones the game uses."
+            orderNote={tr("Where two packs have the same file, the game uses the higher one's.")}
           />
           <p className="step-next">
             <button className="btn primary big play" onClick={play} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>

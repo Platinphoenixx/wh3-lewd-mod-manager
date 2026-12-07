@@ -4,7 +4,7 @@ import { CONTRIBUTION_LABEL, type Contribution, type ContributionStatus, type Sh
 import { nameOf } from '@shared/profile'
 import { useData } from './data'
 import { useEscape } from './escape'
-import { t } from './i18n'
+import { t, tn } from './i18n'
 
 const RULE_TEXT: Record<string, string> = {
   requires: 'requires', incompatible: 'is incompatible with', recommends: 'works well with', optional: 'optional for',
@@ -36,15 +36,18 @@ export function CommunityView() {
   }, [])
   const statusText = (c: Contribution) => {
     const st = c.url ? statuses[c.url] : undefined
-    if (!st) return c.sentAs === 'relay' ? 'sent' : c.sentAs === 'issue' ? 'GitHub issue' : 'copied'
-    return st.state === 'added' ? 'in the catalog now' : st.state === 'not-added' ? `not added${st.reason ? `: ${st.reason}` : ''}` : 'waiting for a maintainer'
+    if (!st) return c.sentAs === 'relay' ? t('sent') : c.sentAs === 'issue' ? t('GitHub issue') : t('copied')
+    return st.state === 'added' ? t('in the catalog now') : st.state === 'not-added' ? (st.reason ? t('not added: {reason}', { reason: st.reason }) : t('not added')) : t('waiting for a maintainer')
   }
   const flagText = (rule: string) => {
     const f = data.catalog.ruleFlags?.[rule]
-    if (f?.decision === 'retired') return f.by === 'players' ? 'rule retired – enough players agreed' : 'rule retired after the flags'
-    if (f?.decision === 'changed') return `rule changed${f.answer ? `: ${f.answer}` : ''}`
-    if (f?.decision === 'kept') return `checked${f.by === 'author' ? ' by its author' : ''}, the rule stays${f.answer ? `: ${f.answer}` : ''}`
-    return f?.flags ? `waiting – ${f.flags} players flagged it` : 'waiting'
+    if (f?.decision === 'retired') return f.by === 'players' ? t('rule retired: enough players agreed') : t('rule retired after the flags')
+    if (f?.decision === 'changed') return f.answer ? t('rule changed: {answer}', { answer: f.answer }) : t('rule changed')
+    if (f?.decision === 'kept') {
+      const stays = f.by === 'author' ? t('checked by its author, the rule stays') : t('checked, the rule stays')
+      return f.answer ? `${stays}: ${f.answer}` : stays
+    }
+    return f?.flags ? tn(f.flags, 'waiting, {n} player flagged it', 'waiting, {n} players flagged it') : t('waiting')
   }
 
   const [at, setAt] = useState<'setups' | 'sent' | 'rules'>('setups')
@@ -99,7 +102,7 @@ export function CommunityView() {
             {sent.length + flagged.length === 0 && <p className="muted">{t('None yet. Open a mod for feedback, rules and corrections.')}</p>}
             {[...sent].reverse().map((c) => (
               <div key={c.id} className="sent-row">
-                <span className="kind">{CONTRIBUTION_LABEL[c.type]}</span>
+                <span className="kind">{t(CONTRIBUTION_LABEL[c.type])}</span>
                 <span className="title">{c.title}</span>
                 <span className="when">{c.createdAt.slice(0, 10)}</span>
                 <span className="state">{statusText(c)}</span>
@@ -121,7 +124,7 @@ export function CommunityView() {
             <p className="lead">{t('They apply in this app at once: playsets and load orders follow them.')}</p>
             {data.rules.length === 0 ? <p className="muted">{t('None yet. Open a mod and use “Suggest a rule”.')}</p> : data.rules.map((r) => (
               <div key={r.id} className="sent-row">
-                <span className="title"><a onClick={() => data.openMod(r.modId)}>{data.index.mods.get(r.modId)?.name ?? r.modId}</a> {RULE_TEXT[r.kind] ?? r.kind} {nameOf(data.catalog, data.index, r.other)}{r.note && <span className="muted"> – {r.note}</span>}</span>
+                <span className="title"><a onClick={() => data.openMod(r.modId)}>{data.index.mods.get(r.modId)?.name ?? r.modId}</a> {RULE_TEXT[r.kind] ? t(RULE_TEXT[r.kind]) : r.kind} {nameOf(data.catalog, data.index, r.other)}{r.note && <span className="muted"> · {r.note}</span>}</span>
                 <span className="state"><a onClick={() => data.saveRules(data.rules.filter((x) => x.id !== r.id))}>{t('Remove')}</a></span>
               </div>
             ))}
@@ -149,21 +152,21 @@ export function CommunityView() {
 function sharedState(s: SharedRecord, p?: Preset): string {
   const days = (Date.now() - Date.parse(s.at)) / 86400000
   return [
-    `Shared ${s.at.slice(0, 10)}`,
-    p ? 'shown in Play' : days < 3 ? 'appears in Play within a day' : 'not shown in Play (a maintainer took it out, or the daily update has not run)',
-    p?.community?.reviewed === false ? 'not reviewed yet' : '',
-    p?.community?.corrected ? 'a maintainer corrected its name or character' : ''
+    t('Shared {date}', { date: s.at.slice(0, 10) }),
+    p ? t('shown in Campaigns') : days < 3 ? t('shows up in Campaigns within a day') : t('not in Campaigns (taken out by a maintainer, or the daily update has not run)'),
+    p?.community?.reviewed === false ? t('not reviewed yet') : '',
+    p?.community?.corrected ? t('a maintainer corrected its name or character') : ''
   ].filter(Boolean).join(' · ')
 }
 
 /** "▲ 14 worked · ▼ 1 didn't (it did not start) · 23 players use it" */
 function sharedStats(p: Preset): string {
   const v = p.votes
-  const why = Object.entries(v?.reasons ?? {}).map(([k, n]) => `${n > 1 ? `${n}× ` : ''}${REASON[k] ?? k}`).join(', ')
+  const why = Object.entries(v?.reasons ?? {}).map(([k, n]) => `${n > 1 ? `${n}× ` : ''}${REASON[k] ? t(REASON[k]) : k}`).join(', ')
   return [
-    v ? `▲ ${v.up} worked` : 'no votes yet',
-    v?.down ? `▼ ${v.down} didn't${why ? ` (${why})` : ''}` : '',
-    p.uses ? `${p.uses} ${p.uses === 1 ? 'player uses' : 'players use'} it` : ''
+    v ? t('▲ {n} worked', { n: v.up }) : t('no votes yet'),
+    v?.down ? `${t("▼ {n} didn't", { n: v.down })}${why ? ` (${why})` : ''}` : '',
+    p.uses ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''
   ].filter(Boolean).join(' · ')
 }
 
@@ -171,14 +174,14 @@ function sharedStats(p: Preset): string {
 function ruleTitle(rule: string, data: ReturnType<typeof useData>): string {
   const [kind, ...keys] = rule.split('|')
   const name = (k: string) => (k.startsWith('mod:') ? data.index.mods.get(k.slice(4))?.name ?? k.slice(4) : k)
-  if (kind === 'conflict') return `${name(keys[0])} and ${name(keys[1])} do not go together`
-  if (kind === 'requires') return `${name(keys[0])} needs ${name(keys[1])}`
-  if (kind === 'load') return `${name(keys[0])} loads above ${name(keys[1])}`
-  if (kind === 'outdated') return `${name(keys[0])} is replaced by ${name(keys[1])}`
-  if (kind === 'stops') return `${name(keys[0])} does not start`
-  if (kind === 'old') return `${name(keys[0])} is older than the last big game update`
-  if (kind === 'looks') return `${name(keys[0])} changes ${keys[1]}'s look by stage`
-  if (kind === 'avoid') return `${name(keys[1])} is avoided in a setup`
+  if (kind === 'conflict') return t('{a} and {b} do not go together', { a: name(keys[0]), b: name(keys[1]) })
+  if (kind === 'requires') return t('{a} needs {b}', { a: name(keys[0]), b: name(keys[1]) })
+  if (kind === 'load') return t('{a} loads above {b}', { a: name(keys[0]), b: name(keys[1]) })
+  if (kind === 'outdated') return t('{a} is replaced by {b}', { a: name(keys[0]), b: name(keys[1]) })
+  if (kind === 'stops') return t('{a} does not start', { a: name(keys[0]) })
+  if (kind === 'old') return t('{a} is older than the last big game update', { a: name(keys[0]) })
+  if (kind === 'looks') return t("{a} changes {who}'s look by stage", { a: name(keys[0]), who: keys[1] })
+  if (kind === 'avoid') return t('{a} is avoided in a setup', { a: name(keys[1]) })
   return rule
 }
 
@@ -203,22 +206,22 @@ function EditSetupDialog({ setup, onClose, onSaved }: { setup: SharedRecord; onC
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal share" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>Edit your shared setup</h2>
+        <h2>{t('Edit your shared setup')}</h2>
         {done ? (
           <>
             <p>{done}</p>
-            <div className="form-actions"><button className="primary" onClick={onClose}>Close</button></div>
+            <div className="form-actions"><button className="primary" onClick={onClose}>{t('Close')}</button></div>
           </>
         ) : (
           <div className="form">
-            <p className="small muted">The mod list stays as you shared it; to share a changed list, share it again.</p>
-            <label>Name<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-            <label>Shown as<input value={shownAs} maxLength={40} placeholder="Anonymous (or a nickname)" onChange={(e) => setShownAs(e.target.value)} /></label>
-            <label>How far did you play?<input value={far} maxLength={120} placeholder="e.g. turn 160, corruption stage 7" onChange={(e) => setFar(e.target.value)} /></label>
-            <label>Notes for players<textarea rows={4} value={notes} maxLength={1000} placeholder="What it is good for, what you changed and why (no links)" onChange={(e) => setNotes(e.target.value)} /></label>
+            <p className="small muted">{t('The mod list stays as shared. To change it, share it again.')}</p>
+            <label>{t('Name')}<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
+            <label>{t('Shown as')}<input value={shownAs} maxLength={40} placeholder={t('Anonymous (or a nickname)')} onChange={(e) => setShownAs(e.target.value)} /></label>
+            <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>
+            <label>{t('Notes for players')}<textarea rows={4} value={notes} maxLength={1000} placeholder={t('What it is good for, what you changed and why (no links)')} onChange={(e) => setNotes(e.target.value)} /></label>
             <div className="form-actions">
-              <button className="primary" disabled={!name.trim() || busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button>
-              <button onClick={onClose}>Cancel</button>
+              <button className="primary" disabled={!name.trim() || busy} onClick={() => void save()}>{busy ? t('Saving…') : t('Save')}</button>
+              <button onClick={onClose}>{t('Cancel')}</button>
             </div>
           </div>
         )}

@@ -61,6 +61,11 @@ export interface SteamProgress {
   total?: number
 }
 
+/** A language players translated the app into (translations/index.json). */
+export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string }
+/** One language's texts, English → translated (translations/<language>.json). */
+export interface TranslationFile { language: string; name: string; strings: Record<string, string>; updated?: string }
+
 /** Per-user settings, stored in the app's user-data folder. */
 export interface Settings {
   /** Game folder chosen by the user when auto-detection fails (…\Total War WARHAMMER III). */
@@ -73,6 +78,8 @@ export interface Settings {
   autoLoversLab?: boolean
   /** The project's relay (Cloudflare Worker) for reports and contributions without an account. Empty = default. */
   relayUrl?: string
+  /** The app's language (a code like "de"); unset = English. Its texts come from translations/<code>.json. */
+  language?: string
   /** Folders with mod files the player already has; the install step looks there first. Unset = this PC's Downloads. */
   sourceFolders?: string[]
   /** Move a found file into the game instead of copying it (only loose packs, or archives the profile uses whole). */
@@ -282,6 +289,13 @@ export interface Api {
   deleteProfile(id: string): Promise<Profile[]>
   getSettings(): Promise<Settings>
   saveSettings(settings: Settings): Promise<void>
+  /** Languages players translated the app into; one language's texts (kept copy unless fresh); a translation in progress. */
+  translations(): Promise<TranslationInfo[]>
+  translation(language: string, fresh?: boolean): Promise<TranslationFile | null>
+  translationDraft(language: string): Promise<Record<string, string>>
+  saveTranslationDraft(language: string, strings: Record<string, string>): Promise<void>
+  /** Sends a translation (all or part of the texts) to the maintainers through the relay. */
+  sendTranslation(t: { language: string; name: string; strings: Record<string, string> }): Promise<RelayResult>
   /** Opens a folder picker; returns the chosen path or null. */
   pickFolder(title?: string): Promise<string | null>
   /** The files in the player's source folders (cached; force = look again). */

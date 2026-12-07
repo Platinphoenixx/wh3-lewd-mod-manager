@@ -201,4 +201,22 @@ assert.equal((await t1('POST', '/hint/edit', { installId: 'install-t', id: sentH
 assert.equal((await hints()).length, 0)
 assert.equal(issues.at(-1).state, 'closed')
 assert.ok([...store.keys()].every((k) => !k.includes('install-')))
+// Translations: texts whose {placeholders} differ from the English are left out; the whole list stays in KV for the apply run.
+const t4 = from('6.6.6.4')
+r = await t4('POST', '/translation', { installId: 'install-x', language: 'de', name: 'Deutsch', strings: {
+  'Who will you play?': 'Wen spielst du?', '{n} mods to get': '{n} Mods zu holen', 'Install {name}': 'Installieren', 'Empty': '  ', 'Line | pipe': 'Zeile | Rohr'
+} })
+const sentTr = await r.json()
+assert.equal(r.status, 200)
+assert.deepEqual(issues.at(-1).labels, ['translation'])
+assert.ok(issues.at(-1).body.includes('Zeile \\| Rohr'))
+const trBlock = JSON.parse(/```json\n(.*)\n```/.exec(issues.at(-1).body)[1])
+assert.deepEqual([trBlock.type, trBlock.language, trBlock.count, trBlock.translationId], ['translation', 'de', 3, sentTr.id])
+assert.equal((await call('GET', `/translation?id=${sentTr.id}`)).status, 401)
+const got = (await (await call('GET', `/translation?id=${sentTr.id}`, null, { authorization: 'Bearer export' })).json()).translation
+assert.deepEqual(got.strings, { 'Who will you play?': 'Wen spielst du?', '{n} mods to get': '{n} Mods zu holen', 'Line | pipe': 'Zeile | Rohr' })
+assert.equal(got.by, undefined)
+assert.equal((await t4('POST', '/translation', { installId: 'install-x', language: 'de; drop', name: 'X', strings: { a: 'b' } })).status, 400)
+assert.equal((await t4('POST', '/translation', { installId: 'install-x', language: 'fr', name: 'Français', strings: { 'Install {name}': 'Installer' } })).status, 400)
+assert.ok([...store.keys()].every((k) => !k.includes('install-')))
 console.log('relay tests passed')

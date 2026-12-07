@@ -4,6 +4,7 @@ import type { Profile } from '@shared/profile'
 import { isOwnKey } from '@shared/own'
 import { useData } from './data'
 import { useEscape } from './escape'
+import { t, tn } from './i18n'
 
 /** Turns a mod list of another launcher into a profile (closest template + extras + own mods). */
 export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(p: Profile): void }) {
@@ -32,35 +33,33 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
   const create = () => {
     if (!chosen || !plan) return
     const now = new Date().toISOString()
-    onCreate({ id: crypto.randomUUID(), name: `Imported: ${chosen.label}`, ...importPlan(data.catalog, data.index, chosen, now), createdAt: now, updatedAt: now })
+    onCreate({ id: crypto.randomUUID(), name: t('Imported: {name}', { name: chosen.label }), ...importPlan(data.catalog, data.index, chosen, now), createdAt: now, updatedAt: now })
   }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>Import a mod list</h2>
-        <p className="small muted">
-          Takes the active mods of another launcher and makes a profile of them, with their load order and packs as they are. Nothing in
-          the other launcher is changed. Afterwards the profile shows what the catalog would warn about and what fits your list; nothing changes unless you pick it.
-        </p>
-        {sources === null && <p className="small">Looking for mod lists on this PC…</p>}
-        {sources?.length === 0 && <p className="small">No CA launcher or WH3 Mod Manager lists found on this PC.</p>}
+        <h2>{t('Import a mod list')}</h2>
+        <p className="small muted">{t('Makes a playset of another launcher’s active mods, in their load order. The other launcher stays as it is.')}</p>
+        {sources === null && <p className="small">{t('Looking for mod lists on this PC…')}</p>}
+        {sources?.length === 0 && <p className="small">{t('No CA launcher or WH3 Mod Manager lists on this PC.')}</p>}
         <ul className="import-sources">
           {sources?.map((s) => (
             <li key={s.id} className={chosen?.id === s.id ? 'active' : ''} onClick={() => setChosen(s)}>
-              <strong>{s.label}</strong> <span className="muted small">{s.mods.length} mods</span>
+              <strong>{s.label}</strong> <span className="muted small">{tn(s.mods.length, '{n} mod', '{n} mods')}</span>
             </li>
           ))}
         </ul>
-        <button onClick={pickFile}>Choose a .twmods file…</button>
+        <button onClick={pickFile}>{t('Choose a .twmods file…')}</button>
         {chosen && plan && (
           <div className="callout small">
             <p>
-              {chosen.mods.length} mods: {keys.length - own} known to the catalog, {own} of your own. Closest template:{' '}
-              <strong>{template?.name ?? plan.presetId}</strong> ({plan.removed.length} of its mods switched off, {plan.extras.length} added).
+              {t('{n} mods: {known} in the catalog, {own} of your own.', { n: chosen.mods.length, known: keys.length - own, own })}{' '}
+              {t('Closest list:')} <strong>{template?.name ?? plan.presetId}</strong>{' '}
+              {t('({off} of its mods off, {added} added)', { off: plan.removed.length, added: plan.extras.length })}
             </p>
-            <button className="primary" onClick={create}>Create profile</button>
+            <button className="primary" onClick={create}>{t('Create playset')}</button>
           </div>
         )}
       </div>

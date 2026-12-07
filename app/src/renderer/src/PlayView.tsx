@@ -24,15 +24,15 @@ import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
 import { dlcLine, ModSearch, PlayWithPage, type Pin } from './PlayWith'
 import { useNavState } from './nav'
 import { useLook } from './look'
-import { t, tn } from './i18n'
+import { t, tn, mark } from './i18n'
 
 /** Where a mod comes from, as the player meets it (the order the installer uses: Steam > LoversLab > Discord > Nexus). */
 function sourceLabel(m: Mod): string {
-  if (m.sources.steam?.length) return 'Steam Workshop · one click'
-  if (m.sources.loverslab) return 'LoversLab · account needed'
-  if (m.sources.discord) return 'Discord · download by hand'
-  if (m.sources.nexus) return 'Nexus Mods · account needed'
-  return 'Download by hand'
+  if (m.sources.steam?.length) return t('Steam Workshop · one click')
+  if (m.sources.loverslab) return t('LoversLab · account needed')
+  if (m.sources.discord) return t('Discord · download by hand')
+  if (m.sources.nexus) return t('Nexus Mods · account needed')
+  return t('Download by hand')
 }
 
 /**
@@ -298,10 +298,10 @@ function CommunitySetups({ subject, onBack, onOpenSetup }: { subject: Subject; o
 
 function Votes({ p }: { p: Preset }) {
   const v = p.votes
-  if (!v) return <span className="small muted">no votes yet</span>
+  if (!v) return <span className="small muted">{t('No votes yet')}</span>
   const n = v.up + v.down
   return (
-    <span className="play-votes">▲ {v.up} worked · ▼ {v.down} didn't<span className="bar"><i style={{ width: `${Math.round((100 * v.up) / n)}%` }} /></span></span>
+    <span className="play-votes">{t("▲ {up} worked · ▼ {down} didn't", { up: v.up, down: v.down })}<span className="bar"><i style={{ width: `${Math.round((100 * v.up) / n)}%` }} /></span></span>
   )
 }
 
@@ -313,9 +313,9 @@ function SetupFacts({ p }: { p: Preset }) {
   return (
     <>
       {base ? `${base.name}${d.added.length ? ` + ${d.added.length}` : ''}${d.dropped.length ? ` − ${d.dropped.length}` : ''} · ` : ''}
-      {p.entries.length} mods{p.community?.far ? ` · played to ${p.community.far}` : ''}{p.community?.game ? ` · game ${p.community.game}` : ''}
-      {` · shared by ${p.source.author ?? 'anonymous'}`}{p.source.date ? ` · ${p.source.date}` : ''}
-      {p.community?.reviewed === false ? ' · not reviewed' : ''}
+      {tn(p.entries.length, '{n} mod', '{n} mods')}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}{p.community?.game ? ' · ' + t('game {v}', { v: p.community.game }) : ''}
+      {' · ' + t('shared by {name}', { name: p.source.author ?? t('anonymous') })}{p.source.date ? ` · ${p.source.date}` : ''}
+      {p.community?.reviewed === false ? ' · ' + t('not reviewed') : ''}
     </>
   )
 }
@@ -327,10 +327,10 @@ function FavouriteLines({ p }: { p: Preset }) {
   const d = setupDiff(p, base)
   return (
     <>
-      <li>Shared by {p.source.author ?? 'anonymous'}{p.community?.far ? ` · played to ${p.community.far}` : ''}</li>
+      <li>{t('Shared by {name}', { name: p.source.author ?? t('anonymous') })}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}</li>
       {base && <li>{base.name}{d.added.length ? ` + ${d.added.length}` : ''}{d.dropped.length ? ` − ${d.dropped.length}` : ''}</li>}
-      {p.community?.game && <li>Game {p.community.game}</li>}
-      {p.community?.reviewed === false && <li>Not reviewed yet</li>}
+      {p.community?.game && <li>{t('Game {v}', { v: p.community.game })}</li>}
+      {p.community?.reviewed === false && <li>{t('Not reviewed yet')}</li>}
     </>
   )
 }
@@ -343,13 +343,13 @@ function SetupWarnings({ p }: { p: Preset }) {
   const bad = !!p.votes && p.votes.down > p.votes.up
   return (
     <>
-      {old && <div className="play-warn small">Shared before the last big game update ({major!.title}); it may not start.</div>}
-      {bad && <div className="play-warn small">More players say it did not work than that it did.</div>}
+      {old && <div className="play-warn small">{t('Shared before the last big game update ({update}). It may not start.', { update: major!.title })}</div>}
+      {bad && <div className="play-warn small">{t('Most players say it did not work.')}</div>}
     </>
   )
 }
 
-function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Subject; setup: Preset; onBack(): void; onHome(): void; onContinue(t: Tier): void }) {
+function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Subject; setup: Preset; onBack(): void; onHome(): void; onContinue(ti: Tier): void }) {
   const data = useData()
   const base = data.catalog.presets.find((x) => x.id === setup.community?.base)
   const d = setupDiff(setup, base)
@@ -360,26 +360,26 @@ function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Su
   }
   return (
     <div className="content play">
-      <div className="play-crumbs"><a onClick={onHome}>Play</a> › <a onClick={onBack}>{subject.name}</a> › Shared setup</div>
+      <div className="play-crumbs"><a onClick={onHome}>{t('Campaigns')}</a> › <a onClick={onBack}>{subject.name}</a> › {t('Shared setup')}</div>
       <div className="play-head"><h2>{setup.name}</h2><Votes p={setup} /></div>
       <p className="small muted"><SetupFacts p={setup} /></p>
-      {setup.community?.reviewed === false && <p className="small muted">Not reviewed yet: it has mods the catalog does not know. The votes show how it played for others.</p>}
+      {setup.community?.reviewed === false && <p className="small muted">{t('Not reviewed yet. It has mods the catalog does not know.')}</p>}
       <SetupWarnings p={setup} />
       {setup.description && <p className="play-lead">“{setup.description}”</p>}
       <div className="play-diff">
-        <div><h4>Added to {base?.name ?? 'the template'} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>
+        <div><h4>{t('Added to {name}', { name: base?.name ?? t('the template') })} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>
         <div>
-          <h4>Left out · {d.dropped.length}</h4><div className="play-chips">{d.dropped.map(chip)}</div>
-          <h4 style={{ marginTop: 14 }}>Own mods (not in the catalog) · {setup.community?.own?.length ?? 0}</h4>
+          <h4>{t('Left out')} · {d.dropped.length}</h4><div className="play-chips">{d.dropped.map(chip)}</div>
+          <h4 style={{ marginTop: 14 }}>{t('Own mods, not in the catalog')} · {setup.community?.own?.length ?? 0}</h4>
           {setup.community?.own?.length
-            ? <p className="small muted">{setup.community.own.join(', ')} – {setup.community.reviewed === false ? 'not checked yet' : 'checked by a maintainer'}; you need these files yourself.</p>
-            : <p className="small muted">None – everything comes from the catalog.</p>}
+            ? <p className="small muted">{setup.community.own.join(', ')}. {setup.community.reviewed === false ? t('Not checked yet. You need these files yourself.') : t('Checked by a maintainer. You need these files yourself.')}</p>
+            : <p className="small muted">{t('None. Everything comes from the catalog.')}</p>}
         </div>
       </div>
-      <p className="callout small">Load order: as the player had it. The next step shows the remaining choices with pictures; what the player chose is already in the list.</p>
+      <p className="callout small">{t('Load order as the player had it. Their picks are already in; the next step shows the rest.')}</p>
       <div className="play-foot">
-        <button className="primary" onClick={() => onContinue(setupTier(setup))}>Use this setup →</button>
-        <a className="play-advanced" onClick={() => data.openProfile({ preset: setup.id })}>Advanced: open it in the full editor</a>
+        <button className="primary" onClick={() => onContinue(setupTier(setup))}>{t('Use this setup')} →</button>
+        <a className="play-advanced" onClick={() => data.openProfile({ preset: setup.id })}>{t('Open in the editor')}</a>
       </div>
     </div>
   )
@@ -395,18 +395,18 @@ function OptionCard({ s, selected, onClick, preselected, hidden, off, multi }: {
   const data = useData()
   if (!s) return null
   return (
-    <div className={`play-opt${selected ? ' sel' : ''}${hidden ? ' off' : ''}${off && !selected ? ' clash' : ''}`} onClick={hidden ? undefined : onClick} title={hidden ? `Not visible with ${hidden.name}` : undefined}>
+    <div className={`play-opt${selected ? ' sel' : ''}${hidden ? ' off' : ''}${off && !selected ? ' clash' : ''}`} onClick={hidden ? undefined : onClick} title={hidden ? t('Not visible with {mod}', { mod: hidden.name }) : undefined}>
       {multi && !hidden && <div className="tick">{selected ? '✓' : ''}</div>}
       <div className="ph"><ModCover mods={[s.mod]} placeholder={s.mod.name} /></div>
       <div className="body">
-        {preselected && <div className="tag">{s.reasons.some((r) => r.startsWith('Recommended for this setup')) ? 'Recommended' : 'Most players'}</div>}
+        {preselected && <div className="tag">{s.reasons.some((r) => r.startsWith('Recommended for this setup')) ? t('Recommended') : t('Most players')}</div>}
         {s.until && <div className="until">{untilLabel(s.until)}</div>}
         <div className="t">{s.mod.name}</div>
-        {s.replaces && <div className="rep">Replaces {s.replaces.join(', ')}</div>}
-        {hidden && <div className="rep">Not visible with {hidden.name}: it gives her its own models</div>}
+        {s.replaces && <div className="rep">{t('Replaces {names}', { names: s.replaces.join(', ') })}</div>}
+        {hidden && <div className="rep">{t('Not visible with {mod}, which has its own models for her', { mod: hidden.name })}</div>}
         {off && !selected && !hidden && <div className="rep">{off}</div>}
         <div className="why">{s.reasons.filter((r) => !r.startsWith('Replaces')).join(' · ')}</div>
-        <div className="src">{sourceLabel(s.mod)} · <a onClick={(e) => { e.stopPropagation(); data.openMod(s.mod.id) }}>details</a></div>
+        <div className="src">{sourceLabel(s.mod)} · <a onClick={(e) => { e.stopPropagation(); data.openMod(s.mod.id) }}>{t('details')}</a></div>
       </div>
     </div>
   )
@@ -417,10 +417,10 @@ function Tips({ tips }: { tips: NonNullable<Preset['tips']> }) {
   const data = useData()
   return (
     <div className="callout small">
-      <b>Good to know</b>
-      {tips.map((t, i) => {
-        const m = 'mod' in t.target ? data.index.mods.get(t.target.mod) : undefined
-        return <p key={i} style={{ margin: '6px 0 0' }}>{t.text}{m ? <> <a onClick={() => data.openMod(m.id)}>details</a></> : null}</p>
+      <b>{t('Good to know')}</b>
+      {tips.map((tip, i) => {
+        const m = 'mod' in tip.target ? data.index.mods.get(tip.target.mod) : undefined
+        return <p key={i} style={{ margin: '6px 0 0' }}>{tip.text}{m ? <> <a onClick={() => data.openMod(m.id)}>{t('details')}</a></> : null}</p>
       })}
     </div>
   )
@@ -438,9 +438,11 @@ function KeepStagesCard({ stage, selected, onClick, flagged, onFlag, onUnflag }:
     <div className={`play-keep${selected ? ' sel' : ''}`} onClick={onClick}>
       <div className="ph">{stage.image ? <img src={stage.image} referrerPolicy="no-referrer" /> : <ModCover mods={[owner]} placeholder={stage.by} />}</div>
       <div className="body">
-        <div className="tag">Recommended</div>
+        <div className="tag">{t('Recommended')}</div>
         <div className="t">{keepStagesLabel(stage)}</div>
-        <div className="why">{stage.by} has her own model for {stage.stages ? `each of ${stage.stages} corruption stages` : 'her corruption stages'} and swaps it as she falls. Nothing to install.</div>
+        <div className="why">{stage.stages
+          ? t('{by} gives her a new model at each of {n} corruption stages. Nothing to install.', { by: stage.by, n: stage.stages })
+          : t('{by} gives her a new model at each corruption stage. Nothing to install.', { by: stage.by })}</div>
         {point.status && <div className="why">{point.status}</div>}
         <div className="src" onClick={(e) => e.stopPropagation()}>{point.source} · <FlagLink rule={point.rule} flagged={flagged} onFlag={() => onFlag(point)} onUnflag={() => onUnflag(point.rule)} /></div>
       </div>
@@ -452,7 +454,7 @@ function NoneCard({ label, why, by, selected, onClick }: { label: string; why?: 
   return (
     <div className={`play-opt none${selected ? ' sel' : ''}`} onClick={onClick}>
       <div className="ph">{by ? <ModCover mods={[by]} /> : <span className="placeholder">{label}</span>}</div>
-      <div className="body"><div className="t">{label}</div><div className="why">{why ?? 'Nothing extra to download'}</div></div>
+      <div className="body"><div className="t">{label}</div><div className="why">{why ?? t('Nothing extra to download')}</div></div>
     </div>
   )
 }
@@ -509,19 +511,23 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
   const group = (g: PickOne, keep: string) => g.stage ? (
     <>
       <KeepStagesCard stage={g.stage} selected={choice(g) === NONE} onClick={() => pick(g, NONE)} flagged={flagged} onFlag={setFlagging} onUnflag={(r) => void unflag(r)} />
-      <h3 className="play-section">{g.pick.every((s) => s.until) ? 'Or a different start look' : 'Or a different look'}</h3>
-      <p className="play-lead">{g.pick.every((s) => s.until) ? 'These only replace' : 'Those marked “until her first stage” only replace'} how she looks before her first corruption stage, and her portrait in that time. From stage 1 {g.stage.campaign ? "the campaign's" : "your list's"} models take over; the Variant Selector can switch back to your start look.{g.pick.every((s) => s.until) ? '' : ' The others change more than that; their pages say what.'}</p>
+      <h3 className="play-section">{g.pick.every((s) => s.until) ? t('Or a different start look') : t('Or a different look')}</h3>
+      <p className="play-lead">
+        {g.pick.every((s) => s.until) ? t('These change her look and portrait until her first corruption stage.') : t('Those marked “until her first stage” change her look and portrait only until then.')}
+        {' '}{g.stage.campaign ? t("Then the campaign's models take over. The Variant Selector can switch back.") : t("Then your list's models take over. The Variant Selector can switch back.")}
+        {g.pick.every((s) => s.until) ? '' : ' ' + t('The others change more; see their pages.')}
+      </p>
       <div className="play-opts">
         {g.pick.slice(0, 11).map((s) => <OptionCard key={s.key} s={s} selected={choice(g) === s.key} onClick={() => pick(g, s.key)} />)}
       </div>
     </>
   ) : (
     <>
-    {g.multi && <p className="play-lead">Pick as many as you like. What does not work with your picks is greyed out and says why; click it to swap.{lookedAt(g) || /army looks$/.test(g.note) ? " With none picked, the game's look stays." : ''}</p>}
+    {g.multi && <p className="play-lead">{t('Pick as many as you like. Greyed-out ones clash with a pick; click one to swap.')}{lookedAt(g) || /army looks$/.test(g.note) ? ' ' + t("With none picked, the game's look stays.") : ''}</p>}
     <div className="play-opts">
       {!g.multi && (() => {
         const by = giverOf(g)
-        return <NoneCard label={by ? `Keep the look from ${by.name}` : keep} why={by ? `${by.name} has its own look for ${lookedAt(g)}` : undefined} by={by} selected={choice(g) === NONE} onClick={() => pick(g, NONE)} />
+        return <NoneCard label={by ? t('Keep the look from {mod}', { mod: by.name }) : keep} why={by ? t('{mod} has its own look for {who}', { mod: by.name, who: lookedAt(g) ?? '' }) : undefined} by={by} selected={choice(g) === NONE} onClick={() => pick(g, NONE)} />
       })()}
       {(() => {
         // An option the army pack already holds is that pack's look (the first card); one made of the game's own models
@@ -535,7 +541,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     </div>
     </>
   )
-  const keepLabel = (st: Step) => (st.subtitle === 'Already in your list' ? "Keep the list's look" : st.title.endsWith("'s look") ? "Keep the game's look" : 'None of these')
+  const keepLabel = (st: Step) => (st.subtitle === 'Already in your list' ? t("Keep the list's look") : st.title.endsWith("'s look") ? t("Keep the game's look") : t('None of these'))
 
   // What the player has picked so far, one line per step (right column).
   const pickedLabel = (st: Step): string => {
@@ -581,20 +587,20 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
                 {step.groups.map((g) => (
                   <div key={g.pick[0].key}>
                     <h3 className="play-section">{g.stage?.character ?? /^(?:They all change|It changes) how (.+) looks$/.exec(g.note)?.[1] ?? g.note}</h3>
-                    {group(g, "Keep the game's look")}
+                    {group(g, t("Keep the game's look"))}
                   </div>
                 ))}
               </>
             )}
             {step.kind === 'qol' && (
               <>
-                <p className="play-lead">{t('They come with the list and change no lewd content. Untick what you don\'t want.')}</p>
+                <p className="play-lead">{t("These come with the list and add no lewd content. Untick what you don't want.")}</p>
                 <div className="play-toggles">
                   {qol.map(({ key, mod }) => (
                     <label key={key} className="play-toggle">
                       <input type="checkbox" checked={!dropped.has(key)} onChange={(e) => setDropped((d) => { const n = new Set(d); if (e.target.checked) n.delete(key); else n.add(key); return n })} />
                       {/* The picture and "details" open the mod's page (the tick box and the rest of the card tick it). */}
-                      <div className="ph" title="Details" onClick={(e) => { e.preventDefault(); data.openMod(mod.id) }}><ModCover mods={[mod]} /></div>
+                      <div className="ph" title={t('Details')} onClick={(e) => { e.preventDefault(); data.openMod(mod.id) }}><ModCover mods={[mod]} /></div>
                       <div>
                         <b>{mod.name}</b><div className="small muted">{mod.summary}</div>
                         <a className="small" onClick={(e) => { e.preventDefault(); e.stopPropagation(); data.openMod(mod.id) }}>{t('details')}</a>
@@ -662,10 +668,10 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     const installed = data.scan ? matchInstalled(data.index, data.scan.packs).known : new Map()
     const mods = r.entries.flatMap((e) => (e.key.startsWith('mod:') && data.index.mods.get(e.key.slice(4)) ? [{ e, m: data.index.mods.get(e.key.slice(4))! }] : []))
     const GROUPS: [string, (m: Mod) => boolean][] = [
-      ['Story and corruption', (m) => ['campaign', 'progression', 'framework'].includes(m.kind)],
-      ['Characters, units and buildings', (m) => ['units', 'submod'].includes(m.kind)],
-      ['Looks', (m) => ['reskin', 'assets'].includes(m.kind)],
-      ['Fixes and translations', (m) => ['patch', 'translation', 'utility'].includes(m.kind)]
+      [mark('Story and corruption'), (m) => ['campaign', 'progression', 'framework'].includes(m.kind)],
+      [mark('Characters, units and buildings'), (m) => ['units', 'submod'].includes(m.kind)],
+      [mark('Looks'), (m) => ['reskin', 'assets'].includes(m.kind)],
+      [mark('Fixes and translations'), (m) => ['patch', 'translation', 'utility'].includes(m.kind)]
     ]
     const lewd = mods.filter(({ m }) => !m.tags.includes('general'))
     const general = mods.filter(({ m }) => m.tags.includes('general'))
@@ -707,8 +713,10 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
           const sg = g.pick.find((x) => x.key === choice(g))
           return sg && (
             <p key={g.pick[0].key} className="callout small">
-              <strong>{g.stage!.character}'s look:</strong> {sg.mod.name} {sg.until?.partly ? 'mostly ' : ''}until her first corruption stage, then {g.stage!.campaign ? "the campaign's" : "your list's"} {g.stage!.stages ?? ''} stage looks.
-              To keep your start look longer, switch back with the Variant Selector in the campaign.
+              <strong>{t("{name}'s look:", { name: g.stage!.character })}</strong>{' '}
+              {t(sg.until?.partly ? '{mod} mostly until her first corruption stage, then {looks}.' : '{mod} until her first corruption stage, then {looks}.',
+                { mod: sg.mod.name, looks: g.stage!.campaign ? t("the campaign's stage looks") : t("your list's stage looks") })}
+              {' '}{t('The Variant Selector in the campaign can switch back.')}
             </p>
           )
         })}

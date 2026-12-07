@@ -6,7 +6,7 @@ import { useData } from './data'
 import { ModCover } from './ModCover'
 import { SupportButton, creatorOfMod } from './Creators'
 import { goneText, goneWhy } from '@shared/gone'
-import { t } from './i18n'
+import { t, tn } from './i18n'
 
 /** A mod the player starts from; with a community fix (its id) when the mod does not work as published. */
 export interface Pin {
@@ -24,16 +24,16 @@ export function SubjectCard({ s, extra, dim, rec, onClick }: { s: Subject; extra
         {rec && <div className="rec">{rec}</div>}
         <div className="name">{s.name}</div>
         {s.kind === 'theme' && <div className="small muted">{s.characters.slice(0, 4).join(', ')}{s.characters.length > 4 ? ' …' : ''}</div>}
-        {s.alsoAs && <div className="small muted">Also as {s.alsoAs.join(', ')}</div>}
+        {s.alsoAs && <div className="small muted">{t('Also as {names}', { names: s.alsoAs.join(', ') })}</div>}
         {s.vanilla ? (
           <>
-            <div className="small muted">{s.factions?.join(', ')} · the game's own campaign</div>
+            <div className="small muted">{t("{factions} · the game's own campaign", { factions: s.factions?.join(', ') ?? '' })}</div>
             <div className="small muted">{dlcLine(s.presets.find((p) => p.origin === 'vanilla')?.dlc)}</div>
           </>
         ) : (
           <div className="small muted">
-            {s.presets.length} ready-made list{s.presets.length === 1 ? '' : 's'}
-            {s.presets.some((p) => p.launchTest?.result === 'main menu') ? ' · launch-tested' : ''}
+            {tn(s.presets.length, '{n} ready-made playset', '{n} ready-made playsets')}
+            {s.presets.some((p) => p.launchTest?.result === 'main menu') ? ' · ' + t('launch-tested') : ''}
           </div>
         )}
         {extra}
@@ -45,9 +45,9 @@ export function SubjectCard({ s, extra, dim, rec, onClick }: { s: Subject; extra
 /** What a lord in the game's own campaign needs: "DLC: The Twisted & The Twilight", "Base game", "Free lord". */
 export function dlcLine(dlc?: string): string {
   if (!dlc) return ''
-  if (/^base game/i.test(dlc)) return 'Base game'
-  if (/^free/i.test(dlc)) return 'Free lord'
-  return `DLC: ${dlc}`
+  if (/^base game/i.test(dlc)) return t('Base game')
+  if (/^free/i.test(dlc)) return t('Free lord')
+  return t('DLC: {name}', { name: dlc })
 }
 
 /** "Play with a mod…": a search over the catalog by name or link; each result says what the player gets with it. */
@@ -80,12 +80,12 @@ export function ModSearch({ facts, onFocus, onPick, compact, onQuery }: {
                 <div className="ph"><ModCover mods={[m]} placeholder={m.name} /></div>
                 <div className="txt">
                   <div className="n">{m.name}</div>
-                  <div className={`w ${line?.tone ?? ''}`}>{line?.text ?? 'Looking for setups…'}</div>
+                  <div className={`w ${line?.tone ?? ''}`}>{line?.text ?? t('Looking for setups…')}</div>
                 </div>
               </div>
             )
           })}
-          {!results.length && <div className="res muted">No mod of that name in the catalog. <a onClick={() => data.contribute({ type: 'new-mod', prefill: { name: q.trim() } })}>Suggest it</a></div>}
+          {!results.length && <div className="res muted">{t('No mod of that name in the catalog.')} <a onClick={() => data.contribute({ type: 'new-mod', prefill: { name: q.trim() } })}>{t('Suggest it')}</a></div>}
         </div>
       )}
     </div>
@@ -112,61 +112,62 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
 
   const answer = pw.blocked === 'stops-game' ? null
     : pw.blocked === 'outdated' || pw.blocked === 'gone' ? null
-    : subjectsBy('in') ? `It is in the setups of ${subjectsBy('in')} ${subjectsBy('in') === 1 ? 'character' : 'characters'}. Who do you want to play?`
-    : subjectsBy('fits') ? `No setup has it yet, but it fits${role ? ` as ${role}` : ` ${subjectsBy('fits')} of them`}. Which setup do you want it in?`
-    : usable.length ? 'No setup has it yet. Which setup do you want it in?'
-    : 'It does not work with any of the setups.'
+    : subjectsBy('in') ? tn(subjectsBy('in'), 'In the setups of {n} character. Who do you want to play?', 'In the setups of {n} characters. Who do you want to play?')
+    : subjectsBy('fits') ? (role ? t('No setup has it yet, but it fits as {role}. Which setup do you want it in?', { role })
+      : tn(subjectsBy('fits'), 'No setup has it yet, but it fits {n} setup. Which one do you want it in?', 'No setup has it yet, but it fits {n} setups. Which one do you want it in?'))
+    : usable.length ? t('No setup has it yet. Which setup do you want it in?')
+    : t('It works with none of the setups.')
   const where = (o: PlayWithOption) => {
-    if (o.conflicts.length) return <div className="where no">Does not work with {o.conflicts.slice(0, 2).join(', ')}{o.conflicts.length > 2 ? ' …' : ''}</div>
-    if (pw.blocked) return <div className="where no">Without it</div>
-    if (o.how === 'in') return <div className="where">✓ In {FROM[o.from!]}</div>
+    if (o.conflicts.length) return <div className="where no">{t('Does not work with {names}', { names: o.conflicts.slice(0, 2).join(', ') + (o.conflicts.length > 2 ? ' …' : '') })}</div>
+    if (pw.blocked) return <div className="where no">{t('Without it')}</div>
+    if (o.how === 'in') return <div className="where">✓ {t('In {sizes}', { sizes: t(FROM[o.from!]) })}</div>
     const who = o.role?.replace(/'s look$/, '')
-    if (o.how === 'fits') return <div className="where add">{o.role ? `${o.role}, ${o.own ? `playing ${who}` : `when you meet ${who}`}` : 'Offered as an add-on'}</div>
-    return <div className="where add">Added to the full campaign with what it needs</div>
+    if (o.how === 'fits') return <div className="where add">{o.role ? (o.own ? t('{role}, playing {who}', { role: o.role, who: who ?? '' }) : t('{role}, when you meet {who}', { role: o.role, who: who ?? '' })) : t('Offered as an add-on')}</div>
+    return <div className="where add">{t('Added to the full campaign with what it needs')}</div>
   }
 
   return (
     <div className="content play">
-      <div className="play-crumbs"><a onClick={onBack}>Play</a> › Play with {mod.name}</div>
+      <div className="play-crumbs"><a onClick={onBack}>{t('Campaigns')}</a> › {t('Play with {mod}', { mod: mod.name })}</div>
       <div className="play-hero">
         <div className="ph"><ModCover mods={[mod]} placeholder={mod.name} /></div>
         <div>
           <div className="play-head">
             <h2>{mod.name}</h2>
-            <a className="play-advanced" onClick={() => data.openMod(mod.id)}>Details</a>
+            <a className="play-advanced" onClick={() => data.openMod(mod.id)}>{t('Details')}</a>
           </div>
-          {creator && <div className="play-by">by {creator.name} <SupportButton c={creator} /></div>}
+          {creator && <div className="play-by">{t('by {name}', { name: creator.name })} <SupportButton c={creator} /></div>}
           <p className="play-lead">{mod.summary}</p>
           {answer && <div className={`play-answer${usable.length ? ' ok' : ' warn'}`}>{answer}</div>}
           {!pw.blocked && pw.options.some((o) => o.how === 'add' && !o.conflicts.length) && !subjectsBy('in') && (
-            <div className="small muted">It loads above the setup's own mods of the same kind, so it shows in the game.</div>
+            <div className="small muted">{t("It loads above the setup's mods of the same kind, so it shows in the game.")}</div>
           )}
           {pw.blocked === 'gone' && pw.gone && (
             <div className="play-answer warn">
-              {pw.gone[0] === mod ? `Nobody can get this mod any more: ${goneWhy(mod)}.` : goneText(pw.gone)}
+              {pw.gone[0] === mod ? t('Nobody can get this mod any more: {why}.', { why: goneWhy(mod) }) : goneText(pw.gone)}
             </div>
           )}
           {pw.blocked === 'outdated' && (
             <>
-              <div className="play-answer warn">This mod is outdated{pw.successor ? `; ${pw.successor.name} replaces it` : ''}.</div>
-              {pw.successor && <div className="play-foot"><button className="primary" onClick={() => onOpen(pw.successor!.id)}>Play with {pw.successor.name} instead →</button></div>}
+              <div className="play-answer warn">{pw.successor ? t('This mod is outdated. {mod} replaces it.', { mod: pw.successor.name }) : t('This mod is outdated.')}</div>
+              {pw.successor && <div className="play-foot"><button className="primary" onClick={() => onOpen(pw.successor!.id)}>{t('Play with {mod} instead', { mod: pw.successor.name })} →</button></div>}
             </>
           )}
           {pw.blocked === 'stops-game' && pw.blockedBy && pw.blockedBy !== mod && (
             <>
-              <div className="play-answer warn">It needs {pw.blockedBy.name}, which the game does not start with since the last big game update.</div>
-              <div className="play-foot"><button onClick={() => onOpen(pw.blockedBy!.id)}>About {pw.blockedBy.name} →</button></div>
+              <div className="play-answer warn">{t('It needs {mod}, which stops the game since the last big game update.', { mod: pw.blockedBy.name })}</div>
+              <div className="play-foot"><button onClick={() => onOpen(pw.blockedBy!.id)}>{t('About {mod}', { mod: pw.blockedBy.name })} →</button></div>
             </>
           )}
           {pw.blocked === 'stops-game' && pw.blockedBy === mod && <Blocked mod={mod} onUseFix={(fix) => best && onStart(best.subject.key, { mod: mod.id, fix: fix.id })} withFixFor={best?.subject.name} />}
         </div>
       </div>
-      {(pw.blocked === 'stops-game' || pw.blocked === 'gone') && usable.length > 0 && <h3 className="play-section">{pw.characters.join(', ') || 'The setups'} without it</h3>}
+      {(pw.blocked === 'stops-game' || pw.blocked === 'gone') && usable.length > 0 && <h3 className="play-section">{t('{who} without it', { who: pw.characters.join(', ') || t('The setups') })}</h3>}
       <div className="play-grid">
         {pw.options.map((o) => (
           <SubjectCard
             key={o.subject.key} s={o.subject} extra={where(o)} dim={!!o.conflicts.length}
-            rec={o === best && o.own && !pw.blocked ? 'Recommended' : undefined}
+            rec={o === best && o.own && !pw.blocked ? t('Recommended') : undefined}
             onClick={() => onStart(o.subject.key, pw.blocked ? undefined : { mod: mod.id })}
           />
         ))}
@@ -181,20 +182,20 @@ function Blocked({ mod, onUseFix, withFixFor }: { mod: Mod; onUseFix(f: Communit
   const fixes = mod.fixes ?? []
   return (
     <>
-      <div className="play-answer warn">{fixes.length ? 'The published version does not start since the last big game update – players found a fix.' : 'The game does not start with it since the last big game update.'}</div>
+      <div className="play-answer warn">{fixes.length ? t('The published version does not start since the last big game update. Players found a fix.') : t('The game does not start with it since the last big game update.')}</div>
       <p className="small muted">{mod.stopsGame}</p>
       {fixes.map((f) => (
         <div key={f.id} className="play-fix found">
-          <b>Fix from the community</b> · shared {f.date}{f.far ? ` · ${f.far.toLowerCase()}` : ''}{f.game ? ` · game ${f.game}` : ''} · checked by a maintainer
+          <b>{t('Fix from the community')}</b> · {t('shared {date}', { date: f.date })}{f.far ? ` · ${f.far.toLowerCase()}` : ''}{f.game ? ' · ' + t('game {v}', { v: f.game }) : ''} · {t('checked by a maintainer')}
           <div className="links">{f.links.map((u) => <a key={u} onClick={() => window.api.openExternal(u)}>{u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 90)}</a>)}</div>
           <div>{f.steps}</div>
-          {f.votes && <div className="small muted">▲ {f.votes.up} players say it worked · ▼ {f.votes.down}</div>}
-          {withFixFor && <div className="play-foot"><button className="primary" onClick={() => onUseFix(f)}>Play {withFixFor} with it, using this fix →</button></div>}
+          {f.votes && <div className="small muted">{t('▲ {up} players say it worked · ▼ {down}', { up: f.votes.up, down: f.votes.down })}</div>}
+          {withFixFor && <div className="play-foot"><button className="primary" onClick={() => onUseFix(f)}>{t('Play {name} with this fix', { name: withFixFor })} →</button></div>}
         </div>
       ))}
       <div className="play-fix">
-        <b>Got it working?</b> If you play it with a fix or a patched version, share the link – a maintainer checks it, and then everyone gets it offered here.
-        <button onClick={() => data.contribute({ type: 'fix', modId: mod.id })}>{fixes.length ? 'Share another fix…' : 'Share a fix…'}</button>
+        <b>{t('Got it working?')}</b> {t('Share the link to your fix or patched version. Once a maintainer checks it, everyone sees it here.')}
+        <button onClick={() => data.contribute({ type: 'fix', modId: mod.id })}>{fixes.length ? t('Share another fix…') : t('Share a fix…')}</button>
       </div>
     </>
   )

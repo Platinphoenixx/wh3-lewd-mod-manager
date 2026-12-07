@@ -57,10 +57,10 @@ export function InstallView() {
                 ))}
                 <button className="btn primary" onClick={async () => {
                   const r = await window.api.backupPacks(stale.map((w) => w.pack.path))
-                  alert(r.moved.length ? t('Moved {n} pack(s) to {folder}', { n: r.moved.length, folder: r.folder }) : t('Nothing was moved.'))
+                  alert(r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : t('Nothing was moved.'))
                   data.rescan()
                 }}>{t('Move them to a backup folder')}</button>
-                <p className="hint">{t('Nothing is deleted; the backup folder keeps them.')}</p>
+                <p className="hint">{t('Nothing is deleted.')}</p>
               </>
             ) : <p className="ok-text">✓ {t('None.')}</p>}
           </section>
@@ -103,7 +103,7 @@ export function InstallView() {
         {open === 'overlaps' && (
           <section>
             <h1 className="question">{t('Overlaps')}</h1>
-            <p className="lead">{t('Compared in alphabetical order; a playset\'s load order decides who wins there.')}</p>
+            <p className="lead">{t('Compared in alphabetical order. In a playset, its load order decides.')}</p>
             <ConflictList paths={[...scan.packs].sort((a, b) => a.file.localeCompare(b.file)).map((pk) => pk.path)} orderNote="" />
           </section>
         )}
@@ -117,7 +117,7 @@ export function InstallView() {
                   return (
                     <tr key={key}>
                       <td>{tg.kind === 'mod' ? <a onClick={() => data.openMod(tg.mod.id)}>{tg.mod.name}</a> : tg.kind === 'external' ? tg.ext.name : tg.label}</td>
-                      <td className="small muted">{packs.map((pk) => `${pk.file}${pk.steamId ? ` (${pk.steamId})` : ' (data)'}`).join(', ')}</td>
+                      <td className="small muted">{packs.map((pk) => `${pk.file} (${pk.steamId ?? t('data')})`).join(', ')}</td>
                     </tr>
                   )
                 })}
@@ -130,7 +130,7 @@ export function InstallView() {
             <h1 className="question">{t('Not in the catalog')}</h1>
             <p className="lead">{t('Regular mods unrelated to the lewd scene show up here too.')}</p>
             <ul className="small plain-list">
-              {result.unknown.map((pk) => <li key={pk.path}>{pk.file} <span className="muted">{pk.steamId ? `Workshop ${pk.steamId}` : 'data'}</span></li>)}
+              {result.unknown.map((pk) => <li key={pk.path}>{pk.file} <span className="muted">{pk.steamId ? t('Workshop {id}', { id: pk.steamId }) : t('data')}</span></li>)}
             </ul>
           </section>
         )}

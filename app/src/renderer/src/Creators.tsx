@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ExternalMod, Mod, ModTarget, Preset } from '@catalog/schema'
 import { useData, type AppData } from './data'
 import { ExaltedMark } from './Author'
+import { t, tn } from './i18n'
 
 /**
  * "Made by": everyone whose mods are in a template or profile, one line each – their mods, what those
@@ -25,9 +26,9 @@ export const workOfExternal = (e: ExternalMod): Work => ({ ...e, isMod: false })
 /** Catalog mods and external mods behind a list of targets (template entries, profile keys). */
 export function worksOf(data: AppData, targets: ModTarget[]): Work[] {
   const seen = new Set<string>()
-  return targets.flatMap((t) => {
-    const w = 'mod' in t ? (data.index.mods.get(t.mod) && workOfMod(data.index.mods.get(t.mod)!))
-      : 'external' in t ? (() => { const e = data.catalog.external.find((x) => x.id === t.external); return e && workOfExternal(e) })() : undefined
+  return targets.flatMap((tg) => {
+    const w = 'mod' in tg ? (data.index.mods.get(tg.mod) && workOfMod(data.index.mods.get(tg.mod)!))
+      : 'external' in tg ? (() => { const e = data.catalog.external.find((x) => x.id === tg.external); return e && workOfExternal(e) })() : undefined
     if (!w || seen.has(w.id)) return []
     seen.add(w.id)
     return [w]
@@ -95,7 +96,7 @@ export function SupportButton({ c }: { c: Creator }) {
   if (!c.support.length) return null
   return (
     <span className="support-menu">
-      <button className="support-link" onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>♥ Support</button>
+      <button className="support-link" onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>♥ {t('Support')}</button>
       {open && (
         <span className="support-pop" onClick={(e) => e.stopPropagation()}>
           {c.support.map((s) => (
@@ -111,7 +112,7 @@ export function SupportButton({ c }: { c: Creator }) {
 }
 
 function CreatorName({ c }: { c: Creator }) {
-  const label = c.page ? (c.page.site === 'loverslab' ? 'LoversLab profile' : 'Workshop files') : undefined
+  const label = c.page ? (c.page.site === 'loverslab' ? t('LoversLab profile') : t('Workshop files')) : undefined
   return (
     <>
       {c.page ? <a title={label} onClick={() => window.api.openExternal(c.page!.url)}>{c.name}</a> : <span>{c.name}</span>} <ExaltedMark name={c.name} />
@@ -120,7 +121,7 @@ function CreatorName({ c }: { c: Creator }) {
 }
 
 /** Made by: one line per creator with their mods and what those do. */
-export function MadeBy({ works, preset, title = 'Made by' }: { works: Work[]; preset: Preset; title?: string }) {
+export function MadeBy({ works, preset, title }: { works: Work[]; preset: Preset; title?: string }) {
   const data = useData()
   const [all, setAll] = useState(false)
   const mainIds = new Set(preset.entries.flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : [])))
@@ -133,10 +134,10 @@ export function MadeBy({ works, preset, title = 'Made by' }: { works: Work[]; pr
   const shown = all ? creators : creators.slice(0, 12)
   return (
     <section className="made-by callout">
-      <h3>{title}</h3>
+      <h3>{title ?? t('Made by')}</h3>
       <div className="muted small">
-        {creators.length} creator{creators.length === 1 ? '' : 's'} made the mods in this list
-        {preset.source.author ? ` (put together by ${preset.source.author})` : ''}. Click a name for their mod page; ♥ shows how to support them.
+        {tn(creators.length, '{n} creator made these mods.', '{n} creators made these mods.')}
+        {preset.source.author ? ' ' + t('Put together by {name}.', { name: preset.source.author }) : ''}
       </div>
       <table className="made-by-list">
         <tbody>
@@ -145,13 +146,13 @@ export function MadeBy({ works, preset, title = 'Made by' }: { works: Work[]; pr
             const what = visible.map((w) => firstSentence(w.summary)).filter(Boolean)
             return (
               <tr key={c.name} className={c.lead ? 'lead' : ''}>
-                <td className="who"><CreatorName c={c} />{c.lead && <span className="main">main mods</span>}</td>
+                <td className="who"><CreatorName c={c} />{c.lead && <span className="main">{t('main mods')}</span>}</td>
                 <td>
                   <div>
                     {visible.map((w, i) => (
                       <span key={w.id}>{i ? ' · ' : ''}{w.isMod ? <a className="plain" title={w.summary} onClick={() => data.openMod(w.id)}>{shortName(w, c.works)}</a> : <span title={w.summary}>{shortName(w, c.works)}</span>}</span>
                     ))}
-                    {c.works.length > 3 && <span className="muted"> +{c.works.length - 3} more</span>}
+                    {c.works.length > 3 && <span className="muted"> {t('+{n} more', { n: c.works.length - 3 })}</span>}
                   </div>
                   {what.length > 0 && <div className="what muted small">{what.join(' · ')}</div>}
                 </td>
@@ -163,7 +164,7 @@ export function MadeBy({ works, preset, title = 'Made by' }: { works: Work[]; pr
       </table>
       {creators.length > 12 && (
         <p className="small" style={{ margin: '8px 0 0' }}>
-          <a onClick={() => setAll(!all)}>{all ? 'Show fewer' : `Show all ${creators.length}`}</a>
+          <a onClick={() => setAll(!all)}>{all ? t('Show fewer') : t('Show all {n}', { n: creators.length })}</a>
         </p>
       )}
     </section>
@@ -180,13 +181,13 @@ export function CreatorSection({ mod }: { mod: Mod }) {
   if (!c && !more.length) return null
   return (
     <section className="creators">
-      <h3>Creator</h3>
+      <h3>{t('Creator')}</h3>
       {c && <p><strong><CreatorName c={c} /></strong> <SupportButton c={c} /></p>}
       {more.length > 0 && (
         <p className="small">
-          More by {mod.authors[0]} in the catalog:{' '}
+          {t('More by {name}:', { name: mod.authors[0] })}{' '}
           {more.slice(0, 12).map((m, i) => <span key={m.id}>{i ? ', ' : ''}<a onClick={() => data.openMod(m.id)}>{m.name}</a></span>)}
-          {more.length > 12 ? ` and ${more.length - 12} more` : ''}
+          {more.length > 12 ? ' ' + t('and {n} more', { n: more.length - 12 }) : ''}
         </p>
       )}
     </section>

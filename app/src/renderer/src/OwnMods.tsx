@@ -4,6 +4,7 @@ import { targetFor, targetKey, type CatalogIndex } from '@shared/match'
 import { workshopIdOf } from '@shared/findmod'
 import { checkOwnMod, type FactsReport, type OrderedEntry, type OwnCheck } from '@shared/own'
 import { useData, type AppData } from './data'
+import { t as tr } from './i18n'
 
 /** Fired on window after the app installed something, so an open profile can switch it on. */
 export const INSTALLED_EVENT = 'wh3lmm:installed'
@@ -55,11 +56,11 @@ export function AddOwnMod({ find }: { find?(text: string): ReactNode } = {}) {
   const fromWorkshop = async () => {
     if (!id) return
     setBusy(true)
-    setMsg('Subscribing in Steam…')
+    setMsg(tr('Subscribing in Steam…'))
     const r = await window.api.subscribeWorkshop([id])
     setBusy(false)
     const res = r.results[0]
-    setMsg(r.ok ? (res?.error ?? (res?.status === 'installed' ? 'Downloaded and switched on.' : `Steam: ${res?.status ?? 'no answer'}`)) : r.message ?? 'Steam failed.')
+    setMsg(r.ok ? (res?.error ?? (res?.status === 'installed' ? tr('Downloaded and switched on.') : tr('Steam: {status}', { status: res?.status ?? tr('no answer') }))) : r.message ?? tr('Steam failed.'))
     if (r.ok && res?.status === 'installed') {
       setLink('')
       data.rescan()
@@ -69,17 +70,17 @@ export function AddOwnMod({ find }: { find?(text: string): ReactNode } = {}) {
 
   return (
     <div className="own-add callout">
-      <strong>Add a mod of your own</strong>
-      <span className="small muted"> – drop .pack / .7z / .zip / .rar files anywhere on this window, or:</span>
+      <strong>{tr('Add a mod of your own')}</strong>
+      <span className="small muted"> {tr('Drop .pack, .7z, .zip or .rar files on this window, or:')}</span>
       <div className="own-add-row">
-        <button disabled={busy} onClick={fromFile}>Choose file…</button>
-        <input placeholder={find ? 'Paste a Workshop link or type a mod name' : 'Paste a Steam Workshop link'} value={link}
+        <button disabled={busy} onClick={fromFile}>{tr('Choose file…')}</button>
+        <input placeholder={find ? tr('Paste a Workshop link or type a mod name') : tr('Paste a Steam Workshop link')} value={link}
           onChange={(e) => { setLink(e.target.value); setMsg(null) }} onKeyDown={(e) => e.key === 'Escape' && setLink('')} />
-        <button disabled={busy || !id} onClick={fromWorkshop}>Subscribe</button>
+        <button disabled={busy || !id} onClick={fromWorkshop}>{tr('Subscribe')}</button>
       </div>
       {find && !id && link.trim().length >= 2 && find(link.trim())}
       {msg && <p className="small">{msg}</p>}
-      <p className="small muted">The app reads each pack: what it needs, which files of other mods it changes, and places it in the load order with the reason shown.</p>
+      <p className="small muted">{tr('The app reads each pack and places it in the load order.')}</p>
     </div>
   )
 }
@@ -88,26 +89,29 @@ export function CheckLines({ check, onAdd }: { check: OwnCheck; onAdd(key: strin
   const data = useData()
   return (
     <>
-      {check.missing.map((p) => <p key={p} className="small danger">Needs {p}, which is not installed.</p>)}
+      {check.missing.map((p) => <p key={p} className="small danger">{tr('Needs {pack}, which is not installed.', { pack: p })}</p>)}
       {check.notInProfile.map((n) => (
         <p key={n.pack} className="small warn-text">
-          Needs {n.pack} (installed, not in this profile) <button className="link" onClick={() => onAdd(n.key)}>add it</button>
+          {tr('Needs {pack} (installed, not in this playset)', { pack: n.pack })} <button className="link" onClick={() => onAdd(n.key)}>{tr('add it')}</button>
         </p>
       ))}
       {check.overlaps.slice(0, 3).map((o) => (
         <p key={o.key} className="small muted">
-          {o.wins ? `Overrides ${o.count} file${o.count === 1 ? '' : 's'} of ${o.name}` : `${o.name} overrides ${o.count} of its files`}
+          {o.wins
+            ? tr(o.count === 1 ? 'Overrides {n} file of {name}' : 'Overrides {n} files of {name}', { n: o.count, name: o.name })
+            : tr('{name} overrides {n} of its files', { n: o.count, name: o.name })}
         </p>
       ))}
-      {check.overlaps.length > 3 && <p className="small muted">…and shares files with {check.overlaps.length - 3} more mods</p>}
+      {check.overlaps.length > 3 && <p className="small muted">{tr('…and shares files with {n} more mods', { n: check.overlaps.length - 3 })}</p>}
       {check.sharedTables.length > 0 && (
         <p className="small muted" title={check.sharedTables.map((s) => `${s.name}: ${s.tables.join(', ')}`).join('\n')}>
-          Writes to the same database tables as {check.sharedTables.slice(0, 3).map((s) => s.name).join(', ')}
-          {check.sharedTables.length > 3 ? ` and ${check.sharedTables.length - 3} more` : ''} (only a problem if they change the same rows)
+          {check.sharedTables.length > 3
+            ? tr('Writes to the same database tables as {names} and {n} more (only a problem if they change the same rows)', { names: check.sharedTables.slice(0, 3).map((s) => s.name).join(', '), n: check.sharedTables.length - 3 })
+            : tr('Writes to the same database tables as {names} (only a problem if they change the same rows)', { names: check.sharedTables.map((s) => s.name).join(', ') })}
         </p>
       )}
       {data.scan && !check.missing.length && !check.notInProfile.length && !check.overlaps.length && !check.sharedTables.length && (
-        <p className="small ok-text">No overlap with this profile.</p>
+        <p className="small ok-text">{tr('No overlap with this playset.')}</p>
       )}
     </>
   )
@@ -139,13 +143,13 @@ export function OwnCard({ k, packs, on, toggle, order, facts, installedKeys, onA
           <strong>{ownName(data, k, packs)}</strong>
         </label>
         <div className="badges">
-          <span className="badge own">your mod</span>
-          <span className="badge">{steamId ? 'Workshop' : 'data folder'}</span>
+          <span className="badge own">{tr('your mod')}</span>
+          <span className="badge">{steamId ? tr('Workshop') : tr('data folder')}</span>
         </div>
         <p className="small muted">{packs.map((p) => p.file).join(', ')}</p>
-        {placed?.own && <p className="small">{on ? '' : 'Would go: '}{placed.own.reason}</p>}
-        {check ? <CheckLines check={check} onAdd={onAdd} /> : <p className="small muted">Reading the pack…</p>}
-        {steamId && <a className="small" onClick={() => window.api.openExternal(`https://steamcommunity.com/sharedfiles/filedetails/?id=${steamId}`)}>Workshop page</a>}
+        {placed?.own && <p className="small">{on ? '' : `${tr('Would go:')} `}{placed.own.reason}</p>}
+        {check ? <CheckLines check={check} onAdd={onAdd} /> : <p className="small muted">{tr('Reading the pack…')}</p>}
+        {steamId && <a className="small" onClick={() => window.api.openExternal(`https://steamcommunity.com/sharedfiles/filedetails/?id=${steamId}`)}>{tr('Workshop page')}</a>}
       </div>
     </article>
   )

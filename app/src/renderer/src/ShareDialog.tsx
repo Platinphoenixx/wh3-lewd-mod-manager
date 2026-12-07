@@ -4,6 +4,7 @@ import { setupFromProfile } from '@shared/setups'
 import { presetForProfile } from '@shared/authors'
 import { useData } from './data'
 import { useEscape } from './escape'
+import { t } from './i18n'
 
 /**
  * Shares a profile as a setup other players can install from Play (relay /setup). Only the mod list with its load
@@ -59,29 +60,29 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
       await window.api.saveShared([...mine, { id: r.id, name: setup.name, shownAs: setup.shownAs, far: setup.far, notes: setup.notes, at: new Date().toISOString() }])
     }
     setBusy(false)
-    setDone(r.ok ? `${r.message} You find it under Community → Your shared setups.` : r.message)
+    setDone(r.ok ? `${r.message} ${t('You find it under Community → Your shared setups.')}` : r.message)
   }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal share" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>Share this setup</h2>
+        <h2>{t('Share this setup')}</h2>
         {done ? (
           <>
             <p className="callout">{done}</p>
-            <button onClick={onClose}>Close</button>
+            <button onClick={onClose}>{t('Close')}</button>
           </>
         ) : !profiles.length ? (
           <>
-            <p>You have no profile for this yet. Make one (or bring your list from another launcher on the Play page), play it, then share it from here or from the profile.</p>
-            <button onClick={onClose}>Close</button>
+            <p>{t('You have no playset for this yet. Make one in Campaigns or import your list, play it, then share it.')}</p>
+            <button onClick={onClose}>{t('Close')}</button>
           </>
         ) : (
           <div className="form">
-            <p className="small muted">Other players see it on the character's page and can install it with one click. Votes from players who played it decide its place.</p>
+            <p className="small muted">{t("Players find it on the character's page. Their votes decide its place.")}</p>
             {!given && profiles.length > 1 && (
-              <label>Profile
+              <label>{t('Playset')}
                 <select value={id} onChange={(e) => { setId(e.target.value); setName(profiles.find((p) => p.id === e.target.value)?.name ?? '') }}>
                   {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
@@ -89,21 +90,21 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
             )}
             {setup && preset && (
               <p className="share-sum">
-                based on <b>{preset.name}</b> · <b>+ {diff?.added ?? 0}</b> mods · <b>− {diff?.dropped ?? 0}</b> left out
-                · <b>{setup.own.length}</b> own mods{setup.game ? <> · game <b>{setup.game}</b></> : null}
+                {t('based on')} <b>{preset.name}</b> · <b>+ {diff?.added ?? 0}</b> {t('mods')} · <b>− {diff?.dropped ?? 0}</b> {t('left out')}
+                · <b>{setup.own.length}</b> {t('own mods')}{setup.game ? <> · {t('game')} <b>{setup.game}</b></> : null}
               </p>
             )}
-            <label>Name<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-            <label>Shown as<input value={shownAs} maxLength={40} placeholder="Anonymous (or a nickname)" onChange={(e) => setShownAs(e.target.value)} /></label>
-            <label>How far did you play?<input value={far} maxLength={120} placeholder="e.g. turn 160, corruption stage 7" onChange={(e) => setFar(e.target.value)} /></label>
-            <label>Notes for players<textarea rows={3} value={notes} maxLength={1000} placeholder="What it is good for, what you changed and why (no links)" onChange={(e) => setNotes(e.target.value)} /></label>
+            <label>{t('Name')}<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
+            <label>{t('Shown as')}<input value={shownAs} maxLength={40} placeholder={t('Anonymous (or a nickname)')} onChange={(e) => setShownAs(e.target.value)} /></label>
+            <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>
+            <label>{t('Notes for players')}<textarea rows={3} value={notes} maxLength={1000} placeholder={t('What it is good for, what you changed and why (no links)')} onChange={(e) => setNotes(e.target.value)} /></label>
             <p className="small muted">
-              Sent: the mod list in its load order, the template it is based on, the game version and what you wrote. Not sent: your name,
-              file paths, your other profiles. {setup?.own.length ? 'Your own mods go by pack name only. The setup appears in the app within a day, marked as not reviewed until a maintainer has looked at them.' : 'It appears in the app within a day.'}
+              {t('Sent: the mod list in its load order, the list it is based on, the game version and what you wrote. Not sent: your name, folders, your other playsets.')}{' '}
+              {setup?.own.length ? t('Your own mods go by pack name only. It shows up within a day, marked "not reviewed" until a maintainer checks them.') : t('It shows up within a day.')}
             </p>
             <div className="form-actions">
-              <button className="primary" disabled={!setup || !name.trim() || busy} onClick={() => void send()}>{busy ? 'Sending…' : 'Share'}</button>
-              <button onClick={onClose}>Cancel</button>
+              <button className="primary" disabled={!setup || !name.trim() || busy} onClick={() => void send()}>{busy ? t('Sending…') : t('Share')}</button>
+              <button onClick={onClose}>{t('Cancel')}</button>
             </div>
           </div>
         )}

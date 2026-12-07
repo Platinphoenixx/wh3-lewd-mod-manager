@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react'
+import { t } from './i18n'
 
 /**
  * Messages as cards in the bottom right corner: what happened, the next step as a button, and a bar
@@ -44,14 +45,14 @@ export function NoticeStack({ notices, dismiss }: { notices: Notice[]; dismiss(i
         const ms = n.timeout ?? (n.kind === 'error' ? 20000 : 8000)
         return (
           <div key={n.id} className={`notice ${n.kind}`} role={n.kind === 'error' ? 'alert' : 'status'}>
-            <div className="notice-kind"><span className="notice-sym">{LABEL[n.kind][0]}</span>{LABEL[n.kind][1]}</div>
+            <div className="notice-kind"><span className="notice-sym">{LABEL[n.kind][0]}</span>{t(LABEL[n.kind][1])}</div>
             <div className="notice-text">{n.text}</div>
             {n.actions?.length ? (
               <div className="notice-actions">
                 {n.actions.map((a) => <button key={a.label} onClick={() => { a.run(); dismiss(n.id) }}>{a.label}</button>)}
               </div>
             ) : null}
-            <button className="notice-close" title="Close" onClick={() => dismiss(n.id)}>✕</button>
+            <button className="notice-close" title={t('Close')} onClick={() => dismiss(n.id)}>✕</button>
             {ms > 0 && (
               <div className="notice-bar">
                 <i key={n.version} style={{ animationDuration: `${ms}ms` }} onAnimationEnd={() => dismiss(n.id)} />

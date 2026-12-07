@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useData, type AppData } from './data'
 import { authorByName, catalogNames } from '@shared/authors'
 import { useExaltedPreview } from './Author'
+import { t, tn } from './i18n'
 
 /**
  * The app's look (mocks/g1–g8): Bronze, the default, or Slaanesh – rose and lilac, ornaments, a few headings in the
@@ -117,7 +118,7 @@ export function LookBanner() {
     <>
       <div className="look-banner" aria-hidden="true" style={{ backgroundImage: `url("${pic.url}")` }} />
       <div className="look-banner-tint" aria-hidden="true" />
-      <div className="look-credit small"><SlaMark /> Picture: <a onClick={() => data.openMod(pic.modId)}>{pic.name}</a></div>
+      <div className="look-credit small"><SlaMark /> {t('Picture:')} <a onClick={() => data.openMod(pic.modId)}>{pic.name}</a></div>
     </>
   )
 }
@@ -127,10 +128,10 @@ export function LookPreview({ look }: { look: Look }) {
   const s = look === 'slaanesh'
   return (
     <div className={`look-preview ${look}`}>
-      <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'exalted' && <span className="lp-ex"> Exalted</span>}</span><span className="lp-play">▶ Play</span></div>
+      <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'exalted' && <span className="lp-ex"> {t('Exalted')}</span>}</span><span className="lp-play">▶ {t('Play')}</span></div>
       <div className="lp-line" />
       <div className="lp-body">
-        <div className="lp-head">{s ? <><SlaMark /> Who will you indulge as?</> : look === 'exalted' ? 'Your mods' : 'Who do you want to play?'}</div>
+        <div className="lp-head">{s ? <><SlaMark /> {t('Who will you indulge as?')}</> : look === 'exalted' ? t('Your mods') : t('Who do you want to play?')}</div>
         <div className="lp-cards"><i /><i className="hot" /><i /></div>
       </div>
     </div>
@@ -151,18 +152,17 @@ export function LookOffer({ onClose }: { onClose(): void }) {
   }, [])
   return (
     <div className="modal-backdrop">
-      <div className="modal look-offer" role="dialog" aria-label="A new look">
-        <h2>New in 0.2.0: a Slaanesh look</h2>
-        <p className="look-offer-lead">A second look for the app – rose and lilac, silken ornaments, pictures from Slaanesh mods and a few words in the
-          Dark Prince's voice. Only colours, decorations and headings change; everything works as before.</p>
+      <div className="modal look-offer" role="dialog" aria-label={t('A new look')}>
+        <h2>{t('New: a Slaanesh look')}</h2>
+        <p className="look-offer-lead">{t("Rose and lilac, silk ornaments, pictures from Slaanesh mods and a few headings in the Dark Prince's voice. Everything works as before.")}</p>
         <div className="look-choices">
-          <div><LookPreview look="bronze" /><div className="small muted look-cap">Bronze – as now</div></div>
-          <div><LookPreview look="slaanesh" /><div className="small look-cap slaanesh">Slaanesh</div></div>
+          <div><LookPreview look="bronze" /><div className="small muted look-cap">{t('Bronze (as now)')}</div></div>
+          <div><LookPreview look="slaanesh" /><div className="small look-cap slaanesh">{t('Slaanesh')}</div></div>
         </div>
         <div className="look-offer-actions">
-          <button className="primary look-try" onClick={() => done('slaanesh')}><SlaMark /> Try the Slaanesh look</button>
-          <button onClick={() => done('bronze')}>Keep Bronze</button>
-          <span className="small muted">Switch any time in Settings → Look of the app</span>
+          <button className="primary look-try" onClick={() => done('slaanesh')}><SlaMark /> {t('Try the Slaanesh look')}</button>
+          <button onClick={() => done('bronze')}>{t('Keep Bronze')}</button>
+          <span className="small muted">{t('You can switch in Settings → Look of the app.')}</span>
         </div>
       </div>
     </div>
@@ -178,19 +178,19 @@ function ExaltedPreviewPicker() {
   const me = data.maintainerUser
   return (
     <p className="small row">
-      Preview as{' '}
+      {t('Preview as')}{' '}
       <select value={me ? name : name || keyed[0]?.name || others[0]?.name || ''} onChange={(e) => setName(e.target.value)} style={{ width: 280 }}>
-        {me && <option value="">You ({me.login}) – the apps you made</option>}
+        {me && <option value="">{t('You ({login}): the apps you made', { login: me.login })}</option>}
         {keyed.length > 0 && (
-          <optgroup label="Authors with a key (their own page)">
-            {keyed.map((a) => <option key={a.id} value={a.name}>✦ {a.name} – {a.mods} mods</option>)}
+          <optgroup label={t('Authors with a key (their own page)')}>
+            {keyed.map((a) => <option key={a.id} value={a.name}>✦ {a.name} · {tn(a.mods, '{n} mod', '{n} mods')}</option>)}
           </optgroup>
         )}
-        <optgroup label="Other authors (put together from the catalog)">
-          {others.map((n) => <option key={n.name} value={n.name}>{n.name} – {n.mods} mod{n.mods === 1 ? '' : 's'}</option>)}
+        <optgroup label={t('Other authors (from the catalog)')}>
+          {others.map((n) => <option key={n.name} value={n.name}>{n.name} · {tn(n.mods, '{n} mod', '{n} mods')}</option>)}
         </optgroup>
       </select>
-      <span className="muted">Only on this PC. Authors without a key show no profile picture yet.</span>
+      <span className="muted">{t('Only on this PC. Authors without a key have no picture yet.')}</span>
     </p>
   )
 }
@@ -202,25 +202,25 @@ export function LookSetting() {
   const pics = lookPictures(data)
   return (
     <section>
-      <h2>Look of the app</h2>
+      <h2>{t('Look of the app')}</h2>
       <div className="look-choices settings">
         {(data.author?.ok || data.maintainer || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)).map((l) => (
           <label key={l} className={`look-choice${look === l ? ' on' : ''}`}>
             <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
             <LookPreview look={l} />
-            <span>{l === 'bronze' ? <>Steel &amp; Ember <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Exalted <span className="muted small">(only for mod authors – your banner, your picture, your works{!data.author?.ok && data.maintainer ? '; as a maintainer you can try it as any author' : ''})</span></>}</span>
+            <span>{l === 'bronze' ? <>{t('Steel & Ember')} <span className="muted small">{t('(default)')}</span></> : l === 'slaanesh' ? t('Slaanesh') : <>{t('Exalted')} <span className="muted small">{!data.author?.ok && data.maintainer ? t('(for mod authors: your banner, picture and works; as a maintainer you can try it as any author)') : t('(for mod authors: your banner, picture and works)')}</span></>}</span>
           </label>
         ))}
       </div>
       {look === 'exalted' && !data.author?.ok && data.maintainer && <ExaltedPreviewPicker />}
       <label className="toggle" style={{ marginTop: 10 }}>
         <input type="checkbox" checked={data.blurImages} onChange={(e) => data.setBlurImages(e.target.checked)} />
-        Blur images <span className="muted small">(for screenshots and streams)</span>
+        {t('Blur images')} <span className="muted small">{t('(for screenshots and streams)')}</span>
       </label>
-      <p className="small muted">Only changes colours, ornaments, a few headings and pictures; everything else stays the same. Switches right away.</p>
+      <p className="small muted">{t('Changes colours, ornaments, a few headings and pictures. Nothing else.')}</p>
       {pics.length > 0 && (
         <p className="small muted">
-          Pictures in the Slaanesh look, from the mods' own pages:{' '}
+          {t("Pictures in the Slaanesh look, from the mods' own pages:")}{' '}
           {pics.map((p, i) => <span key={p.url}>{i ? ', ' : ''}<a onClick={() => data.openMod(p.modId)}>{p.name}</a></span>)}
         </p>
       )}

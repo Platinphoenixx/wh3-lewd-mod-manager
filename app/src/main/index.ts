@@ -25,6 +25,7 @@ import { checkAppUpdate } from './appUpdate'
 import { accept, addAuthorNames, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
+import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
 import { subscribeWorkshop, workshopDetails } from './steam'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
@@ -346,6 +347,12 @@ ipcMain.handle('profiles:save', (_e, p: Profile) => saveProfile(p))
 ipcMain.handle('profiles:delete', (_e, id: string) => deleteProfile(id))
 ipcMain.handle('settings:get', () => getSettings())
 ipcMain.handle('settings:save', (_e, s: Settings) => saveSettings(s))
+ipcMain.handle('i18n:list', async () => translationList((await getSettings()).catalogUrl))
+ipcMain.handle('i18n:get', async (_e, language: string, fresh?: boolean) => translationFile(language, (await getSettings()).catalogUrl, fresh))
+ipcMain.handle('i18n:draft', (_e, language: string) => translationDraft(language))
+ipcMain.handle('i18n:saveDraft', (_e, language: string, strings: Record<string, string>) => saveTranslationDraft(language, strings))
+ipcMain.handle('relay:translation', async (_e, t: { language: string; name: string; strings: Record<string, string> }) =>
+  relay('/translation', { ...t, app: app.getVersion(), installId: await installId() }))
 ipcMain.handle('dialog:pickFolder', async (_e, title?: string) => {
   const r = await dialog.showOpenDialog({ properties: ['openDirectory'], title: typeof title === 'string' ? title : 'Choose the Total War WARHAMMER III folder' })
   return r.canceled ? null : r.filePaths[0]

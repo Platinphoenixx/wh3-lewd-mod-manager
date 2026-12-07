@@ -4,6 +4,7 @@ import type { RelayFlag } from '@shared/api'
 import { nameOf } from '@shared/profile'
 import { useData } from './data'
 import { useEscape } from './escape'
+import { t } from './i18n'
 
 const WHY: { value: NonNullable<RelayFlag['why']>; label: string }[] = [
   { value: 'works', label: 'They work together, I play them that way' },
@@ -50,36 +51,37 @@ export function FlagDialog({ point, order, onClose, onSent }: { point: CheckPoin
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal share" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>Flag as wrong</h2>
+        <h2>{t('Flag as wrong')}</h2>
         <div className="flag-says">
-          <strong>What the app says:</strong> {point.title}. {point.why}
+          <strong>{t('What the app says:')}</strong> {point.title}. {point.why}
           <div className="small muted">{point.source}</div>
         </div>
         <div className="form">
           <div className="flag-why">
-            <strong>What is wrong about it?</strong>
+            <strong>{t('What is wrong about it?')}</strong>
             {WHY.map((w) => (
-              <label key={w.value} className="inline-check"><input type="radio" name="flag-why" checked={why === w.value} onChange={() => setWhy(w.value)} /> {w.label}</label>
+              <label key={w.value} className="inline-check"><input type="radio" name="flag-why" checked={why === w.value} onChange={() => setWhy(w.value)} /> {t(w.label)}</label>
             ))}
           </div>
-          <label>What do you know?<textarea rows={3} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="What happens in your game, what you checked" /></label>
+          <label>{t('What do you know?')}<textarea rows={3} value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={t('What happens in your game, what you checked')} /></label>
           <div className="flag-row">
-            <label>How far did you play like this?
-              <select value={far} onChange={(e) => setFar(e.target.value)}>{FAR.map((x) => <option key={x}>{x}</option>)}</select>
+            <label>{t('How far did you play like this?')}
+              <select value={far} onChange={(e) => setFar(e.target.value)}>{FAR.map((x) => <option key={x} value={x}>{t(x)}</option>)}</select>
             </label>
-            <label>A link that shows it (optional)
-              <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="Mod page, Discord post, …" />
+            <label>{t('A link that shows it (optional)')}
+              <input value={link} onChange={(e) => setLink(e.target.value)} placeholder={t('Mod page, Discord post, …')} />
             </label>
           </div>
           <p className="small muted flag-sent">
-            Sent along: which rule this is{orderText ? `, the order of these two mods in your list (${orderText})` : ''}, your game version. No user name, no folders, not the rest
-            of your list. What you write is public in the catalog's issue tracker. One flag changes nothing for other players by itself: a maintainer decides, and from 3 players on
-            the point says it is disputed.
+            {orderText
+              ? t("Sent along: the rule, the order of these two mods in your list ({order}) and your game version. No user name, no folders, not the rest of your list.", { order: orderText })
+              : t('Sent along: the rule and your game version. No user name, no folders, not your list.')}{' '}
+            {t("What you write is public on the catalog's GitHub. A maintainer decides; from 3 flags on, players see the rule as disputed.")}
           </p>
           {error && <p className="small warn-text">{error}</p>}
           <div className="form-actions">
-            <button className="primary" disabled={busy || !text.trim() || !linkOk} onClick={() => void send()}>Send flag</button>
-            <button onClick={onClose}>Cancel</button>
+            <button className="primary" disabled={busy || !text.trim() || !linkOk} onClick={() => void send()}>{t('Send flag')}</button>
+            <button onClick={onClose}>{t('Cancel')}</button>
           </div>
         </div>
       </div>
@@ -89,6 +91,6 @@ export function FlagDialog({ point, order, onClose, onSent }: { point: CheckPoin
 
 /** The small link next to anything the app claims: flag it, or take a sent flag back. */
 export function FlagLink({ rule, flagged, onFlag, onUnflag }: { rule: string; flagged?: Record<string, string>; onFlag(): void; onUnflag(): void }) {
-  if (flagged?.[rule]) return <span className="flag-link small muted">You flagged this · <a onClick={onUnflag}>take it back</a></span>
-  return <a className="flag-link small" onClick={onFlag}>Flag as wrong…</a>
+  if (flagged?.[rule]) return <span className="flag-link small muted">{t('You flagged this')} · <a onClick={onUnflag}>{t('take it back')}</a></span>
+  return <a className="flag-link small" onClick={onFlag}>{t('Flag as wrong…')}</a>
 }

@@ -21,6 +21,12 @@ export function t(text: string, vars?: Record<string, string | number>): string 
   return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s
 }
 
+/**
+ * Marks a text for translation where it is defined (a table of labels) without translating it there; `t(LABEL[x])`
+ * translates it where it is shown. app/scripts/i18n-template.mjs collects t(), tn() and mark() texts.
+ */
+export const mark = (text: string): string => text
+
 /** Plural: `tn(n, '{n} mod', '{n} mods')`. */
 export function tn(n: number, one: string, many: string): string {
   return t(n === 1 ? one : many, { n })
@@ -36,3 +42,6 @@ export function useLanguage(): string {
   }, [])
   return lang
 }
+
+/** The name of the language the app shows ("Deutsch"), English without a translation. */
+export const languageName = (): string => current?.name ?? 'English'

@@ -3,6 +3,7 @@ import type { Mod } from '@catalog/schema'
 import { CONTRIBUTION_LABEL, issueBody, issueUrl, type Contribution, type ContributionType, type UserRule } from '@shared/community'
 import { KIND_LABEL, useData } from './data'
 import { useEscape } from './escape'
+import { t } from './i18n'
 
 export interface ContributeRequest {
   type: ContributionType
@@ -30,13 +31,13 @@ function ModPicker({ value, onChange, exclude }: { value: string; onChange(v: st
   return (
     <div className="picker">
       {chosen ? (
-        <div className="chosen">{chosen.name} <button className="link" onClick={() => onChange('')}>change</button></div>
+        <div className="chosen">{chosen.name} <button className="link" onClick={() => onChange('')}>{t('change')}</button></div>
       ) : (
         <>
-          <input placeholder="Type to search a mod…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input placeholder={t('Search a mod…')} value={q} onChange={(e) => setQ(e.target.value)} />
           {matches.length > 0 && (
             <ul className="picker-list">
-              {matches.map((m) => <li key={m.id} onClick={() => { onChange(`mod:${m.id}`); setQ('') }}>{m.name} <span className="muted small">{KIND_LABEL[m.kind]}</span></li>)}
+              {matches.map((m) => <li key={m.id} onClick={() => { onChange(`mod:${m.id}`); setQ('') }}>{m.name} <span className="muted small">{t(KIND_LABEL[m.kind])}</span></li>)}
             </ul>
           )}
         </>
@@ -90,21 +91,21 @@ export function ContributeDialog({ req, onClose }: { req: ContributeRequest; onC
       if (r.ok) {
         c.sentAs = 'relay'
         if (r.url) c.url = r.url
-        setDone(`${r.message}${r.url ? ` It is public at ${r.url}` : ''}`)
+        setDone(r.url ? `${r.message} ${t('Public at {url}', { url: r.url })}` : r.message)
         await window.api.addContribution(c)
         return
       }
-      setDone(`Could not send it (${r.message}). Try again later or use “Open as GitHub issue”.`)
+      setDone(t('Could not send it ({error}). Try again later or use “Open as GitHub issue”.', { error: r.message }))
       return
     }
     if (repo) {
       c.sentAs = 'issue'
       await window.api.openExternal(issueUrl(repo, c, data.catalog.generatedAt.slice(0, 10)))
-      setDone('Your browser opened a prefilled GitHub issue. Check it and press “Submit new issue”.')
+      setDone(t('Your browser opened a filled-in GitHub issue. Check it and press “Submit new issue”.'))
     } else {
       c.sentAs = 'clipboard'
       await navigator.clipboard.writeText(`# ${title}\n\n${issueBody(c, data.catalog.generatedAt.slice(0, 10))}`)
-      setDone('No contribution repository is configured yet, so the text was copied to your clipboard. Post it where the catalog is maintained.')
+      setDone(t('No catalog repository is set, so the text is on your clipboard. Post it where the catalog is kept.'))
     }
     await window.api.addContribution(c)
   }
@@ -113,88 +114,88 @@ export function ContributeDialog({ req, onClose }: { req: ContributeRequest; onC
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>{CONTRIBUTION_LABEL[req.type]}{mod ? `: ${mod.name}` : ''}</h2>
+        <h2>{t(CONTRIBUTION_LABEL[req.type])}{mod ? `: ${mod.name}` : ''}</h2>
         {done ? (
           <>
             <p className="callout">{done}</p>
-            {req.type === 'rule' && applyLocally && <p className="small muted">The rule is active in your app right away (see Community → My rules).</p>}
-            <button onClick={onClose}>Close</button>
+            {req.type === 'rule' && applyLocally && <p className="small muted">{t('The rule works in your app now (Community → My rules).')}</p>}
+            <button onClick={onClose}>{t('Close')}</button>
           </>
         ) : (
           <div className="form">
             {req.type === 'new-mod' && (
               <>
-                <label>Name<input value={f.name ?? ''} onChange={set('name')} /></label>
-                <label>Links (LoversLab, Steam, Discord message, …), separated by spaces<textarea rows={2} value={f.links ?? ''} onChange={set('links')} /></label>
-                <label>Kind
+                <label>{t('Name')}<input value={f.name ?? ''} onChange={set('name')} /></label>
+                <label>{t('Links (LoversLab, Steam, Discord message, …), separated by spaces')}<textarea rows={2} value={f.links ?? ''} onChange={set('links')} /></label>
+                <label>{t('Kind')}
                   <select value={f.kind ?? ''} onChange={set('kind')}>
-                    <option value="">unknown</option>
-                    {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                    <option value="">{t('unknown')}</option>
+                    {Object.entries(KIND_LABEL).map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}
                   </select>
                 </label>
-                <label>Characters / factions<input value={f.characters ?? ''} onChange={set('characters')} placeholder="e.g. Alarielle, Miao Ying" /></label>
-                <label>What does it do?<textarea rows={3} value={f.description ?? ''} onChange={set('description')} /></label>
-                <label>Requirements, incompatibilities, load order<textarea rows={3} value={f.requirements ?? ''} onChange={set('requirements')} /></label>
+                <label>{t('Characters / factions')}<input value={f.characters ?? ''} onChange={set('characters')} placeholder={t('e.g. Alarielle, Miao Ying')} /></label>
+                <label>{t('What does it do?')}<textarea rows={3} value={f.description ?? ''} onChange={set('description')} /></label>
+                <label>{t('Requirements, incompatibilities, load order')}<textarea rows={3} value={f.requirements ?? ''} onChange={set('requirements')} /></label>
               </>
             )}
             {req.type === 'feedback' && (
               <>
-                <label>How does it work for you?
+                <label>{t('How does it work for you?')}
                   <select value={f.verdict} onChange={set('verdict')}>
-                    <option value="works">Works fine</option>
-                    <option value="issues">Works with issues</option>
-                    <option value="broken">Broken</option>
+                    <option value="works">{t('Works fine')}</option>
+                    <option value="issues">{t('Works with issues')}</option>
+                    <option value="broken">{t('Broken')}</option>
                   </select>
                 </label>
-                <label>Game version<input value={f.gameVersion ?? ''} onChange={set('gameVersion')} placeholder="e.g. 9.0.1" /></label>
-                <label>Mod version<input value={f.modVersion ?? ''} onChange={set('modVersion')} /></label>
-                <label>Details (what happened, which other mods, tips)<textarea rows={4} value={f.comment ?? ''} onChange={set('comment')} /></label>
+                <label>{t('Game version')}<input value={f.gameVersion ?? ''} onChange={set('gameVersion')} placeholder={t('e.g. {v}', { v: '9.0.1' })} /></label>
+                <label>{t('Mod version')}<input value={f.modVersion ?? ''} onChange={set('modVersion')} /></label>
+                <label>{t('Details (what happened, which other mods, tips)')}<textarea rows={4} value={f.comment ?? ''} onChange={set('comment')} /></label>
               </>
             )}
             {req.type === 'rule' && (
               <>
                 <label>{mod?.name}
                   <select value={f.ruleKind} onChange={set('ruleKind')}>
-                    {RULE_KINDS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
+                    {RULE_KINDS.map((r) => <option key={r.value} value={r.value}>{t(r.label)}</option>)}
                   </select>
                 </label>
-                <label>Other mod<ModPicker value={f.other ?? ''} onChange={(v) => setF({ ...f, other: v })} exclude={req.modId} /></label>
-                <label>Why / details<textarea rows={2} value={f.note ?? ''} onChange={set('note')} /></label>
-                <label>Source (link to a post, page, …)<input value={f.evidence ?? ''} onChange={set('evidence')} /></label>
-                <label className="inline-check"><input type="checkbox" checked={applyLocally} onChange={(e) => setApplyLocally(e.target.checked)} /> Apply this rule in my app right away</label>
+                <label>{t('Other mod')}<ModPicker value={f.other ?? ''} onChange={(v) => setF({ ...f, other: v })} exclude={req.modId} /></label>
+                <label>{t('Why / details')}<textarea rows={2} value={f.note ?? ''} onChange={set('note')} /></label>
+                <label>{t('Source (link to a post, page, …)')}<input value={f.evidence ?? ''} onChange={set('evidence')} /></label>
+                <label className="inline-check"><input type="checkbox" checked={applyLocally} onChange={(e) => setApplyLocally(e.target.checked)} /> {t('Use this rule in my app now')}</label>
               </>
             )}
             {req.type === 'fix' && (
               <>
-                <p className="small muted">Links only – files are not uploaded. Nothing about you is sent besides what you write here. A maintainer checks it; once accepted, every player gets it offered with this mod.</p>
-                <label>Where is the fix? One link per line (Discord post, LoversLab, Steam Workshop, Nexus Mods, Mega, Google Drive)
+                <p className="small muted">{t('Only links and what you write here are sent, no files. Once a maintainer accepts it, players get it offered with this mod.')}</p>
+                <label>{t('Where is the fix? One link per line (Discord post, LoversLab, Steam Workshop, Nexus Mods, Mega, Google Drive)')}
                   <textarea rows={3} value={f.links ?? ''} onChange={set('links')} placeholder="https://discord.com/channels/…" />
                 </label>
-                <label>What does a player have to do?<textarea rows={3} value={f.steps ?? ''} onChange={set('steps')} placeholder="e.g. take both packs from the post instead of the Workshop ones" /></label>
-                <label>How far did you get?
+                <label>{t('What does a player have to do?')}<textarea rows={3} value={f.steps ?? ''} onChange={set('steps')} placeholder={t('e.g. take both packs from the post instead of the Workshop ones')} /></label>
+                <label>{t('How far did you get?')}
                   <select value={f.far ?? 'Played 20+ turns'} onChange={set('far')}>
-                    {['Reached the main menu', 'Played a few turns', 'Played 20+ turns', 'Finished a campaign'].map((x) => <option key={x} value={x}>{x}</option>)}
+                    {['Reached the main menu', 'Played a few turns', 'Played 20+ turns', 'Finished a campaign'].map((x) => <option key={x} value={x}>{t(x)}</option>)}
                   </select>
                 </label>
-                <label>Game version<input value={f.gameVersion ?? ''} onChange={set('gameVersion')} placeholder="e.g. 9.0.4" /></label>
+                <label>{t('Game version')}<input value={f.gameVersion ?? ''} onChange={set('gameVersion')} placeholder={t('e.g. {v}', { v: '9.0.4' })} /></label>
               </>
             )}
             {req.type === 'correction' && (
               <>
-                <label>What is wrong or missing?
+                <label>{t('What is wrong or missing?')}
                   <select value={f.field ?? ''} onChange={set('field')}>
-                    <option value="">choose…</option>
-                    {['description', 'requirements', 'files / packs', 'version / download link', 'images', 'status (outdated, broken, …)', 'other'].map((x) => <option key={x} value={x}>{x}</option>)}
+                    <option value="">{t('choose…')}</option>
+                    {['description', 'requirements', 'files / packs', 'version / download link', 'images', 'status (outdated, broken, …)', 'other'].map((x) => <option key={x} value={x}>{t(x)}</option>)}
                   </select>
                 </label>
-                <label>Correct information<textarea rows={4} value={f.suggestion ?? ''} onChange={set('suggestion')} /></label>
-                <label>Source (link)<input value={f.evidence ?? ''} onChange={set('evidence')} /></label>
+                <label>{t('Correct information')}<textarea rows={4} value={f.suggestion ?? ''} onChange={set('suggestion')} /></label>
+                <label>{t('Source (link)')}<input value={f.evidence ?? ''} onChange={set('evidence')} /></label>
               </>
             )}
             <div className="form-actions">
-              {data.relayUrl && <button className="primary" disabled={!valid} onClick={() => { viaGithub = false; void submit() }}>Send (no account needed)</button>}
-              <button className={data.relayUrl ? '' : 'primary'} disabled={!valid} onClick={() => { viaGithub = true; void submit() }}>{data.contribRepo ? 'Open as GitHub issue' : 'Copy for sending'}</button>
-              <button onClick={onClose}>Cancel</button>
+              {data.relayUrl && <button className="primary" disabled={!valid} onClick={() => { viaGithub = false; void submit() }}>{t('Send (no account needed)')}</button>}
+              <button className={data.relayUrl ? '' : 'primary'} disabled={!valid} onClick={() => { viaGithub = true; void submit() }}>{data.contribRepo ? t('Open as GitHub issue') : t('Copy for sending')}</button>
+              <button onClick={onClose}>{t('Cancel')}</button>
             </div>
           </div>
         )}
