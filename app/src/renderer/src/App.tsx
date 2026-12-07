@@ -426,7 +426,7 @@ export function App() {
         onDragLeave={(e) => { if (!e.relatedTarget) endDrag() }}
         onDrop={onDrop}
       >
-        <TitleBar />
+        <TitleBar who={look === 'exalted' && exalted ? <ExaltedTitle author={exalted} /> : null} />
         {dragging && <div className="drop-overlay">Drop .pack, .7z, .zip or .rar files to install them</div>}
         <main>
           <PageGuard key={tab} onReset={() => setTab('play')}>
@@ -441,7 +441,6 @@ export function App() {
           </PageGuard>
         </main>
         <nav className="menu">
-          {look === 'exalted' && exalted && <span className="who"><ExaltedTitle author={exalted} /></span>}
           {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok)).map((k) => (
             <button key={k} className={`m${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
               <i aria-hidden="true">{TAB_ICON[k]}</i>{t(TAB_LABEL[k])}

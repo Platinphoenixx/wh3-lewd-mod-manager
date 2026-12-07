@@ -6,7 +6,8 @@ import { t } from './i18n'
  * The window has no system frame (main/index.ts): this bar is where it is dragged, double-clicked to maximize, and
  * minimized, maximized or closed. Its colours follow the look.
  */
-export function TitleBar() {
+/** `who`: the mod author's name and seal in the Exalted look. */
+export function TitleBar({ who }: { who?: React.ReactNode }) {
   const [max, setMax] = useState(false)
   useEffect(() => {
     void window.api.winIsMax().then(setMax)
@@ -15,7 +16,7 @@ export function TitleBar() {
   return (
     <div className="titlebar" onDoubleClick={() => void window.api.winToggleMax()}>
       <img className="tb-icon" src={appIcon} alt="" />
-      <span className="tb-name">WH3 Lewd Mod Manager</span>
+      {who ? <span className="tb-who">{who}</span> : <span className="tb-name">WH3 Lewd Mod Manager</span>}
       <div className="tb-buttons" onDoubleClick={(e) => e.stopPropagation()}>
         <button title={t('Minimize')} onClick={() => void window.api.winMinimize()}>
           <svg viewBox="0 0 10 10"><path d="M1 5.5h8" /></svg>

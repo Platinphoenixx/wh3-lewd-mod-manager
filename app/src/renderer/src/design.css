@@ -377,3 +377,100 @@ table.entries.plain td { border-bottom: 1px solid var(--line-soft); }
 .set-main section { max-width: 900px; margin-bottom: 26px; }
 .set-main section h2 { font-size: 26px; margin: 0 0 6px; }
 .set-main input.wide { width: 100%; max-width: 620px; background: var(--panel); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--radius); padding: 9px 12px; color: var(--text); }
+
+/* ── Base elements for everything still built the old way (dialogs, Your mods, Review …) ─ */
+button, select, input, textarea { font-family: var(--fb); color: var(--text); background: var(--hover); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--radius); padding: 7px 12px; }
+button:hover { background: color-mix(in srgb, var(--hover) 80%, #fff 8%); border-color: transparent; }
+button.active { box-shadow: inset 0 0 0 1.5px var(--accent); }
+button.primary { background: linear-gradient(180deg, var(--prim-2), var(--prim)); color: var(--on-prim); border: 0; box-shadow: 0 6px 18px var(--glow), inset 0 1px 0 rgba(255, 255, 255, .18); font-weight: 600; }
+button.primary:hover { filter: brightness(1.06); background: linear-gradient(180deg, var(--prim-2), var(--prim)); }
+button.link { background: none; box-shadow: none; color: var(--link); padding: 0 6px; }
+button.danger-btn { color: var(--danger); }
+input:focus, textarea:focus, select:focus { outline: none; box-shadow: inset 0 0 0 1.5px var(--accent); }
+input[type='checkbox'], input[type='radio'] { box-shadow: none; accent-color: var(--prim); }
+.callout { background: var(--panel); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: 8px; padding: 10px 14px; }
+.callout.warn { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 40%, transparent); }
+.callout.ok { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 30%, transparent); }
+.content h3 { font-family: var(--fd); font-size: 20px; font-weight: 700; }
+.content > h2, .content section > h2 { font-size: 28px; }
+code { background: var(--panel-2); border-radius: 4px; }
+/* dialogs */
+.modal-backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(3px); z-index: 40; }
+.modal { background: var(--panel); border-radius: 12px; padding: 26px 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, .6), inset 0 0 0 1px var(--edge); }
+.modal h2 { font-size: 30px; margin: 0 0 10px; }
+.modal .close { background: none; box-shadow: none; font-size: 20px; color: var(--muted); padding: 2px 8px; }
+.modal .close:hover { color: var(--text); }
+.form label { color: var(--text-2); }
+.form textarea { background: var(--hover); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--radius); }
+.form-actions { margin-top: 10px; }
+/* the mod's page as a drawer */
+.drawer-backdrop { z-index: 30; }
+.drawer { background: var(--panel); box-shadow: -20px 0 50px rgba(0, 0, 0, .5); padding: 22px 28px; }
+.drawer h2 { font-size: 32px; line-height: 1.1; }
+.drawer-close { background: var(--hover); }
+/* notices (cards bottom right) */
+.notice { background: var(--panel-2) !important; border: 0 !important; box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 0 0 1px var(--edge) !important; border-radius: 10px !important; }
+/* the older list + content layout (Review) in the look of the new lists */
+.sidebar-list { width: 290px; flex: 0 0 290px; padding: 14px 0; border-right: 0; box-shadow: 1px 0 0 var(--edge); }
+.sidebar-list h4 { margin: 14px 18px 6px; font-size: 11px; font-weight: 700; letter-spacing: .16em; color: var(--muted); }
+.sidebar-list li { border-radius: 0; padding: 7px 18px; }
+.sidebar-list li:hover { background: color-mix(in srgb, var(--sel) 60%, transparent); }
+.sidebar-list li.active { background: var(--sel); }
+.sidebar-list li.active strong { color: var(--accent-2); }
+.sidebar-list img, .sidebar-list .placeholder { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 6px; }
+.split > .content { padding: 26px 32px 40px; }
+/* Your mods (mod authors) */
+.author-view { padding: 26px 32px 40px; }
+.author-view .author-head h2 { font-size: 38px; margin: 0; }
+.author-view .author-box { background: var(--panel); border: 0 !important; box-shadow: inset 0 0 0 1px var(--edge); border-radius: 10px; padding: 16px 18px; }
+.author-view .author-box h3 { margin-top: 0; }
+.author-view .author-row { border-bottom: 1px solid var(--line-soft); padding: 8px 0; }
+/* Settings → Look: the default card in Steel & Ember */
+.look-preview:not(.slaanesh):not(.exalted) { background: #0b0d10; border-color: #232a33; }
+.look-preview:not(.slaanesh):not(.exalted) .lp-bar { background: #11151a; }
+.look-preview:not(.slaanesh):not(.exalted) .lp-title, .look-preview:not(.slaanesh):not(.exalted) .lp-head { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13px; color: #e4e8ec; }
+.look-preview:not(.slaanesh):not(.exalted) .lp-play { background: #d07a2e; color: #1a0f05; }
+.look-preview:not(.slaanesh):not(.exalted) .lp-line { background: #232a33; }
+.look-preview:not(.slaanesh):not(.exalted) .lp-cards i { border-color: #232a33; background: linear-gradient(#171c22 66%, #11151a 66%); }
+.look-preview:not(.slaanesh):not(.exalted) .lp-cards i.hot { border-color: #e0893a; }
+.look-choice { border-radius: 10px !important; }
+.look-choice.on { box-shadow: inset 0 0 0 1.5px var(--accent); border-color: transparent !important; }
+/* Exalted: the author's seal and name in the title bar */
+:root[data-theme="exalted"] .titlebar { height: 40px; background: linear-gradient(90deg, color-mix(in srgb, var(--prim) 35%, var(--bg)), var(--bg) 45%); }
+.titlebar .tb-who .ex-title { gap: 8px; }
+.titlebar .tb-who .ex-seal { width: 30px; height: 30px; }
+.titlebar .tb-who .ex-title-names { flex-direction: row; align-items: baseline; gap: 10px; }
+.titlebar .tb-who .ex-title-names b { font-size: 16px !important; max-width: none !important; }
+.titlebar .tb-who .ex-title-names i { margin-top: 0; }
+/* buttons that are part of a bar, not boxes */
+.menu > button.m, .ps-tabs button, .titlebar .tb-buttons button, .subtabs button, button.switch { box-shadow: none; }
+.menu > button.m:hover, .ps-tabs button:hover { background: none; }
+
+/* Campaigns, v2: the main choice in the picture, the community on the right */
+.stage::after { background:
+  linear-gradient(90deg, var(--bg) 0%, transparent 10%, transparent 90%, var(--bg) 100%),
+  linear-gradient(0deg, var(--bg) 2%, color-mix(in srgb, var(--bg) 88%, transparent) 30%, rgba(0, 0, 0, .25) 58%, transparent 75%); }
+.stage .plate { left: 34px; right: 34px; bottom: 26px; }
+.stage .plate h1 { font-size: 62px; margin: 6px 0 8px; }
+.stage .plate .pin-note { background: color-mix(in srgb, var(--panel) 85%, transparent); max-width: 520px; }
+.stage-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+.stage-sizes .size { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 12px 14px 12px; background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: blur(6px); }
+.stage-sizes .size .rec { margin: 0; min-height: 13px; font-size: 9.5px; }
+.stage-sizes .size b { font-size: 20px; line-height: 1.1; }
+.stage-sizes .size .num { font-size: 13px; color: var(--text-2); }
+.stage-sizes .size .d { font-size: 12px; color: var(--muted); }
+.stage-go { display: flex; align-items: center; gap: 18px; margin-top: 14px; }
+.stage-go .btn { min-width: 240px; }
+.stage-go .hint { flex: 1; color: var(--text-2); font-size: 13px; }
+.stage-go a { font-size: 13px; }
+.camp-panel .pad { padding-bottom: 26px; }
+.comm-head { display: flex; align-items: baseline; justify-content: space-between; margin: 18px 0 8px; }
+.comm-head h3 { font-size: 21px; margin: 0; }
+.comm-head a { font-size: 13px; }
+.comm-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; background: var(--panel-2); margin-bottom: 6px; cursor: pointer; box-shadow: inset 0 0 0 1px var(--edge); }
+.comm-row:hover { background: var(--hover); }
+.comm-row .tx { flex: 1; min-width: 0; }
+.comm-row b { display: block; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.comm-row small { color: var(--muted); font-size: 12px; }
+.comm-row .v { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.camp-panel a.all { display: block; margin-top: 6px; font-size: 13px; }

@@ -601,38 +601,9 @@ table.entries tr.ask td { background: var(--panel-2); }
 .entries tr.stopped { background: rgba(208, 100, 79, 0.08); }
 .stop-line { color: var(--danger); margin-top: 2px; }
 
-/* -- The Slaanesh look (look.tsx; mocks/g1-g8): rose and lilac, a six-petal rosette (no Games Workshop symbol), silk in
-   the background, pictures from Slaanesh mods. Everything else is the Bronze layout with other tokens. -- */
-:root[data-theme="slaanesh"] {
-  --bg: #130e16; --panel: #1b1320; --panel-2: #24192b; --hover: #2f2038; --line: #3d2a47; --line-soft: #2c1f34;
-  --text: #f3e7f0; --text-2: #dccadb; --muted: #a993a8; --accent: #e46aae; --on-accent: #22091a;
-  --ok: #8fc29a; --warn: #e3ab62; --danger: #ea6377; --link: #f0a6cf; --rosette: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23f6b3d9%27/%3E%3Cstop%20offset%3D%27.55%27%20stop-color%3D%27%23e46aae%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23b490e6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%20fill%3D%27url%28%23g%29%27%20fill-opacity%3D%27.9%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276.2%27%20rx%3D%272.7%27%20ry%3D%275.6%27%20transform%3D%27rotate%280%2012%2012%29%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276.2%27%20rx%3D%272.7%27%20ry%3D%275.6%27%20transform%3D%27rotate%2860%2012%2012%29%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276.2%27%20rx%3D%272.7%27%20ry%3D%275.6%27%20transform%3D%27rotate%28120%2012%2012%29%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276.2%27%20rx%3D%272.7%27%20ry%3D%275.6%27%20transform%3D%27rotate%28180%2012%2012%29%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276.2%27%20rx%3D%272.7%27%20ry%3D%275.6%27%20transform%3D%27rotate%28240%2012%2012%29%27/%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%276.2%27%20rx%3D%272.7%27%20ry%3D%275.6%27%20transform%3D%27rotate%28300%2012%2012%29%27/%3E%3C/g%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%272.3%27%20fill%3D%27%232a1530%27%20stroke%3D%27%23f6b3d9%27%20stroke-width%3D%27.8%27/%3E%3C/svg%3E");
-}
-:root[data-theme="slaanesh"] body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20900%20700%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-40%20640%20C%20180%20520%2C%20260%20700%2C%20470%20560%20S%20760%20360%2C%20940%20470%27%20stroke%3D%27%23e46aae%27%20stroke-opacity%3D%27.09%27%20stroke-width%3D%272%27/%3E%3Cpath%20d%3D%27M-40%20600%20C%20160%20470%2C%20300%20660%2C%20500%20520%20S%20770%20300%2C%20940%20400%27%20stroke%3D%27%23b490e6%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M-40%20680%20C%20220%20580%2C%20320%20720%2C%20520%20610%20S%20800%20430%2C%20940%20540%27%20stroke%3D%27%23f6b3d9%27%20stroke-opacity%3D%27.06%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M120%20700%20C%20260%20600%2C%20420%20640%2C%20560%20500%20S%20760%20240%2C%20900%20260%27%20stroke%3D%27%23e46aae%27%20stroke-opacity%3D%27.05%27%20stroke-width%3D%276%27/%3E%3C/svg%3E") right bottom / 900px auto no-repeat fixed, radial-gradient(1200px 520px at 50% -180px, rgba(228, 106, 174, .12), transparent 70%), var(--bg); }
-:root[data-theme="slaanesh"] a { color: var(--link); }
-:root[data-theme="slaanesh"] .topbar { background: linear-gradient(180deg, #221628, #1b1320); border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #e46aae 25%, #b490e6 75%, transparent) 1; }
-:root[data-theme="slaanesh"] .topbar h1 { display: flex; align-items: center; gap: 9px; line-height: 1.1; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 600; letter-spacing: .02em; }
-:root[data-theme="slaanesh"] .topbar h1::before { content: ''; flex: 0 0 24px; height: 24px; background: var(--rosette) center / contain no-repeat; }
-:root[data-theme="slaanesh"] .topbar h1 .brand-name { background: linear-gradient(90deg, #f6c6e2, #e46aae 45%, #b490e6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .topbar h1 .brand { display: flex; flex-direction: column; }
 .topbar h1 .tagline { display: none; }
-:root[data-theme="slaanesh"] .topbar h1 .tagline { display: block; font: 400 9.5px 'Segoe UI', system-ui, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
-:root[data-theme="slaanesh"] .topbar nav button.active { border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, #e46aae, #b490e6) 1; }
-:root[data-theme="slaanesh"] button.primary { background: linear-gradient(135deg, #ee86c0, #e46aae 45%, #b06fd8); border-color: transparent; box-shadow: 0 0 0 1px rgba(255, 210, 235, .12) inset, 0 4px 18px rgba(228, 106, 174, .28); }
-:root[data-theme="slaanesh"] button.primary:hover { box-shadow: 0 0 0 1px rgba(255, 210, 235, .25) inset, 0 4px 22px rgba(228, 106, 174, .45); }
-:root[data-theme="slaanesh"] .switch.on { background: linear-gradient(90deg, #e46aae, #b06fd8); }
-:root[data-theme="slaanesh"] .callout.warn { border-color: rgba(227, 171, 98, .35); }
-:root[data-theme="slaanesh"] ::selection { background: rgba(228, 106, 174, .45); color: #fff; }
-:root[data-theme="slaanesh"] h2, :root[data-theme="slaanesh"] .profile-name { font-family: Georgia, 'Times New Roman', serif; }
-/* headings: a rosette before, a line that fades out after */
-:root[data-theme="slaanesh"] .content h2 { display: flex; align-items: center; gap: 12px; }
-:root[data-theme="slaanesh"] .content h2::before { content: ''; flex: 0 0 18px; height: 18px; background: var(--rosette) center / contain no-repeat; }
-:root[data-theme="slaanesh"] .content h2::after { content: ''; flex: 1; height: 1px; max-width: 320px; background: linear-gradient(90deg, rgba(228, 106, 174, .6), rgba(180, 144, 230, .25), transparent); }
-:root[data-theme="slaanesh"] .sidebar-list h4 { color: #c993bd; }
-:root[data-theme="slaanesh"] .sidebar-list h4::before { content: '\2766  '; color: var(--accent); letter-spacing: 0; }
-:root[data-theme="slaanesh"] .play-card { transition: box-shadow .2s, border-color .2s, transform .2s; }
-:root[data-theme="slaanesh"] .play-card:hover { box-shadow: 0 0 0 1px rgba(228, 106, 174, .35), 0 10px 34px rgba(228, 106, 174, .22); transform: translateY(-2px); }
-:root[data-theme="slaanesh"] .play-card .name { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 19px; }
+
 /* pictures: the banner behind Play's heading and a faint one in the corner */
 .content.play { position: relative; }
 .content.play > :not(.look-banner):not(.look-banner-tint):not(.look-credit) { position: relative; z-index: 1; }
@@ -644,7 +615,7 @@ table.entries tr.ask td { background: var(--panel-2); }
 .look-credit { position: absolute; top: 64px; right: 34px; z-index: 2; color: var(--muted); }
 .look-corner { position: fixed; right: -40px; bottom: -30px; width: 520px; height: 420px; pointer-events: none; z-index: 0; background: center / cover no-repeat; opacity: .16; -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
 .blur-images .look-banner, .blur-images .look-corner { filter: blur(14px); }
-:root[data-theme="slaanesh"] main { position: relative; z-index: 1; }
+
 /* drawn previews of both looks (Settings, the one-time question) */
 .look-preview { border: 1px solid #33302a; border-radius: 5px; overflow: hidden; background: #141311; font-family: 'Segoe UI', system-ui, sans-serif; text-align: left; }
 .look-preview .lp-bar { background: #1b1916; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; }
@@ -751,7 +722,6 @@ table.entries tr.ask td { background: var(--panel-2); }
 .plain-list { list-style: none; padding: 0; margin: 4px 0 12px; }
 .plain-list li { padding: 4px 0; border-top: 1px solid var(--line-soft); }
 
-
 /* The mark players see next to an author who looks after their mods in the app (opens their page). */
 .ex-mark { font: 600 10.5px 'Segoe UI', system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #d9b25c; border-bottom: 1px solid rgba(217, 178, 92, .5); padding: 0 1px; white-space: nowrap; margin-left: 3px; }
 .ex-mark::before { content: '\2726  '; letter-spacing: 0; }
@@ -767,48 +737,17 @@ a.ex-mark { cursor: pointer; }
 .ex-hero .ex-hero-banner { position: absolute; left: 26px; top: -8px; z-index: 3; }
 .ex-hero .ex-hero-line { position: absolute; left: 262px; right: 20px; bottom: 16px; z-index: 4; font: italic 15px Georgia, serif; color: #efe5cf; text-shadow: 0 2px 4px #000; }
 
-/* -- The Exalted look, only for mod authors (Author.tsx; mocks/b5–b7): iron and rivets, parchment scrolls for headings,
-   their banner in their colour (--ex-color), their picture and their works behind everything. -- */
-:root[data-theme="exalted"] {
-  --bg: #09090a; --panel: #141312; --panel-2: #1c1a18; --hover: #25221f; --line: #3b3631; --line-soft: #26231f;
-  --text: #ece4d2; --text-2: #d6ccb7; --muted: #9a8f7c; --accent: var(--ex-accent, #d9b25c); --on-accent: #1a1006;
-  --ok: #8fbf8f; --warn: #e0a95e; --danger: #e0675a; --link: #e6c27a;
-}
-:root[data-theme="exalted"] body { background: #09090a; }
 .ex-gallery { position: fixed; inset: 0; z-index: 0; display: grid; grid-template-columns: repeat(4, 1fr); opacity: .2; filter: grayscale(.35) sepia(.25) blur(1px); pointer-events: none; }
 .ex-gallery.blur { filter: blur(18px) grayscale(.5); }
 .ex-gallery div { background: center / cover no-repeat; }
 .ex-vignette { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.5%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%27.55%27/%3E%3C/svg%3E"), radial-gradient(110% 85% at 50% 25%, transparent 15%, rgba(9, 9, 10, .85) 60%, #09090a 100%); }
-:root[data-theme="exalted"] .app > header, :root[data-theme="exalted"] .app > main { position: relative; z-index: 1; }
-:root[data-theme="exalted"] a { color: var(--link); }
-:root[data-theme="exalted"] .topbar { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.5%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%27.55%27/%3E%3C/svg%3E"), linear-gradient(180deg, #2a2724 0%, #1a1816 55%, #121110 100%); border-bottom: 2px solid #0a0908; box-shadow: 0 1px 0 #8a6326, 0 2px 0 #3a2a12, 0 10px 30px rgba(0, 0, 0, .6); }
+
 .ex-title { display: flex; align-items: center; gap: 12px; }
 .ex-title-names { display: flex; flex-direction: column; line-height: 1.05; }
 .ex-title-names b { font: 700 21px Georgia, 'Times New Roman', serif; letter-spacing: .2em; text-transform: uppercase; background: linear-gradient(180deg, #f7e6ad 0%, #d9b25c 40%, #8a6326 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .8)); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ex-title-names i { align-self: flex-start; font: 700 9.5px 'Segoe UI', sans-serif; letter-spacing: .32em; text-transform: uppercase; color: var(--ex-accent, #d9b25c); margin-top: 5px; }
 .ex-title-names i span { color: #8f846f; letter-spacing: .2em; }
-:root[data-theme="exalted"] .topbar nav button { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: #bdb29c; text-shadow: 0 1px 0 #000; background: none; border-color: transparent; box-shadow: none; }
-:root[data-theme="exalted"] .topbar nav button.active { color: #f3dfa0; border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, transparent, #d9b25c, transparent) 1; }
-/* headings on parchment scrolls */
-:root[data-theme="exalted"] .content h2 { display: inline-flex; align-items: center; position: relative; margin: 6px 12px 12px; padding: 6px 30px; font: 700 20px Georgia, serif; font-variant: small-caps; letter-spacing: .06em; color: #2b1c0b;
-  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.5%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%27.55%27/%3E%3C/svg%3E"), linear-gradient(180deg, #efe0b4 0%, #dcc590 55%, #c5a86b 100%); box-shadow: inset 0 0 18px rgba(120, 80, 30, .45), 0 4px 12px rgba(0, 0, 0, .55); border-top: 1px solid #f8ecc6; border-bottom: 1px solid #8a6a36; }
-:root[data-theme="exalted"] .content h2::before, :root[data-theme="exalted"] .content h2::after { content: ''; position: absolute; top: -5px; width: 18px; height: calc(100% + 10px); background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2018%2040%27%20preserveAspectRatio%3D%27none%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27p%27%20x1%3D%270%27%20x2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%238c7444%27/%3E%3Cstop%20offset%3D%27.45%27%20stop-color%3D%27%23e9d9aa%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a98d55%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x%3D%273%27%20y%3D%271%27%20width%3D%2712%27%20height%3D%2738%27%20rx%3D%276%27%20fill%3D%27url(%23p)%27%20stroke%3D%27%233a2a12%27%20stroke-width%3D%271%27/%3E%3Cellipse%20cx%3D%279%27%20cy%3D%2720%27%20rx%3D%273%27%20ry%3D%2716%27%20fill%3D%27rgba(60%2C40%2C15%2C.25)%27/%3E%3C/svg%3E") center / 100% 100% no-repeat; flex: none; max-width: none; border: 0; }
-:root[data-theme="exalted"] .content h2::before { left: -10px; }
-:root[data-theme="exalted"] .content h2::after { right: -10px; }
-/* iron plates with riveted brackets */
-:root[data-theme="exalted"] .author-box, :root[data-theme="exalted"] .play-card, :root[data-theme="exalted"] .callout, :root[data-theme="exalted"] .made-by { position: relative; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.5%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%27.55%27/%3E%3C/svg%3E"), linear-gradient(180deg, #1c1a18, #121110); border: 2px solid #2e2a26; outline: 1px solid #0a0908; box-shadow: inset 0 1px 0 rgba(255, 235, 200, .06), inset 0 0 30px rgba(0, 0, 0, .6), 0 10px 28px rgba(0, 0, 0, .6); border-radius: 3px; }
-:root[data-theme="exalted"] .author-box::before, :root[data-theme="exalted"] .author-box::after, :root[data-theme="exalted"] .play-card::before, :root[data-theme="exalted"] .play-card::after { content: ''; position: absolute; width: 40px; height: 40px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2046%2046%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27i%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%236b6660%27/%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%233a3734%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%231d1b19%27/%3E%3C/linearGradient%3E%3CradialGradient%20id%3D%27r%27%20cx%3D%27.35%27%20cy%3D%27.3%27%20r%3D%27.7%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23e8d39a%27/%3E%3Cstop%20offset%3D%27.6%27%20stop-color%3D%27%239b7433%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%233b2a10%27/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M1%2045%20V9%20Q1%201%209%201%20H45%20V12%20H16%20Q12%2012%2012%2016%20V45%20Z%27%20fill%3D%27url(%23i)%27%20stroke%3D%27%230b0a09%27%20stroke-width%3D%271%27/%3E%3Cpath%20d%3D%27M3%2043%20V10%20Q3%203%2010%203%20H43%27%20fill%3D%27none%27%20stroke%3D%27rgba(255%2C240%2C210%2C.18)%27%20stroke-width%3D%271%27/%3E%3Ccircle%20cx%3D%277%27%20cy%3D%277%27%20r%3D%273.2%27%20fill%3D%27url(%23r)%27/%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%276.5%27%20r%3D%272.4%27%20fill%3D%27url(%23r)%27/%3E%3Ccircle%20cx%3D%276.5%27%20cy%3D%2730%27%20r%3D%272.4%27%20fill%3D%27url(%23r)%27/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; z-index: 2; }
-:root[data-theme="exalted"] .author-box::before, :root[data-theme="exalted"] .play-card::before { left: -6px; top: -6px; }
-:root[data-theme="exalted"] .author-box::after, :root[data-theme="exalted"] .play-card::after { right: -6px; bottom: -6px; transform: rotate(180deg); }
-:root[data-theme="exalted"] .author-box h3 { font: 700 14px Georgia, serif; letter-spacing: .16em; text-transform: uppercase; background: linear-gradient(180deg, #f7e6ad 0%, #d9b25c 40%, #8a6326 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 6px; border-bottom: 1px solid #3b3631; box-shadow: 0 1px 0 #0a0908; }
-:root[data-theme="exalted"] .author-row { border-top-color: #2a2622; }
-:root[data-theme="exalted"] .play-card.recommended, :root[data-theme="exalted"] .play-card.on { border-color: var(--ex-accent, #d9b25c); }
-/* iron buttons, gold for the main one */
-:root[data-theme="exalted"] main button:not(.switch):not(.swatch):not(.pick), :root[data-theme="exalted"] .drawer button, :root[data-theme="exalted"] .modal button { background: linear-gradient(180deg, #34302b, #1e1b18); border: 1px solid #0b0a09; box-shadow: inset 0 1px 0 rgba(255, 235, 200, .12), 0 1px 2px rgba(0, 0, 0, .6); color: #e4d8bd; text-shadow: 0 1px 0 #000; }
-:root[data-theme="exalted"] main button:not(.switch):not(.swatch):not(.pick):hover { border-color: var(--ex-accent, #d9b25c); box-shadow: inset 0 1px 0 rgba(255, 235, 200, .18), 0 0 10px rgba(217, 178, 92, .25); }
-:root[data-theme="exalted"] button.primary { background: linear-gradient(180deg, #f2dd9c, #c99b45 55%, #8a6326); color: #1c1206; text-shadow: none; border-color: #4a3413; }
-:root[data-theme="exalted"] .drawer { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.5%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%27.55%27/%3E%3C/svg%3E"), linear-gradient(180deg, #1a1816, #100f0e); border-left: 2px solid #2e2a26; }
-:root[data-theme="exalted"] ::selection { background: rgba(217, 178, 92, .4); color: #fff; }
+
 .look-preview.exalted { background: #0b0b0c; border-color: #3b3631; }
 .look-preview.exalted .lp-bar { background: linear-gradient(180deg, #2a2724, #151413); }
 .look-preview.exalted .lp-name { color: #e6c27a; letter-spacing: .06em; }
@@ -827,11 +766,7 @@ button.swatch.on { outline: 2px solid #d9b25c; outline-offset: 1px; }
 .author-picks .pick { height: 60px; padding: 0; background: center / cover no-repeat; border: 2px solid transparent; font: 700 15px Georgia, serif; color: #fff; text-shadow: 0 1px 3px #000; }
 .author-picks .pick.blur { filter: blur(4px); }
 .author-picks .pick.on { border-color: #d9b25c; }
-/* the Exalted title takes room: a tighter tab row, the catalog line only in the other looks */
-:root[data-theme="exalted"] .topbar { flex-wrap: nowrap; min-width: 0; }
-:root[data-theme="exalted"] .topbar nav { min-width: 0; flex-wrap: wrap; }
-:root[data-theme="exalted"] .topbar nav button { letter-spacing: .07em; font-size: 11.5px; padding-left: 8px; padding-right: 8px; }
-:root[data-theme="exalted"] .topbar .meta { display: none; }
+
 :root[data-theme="exalted"] .ex-title-names b { max-width: 300px; } /* ExaltedTitle narrows it to the line below and fits the name */
 
 .author-bio-edit, .author-answer textarea { font: inherit; }

@@ -91,7 +91,7 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
               <div>
                 <div className="review-kind">{KIND[i.kind] ?? i.kind}</div>
                 <strong>{i.title.replace(/^(Setup|Flag): /, '')}</strong>
-                <div className="small muted">#{i.number} · {i.created.slice(0, 10)}</div>
+                <div className="small muted">#{i.number} · {(i.created ?? "").slice(0, 10)}</div>
               </div>
             </li>
           ))}
@@ -101,7 +101,7 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
       <div className="content">
         {item && (
           <>
-            <div className="small muted">{KIND[item.kind] ?? item.kind} · issue #{item.number} · {item.created.slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>open on GitHub</a></div>
+            <div className="small muted">{KIND[item.kind] ?? item.kind} · issue #{item.number} · {(item.created ?? "").slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>open on GitHub</a></div>
             <h2>{item.title.replace(/^(Setup|Flag|Hint): /, '')}</h2>
             {item.kind === 'flag' && <FlagDetails item={block(item.body)} />}
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
