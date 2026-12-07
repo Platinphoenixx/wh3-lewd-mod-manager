@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T14:43:47+00:00",
+  "generatedAt": "2026-12-07T14:50:18+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-07T14:43:31+00:00",
+      "fetchedAt": "2026-12-07T14:50:02+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -8177,7 +8177,39 @@
       ],
       "updated": "2026-10-31",
       "changesData": true,
-      "confirmed": "2026-11-16"
+      "confirmed": "2026-11-16",
+      "makers": [
+        "kerberos"
+      ],
+      "questions": [
+        {
+          "id": "q-c9adf592c7",
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23876"
+          },
+          "text": "Does Alarielle, Temptation's Bloom need Corrupted Compendium (Miao Ying)?",
+          "why": "Players said so on Discord."
+        },
+        {
+          "id": "q-590c1a6b15",
+          "kind": "compatible",
+          "target": {
+            "mod": "ll-36630"
+          },
+          "text": "Do Alarielle, Temptation's Bloom and Slaanesh Expanded - Corruption & Confederation work together?",
+          "why": "16 shared setups use both."
+        },
+        {
+          "id": "q-3cce007898",
+          "kind": "compatible",
+          "target": {
+            "mod": "steam-3801443992"
+          },
+          "text": "Do Alarielle, Temptation's Bloom and Recruitment of All-Race Units · Foreign Barracks work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "dc-alarielle-morathi-expansion",
@@ -11038,7 +11070,57 @@
       ],
       "updated": "2026-10-11",
       "changesData": true,
-      "confirmed": "2026-11-16"
+      "confirmed": "2026-11-16",
+      "makers": [
+        "kerberos"
+      ],
+      "questions": [
+        {
+          "id": "q-1027cec193",
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "text": "Does Azazel's Realm (Miao and Azazel campaigns) need Lazy's Corrupted Miao Ying Progression (STAGES + RESKINS)?",
+          "why": "Players said so on Discord."
+        },
+        {
+          "id": "q-7dcd9f59ce",
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23876"
+          },
+          "text": "Does Azazel's Realm (Miao and Azazel campaigns) need Corrupted Compendium (Miao Ying)?",
+          "why": "Players said so on Discord."
+        },
+        {
+          "id": "q-629491b907",
+          "kind": "requires",
+          "target": {
+            "mod": "ll-30462"
+          },
+          "text": "Does Azazel's Realm (Miao and Azazel campaigns) need Corrupted Landmarks?",
+          "why": "Players said so on Discord."
+        },
+        {
+          "id": "q-f050c28d87",
+          "kind": "requires",
+          "target": {
+            "mod": "ll-24004"
+          },
+          "text": "Does Azazel's Realm (Miao and Azazel campaigns) need Passing's Corrupted Valkia?",
+          "why": "Players said so on Discord."
+        },
+        {
+          "id": "q-2358d7eac2",
+          "kind": "requires",
+          "target": {
+            "mod": "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension"
+          },
+          "text": "Does Azazel's Realm (Miao and Azazel campaigns) need SEU's Miao Ying expanded mod (seu_miaoying_submod_extension)?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "steam-2987723311",
@@ -17294,7 +17376,21 @@
       "recommendedFor": "Ideal for profiles with Lazy's Miao or Katarin progression, but also for Azazel, Sigvald or Morathi campaigns. Runs without the progressions, in which case there are no stage unlocks.",
       "updated": "2026-11-30",
       "changesData": true,
-      "confirmed": "2026-11-16"
+      "confirmed": "2026-11-16",
+      "makers": [
+        "kerberos"
+      ],
+      "questions": [
+        {
+          "id": "q-f716c6cdd2",
+          "kind": "compatible",
+          "target": {
+            "mod": "ll-27171"
+          },
+          "text": "Do Corrupted Landmarks and 堕落升魔 (Corrupted Ascension) work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "ll-39349",
@@ -24629,7 +24725,10 @@
       "recommendedFor": "For profiles with the Corrupted Compendium that want to change Ensign Loi's look. Prefer the Steam version; load before the Compendium.",
       "updated": "2025-06-19",
       "changesData": true,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "ll-25602",
@@ -35404,7 +35503,10 @@
         ],
         "note": "Order as in the tested lists for mods that change the same files."
       },
-      "confirmed": "2026-11-15"
+      "confirmed": "2026-11-15",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "dc-lewd-ivan-daemonettes-steeds-fiends-miao-dragon",
@@ -55484,7 +55586,10 @@
       "recommendedFor": "For profiles with Lazy's Miao progression that want SOBORO's card images and portraits without switching the 3D models.",
       "updated": "2024-08-10",
       "changesData": false,
-      "confirmed": "2026-11-15"
+      "confirmed": "2026-11-15",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "ll-28994",
@@ -96283,16 +96388,15 @@
       "id": "kerberos",
       "name": "Kerberos",
       "names": [
-        "Kerberos"
+        "Kerberos",
+        "Kerberos 2"
       ],
       "since": "2026-12-07",
-      "mods": 5,
-      "color": "#4a5a24",
+      "mods": 11,
+      "color": "#5c1f2e",
+      "picture": "https://static.loverslab.com/uploads/profiles/monthly_2024_02/Kerberos.png.c8cba6bafeab70e58be5194ea59e2f60.png",
       "images": [
-        "https://images.steamusercontent.com/ugc/10557943601339398824/ACBE72428FEB6B4A851AF4F4E7939AC7098662CA/",
-        "https://images.steamusercontent.com/ugc/1754735880952880894/3347DD68565BC09D0D750642F313215A415C89CD/",
-        "https://images.steamusercontent.com/ugc/14108515040957392445/6234F2B7CFEAA82DEF872BDFB48FB5E9DBDA5B74/",
-        "https://images.steamusercontent.com/ugc/1797521292679286680/534DC1870F2F0AE6881EE3EA1783A414A899DE00/"
+        "https://images.steamusercontent.com/ugc/1754735880952880894/3347DD68565BC09D0D750642F313215A415C89CD/"
       ]
     },
     {
