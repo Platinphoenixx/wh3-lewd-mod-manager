@@ -43,6 +43,8 @@ export interface AppData {
   author: AuthorStatus | null
   /** A working maintainer token on this PC (Settings → Maintainer): Review tab, and the Exalted look as a preview. */
   maintainer: boolean
+  /** The maintainer's GitHub name and picture (null without a working token). */
+  maintainerUser: { login: string; avatar?: string } | null
   /** Opens an author's page (Author.tsx). */
   openAuthor(id: string): void
 }

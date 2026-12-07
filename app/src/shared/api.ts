@@ -153,6 +153,9 @@ export interface MaintainerStatus {
   hasToken: boolean
   ok: boolean
   message?: string
+  /** The maintainer's GitHub name and picture (the Exalted look's preview shows them as themselves). */
+  login?: string
+  avatar?: string
 }
 
 /**
@@ -330,6 +333,8 @@ export interface Api {
   inviteAuthor(names: string[]): Promise<{ key: string; id: string }>
   listAuthorKeys(): Promise<AuthorKeyInfo[]>
   revokeAuthor(issue: number): Promise<void>
+  /** Adds another spelling to an author's key (same key). */
+  addAuthorNames(issue: number, names: string[]): Promise<void>
   /** The mod-author key on this PC, a claim with a code on the author's page, and what an author does (relay /author/…). */
   authorStatus(): Promise<AuthorStatus>
   setAuthorKey(key: string): Promise<AuthorStatus>

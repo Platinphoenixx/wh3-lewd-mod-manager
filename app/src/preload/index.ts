@@ -45,6 +45,7 @@ const api: Api = {
   inviteAuthor: (names) => ipcRenderer.invoke('maint:inviteAuthor', names),
   listAuthorKeys: () => ipcRenderer.invoke('maint:authorKeys'),
   revokeAuthor: (n) => ipcRenderer.invoke('maint:revokeAuthor', n),
+  addAuthorNames: (n, names) => ipcRenderer.invoke('maint:addAuthorNames', n, names),
   authorStatus: () => ipcRenderer.invoke('author:status'),
   setAuthorKey: (k) => ipcRenderer.invoke('author:setKey', k),
   clearAuthorKey: () => ipcRenderer.invoke('author:clear'),

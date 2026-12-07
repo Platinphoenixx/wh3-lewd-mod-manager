@@ -175,11 +175,12 @@ function ExaltedPreviewPicker() {
   const [name, setName] = useExaltedPreview()
   const keyed = data.catalog.authors ?? []
   const others = catalogNames(data.catalog).filter((n) => !authorByName(data.catalog, n.name)).slice(0, 80)
-  const current = name || keyed[0]?.name || others[0]?.name || ''
+  const me = data.maintainerUser
   return (
     <p className="small row">
       Preview as{' '}
-      <select value={current} onChange={(e) => setName(e.target.value)} style={{ width: 280 }}>
+      <select value={me ? name : name || keyed[0]?.name || others[0]?.name || ''} onChange={(e) => setName(e.target.value)} style={{ width: 280 }}>
+        {me && <option value="">You ({me.login}) – the apps you made</option>}
         {keyed.length > 0 && (
           <optgroup label="Authors with a key (their own page)">
             {keyed.map((a) => <option key={a.id} value={a.name}>✦ {a.name} – {a.mods} mods</option>)}

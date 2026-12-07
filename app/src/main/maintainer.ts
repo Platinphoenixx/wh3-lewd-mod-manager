@@ -75,7 +75,16 @@ export async function status(repo: string): Promise<MaintainerStatus> {
   if (!(await token())) return { hasToken: false, ok: false }
   try {
     await github(repo, '/issues?per_page=1')
-    return { hasToken: true, ok: true, message: `Token works for the issues of ${repo}.` }
+    // Who the maintainer is (their name and picture for the Exalted look's preview); the repository's owner if GitHub
+    // does not say.
+    let login = repo.split('/')[0], avatar = `https://github.com/${encodeURIComponent(login)}.png`
+    try {
+      const res = await net.fetch(`${API}/user`, { headers: { authorization: `Bearer ${await token()}`, accept: 'application/vnd.github+json', 'user-agent': 'wh3lmm-maintainer' } })
+      const u = res.ok ? ((await res.json()) as { login?: string; avatar_url?: string }) : {}
+      if (u.login) login = u.login
+      if (u.avatar_url?.startsWith('https://')) avatar = u.avatar_url
+    } catch { /* keep the owner */ }
+    return { hasToken: true, ok: true, login, avatar, message: `Token works for the issues of ${repo}.` }
   } catch (e) {
     return { hasToken: true, ok: false, message: (e as Error).message }
   }
@@ -162,6 +171,23 @@ export async function listAuthorKeys(repo: string): Promise<AuthorKeyInfo[]> {
     out.push({ issue: i.number, id: b.authorId, names: b.names, how: b.how ?? 'invited', since: i.created_at.slice(0, 10), open: i.state === 'open', url: i.html_url })
   }
   return out
+}
+
+/**
+ * Adds names to an author's key (another spelling, e.g. their LoversLab name): the key's issue gets them; the key stays
+ * the same. The relay reads the names from the issue (within ten minutes), the next apply run puts them into the catalog.
+ */
+export async function addAuthorNames(repo: string, n: number, add: string[]): Promise<void> {
+  const i = (await github(repo, `/issues/${n}`)) as { body: string | null; state: string }
+  const body = i.body ?? ''
+  const m = /```json\s*(\{[\s\S]*?\})\s*```/.exec(body)
+  if (!m || i.state !== 'open') throw new Error('This key is not open any more.')
+  const b = JSON.parse(m[1]) as { type: string; names: string[] }
+  if (b.type !== 'author-key') throw new Error('This is no author key.')
+  const names = [...new Set([...b.names, ...add.map((x) => x.trim()).filter(Boolean)])].slice(0, 8)
+  const next = body.replace(m[1], () => JSON.stringify({ ...b, names })).replace(/^\*\*Mod author:\*\*.*$/m, `**Mod author:** ${names.join(' / ')}`)
+  await github(repo, `/issues/${n}`, { method: 'PATCH', body: { body: next } })
+  await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: `Name${add.length === 1 ? '' : 's'} added by a maintainer: ${add.join(', ')} (same key).` } })
 }
 
 export async function revokeAuthor(repo: string, n: number): Promise<void> {

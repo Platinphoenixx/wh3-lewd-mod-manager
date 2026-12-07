@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AuthorQuestion, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
-import type { AuthorKeyInfo, AuthorStatus, AuthorWaiting } from '@shared/api'
-import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, similarNames, takeOver, type ModForm } from '@shared/authors'
+import { OTHER_APPS, type AuthorKeyInfo, type AuthorStatus, type AuthorWaiting } from '@shared/api'
+import wh3lmmIcon from './assets/wh3lmm-icon.png'
+import stellarisIcon from './assets/stellaris-icon.png'
+import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, type ModForm } from '@shared/authors'
 import type { Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
@@ -31,14 +33,24 @@ export function useExaltedPreview(): [string, (name: string) => void] {
   }, [])
   return [name, (n) => { localStorage.setItem(PREVIEW_KEY, n); window.dispatchEvent(new Event('exalted-preview')) }]
 }
-export function previewAuthor(catalog: Catalog, name: string): { name: string; color: string; picture?: string; images: string[] } {
+/** The maintainer's own works: the apps themselves. */
+export const MAINTAINER_WORKS = [wh3lmmIcon, ...OTHER_APPS.map((a) => (a.id === 'stellaris' ? stellarisIcon : '')).filter(Boolean)]
+export const PREVIEW_ME = '' // the stored choice for "yourself" (also what nothing chosen means)
+export function previewAuthor(catalog: Catalog, name: string, me?: { login: string; avatar?: string } | null): { name: string; color: string; picture?: string; images: string[] } {
+  if (name === PREVIEW_ME || !name) {
+    if (me) return { name: me.login, color: PREVIEW_COLORS[hashName(me.login) % PREVIEW_COLORS.length], ...(me.avatar ? { picture: me.avatar } : {}), images: MAINTAINER_WORKS }
+    name = catalog.authors?.[0]?.name ?? catalogNames(catalog)[0]?.name ?? 'Mod author'
+  }
   const keyed = authorByName(catalog, name)
   if (keyed) return { ...keyed, images: keyed.images ?? [] }
   const mods = modsOfAuthor(catalog, { id: '', names: [name] })
   const images = [...mods].sort((a, b) => (b.images?.length ?? 0) - (a.images?.length ?? 0)).flatMap((m) => m.images?.slice(0, 1).map((i) => i.url) ?? []).slice(0, 8)
+  return { name, color: PREVIEW_COLORS[hashName(name) % PREVIEW_COLORS.length], images }
+}
+function hashName(name: string): number {
   let h = 0
   for (const c of name) h = (h * 31 + c.codePointAt(0)!) >>> 0
-  return { name, color: PREVIEW_COLORS[h % PREVIEW_COLORS.length], images }
+  return h
 }
 
 const KINDS: Record<string, string> = {
@@ -125,7 +137,9 @@ export function AuthorSettings() {
     setBusy(true)
     try { changed(await f()) } finally { setBusy(false) }
   }
-  const pick = (n: string) => setNames((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n].slice(0, 5)))
+  // The same name with a number ("Kerberos 2") comes along, like in an invite; it can be taken off again.
+  const pick = (n: string) => setNames((l) => (l.includes(n) ? l.filter((x) => x !== n)
+    : [...new Set([...l, n, ...similarNames(all, n).map((s) => s.name)])].slice(0, 5)))
   const suggestions = names.length ? names.flatMap((n) => similarNames(all, n)).filter((x) => !names.includes(x.name)) : []
   return (
     <section>
@@ -200,6 +214,31 @@ export function AuthorSettings() {
 }
 
 /** Settings → Maintainer: invite an author (a key shown once) and see or revoke the keys. */
+/**
+ * Names an author's key does not hold yet: the same name with a number (their mods under it are left out – Kerberos'
+ * ATB, AZR and CL under "Kerberos 2") and names that share their profile page (perhaps a co-author). Added to the same key.
+ */
+function MissingNames({ issue, names, onAdded }: { issue: number; names: string[]; onAdded(): void }) {
+  const data = useData()
+  const { variants, shared } = useMemo(() => relatedNames(data.catalog, names), [data.catalog, names])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  if (!variants.length && !shared.length) return null
+  const add = async (n: string) => {
+    if (!confirm(`Add "${n}" to the key of ${names[0]}? Their mods under that name become theirs too; the key stays the same.`)) return
+    setBusy(true); setError('')
+    try { await window.api.addAuthorNames(issue, [n]); onAdded() } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
+  }
+  const link = (x: { name: string; mods: number }) => <a key={x.name} className={busy ? 'muted' : ''} onClick={() => !busy && add(x.name)}>+ {x.name} ({x.mods})</a>
+  return (
+    <div className="small">
+      {variants.length > 0 && <div className="warn-text">Also listed as: {variants.map(link)} – these mods are not theirs in the app yet</div>}
+      {shared.length > 0 && <div className="muted">Same person? (shares a profile page): {shared.map(link)}</div>}
+      {error && <div className="warn-text">{error}</div>}
+    </div>
+  )
+}
+
 export function InviteAuthors() {
   const data = useData()
   const all = useMemo(() => catalogNames(data.catalog), [data.catalog])
@@ -209,8 +248,17 @@ export function InviteAuthors() {
   const [error, setError] = useState('')
   const load = () => window.api.listAuthorKeys().then(setKeys, (e) => setError((e as Error).message))
   useEffect(() => { void load() }, [])
-  const pick = (n: string) => setNames((l) => (l.includes(n) ? l.filter((x) => x !== n) : [...l, n].slice(0, 5)))
-  const suggestions = names.flatMap((n) => similarNames(all, n)).filter((x) => !names.includes(x.name))
+  // Picking a name brings its other spellings along ("Kerberos" → "Kerberos 2", his LoversLab name): a key for one of
+  // them alone leaves the author's main mods out. Each can be taken off again if it is someone else.
+  const [also, setAlso] = useState<string[]>([])
+  const pick = (n: string) => {
+    if (names.includes(n)) { setNames(names.filter((x) => x !== n)); return }
+    const more = similarNames(all, n).map((s) => s.name).filter((x) => !names.includes(x))
+    setNames([...names, n, ...more].slice(0, 5))
+    setAlso([...also, ...more])
+  }
+  const related = useMemo(() => relatedNames(data.catalog, names), [data.catalog, names])
+  const suggestions = [...related.variants, ...related.shared]
   return (
     <div className="invite-authors">
       <h3 className="sub">Invite a mod author</h3>
@@ -230,6 +278,9 @@ export function InviteAuthors() {
           } catch (e) { setError((e as Error).message) }
         }}>Create author key</button>
       </div>
+      {names.some((n) => also.includes(n)) && (
+        <p className="small">Added as the same person: {names.filter((n) => also.includes(n)).join(', ')} – take a name off (×) if it is someone else.</p>
+      )}
       {suggestions.length > 0 && <p className="small">Same person? {suggestions.map((s) => <a key={s.name} onClick={() => pick(s.name)}>+ {s.name} ({s.mods})</a>)}</p>}
       {made && (
         <p className="small">
@@ -244,7 +295,7 @@ export function InviteAuthors() {
           <tbody>
             {keys.map((k) => (
               <tr key={k.issue} className={k.open ? '' : 'muted'}>
-                <td><b>{k.names.join(' / ')}</b></td>
+                <td><b>{k.names.join(' / ')}</b>{k.open && <MissingNames issue={k.issue} names={k.names} onAdded={load} />}</td>
                 <td>{k.how}</td>
                 <td>{k.since}</td>
                 <td className="right">

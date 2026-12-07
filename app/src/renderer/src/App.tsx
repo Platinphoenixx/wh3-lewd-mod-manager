@@ -71,6 +71,7 @@ export function App() {
   const [focus, setFocus] = useState<AppData['focus']>(null)
   // Maintainers (a working GitHub token in Settings) get the Review tab with what waits for a decision.
   const [maintainer, setMaintainer] = useState<boolean | null>(null) // null while unknown
+  const [maintainerUser, setMaintainerUser] = useState<AppData['maintainerUser']>(null)
   const [exaltedPreview] = useExaltedPreview()
   // Mod authors (an author key in Settings) get the "Your mods" tab.
   const [author, setAuthor] = useState<AuthorStatus | null>(null)
@@ -113,6 +114,7 @@ export function App() {
   useEffect(() => {
     const check = () => window.api.maintainerStatus().then((s) => {
       setMaintainer(s.ok)
+      setMaintainerUser(s.ok && s.login ? { login: s.login, avatar: s.avatar } : null)
       if (s.ok) window.api.reviewList().then((l) => setTabCount('review', l.length ? { n: l.length, title: `${l.length} waiting for review` } : null), () => {})
       else setTabCount('review', null)
     }, () => setMaintainer(false))
@@ -367,8 +369,9 @@ export function App() {
   const exalted = author?.ok && author.author
     ? effective.authors?.find((a) => a.id === author.author!.id) ?? { name: author.author.names[0], color: '#8e1f3a', images: [] as string[] }
     // A maintainer tries the look as an author of their choice (Settings → Look → Preview as).
+    // As themselves by default: their GitHub name and picture, the apps as their works.
     : maintainer && look === 'exalted'
-      ? previewAuthor(effective, exaltedPreview || effective.authors?.[0]?.name || catalogNames(effective)[0]?.name || 'Mod author')
+      ? previewAuthor(effective, exaltedPreview, maintainerUser)
       : null
   // Their colour on the whole look: the banner's cloth and a lighter accent.
   if (exalted) {
@@ -378,7 +381,7 @@ export function App() {
   const data: AppData = {
     catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, openAuthor: setOpenAuthorId
+    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, maintainerUser, openAuthor: setOpenAuthorId
   }
 
   return (

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import type { Preset } from '@catalog/schema'
-import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, similarNames, takeOver, updateNews } from './authors'
+import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, updateNews } from './authors'
 
 const mod = (id: string, extra: Partial<Mod> = {}) =>
   ({ id, name: id, authors: [], kind: 'reskin', summary: 'A summary text.', tags: [], sources: {}, packs: [{ file: `${id}.pack`, from: 'download' }],
@@ -20,6 +20,18 @@ describe('mod authors', () => {
     expect(similarNames(names, 'Kerberos').map((n) => n.name)).toEqual(['Kerberos 2'])
     expect(authorByName(cat, 'KERBEROS 2')?.id).toBe('kerberos')
     expect(authorByName(cat, 'Habu')).toBeNull()
+  })
+
+  it('finds the other names of an author: the same name with a number, and names that share a profile page', () => {
+    const ll = (id: string) => [{ site: 'loverslab' as const, url: `https://www.loverslab.com/profile/${id}-x/` }]
+    const c = catalog([
+      mod('atb', { authors: ['Kerberos 2', 'Habu'], authorPages: [...ll('1140051'), ...ll('77')] }), mod('cl', { authors: ['Kerberos 2'], authorPages: ll('1140051') }),
+      mod('ue', { authors: ['Kerberos'] }), mod('h', { authors: ['Habu'], authorPages: ll('77') }), mod('o', { authors: ['Other'], authorPages: ll('5') })
+    ] as Mod[])
+    const r = relatedNames(c, ['Kerberos'])
+    expect(r.variants.map((x) => x.name)).toEqual(['Kerberos 2'])
+    expect(r.shared.map((x) => x.name)).toEqual(['Habu'])
+    expect(relatedNames(c, ['Kerberos', 'Kerberos 2', 'Habu'])).toEqual({ variants: [], shared: [] })
   })
 
   it('keeps names in other scripts apart', () => {

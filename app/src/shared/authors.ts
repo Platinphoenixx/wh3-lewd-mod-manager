@@ -34,6 +34,32 @@ export function similarNames(all: { name: string; mods: number }[], name: string
   return all.filter((x) => normName(x.name) !== normName(name) && normName(x.name).replace(/\d+$/, '') === core)
 }
 
+/** A Steam, LoversLab or Nexus Mods profile a mod page links (the same person behind several names). */
+const profileOf = (url: string): string | null => {
+  const m = /steamcommunity\.com\/(profiles\/\d+|id\/[^/?#]+)|loverslab\.com\/profile\/(\d+)|nexusmods\.com\/(?:[a-z0-9]+\/)?users\/(\d+)/i.exec(url)
+  return m ? (m[1] ? `steam:${m[1].toLowerCase()}` : m[2] ? `ll:${m[2]}` : `nexus:${m[3]}`) : null
+}
+
+/**
+ * Other names an author may go by. `variants`: the same name with a number ("Kerberos 2", his LoversLab name) – a key
+ * should hold them, so they are taken along. `shared`: names whose mods link the same profile page – only a question
+ * ("Same person?"), since a co-author's or a re-uploader's mods link it too (Habu on ATB, a re-upload of Endo's mod).
+ */
+export function relatedNames(catalog: Catalog, names: string[]): { variants: { name: string; mods: number }[]; shared: { name: string; mods: number }[] } {
+  const all = catalogNames(catalog)
+  const have = new Set(names.map(normName))
+  const variants = names.flatMap((n) => similarNames(all, n)).filter((x, i, l) => !have.has(normName(x.name)) && l.findIndex((y) => y.name === x.name) === i)
+  const taken = new Set([...have, ...variants.map((v) => normName(v.name))])
+  const theirs = (m: Mod) => (m.authors ?? []).some((a) => taken.has(normName(a)))
+  const profiles = new Set(catalog.mods.filter(theirs).flatMap((m) => (m.authorPages ?? []).map((p) => profileOf(p.url)).filter((p): p is string => !!p)))
+  const others = new Set<string>()
+  for (const m of catalog.mods) {
+    if (!(m.authorPages ?? []).some((p) => profiles.has(profileOf(p.url) ?? ''))) continue
+    for (const a of m.authors ?? []) if (!taken.has(normName(a))) others.add(normName(a))
+  }
+  return { variants, shared: all.filter((x) => others.has(normName(x.name))) }
+}
+
 /** The catalog mods of an author (by their names or the build's `makers`). */
 export function modsOfAuthor(catalog: Catalog, author: { id: string; names: string[] }): Mod[] {
   const names = new Set(author.names.map(normName))

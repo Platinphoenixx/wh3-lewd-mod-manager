@@ -134,7 +134,10 @@ community contributions. App UI and catalog texts are English.
     claim their names themselves (Settings → Mod author: a code to put in their Steam profile’s summary or a public Workshop item, the relay
     looks for it there first; LoversLab and Nexus Mods show automatic visitors a challenge page, so authors only there get an invite).
     Spellings of a name count as one, in every script (`normName`: 混沌破龍斩 and 워령 stay apart; an id without Latin letters is
-    `author-<hash>`); similar ones ("Kerberos 2") are offered. With the key the "Your mods" tab shows
+    `author-<hash>`). The same name with a number ("Kerberos 2", his LoversLab name with ATB, AZR and CL) is taken along when a name is
+    picked (invite and claim); names whose mods link the same profile page are only asked ("Same person?": a co-author or a
+    re-uploader links it too) – `relatedNames`, tested. Settings → Maintainer lists every key with the names it lacks; "+ name"
+    adds one to the same key (`addAuthorNames` edits the key's issue; the relay reads the names from it, the apply run takes them over). With the key the "Your mods" tab shows
     quick questions about their mods (`Mod.questions`, yes / no / "I don't know": a requirement only Discord, one player or the wiki names – not the
     Workshop's own required items, the packs or a note quoting the author, and never whether a submod, patch or translation needs the
     campaign or framework it builds on –, which version of a mod with versions it needs, and – only with a reason: a disputed flag, such
@@ -148,7 +151,7 @@ community contributions. App UI and catalog texts are English.
     (`{mod, field}`); closing an edit's issue as not planned undoes it, closing an `author-key` issue revokes the key.
     `Mod.makers`, `Preset.managedBy` ("Managed by …" in Play and Profiles) and `Catalog.authors` (the pages) come from the build.
     "✦ Exalted" next to a name opens the author's page (`AuthorPage`: their banner, words, links, mods, playsets). Only with an
-    author key the app offers the **Exalted** look (a maintainer may try it as any catalog author: Settings → Look → Preview as,
+    author key the app offers the **Exalted** look (a maintainer may try it – by default as themselves: their GitHub name and picture from `/user`, the apps as their works – or as any catalog author: Settings → Look → Preview as,
     `useExaltedPreview`/`previewAuthor`, localStorage `exaltedPreview`; an author without a key is put together from the catalog, no picture) (mocks/b5–b7, `look.tsx` 'exalted', `ExaltedTitle`/`ExaltedBanner`/`ExaltedHero`/
     `ExaltedGallery` in Author.tsx): iron and rivets, parchment scrolls for headings, their war banner in their colour (`--ex-color`,
     `--ex-accent`) with their name set inside the cloth at a fixed width (it never runs past the edges), their picture in a gold

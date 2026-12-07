@@ -22,7 +22,7 @@ import { launchGame } from './launch'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate } from './appUpdate'
-import { accept, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
+import { accept, addAuthorNames, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { subscribeWorkshop, workshopDetails } from './steam'
@@ -227,6 +227,7 @@ ipcMain.handle('maint:flag', async (_e, n: number, decision: FlagDecision, answe
 ipcMain.handle('maint:inviteAuthor', async (_e, names: string[]) => inviteAuthor(await repo(), names))
 ipcMain.handle('maint:authorKeys', async () => listAuthorKeys(await repo()))
 ipcMain.handle('maint:revokeAuthor', async (_e, n: number) => revokeAuthor(await repo(), n))
+ipcMain.handle('maint:addAuthorNames', async (_e, n: number, names: string[]) => addAuthorNames(await repo(), n, names))
 // Mod authors (author.ts): their key, a claim, and what they change.
 ipcMain.handle('author:status', () => authorStatus())
 ipcMain.handle('author:setKey', (_e, k: string) => setAuthorKey(k))
