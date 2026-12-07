@@ -231,7 +231,7 @@ export interface ReviewItem {
   body: string
   created: string
   url: string
-  /** Its label: setup, new-mod, feedback, rule or correction. */
+  /** Its label: flag, setup, hint, fix, translation, new-mod, feedback, rule or correction. */
   kind: string
 }
 
@@ -296,6 +296,8 @@ export interface Api {
   saveTranslationDraft(language: string, strings: Record<string, string>): Promise<void>
   /** Sends a translation (all or part of the texts) to the maintainers through the relay. */
   sendTranslation(t: { language: string; name: string; strings: Record<string, string> }): Promise<RelayResult>
+  /** A sent translation as the relay keeps it (for the Review tab); null when it cannot be read. */
+  sentTranslation(id: string): Promise<TranslationFile | null>
   /** Opens a folder picker; returns the chosen path or null. */
   pickFolder(title?: string): Promise<string | null>
   /** The files in the player's source folders (cached; force = look again). */

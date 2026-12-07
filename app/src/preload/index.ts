@@ -21,6 +21,7 @@ const api: Api = {
   translationDraft: (language) => ipcRenderer.invoke('i18n:draft', language),
   saveTranslationDraft: (language, strings) => ipcRenderer.invoke('i18n:saveDraft', language, strings),
   sendTranslation: (t) => ipcRenderer.invoke('relay:translation', t),
+  sentTranslation: (id) => ipcRenderer.invoke('relay:getTranslation', id),
   pickFolder: (title) => ipcRenderer.invoke('dialog:pickFolder', title),
   localFiles: (force) => ipcRenderer.invoke('local:files', force),
   installLocal: (items) => ipcRenderer.invoke('local:install', items),

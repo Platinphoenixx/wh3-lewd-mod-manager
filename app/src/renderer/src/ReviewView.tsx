@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import type { FlagDecision, ReviewItem } from '@shared/api'
 import { useData } from './data'
-import { t } from './i18n'
+import { t, tn } from './i18n'
 
-const KIND: Record<string, string> = { flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
+const KIND: Record<string, string> = { flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
 const REASONS = [
   'Own mods other players cannot get',
   'Duplicate of an existing setup or entry',
@@ -22,7 +22,7 @@ interface FlagReport { why: string; text: string; link?: string; far?: string; g
 const FLAG_WHY: Record<string, string> = { works: 'They work together', outdated: 'It is out of date', reason: 'The reason or source is wrong', other: 'Something else' }
 
 /** The ```json block the app puts into every issue it creates (type, ids, and for a setup the whole list). */
-function block(body: string): { setup?: SharedList; title?: string; says?: string; source?: string; reports?: FlagReport[] } | null {
+function block(body: string): { translationId?: string; setup?: SharedList; title?: string; says?: string; source?: string; reports?: FlagReport[] } | null {
   const m = /```json\s*(\{[\s\S]*?\})\s*```/.exec(body)
   try { return m ? JSON.parse(m[1]) : null } catch { return null }
 }
@@ -106,7 +106,8 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
             <h2>{item.title.replace(/^(Setup|Flag|Hint): /, '')}</h2>
             {item.kind === 'flag' && <FlagDetails item={block(item.body)} />}
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
-            {item.kind !== 'flag' && !(item.kind === 'setup' && block(item.body)?.setup) && (
+            {item.kind === 'translation' && <TranslationDetails id={block(item.body)?.translationId} />}
+            {item.kind !== 'flag' && item.kind !== 'translation' && !(item.kind === 'setup' && block(item.body)?.setup) && (
               <div className="markdown"><Markdown>{item.body.replace(/```json[\s\S]*?```/, '')}</Markdown></div>
             )}
             {item.kind === 'flag' && (
@@ -129,7 +130,7 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
               </div>
             )}
             {item.kind !== 'flag' && <div className="review-decide">
-              <button className="primary" disabled={busy} onClick={() => void decide(true)}>{item.kind === 'setup' ? t('Accept: mark it as reviewed') : item.kind === 'hint' ? t('Accept: mark it as checked') : item.kind === 'fix' ? t('Accept: offer the fix in the app') : t('Accept: add it to the catalog')}</button>
+              <button className="primary" disabled={busy} onClick={() => void decide(true)}>{item.kind === 'setup' ? t('Accept: mark it as reviewed') : item.kind === 'hint' ? t('Accept: mark it as checked') : item.kind === 'fix' ? t('Accept: offer the fix in the app') : item.kind === 'translation' ? t('Accept: add it to the language file') : t('Accept: add it to the catalog')}</button>
               <select value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">{t('Reject because…')}</option>
                 {REASONS.map((r) => <option key={r} value={r}>{t(r)}</option>)}
@@ -143,6 +144,34 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
         )}
       </div>
     </div>
+  )
+}
+
+/**
+ * A sent translation, every text (the issue shows a sample). Marked: texts left as the English, and texts with a link or
+ * an address in them – the app shows translations as plain text, but nobody should advertise through them.
+ */
+function TranslationDetails({ id }: { id?: string }) {
+  const [tr, setTr] = useState<{ language: string; name: string; strings: Record<string, string> } | null | undefined>(undefined)
+  const [only, setOnly] = useState(true)
+  useEffect(() => { if (id) void window.api.sentTranslation(id).then(setTr) }, [id])
+  if (!id) return <p className="warn-text">{t('This issue has no readable data.')}</p>
+  if (tr === undefined) return <p className="muted">{t('Loading…')}</p>
+  if (!tr) return <p className="warn-text">{t('The relay does not have this translation (any more).')}</p>
+  const odd = (en: string, s: string) => s.trim() === en.trim() || /https?:|www\.|\.com\b|discord\.gg|@/i.test(s)
+  const rows = Object.entries(tr.strings)
+  const shown = only ? rows.filter(([en, s]) => odd(en, s)) : rows
+  return (
+    <>
+      <p>{tr.name} ({tr.language}) · {tn(rows.length, '{n} text', '{n} texts')}</p>
+      <label className="toggle"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} /> {t('Only texts worth a look (same as the English, links, addresses)')}</label>
+      {!shown.length && <p className="ok-text small">{t('Nothing odd.')}</p>}
+      <div className="tr-rows">
+        {shown.slice(0, 400).map(([en, s]) => (
+          <div key={en} className="tr-row"><div className="tr-en">{en}</div><div className={odd(en, s) ? 'warn-text' : ''}>{s}</div></div>
+        ))}
+      </div>
+    </>
   )
 }
 

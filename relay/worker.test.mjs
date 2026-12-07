@@ -212,8 +212,8 @@ assert.deepEqual(issues.at(-1).labels, ['translation'])
 assert.ok(issues.at(-1).body.includes('Zeile \\| Rohr'))
 const trBlock = JSON.parse(/```json\n(.*)\n```/.exec(issues.at(-1).body)[1])
 assert.deepEqual([trBlock.type, trBlock.language, trBlock.count, trBlock.translationId], ['translation', 'de', 3, sentTr.id])
-assert.equal((await call('GET', `/translation?id=${sentTr.id}`)).status, 401)
-const got = (await (await call('GET', `/translation?id=${sentTr.id}`, null, { authorization: 'Bearer export' })).json()).translation
+assert.equal((await call('GET', '/translation?id=nothex')).status, 400)
+const got = (await (await call('GET', `/translation?id=${sentTr.id}`)).json()).translation
 assert.deepEqual(got.strings, { 'Who will you play?': 'Wen spielst du?', '{n} mods to get': '{n} Mods zu holen', 'Line | pipe': 'Zeile | Rohr' })
 assert.equal(got.by, undefined)
 assert.equal((await t4('POST', '/translation', { installId: 'install-x', language: 'de; drop', name: 'X', strings: { a: 'b' } })).status, 400)

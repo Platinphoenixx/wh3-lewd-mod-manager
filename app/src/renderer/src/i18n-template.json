@@ -426,6 +426,12 @@
   "{n} switched off (not loaded or installed)": [
    "ProfileEditor.tsx"
   ],
+  "{n} text": [
+   "ReviewView.tsx"
+  ],
+  "{n} texts": [
+   "ReviewView.tsx"
+  ],
   "{n} waiting for review": [
    "App.tsx"
   ],
@@ -647,6 +653,9 @@
    "ReviewView.tsx"
   ],
   "Accept: add it to the catalog": [
+   "ReviewView.tsx"
+  ],
+  "Accept: add it to the language file": [
    "ReviewView.tsx"
   ],
   "Accept: mark it as checked": [
@@ -2297,6 +2306,7 @@
   ],
   "Loading…": [
    "ModActions.tsx",
+   "ReviewView.tsx",
    "Translate.tsx"
   ],
   "loads above": [
@@ -2965,6 +2975,9 @@
   "Nothing more to suggest.": [
    "Suggestions.tsx"
   ],
+  "Nothing odd.": [
+   "ReviewView.tsx"
+  ],
   "Nothing to decide.": [
    "ReviewView.tsx"
   ],
@@ -3018,6 +3031,9 @@
   ],
   "Only on this PC. Authors without a key have no picture yet.": [
    "look.tsx"
+  ],
+  "Only texts worth a look (same as the English, links, addresses)": [
+   "ReviewView.tsx"
   ],
   "Only this text and a random id of this installation are sent. From 3 players on, the catalog shows the stop as a known problem of the mod.": [
    "ProfileEditor.tsx"
@@ -4218,6 +4234,9 @@
    "FlagDialog.tsx",
    "Hints.tsx"
   ],
+  "The relay does not have this translation (any more).": [
+   "ReviewView.tsx"
+  ],
   "The rule stays, with a new reason.": [
    "ReviewView.tsx"
   ],
@@ -4354,7 +4373,8 @@
   "Translation": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ReviewView.tsx"
   ],
   "Translations": [
    "CatalogView.tsx",

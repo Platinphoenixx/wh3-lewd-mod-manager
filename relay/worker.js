@@ -21,7 +21,8 @@
  *   POST /hint/edit      the install that wrote a hint changes its text or deletes it
  *   POST /translation    the app's words in another language (all or part of them) → stored in KV and filed as a GitHub
  *                       issue (label translation); a maintainer's accept merges it into translations/<language>.json
- *   GET  /translation?id=…  one sent translation, for the run that applies it (Authorization: Bearer EXPORT_TOKEN)
+ *   GET  /translation?id=…  one sent translation: for the maintainers' Review tab and the run that applies it (public by
+ *                       its id, which only its public issue names; it becomes public once accepted anyway)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
@@ -529,7 +530,6 @@ async function translation(request, env) {
 }
 
 async function exportTranslation(request, env, url) {
-  if (!allowed(request, env)) return json({ ok: false, message: 'Not allowed' }, 401)
   const id = url.searchParams.get('id') ?? ''
   if (!TR_ID.test(id)) throw new UserError('Unknown translation.')
   const raw = await env.REPORTS.get(`translation:${id}`)

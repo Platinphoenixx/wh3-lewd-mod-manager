@@ -126,9 +126,19 @@ for (const f of [...files(src), ...files(join(app, 'src', 'shared'))]) {
 }
 
 const strings = Object.fromEntries([...texts.keys()].sort((a, b) => a.localeCompare(b)).map((k) => [k, [...texts.get(k)].sort()]))
-writeFileSync(join(src, 'i18n-template.json'), JSON.stringify({ strings }, null, 1) + '\n')
+const bundled = JSON.stringify({ strings }, null, 1) + '\n'
 const repo = join(app, '..', 'translations')
+const listed = JSON.stringify({ strings: Object.fromEntries(Object.keys(strings).map((k) => [k, ''])) }, null, 1) + '\n'
+// --check (npm test): only says whether the files are current, so a changed text cannot ship without its template.
+if (process.argv.includes('--check')) {
+  const read = (f) => { try { return readFileSync(f, 'utf8').replace(/\r\n/g, '\n') } catch { return '' } }
+  const stale = read(join(src, 'i18n-template.json')) !== bundled || read(join(repo, 'template.json')) !== listed
+  if (stale) console.log('The text templates are out of date: run node scripts/i18n-template.mjs')
+  if (dynamic.length) console.log(`Texts not found:\n${dynamic.join('\n')}`)
+  process.exit(stale || dynamic.length ? 1 : 0)
+}
+writeFileSync(join(src, 'i18n-template.json'), bundled)
 mkdirSync(repo, { recursive: true })
-writeFileSync(join(repo, 'template.json'), JSON.stringify({ strings: Object.fromEntries(Object.keys(strings).map((k) => [k, ''])) }, null, 1) + '\n')
+writeFileSync(join(repo, 'template.json'), listed)
 console.log(`${texts.size} texts`)
 if (dynamic.length) console.log(`\nTexts not found (mark() them where they are defined, or check by hand):\n${dynamic.join('\n')}`)

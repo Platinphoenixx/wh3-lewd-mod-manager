@@ -351,6 +351,16 @@ ipcMain.handle('i18n:list', async () => translationList((await getSettings()).ca
 ipcMain.handle('i18n:get', async (_e, language: string, fresh?: boolean) => translationFile(language, (await getSettings()).catalogUrl, fresh))
 ipcMain.handle('i18n:draft', (_e, language: string) => translationDraft(language))
 ipcMain.handle('i18n:saveDraft', (_e, language: string, strings: Record<string, string>) => saveTranslationDraft(language, strings))
+ipcMain.handle('relay:getTranslation', async (_e, id: string) => {
+  if (!/^[a-f0-9]{12}$/.test(id)) return null
+  const base = ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, '')
+  try {
+    const r = (await (await net.fetch(`${base}/translation?id=${id}`)).json()) as { ok?: boolean; translation?: { language: string; name: string; strings: Record<string, string> } }
+    return r.ok && r.translation ? { language: r.translation.language, name: r.translation.name, strings: r.translation.strings } : null
+  } catch {
+    return null
+  }
+})
 ipcMain.handle('relay:translation', async (_e, t: { language: string; name: string; strings: Record<string, string> }) =>
   relay('/translation', { ...t, app: app.getVersion(), installId: await installId() }))
 ipcMain.handle('dialog:pickFolder', async (_e, title?: string) => {
