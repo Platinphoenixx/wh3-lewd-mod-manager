@@ -11,7 +11,7 @@ import {
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
-import { ModCover } from './ModCover'
+import { bigImages, ModCover } from './ModCover'
 import { ImportDialog } from './ImportDialog'
 import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
@@ -142,12 +142,6 @@ function Roster({ subjects, selected, query, search, onSelect }: { subjects: Sub
       )}
     </aside>
   )
-}
-
-/** The big pictures of a subject's mods: full images first (the cover's thumbnail only as a fallback). */
-function bigImages(mods: (Mod | undefined)[]): string[] {
-  return [...new Set(mods.flatMap((m) => [...(m?.images ?? [])].filter((i) => i.kind !== 'loadorder')
-    .sort((a, b) => Number(b.kind === 'cover') - Number(a.kind === 'cover')).flatMap((i) => [i.url, i.thumb]).filter((u): u is string => !!u)))]
 }
 
 /** Middle: the character's picture with the name plate. */

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Preset } from '@catalog/schema'
+import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey } from '@shared/match'
 import { activeProfile, baseKeys, candidates, dependentsOf, everythingOn, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
 import { KIND_LABEL, useData } from './data'
-import { ModCover, withParents } from './ModCover'
+import { BigArt, ModCover, withParents } from './ModCover'
+import { t as tr, tn } from './i18n'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
@@ -134,14 +135,18 @@ function ProfileName({ name, onSave }: { name: string; onSave(name: string): voi
   )
 }
 
-export function ProfileEditor({ profile, preset, onChange, onDelete }: {
+export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete }: {
   profile: Profile; preset: Preset; onChange(p: Profile): void; onDelete(): void
+  /** The playset's mods with pictures, for the picture behind its title. */
+  cover?: (Mod | undefined)[]
 }) {
   const data = useData()
   // Steps: 1 choices, 2 install, 3 load order & play; "credits" is the Made by list. Without a choice the
   // profile opens where there is something to do: install while mods are missing, else load order & play.
   // An imported list also has Check (what the catalog would warn about) and Ideas (what fits it).
   type View = 'choices' | 'install' | 'order' | 'credits' | 'check' | 'ideas'
+  // The row picked in the load order: its details stand on the right.
+  const [picked, setPicked] = useState<string | null>(null)
   const [chosenView, setView] = useNavState<View | null>('profile.view', () => {
     const m = location.hash.match(/-(choices|options|install|order|credits|check|ideas)$/)
     return m ? (m[1] === 'options' ? 'choices' : (m[1] as View)) : null
@@ -618,48 +623,49 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
 
   return (
     <div className="profile-editor">
-      <div className="profile-head">
-        <ProfileName name={profile.name} onSave={(name) => onChange({ ...profile, name })} />
-        <span className="muted small">based on “{preset.name}”</span>
-        <span className="badge">{baseCount} from template</span>
-        <span className="badge ok">{active.extras.length} switched on</span>
-        <span className="badge">{order.length} mods total</span>
-        {offCount > 0 && <span className="badge">{offCount} switched off</span>}
-        <div className="profile-actions">
-          <button className="primary play" onClick={play} disabled={!data.scan?.gamePath}>
-            ▶ Play{notReady.length ? ` (${notReady.length} missing)` : ''}
-          </button>
-          <button title="Other players can install it from the Play page" onClick={() => setSharing(true)}>Share…</button>
-          <button className="danger-btn" onClick={() => confirm(`Delete profile “${profile.name}”?`) && onDelete()}>Delete</button>
+      <div className="ps-top">
+        <BigArt mods={cover} />
+        <div className="ps-title">
+          <div className="kicker">{tr('Your playset')}</div>
+          <ProfileName name={profile.name} onSave={(name) => onChange({ ...profile, name })} />
+          <div className="ps-stats">
+            <span>{tn(order.length, '{n} mod', '{n} mods')}</span>
+            {notReady.length ? <span className="warn-text">{tn(notReady.length, '{n} not installed', '{n} not installed')}</span> : <span className="ok-text">{tr('All installed')}</span>}
+            <span>{tr('Built on {name}', { name: preset.name })}</span>
+            {active.extras.length > 0 && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
+            {offCount > 0 && <span>{tn(offCount, '{n} switched off', '{n} switched off')}</span>}
+          </div>
+        </div>
+        <div className="ps-actions">
+          <button className="btn" title={tr('Other players can install it from Campaigns')} onClick={() => setSharing(true)}>{tr('Share')}</button>
+          <button className="btn" onClick={() => confirm(tr('Delete the playset “{name}”?', { name: profile.name })) && onDelete()}>{tr('Delete')}</button>
+          <button className="btn primary big play" onClick={play} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
         </div>
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
       <PlaysetChanged profile={profile} onChange={onChange} />
-      {profile.imported && <p className="small muted">Imported from {profile.imported.source} on {profile.imported.at.slice(0, 10)}, with its load order and packs. Closest template: {preset.name}.</p>}
-      <nav className="subtabs steps">
-        <button className={view === 'choices' ? 'active' : ''} onClick={() => goTo('choices')}>
-          1 · Choices{!imported && toDecide.length > 0 && <span className="muted"> ({toDecide.length} to decide)</span>}
+      {profile.imported && <p className="small muted">{tr('Imported from {source} on {date}, with its load order and packs.', { source: profile.imported.source, date: profile.imported.at.slice(0, 10) })}</p>}
+      <nav className="ps-tabs">
+        <button className={view === 'choices' ? 'on' : ''} onClick={() => goTo('choices')}>
+          {tr('Choices')}{!imported && toDecide.length > 0 && <small>{tr('{n} open', { n: toDecide.length })}</small>}
         </button>
-        <button className={view === 'install' ? 'active' : ''} onClick={() => goTo('install')}>
-          2 · Install{incomplete.size > 0 && <span className="muted"> ({incomplete.size} missing)</span>}
+        <button className={view === 'install' ? 'on' : ''} onClick={() => goTo('install')}>
+          {tr('Install')}<small>{incomplete.size > 0 ? tr('{n} missing', { n: incomplete.size }) : tr('done')}</small>
         </button>
-        <button className={view === 'order' ? 'active' : ''} onClick={() => goTo('order')}>3 · Load order &amp; play</button>
-        {imported && <button className={view === 'check' ? 'active' : ''} onClick={() => goTo('check')}>Check ({openPoints.length})</button>}
-        {imported && <button className={view === 'ideas' ? 'active' : ''} onClick={() => goTo('ideas')}>Ideas ({ideaCount})</button>}
+        <button className={view === 'order' ? 'on' : ''} onClick={() => goTo('order')}>{tr('Load order')}</button>
+        {imported && <button className={view === 'check' ? 'on' : ''} onClick={() => goTo('check')}>{tr('Check')}<small>{openPoints.length}</small></button>}
+        {imported && <button className={view === 'ideas' ? 'on' : ''} onClick={() => goTo('ideas')}>{tr('Ideas')}<small>{ideaCount}</small></button>}
         <span className="spacer" />
-        <button className={view === 'credits' ? 'active' : ''} onClick={() => goTo('credits')}>Made by</button>
+        <button className={view === 'credits' ? 'on' : ''} onClick={() => goTo('credits')}>{tr('Made by')}</button>
       </nav>
       {(view === 'choices' || view === 'install' || view === 'order') && (
         <div className="profile-find">
-          <input placeholder="Find a mod in this profile – name or pack file" value={query} onChange={(e) => setQuery(e.target.value)}
+          <input placeholder={tr('Find in this playset – name or pack file')} value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setQuery('')} />
           {q && <span className="small muted">{findCount} · <a onClick={() => setQuery('')}>Clear</a></span>}
         </div>
       )}
-      <p className="small muted">
-        {imported ? 'Your list stays as it is until you change something; every step can be revisited, and the profile is saved as you go.' : 'Three steps: decide the optional parts, install what is missing, then press Play. Every step can be revisited; the profile is saved as you go.'}
-      </p>
       {!imported && preset.phaseNote && <p className="callout">{preset.phaseNote}</p>}
       {!imported && resolved.notes.length > 0 && (
         <details className="callout small">
@@ -765,7 +771,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
               </section>
             )
           })}
-          <p className="step-next"><button onClick={() => goTo('install')}>Next: 2 · Install →</button></p>
+          <p className="step-next"><button className="btn" onClick={() => goTo('install')}>{tr('Next: Install')} →</button></p>
         </>
       )}
 
@@ -773,7 +779,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
         <section>
           <GameSettingsBox mods={loadedMods} />
           <InstallPanel missing={q ? missingEntries.filter((e) => hit(e.key, e.name)) : missingEntries} characters={preset.playAs} fixes={usedFixes} />
-          <p className="step-next"><button onClick={() => goTo('order')}>Next: 3 · Load order &amp; play →</button></p>
+          <p className="step-next"><button className="btn" onClick={() => goTo('order')}>{tr('Next: Load order')} →</button></p>
         </section>
       )}
 
@@ -812,18 +818,14 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
               Many still work; if the game crashes, check these first (marked below).
             </p>
           )}
-          <p className="small muted">
-            Top = highest priority (its files win over the mods below). {imported
-              ? 'Your list keeps its order; mods you add later are placed by their load-order rules.'
-              : 'Template mods keep the tested community order; switched-on mods are placed by their load-order rules; your own mods by what their packs contain – move them with ↑ ↓ if you know better.'}
-          </p>
           <p className="small order-summary">
-            <span><b>{order.length}</b> of {orderAll.length} mods on</span>
+            <span><b>{order.length}</b> of {orderAll.length} mods on · <span className="muted">{tr('Higher in the list wins')}</span></span>
             {offCount > 0 && <>
               <span className="muted">{offCount} switched off – they stay in the list and are not loaded or installed</span>
               <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [] })}>Switch all on</button>
             </>}
           </p>
+          <div className="order-layout">
           <table className="entries">
             <tbody>
               {orderAll.filter((o) => hit(o.key, o.name)).map((o) => {
@@ -832,13 +834,15 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                 const isInstalled = installed.has(o.key) && !incomplete.has(o.key)
                 const ask = asking?.key === o.key ? asking : null
                 return (
-                  <tr key={o.key} className={`${!on ? 'off' : isInstalled ? 'state-installed' : 'state-missing'}${ask ? ' ask' : ''}${on && stopOn && dbStop?.key === o.key ? ' stopped' : ''}`}>
+                  <tr key={o.key} className={`${!on ? 'off' : isInstalled ? 'state-installed' : 'state-missing'}${ask ? ' ask' : ''}${on && stopOn && dbStop?.key === o.key ? ' stopped' : ''}${picked === o.key ? ' picked' : ''}`}
+                    onClick={(ev) => { if (!(ev.target as HTMLElement).closest('button, a, select')) setPicked(o.key) }}>
                     <td className="sw">
                       <button className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on}
                         title={on ? 'Loaded – switch off to leave it out of the game' : e?.origin === 'dependency' ? `Comes with ${e.requiredBy} – switch on with it` : 'Switched off – not loaded'}
                         onClick={() => switchOne(o.key)} />
                     </td>
                     <td className="num">{on ? loadedKeys.indexOf(o.key) + 1 : ''}</td>
+                    <td className="thumb">{(() => { const m = 'mod' in parseTargetKey(o.key) ? data.index.mods.get((parseTargetKey(o.key) as { mod: string }).mod) : undefined; return <ModCover mods={m ? withParents(data.index.mods, m) : []} placeholder={o.name.slice(0, 1)} /> })()}</td>
                     <td>
                       {'mod' in parseTargetKey(o.key) ? <a onClick={() => data.openMod((parseTargetKey(o.key) as { mod: string }).mod)}>{o.name}</a> : o.name}
                       {e?.pack && <div className="small muted">{e.pack}</div>}
@@ -889,11 +893,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
                       )}
                     </td>
                     <td>
-                      {o.own ? (
-                        <span className="badge own">your mod{o.own.pinned ? ', placed by you' : ''}</span>
-                      ) : (
-                        <span className={`badge origin-${e?.origin}`}>{e?.origin === 'base' ? 'template' : e?.origin === 'extra' ? 'switched on' : `needed by ${e?.requiredBy}`}</span>
-                      )}
+                      <span className={`who${o.own || e?.origin === 'extra' ? ' you' : ''}`}>{o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                     </td>
                     <td className="state">{!on ? 'off – not loaded' : isInstalled ? 'installed' : goneMod(o.key) ? 'gone' : 'not installed'}</td>
                     <td className="row-actions">
@@ -912,13 +912,44 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
               })}
             </tbody>
           </table>
+          {(() => {
+            const o = orderAll.find((x) => x.key === picked) ?? orderAll[0]
+            if (!o) return null
+            const e = byKeyAll.get(o.key)
+            const on = isOn(o.key)
+            const tk = parseTargetKey(o.key)
+            const m = 'mod' in tk ? data.index.mods.get(tk.mod) : undefined
+            const isInstalled = installed.has(o.key) && !incomplete.has(o.key)
+            const needs = dependentsOf(data.index, order.map((x) => x.key), o.key)
+            return (
+              <aside className="order-side">
+                <div className="kicker">{tr('Selected')}</div>
+                <div className="pic"><BigArt mods={m ? withParents(data.index.mods, m) : []} /></div>
+                <h3 className="fd">{o.name}</h3>
+                <div className="by">{[m?.authors[0], m && KIND_LABEL[m.kind]].filter(Boolean).join(' · ')}</div>
+                <div className="kv2">
+                  <span>{tr('Why here')}</span><span>{o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
+                  {needs.length > 0 && <><span>{tr('Needed by')}</span><span>{needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</span></>}
+                  {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
+                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
+                </div>
+                <div className="btns">
+                  {o.own && <><button className="btn" onClick={() => move(o.key, -1)}>↑ {tr('Up')}</button><button className="btn" onClick={() => move(o.key, 1)}>↓ {tr('Down')}</button></>}
+                  <button className="btn" onClick={() => switchOne(o.key)}>{on ? tr('Switch off') : tr('Switch on')}</button>
+                  {(e?.origin === 'extra' || o.own) && <button className="btn ghost" onClick={() => toggleExtra(o.key)}>{tr('Remove')}</button>}
+                  {m && <button className="btn ghost" onClick={() => data.openMod(m.id)}>{tr('Mod page')} ›</button>}
+                </div>
+              </aside>
+            )
+          })()}
+          </div>
           <h3>Overlaps in this load order</h3>
           <ConflictList
             paths={[...new Set(order.flatMap((o) => o.paths))]}
             orderNote="Installed mods of this profile, compared in the order above: the higher mod's files are the ones the game uses."
           />
           <p className="step-next">
-            <button className="primary" onClick={play} disabled={!data.scan?.gamePath}>▶ Play with this load order</button>
+            <button className="btn primary big play" onClick={play} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
           </p>
         </section>
       )}

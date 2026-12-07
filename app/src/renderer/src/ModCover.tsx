@@ -29,3 +29,16 @@ export function ModCover({ mods, placeholder, onClick }: { mods: (Mod | undefine
   if (i >= urls.length) return <span className="placeholder" onClick={onClick}>{placeholder ?? ''}</span>
   return <img src={urls[i]} loading="lazy" referrerPolicy="no-referrer" onError={() => setI(i + 1)} onClick={onClick} />
 }
+
+/** The big pictures of some mods (a character's, a playset's): full images first, a thumbnail only as a fallback. */
+export function bigImages(mods: (Mod | undefined)[]): string[] {
+  return [...new Set(mods.flatMap((x) => [...(x?.images ?? [])].filter((i) => i.kind !== 'loadorder')
+    .sort((a, b) => Number(b.kind === 'cover') - Number(a.kind === 'cover')).flatMap((i) => [i.url, i.thumb]).filter((u): u is string => !!u)))]
+}
+
+/** A big picture that tries the next one when one does not load (behind a page's title). */
+export function BigArt({ mods }: { mods: (Mod | undefined)[] }) {
+  const urls = bigImages(mods)
+  const [i, setI] = useState(0)
+  return i < urls.length ? <img key={urls[i]} className="art" src={urls[i]} referrerPolicy="no-referrer" onError={() => setI(i + 1)} /> : null
+}

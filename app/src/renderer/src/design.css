@@ -201,3 +201,69 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .get-tile small.ok-text { color: var(--ok); }
 /* Cormorant writes old-style figures ("6o"): numbers stand upright everywhere. */
 h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-nums; }
+
+/* ── Playsets ────────────────────────────────────────────────────────────────────────── */
+.camp.playsets { grid-template-columns: 290px minmax(0, 1fr); }
+.roster-group-row { display: flex; align-items: center; justify-content: space-between; }
+.roster-group-row select { font: 600 12px var(--fb); letter-spacing: 0; text-transform: none; background: var(--bg); color: var(--text-2); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: 4px; padding: 2px 4px; }
+.roster-note { padding: 0 18px; margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
+.roster-item.dragging { opacity: .5; }
+.playset-main { padding: 0 0 40px; }
+.playset-main > .profile-editor > *:not(.ps-top):not(.ps-tabs) { margin-left: 28px; margin-right: 28px; }
+.ps-top { position: relative; height: 178px; overflow: hidden; display: flex; align-items: flex-end; padding: 0 28px 20px; }
+.ps-top > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.ps-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 25%, rgba(0, 0, 0, .35) 75%, var(--bg)), linear-gradient(0deg, var(--bg), transparent 70%); }
+.ps-title { position: relative; z-index: 2; min-width: 0; flex: 1; }
+.ps-title .kicker { color: var(--accent); }
+.ps-title .profile-name { font-family: var(--fd); font-weight: 700; font-size: 38px; color: var(--text); background: transparent; border: 0; padding: 2px 0; margin: 2px 0 4px; width: 100%; max-width: 760px; outline: none; }
+.ps-title .profile-name:focus { box-shadow: 0 1px 0 var(--accent); }
+.ps-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--text-2); font-size: 13.5px; }
+.ps-actions { position: absolute; z-index: 3; right: 28px; top: 20px; display: flex; gap: 8px; align-items: center; }
+.ps-tabs { display: flex; gap: 4px; padding: 0 22px; box-shadow: inset 0 -1px 0 var(--edge); margin-bottom: 16px; }
+.ps-tabs button { background: none; border: 0; border-radius: 0; padding: 12px 14px; color: var(--muted); font-weight: 600; font-size: 14px; position: relative; cursor: pointer; }
+.ps-tabs button small { font-weight: 500; margin-left: 7px; font-size: 12px; }
+.ps-tabs button:hover { color: var(--text); }
+.ps-tabs button.on { color: var(--text); }
+.ps-tabs button.on::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); }
+.ps-tabs .spacer { flex: 1; }
+.profile-find input { background: var(--panel); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--radius); padding: 9px 12px; color: var(--text); width: 340px; }
+/* load order: rows with pictures, the picked one's details on the right */
+.order-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+.order-layout table.entries { width: 100%; border-collapse: separate; border-spacing: 0 3px; }
+.order-layout table.entries tr { background: var(--panel); cursor: pointer; }
+.order-layout table.entries tr:hover { background: var(--panel-2); }
+.order-layout table.entries tr.picked { background: var(--sel); }
+.order-layout table.entries td { padding: 6px 8px; border: 0; vertical-align: middle; }
+.order-layout table.entries td:first-child { border-radius: 6px 0 0 6px; }
+.order-layout table.entries td:last-child { border-radius: 0 6px 6px 0; }
+.order-layout td.thumb { width: 40px; }
+.order-layout td.thumb img, .order-layout td.thumb .placeholder { width: 38px; height: 38px; border-radius: 5px; object-fit: cover; display: grid; place-items: center; background: var(--hover); color: var(--muted); font-family: var(--fd); }
+.order-layout td.num { color: var(--muted); font-size: 12.5px; text-align: right; width: 28px; font-variant-numeric: tabular-nums; }
+.order-layout td a { color: var(--text); font-weight: 600; }
+.order-layout .who { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.order-layout .who.you { color: var(--accent-2); }
+.order-layout td.state { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.order-layout tr.state-installed td.state { color: var(--ok); }
+.order-layout tr.off td a, .order-layout tr.off td.thumb { opacity: .45; }
+.order-side { position: sticky; top: 0; background: var(--panel); border-radius: 10px; padding: 18px; box-shadow: inset 0 0 0 1px var(--edge); }
+.order-side .pic { height: 160px; border-radius: 8px; overflow: hidden; margin: 10px 0 12px; background: var(--hover); }
+.order-side .pic img { width: 100%; height: 100%; object-fit: cover; }
+.order-side h3 { font-size: 20px; margin: 0 0 4px; line-height: 1.2; }
+.order-side .by { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+.order-side .kv2 { display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; font-size: 13px; margin-bottom: 14px; }
+.order-side .kv2 span:nth-child(odd) { color: var(--muted); }
+.order-side .kv2 .file { overflow-wrap: anywhere; color: var(--text-2); }
+.order-side .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.order-side .btns .btn { padding: 7px 12px; font-size: 13px; }
+/* the switch in the list, in the look's colour */
+.switch.on { background: var(--prim) !important; box-shadow: 0 0 10px var(--glow); }
+.order-layout table.entries { table-layout: fixed; }
+.order-layout table.entries td.sw { width: 46px; }
+.order-layout table.entries td.num { width: 32px; }
+.order-layout table.entries td.thumb { width: 54px; }
+.order-layout table.entries td:nth-child(5) { width: 128px; }
+.order-layout table.entries td.state { width: 84px; }
+.order-layout table.entries td.row-actions { width: 70px; white-space: nowrap; }
+.order-layout table.entries td:nth-child(4) { overflow: hidden; }
+.order-layout table.entries td:nth-child(4) .small { overflow: hidden; text-overflow: ellipsis; }
+.order-layout .who { white-space: normal; }
