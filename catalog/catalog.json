@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T14:02:49+00:00",
+  "generatedAt": "2026-12-07T14:29:36+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-01T10:43:51+00:00",
+      "fetchedAt": "2026-12-07T14:29:21+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -8261,7 +8261,10 @@
         ]
       },
       "changesData": true,
-      "confirmed": "2026-11-16"
+      "confirmed": "2026-11-16",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "nx-137",
@@ -17513,7 +17516,10 @@
       "recommendedFor": "Alarielle, Morathi and N'Kari runs according to the KPW guides (listed there as non-optional).",
       "updated": "2026-09-24",
       "changesData": true,
-      "confirmed": "2026-11-16"
+      "confirmed": "2026-11-16",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "ll-24263",
@@ -38769,7 +38775,10 @@
       ],
       "updated": "2023-10-23",
       "changesData": true,
-      "confirmed": "2026-11-15"
+      "confirmed": "2026-11-15",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "dc-miao-ying-vs-slaanesh-start-positions-ie",
@@ -38832,7 +38841,10 @@
       ],
       "updated": "2025-04-15",
       "changesData": true,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "ll-40114",
@@ -54845,7 +54857,10 @@
         ],
         "note": "Order as in the tested lists for mods that change the same files."
       },
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "kerberos"
+      ]
     },
     {
       "id": "steam-3465580284",
@@ -67889,7 +67904,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "kerberos"
+      ]
     },
     {
       "id": "readman-alarielle-late",
@@ -68470,7 +68488,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "kerberos"
+      ]
     },
     {
       "id": "readman-katarin-early",
@@ -68806,7 +68827,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "kerberos"
+      ]
     },
     {
       "id": "readman-miao-early",
@@ -69248,6 +69272,9 @@
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
+      ],
+      "managedBy": [
+        "kerberos"
       ]
     },
     {
@@ -69740,6 +69767,9 @@
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
+      ],
+      "managedBy": [
+        "kerberos"
       ]
     },
     {
@@ -70278,7 +70308,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "kerberos"
+      ]
     },
     {
       "id": "readman-sigvald-early",
@@ -70733,7 +70766,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "kerberos"
+      ]
     },
     {
       "id": "readman-slaanesh-daemons-early",
@@ -71180,7 +71216,10 @@
         "result": "main menu",
         "game": "9.0.5",
         "date": "2026-11-14"
-      }
+      },
+      "managedBy": [
+        "kerberos"
+      ]
     },
     {
       "id": "readman-woc-early",
@@ -71645,6 +71684,9 @@
           },
           "note": "Its Slaanesh Legion packs turn Azazel himself into a woman – her own model, portraits and Dechala's voice lines (read from the packs) – which runs against an Azazel campaign."
         }
+      ],
+      "managedBy": [
+        "kerberos"
       ]
     },
     {
@@ -73580,7 +73622,7 @@
         }
       ],
       "votes": {
-        "up": 12,
+        "up": 13,
         "down": 3,
         "reasons": {
           "content": 3
@@ -96237,6 +96279,22 @@
     }
   },
   "authors": [
+    {
+      "id": "kerberos",
+      "name": "Kerberos",
+      "names": [
+        "Kerberos"
+      ],
+      "since": "2026-12-07",
+      "mods": 5,
+      "color": "#4a5a24",
+      "images": [
+        "https://images.steamusercontent.com/ugc/1797521292679286680/534DC1870F2F0AE6881EE3EA1783A414A899DE00/",
+        "https://images.steamusercontent.com/ugc/1754735880952880894/3347DD68565BC09D0D750642F313215A415C89CD/",
+        "https://images.steamusercontent.com/ugc/10557943601339398824/ACBE72428FEB6B4A851AF4F4E7939AC7098662CA/",
+        "https://images.steamusercontent.com/ugc/14108515040957392445/6234F2B7CFEAA82DEF872BDFB48FB5E9DBDA5B74/"
+      ]
+    },
     {
       "id": "mrdustv",
       "name": "MrDustV",
