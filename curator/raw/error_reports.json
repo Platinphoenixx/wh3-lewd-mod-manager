@@ -3,25 +3,49 @@
   "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry hero__emissaryemm_arrogance_unbound_daemon_form (miaoyingcorrupted_compendium.pack)",
   "modId": null,
   "modName": "MiaoYingCorrupted_Compendium.pack",
-  "players": 18,
-  "reports": 21,
+  "players": 26,
+  "reports": 29,
   "games": [
    "9.0.5"
   ],
   "first": "2026-11-21T00:04:02.547Z",
-  "last": "2026-11-30T00:16:18.890Z"
+  "last": "2026-12-07T11:10:17.500Z"
  },
  {
   "signature": "mod:ll-24004 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry misao_heroes_issathwh3_main_lord_passive_soul_siphon (corrupted_valkia_compiled.pack)",
   "modId": "ll-24004",
   "modName": "Passing's Corrupted Valkia",
+  "players": 6,
+  "reports": 6,
+  "games": [
+   "9.0.5"
+  ],
+  "first": "2026-11-21T01:59:32.724Z",
+  "last": "2026-12-02T18:39:09.193Z"
+ },
+ {
+  "signature": "mod:steam-3140200173 | failed to load mod: [script\\_lib\\mod\\vco.lua]",
+  "modId": "steam-3140200173",
+  "modName": "Victory Conditions Overhaul",
   "players": 5,
   "reports": 5,
   "games": [
    "9.0.5"
   ],
-  "first": "2026-11-21T01:59:32.724Z",
-  "last": "2026-11-25T16:05:53.499Z"
+  "first": "2026-11-21T06:04:22.882Z",
+  "last": "2026-12-05T10:15:53.629Z"
+ },
+ {
+  "signature": "mod:nx-22 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_tze_cha_herald_of_tzeentch_metal_2awh3_main_character_abilities_locus_of_conjuration (@total warmaidens iii.pack)",
+  "modId": "nx-22",
+  "modName": "Total Warmaidens III (Resource Pack and Total Conversion)",
+  "players": 4,
+  "reports": 4,
+  "games": [
+   "9.0.5"
+  ],
+  "first": "2026-11-21T10:30:09.758Z",
+  "last": "2026-12-05T21:07:28.997Z"
  },
  {
   "signature": "mod:steam-2865263701 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry ty_hef_cha_tdq_1wh3_main_unit_passive_single_entity (ty_tdqueen3.pack)",
@@ -36,18 +60,6 @@
   "last": "2026-11-28T05:24:26.705Z"
  },
  {
-  "signature": "mod:steam-3140200173 | failed to load mod: [script\\_lib\\mod\\vco.lua]",
-  "modId": "steam-3140200173",
-  "modName": "Victory Conditions Overhaul",
-  "players": 3,
-  "reports": 3,
-  "games": [
-   "9.0.5"
-  ],
-  "first": "2026-11-21T06:04:22.882Z",
-  "last": "2026-11-29T07:44:02.274Z"
- },
- {
   "signature": "mod:steam-3079915520 | script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'",
   "modId": "steam-3079915520",
   "modName": "Landmarks of Eternity-Immortal Empire Expanded edition (28 new landmarks)",
@@ -58,6 +70,18 @@
   ],
   "first": "2026-11-24T18:00:22.085Z",
   "last": "2026-11-27T13:27:23.550Z"
+ },
+ {
+  "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_cth_cha_ensign_loi_1wh2_dlc11_hero_abilities_more_powder (miaoyingcorrupted_compendium.pack)",
+  "modId": null,
+  "modName": "MiaoYingCorrupted_Compendium.pack",
+  "players": 2,
+  "reports": 7,
+  "games": [
+   "9.0.5"
+  ],
+  "first": "2026-11-26T15:39:36.181Z",
+  "last": "2026-12-06T20:30:50.952Z"
  },
  {
   "signature": "external:ext-lhec | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh2_main_hbe_cha_dramalliel_steedred_hbe_dramalliel_innate_daykeeper (@red_hef_lords_public.pack)",
@@ -72,18 +96,6 @@
   "last": "2026-11-28T22:51:44.804Z"
  },
  {
-  "signature": "mod:nx-22 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_tze_cha_herald_of_tzeentch_metal_2awh3_main_character_abilities_locus_of_conjuration (@total warmaidens iii.pack)",
-  "modId": "nx-22",
-  "modName": "Total Warmaidens III (Resource Pack and Total Conversion)",
-  "players": 1,
-  "reports": 1,
-  "games": [
-   "9.0.5"
-  ],
-  "first": "2026-11-21T10:30:09.758Z",
-  "last": "2026-11-21T10:30:09.758Z"
- },
- {
   "signature": "mod:nx-414 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_daemonette_1wh3_main_unit_passive_daemonic_instability_slaanesh_ii (@soil_miaoying_corrupted_units.pack)",
   "modId": "nx-414",
   "modName": "Nips out for Khaine",
@@ -94,18 +106,6 @@
   ],
   "first": "2026-11-23T16:00:41.847Z",
   "last": "2026-11-23T16:00:41.847Z"
- },
- {
-  "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_cth_cha_ensign_loi_1wh2_dlc11_hero_abilities_more_powder (miaoyingcorrupted_compendium.pack)",
-  "modId": null,
-  "modName": "MiaoYingCorrupted_Compendium.pack",
-  "players": 1,
-  "reports": 3,
-  "games": [
-   "9.0.5"
-  ],
-  "first": "2026-11-26T15:39:36.181Z",
-  "last": "2026-11-27T15:06:05.693Z"
  },
  {
   "signature": "steamid:2789871708 | game stopped at loading: database table character_skill_node_set_items, entry wh_dlc03_skill_node_set_emp_boris_todbringerwh3_main_skill_dump_emp_toddy_the_body (@com_4sp_dump.pack)",
