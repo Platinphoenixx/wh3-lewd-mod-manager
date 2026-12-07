@@ -267,3 +267,38 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .order-layout table.entries td:nth-child(4) { overflow: hidden; }
 .order-layout table.entries td:nth-child(4) .small { overflow: hidden; text-overflow: ellipsis; }
 .order-layout .who { white-space: normal; }
+
+/* ── Install: grouped by where the files come from ───────────────────────────────────── */
+.install-panel { margin-bottom: 18px; }
+.inst-title { font-size: 30px; margin: 4px 0 14px; }
+.inst-group { margin-bottom: 22px; }
+.inst-group .gh { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.inst-group .gh h3 { font-family: var(--fd); font-size: 22px; margin: 0; }
+.inst-group .gh small { color: var(--muted); }
+.inst-group .gh .btn { margin-left: auto; }
+.inst-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 7px 10px 7px 7px; border-radius: 8px; background: var(--panel); margin-bottom: 5px; }
+.inst-row .ph { width: 40px; height: 40px; border-radius: 6px; overflow: hidden; background: var(--hover); display: grid; place-items: center; }
+.inst-row .ph img { width: 100%; height: 100%; object-fit: cover; }
+.inst-row .ph .placeholder { font-family: var(--fd); color: var(--muted); }
+.inst-row .tx b { display: block; font-weight: 600; }
+.inst-row .tx small { display: block; color: var(--muted); font-size: 12px; }
+.inst-row .st { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.inst-row .st.go { color: var(--accent-2); }
+.inst-row .acts { display: flex; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; }
+.inst-row .acts .btn { padding: 6px 12px; font-size: 13px; }
+.inst-group .hint { font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.inst-done { color: var(--ok); font-weight: 600; }
+
+/* Choices in a playset: Decide and Add more as quiet cards */
+.fill-profile { background: var(--panel); border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; box-shadow: inset 0 0 0 1px var(--edge); }
+.fill-profile .fill-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.fill-profile .fill-head h2 { font-size: 26px; margin: 0; }
+.fill-profile .fill-row, .fill-profile .fill-pick { border: 0 !important; background: var(--panel-2); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+.fill-profile .pick-head { font-weight: 600; margin-bottom: 6px; }
+.fill-profile .pick-head .muted { font-weight: 400; }
+.fill-profile .pick-option { padding: 4px 0; }
+.fill-profile .pick-option .why, .fill-profile .fill-row .why { display: block; color: var(--muted); font-size: 12px; }
+.fill-profile input[type=radio], .fill-profile input[type=checkbox] { accent-color: var(--prim); }
+.fill-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 0; }
+.decide-actions { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.step-next .btn { margin-top: 8px; }

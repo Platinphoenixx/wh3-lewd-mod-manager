@@ -3,6 +3,7 @@ import { lookPoint, type CheckPoint } from '@shared/check'
 import type { LookUntil, PickOne, Suggestion } from '@shared/suggest'
 import { useData } from './data'
 import { FlagLink } from './FlagDialog'
+import { t } from './i18n'
 
 /** What keeping a character's looks by stage is called. */
 export const keepStagesLabel = (s: LookUntil) => (s.campaign ? "Keep the campaign's looks" : "Keep your list's looks")
@@ -52,11 +53,8 @@ export function DecideChoices({ picks, onApply, flagged, onFlag, onUnflag }: {
   return (
     <section className="fill-profile">
       <div className="fill-head">
-        <h2>Decide</h2>
-        <span className="muted small">
-          The list works as it is; everything here is optional. Where players of this list mostly take one option it is selected, otherwise
-          nothing is added until you pick one. “Replaces …” means that mod changes the same character as one already in your list.
-        </span>
+        <h2>{t('Decide')}</h2>
+        <span className="muted small">{t('Optional. Where most players take one option, it is ticked.')}</span>
       </div>
       <div className="fill-col" style={{ marginTop: 12 }}>
         {picks.map((p) => (
@@ -90,8 +88,8 @@ export function DecideChoices({ picks, onApply, flagged, onFlag, onUnflag }: {
         ))}
       </div>
       <div className="decide-actions">
-        <button className="primary" onClick={apply}>Apply {picks.length === 1 ? 'this choice' : `these ${picks.length} choices`}</button>
-        <span className="small muted">Anything a chosen mod needs is added too. You can change it later under “Browse all”.</span>
+        <button className="btn primary" onClick={apply}>{picks.length === 1 ? t('Apply this choice') : t('Apply these {n} choices', { n: picks.length })}</button>
+        <span className="small muted">{t('What they need comes along.')}</span>
       </div>
     </section>
   )
@@ -125,19 +123,13 @@ export function SuggestedMods({ lewd, general, character, total, browsing, onAdd
   return (
     <section className="fill-profile">
       <div className="fill-head">
-        <h2>Add more</h2>
-        <span className="muted small">(optional)</span>
+        <h2>{t('Add more')}</h2>
+        <span className="muted small">{count ? t('{n} mods that fit {name}.', { n: all.length, name: character }) : t('Nothing more to suggest.')}</span>
       </div>
-      <p className="small muted">
-        {count
-          ? `${all.length} suggested mods that fit ${character} and that other players combine with this kind of campaign – add them all, some, or none. `
-          : 'Nothing more to suggest. '}
-        Everything else that works with this profile ({total}) is listed under “Browse all”, with a search.
-      </p>
-      <p>
-        {count > 0 && <button className="primary" disabled={!all.length} onClick={() => onAdd(all)}>Add the {all.length} suggested</button>}{' '}
-        {count > 0 && <button onClick={() => setOpen(!open)}>{open ? 'Hide suggestions' : 'Show suggestions'}</button>}{' '}
-        <button onClick={onBrowse}>{browsing ? 'Hide the full list' : `Browse all ${total}`}</button>
+      <p className="fill-actions">
+        {count > 0 && <button className="btn primary" disabled={!all.length} onClick={() => onAdd(all)}>{t('Add the {n} suggested', { n: all.length })}</button>}
+        {count > 0 && <button className="btn" onClick={() => setOpen(!open)}>{open ? t('Hide them') : t('Show them')}</button>}
+        <button className="btn ghost" onClick={onBrowse}>{browsing ? t('Hide the full list') : t('Browse all {n}', { n: total })}</button>
       </p>
       {open && count > 0 && (
         <div className="fill-cols">

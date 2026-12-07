@@ -4,6 +4,8 @@ import type { LoversLabJob, LoversLabProgress, SteamProgress } from '@shared/api
 import { archivesFor, downloadHints, installSourceFor, neededParts, packHints, packsToFetch, type InstallSource } from '@shared/install'
 import type { ResolvedEntry } from '@shared/profile'
 import { useData } from './data'
+import { ModCover, withParents } from './ModCover'
+import { t as tr, tn } from './i18n'
 import { findLocal, type LocalMatch, type LocalScan } from '@shared/localfiles'
 
 interface Missing {
@@ -215,87 +217,87 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
 
   if (!items.length) return fixes.length && fixes.some((u) => !u.installed)
     ? <div className="install-panel callout">{fixGroup}{log.length > 0 && <ul className="small install-log">{log.map((l, n) => <li key={n}>{l}</li>)}</ul>}</div>
-    : <p className="callout ok small">Everything in this profile is installed.</p>
+    : <p className="inst-done">✓ {tr('Everything in this playset is installed.')}</p>
 
+  const thumb = (i: (typeof items)[number]) => {
+    const m = i.modId ? data.index.mods.get(i.modId) : undefined
+    return <span className="ph"><ModCover mods={m ? withParents(data.index.mods, m) : []} placeholder={i.entry.name.slice(0, 1)} /></span>
+  }
+  const rowKey = (i: (typeof items)[number]) => `${i.entry.key}:${i.entry.pack ?? ''}:${i.entry.steamId ?? ''}`
+  const partOf = (i: (typeof items)[number]) => (items.filter((x) => x.entry.key === i.entry.key).length > 1 && i.entry.pack ? i.entry.pack : '')
+  const by = (kind: string) => others.filter((i) => i.source.kind === kind)
+  const ll = by('loverslab'), nx = by('nexus'), pages = others.filter((i) => i.source.kind === 'discord' || i.source.kind === 'manual')
+  const otherRow = (i: (typeof items)[number]) => {
+    const needs = neededParts(i.modId ? data.index.mods.get(i.modId) : undefined, i.entry.need)
+    const q = i.modId ? queue[i.modId] : undefined
+    return (
+      <div key={rowKey(i)} className="inst-row">
+        {thumb(i)}
+        <div className="tx">
+          <b>{i.entry.name}</b>
+          <small>{[partOf(i), needs.length ? tr('needs {parts}', { parts: needs.join(', ') }) : ''].filter(Boolean).join(' · ')}</small>
+        </div>
+        <span className={`st${q ? ' go' : ''}`}>{q ? (q.status === 'installed' ? tr('partly installed') : QUEUE_LABEL[q.status]) : ''}</span>
+        <span className="acts">
+          {i.source.kind === 'loverslab' && <button className="btn" disabled={!!busy} onClick={() => fromLL(i)}>{tr('Download')}</button>}
+          {i.source.kind === 'nexus' && <><button className="btn" disabled={!!busy} onClick={() => fromNexus(i)}>{tr('Download')}</button><a onClick={() => window.api.openExternal((i.source as { url: string }).url)}>{tr('browser')}</a></>}
+          {i.source.kind === 'discord' && <button className="btn" onClick={() => window.api.openExternal((i.source as { url: string }).url)}>{tr('Open the post')}</button>}
+          {i.source.kind === 'manual' && i.source.url && <button className="btn" onClick={() => window.api.openExternal((i.source as { url: string }).url)}>{tr('Open the page')}</button>}
+          <a onClick={() => !busy && fromFile(i)}>{tr('Add file…')}</a>
+        </span>
+      </div>
+    )
+  }
+  const n = new Set(items.map((i) => i.entry.key)).size
+  // One row per Workshop item (a mod's entry and its pack's entry name the same item).
+  const steamRows = steam.filter((i, k) => steam.findIndex((x) => (x.source as { id: string }).id === (i.source as { id: string }).id) === k)
   return (
-    <div className="install-panel callout">
+    <div className="install-panel">
       {fixGroup}
       {foundGroup}
       {lookLine}
-      <h3>Install what is missing ({new Set(items.map((i) => i.entry.key)).size} mod{new Set(items.map((i) => i.entry.key)).size === 1 ? '' : 's'})</h3>
+      <h2 className="inst-title">{tn(n, '{n} mod to get', '{n} mods to get')}</h2>
       {steam.length > 0 && (
-        <div className="install-group">
-          <button className="primary" disabled={!!busy} onClick={subscribeAll}>
-            Subscribe to {steam.length} Steam Workshop mod{steam.length === 1 ? '' : 's'}
-          </button>
-          <span className="small muted"> Steam must be running. Downloads continue in Steam if they take long.</span>
-          <ul className="small">
-            {steam.map((i) => {
-              const p = progress[(i.source as { id: string }).id]
-              return (
-                <li key={`${i.entry.key}:${i.entry.pack ?? ''}:${i.entry.steamId ?? ''}`}>
-                  {i.entry.name}{items.filter((x) => x.entry.key === i.entry.key).length > 1 && i.entry.pack ? <span className="muted"> · {i.entry.pack}</span> : null}
-                  {p && (
-                    <span className="muted">
-                      {' '}– {p.status}
-                      {p.status === 'downloading' && p.total ? ` ${Math.round(((p.current ?? 0) / p.total) * 100)} %` : ''}
-                    </span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+        <section className="inst-group">
+          <div className="gh"><h3>Steam Workshop</h3><small>{tn(steamRows.length, '{n} item · one click', '{n} items · one click')}</small>
+            <button className="btn primary" disabled={!!busy} onClick={subscribeAll}>{tr('Subscribe to all')}</button></div>
+          {steamRows.map((i) => {
+            const pr = progress[(i.source as { id: string }).id]
+            return (
+              <div key={rowKey(i)} className="inst-row">
+                {thumb(i)}
+                <div className="tx"><b>{i.entry.name}</b></div>
+                <span className={`st${pr ? ' go' : ''}`}>{pr ? `${pr.status}${pr.status === 'downloading' && pr.total ? ` ${Math.round(((pr.current ?? 0) / pr.total) * 100)} %` : ''}` : tr('Waiting')}</span>
+                <span className="acts" />
+              </div>
+            )
+          })}
+          <p className="hint">{tr('Steam must be running; big downloads go on in Steam.')}</p>
+        </section>
       )}
-      {others.length > 0 && (
-        <div className="install-group">
-          {data.settings.autoLoversLab !== false && fromLLs.length > 1 && (
-            <p>
-              <button className="primary" disabled={!!busy} onClick={queueAll}>
-                Download {fromLLs.length} mod{fromLLs.length === 1 ? '' : 's'} from LoversLab
-              </button>
-              <span className="small muted"> One window downloads and installs them one after another; LoversLab decides if a file needs a wait.</span>
-            </p>
-          )}
-          <ul className="small">
-            {others.map((i) => (
-              <li key={`${i.entry.key}:${i.entry.pack ?? ''}:${i.entry.steamId ?? ''}`}>
-                <strong>{i.entry.name}</strong>{' '}
-                {i.modId && queue[i.modId] && <span className="muted">– {queue[i.modId].status === 'installed' ? 'partly installed' : QUEUE_LABEL[queue[i.modId].status]} </span>}
-                {neededParts(i.modId ? data.index.mods.get(i.modId) : undefined, i.entry.need).length > 0 && (
-                  <span className="muted">– needs {neededParts(i.modId ? data.index.mods.get(i.modId) : undefined, i.entry.need).join(', ')} </span>
-                )}
-                {i.source.kind === 'loverslab' && (
-                  <button disabled={!!busy} onClick={() => fromLL(i)}>Download from LoversLab</button>
-                )}
-                {i.source.kind === 'nexus' && (
-                  <>
-                    <button disabled={!!busy} onClick={() => fromNexus(i)}>Download from Nexus Mods</button>{' '}
-                    <button className="link" onClick={() => window.api.openExternal((i.source as { url: string }).url)}>open in browser</button>
-                  </>
-                )}
-                {i.source.kind === 'discord' && (
-                  <button onClick={() => window.api.openExternal((i.source as { url: string }).url)}>Open Discord post</button>
-                )}
-                {i.source.kind === 'manual' && i.source.url && (
-                  <button onClick={() => window.api.openExternal((i.source as { url: string }).url)}>Open page</button>
-                )}{' '}
-                <button disabled={!!busy} onClick={() => fromFile(i)}>Add downloaded file…</button>
-              </li>
-            ))}
-          </ul>
-          {others.some((i) => i.source.kind === 'nexus') && (
-            <p className="small muted">Nexus Mods opens in its own window: sign in once, then click “Manual download” (Premium starts at once). If the sign-in check does not let you through there, open the page in your browser and drop the downloaded file onto this window.</p>
-          )}
-          {others.some((i) => i.source.kind === 'loverslab') && (
-            <p className="small muted">LoversLab opens in its own window. Downloads need a LoversLab account: sign in there once (the window remembers it). The window shows which file to take; each window installs what it downloads and then closes.</p>
-          )}
-          {others.some((i) => i.source.kind === 'discord' || i.source.kind === 'manual') && (
-            <p className="small muted">Discord posts and other pages open in your browser (Discord needs an account and the server joined). Download the file there, then choose it with “Add downloaded file…” or drop it onto this window.</p>
-          )}
-        </div>
+      {ll.length > 0 && (
+        <section className="inst-group">
+          <div className="gh"><h3>LoversLab</h3><small>{tn(ll.length, '{n} mod · your account', '{n} mods · your account')}</small>
+            {data.settings.autoLoversLab !== false && ll.length > 1 && <button className="btn primary" disabled={!!busy} onClick={queueAll}>{tr('Download all')}</button>}</div>
+          {ll.map(otherRow)}
+          <p className="hint">{tr('Opens in its own window; sign in once. The window shows which file to take.')}</p>
+        </section>
       )}
-      {log.length > 0 && <ul className="small install-log">{log.map((l, n) => <li key={n}>{l}</li>)}</ul>}
+      {nx.length > 0 && (
+        <section className="inst-group">
+          <div className="gh"><h3>Nexus Mods</h3><small>{tn(nx.length, '{n} mod · your account', '{n} mods · your account')}</small></div>
+          {nx.map(otherRow)}
+          <p className="hint">{tr('Opens in its own window: sign in once, then “Manual download”. If that window will not let you in, use your browser and drop the file here.')}</p>
+        </section>
+      )}
+      {pages.length > 0 && (
+        <section className="inst-group">
+          <div className="gh"><h3>{tr('Discord and other pages')}</h3><small>{tn(pages.length, '{n} mod · in your browser', '{n} mods · in your browser')}</small></div>
+          {pages.map(otherRow)}
+          <p className="hint">{tr('Download the file there, then add it here or drop it onto this window.')}</p>
+        </section>
+      )}
+      {log.length > 0 && <ul className="small install-log">{log.map((l, k) => <li key={k}>{l}</li>)}</ul>}
     </div>
   )
 }
