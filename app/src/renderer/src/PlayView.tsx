@@ -670,51 +670,50 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     const other = sources.filter((s) => s.kind !== 'steam' && s.kind !== 'loverslab').length
     const missing = sources
     const n = (k: number) => `${k} mod${k === 1 ? '' : 's'}`
-    const chip = ({ m }: { m: Mod }) => <div key={m.id} className="play-chip" onClick={() => data.openMod(m.id)}><div className="ph"><ModCover mods={[m]} /></div><span>{m.name}</span></div>
+    const where = (m: Mod) => (installed.has(`mod:${m.id}`) ? t('Installed') : m.sources.steam?.length ? 'Steam Workshop' : m.sources.loverslab ? 'LoversLab' : m.sources.nexus ? 'Nexus Mods' : m.sources.discord ? 'Discord' : '')
+    const chip = ({ m }: { m: Mod }) => (
+      <div key={m.id} className="get-tile" onClick={() => data.openMod(m.id)}>
+        <span className="ph"><ModCover mods={[m]} placeholder={m.name.slice(0, 1)} /></span>
+        <span className="tx"><b>{m.name}</b><small className={installed.has(`mod:${m.id}`) ? 'ok-text' : ''}>{where(m)}</small></span>
+      </div>
+    )
     const used = new Set<string>()
+    const group = (title: string, ms: { m: Mod }[]) => ms.length ? (
+      <section key={title} className="get-group"><h3>{title}<span>{ms.length}</span></h3><div className="get-grid">{ms.map(chip)}</div></section>
+    ) : null
     return (
       <>
-        <h2>What you get</h2>
-        <p className="play-lead">{r.entries.length} mods for {subject.name} – {tier.name}. Nothing is installed until you start it below.</p>
+        <h1 className="question">{t('What you get')}</h1>
+        <div className="get-stats">
+          <div><b>{r.entries.length}</b><span>{t('mods in all')}</span></div>
+          <div><b>{steam}</b><span>{t('from the Steam Workshop')}</span></div>
+          <div><b>{ll}</b><span>{t('from LoversLab')}</span></div>
+          {other > 0 && <div><b>{other}</b><span>{t('from Discord or Nexus')}</span></div>}
+          <div><b>{r.entries.length - missing.length}</b><span>{t('already installed')}</span></div>
+        </div>
         {(() => {
           // The hints about mods this profile has.
           const keys = new Set(r.entries.map((e) => e.key))
-          const tips = (tier.preset.tips ?? []).filter((t) => keys.has(targetKey(t.target)))
+          const tips = (tier.preset.tips ?? []).filter((tp) => keys.has(targetKey(tp.target)))
           return tips.length ? <Tips tips={tips} /> : null
         })()}
         {picks.filter((g) => g.stage && choice(g) !== NONE).map((g) => {
-          const s = g.pick.find((x) => x.key === choice(g))
-          return s && (
+          const sg = g.pick.find((x) => x.key === choice(g))
+          return sg && (
             <p key={g.pick[0].key} className="callout small">
-              <strong>{g.stage!.character}'s look:</strong> {s.mod.name} {s.until?.partly ? 'mostly ' : ''}until her first corruption stage, then {g.stage!.campaign ? "the campaign's" : "your list's"} {g.stage!.stages ?? ''} stage looks.
+              <strong>{g.stage!.character}'s look:</strong> {sg.mod.name} {sg.until?.partly ? 'mostly ' : ''}until her first corruption stage, then {g.stage!.campaign ? "the campaign's" : "your list's"} {g.stage!.stages ?? ''} stage looks.
               To keep your start look longer, switch back with the Variant Selector in the campaign.
             </p>
           )
         })}
-        <div className="play-review">
-          <div>
-            {GROUPS.map(([title, f]) => {
-              const ms = lewd.filter(({ m }) => !used.has(m.id) && f(m))
-              ms.forEach(({ m }) => used.add(m.id))
-              return ms.length ? <div key={title} className="play-group"><h4>{title} · {ms.length}</h4><div className="play-chips">{ms.map(chip)}</div></div> : null
-            })}
-            {(() => { const rest = lewd.filter(({ m }) => !used.has(m.id)); return rest.length ? <div className="play-group"><h4>More · {rest.length}</h4><div className="play-chips">{rest.map(chip)}</div></div> : null })()}
-            {general.length > 0 && <div className="play-group"><h4>Quality of life · {general.length}</h4><div className="play-chips">{general.map(chip)}</div></div>}
-            <MadeBy preset={tier.preset} works={worksOf(data, r.entries.map((e) => parseTargetKey(e.key)))} />
-          </div>
-          <div>
-            <div className="play-box">
-              <h3>Download</h3>
-              <div className="line"><span>Steam Workshop</span><span>{n(steam)} · one click, Steam downloads them</span></div>
-              <div className="line"><span>LoversLab</span><span>{n(ll)} · one window, your LoversLab account</span></div>
-              {other > 0 && <div className="line"><span>Other sources</span><span>{n(other)} · Discord / Nexus, the app shows the files</span></div>}
-              {r.entries.length - missing.length > 0 && <div className="line"><span>Already installed</span><span>{r.entries.length - missing.length}</span></div>}
-              <button className="primary wide-button" onClick={() => save('install')}>Save as profile and install</button>
-              <p className="small muted">Saved as your profile “{subject.name} – {tier.name}”. The next page installs the missing mods in the list's load order; ▶ Play starts the game.</p>
-            </div>
-            <p className="callout small">Want to change the load order, add your own mods or browse everything that fits? <a onClick={() => save('choices')}>Open it in the full editor</a> – your choices stay.</p>
-          </div>
-        </div>
+        {GROUPS.map(([title, f]) => {
+          const ms = lewd.filter(({ m }) => !used.has(m.id) && f(m))
+          ms.forEach(({ m }) => used.add(m.id))
+          return group(t(title), ms)
+        })}
+        {group(t('More'), lewd.filter(({ m }) => !used.has(m.id)))}
+        {group(t('Quality of life'), general)}
+        <MadeBy preset={tier.preset} works={worksOf(data, r.entries.map((e) => parseTargetKey(e.key)))} />
       </>
     )
   }
