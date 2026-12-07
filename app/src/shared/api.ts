@@ -179,6 +179,7 @@ export type AuthorOp =
   | { loadOrder: { side: 'above' | 'below'; target: { mod: string } | { external: string }; remove?: boolean; note?: string } }
   | { update: { link: string; version?: string; note?: string; works?: string } }
   | { answer: { question: string; value: 'yes' | 'no' | 'unknown' } }
+  | { currentPacks: true }
 
 export interface AuthorProfileEdit {
   bio: string
@@ -337,6 +338,8 @@ export interface Api {
   authorClaimCheck(): Promise<AuthorStatus & { pages?: string[] }>
   authorEdit(mod: string, ops: AuthorOp[], note?: string): Promise<{ ok: boolean; message: string; url?: string }>
   authorProfile(profile: AuthorProfileEdit): Promise<{ ok: boolean; message: string }>
+  /** A change to a playset (all of one they manage; their own mods' entries in anyone else's). */
+  authorPlayset(preset: string, ops: object[], note?: string): Promise<{ ok: boolean; message: string; url?: string }>
   authorWaiting(): Promise<{ ok: boolean; message?: string; items: AuthorWaiting[] }>
   authorDecide(issue: number, action: string, answer?: string): Promise<{ ok: boolean; message: string }>
   /** Flags a rule of the catalog as wrong (relay /flag), or takes the flag back. */

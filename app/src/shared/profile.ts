@@ -1,4 +1,4 @@
-import type { Catalog, Mod, ModTarget, Preset, Relation } from '@catalog/schema'
+import type { Catalog, Mod, ModTarget, Preset, PresetEntry, Relation } from '@catalog/schema'
 import { parseTargetKey, targetKey, type CatalogIndex } from './match'
 import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
@@ -34,6 +34,12 @@ export interface Profile {
   playAs?: string[]
   /** Rule ids of points the player keeps as they are (Check tab). */
   keptPoints?: string[]
+  /**
+   * Changes the playset's makers made (Preset.authorChanges): the day of the newest one the player has decided on – taken
+   * over, or kept their list (`templateKept`, the entries as they were). Without it the profile's creation day counts.
+   */
+  templateSeen?: string
+  templateKept?: { date: string; entries: PresetEntry[] }
   /** Rule ids the player flagged as wrong → the day it was sent. */
   flagged?: Record<string, string>
   createdAt: string

@@ -15,6 +15,7 @@ import { pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/
 import { missingPacks } from '@shared/install'
 import { findMods, matchedPack, matchScore } from '@shared/findmod'
 import { MadeBy, worksOf } from './Creators'
+import { PlaysetChanged } from './Author'
 import { lastMajorUpdate, olderThanGame } from '@shared/health'
 import { buildReport, errorSignature, type LaunchSnapshot } from '@shared/report'
 import { dbStopLine, tableLabel } from '@shared/dbstop'
@@ -634,6 +635,7 @@ Only this text and a random id of this installation are sent. Once 3 or more pla
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
+      <PlaysetChanged profile={profile} onChange={onChange} />
       {profile.imported && <p className="small muted">Imported from {profile.imported.source} on {profile.imported.at.slice(0, 10)}, with its load order and packs. Closest template: {preset.name}.</p>}
       <nav className="subtabs steps">
         <button className={view === 'choices' ? 'active' : ''} onClick={() => goTo('choices')}>

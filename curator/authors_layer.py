@@ -81,6 +81,114 @@ def same_target(a: dict, b: dict) -> bool:
     return target_key(a or {}) == target_key(b or {})
 
 
+def entry_key(e: dict) -> str:
+    t = e.get("target") or {}
+    return f"mod:{t['mod']}" if "mod" in t else f"pack:{e.get('pack', '').lower()}"
+
+
+def summarize(before: list, after: list, mods: dict) -> list:
+    """What changed in a playset, in a few words for its players ("Added …", "Took out …", "New version of …", "Moved …")."""
+    name = lambda k: (mods.get(k[4:]) or {}).get("name", k[4:]) if k.startswith("mod:") else k[5:]
+    b_keys = list(dict.fromkeys(entry_key(e) for e in before))
+    a_keys = list(dict.fromkeys(entry_key(e) for e in after))
+    out = []
+    added = [k for k in a_keys if k not in b_keys]
+    removed = [k for k in b_keys if k not in a_keys]
+    if added:
+        out.append("Added " + ", ".join(name(k) for k in added[:6]) + (f" and {len(added) - 6} more" if len(added) > 6 else ""))
+    if removed:
+        out.append("Took out " + ", ".join(name(k) for k in removed[:6]) + (f" and {len(removed) - 6} more" if len(removed) > 6 else ""))
+    packs = lambda lst, k: sorted(e["pack"] for e in lst if entry_key(e) == k)
+    changed = [k for k in a_keys if k in b_keys and packs(before, k) != packs(after, k)]
+    if changed:
+        out.append("Other files of " + ", ".join(name(k) for k in changed[:6]))
+    common_b = [k for k in b_keys if k in a_keys]
+    common_a = [k for k in a_keys if k in b_keys]
+    if common_b != common_a:
+        out.append("A new load order")
+    return out
+
+
+def owner_ok(p: dict, author: str) -> bool:
+    return author in (p.get("managedBy") or [])
+
+
+def apply_playset_op(p: dict, op: dict, mods: dict, author: str, src: dict, report: list, issue) -> bool:
+    """One change to a playset. Its makers change everything; another mod's author only the entries of their own mods."""
+    own = lambda mid: author in (mods.get(mid) or {}).get("makers", [])
+    full = owner_ok(p, author)
+    if "setEntries" in op:
+        if not full:
+            report.append(f"author edit #{issue}: {author} does not manage {p['id']}")
+            return False
+        p["entries"] = [{k: e[k] for k in ("pack", "target", "from", "steamId") if k in e} for e in op["setEntries"] if e.get("pack")]
+        return True
+    for field, key in (("setRecommends", "recommends"), ("setAvoid", "avoid"), ("setTips", "tips")):
+        if field in op:
+            if not full:
+                report.append(f"author edit #{issue}: {author} does not manage {p['id']}")
+                return False
+            if op[field]:
+                p[key] = op[field]
+            else:
+                p.pop(key, None)
+            return True
+    if "setDescription" in op:
+        if not full:
+            report.append(f"author edit #{issue}: {author} does not manage {p['id']}")
+            return False
+        p["description"] = op["setDescription"]
+        return True
+    if "own" in op:
+        o = op["own"]
+        if not own(o.get("mod")) and not full:
+            report.append(f"author edit #{issue}: {o.get('mod')} in {p['id']} is not {author}'s")
+            return False
+        hit = [i for i, e in enumerate(p["entries"]) if (e.get("target") or {}).get("mod") == o["mod"]]
+        if not hit:
+            return False
+        if o.get("remove"):
+            p["entries"] = [e for e in p["entries"] if (e.get("target") or {}).get("mod") != o["mod"]]
+        elif o.get("packs"):
+            m = mods.get(o["mod"]) or {}
+            ref = {x["file"].lower(): x for x in m.get("packs", [])}
+            first = p["entries"][hit[0]]
+            new = [{"pack": f, "target": {"mod": o["mod"]}, "from": (ref.get(f.lower()) or {}).get("from", first.get("from", "download")),
+                    **({"steamId": ref[f.lower()]["steamId"]} if (ref.get(f.lower()) or {}).get("steamId") else {})} for f in o["packs"]]
+            rest = [e for e in p["entries"] if (e.get("target") or {}).get("mod") != o["mod"]]
+            p["entries"] = rest[:hit[0]] + new + rest[hit[0]:]
+        return True
+    if "note" in op:
+        n = op["note"]
+        if not own(n.get("mod")) and not full:
+            report.append(f"author edit #{issue}: a note on {n.get('mod')} is not {author}'s to write")
+            return False
+        tips = [t for t in p.get("tips", []) if not (t.get("target", {}).get("mod") == n["mod"] and t.get("by") == author)]
+        if n.get("text"):
+            tips.append({"target": {"mod": n["mod"]}, "text": n["text"], "by": author})
+        p["tips"] = tips
+        if not tips:
+            p.pop("tips")
+        return True
+    return False
+
+
+def current_packs(m: dict, presets: list) -> list:
+    """Every playset that loads a file the mod no longer has gets the mod's current files instead."""
+    files = {x["file"].lower() for x in m.get("packs", [])}
+    main = [x for x in m.get("packs", []) if not x.get("optional") and not x.get("exclusiveGroup")] or m.get("packs", [])[:1]
+    touched = []
+    for p in presets:
+        hit = [i for i, e in enumerate(p["entries"]) if (e.get("target") or {}).get("mod") == m["id"]]
+        if not hit or all(p["entries"][i]["pack"].lower() in files for i in hit):
+            continue
+        new = [{"pack": x["file"], "target": {"mod": m["id"]}, "from": x.get("from", "download"), **({"steamId": x["steamId"]} if x.get("steamId") else {})} for x in main]
+        rest = [e for e in p["entries"] if (e.get("target") or {}).get("mod") != m["id"]]
+        p["entries"] = rest[:hit[0]] + new + rest[hit[0]:]
+        touched.append(p)
+    return touched
+
+
 def candidates(m: dict, mods: dict, presets: list, rule_flags: dict) -> list:
     """Questions about a mod: requirements nobody confirmed, which version of a mod with versions it needs, and – only
     where something points at it – whether it works with another mod."""
@@ -155,7 +263,28 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
         if m.get("makers"):
             asked[m["id"]] = {q["id"]: q for q in candidates(m, mods, presets, rule_flags)}
     answered = {}
+    by_preset = {p["id"]: p for p in presets}
+    changes = {}  # preset id -> [{date, by, summary, before}]
+
+    def record(p: dict, before: list, e: dict) -> None:
+        summary = summarize(before, p["entries"], mods)
+        if summary or before != p["entries"]:
+            changes.setdefault(p["id"], []).append({"date": (e.get("date") or "")[:10], "by": e.get("authorId"),
+                                                    "summary": summary or ["Changed by its makers"], "before": before})
+
     for e in sorted(data.get("edits", []), key=lambda e: (e.get("date") or "", e.get("issue") or 0)):
+        if e.get("preset"):
+            p = by_preset.get(e["preset"])
+            if not p:
+                report.append(f"author edit #{e.get('issue')}: unknown playset {e['preset']}")
+                continue
+            before = [dict(x) for x in p["entries"]]
+            changed = False
+            for op in e.get("ops", []):
+                changed |= apply_playset_op(p, op, mods, e.get("authorId"), {"type": "author", "url": e.get("url")}, report, e.get("issue"))
+            if changed:
+                record(p, before, e)
+            continue
         m = mods.get(e.get("mod"))
         if not m:
             report.append(f"author edit #{e.get('issue')}: unknown mod {e.get('mod')}")
@@ -218,12 +347,20 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                     # The author says it works with the current game version: like a launch test that reached the main menu.
                     m["confirmed"] = max(m.get("confirmed") or "", day)
                     m.pop("stopsGame", None)
+            elif "currentPacks" in op:
+                for p in presets:
+                    before = [dict(x) for x in p["entries"]]
+                    if p in current_packs(m, [p]):
+                        record(p, before, e)
             elif "answer" in op:
                 a = op["answer"]
                 answered[a["question"]] = a["value"]
                 q = asked.get(m["id"], {}).get(a["question"])
                 if q and a["value"] in ("yes", "no"):
                     apply_answer(m, q, a["value"], src)
+    # Players of a changed playset are asked before their profile takes the change over (the list as it was is kept).
+    for pid, lst in changes.items():
+        by_preset[pid]["authorChanges"] = lst[-5:]
     # What is still worth asking: not answered yet, a follow-up only after its first question was answered "no".
     for mid in asked:
         m = mods[mid]

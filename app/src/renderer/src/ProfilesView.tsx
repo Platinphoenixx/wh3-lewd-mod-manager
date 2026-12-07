@@ -9,6 +9,7 @@ import { ProfileEditor } from './ProfileEditor'
 import { ImportDialog } from './ImportDialog'
 import { MadeBy, worksOf } from './Creators'
 import { ManagedBy } from './Author'
+import { presetForProfile } from '@shared/authors'
 import { useNavState } from './nav'
 import { moveProfile, sortProfiles, usedLabel, type ProfileSort } from '@shared/profileSort'
 
@@ -243,7 +244,11 @@ export function ProfilesView() {
   const preset =
     selected?.kind === 'preset'
       ? data.catalog.presets.find((p) => p.id === selected.id)
-      : profile && data.catalog.presets.find((p) => p.id === profile.presetId)
+      : profile && (() => {
+        // A profile plays its playset as it was before a change of its makers it has not taken over yet.
+        const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+        return base && presetForProfile(base, profile).preset
+      })()
 
   return (
     <div className="split">

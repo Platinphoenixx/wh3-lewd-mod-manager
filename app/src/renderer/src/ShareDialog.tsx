@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Profile } from '@shared/profile'
 import { setupFromProfile } from '@shared/setups'
+import { presetForProfile } from '@shared/authors'
 import { useData } from './data'
 import { useEscape } from './escape'
 
@@ -32,7 +33,8 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   }, [given, presetIds])
 
   const profile = profiles.find((p) => p.id === id)
-  const preset = profile && data.catalog.presets.find((p) => p.id === profile.presetId)
+  const base = profile && data.catalog.presets.find((p) => p.id === profile.presetId)
+  const preset = profile && base && presetForProfile(base, profile).preset
   const setup = useMemo(() => (profile && preset
     ? setupFromProfile(data.catalog, data.index, preset, profile, {
       name: name.trim(), shownAs: shownAs.trim() || undefined, far: far.trim() || undefined, notes: notes.trim() || undefined,

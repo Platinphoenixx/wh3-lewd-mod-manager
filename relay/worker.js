@@ -473,7 +473,7 @@ async function exportHints(request, env) {
 
 /** The author endpoints (authors.js). A wrong key counts against the sender's limit; a right one does not. */
 async function author(request, env, action) {
-  const run = { claim: authors.claim, 'claim/check': authors.claimCheck, me: authors.me, edit: authors.edit, profile: authors.profile,
+  const run = { claim: authors.claim, 'claim/check': authors.claimCheck, me: authors.me, edit: authors.edit, playset: authors.playset, profile: authors.profile,
     waiting: authors.waiting, decide: authors.decide }[action]
   if (!run) return json({ ok: false, message: 'Not found' }, 404)
   if (action.startsWith('claim') && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)

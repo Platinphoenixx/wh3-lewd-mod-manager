@@ -151,7 +151,14 @@ community contributions. App UI and catalog texts are English.
     ring and their works behind everything (blurred with "Blur images"). `Catalog.authors[].picture` is their own choice (Your page)
     or their public Steam or LoversLab profile picture (`fetch_community.py` `author_pictures` → raw/author_pictures.json, daily),
     `color` their choice or one of eight picked by their id, `images` their choice or the first picture of each of their mods.
-    Editing playsets is not built yet (mocks a4/a5).
+    Playsets (mocks a4/a5; relay `/author/playset`, `apply_playset_op` in authors_layer.py): in one they manage (`Preset.managedBy`)
+    an author changes everything – the load order (move, take out, add, which file), recommends, leave out (with a reason), Good to
+    know, the text (`PlaysetEditor`); in anyone else's only the entries of their own mods – their files, take them out, a note
+    (`OwnEntries`) – and "Use its current files everywhere" (`currentPacks`) swaps files a mod no longer has in every playset.
+    The build keeps what changed (`Preset.authorChanges`: date, who, a few words, the entries before; the last 5). A profile older
+    than a change plays the list as it was until its player decides (`presetForProfile`, tested): the editor shows "Updated by its
+    makers" with "Take the changes over" (`Profile.templateSeen`) or "Keep my list" (`Profile.templateKept`, the entries as they
+    were); a note alone changes no list and asks nothing.
     End-to-end test without anything leaving the PC: wh3-dev-tools/scripts/author_local.mjs (relay, fake GitHub, catalog).
   - `src/shared/match.ts` installed packs ↔ catalog, preset status, stale data packs (tested); an installed Workshop item
     counts for every catalog entry that names it (`steamOwners`: a mod and a placeholder for the same tool). A pack name several mods

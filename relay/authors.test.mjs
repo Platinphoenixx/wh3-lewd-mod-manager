@@ -21,6 +21,10 @@ const catalog = {
       questions: [{ id: 'q-0123456789', kind: 'requires', text: 'Does it need X?' }] },
     { id: 'll-2', name: 'Landmarks', authors: ['kerberos'], sources: {} },
     { id: 'll-3', name: 'Other', authors: ['Someone'], sources: {} }
+  ],
+  presets: [
+    { id: 'mine', name: 'Alarielle – early game', managedBy: ['kerberos'], entries: [{ pack: 'a.pack', target: { mod: 'll-1' }, from: 'download' }] },
+    { id: 'theirs', name: 'KPW list', entries: [{ pack: 'a.pack', target: { mod: 'll-1' }, from: 'download' }, { pack: 'o.pack', target: { mod: 'll-3' }, from: 'download' }] }
   ]
 }
 const pages = { 'https://ll.test/1': 'no code here', 'https://steam.test/profile': '' }
@@ -131,6 +135,21 @@ r = await call('/author/profile', { key, profile: { bio: 'I make\u0007 Alarielle
 assert.equal(r.ok, true)
 const prof = JSON.parse(/```json\s*(\{[\s\S]*?\})\s*```/.exec(gh.issues.at(-1).body)[1])
 assert.deepEqual(prof.profile, { bio: 'I make Alarielle mods.', links: [{ label: 'Ko-fi', url: 'https://ko-fi.com/x' }], picture: 'https://img.test/a.jpg', color: '#8e1f3a', images: ['https://img.test/1.png'] })
+
+// Playsets: everything in one they manage, only their own entries in anyone else's.
+r = await call('/author/playset', { key, preset: 'mine', ops: [{ setEntries: [{ pack: 'b.pack', target: { mod: 'll-2' }, from: 'download' }, { pack: 'a.pack', target: { mod: 'll-1' }, from: 'steam', steamId: '123456' }] }, { setDescription: 'Play it slow.' }] })
+assert.equal(r.ok, true)
+let ps = JSON.parse(/```json\s*(\{[\s\S]*?\})\s*```/.exec(gh.issues.at(-1).body)[1])
+assert.equal(ps.preset, 'mine')
+assert.equal(ps.ops[0].setEntries.length, 2)
+assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ setEntries: [{ pack: 'x.pack', from: 'download' }] }] })).status, 400)
+assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ own: { mod: 'll-3', remove: true } }] })).status, 400)
+r = await call('/author/playset', { key, preset: 'theirs', ops: [{ own: { mod: 'll-1', packs: ['a2.pack'] } }, { note: { mod: 'll-1', text: 'Default MCT options.' } }] })
+assert.equal(r.ok, true)
+assert.equal((await call('/author/playset', { key, preset: 'nope', ops: [{ note: { mod: 'll-1', text: 'x' } }] })).status, 400)
+assert.equal((await call('/author/playset', { key, preset: 'mine', ops: [{ setAvoid: [{ target: { mod: 'll-3' } }] }] })).status, 400) // needs a reason
+r = await call('/author/edit', { key, mod: 'll-1', ops: [{ currentPacks: true }] })
+assert.equal(r.ok, true)
 
 // Closing the key's issue revokes it (after the cache time).
 keyIssue.state = 'closed'

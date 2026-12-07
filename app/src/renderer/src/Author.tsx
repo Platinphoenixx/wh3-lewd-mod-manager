@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { AuthorQuestion, Mod, ModTarget, Preset } from '@catalog/schema'
 import type { AuthorKeyInfo, AuthorStatus, AuthorWaiting } from '@shared/api'
-import { authorByName, catalogNames, formOf, modsOfAuthor, opsFromForm, similarNames, type ModForm } from '@shared/authors'
+import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, similarNames, takeOver, type ModForm } from '@shared/authors'
+import type { Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
 import { useEscape } from './escape'
@@ -238,6 +239,8 @@ export function AuthorView() {
   const data = useData()
   const me = data.author
   const [editing, setEditing] = useState<string | null>(null)
+  const [editingPlayset, setEditingPlayset] = useState<string | null>(null)
+  const [othersOpen, setOthersOpen] = useState(false)
   const [updating, setUpdating] = useState<string | null>(null)
   const [waiting, setWaiting] = useState<AuthorWaiting[] | null>(null)
   const [answered, setAnswered] = useState(readAnswered)
@@ -263,6 +266,11 @@ export function AuthorView() {
     const m = data.index.mods.get(editing)
     if (m) return <ModEditor mod={m} onClose={() => setEditing(null)} />
   }
+  if (editingPlayset) {
+    const p = data.catalog.presets.find((x) => x.id === editingPlayset)
+    if (p) return <PlaysetEditor preset={p} onClose={() => setEditingPlayset(null)} />
+  }
+  if (othersOpen) return <OwnEntries presets={others} mine={mine} onClose={() => setOthersOpen(false)} />
   return (
     <div className="content author-view">
       {(() => {
@@ -314,15 +322,19 @@ export function AuthorView() {
           <ProfileBox />
           <section className="author-box">
             <h3>Playsets managed by you</h3>
-            <p className="small muted">Lists you made or that are built around your mods. Players see “Managed by” you on them. Editing playsets comes with the next version of the app; until then, tell the maintainer.</p>
+            <p className="small muted">Lists you made or that are built around your mods – you can change everything in them. Players see “Managed by” you on them, and are asked before their profiles take your changes over.</p>
             {playsets.length ? playsets.map((p) => (
-              <div key={p.id} className="author-row"><div>{p.name}</div><div><button onClick={() => data.openProfile({ preset: p.id })}>Open</button></div></div>
+              <div key={p.id} className="author-row">
+                <div>{p.name}<div className="small muted">{p.entries.length} mods{p.launchTest ? ` · launch-tested ${p.launchTest.game}` : ''}{p.authorChanges?.length ? ` · last changed ${p.authorChanges.at(-1)!.date}` : ''}</div></div>
+                <div className="nowrap"><button onClick={() => setEditingPlayset(p.id)}>Edit</button></div>
+              </div>
             )) : <p className="small muted">None yet.</p>}
           </section>
           {others.length > 0 && (
             <section className="author-box">
               <h3>Other playsets with your mods</h3>
-              <p className="small muted">{others.filter((p) => p.origin !== 'community').length} guides and templates, {others.filter((p) => p.origin === 'community').length} shared setups by players.</p>
+              <p className="small muted">{others.filter((p) => p.origin !== 'community').length} guides and templates, {others.filter((p) => p.origin === 'community').length} shared setups by players. Here you change only the entries of your own mods: their files, take them out, add a note.</p>
+              <div className="row"><button onClick={() => setOthersOpen(true)}>Open</button></div>
             </section>
           )}
         </div>
@@ -768,5 +780,241 @@ export function ExaltedGallery({ images, blur }: { images: string[]; blur: boole
       <div className={`ex-gallery${blur ? ' blur' : ''}`} aria-hidden="true">{images.slice(0, 8).map((u) => <div key={u} style={{ backgroundImage: `url("${u}")` }} />)}</div>
       <div className="ex-vignette" aria-hidden="true" />
     </>
+  )
+}
+
+/**
+ * In a profile: the playset's makers changed it since the profile was made (or since its player last decided). The profile
+ * plays the list as it was until its player takes the change over or keeps their list.
+ */
+export function PlaysetChanged({ profile, onChange }: { profile: Profile; onChange(p: Profile): void }) {
+  const data = useData()
+  const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+  if (!base) return null
+  const { pending } = presetForProfile(base, profile)
+  if (!pending.length) return null
+  const who = [...new Set(pending.map((c) => data.catalog.authors?.find((a) => a.id === c.by)?.name ?? c.by))]
+  return (
+    <div className="callout playset-changed">
+      <div><b>Updated by its makers</b> <span className="muted small">– {who.join(', ')}, {pending.at(-1)!.date}</span></div>
+      <ul className="small">{[...new Set(pending.flatMap((c) => c.summary))].map((s) => <li key={s}>{s}</li>)}</ul>
+      <div className="small muted">This profile plays the list as it was until you decide. Mid-campaign, keeping it is the safe choice.</div>
+      <div className="row">
+        <button className="primary" onClick={() => onChange({ ...takeOver(profile, base), updatedAt: new Date().toISOString() })}>Take the changes over</button>
+        <button onClick={() => onChange({ ...keepMine(profile, base), updatedAt: new Date().toISOString() })}>Keep my list</button>
+      </div>
+    </div>
+  )
+}
+
+type Entry = Preset['entries'][number]
+const keyOf = (e: Entry) => (e.target && 'mod' in e.target ? `mod:${e.target.mod}` : `pack:${e.pack.toLowerCase()}`)
+
+/** The packs to load for a mod newly added to a playset: its main files (the first of a pick-one group). */
+function packsToAdd(m: Mod): Entry[] {
+  const groups = new Set<string>()
+  const files = m.packs.filter((p) => {
+    if (p.optional) return false
+    if (!p.exclusiveGroup) return true
+    if (groups.has(p.exclusiveGroup)) return false
+    groups.add(p.exclusiveGroup)
+    return true
+  })
+  return (files.length ? files : m.packs.slice(0, 1)).map((p) => ({ pack: p.file, target: { mod: m.id }, from: p.from === 'steam' ? 'steam' : 'download', ...(p.steamId ? { steamId: p.steamId } : {}) }))
+}
+
+/** A playset the author manages: everything (mocks/a5). */
+function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void }) {
+  const data = useData()
+  const [tab, setTab] = useState<'order' | 'recommends' | 'tips' | 'text'>('order')
+  const [entries, setEntries] = useState<Entry[]>(preset.entries)
+  const [recommends, setRecommends] = useState(preset.recommends ?? [])
+  const [avoid, setAvoid] = useState(preset.avoid ?? [])
+  const [tips, setTips] = useState((preset.tips ?? []).map((t) => ({ target: t.target, text: t.text })))
+  const [text, setText] = useState(preset.description ?? '')
+  const [add, setAdd] = useState('')
+  const [rec, setRec] = useState({ kind: 'recommends' as 'recommends' | 'avoid', mod: '', note: '' })
+  const [tip, setTip] = useState({ mod: '', text: '' })
+  const [why, setWhy] = useState('')
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
+  const modNames = useMemo(() => new Map(data.catalog.mods.map((m) => [m.name, m.id])), [data.catalog])
+  const name = (t?: ModTarget) => (!t ? '' : 'mod' in t ? data.index.mods.get(t.mod)?.name ?? t.mod : 'external' in t ? data.catalog.external.find((e) => e.id === t.external)?.name ?? t.external : JSON.stringify(t))
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+  const ops: object[] = [
+    ...(same(entries, preset.entries) ? [] : [{ setEntries: entries }]),
+    ...(same(recommends, preset.recommends ?? []) ? [] : [{ setRecommends: recommends }]),
+    ...(same(avoid, preset.avoid ?? []) ? [] : [{ setAvoid: avoid }]),
+    ...(same(tips, (preset.tips ?? []).map((t) => ({ target: t.target, text: t.text }))) ? [] : [{ setTips: tips }]),
+    ...(text.trim() === (preset.description ?? '').trim() ? [] : [{ setDescription: text }])
+  ]
+  const move = (i: number, by: number) => {
+    const j = i + by
+    if (j < 0 || j >= entries.length) return
+    const next = [...entries]
+    ;[next[i], next[j]] = [next[j], next[i]]
+    setEntries(next)
+  }
+  const files = (e: Entry) => (e.target && 'mod' in e.target ? data.index.mods.get(e.target.mod)?.packs ?? [] : [])
+  return (
+    <div className="content author-view">
+      <div className="small"><a onClick={onClose}>← Your mods</a></div>
+      <div className="author-head"><h2>{preset.name}</h2><span className="muted">{preset.source.author ? `by ${preset.source.author} · ` : ''}{entries.length} mods{preset.launchTest ? ` · launch-tested ${preset.launchTest.game}` : ''}</span></div>
+      <div className="row subtabs">
+        {([['order', 'Load order'], ['recommends', 'Recommends & avoid'], ['tips', 'Good to know'], ['text', 'Text']] as const).map(([k, l]) => (
+          <button key={k} className={tab === k ? 'primary' : ''} onClick={() => setTab(k)}>{l}</button>
+        ))}
+      </div>
+      <div className="author-grid">
+        <section className="author-box">
+          {tab === 'order' && (
+            <>
+              <div className="small muted">Top = loaded last = its files win. Play's sizes and the choices are worked out from this list and your recommendations.</div>
+              {entries.map((e, i) => (
+                <div key={`${e.pack}-${i}`} className={`author-row${same(e, preset.entries[i]) ? '' : ' changed'}`}>
+                  <div><span className="muted small">{i + 1}</span> {e.target ? name(e.target) : <span className="muted">{e.pack}</span>}
+                    {e.target && <div className="small muted">{files(e).length > 1 ? (
+                      <select value={e.pack} onChange={(ev) => setEntries(entries.map((x, j) => (j === i ? { ...x, pack: ev.target.value } : x)))}>
+                        {files(e).map((f) => <option key={f.file} value={f.file}>{f.file}</option>)}
+                      </select>
+                    ) : e.pack}</div>}
+                  </div>
+                  <div className="nowrap small"><a onClick={() => move(i, -1)}>↑</a> <a onClick={() => move(i, 1)}>↓</a> · <a onClick={() => setEntries(entries.filter((_, j) => j !== i))}>Take out</a></div>
+                </div>
+              ))}
+              <div className="row">
+                <input list="author-mod-names" value={add} placeholder="Add a mod (it goes on top; move it where it belongs)" style={{ width: 360 }} onChange={(ev) => setAdd(ev.target.value)} />
+                <button disabled={!modNames.has(add)} onClick={() => { const m = data.index.mods.get(modNames.get(add)!)!; setEntries([...packsToAdd(m), ...entries]); setAdd('') }}>Add</button>
+              </div>
+            </>
+          )}
+          {tab === 'recommends' && (
+            <>
+              <h3>Recommended for this playset</h3>
+              <p className="small muted">Play's “Extended” size takes all of these; the editor offers them first.</p>
+              {recommends.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setRecommends(recommends.filter((_, j) => j !== i))}>Remove</a></div></div>)}
+              <h3 style={{ marginTop: 14 }}>Leave out</h3>
+              <p className="small muted">Never suggested for it, never in one of its sizes – with the reason players see.</p>
+              {avoid.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setAvoid(avoid.filter((_, j) => j !== i))}>Remove</a></div></div>)}
+              <div className="row">
+                <select value={rec.kind} onChange={(ev) => setRec({ ...rec, kind: ev.target.value as 'recommends' | 'avoid' })}><option value="recommends">recommend</option><option value="avoid">leave out</option></select>
+                <input list="author-mod-names" value={rec.mod} placeholder="mod name" style={{ width: 260 }} onChange={(ev) => setRec({ ...rec, mod: ev.target.value })} />
+                <input value={rec.note} placeholder={rec.kind === 'avoid' ? 'why (needed)' : 'why (optional)'} style={{ width: 240 }} onChange={(ev) => setRec({ ...rec, note: ev.target.value })} />
+                <button disabled={!modNames.has(rec.mod) || (rec.kind === 'avoid' && !rec.note.trim())} onClick={() => {
+                  const item = { target: { mod: modNames.get(rec.mod)! }, ...(rec.note.trim() ? { note: rec.note.trim() } : {}) }
+                  if (rec.kind === 'avoid') setAvoid([...avoid, { ...item, note: rec.note.trim() }])
+                  else setRecommends([...recommends, item])
+                  setRec({ ...rec, mod: '', note: '' })
+                }}>Add</button>
+              </div>
+            </>
+          )}
+          {tab === 'tips' && (
+            <>
+              <p className="small muted">Shown as “Good to know” on the playset's page and, for the mods a profile has, before it is played.</p>
+              {tips.map((t, i) => <div key={i} className="author-row"><div>{name(t.target)}<div className="small">{t.text}</div></div><div><a onClick={() => setTips(tips.filter((_, j) => j !== i))}>Remove</a></div></div>)}
+              <div className="row">
+                <input list="author-mod-names" value={tip.mod} placeholder="about which mod" style={{ width: 240 }} onChange={(ev) => setTip({ ...tip, mod: ev.target.value })} />
+                <input value={tip.text} placeholder="what players should know" style={{ width: 320 }} onChange={(ev) => setTip({ ...tip, text: ev.target.value })} />
+                <button disabled={!modNames.has(tip.mod) || !tip.text.trim()} onClick={() => { setTips([...tips, { target: { mod: modNames.get(tip.mod)! }, text: tip.text.trim() }]); setTip({ mod: '', text: '' }) }}>Add</button>
+              </div>
+            </>
+          )}
+          {tab === 'text' && <label className="field">What the playset is and how to play it (shown on its page)<textarea className="tall" value={text} onChange={(ev) => setText(ev.target.value)} /></label>}
+          <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
+        </section>
+        <section className="author-box">
+          <h3>Before you save</h3>
+          {ops.length ? <p className="small">{ops.length} part{ops.length === 1 ? '' : 's'} changed</p> : <p className="small muted">Nothing changed yet.</p>}
+          {preset.launchTest && !same(entries, preset.entries) && <p className="small muted">The last launch test was with the old list, so “launch-tested” shows again only after the next test.</p>}
+          <p className="small muted">Players of this playset are asked before their profiles take your changes over; new profiles get them right away.</p>
+          <label className="field">Why (optional, shown with the change)<input value={why} onChange={(ev) => setWhy(ev.target.value)} /></label>
+          <div className="row">
+            <button className="primary" disabled={busy || !ops.length} onClick={async () => {
+              setBusy(true)
+              const r = await window.api.authorPlayset(preset.id, ops, why)
+              setBusy(false)
+              setMsg(r.message)
+            }}>Save for everyone</button>
+            <button onClick={() => { setEntries(preset.entries); setRecommends(preset.recommends ?? []); setAvoid(preset.avoid ?? []); setTips((preset.tips ?? []).map((t) => ({ target: t.target, text: t.text }))); setText(preset.description ?? '') }}>Discard</button>
+          </div>
+          {msg && <p className="small">{msg}</p>}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+/** Other people's playsets with the author's mods: only their own entries (mocks/a4). */
+function OwnEntries({ presets, mine, onClose }: { presets: Preset[]; mine: Set<string>; onClose(): void }) {
+  const data = useData()
+  const [msg, setMsg] = useState('')
+  const [bulk, setBulk] = useState('')
+  const [noting, setNoting] = useState<{ preset: string; mod: string; text: string } | null>(null)
+  const myMods = [...mine].map((id) => data.index.mods.get(id)!).filter(Boolean)
+  const stale = (m: Mod) => presets.filter((p) => p.entries.some((e) => e.target && 'mod' in e.target && e.target.mod === m.id && !m.packs.some((f) => f.file.toLowerCase() === e.pack.toLowerCase())))
+  const send = async (preset: Preset, op: object) => {
+    const r = await window.api.authorPlayset(preset.id, [op])
+    setMsg(`${preset.name}: ${r.message}`)
+  }
+  return (
+    <div className="content author-view">
+      <div className="small"><a onClick={onClose}>← Your mods</a></div>
+      <div className="author-head"><h2>Other playsets with your mods</h2><span className="muted">you change only your own entries</span></div>
+      {msg && <p className="small callout">{msg}</p>}
+      <div className="author-grid">
+        <section className="author-box">
+          {presets.map((p) => {
+            const own = p.entries.filter((e) => e.target && 'mod' in e.target && mine.has(e.target.mod))
+            const ids = [...new Set(own.map((e) => (e.target as { mod: string }).mod))]
+            return (
+              <div key={p.id} className="own-playset">
+                <div><b>{p.name}</b> <span className="small muted">{p.origin === 'community' ? 'shared by a player' : p.source.author ? `by ${p.source.author}` : p.origin} · {p.entries.length} entries, {own.length} yours</span></div>
+                {ids.map((id) => {
+                  const m = data.index.mods.get(id)
+                  if (!m) return null
+                  const packs = own.filter((e) => (e.target as { mod: string }).mod === id).map((e) => e.pack)
+                  const note = p.tips?.find((t) => 'mod' in t.target && t.target.mod === id)?.text ?? ''
+                  return (
+                    <div key={id} className="author-row">
+                      <div>{m.name}<div className="small muted">{packs.join(', ')}</div></div>
+                      <div className="nowrap small">
+                        {m.packs.length > 1 && (
+                          <select value="" onChange={(ev) => ev.target.value && send(p, { own: { mod: id, packs: [ev.target.value] } })}>
+                            <option value="">Version ▾</option>
+                            {m.packs.map((f) => <option key={f.file} value={f.file}>{f.file}</option>)}
+                          </select>
+                        )}{' '}
+                        <a onClick={() => confirm(`Take ${m.name} out of “${p.name}”?`) && send(p, { own: { mod: id, remove: true } })}>Take out</a> ·{' '}
+                        <a onClick={() => setNoting({ preset: p.id, mod: id, text: note })}>Note…</a>
+                      </div>
+                      {noting?.preset === p.id && noting.mod === id && (
+                        <div className="row" style={{ gridColumn: '1 / -1' }}>
+                          <input value={noting.text} placeholder="What players of this list should know about it (empty removes your note)" style={{ flex: 1 }}
+                            onChange={(ev) => setNoting({ ...noting, text: ev.target.value })} />
+                          <button className="primary" onClick={async () => { await send(p, { note: { mod: id, text: noting.text } }); setNoting(null) }}>Save</button>
+                          <button onClick={() => setNoting(null)}>Cancel</button>
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )
+          })}
+        </section>
+        <section className="author-box">
+          <h3>Change it in every list at once</h3>
+          <p className="small muted">For one of your mods: every playset that still loads a file your mod no longer has gets its current files.</p>
+          <div className="row">
+            <select value={bulk} onChange={(ev) => setBulk(ev.target.value)}>
+              <option value="">Your mod…</option>
+              {myMods.map((m) => <option key={m.id} value={m.id}>{m.name}{stale(m).length ? ` – ${stale(m).length} with old files` : ''}</option>)}
+            </select>
+            <button disabled={!bulk} onClick={async () => { const r = await window.api.authorEdit(bulk, [{ currentPacks: true }]); setMsg(r.message) }}>Use its current files everywhere</button>
+          </div>
+        </section>
+      </div>
+    </div>
   )
 }

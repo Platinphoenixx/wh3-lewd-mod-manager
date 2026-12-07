@@ -62,8 +62,8 @@ def parse_block(body: str) -> dict:
     elif data["type"] in AUTHOR_TYPES:
         if not data.get("authorId"):
             raise ValueError("authorId is missing")
-        if data["type"] == "author" and (not data.get("mod") or not isinstance(data.get("ops"), list)):
-            raise ValueError("an author's change needs its mod and what changes")
+        if data["type"] == "author" and (not (data.get("mod") or data.get("preset")) or not isinstance(data.get("ops"), list)):
+            raise ValueError("an author's change needs its mod or playset and what changes")
         if data["type"] == "author-key" and (not data.get("names") or not data.get("keyHash")):
             raise ValueError("an author key needs the author's names and the key's hash")
     elif data["type"] not in ("new-mod", "setup") and not data.get("modId"):
@@ -163,10 +163,11 @@ def record_author(data: dict, url: str, number, user: str) -> int:
     if any(e.get("issue") == number and number for e in store["edits"]):
         print("already recorded")
         return 0
-    store["edits"].append({"issue": number, "url": url, "date": today, "authorId": data["authorId"], "mod": data["mod"],
+    store["edits"].append({"issue": number, "url": url, "date": today, "authorId": data["authorId"],
+                           **({"preset": data["preset"]} if data.get("preset") else {"mod": data["mod"]}),
                            "ops": data["ops"], **({"note": data["note"]} if data.get("note") else {})})
     save_authors(store)
-    print(f"author {data['authorId']}: change to {data['mod']} recorded")
+    print(f"author {data['authorId']}: change to {data.get('preset') or data['mod']} recorded")
     return 0
 
 

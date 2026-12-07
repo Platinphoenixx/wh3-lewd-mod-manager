@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
-import { authorByName, catalogNames, formOf, modsOfAuthor, opsFromForm, similarNames, updateNews } from './authors'
+import type { Preset } from '@catalog/schema'
+import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, similarNames, takeOver, updateNews } from './authors'
 
 const mod = (id: string, extra: Partial<Mod> = {}) =>
   ({ id, name: id, authors: [], kind: 'reskin', summary: 'A summary text.', tags: [], sources: {}, packs: [{ file: `${id}.pack`, from: 'download' }],
@@ -59,5 +60,33 @@ describe('mod authors', () => {
     r = updateNews(c, new Set(['a']), { a: '2026-12-01', b: '2026-12-01' })
     expect(r.news).toEqual([{ mod: 'a', text: 'New version of a (3.2) from its author: Fixes the rite UI.' }])
     expect(updateNews(c, new Set(['a']), r.seen).news).toEqual([])
+  })
+
+  it('asks before a profile takes over a change of its playset, and keeps the old list until then', () => {
+    const e = (pack: string) => ({ pack, from: 'download' as const })
+    const preset = { id: 'p', entries: [e('new.pack'), e('b.pack')],
+      authorChanges: [{ date: '2026-12-08', by: 'kerberos', summary: ['Added new'], before: [e('a.pack'), e('b.pack')] },
+        { date: '2026-12-10', by: 'kerberos', summary: ['A new load order'], before: [e('a2.pack'), e('b.pack')] }] } as unknown as Preset
+    // Made before both changes: plays the list from before the first one, both are pending.
+    const old = { createdAt: '2026-12-01T10:00:00Z' }
+    let r = presetForProfile(preset, old)
+    expect(r.preset.entries.map((x) => x.pack)).toEqual(['a.pack', 'b.pack'])
+    expect(r.pending.length).toBe(2)
+    // Made after them: nothing to ask.
+    expect(presetForProfile(preset, { createdAt: '2026-12-11T10:00:00Z' }).pending).toEqual([])
+    // Taken over: the playset as it is now.
+    const taken = takeOver(old, preset)
+    r = presetForProfile(preset, { ...old, ...taken })
+    expect(r.preset.entries.map((x) => x.pack)).toEqual(['new.pack', 'b.pack'])
+    expect(r.pending).toEqual([])
+    // Kept: the old list stays, without a question – until the makers change it again.
+    const kept = keepMine(old, preset)
+    r = presetForProfile(preset, kept)
+    expect(r.preset.entries.map((x) => x.pack)).toEqual(['a.pack', 'b.pack'])
+    expect(r.pending).toEqual([])
+    const later = { ...preset, authorChanges: [...preset.authorChanges!, { date: '2026-12-12', by: 'kerberos', summary: ['x'], before: preset.entries }] }
+    r = presetForProfile(later, kept)
+    expect(r.pending.length).toBe(1)
+    expect(r.preset.entries.map((x) => x.pack)).toEqual(['a.pack', 'b.pack'])
   })
 })

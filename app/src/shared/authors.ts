@@ -1,4 +1,5 @@
-import type { AuthorProfile, Catalog, Mod, ModTarget } from '@catalog/schema'
+import type { AuthorProfile, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
+import type { Profile } from './profile'
 import type { AuthorOp } from './api'
 
 /** Spellings of a name count as one: case, spaces and punctuation do not matter ("Kerberos" = "kerberos "). */
@@ -119,4 +120,31 @@ export function updateNews(catalog: Catalog, profileMods: Set<string>, seen: Rec
     news.push({ mod: m.id, text: `New version of ${m.name}${u.version ? ` (${u.version})` : ''} from its author${u.note ? `: ${u.note}` : '.'}` })
   }
   return { news, seen: next }
+}
+
+/**
+ * The playset as a profile plays it. When its makers changed it after the profile was made (or after the player last
+ * decided), the profile keeps the entries from before the first such change until its player takes the change over;
+ * a player who kept their list plays it on. `pending` lists what changed, for the question in the editor.
+ */
+export function presetForProfile(preset: Preset, profile: Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'>): {
+  preset: Preset; pending: NonNullable<Preset['authorChanges']>
+} {
+  const seen = profile.templateSeen ?? profile.createdAt.slice(0, 10)
+  const pending = (preset.authorChanges ?? []).filter((c) => c.date > seen)
+  const entries = profile.templateKept?.entries ?? pending[0]?.before
+  return { preset: entries ? { ...preset, entries } : preset, pending }
+}
+
+/** The player takes the makers' changes over: the playset as it is now. */
+export function takeOver<P extends Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'>>(profile: P, preset: Preset): P {
+  const { templateKept: _drop, ...rest } = profile
+  return { ...rest, templateSeen: (preset.authorChanges ?? []).at(-1)?.date ?? profile.templateSeen } as P
+}
+
+/** The player keeps the list they play: the entries as they were, no question until the makers change it again. */
+export function keepMine<P extends Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'>>(profile: P, preset: Preset): P {
+  const { preset: played } = presetForProfile(preset, profile)
+  const last = (preset.authorChanges ?? []).at(-1)?.date ?? profile.templateSeen
+  return { ...profile, templateSeen: last, templateKept: { date: last ?? '', entries: played.entries } }
 }

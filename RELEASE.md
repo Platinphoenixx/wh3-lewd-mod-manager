@@ -20,6 +20,22 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.4.1
+
+**WH3 Lewd Mod Manager 0.4.1 – mod authors edit their playsets. 18+ only.**
+
+- **For mod authors:** the playsets you made or that are built around your mods are yours to edit – load order, which files,
+  what to recommend or leave out, "Good to know" notes, the text. In other people's lists you can change the entries of your own
+  mods (their files, take them out, add a note), and swap old files of a mod for its current ones in every list at once.
+- **For players:** when the makers of the playset your profile is built on change it, the profile keeps playing the list as it
+  was and asks you first: *Take the changes over* or *Keep my list* – nothing changes mid-campaign without you deciding.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*).
+
+Linux: the current Linux version (the "Potentially Shitty Vibecoded Version", beta) is the AppImage of
+[0.2.4](https://github.com/Platinphoenixx/wh3-lewd-mod-manager/releases/tag/v0.2.4).
+
 ## Notes for 0.4.0
 
 **WH3 Lewd Mod Manager 0.4.0 – mod authors in charge of their own mods. 18+ only.**

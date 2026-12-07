@@ -23,7 +23,7 @@ import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate } from './appUpdate'
 import { accept, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
-import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey } from './author'
+import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { subscribeWorkshop, workshopDetails } from './steam'
 import {
@@ -235,6 +235,7 @@ ipcMain.handle('author:claim', (_e, names: string[]) => authorClaim(names))
 ipcMain.handle('author:claimCheck', () => authorClaimCheck())
 ipcMain.handle('author:edit', (_e, mod: string, ops: AuthorOp[], note?: string) => authorEdit(mod, ops, note))
 ipcMain.handle('author:profile', (_e, profile: AuthorProfileEdit) => authorProfile(profile))
+ipcMain.handle('author:playset', (_e, preset: string, ops: object[], note?: string) => authorPlayset(preset, ops, note))
 ipcMain.handle('author:waiting', () => authorWaiting())
 ipcMain.handle('author:decide', (_e, issue: number, action: string, answer?: string) => authorDecide(issue, action, answer))
 ipcMain.handle('relay:vote', async (_e, v: { setup: string; worked: boolean; reason?: string }) => relay('/vote', { ...v, installId: await installId() }))

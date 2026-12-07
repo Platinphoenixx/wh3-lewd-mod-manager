@@ -4,6 +4,7 @@ import type { InstalledPack } from '@shared/api'
 import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
 import { installSourceFor } from '@shared/install'
 import { resolveProfile, type Profile, type ResolvedEntry } from '@shared/profile'
+import { presetForProfile } from '@shared/authors'
 import { useData } from './data'
 import { InstallPanel } from './InstallPanel'
 import { openPlace } from './nav'
@@ -94,7 +95,8 @@ function AddToProfile({ mod }: { mod: Mod }) {
     return () => window.removeEventListener('click', close)
   }, [open])
   const fits = useMemo(() => (profiles ?? []).flatMap((p) => {
-    const preset = data.catalog.presets.find((x) => x.id === p.presetId)
+    const base = data.catalog.presets.find((x) => x.id === p.presetId)
+    const preset = base && presetForProfile(base, p).preset
     return preset ? [{ p, fit: fitInProfile(data.catalog, data.index, preset, p, key) }] : []
   }), [profiles, data.catalog, data.index, key])
 

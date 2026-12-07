@@ -804,8 +804,8 @@ a.ex-mark { cursor: pointer; }
 :root[data-theme="exalted"] .author-row { border-top-color: #2a2622; }
 :root[data-theme="exalted"] .play-card.recommended, :root[data-theme="exalted"] .play-card.on { border-color: var(--ex-accent, #d9b25c); }
 /* iron buttons, gold for the main one */
-:root[data-theme="exalted"] main button, :root[data-theme="exalted"] .drawer button, :root[data-theme="exalted"] .modal button { background: linear-gradient(180deg, #34302b, #1e1b18); border: 1px solid #0b0a09; box-shadow: inset 0 1px 0 rgba(255, 235, 200, .12), 0 1px 2px rgba(0, 0, 0, .6); color: #e4d8bd; text-shadow: 0 1px 0 #000; }
-:root[data-theme="exalted"] main button:hover { border-color: var(--ex-accent, #d9b25c); box-shadow: inset 0 1px 0 rgba(255, 235, 200, .18), 0 0 10px rgba(217, 178, 92, .25); }
+:root[data-theme="exalted"] main button:not(.switch):not(.swatch):not(.pick), :root[data-theme="exalted"] .drawer button, :root[data-theme="exalted"] .modal button { background: linear-gradient(180deg, #34302b, #1e1b18); border: 1px solid #0b0a09; box-shadow: inset 0 1px 0 rgba(255, 235, 200, .12), 0 1px 2px rgba(0, 0, 0, .6); color: #e4d8bd; text-shadow: 0 1px 0 #000; }
+:root[data-theme="exalted"] main button:not(.switch):not(.swatch):not(.pick):hover { border-color: var(--ex-accent, #d9b25c); box-shadow: inset 0 1px 0 rgba(255, 235, 200, .18), 0 0 10px rgba(217, 178, 92, .25); }
 :root[data-theme="exalted"] button.primary { background: linear-gradient(180deg, #f2dd9c, #c99b45 55%, #8a6326); color: #1c1206; text-shadow: none; border-color: #4a3413; }
 :root[data-theme="exalted"] .drawer { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.5%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url(%23n)%27%20opacity%3D%27.55%27/%3E%3C/svg%3E"), linear-gradient(180deg, #1a1816, #100f0e); border-left: 2px solid #2e2a26; }
 :root[data-theme="exalted"] ::selection { background: rgba(217, 178, 92, .4); color: #fff; }
@@ -835,3 +835,8 @@ button.swatch.on { outline: 2px solid #d9b25c; outline-offset: 1px; }
 :root[data-theme="exalted"] .ex-title-names b { max-width: 220px; }
 
 .author-bio-edit, .author-answer textarea { font: inherit; }
+
+.author-row.changed { background: rgba(217, 178, 92, .07); }
+.own-playset { padding: 8px 0 4px; border-top: 1px solid var(--line); }
+.own-playset:first-child { border-top: 0; }
+.playset-changed ul { margin: 6px 0; padding-left: 20px; }

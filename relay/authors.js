@@ -11,6 +11,8 @@
  *   POST /author/edit         {key, mod, ops}    a change to one of their mods → GitHub issue labelled `author`, applied
  *                                                 by the repository's workflow without review (a maintainer can undo it)
  *   POST /author/profile      {key, profile}     their page in the app (a few words, their links)
+ *   POST /author/playset      {key, preset, ops} a change to a playset: everything in one they manage (Preset.managedBy), only the
+ *                                                 entries of their own mods (and a note on them) in anyone else's
  *   POST /author/waiting      {key}              open flags, hints and fixes about their mods
  *   POST /author/decide       {key, issue, action, answer?}   decides one of those, as a maintainer would
  */
@@ -200,6 +202,7 @@ export function checkOp(op, ownMods) {
     if (!['above', 'below'].includes(side) || !t) throw new AuthorError('Unknown load-order rule.')
     return { loadOrder: { side, target: t, ...(remove ? { remove: true } : {}), ...(op.loadOrder.note ? { note: clean(op.loadOrder.note, 300) } : {}) } }
   }
+  if (op.currentPacks === true) return { currentPacks: true }
   if (op.answer) {
     // A quick question the catalog asked about the mod (Mod.questions): yes, no or "I don't know".
     const { question, value } = op.answer
@@ -220,6 +223,7 @@ function describe(op) {
   if (op.addRelation) return `adds: ${op.addRelation.kind} ${JSON.stringify(op.addRelation.target)}${op.addRelation.note ? ` – ${op.addRelation.note}` : ''}`
   if (op.removeRelation) return `removes: ${op.removeRelation.kind} ${JSON.stringify(op.removeRelation.target)}`
   if (op.loadOrder) return `${op.loadOrder.remove ? 'drops' : 'sets'} load order: ${op.loadOrder.side} ${JSON.stringify(op.loadOrder.target)}`
+  if (op.currentPacks) return 'uses its current files in every playset'
   if (op.answer) return `answers ${op.answer.question}: ${op.answer.value}`
   if (op.update) return `new version${op.update.version ? ` ${op.update.version}` : ''}: ${op.update.link}${op.update.works ? ` (works with game ${op.update.works})` : ''}`
   return ''
@@ -248,6 +252,88 @@ export async function edit(request, env, github) {
   if (!res.ok) return { ok: false, message: 'The catalog repository did not accept it; please try again later.', status: 502 }
   const issue = await res.json()
   return { ok: true, url: issue.html_url, message: 'Saved – it reaches every player with the next catalog update.' }
+}
+
+const target = (t) => (t && typeof t.mod === 'string' && MOD_ID.test(t.mod) ? { mod: t.mod } : t && typeof t.external === 'string' && MOD_ID.test(t.external) ? { external: t.external } : null)
+const PACK = /^[^\\/:*?"<>|]{1,200}$/
+
+/** Checks one change to a playset; `full` = the author manages it, else only their own mods' entries. */
+export function checkPlaysetOp(op, full, ownIds) {
+  const needFull = () => { if (!full) throw new AuthorError('You can change only the entries of your own mods in this playset.') }
+  if (!op || typeof op !== 'object') throw new AuthorError('Unknown change.')
+  if (op.setEntries) {
+    needFull()
+    if (!Array.isArray(op.setEntries) || !op.setEntries.length || op.setEntries.length > 400) throw new AuthorError('The load order is empty or too long.')
+    return { setEntries: op.setEntries.map((e) => {
+      if (typeof e?.pack !== 'string' || !PACK.test(e.pack)) throw new AuthorError('A pack name is not valid.')
+      const t = e.target ? target(e.target) : null
+      return { pack: e.pack, ...(t ? { target: t } : {}), from: e.from === 'steam' ? 'steam' : 'download', ...(/^\d{6,12}$/.test(e.steamId ?? '') ? { steamId: e.steamId } : {}) }
+    }) }
+  }
+  for (const [field, needNote] of [['setRecommends', false], ['setAvoid', true]]) {
+    if (op[field]) {
+      needFull()
+      if (!Array.isArray(op[field]) || op[field].length > 100) throw new AuthorError('Too many entries.')
+      return { [field]: op[field].map((r) => {
+        const t = target(r?.target)
+        const note = clean(r?.note, 300)
+        if (!t || (needNote && !note)) throw new AuthorError(needNote ? 'Say why players should leave it out.' : 'Unknown mod.')
+        return { target: t, ...(note ? { note } : {}) }
+      }) }
+    }
+  }
+  if (op.setTips) {
+    needFull()
+    if (!Array.isArray(op.setTips) || op.setTips.length > 20) throw new AuthorError('Too many notes.')
+    return { setTips: op.setTips.map((x) => {
+      const t = target(x?.target)
+      const text = clean(x?.text, 400)
+      if (!t || !text) throw new AuthorError('A note needs its mod and a few words.')
+      return { target: t, text }
+    }) }
+  }
+  if (typeof op.setDescription === 'string') {
+    needFull()
+    return { setDescription: clean(op.setDescription, 6000) }
+  }
+  if (op.own) {
+    const mod = op.own.mod
+    if (typeof mod !== 'string' || (!full && !ownIds.has(mod))) throw new AuthorError('This is not one of your mods.')
+    if (op.own.remove) return { own: { mod, remove: true } }
+    if (!Array.isArray(op.own.packs) || !op.own.packs.length || op.own.packs.length > 10 || !op.own.packs.every((p) => typeof p === 'string' && PACK.test(p))) throw new AuthorError('Which files? is missing.')
+    return { own: { mod, packs: op.own.packs } }
+  }
+  if (op.note) {
+    const mod = op.note.mod
+    if (typeof mod !== 'string' || (!full && !ownIds.has(mod))) throw new AuthorError('This is not one of your mods.')
+    return { note: { mod, text: clean(op.note.text, 400) } }
+  }
+  throw new AuthorError('Unknown change.')
+}
+
+export async function playset(request, env, github) {
+  const b = await request.json()
+  const author = await keyed(env, github, b)
+  const cat = await catalog(env)
+  const preset = (cat.presets ?? []).find((p) => p.id === b.preset)
+  if (!preset) throw new AuthorError('Unknown playset.')
+  const full = (preset.managedBy ?? []).includes(author.id)
+  const ownIds = new Set(modsOf(cat, author).map((m) => m.id))
+  if (!Array.isArray(b.ops) || !b.ops.length || b.ops.length > 20) throw new AuthorError('Nothing to change.')
+  const ops = b.ops.map((o) => checkPlaysetOp(o, full, ownIds))
+  const why = clean(b.note, 600)
+  const say = (o) => o.setEntries ? `a new list of ${o.setEntries.length} entries` : o.setRecommends ? `${o.setRecommends.length} recommended mods` : o.setAvoid ? `${o.setAvoid.length} mods to leave out`
+    : o.setTips ? `${o.setTips.length} notes` : o.setDescription !== undefined ? 'a new description' : o.own ? (o.own.remove ? `takes out ${o.own.mod}` : `${o.own.mod}: ${o.own.packs.join(', ')}`) : o.note ? `a note on ${o.note.mod}` : ''
+  const body = [
+    `**${author.names[0]}** changes the playset **${clean(preset.name, 200)}** (\`${preset.id}\`)${full ? ' they manage' : ' (their own entries)'}:`, '',
+    ...ops.map((o) => `- ${clean(say(o), 300)}`), ...(why ? ['', `Why: ${why}`] : []), '',
+    'Applied to the catalog without review; players of the playset are asked before their profiles take it over. To undo it, close this issue as not planned.', '',
+    '```json', JSON.stringify({ type: 'author', authorId: author.id, preset: preset.id, ops, ...(why ? { note: why } : {}) }), '```'
+  ].join('\n')
+  const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Author: playset ${preset.name}`.slice(0, 200), body, labels: ['author'] }) })
+  if (!res.ok) return { ok: false, message: 'The catalog repository did not accept it; please try again later.', status: 502 }
+  const issue = await res.json()
+  return { ok: true, url: issue.html_url, message: 'Saved – it reaches the playset with the next catalog update; its players are asked before they take it over.' }
 }
 
 export async function profile(request, env, github) {

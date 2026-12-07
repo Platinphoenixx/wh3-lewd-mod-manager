@@ -162,7 +162,13 @@ export interface Preset {
   recommends?: { target: ModTarget; note?: string }[];
   avoid?: { target: ModTarget; note: string }[];
   /** What a mod does in this setup that a player should know before choosing it ("Good to know"): a lady you play yourself counting as won over. */
-  tips?: { target: ModTarget; text: string }[];
+  tips?: { target: ModTarget; text: string; by?: string }[];
+  /**
+   * Changes the playset's makers (or a mod's author, for their own entries) made in the app, newest last (at most 5): when,
+   * who, what changed in a few words, and the entries before. A profile older than a change keeps playing the entries
+   * before it until its player takes the change over or keeps their list (Profile.templateSeen / templateKept).
+   */
+  authorChanges?: { date: string; by: string; summary: string[]; before: PresetEntry[] }[];
   /** Players who played it with the app: "it worked" / "it didn't" (one vote per install; counted daily) and why it did not. */
   votes?: { up: number; down: number; reasons?: Record<string, number> };
   /** Players who made a profile from it in Play (one per install; counted daily). */

@@ -94,6 +94,11 @@ export async function authorProfile(profile: AuthorProfileEdit): Promise<{ ok: b
   return { ok: !!r.ok, message: r.message ?? '' }
 }
 
+export async function authorPlayset(preset: string, ops: object[], note?: string): Promise<{ ok: boolean; message: string; url?: string }> {
+  const r = await withKey('playset', { preset, ops, ...(note?.trim() ? { note: note.trim() } : {}) })
+  return { ok: !!r.ok, message: r.message ?? '', url: r.url as string | undefined }
+}
+
 export async function authorWaiting(): Promise<{ ok: boolean; message?: string; items: AuthorWaiting[] }> {
   const r = await withKey('waiting', {})
   return { ok: !!r.ok, message: r.message, items: (r.items as AuthorWaiting[]) ?? [] }

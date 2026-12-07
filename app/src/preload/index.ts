@@ -52,6 +52,7 @@ const api: Api = {
   authorClaimCheck: () => ipcRenderer.invoke('author:claimCheck'),
   authorEdit: (mod, ops, note) => ipcRenderer.invoke('author:edit', mod, ops, note),
   authorProfile: (profile) => ipcRenderer.invoke('author:profile', profile),
+  authorPlayset: (preset, ops, note) => ipcRenderer.invoke('author:playset', preset, ops, note),
   authorWaiting: () => ipcRenderer.invoke('author:waiting'),
   authorDecide: (issue, action, answer) => ipcRenderer.invoke('author:decide', issue, action, answer),
   gameSettings: () => ipcRenderer.invoke('game:settings'),
