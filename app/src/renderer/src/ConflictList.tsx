@@ -25,7 +25,7 @@ export function ConflictList({ paths, orderNote }: { paths: string[]; orderNote:
 
   return (
     <div className="conflicts">
-      <p className="small muted">{orderNote}</p>
+      {orderNote && <p className="small muted">{orderNote}</p>}
       {report.overlaps.length === 0 ? (
         <p className="ok-text">No two packs contain the same file.</p>
       ) : (

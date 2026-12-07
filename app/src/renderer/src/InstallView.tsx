@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { t, tn } from './i18n'
 import { harmlessNote, lastMajorUpdate } from '@shared/health'
 import { matchInstalled, parseTargetKey, staleDataPacks } from '@shared/match'
 import { resolveTarget, useData } from './data'
@@ -20,117 +21,134 @@ export function InstallView() {
   const harmless = groups.filter((g) => known(g.index))
   const real = (scripts?.failed ?? []).filter((f) => !harmlessNote(data.catalog, f)).length
   const major = lastMajorUpdate(data.catalog.gameUpdates, scan?.gameUpdated)
-  if (!scan || !result) return <p className="content">Scanning…</p>
-
+  const [at, setAt] = useState<'stale' | 'scripts' | 'overlaps' | 'known' | 'unknown' | null>(null)
+  if (!scan || !result) return <p className="content">{t('Scanning…')}</p>
+  const points = [
+    { id: 'stale' as const, title: t('Outdated packs'), sub: stale.length ? tn(stale.length, '{n} pack in the data folder', '{n} packs in the data folder') : t('None'), state: stale.length ? 'w' : 'ok' },
+    { id: 'scripts' as const, title: t('Script errors'), sub: !scripts?.written ? t('No game start yet') : real ? tn(real, '{n} in the last start', '{n} in the last start') : t('None in the last start'), state: real ? 'w' : 'ok' },
+    { id: 'overlaps' as const, title: t('Overlaps'), sub: t('Between installed mods'), state: 'i' },
+    { id: 'known' as const, title: t('Recognised mods'), sub: tn(result.known.size, '{n} mod', '{n} mods'), state: 'i' },
+    { id: 'unknown' as const, title: t('Not in the catalog'), sub: tn(result.unknown.length, '{n} pack', '{n} packs'), state: 'i' }
+  ]
+  const open = at ?? points.find((x) => x.state === 'w')?.id ?? 'stale'
+  const icon = { ok: '✓', w: '!', i: '≡' } as Record<string, string>
   return (
-    <div className="content install">
-      <section>
-        <h2>Game</h2>
-        <p>{scan.gamePath ?? 'Not found'}</p>
-        {(scan.gameVersion || major) && (
-          <p className="small">
-            {scan.gameVersion && <>Version <strong>{scan.gameVersion}</strong>{scan.gameBuild && ` (Steam build ${scan.gameBuild})`}</>}
-            {scan.gameVersion && major && ' · '}
-            {major && `last major update: ${major.title}, ${new Date(major.date).toISOString().slice(0, 10)}`}
-          </p>
+    <div className="camp check">
+      <aside className="roster">
+        <div className="roster-head"><h2>{t('Game check')}</h2></div>
+        <div className="roster-list">
+          {points.map((x) => (
+            <div key={x.id} className={`check-item${open === x.id ? ' on' : ''}`} onClick={() => setAt(x.id)}>
+              <span className={`ic ${x.state}`}>{icon[x.state]}</span>
+              <span className="tx"><b>{x.title}</b><small>{x.sub}</small></span>
+            </div>
+          ))}
+        </div>
+      </aside>
+      <div className="content check-main">
+        {open === 'stale' && (
+          <section>
+            <h1 className="question">{t('Outdated packs')}</h1>
+            <p className="lead">{t('Old copies in the data folder load instead of the newer Workshop version.')}</p>
+            {stale.length ? (
+              <>
+                {stale.map((w) => (
+                  <div key={w.pack.path} className="issue"><div className="h"><b className="mono">{w.pack.file}</b></div><p>{w.reason}</p></div>
+                ))}
+                <button className="btn primary" onClick={async () => {
+                  const r = await window.api.backupPacks(stale.map((w) => w.pack.path))
+                  alert(r.moved.length ? t('Moved {n} pack(s) to {folder}', { n: r.moved.length, folder: r.folder }) : t('Nothing was moved.'))
+                  data.rescan()
+                }}>{t('Move them to a backup folder')}</button>
+                <p className="hint">{t('Nothing is deleted; the backup folder keeps them.')}</p>
+              </>
+            ) : <p className="ok-text">✓ {t('None.')}</p>}
+          </section>
         )}
-        <p className="small muted">
-          {scan.vanillaPackCount} vanilla packs · {scan.packs.filter((p) => p.source === 'data').length} mod packs in data ·{' '}
-          {scan.packs.filter((p) => p.source === 'workshop').length} Workshop packs in {scan.workshopPaths.length} folder(s)
-        </p>
-        {scan.errors.map((e) => <p key={e} className="callout warn">{e}</p>)}
-        <button onClick={data.rescan}>Rescan</button>
-      </section>
-
-      {stale.length > 0 && (
-        <section>
-          <h2 className="danger">Outdated packs in the data folder</h2>
-          <button onClick={async () => {
-            const r = await window.api.backupPacks(stale.map((w) => w.pack.path))
-            alert(r.moved.length ? `Moved ${r.moved.length} pack(s) to ${r.folder}` : 'Nothing was moved.')
-            data.rescan()
-          }}>Move these packs to a backup folder</button>
-          <ul>
-            {stale.map((w) => (
-              <li key={w.pack.path}>
-                <strong>{w.pack.file}</strong> – {w.reason}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section>
-        <h2>Script errors in the last game start</h2>
-        {!scripts?.written && <p className="small muted">No script log yet (the game writes lua_mod_log.txt when it starts).</p>}
-        {scripts?.written && (
-          <>
-            <p className="small muted">
-              lua_mod_log.txt from {new Date(scripts.written).toLocaleString()}: {scripts.loaded} mod scripts loaded, {real} problem
-              {real === 1 ? '' : 's'}{harmless.length ? `, ${harmless.length} known harmless message${harmless.length === 1 ? '' : 's'}` : ''}.
-            </p>
-            {errors.map(({ index, lines }) => {
-              const f = scripts.failed[index]
-              return (
-                <div key={index} className="callout warn small script-error">
-                  <div>
-                    <strong>{f.packs.length ? f.packs.map((p) => packOwner(data, p).name).join(', ') : f.script ? 'base game script' : 'unknown source'}</strong>
-                    {f.packs.length > 0 && <span className="muted"> ({f.packs.map((p) => p.replace(/^.*[\\/]/, '')).join(', ')})</span>}
-                    {lines.slice(0, 3).map((l) => <div key={l.line} className="muted">{l.line}{l.count > 1 && ` · ${l.count}×`}</div>)}
-                    {lines.length > 3 && <div className="muted">… and {lines.length - 3} more lines (all in the report)</div>}
-                  </div>
-                  <button className="primary" style={{ margin: 0 }} onClick={() => data.openReport(index)}>Report to the modder…</button>
-                </div>
-              )
-            })}
-            {harmless.map(({ index, lines }) => {
-              const k = known(index)!
-              return (
-                <div key={index} className="callout small script-error harmless">
-                  <div>
-                    <strong>{k.mod.name}</strong> <span className="muted">– known and harmless, nothing to do</span>
-                    <div className="muted">{lines[0].line}</div>
-                    <div>{k.note}</div>
-                  </div>
-                </div>
-              )
-            })}
-          </>
+        {open === 'scripts' && (
+          <section>
+            <h1 className="question">{t('Script errors')}</h1>
+            {!scripts?.written ? <p className="lead">{t('No script log yet: the game writes one when it starts.')}</p> : (
+              <>
+                <p className="lead">{t('Last start {when}: {n} mod scripts loaded.', { when: new Date(scripts.written).toLocaleString(), n: scripts.loaded })}</p>
+                {!errors.length && <p className="ok-text">✓ {t('No problems.')}</p>}
+                {errors.map(({ index, lines }) => {
+                  const f = scripts.failed[index]
+                  return (
+                    <div key={index} className="issue">
+                      <div className="h">
+                        <b>{f.packs.length ? f.packs.map((pk) => packOwner(data, pk).name).join(', ') : f.script ? t('Base game script') : t('Unknown source')}</b>
+                        <button className="btn primary" onClick={() => data.openReport(index)}>{t('Report to the modder…')}</button>
+                      </div>
+                      {f.packs.length > 0 && <div className="why">{f.packs.map((pk) => pk.replace(/^.*[\\/]/, '')).join(', ')}</div>}
+                      {lines.slice(0, 3).map((l) => <div key={l.line} className="why mono">{l.line}{l.count > 1 && ` · ${l.count}×`}</div>)}
+                      {lines.length > 3 && <div className="why">{t('… and {n} more lines (all in the report)', { n: lines.length - 3 })}</div>}
+                    </div>
+                  )
+                })}
+                {harmless.map(({ index, lines }) => {
+                  const k = known(index)!
+                  return (
+                    <div key={index} className="issue quiet">
+                      <div className="h"><b>{k.mod.name}</b><span className="why">{t('known and harmless')}</span></div>
+                      <div className="why mono">{lines[0].line}</div>
+                      <p>{k.note}</p>
+                    </div>
+                  )
+                })}
+              </>
+            )}
+          </section>
         )}
-      </section>
-
-      <section>
-        <h2>Overlaps between installed mods</h2>
-        <ConflictList
-          paths={[...scan.packs].sort((a, b) => a.file.localeCompare(b.file)).map((p) => p.path)}
-          orderNote="Compared in alphabetical order. Who actually wins depends on your load order – open a profile's load order to see it for that profile."
-        />
-      </section>
-
-      <section>
-        <h2>Recognised mods ({result.known.size})</h2>
-        <table className="entries">
-          <tbody>
-            {[...result.known.entries()].map(([key, packs]) => {
-              const t = resolveTarget(data, parseTargetKey(key))
-              return (
-                <tr key={key}>
-                  <td>{t.kind === 'mod' ? <a onClick={() => data.openMod(t.mod.id)}>{t.mod.name}</a> : t.kind === 'external' ? t.ext.name : t.label}</td>
-                  <td className="small muted">{packs.map((p) => `${p.file}${p.steamId ? ` (${p.steamId})` : ' (data)'}`).join(', ')}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </section>
-
-      <section>
-        <h2>Not in the catalog ({result.unknown.length})</h2>
-        <p className="small muted">Regular mods unrelated to the lewd scene show up here too.</p>
-        <ul className="small">
-          {result.unknown.map((p) => <li key={p.path}>{p.file} {p.steamId ? `(Workshop ${p.steamId})` : '(data)'}</li>)}
-        </ul>
-      </section>
+        {open === 'overlaps' && (
+          <section>
+            <h1 className="question">{t('Overlaps')}</h1>
+            <p className="lead">{t('Compared in alphabetical order; a playset\'s load order decides who wins there.')}</p>
+            <ConflictList paths={[...scan.packs].sort((a, b) => a.file.localeCompare(b.file)).map((pk) => pk.path)} orderNote="" />
+          </section>
+        )}
+        {open === 'known' && (
+          <section>
+            <h1 className="question">{t('Recognised mods')}</h1>
+            <table className="entries plain">
+              <tbody>
+                {[...result.known.entries()].map(([key, packs]) => {
+                  const tg = resolveTarget(data, parseTargetKey(key))
+                  return (
+                    <tr key={key}>
+                      <td>{tg.kind === 'mod' ? <a onClick={() => data.openMod(tg.mod.id)}>{tg.mod.name}</a> : tg.kind === 'external' ? tg.ext.name : tg.label}</td>
+                      <td className="small muted">{packs.map((pk) => `${pk.file}${pk.steamId ? ` (${pk.steamId})` : ' (data)'}`).join(', ')}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </section>
+        )}
+        {open === 'unknown' && (
+          <section>
+            <h1 className="question">{t('Not in the catalog')}</h1>
+            <p className="lead">{t('Regular mods unrelated to the lewd scene show up here too.')}</p>
+            <ul className="small plain-list">
+              {result.unknown.map((pk) => <li key={pk.path}>{pk.file} <span className="muted">{pk.steamId ? `Workshop ${pk.steamId}` : 'data'}</span></li>)}
+            </ul>
+          </section>
+        )}
+      </div>
+      <aside className="side">
+        <div className="pad">
+          <h3 className="fd side-title">{t('Your game')}</h3>
+          <div className="kv">
+            <span>{t('Folder')}</span><span>{scan.gamePath ?? t('Not found')}</span>
+            {scan.gameVersion && <><span>{t('Version')}</span><span>{scan.gameVersion}{scan.gameBuild ? ` · Steam ${scan.gameBuild}` : ''}</span></>}
+            {major && <><span>{t('Last big update')}</span><span>{major.title}, {new Date(major.date).toISOString().slice(0, 10)}</span></>}
+            <span>{t('Packs')}</span><span>{t('{a} game · {b} in data · {c} Workshop', { a: scan.vanillaPackCount, b: scan.packs.filter((pk) => pk.source === 'data').length, c: scan.packs.filter((pk) => pk.source === 'workshop').length })}</span>
+          </div>
+          {scan.errors.map((e) => <p key={e} className="warn-text small">{e}</p>)}
+          <button className="btn" onClick={data.rescan}>{t('Rescan')}</button>
+          <p className="hint" style={{ marginTop: 'auto' }}>{t('The check runs again after every game start.')}</p>
+        </div>
+      </aside>
     </div>
   )
 }

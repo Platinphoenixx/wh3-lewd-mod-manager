@@ -4,6 +4,7 @@ import { CONTRIBUTION_LABEL, type Contribution, type ContributionStatus, type Sh
 import { nameOf } from '@shared/profile'
 import { useData } from './data'
 import { useEscape } from './escape'
+import { t } from './i18n'
 
 const RULE_TEXT: Record<string, string> = {
   requires: 'requires', incompatible: 'is incompatible with', recommends: 'works well with', optional: 'optional for',
@@ -46,83 +47,97 @@ export function CommunityView() {
     return f?.flags ? `waiting – ${f.flags} players flagged it` : 'waiting'
   }
 
+  const [at, setAt] = useState<'setups' | 'sent' | 'rules'>('setups')
+  const sections = [
+    { id: 'setups' as const, title: t('Your shared setups'), n: shared.length },
+    { id: 'sent' as const, title: t('Sent contributions'), n: sent.length + flagged.length },
+    { id: 'rules' as const, title: t('Your own rules'), n: data.rules.length }
+  ]
   return (
-    <div className="content community">
-      <section>
-        <h2>Help improve the catalog</h2>
-        <p>
-          The catalog is curated from LoversLab, the Discord and the Lewdhammer wiki. You can add what is missing: suggest mods with their
-          sources, report how a mod works for you, and add rules (requires, incompatible, load order). Contributions go to the catalog's
-          GitHub repository as issues and end up in the next catalog update.
-        </p>
-        <p className="small muted">
-          {data.contribRepo ? `Contributions go to github.com/${data.contribRepo}.` : 'No contribution repository is configured yet; contributions are copied to the clipboard.'}
-          {' '}Open a mod for feedback, rules and corrections.
-        </p>
-        <button className="primary" onClick={() => data.contribute({ type: 'new-mod' })}>Suggest a new mod</button>
-      </section>
-
-      <section>
-        <h2>My rules ({data.rules.length})</h2>
-        <p className="small muted">Your own rules apply in this app immediately: profile options and load orders respect them.</p>
-        {data.rules.length === 0 ? <p className="muted">None yet. Open a mod and use “Suggest a rule”.</p> : (
-          <ul>
-            {data.rules.map((r) => (
-              <li key={r.id}>
-                <a onClick={() => data.openMod(r.modId)}>{data.index.mods.get(r.modId)?.name ?? r.modId}</a> {RULE_TEXT[r.kind] ?? r.kind}{' '}
-                {nameOf(data.catalog, data.index, r.other)}
-                {r.note && <span className="muted small"> – {r.note}</span>}{' '}
-                <button className="link" onClick={() => data.saveRules(data.rules.filter((x) => x.id !== r.id))}>remove</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section id="your-setups">
-        <h2>Your shared setups ({shared.length})</h2>
-        <p className="small muted">What players say about the lists you shared. Counted once a day; nobody sees who voted.</p>
-        {shared.length === 0 ? <p className="muted">None yet. Played a list that works? Share it from Play (“Share your setup”) or from a profile (Share…).</p> : (
-          <table className="play-comm">
-            <tbody>
-              {[...shared].reverse().map((s) => {
-                const p = data.catalog.presets.find((x) => x.id === `community-${s.id}`)
+    <div className="camp comm">
+      <aside className="roster">
+        <div className="roster-head"><h2>{t('Community')}</h2></div>
+        <div className="roster-list">
+          {sections.map((x) => (
+            <div key={x.id} className={`filter-row big${at === x.id ? ' on' : ''}`} onClick={() => setAt(x.id)}><span>{x.title}</span><span className="count">{x.n}</span></div>
+          ))}
+          <div className="kicker roster-group">{t('Help the catalog')}</div>
+          <div className="filter-row big" onClick={() => data.contribute({ type: 'new-mod' })}><span>{t('Suggest a mod')}</span><span className="count">›</span></div>
+          <div className="filter-row big" onClick={() => data.goTab('profiles')}><span>{t('Share a playset that works')}</span><span className="count">›</span></div>
+        </div>
+      </aside>
+      <div className="content comm-main">
+        {at === 'setups' && (
+          <section id="your-setups">
+            <h1 className="question">{t('Your shared setups')}</h1>
+            <p className="lead">{t('What players say about the lists you shared. Nobody sees who voted.')}</p>
+            {shared.length === 0 ? <p className="muted">{t('None yet. Played a list that works? Share it from its playset.')}</p> : (
+              [...shared].reverse().map((sr) => {
+                const pr = data.catalog.presets.find((x) => x.id === `community-${sr.id}`)
+                const v = pr?.votes
                 return (
-                  <tr key={s.id}>
-                    <td>
-                      <b>{p?.name ?? s.name}</b>
-                      <div className="small muted">{sharedState(s, p)}</div>
-                      {p && <div className="small">{sharedStats(p)}</div>}
-                    </td>
-                    <td className="votes">
-                      <div><button onClick={() => setEditing(s)}>Edit your notes…</button></div>
-                      {p && <div style={{ marginTop: 6 }}><a onClick={() => data.openProfile({ preset: p.id })}>Open in the editor</a></div>}
-                    </td>
-                  </tr>
+                  <div key={sr.id} className="issue">
+                    <div className="h">
+                      <b>{pr?.name ?? sr.name}</b>
+                      <span className="votes-mini">{v ? `▲ ${v.up} · ▼ ${v.down}` : t('no votes yet')}</span>
+                    </div>
+                    <div className="why">{sharedState(sr, pr)}</div>
+                    {pr && <p>{sharedStats(pr)}</p>}
+                    <div className="row-links">
+                      <a onClick={() => setEditing(sr)}>{t('Edit your notes')}</a>
+                      {pr && <a onClick={() => data.openProfile({ preset: pr.id })}>{t('Open in the editor')}</a>}
+                    </div>
+                  </div>
                 )
-              })}
-            </tbody>
-          </table>
+              })
+            )}
+          </section>
         )}
-      </section>
-
-      <section id="your-contributions">
-        <h2>Sent contributions ({sent.length + flagged.length})</h2>
-        <ul className="small">
-          {[...sent].reverse().map((c) => (
-            <li key={c.id}>
-              <span className="badge">{CONTRIBUTION_LABEL[c.type]}</span> {c.title} <span className="muted">· {c.createdAt.slice(0, 10)} · {statusText(c)}</span>
-            </li>
-          ))}
-          {flagged.map((f) => (
-            <li key={f.rule}>
-              <span className="badge">Flag</span> {ruleTitle(f.rule, data)} <span className="muted">· {f.at.slice(0, 10)} · {flagText(f.rule)}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      {editing && <EditSetupDialog setup={editing} onClose={() => setEditing(null)} onSaved={(s) => {
-        const next = shared.map((x) => (x.id === s.id ? s : x))
+        {at === 'sent' && (
+          <section id="your-contributions">
+            <h1 className="question">{t('Sent contributions')}</h1>
+            {sent.length + flagged.length === 0 && <p className="muted">{t('None yet. Open a mod for feedback, rules and corrections.')}</p>}
+            {[...sent].reverse().map((c) => (
+              <div key={c.id} className="sent-row">
+                <span className="kind">{CONTRIBUTION_LABEL[c.type]}</span>
+                <span className="title">{c.title}</span>
+                <span className="when">{c.createdAt.slice(0, 10)}</span>
+                <span className="state">{statusText(c)}</span>
+              </div>
+            ))}
+            {flagged.map((f) => (
+              <div key={f.rule} className="sent-row">
+                <span className="kind">{t('Flag')}</span>
+                <span className="title">{ruleTitle(f.rule, data)}</span>
+                <span className="when">{f.at.slice(0, 10)}</span>
+                <span className="state">{flagText(f.rule)}</span>
+              </div>
+            ))}
+          </section>
+        )}
+        {at === 'rules' && (
+          <section>
+            <h1 className="question">{t('Your own rules')}</h1>
+            <p className="lead">{t('They apply in this app at once: playsets and load orders follow them.')}</p>
+            {data.rules.length === 0 ? <p className="muted">{t('None yet. Open a mod and use “Suggest a rule”.')}</p> : data.rules.map((r) => (
+              <div key={r.id} className="sent-row">
+                <span className="title"><a onClick={() => data.openMod(r.modId)}>{data.index.mods.get(r.modId)?.name ?? r.modId}</a> {RULE_TEXT[r.kind] ?? r.kind} {nameOf(data.catalog, data.index, r.other)}{r.note && <span className="muted"> – {r.note}</span>}</span>
+                <span className="state"><a onClick={() => data.saveRules(data.rules.filter((x) => x.id !== r.id))}>{t('Remove')}</a></span>
+              </div>
+            ))}
+          </section>
+        )}
+      </div>
+      <aside className="side">
+        <div className="pad">
+          <h3 className="fd side-title">{t('Help the catalog')}</h3>
+          <p className="side-text">{t('Suggest a mod that is missing, or open a mod to give feedback, add a rule or correct it.')}</p>
+          <p className="side-text">{t('Everything goes to the catalog on GitHub and reaches every player with the next update.')}</p>
+          <button className="btn primary" onClick={() => data.contribute({ type: 'new-mod' })}>{t('Suggest a mod')}</button>
+        </div>
+      </aside>
+      {editing && <EditSetupDialog setup={editing} onClose={() => setEditing(null)} onSaved={(sr) => {
+        const next = shared.map((x) => (x.id === sr.id ? sr : x))
         setShared(next)
         void window.api.saveShared(next)
       }} />}

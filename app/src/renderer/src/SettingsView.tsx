@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { DEFAULTS, type MaintainerStatus, type Settings } from '@shared/api'
+import { DEFAULTS, SUPPORT_URL, type MaintainerStatus, type Settings } from '@shared/api'
 import type { LocalScan } from '@shared/localfiles'
 import { useData } from './data'
 import { LookSetting } from './look'
 import { AuthorSettings, InviteAuthors } from './Author'
+import { t } from './i18n'
 
 export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const data = useData()
@@ -14,6 +15,8 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const [local, setLocal] = useState<LocalScan | null>(null)
   const [looking, setLooking] = useState(false)
   const [proton, setProton] = useState<{ proton?: string; error?: string } | null>(null)
+  // The section shown (before any early return: hooks run in the same order every time).
+  const [at, setAt] = useState<'look' | 'game' | 'downloads' | 'catalog' | 'author' | 'maintainer'>('look')
 
   useEffect(() => {
     window.api.getSettings().then(setSettings)
@@ -34,12 +37,32 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
     data.rescan()
   }
 
+  const sections = [
+    { id: 'look' as const, title: t('Look'), sub: t('Colours and pictures') },
+    { id: 'game' as const, title: t('Game'), sub: data.scan?.gamePath ? t('Found') : t('Not found') },
+    { id: 'downloads' as const, title: t('Downloads'), sub: t('Your folders, LoversLab') },
+    { id: 'catalog' as const, title: t('Catalog'), sub: data.catalog.generatedAt.slice(0, 10) },
+    { id: 'author' as const, title: t('Mod author'), sub: data.author?.ok ? t('Your key works') : t('For mod authors') },
+    { id: 'maintainer' as const, title: t('Maintainer'), sub: data.maintainer ? t('Token works') : t('Review contributions') }
+  ]
   return (
-    <div className="content settings">
-      <LookSetting />
+    <div className="camp set">
+      <aside className="roster">
+        <div className="roster-head"><h2>{t('Settings')}</h2></div>
+        <div className="roster-list">
+          {sections.map((x) => (
+            <div key={x.id} className={`check-item${at === x.id ? ' on' : ''}`} onClick={() => setAt(x.id)}>
+              <span className="tx"><b>{x.title}</b><small>{x.sub}</small></span>
+            </div>
+          ))}
+        </div>
+      </aside>
+      <div className="content settings set-main">
+        {at === 'look' && <LookSetting />}
+        {at === 'game' && <>
       <section>
-        <h2>Game folder</h2>
-        <p className="small muted">Detected automatically from Steam. Choose it yourself only if detection fails.</p>
+        <h2>{t('Game folder')}</h2>
+        <p className="small muted">{t('Found through Steam. Choose it only if that fails.')}</p>
         <p>{data.scan?.gamePath ?? 'Not found'}</p>
         <button
           onClick={async () => {
@@ -72,27 +95,11 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
           {settings.protonPath && <button onClick={() => save({ ...settings, protonPath: undefined })}>Use Steam's choice</button>}
         </section>
       )}
-      <section>
-        <h2>Catalog updates</h2>
-        <p className="small muted">
-          The app ships with a catalog ({data.catalog.generatedAt.slice(0, 10)}). Enter an https address of a newer catalog.json to load
-          updates at start; the newest available catalog is used.
-        </p>
-        <input
-          className="wide"
-          placeholder="https://…/catalog.json"
-          value={settings.catalogUrl ?? ''}
-          onChange={(e) => setSettings({ ...settings, catalogUrl: e.target.value })}
-          onBlur={() => save(settings)}
-        />
-      </section>
+        </>}
+        {at === 'downloads' && <>
       <section>
         <h2>Files you already have</h2>
-        <p className="small muted">
-          Folders where you keep mod downloads (packs or .7z/.zip/.rar archives). Before it downloads anything, the install step looks
-          here for the same file – by pack name and the archive’s file list – and uses what it finds. Nothing is uploaded and nothing
-          outside these folders is read.
-        </p>
+        <p className="small muted">{t('Folders with mod downloads (packs or archives). The install step uses a file from here before it downloads it again.')}</p>
         {(() => {
           const folders = settings.sourceFolders ?? local?.folders.map((f) => f.path) ?? []
           const look = async (next?: Settings) => {
@@ -137,11 +144,20 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
           <input type="checkbox" checked={settings.autoLoversLab !== false} onChange={(e) => save({ ...settings, autoLoversLab: e.target.checked })} />
           Download all missing LoversLab mods of a profile in one go
         </label>
-        <p className="small muted">
-          One LoversLab window works through the list and installs each file; where a page offers several files, the app takes the one
-          the profile needs or asks you. LoversLab's own rules stay as they are: downloads run one after another, and if LoversLab makes a download wait, the app waits with it. Downloads use your LoversLab account.
-          Off: every mod opens its own LoversLab window and you click the download yourself.
-        </p>
+        <p className="small muted">{t('One window works through the list with your LoversLab account. Off: one window per mod, you click the download.')}</p>
+      </section>
+        </>}
+        {at === 'catalog' && <>
+      <section>
+        <h2>Catalog updates</h2>
+        <p className="small muted">{t('Only to try another catalog: the address of its catalog.json.')}</p>
+        <input
+          className="wide"
+          placeholder="https://…/catalog.json"
+          value={settings.catalogUrl ?? ''}
+          onChange={(e) => setSettings({ ...settings, catalogUrl: e.target.value })}
+          onBlur={() => save(settings)}
+        />
       </section>
       <section>
         <h2>Contributions</h2>
@@ -162,14 +178,25 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
           onBlur={() => save(settings)}
         />
       </section>
-      <AuthorSettings />
-      <Maintainer repo={settings.contribRepo || DEFAULTS.contribRepo} />
-      <p className="small muted">
-        WH3 Lewd Mod Manager {version}
-        {build && ` · build ${build.date}${build.commit ? ` (${build.commit})` : ''}`} ·{' '}
-        <a onClick={() => window.api.openExternal(`https://github.com/${DEFAULTS.contribRepo}/releases`)}>Releases</a>
-      </p>
-      {saved && <p className="small muted">Saved. Catalog changes apply after restarting the app.</p>}
+        </>}
+        {at === 'author' && <AuthorSettings />}
+        {at === 'maintainer' && <Maintainer repo={settings.contribRepo || DEFAULTS.contribRepo} />}
+        {saved && <p className="small muted">{t('Saved. Catalog changes apply after restarting the app.')}</p>}
+      </div>
+      <aside className="side">
+        <div className="pad">
+          <h3 className="fd side-title">WH3 Lewd Mod Manager</h3>
+          <div className="kv">
+            <span>{t('Version')}</span><span>{version}</span>
+            {build && <><span>{t('Built')}</span><span>{build.date}{build.commit ? ` · ${build.commit}` : ''}</span></>}
+            <span>{t('Catalog')}</span><span>{t('{n} mods · {date}', { n: data.catalog.mods.filter((m) => m.kind !== 'collection').length, date: data.catalog.generatedAt.slice(0, 10) })}</span>
+          </div>
+          <div className="row-links">
+            <a onClick={() => window.api.openExternal(`https://github.com/${DEFAULTS.contribRepo}/releases`)}>{t('Releases')}</a>
+            <a onClick={() => window.api.openExternal(SUPPORT_URL)}>♥ {t('Support this app')}</a>
+          </div>
+        </div>
+      </aside>
     </div>
   )
 }
