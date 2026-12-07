@@ -26,6 +26,7 @@ import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
 import { t } from './i18n'
+import { TitleBar } from './TitleBar'
 
 const SUPPORT_ASKED = 'supportAsked'
 
@@ -388,8 +389,9 @@ export function App() {
     }
   }
 
-  if (error) return <div className="fatal">Could not start: {error}</div>
-  if (!effective || !index) return <div className="loading">Loading catalog…</div>
+  // The title bar stays while loading or after an error, so the window can always be moved and closed.
+  if (error) return <div className="app"><TitleBar /><div className="fatal">Could not start: {error}</div></div>
+  if (!effective || !index) return <div className="app"><TitleBar /><div className="loading">{t('Loading catalog…')}</div></div>
 
   // The Exalted look belongs to a mod author: their own page in the catalog (or their names until the next update).
   const exalted = author?.ok && author.author
@@ -424,6 +426,7 @@ export function App() {
         onDragLeave={(e) => { if (!e.relatedTarget) endDrag() }}
         onDrop={onDrop}
       >
+        <TitleBar />
         {dragging && <div className="drop-overlay">Drop .pack, .7z, .zip or .rar files to install them</div>}
         <main>
           <PageGuard key={tab} onReset={() => setTab('play')}>

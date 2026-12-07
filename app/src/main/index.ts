@@ -3,7 +3,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, crashReporter, dialog, ipcMain, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
 import { parseLuaLog } from '@shared/health'
@@ -40,10 +40,17 @@ function createWindow(): void {
   const win = new BrowserWindow({
     width: 1400,
     height: 900,
+    minWidth: 1100,
+    minHeight: 680,
     title: 'WH3 Lewd Mod Manager',
-    backgroundColor: '#141311',
+    backgroundColor: '#0b0d10',
+    // No system frame: the app draws its own title bar with its own buttons (renderer/src/TitleBar.tsx).
+    frame: false,
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: false }
   })
+  const sendMax = () => win.webContents.send('win:max', win.isMaximized())
+  win.on('maximize', sendMax)
+  win.on('unmaximize', sendMax)
   // Links in mod descriptions open in the user's browser, never inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:/.test(url)) void shell.openExternal(url)
@@ -323,6 +330,14 @@ ipcMain.handle('game:scriptReport', async (): Promise<ScriptReport> => {
     failed: log.failed.map((f) => ({ ...f, packs: f.script ? owners.get(f.script) ?? [] : [] }))
   }
 })
+// The app's own title bar: minimize, maximize or restore, close (of the window that asks).
+ipcMain.handle('win:minimize', (e) => BrowserWindow.fromWebContents(e.sender)?.minimize())
+ipcMain.handle('win:toggleMax', (e) => {
+  const w = BrowserWindow.fromWebContents(e.sender)
+  if (w) (w.isMaximized() ? w.unmaximize() : w.maximize())
+})
+ipcMain.handle('win:close', (e) => BrowserWindow.fromWebContents(e.sender)?.close())
+ipcMain.handle('win:isMax', (e) => !!BrowserWindow.fromWebContents(e.sender)?.isMaximized())
 ipcMain.handle('shell:openExternal', (_e, url: string) => {
   if (/^https?:\/\//.test(url)) return shell.openExternal(url)
 })
@@ -384,6 +399,8 @@ app.whenReady().then(() => {
     if (u.host === 'game') return gameIcon(u.pathname.slice(1))
     return u.host === 'workshop' ? workshopPreview(u.pathname.slice(1)) : new Response(null, { status: 404 })
   })
+  // No menu bar (File · Edit · View · Window): copy and paste in text fields work without it.
+  Menu.setApplicationMenu(null)
   createWindow()
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
 })

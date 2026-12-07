@@ -271,6 +271,12 @@ export interface Api {
   refreshCatalog(generatedAt: string): Promise<Catalog | null>
   scanGame(): Promise<GameScan>
   openExternal(url: string): Promise<void>
+  /** The app's own title bar (the window has no system frame). */
+  winMinimize(): Promise<void>
+  winToggleMax(): Promise<void>
+  winClose(): Promise<void>
+  winIsMax(): Promise<boolean>
+  onWinMax(cb: (maximized: boolean) => void): () => void
   listProfiles(): Promise<Profile[]>
   saveProfile(profile: Profile): Promise<Profile[]>
   deleteProfile(id: string): Promise<Profile[]>
