@@ -29,7 +29,7 @@ release is all it takes for players to hear about it.
   pages cannot be read by the app; authors whose mods are only there get an invite with a key.
 
 Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
-(*More info → Run anyway* / *Keep*). Linux: the AppImage of 0.2.4 is still the current one.
+(*More info → Run anyway* / *Keep*). Linux: this release carries a new AppImage of the "Potentially Shitty Vibecoded Version" (beta), the first since 0.2.4, with everything up to 0.4.2. Make it executable (`chmod +x`, or *Properties → Allow executing*) and start it. Nobody has played with it on Linux yet: if the game starts without your mods, or not at all, please say so on the LoversLab page or Discord and include `~/.config/wh3-lewd-mod-manager/launch.log`.
 
 ## Notes for 0.4.1
 
