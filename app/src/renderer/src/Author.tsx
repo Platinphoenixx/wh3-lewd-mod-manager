@@ -855,16 +855,26 @@ export function ExaltedTitle({ author }: { author: { name: string; picture?: str
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    // As wide as the line below it ("Exalted · WH3 Lewd Mod Manager"): the title block never gets wider for a long name.
-    const below = el.nextElementSibling as HTMLElement | null
-    if (below) el.style.maxWidth = `${below.offsetWidth}px`
-    const fits = () => el.scrollWidth <= el.clientWidth
-    let size = 21
-    el.style.letterSpacing = ''
-    el.style.fontSize = `${size}px`
-    while (!fits() && size > 14) el.style.fontSize = `${--size}px`
-    if (!fits()) el.style.letterSpacing = '.06em' // a very long name: closer letters before smaller ones
-    while (!fits() && size > 11) el.style.fontSize = `${--size}px`
+    const fit = () => {
+      // As wide as the line below it ("Exalted · WH3 Lewd Mod Manager", its own width – styles.css keeps it from
+      // stretching to the name): the title block never gets wider for a long name.
+      const below = el.nextElementSibling as HTMLElement | null
+      if (below) el.style.maxWidth = `${below.offsetWidth}px`
+      const fits = () => el.scrollWidth <= el.clientWidth
+      let size = 21
+      el.style.letterSpacing = ''
+      el.style.fontSize = `${size}px`
+      while (!fits() && size > 14) el.style.fontSize = `${--size}px`
+      if (!fits()) el.style.letterSpacing = '.06em' // a very long name: closer letters before smaller ones
+      while (!fits() && size > 11) el.style.fontSize = `${--size}px`
+    }
+    fit()
+    // Again once the fonts are there and whenever the line below changes size (zoom, a late font).
+    void document.fonts?.ready.then(fit)
+    const below = el.nextElementSibling
+    const watch = below && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => fit()) : null
+    if (below) watch?.observe(below)
+    return () => watch?.disconnect()
   }, [author.name])
   return (
     <span className="ex-title">

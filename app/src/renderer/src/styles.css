@@ -785,7 +785,7 @@ a.ex-mark { cursor: pointer; }
 .ex-title { display: flex; align-items: center; gap: 12px; }
 .ex-title-names { display: flex; flex-direction: column; line-height: 1.05; }
 .ex-title-names b { font: 700 21px Georgia, 'Times New Roman', serif; letter-spacing: .2em; text-transform: uppercase; background: linear-gradient(180deg, #f7e6ad 0%, #d9b25c 40%, #8a6326 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .8)); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ex-title-names i { font: 700 9.5px 'Segoe UI', sans-serif; letter-spacing: .32em; text-transform: uppercase; color: var(--ex-accent, #d9b25c); margin-top: 5px; }
+.ex-title-names i { align-self: flex-start; font: 700 9.5px 'Segoe UI', sans-serif; letter-spacing: .32em; text-transform: uppercase; color: var(--ex-accent, #d9b25c); margin-top: 5px; }
 .ex-title-names i span { color: #8f846f; letter-spacing: .2em; }
 :root[data-theme="exalted"] .topbar nav button { text-transform: uppercase; letter-spacing: .12em; font-size: 12px; color: #bdb29c; text-shadow: 0 1px 0 #000; background: none; border-color: transparent; box-shadow: none; }
 :root[data-theme="exalted"] .topbar nav button.active { color: #f3dfa0; border-bottom: 2px solid transparent; border-image: linear-gradient(90deg, transparent, #d9b25c, transparent) 1; }
