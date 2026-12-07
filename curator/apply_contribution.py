@@ -175,10 +175,12 @@ def reject_author(data: dict, number) -> int:
     """A maintainer undid an author's change (closed as not planned) or revoked a key (closed its issue)."""
     store = load_authors()
     if data["type"] == "author-key":
+        # Only the key of this issue, and only once: every run sees every closed key issue again, and an author invited
+        # anew after a revoke has a newer issue that stays valid.
         for a in store["authors"]:
-            if a["id"] == data["authorId"]:
+            if a["id"] == data["authorId"] and a.get("issue") == number and not a.get("revoked"):
                 a["revoked"] = date.today().isoformat()
-        print(f"author {data['authorId']}: key revoked")
+                print(f"author {data['authorId']}: key revoked")
     elif data["type"] == "author-profile":
         if (store["profiles"].get(data["authorId"]) or {}).get("issue") == number:
             store["profiles"].pop(data["authorId"])

@@ -66,16 +66,25 @@ jobs:
             fi
           done < "$RUNNER_TEMP/suggested.txt"
           # Shared setups and hints a maintainer closed as not planned are no longer shown.
-          for label in setup hint; do
-            gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state closed --limit 200 --json number,stateReason \
-              --jq '.[] | select(.stateReason == "NOT_PLANNED") | .number'
-          done > "$RUNNER_TEMP/rejected.txt"
+          # So is an author's change closed as not planned (undone), and a closed author-key issue revokes its key.
+          {
+            for label in setup hint author; do
+              gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state closed --limit 200 --json number,stateReason \
+                --jq '.[] | select(.stateReason == "NOT_PLANNED") | .number'
+            done
+            gh issue list --repo "$GITHUB_REPOSITORY" --label author-key --state closed --limit 200 --json number --jq '.[].number'
+          } | sort -un > "$RUNNER_TEMP/rejected.txt"
           gh issue list --repo "$GITHUB_REPOSITORY" --label accepted --state open --limit 100 --json number --jq '.[].number' > "$RUNNER_TEMP/listed.txt"
+          # Mod authors: every open author-key issue is a valid key (it stays open), every open author issue a change of
+          # theirs not applied yet (closed once applied), oldest first so later changes win.
+          gh issue list --repo "$GITHUB_REPOSITORY" --label author-key --state open --limit 200 --json number --jq '.[].number' | sort -n > "$RUNNER_TEMP/keys.txt"
+          gh issue list --repo "$GITHUB_REPOSITORY" --label author --state open --limit 200 --json number --jq '.[].number' | sort -n > "$RUNNER_TEMP/changes.txt"
           # The list can lag behind a label set a moment ago (and a label the bot sets starts no run of its own), so the
           # mods accepted above are applied in this run too.
-          # Keys first, so a change made right after a claim finds its author.
-          cat "$RUNNER_TEMP/keys.txt" > "$RUNNER_TEMP/issues.txt"
-          cat "$RUNNER_TEMP/listed.txt" "$RUNNER_TEMP/auto.txt" | sort -un | grep -vxF -f "$RUNNER_TEMP/keys.txt" >> "$RUNNER_TEMP/issues.txt" || true
+          # Keys first, so a change made right after a claim finds its author; then the authors' changes, then the rest.
+          cat "$RUNNER_TEMP/keys.txt" "$RUNNER_TEMP/changes.txt" > "$RUNNER_TEMP/authored.txt"
+          cp "$RUNNER_TEMP/authored.txt" "$RUNNER_TEMP/issues.txt"
+          cat "$RUNNER_TEMP/listed.txt" "$RUNNER_TEMP/auto.txt" | sort -un | grep -vxF -f "$RUNNER_TEMP/authored.txt" >> "$RUNNER_TEMP/issues.txt" || true
           echo "accepted and open: $(tr '\n' ' ' < "$RUNNER_TEMP/issues.txt")"
           echo "rejected setups: $(tr '\n' ' ' < "$RUNNER_TEMP/rejected.txt")"
           if [ ! -s "$RUNNER_TEMP/issues.txt" ] && [ ! -s "$RUNNER_TEMP/rejected.txt" ]; then exit 0; fi
