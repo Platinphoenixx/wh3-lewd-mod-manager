@@ -148,7 +148,8 @@ community contributions. App UI and catalog texts are English.
     (`{mod, field}`); closing an edit's issue as not planned undoes it, closing an `author-key` issue revokes the key.
     `Mod.makers`, `Preset.managedBy` ("Managed by …" in Play and Profiles) and `Catalog.authors` (the pages) come from the build.
     "✦ Exalted" next to a name opens the author's page (`AuthorPage`: their banner, words, links, mods, playsets). Only with an
-    author key the app offers the **Exalted** look (mocks/b5–b7, `look.tsx` 'exalted', `ExaltedTitle`/`ExaltedBanner`/`ExaltedHero`/
+    author key the app offers the **Exalted** look (a maintainer may try it as any catalog author: Settings → Look → Preview as,
+    `useExaltedPreview`/`previewAuthor`, localStorage `exaltedPreview`; an author without a key is put together from the catalog, no picture) (mocks/b5–b7, `look.tsx` 'exalted', `ExaltedTitle`/`ExaltedBanner`/`ExaltedHero`/
     `ExaltedGallery` in Author.tsx): iron and rivets, parchment scrolls for headings, their war banner in their colour (`--ex-color`,
     `--ex-accent`) with their name set inside the cloth at a fixed width (it never runs past the edges), their picture in a gold
     ring and their works behind everything (blurred with "Blur images"). `Catalog.authors[].picture` is their own choice (Your page)

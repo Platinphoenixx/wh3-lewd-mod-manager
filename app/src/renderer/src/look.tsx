@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useData, type AppData } from './data'
+import { authorByName, catalogNames } from '@shared/authors'
+import { useExaltedPreview } from './Author'
 
 /**
  * The app's look (mocks/g1–g8): Bronze, the default, or Slaanesh – rose and lilac, ornaments, a few headings in the
@@ -167,6 +169,31 @@ export function LookOffer({ onClose }: { onClose(): void }) {
   )
 }
 
+/** A maintainer's preview of the Exalted look: as which author. Authors with a key first (their real page). */
+function ExaltedPreviewPicker() {
+  const data = useData()
+  const [name, setName] = useExaltedPreview()
+  const keyed = data.catalog.authors ?? []
+  const others = catalogNames(data.catalog).filter((n) => !authorByName(data.catalog, n.name)).slice(0, 80)
+  const current = name || keyed[0]?.name || others[0]?.name || ''
+  return (
+    <p className="small row">
+      Preview as{' '}
+      <select value={current} onChange={(e) => setName(e.target.value)} style={{ width: 280 }}>
+        {keyed.length > 0 && (
+          <optgroup label="Authors with a key (their own page)">
+            {keyed.map((a) => <option key={a.id} value={a.name}>✦ {a.name} – {a.mods} mods</option>)}
+          </optgroup>
+        )}
+        <optgroup label="Other authors (put together from the catalog)">
+          {others.map((n) => <option key={n.name} value={n.name}>{n.name} – {n.mods} mod{n.mods === 1 ? '' : 's'}</option>)}
+        </optgroup>
+      </select>
+      <span className="muted">Only on this PC. Authors without a key show no profile picture yet.</span>
+    </p>
+  )
+}
+
 /** Settings → Look of the app. */
 export function LookSetting() {
   const data = useData()
@@ -176,14 +203,15 @@ export function LookSetting() {
     <section>
       <h2>Look of the app</h2>
       <div className="look-choices settings">
-        {(data.author?.ok || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)).map((l) => (
+        {(data.author?.ok || data.maintainer || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)).map((l) => (
           <label key={l} className={`look-choice${look === l ? ' on' : ''}`}>
             <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
             <LookPreview look={l} />
-            <span>{l === 'bronze' ? <>Bronze <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Exalted <span className="muted small">(only for mod authors – your banner, your picture, your works)</span></>}</span>
+            <span>{l === 'bronze' ? <>Bronze <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Exalted <span className="muted small">(only for mod authors – your banner, your picture, your works{!data.author?.ok && data.maintainer ? '; as a maintainer you can try it as any author' : ''})</span></>}</span>
           </label>
         ))}
       </div>
+      {look === 'exalted' && !data.author?.ok && data.maintainer && <ExaltedPreviewPicker />}
       <p className="small muted">Only changes colours, ornaments, a few headings and pictures; everything else stays the same. Switches right away.</p>
       {pics.length > 0 && (
         <p className="small muted">

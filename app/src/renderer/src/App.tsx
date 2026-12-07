@@ -2,14 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { Catalog } from '@catalog/schema'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type UserRule } from '@shared/community'
-import { updateNews } from '@shared/authors'
+import { catalogNames, updateNews } from '@shared/authors'
 import { buildIndex } from '@shared/match'
 import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
 import { PlayView } from './PlayView'
 import { PageGuard } from './PageGuard'
 import { ReviewView } from './ReviewView'
-import { AuthorPage, AuthorView, ExaltedGallery, ExaltedTitle, shade } from './Author'
+import { AuthorPage, AuthorView, ExaltedGallery, ExaltedTitle, previewAuthor, shade, useExaltedPreview } from './Author'
 import { CatalogView } from './CatalogView'
 import { InstallView } from './InstallView'
 import { SettingsView } from './SettingsView'
@@ -70,7 +70,8 @@ export function App() {
   })
   const [focus, setFocus] = useState<AppData['focus']>(null)
   // Maintainers (a working GitHub token in Settings) get the Review tab with what waits for a decision.
-  const [maintainer, setMaintainer] = useState(false)
+  const [maintainer, setMaintainer] = useState<boolean | null>(null) // null while unknown
+  const [exaltedPreview] = useExaltedPreview()
   // Mod authors (an author key in Settings) get the "Your mods" tab.
   const [author, setAuthor] = useState<AuthorStatus | null>(null)
   const [openAuthorId, setOpenAuthorId] = useNavState<string | null>('author', null)
@@ -120,8 +121,9 @@ export function App() {
     return () => window.removeEventListener('maintainer-changed', check)
   }, [setTabCount])
   useEffect(() => {
-    if (look === 'exalted' && author && !author.ok && !author.hasKey) setLook('bronze')
-  }, [look, author])
+    // Without an author key, the look stays only for a maintainer (as a preview); wait until both are known.
+    if (look === 'exalted' && author && !author.ok && !author.hasKey && maintainer === false) setLook('bronze')
+  }, [look, author, maintainer])
   useEffect(() => {
     const check = () => window.api.authorStatus().then(setAuthor, () => setAuthor(null))
     void check()
@@ -364,7 +366,10 @@ export function App() {
   // The Exalted look belongs to a mod author: their own page in the catalog (or their names until the next update).
   const exalted = author?.ok && author.author
     ? effective.authors?.find((a) => a.id === author.author!.id) ?? { name: author.author.names[0], color: '#8e1f3a', images: [] as string[] }
-    : null
+    // A maintainer tries the look as an author of their choice (Settings → Look → Preview as).
+    : maintainer && look === 'exalted'
+      ? previewAuthor(effective, exaltedPreview || effective.authors?.[0]?.name || catalogNames(effective)[0]?.name || 'Mod author')
+      : null
   // Their colour on the whole look: the banner's cloth and a lighter accent.
   if (exalted) {
     document.documentElement.style.setProperty('--ex-color', exalted.color)
@@ -373,7 +378,7 @@ export function App() {
   const data: AppData = {
     catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, openAuthor: setOpenAuthorId
+    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, openAuthor: setOpenAuthorId
   }
 
   return (

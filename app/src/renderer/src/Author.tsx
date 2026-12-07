@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { AuthorQuestion, Mod, ModTarget, Preset } from '@catalog/schema'
+import type { AuthorQuestion, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
 import type { AuthorKeyInfo, AuthorStatus, AuthorWaiting } from '@shared/api'
 import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, similarNames, takeOver, type ModForm } from '@shared/authors'
 import type { Profile } from '@shared/profile'
@@ -14,6 +14,32 @@ import { useLook } from './look'
  * clicks, their page and the playsets managed by them. Every change goes through the relay and becomes a GitHub issue the
  * catalog applies with its next update (curator/authors_layer.py).
  */
+
+/**
+ * Maintainers may wear the Exalted look to test it, as any author of the catalog (Settings → Look → Preview as): an author
+ * with a key shows their own page; anyone else is put together the way the build would (the first picture of their mods,
+ * a colour picked by their name) – without the profile picture, which is only fetched for authors with a key.
+ */
+const PREVIEW_KEY = 'exaltedPreview'
+const PREVIEW_COLORS = ['#8e1f3a', '#1f4f52', '#2c3e66', '#4a5a24', '#6b3a1f', '#3d3d44', '#7a5a12', '#5c1f2e']
+export function useExaltedPreview(): [string, (name: string) => void] {
+  const [name, setName] = useState(() => localStorage.getItem(PREVIEW_KEY) ?? '')
+  useEffect(() => {
+    const sync = () => setName(localStorage.getItem(PREVIEW_KEY) ?? '')
+    window.addEventListener('exalted-preview', sync)
+    return () => window.removeEventListener('exalted-preview', sync)
+  }, [])
+  return [name, (n) => { localStorage.setItem(PREVIEW_KEY, n); window.dispatchEvent(new Event('exalted-preview')) }]
+}
+export function previewAuthor(catalog: Catalog, name: string): { name: string; color: string; picture?: string; images: string[] } {
+  const keyed = authorByName(catalog, name)
+  if (keyed) return { ...keyed, images: keyed.images ?? [] }
+  const mods = modsOfAuthor(catalog, { id: '', names: [name] })
+  const images = [...mods].sort((a, b) => (b.images?.length ?? 0) - (a.images?.length ?? 0)).flatMap((m) => m.images?.slice(0, 1).map((i) => i.url) ?? []).slice(0, 8)
+  let h = 0
+  for (const c of name) h = (h * 31 + c.codePointAt(0)!) >>> 0
+  return { name, color: PREVIEW_COLORS[h % PREVIEW_COLORS.length], images }
+}
 
 const KINDS: Record<string, string> = {
   requires: 'needs', recommends: 'recommends', optional: 'optional add-on', incompatible: 'does not work with', extends: 'builds on', supersedes: 'replaces'

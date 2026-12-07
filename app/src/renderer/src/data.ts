@@ -41,6 +41,8 @@ export interface AppData {
   goTab(tab: 'play' | 'profiles' | 'catalog' | 'install' | 'community' | 'settings' | 'review' | 'yours'): void
   /** The mod-author key on this PC and whose it is (Settings → Mod author); null while unknown. */
   author: AuthorStatus | null
+  /** A working maintainer token on this PC (Settings → Maintainer): Review tab, and the Exalted look as a preview. */
+  maintainer: boolean
   /** Opens an author's page (Author.tsx). */
   openAuthor(id: string): void
 }
