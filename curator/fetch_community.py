@@ -37,6 +37,7 @@ def author_pictures() -> None:
     Steam profile the catalog links for their mods (the profile's public XML), else their LoversLab profile page. An author's
     own choice (their page in the app) wins in the build; this is only the default."""
     import re
+    import unicodedata
     authors_path, catalog_path = RAW.parent / "authors.json", RAW.parent.parent / "catalog" / "catalog.json"
     if not authors_path.exists() or not catalog_path.exists():
         return
@@ -44,7 +45,7 @@ def author_pictures() -> None:
     if not authors:
         return
     mods = json.loads(catalog_path.read_text("utf-8")).get("mods", [])
-    norm = lambda s: re.sub(r"[^a-z0-9]", "", str(s).lower())
+    norm = lambda s: "".join(ch for ch in unicodedata.normalize("NFKC", str(s)).lower() if ch.isalnum())  # every script
     out_path = RAW / "author_pictures.json"
     out = json.loads(out_path.read_text("utf-8")) if out_path.exists() else {}
     ua = {"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}

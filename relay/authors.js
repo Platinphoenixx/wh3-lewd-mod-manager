@@ -29,8 +29,11 @@ const KEY_CACHE = 600 // seconds a resolved key is trusted before the issue is l
 
 class AuthorError extends Error {}
 
-export const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'author'
+// Letters of every script count: names written only in Chinese, Korean or fancy Unicode must stay apart.
+export const norm = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+const fnv = (s) => { let h = 0x811c9dc5; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16) }
+/** An author's id: their first name in plain letters, or (a name without any) a hash of it – the same in the app's maintainer.ts. */
+export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || `author-${fnv(String(s).trim().toLowerCase())}`
 const random = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => ALPHABET[b % ALPHABET.length]).join('')
 const groups = (s) => s.match(/.{4}/g).join('-')
 export const sha256 = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
@@ -101,14 +104,20 @@ function namesFrom(cat, raw) {
 
 /** The pages a claim code may be put on: the catalog's pages of the author's mods and their own profile pages. */
 export function claimPages(cat, names) {
-  const urls = []
+  // Steam first: its pages answer a server. LoversLab and Nexus Mods usually show automatic visitors a challenge page
+  // instead, so they are only tried last.
+  const profiles = [], items = [], others = []
   for (const m of modsOf(cat, { id: '', names })) {
-    if (m.sources?.loverslab?.url) urls.push(m.sources.loverslab.url)
-    if (m.sources?.nexus?.url) urls.push(m.sources.nexus.url)
-    for (const s of m.sources?.steam ?? []) urls.push(`https://steamcommunity.com/sharedfiles/filedetails/?id=${s.id}`)
-    for (const p of m.authorPages ?? []) if (/^https:\/\//.test(p.url)) urls.push(p.url)
+    for (const p of m.authorPages ?? []) {
+      const sp = /^https:\/\/steamcommunity\.com\/(profiles\/\d+|id\/[^/?#]+)/.exec(p.url ?? '')
+      if (sp) profiles.push(`https://steamcommunity.com/${sp[1]}/`) // the profile itself: its summary is where a code goes
+      else if (/^https:\/\//.test(p.url ?? '')) others.push(p.url)
+    }
+    for (const s of m.sources?.steam ?? []) items.push(`https://steamcommunity.com/sharedfiles/filedetails/?id=${s.id}`)
+    if (m.sources?.loverslab?.url) others.push(m.sources.loverslab.url)
+    if (m.sources?.nexus?.url) others.push(m.sources.nexus.url)
   }
-  return [...new Set(urls)]
+  return [...new Set([...profiles, ...items, ...others])]
 }
 
 export async function claim(request, env) {
@@ -134,7 +143,7 @@ export async function claimCheck(request, env, github) {
     }).catch(() => null)
     if (res?.ok && (await res.text()).includes(b.code)) { proof = url; break }
   }
-  if (!proof) return { ok: false, found: false, pages, message: 'The code was not found yet. Pages that need a login (adult Workshop items, some Nexus pages) cannot be read; use your LoversLab page or your Steam profile.' }
+  if (!proof) return { ok: false, found: false, pages, message: 'The code was not found yet. Put it in your Steam profile’s summary or a public Workshop item. LoversLab and Nexus Mods pages and adult Workshop items usually cannot be read by the app; if your mods are only there, ask for an invite instead.' }
   const key = `wh3lmm-author-${groups(random(20))}`
   const author = await issueKey(env, github, names, await sha256(key), `claimed: code found on ${proof}`)
   await env.REPORTS.delete(`authorclaim:${b.code}`)

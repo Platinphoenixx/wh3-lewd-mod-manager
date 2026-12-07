@@ -20,6 +20,17 @@ release is all it takes for players to hear about it.
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 
+## Notes for 0.4.2
+
+**WH3 Lewd Mod Manager 0.4.2 – fixes for mod authors. 18+ only.**
+
+- Authors whose names are written in Chinese, Korean, Japanese or other non-Latin letters are told apart correctly.
+- Claiming your mods yourself: put the code in your Steam profile’s summary or a public Workshop item. LoversLab and Nexus Mods
+  pages cannot be read by the app; authors whose mods are only there get an invite with a key.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new
+(*More info → Run anyway* / *Keep*). Linux: the AppImage of 0.2.4 is still the current one.
+
 ## Notes for 0.4.1
 
 **WH3 Lewd Mod Manager 0.4.1 – mod authors edit their playsets. 18+ only.**

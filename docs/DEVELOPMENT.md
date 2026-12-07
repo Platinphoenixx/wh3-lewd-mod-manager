@@ -131,8 +131,10 @@ community contributions. App UI and catalog texts are English.
   - Mod authors as admins of their own mods (`renderer/src/Author.tsx`, `src/main/author.ts`, `src/shared/authors.ts` tested,
     `relay/authors.js`, `curator/authors_layer.py`; mocks/a1–a5). An author gets a key – a maintainer invites them (Settings →
     Maintainer → Invite a mod author: the app opens an `author-key` issue holding the key's hash and shows the key once) or they
-    claim their names themselves (Settings → Mod author: a code to put on one of their mod pages or their profile, the relay looks
-    for it). Spellings of a name count as one; similar ones ("Kerberos 2") are offered. With the key the "Your mods" tab shows
+    claim their names themselves (Settings → Mod author: a code to put in their Steam profile’s summary or a public Workshop item, the relay
+    looks for it there first; LoversLab and Nexus Mods show automatic visitors a challenge page, so authors only there get an invite).
+    Spellings of a name count as one, in every script (`normName`: 混沌破龍斩 and 워령 stay apart; an id without Latin letters is
+    `author-<hash>`); similar ones ("Kerberos 2") are offered. With the key the "Your mods" tab shows
     quick questions about their mods (`Mod.questions`, yes / no / "I don't know": a requirement nobody confirmed, which version of a
     mod with versions it needs, and – only with a reason: a disputed flag, a weak source or 3+ shared setups using both – whether it
     works with a mod the catalog calls incompatible; at most 5 per mod, never twice), open flags, hints and fixes about their mods

@@ -3,7 +3,8 @@ import type { Profile } from './profile'
 import type { AuthorOp } from './api'
 
 /** Spellings of a name count as one: case, spaces and punctuation do not matter ("Kerberos" = "kerberos "). */
-export const normName = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '')
+/** A name without case, spaces and punctuation; letters of every script count (two Chinese names must not both become ""). */
+export const normName = (s: string): string => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
 /** The author page behind a name the catalog shows (null when that author has no key). */
 export function authorByName(catalog: Catalog, name: string): AuthorProfile | null {

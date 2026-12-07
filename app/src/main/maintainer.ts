@@ -132,7 +132,9 @@ export function newAuthorKey(): string {
   const chars = [...randomBytes(20)].map((b) => KEY_ALPHABET[b % KEY_ALPHABET.length]).join('')
   return `wh3lmm-author-${chars.match(/.{4}/g)!.join('-')}`
 }
-const authorSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'author'
+const fnv = (s: string) => { let h = 0x811c9dc5; for (const c of s) { h ^= c.codePointAt(0)!; h = Math.imul(h, 0x01000193) >>> 0 } return h.toString(16) }
+/** An author's id: their first name in plain letters, or (a name without any) a hash of it – the same as the relay's slug. */
+export const authorSlug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || `author-${fnv(s.trim().toLowerCase())}`
 
 export async function inviteAuthor(repo: string, names: string[]): Promise<{ key: string; id: string }> {
   const clean = [...new Set(names.map((n) => n.trim()).filter(Boolean))].slice(0, 5)

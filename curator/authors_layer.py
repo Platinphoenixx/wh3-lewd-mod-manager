@@ -13,6 +13,7 @@ It also asks the authors small questions about their mods (Mod.questions), answe
 
 import hashlib
 import re
+import unicodedata
 from datetime import date
 
 FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "packs"}
@@ -26,7 +27,8 @@ COLORS = ["#8e1f3a", "#1f4f52", "#2c3e66", "#4a5a24", "#6b3a1f", "#3d3d44", "#7a
 
 
 def norm(s) -> str:
-    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+    """A name without case, spaces and punctuation; letters of every script count (like normName in the app)."""
+    return "".join(ch for ch in unicodedata.normalize("NFKC", str(s or "")).lower() if ch.isalnum())
 
 
 def active(data: dict) -> list:

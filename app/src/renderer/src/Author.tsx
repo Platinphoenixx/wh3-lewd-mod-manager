@@ -134,10 +134,14 @@ export function AuthorSettings() {
                 <button onClick={() => navigator.clipboard.writeText(status.claim!.code)}>Copy</button>
               </p>
               <ol className="small steps-list">
-                <li>Put the code anywhere in the description of one of your mods – on LoversLab, the Steam Workshop or Nexus Mods – or on your Steam profile.</li>
+                <li>Put the code in your Steam profile’s summary or in the description of one of your public Workshop items.</li>
                 <li>Click <b>Check now</b>. The app looks at the pages the catalog has for your mods and your profile.</li>
                 <li>You can take the code out again afterwards.</li>
               </ol>
+              <p className="small muted">
+                LoversLab and Nexus Mods block automatic visitors, and adult Workshop items need a login, so the app usually cannot see a
+                code there. If your mods are only there, ask for an invite on the app’s LoversLab page instead: you get a key.
+              </p>
               <div className="row">
                 <button className="primary" disabled={busy} onClick={() => run(() => window.api.authorClaimCheck())}>{busy ? 'Looking…' : 'Check now'}</button>
                 <a className="small" onClick={() => run(() => window.api.authorClaim(status.claim!.names))}>New code</a>

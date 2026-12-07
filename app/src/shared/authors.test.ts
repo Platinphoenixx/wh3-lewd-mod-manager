@@ -22,6 +22,14 @@ describe('mod authors', () => {
     expect(authorByName(cat, 'Habu')).toBeNull()
   })
 
+  it('keeps names in other scripts apart', () => {
+    const c = catalog([mod('a', { authors: ['混沌破龍斩'] }), mod('b', { authors: ['워령'] }), mod('c', { authors: ['워령'] })],
+      { authors: [{ id: 'author-1', name: '混沌破龍斩', names: ['混沌破龍斩'], mods: 1, color: '#8e1f3a' }] })
+    expect(catalogNames(c).map((n) => n.name).sort()).toEqual(['混沌破龍斩', '워령'].sort())
+    expect(authorByName(c, '워령')).toBeNull()
+    expect(modsOfAuthor(c, { id: 'author-1', names: ['混沌破龍斩'] }).map((m) => m.id)).toEqual(['a'])
+  })
+
   it('finds an author’s mods by name or by the build’s makers', () => {
     expect(modsOfAuthor(cat, { id: 'kerberos', names: ['Kerberos', 'Kerberos 2'] }).map((m) => m.id)).toEqual(['a', 'b', 'c', 'd', 'e'])
   })

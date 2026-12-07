@@ -2,7 +2,7 @@
 // node relay/authors.test.mjs
 import assert from 'node:assert/strict'
 import worker from './worker.js'
-import { sha256 } from './authors.js'
+import { sha256, modsOf, norm, slug, claimPages } from './authors.js'
 
 const store = new Map()
 const env = {
@@ -68,7 +68,7 @@ const c = await call('/author/claim', { names: ['KERBEROS'] })
 assert.match(c.code, /^wh3lmm-claim-[A-Z0-9]{4}-[A-Z0-9]{4}$/)
 let r = await call('/author/claim/check', { code: c.code })
 assert.equal(r.found, false)
-assert.deepEqual(r.pages, ['https://ll.test/1', 'https://steamcommunity.com/sharedfiles/filedetails/?id=11', 'https://steam.test/profile'])
+assert.deepEqual(r.pages, ['https://steamcommunity.com/sharedfiles/filedetails/?id=11', 'https://steam.test/profile', 'https://ll.test/1'])
 pages['https://steam.test/profile'] = `<div>my code: ${c.code}</div>`
 r = await call('/author/claim/check', { code: c.code })
 assert.equal(r.found, true)
@@ -155,5 +155,23 @@ assert.equal(r.ok, true)
 keyIssue.state = 'closed'
 for (const k of [...store.keys()]) if (k.startsWith('authorkey:')) store.delete(k)
 assert.equal((await call('/author/me', { key })).status, 400)
+
+// Names in other scripts stay apart: an author called 混沌破龍斩 is not the author of 워령's mods, and their ids differ.
+{
+  const cat = { mods: [{ id: 'a', authors: ['混沌破龍斩'] }, { id: 'b', authors: ['워령'] }, { id: 'c', authors: ['Zeta0080'] }] }
+  assert.deepEqual(modsOf(cat, { id: 'x', names: ['混沌破龍斩'] }).map((m) => m.id), ['a'])
+  assert.deepEqual(modsOf(cat, { id: 'x', names: ['zeta0080'] }).map((m) => m.id), ['c'])
+  assert.notEqual(norm('워령'), '')
+  assert.equal(slug('Kerberos 2'), 'kerberos-2')
+  assert.match(slug('混沌破龍斩'), /^author-[0-9a-f]+$/)
+  assert.notEqual(slug('混沌破龍斩'), slug('워령'))
+}
+
+// A claim looks at the Steam profile first (its summary), then Workshop items, LoversLab and Nexus last.
+{
+  const cat = { mods: [{ id: 'a', authors: ['X'], sources: { loverslab: { url: 'https://www.loverslab.com/files/file/1-a/' }, steam: [{ id: '9' }] },
+    authorPages: [{ site: 'steam', url: 'https://steamcommunity.com/profiles/7656/myworkshopfiles/?appid=1142710' }] }] }
+  assert.deepEqual(claimPages(cat, ['X']), ['https://steamcommunity.com/profiles/7656/', 'https://steamcommunity.com/sharedfiles/filedetails/?id=9', 'https://www.loverslab.com/files/file/1-a/'])
+}
 
 console.log('authors: all tests passed')
