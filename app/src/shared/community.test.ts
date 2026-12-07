@@ -52,10 +52,10 @@ describe('news for the player', () => {
   it('says once when a shared setup is in Play, then only when more players say it worked or use it', () => {
     expect(newsFor(cat([]), mine, [], {}, {}, empty).news).toEqual([]) // not in the catalog yet
     const first = newsFor(cat([setup()]), mine, [], {}, {}, empty)
-    expect(first.news.map((n) => n.text)).toEqual(['Your setup “Alarielle – Extended” is in Play now – other players can find it there.'])
+    expect(first.news.map((n) => n.text)).toEqual(['Your setup “Alarielle – Extended” is in Play now. Other players can find it there.'])
     expect(newsFor(cat([setup()]), mine, [], {}, {}, first.seen).news).toEqual([])
     const more = newsFor(cat([setup({ up: 3, down: 1 }, 5)]), mine, [], {}, {}, first.seen)
-    expect(more.news[0].text).toBe('3 more players said your setup “Alarielle – Extended” worked – 5 players use it now.')
+    expect(more.news[0].text).toBe('3 more players said your setup “Alarielle – Extended” worked. 5 players use it now.')
     // A vote that it did not work is no news for the card.
     expect(newsFor(cat([setup({ up: 3, down: 2 }, 5)]), mine, [], {}, {}, more.seen).news).toEqual([])
   })

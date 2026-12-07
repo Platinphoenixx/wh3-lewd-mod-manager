@@ -121,7 +121,7 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
     if (o.conflicts.length) return <div className="where no">{t('Does not work with {names}', { names: o.conflicts.slice(0, 2).join(', ') + (o.conflicts.length > 2 ? ' …' : '') })}</div>
     if (pw.blocked) return <div className="where no">{t('Without it')}</div>
     if (o.how === 'in') return <div className="where">✓ {t('In {sizes}', { sizes: t(FROM[o.from!]) })}</div>
-    const who = o.role?.replace(/'s look$/, '')
+    const who = o.who
     if (o.how === 'fits') return <div className="where add">{o.role ? (o.own ? t('{role}, playing {who}', { role: o.role, who: who ?? '' }) : t('{role}, when you meet {who}', { role: o.role, who: who ?? '' })) : t('Offered as an add-on')}</div>
     return <div className="where add">{t('Added to the full campaign with what it needs')}</div>
   }

@@ -3,6 +3,7 @@ import type { CatalogIndex } from './match'
 import { isOwnKey } from './own'
 import { baseKeys, candidates, conflictsIn, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
+import { say, sayN } from './text'
 
 /**
  * The guided way in ("Play"): templates grouped by who you play – a character – or by a theme for lists about a group
@@ -27,8 +28,6 @@ export interface Subject {
 }
 
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
-const LOOKS = /^(?:They all change|It changes) how (.+) looks$/
-const ARMY = /^(?:They all change|It changes) how the (.+) army looks$/
 const STORY: Mod['kind'][] = ['progression', 'campaign', 'reskin', 'units', 'submod']
 
 /** Canonical character names: the catalog's spellings, most common first ("Miao" → "Miao Ying", "N'kari" → "N'Kari"). */
@@ -143,8 +142,8 @@ function firstSentence(text?: string): string | undefined {
 }
 
 function proofOf(p: Preset): string {
-  const launch = p.launchTest?.result === 'main menu' ? `launch-tested with game ${p.launchTest.game}` : ''
-  const origin = p.origin === 'tested' ? 'Played as it is by its author' : p.origin === 'guide' ? 'From a community guide' : p.origin === 'vanilla' ? "The game's own campaign" : 'Built from the mod page'
+  const launch = p.launchTest?.result === 'main menu' ? say('launch-tested with game {game}', { game: p.launchTest.game }) : ''
+  const origin = say(p.origin === 'tested' ? 'Played as it is by its author' : p.origin === 'guide' ? 'From a community guide' : p.origin === 'vanilla' ? "The game's own campaign" : 'Built from the mod page')
   return [origin, launch].filter(Boolean).join(' · ')
 }
 
@@ -181,18 +180,18 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   const tiers: Tier[] = []
   // A lord in the game's own campaign: the smallest size is just the looks (chosen on the way), nothing else.
   if (vanilla && base === vanilla) {
-    tiers.push({ id: 'essentials', name: 'Looks', preset: vanilla, extras: [], size: 0,
-      lines: ["The game's own campaign", `${subject.name}'s look and the army's look, one choice each`],
-      proof: 'Nothing else changes', tested: false, recommended: false })
+    tiers.push({ id: 'essentials', name: say('Looks'), preset: vanilla, extras: [], size: 0,
+      lines: [say("The game's own campaign"), say("{name}'s look and the army's look, one choice each", { name: subject.name })],
+      proof: say('Nothing else changes'), tested: false, recommended: false })
   }
   const lines = (p: Preset) => (p.highlights?.length ? p.highlights.slice(0, 3) : [firstSentence(p.description) ?? p.name])
   if (essentials) {
-    tiers.push({ id: 'essentials', name: 'Essentials', preset: essentials, extras: [], size: size(essentials, []), lines: lines(essentials),
+    tiers.push({ id: 'essentials', name: say('Essentials'), preset: essentials, extras: [], size: size(essentials, []), lines: lines(essentials),
       proof: proofOf(essentials), tested: !!essentials.launchTest, recommended: !full })
   }
   if (full) {
-    tiers.push({ id: 'full', name: 'Full campaign', preset: full, extras: [], size: size(full, []),
-      lines: essentials ? [`More than ${essentials.entries.length < full.entries.length ? 'Essentials' : 'the guide'}: the list as its author plays it`, ...lines(full).slice(0, 2)] : lines(full),
+    tiers.push({ id: 'full', name: say('Full campaign'), preset: full, extras: [], size: size(full, []),
+      lines: essentials ? [say(essentials.entries.length < full.entries.length ? 'More than Essentials: the list as its author plays it' : 'More than the guide: the list as its author plays it'), ...lines(full).slice(0, 2)] : lines(full),
       proof: proofOf(full), tested: true, recommended: true })
   }
   const s = suggestedFor(catalog, index, base)
@@ -204,8 +203,7 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   // The Looks size has one choice for the lord and one for the army: at most that many mods.
   const looksTier = tiers.find((t) => t.id === 'essentials' && t.preset === vanilla)
   if (looksTier) looksTier.size = s.picks.filter((g) => {
-    const army = ARMY.exec(g.note)?.[1]
-    return army ? army.split(', ').some((f) => subject.factions?.includes(f)) : subject.characters.includes(LOOKS.exec(g.note)?.[1] ?? '')
+    return g.army ? g.army.split(', ').some((f) => subject.factions?.includes(f)) : subject.characters.includes(g.look ?? '')
   }).length
   // What merely works with every faction (an all-faction hero, loading screens) fills the sizes of a lord in the game's
   // own campaign, which has no list of its own; a setup's sizes stay what its community plays, and the editor offers the rest.
@@ -233,25 +231,26 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   // A lord in the game's own campaign has no list of its own: Lewd add-ons are what the setup names (its recommends),
   // everything else that fits is for Everything.
   const more = base === vanilla ? together([...s.lewd, ...s.general].filter((x) => x.tied)) : together([...top(s.lewd), ...top(s.general)])
-  const recommended = more.filter((x) => x.reasons.some((r) => r.startsWith('Recommended for this setup'))).length
+  const recommended = more.filter((x) => x.recommended).length
   const label = tiers[tiers.length - 1]?.name ?? base.name
   if (more.length) {
     const extras = withEnglish(catalog, index, base, more.map((x) => x.key))
-    tiers.push({ id: 'extended', name: base === vanilla ? 'Lewd add-ons' : 'Extended', preset: base, extras, size: size(base, extras),
-      lines: [`Everything in ${label}`,
+    tiers.push({ id: 'extended', name: say(base === vanilla ? 'Lewd add-ons' : 'Extended'), preset: base, extras, size: size(base, extras),
+      lines: [say('Everything in {size}', { size: label }),
         // A setup whose community names what goes with it says so: that is what Extended is made of.
-        base === vanilla ? `${more.length} add-ons recommended for the game's own campaign: events and animations`
-          : recommended ? `${more.length} more mods, ${recommended} of them recommended by its community` : `${more.length} more mods that fit ${subject.name}, most used first`,
+        base === vanilla ? sayN(more.length, "{n} add-on recommended for the game's own campaign: events and animations", "{n} add-ons recommended for the game's own campaign: events and animations")
+          : recommended ? say(more.length === 1 ? '{n} more mod, recommended by its community' : '{n} more mods, {r} of them recommended by its community', { n: more.length, r: recommended })
+          : say(more.length === 1 ? '{n} more mod that fits {name}' : '{n} more mods that fit {name}, most used first', { n: more.length, name: subject.name }),
         s.lewd.slice(0, 3).map((x) => x.mod.name).join(', ')].filter(Boolean),
-      proof: 'Each add-on checked against the list · not played together yet', tested: false, recommended: base === vanilla })
+      proof: say('Each add-on checked against the list · not played together yet'), tested: false, recommended: base === vanilla })
   }
   const everything = together([...s.lewd, ...top(s.general)]).map((x) => x.key)
   // Only when it adds something: a setup whose community names everything it goes with has no bigger size.
   if ((s.lewd.length > SUGGESTED || base === vanilla) && everything.length > more.length) {
     const extras = withEnglish(catalog, index, base, everything)
-    tiers.push({ id: 'everything', name: 'Everything', preset: base, extras, size: size(base, extras),
-      lines: [`Everything in ${base === vanilla ? tiers[tiers.length - 1].name : label}`, `Every lewd mod that works with it (${s.lewd.length})`, 'You pick one look per character on the way'],
-      proof: 'No known conflicts · nobody has played all of it together', tested: false, recommended: false })
+    tiers.push({ id: 'everything', name: say('Everything'), preset: base, extras, size: size(base, extras),
+      lines: [say('Everything in {size}', { size: base === vanilla ? tiers[tiers.length - 1].name : label }), say('Every lewd mod that works with it ({n})', { n: s.lewd.length }), say('You pick one look per character on the way')],
+      proof: say('No known conflicts · nobody has played all of it together'), tested: false, recommended: false })
   }
   return tiers
 }
@@ -268,6 +267,8 @@ export interface Step {
   question: string
   kind: 'pick' | 'others' | 'qol' | 'review'
   groups: PickOne[]
+  /** What choosing none of a look's options keeps: the look the list already has, or the game's own. */
+  keep?: 'list' | 'game'
 }
 
 
@@ -278,50 +279,53 @@ export interface Step {
  */
 export function stepsFor(subject: Subject, picks: PickOne[], hasQol: boolean, looksOnly = false): Step[] {
   // An army's look: the subject's own army right after the character's look, other armies with the other looks.
-  const army = (g: PickOne) => ARMY.exec(g.note)?.[1]
+  const army = (g: PickOne) => g.army
   const ownArmy = picks.filter((g) => army(g) && army(g)!.split(', ').some((f) => subject.factions?.includes(f)))
   // Looks of one character can also be joined by an incompatibility; a stage mod still says whose they are.
-  const looks = (g: PickOne) => (army(g) ? undefined : LOOKS.exec(g.note)?.[1] ?? g.stage?.character)
+  const looks = (g: PickOne) => (army(g) ? undefined : g.look ?? g.stage?.character)
   const own = picks.filter((g) => looks(g) && subject.characters.includes(looks(g)!))
   const replacing = picks.filter((g) => looks(g) && !own.includes(g) && g.pick.some((x) => x.replaces))
   const others = picks.filter((g) => looks(g) && !own.includes(g) && !replacing.includes(g))
   const rest = picks.filter((g) => !looks(g) && !ownArmy.includes(g))
   const steps: Step[] = []
   // A mod in the list that changes her look by stage is the answer already; the looks are only about her start.
-  const staged = (g: PickOne) => ({ id: g.pick[0].key, title: `${looks(g)}'s look`, subtitle: g.stage!.campaign ? 'Her campaign changes it by stage' : 'Your list changes it by stage', question: `${looks(g)} already changes as she falls`, kind: 'pick' as const, groups: [g] })
-  for (const g of own) steps.push(g.stage ? staged(g) : { id: g.pick[0].key, title: `${looks(g)}'s look`, subtitle: 'Optional', question: `How should ${looks(g)} look?`, kind: 'pick', groups: [g] })
+  const lookOf = (g: PickOne) => say("{name}'s look", { name: looks(g) ?? '' })
+  const staged = (g: PickOne): Step => ({ id: g.pick[0].key, title: lookOf(g), subtitle: say(g.stage!.campaign ? 'Her campaign changes it by stage' : 'Your list changes it by stage'), question: say('{name} already changes as she falls', { name: looks(g) ?? '' }), kind: 'pick', groups: [g], keep: 'game' })
+  for (const g of own) steps.push(g.stage ? staged(g) : { id: g.pick[0].key, title: lookOf(g), subtitle: say('Optional'), question: say('How should {name} look?', { name: looks(g) ?? '' }), kind: 'pick', groups: [g], keep: 'game' })
   for (const g of ownArmy) {
     const replacing = g.pick.some((x) => x.replaces)
-    steps.push({ id: g.pick[0].key, title: "Your army's look", subtitle: replacing ? 'Already in your list' : army(g), question: `How should your ${army(g)} army look?`, kind: 'pick', groups: [g] })
+    steps.push({ id: g.pick[0].key, title: say("Your army's look"), subtitle: replacing ? say('Already in your list') : army(g), question: say('How should your {army} army look?', { army: army(g) ?? '' }), kind: 'pick', groups: [g], keep: replacing ? 'list' : 'game' })
   }
+  const review: Step = { id: 'review', title: say('Review and install'), question: say('What you get'), kind: 'review', groups: [] }
   if (looksOnly) {
-    steps.push({ id: 'review', title: 'Review and install', question: 'What you get', kind: 'review', groups: [] })
+    steps.push(review)
     return steps
   }
   for (const g of rest) {
     const otherArmy = army(g)
     if (otherArmy) {
-      steps.push({ id: g.pick[0].key, title: `${otherArmy} army`, subtitle: 'They overwrite the same units', question: `How should the ${otherArmy} army look?`, kind: 'pick', groups: [g] })
+      steps.push({ id: g.pick[0].key, title: say('{army} army', { army: otherArmy }), subtitle: say('They overwrite the same units'), question: say('How should the {army} army look?', { army: otherArmy }), kind: 'pick', groups: [g] })
       continue
     }
-    const addOn = /^Versions of the same add-on for (.+)$/.exec(g.note)?.[1]
+    const addOn = g.addOnFor
     const short = (n: string) => n.replace(/\s*\(.*$/, '').slice(0, 40)
-    const title = g.pick.slice(0, 2).map((x) => short(x.mod.name)).join(' or ') + (g.pick.length > 2 ? ' …' : '')
+    const [a, b] = g.pick.slice(0, 2).map((x) => short(x.mod.name))
+    const title = (b ? say('{a} or {b}', { a, b }) : a) + (g.pick.length > 2 ? ' …' : '')
     steps.push(addOn
-      ? { id: g.pick[0].key, title, subtitle: `Versions of an add-on for ${addOn}`, question: 'Which version do you want, if any?', kind: 'pick', groups: [g] }
+      ? { id: g.pick[0].key, title, subtitle: say('Versions of an add-on for {name}', { name: addOn }), question: say('Which version do you want, if any?'), kind: 'pick', groups: [g] }
       : g.multi
-        ? { id: g.pick[0].key, title, subtitle: 'Some do not work together', question: 'Which of these do you want?', kind: 'pick', groups: [g] }
-        : { id: g.pick[0].key, title, subtitle: 'They do not work together', question: 'These do not work together – which one do you want, if any?', kind: 'pick', groups: [g] })
+        ? { id: g.pick[0].key, title, subtitle: say('Some do not work together'), question: say('Which of these do you want?'), kind: 'pick', groups: [g] }
+        : { id: g.pick[0].key, title, subtitle: say('They do not work together'), question: say('Which one do you want, if any?'), kind: 'pick', groups: [g] })
   }
   for (const g of replacing) {
     if (g.stage) { steps.push(staged(g)); continue }
-    steps.push({ id: g.pick[0].key, title: `${looks(g)}'s look`, subtitle: 'Already in your list', question: `${looks(g)} is in your campaign – keep the list's look or change it?`, kind: 'pick', groups: [g] })
+    steps.push({ id: g.pick[0].key, title: lookOf(g), subtitle: say('Already in your list'), question: say("{name} is in your campaign. Keep the list's look or change it?", { name: looks(g) ?? '' }), kind: 'pick', groups: [g], keep: 'list' })
   }
   if (others.length) {
-    steps.push({ id: 'others', title: 'Other characters', subtitle: `${others.length} more`, question: 'Looks for characters you may meet', kind: 'others', groups: others })
+    steps.push({ id: 'others', title: say('Other characters'), subtitle: sayN(others.length, '{n} more', '{n} more'), question: say('Looks for characters you may meet'), kind: 'others', groups: others })
   }
-  if (hasQol) steps.push({ id: 'qol', title: 'Quality of life', subtitle: 'Camera, UI, sound …', question: 'Which of these do you want?', kind: 'qol', groups: [] })
-  steps.push({ id: 'review', title: 'Review and install', question: 'What you get', kind: 'review', groups: [] })
+  if (hasQol) steps.push({ id: 'qol', title: say('Quality of life'), subtitle: say('Camera, UI, sound …'), question: say('Which of these do you want?'), kind: 'qol', groups: [] })
+  steps.push(review)
   return steps
 }
 
@@ -366,7 +370,7 @@ export function guidedProfile(tier: Tier, chosen: Record<string, string | string
 /** "▲ 92% of 13 players" – how many of the players who played it said it worked. */
 export function voteLine(v?: { up: number; down: number }): string | undefined {
   const n = (v?.up ?? 0) + (v?.down ?? 0)
-  return v && n ? `▲ ${Math.round((100 * v.up) / n)}% of ${n} player${n === 1 ? '' : 's'}` : undefined
+  return v && n ? say(n === 1 ? '▲ {p}% of {n} player' : '▲ {p}% of {n} players', { p: Math.round((100 * v.up) / n), n }) : undefined
 }
 
 /** Lower bound of the share of "it worked" (Wilson, 95 %): a few votes rank below many good ones. */

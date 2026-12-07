@@ -1,8 +1,9 @@
 import type { Catalog, Mod } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { missingDependencies, resolveProfile } from './profile'
-import { goneNeeds, goneText, goneWhy, unobtainable } from './gone'
+import { goneNeeds, goneWhy, unobtainable } from './gone'
 import { suggestedFor, tiersFor, type Subject, type Tier, type TierId } from './setups'
+import { say } from './text'
 
 /**
  * "Play with a mod…": the setups a mod is in or fits, so a player can start from the mod they want instead of a
@@ -14,8 +15,14 @@ export interface SubjectFacts {
   tiers: Tier[]
   /** Mods each size loads (dependencies included): key → the smallest size that has it. */
   has: Map<string, TierId>
-  /** What the subject's main list offers: key → the choice it is part of ("They all change how Sigvald looks"), or "add". */
-  offers: Map<string, string>
+  /** What the subject's main list offers: key → whose look its choice is (Sigvald's, the Wood Elves army's), or {} for an add-on. */
+  offers: Map<string, Offer>
+}
+
+/** A mod the main list offers: as a character's or an army's look, else as an add-on. */
+export interface Offer {
+  look?: string
+  army?: string
 }
 
 export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Subject[]): SubjectFacts[] {
@@ -25,12 +32,12 @@ export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Su
     for (const t of tiers) {
       for (const e of resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries) if (!has.has(e.key)) has.set(e.key, t.id)
     }
-    const offers = new Map<string, string>()
+    const offers = new Map<string, Offer>()
     const base = mainTier(tiers)
     if (base) {
       const s = suggestedFor(catalog, index, base.preset, { extras: [], removed: [] })
-      for (const g of s.picks) for (const x of g.pick) offers.set(x.key, g.note)
-      for (const x of [...s.lewd, ...s.general]) offers.set(x.key, 'add')
+      for (const g of s.picks) for (const x of g.pick) offers.set(x.key, { ...(g.look ? { look: g.look } : {}), ...(g.army ? { army: g.army } : {}) })
+      for (const x of [...s.lewd, ...s.general]) offers.set(x.key, {})
     }
     return { subject, tiers, has, offers }
   })
@@ -47,6 +54,8 @@ export interface PlayWithOption {
   from?: TierId
   /** What it is in that setup ("Sigvald's look"). */
   role?: string
+  /** The character whose look it is ("Sigvald"). */
+  who?: string
   /** It is about this subject's character (her campaign, her look): the setup to take. */
   own: boolean
   /** Mods of the setup it does not work with; such a setup cannot take it. */
@@ -73,14 +82,13 @@ const sameCharacter = (a: string, b: string) => {
   const [x, y] = [letters(a.replace(/\s*\(.*\)$/, '')), letters(b.replace(/\s*\(.*\)$/, ''))]
   return x === y || (Math.min(x.length, y.length) >= 4 && (x.startsWith(y) || y.startsWith(x)))
 }
-const LOOKS = /^(?:They all change|It changes) how (.+) looks$/
 
 export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFacts[], mod: Mod): PlayWith {
   const key = `mod:${mod.id}`
   const successor = catalog.mods.find((m) => m.relations.some((r) => r.kind === 'supersedes' && 'mod' in r.target && r.target.mod === mod.id) && !['superseded', 'abandoned'].includes(m.status ?? ''))
   const characters = [...new Set([
     ...(mod.playAs ?? []).flatMap((p) => p.character.split(/\s*[/,]\s*/)),
-    ...facts.flatMap((f) => (LOOKS.exec(f.offers.get(key) ?? '')?.[1] ? [LOOKS.exec(f.offers.get(key)!)![1]] : []))
+    ...facts.flatMap((f) => f.offers.get(key)?.look ?? [])
   ])].filter(Boolean)
   const about = (s: Subject) => s.characters.some((c) => characters.some((x) => sameCharacter(c, x)))
   // It does not start when it or something it needs stops the game.
@@ -99,10 +107,12 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
     }
     const from = f.has.get(key)
     const offer = f.offers.get(key)
-    const look = LOOKS.exec(offer ?? '')?.[1]
-    const role = look ? `${look}'s look` : undefined
-    if (from) { options.push({ subject: f.subject, how: 'in', from, role, own, conflicts: [] }); continue }
-    if (offer) { options.push({ subject: f.subject, how: 'fits', role, own, conflicts: [] }); continue }
+    const look = offer?.look
+    const army = offer?.army
+    const role = look ? say("{name}'s look", { name: look }) : army ? say("the {army} army's look", { army }) : undefined
+    const who = look ? { who: look } : army ? { who: say('the {army} army', { army }) } : {}
+    if (from) { options.push({ subject: f.subject, how: 'in', from, role, ...who, own, conflicts: [] }); continue }
+    if (offer) { options.push({ subject: f.subject, how: 'fits', role, ...who, own, conflicts: [] }); continue }
     const base = mainTier(f.tiers)
     if (!base) continue
     const r = resolveProfile(catalog, index, base.preset, { extras: [...base.extras, key], removed: [] })
@@ -121,18 +131,31 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
 /** One line for a search result: what the player gets with the mod. */
 export function playWithLine(p: PlayWith): { text: string; tone: 'ok' | 'warn' | '' } {
   if (p.blocked === 'stops-game') {
-    if (p.blockedBy && p.blockedBy !== p.mod) return { text: `Needs ${p.blockedBy.name}, which the game does not start with`, tone: 'warn' }
-    return { text: p.mod.fixes?.length ? 'Does not start as published – players shared a fix' : 'The game does not start with it since the last big update', tone: 'warn' }
+    if (p.blockedBy && p.blockedBy !== p.mod) return { text: say('Needs {name}, which the game does not start with', { name: p.blockedBy.name }), tone: 'warn' }
+    return { text: say(p.mod.fixes?.length ? 'Does not start as published. Players shared a fix.' : 'The game does not start with it since the last big update'), tone: 'warn' }
   }
-  if (p.blocked === 'gone') return { text: p.gone?.[0] === p.mod ? `Nobody can get it any more (${goneWhy(p.mod)})` : goneText(p.gone ?? []).replace(/ – .*$/, ''), tone: 'warn' }
-  if (p.blocked === 'outdated') return { text: p.successor ? `Outdated – replaced by ${p.successor.name}` : 'Outdated', tone: 'warn' }
+  if (p.blocked === 'gone') {
+    const gone = p.gone ?? []
+    return {
+      text: gone[0] === p.mod || !gone.length ? say('Nobody can get it any more ({why})', { why: goneWhy(p.mod) })
+        : say('Needs {names}, which nobody can get any more ({why})', { names: gone.map((m) => m.name.replace(/\s*\(removed\)$/i, '')).join(', '), why: goneWhy(gone[0]) }),
+      tone: 'warn'
+    }
+  }
+  if (p.blocked === 'outdated') return { text: p.successor ? say('Outdated, replaced by {name}', { name: p.successor.name }) : say('Outdated'), tone: 'warn' }
   const usable = p.options.filter((o) => !o.conflicts.length)
   const n = (how: PlayWithOption['how']) => new Set(usable.filter((o) => o.how === how).map((o) => o.subject.key)).size
-  const what = (k: number) => `${k} setup${k === 1 ? '' : 's'}`
-  if (n('in')) return { text: `In ${what(n('in'))}${n('fits') ? `, fits ${n('fits')} more` : ''}`, tone: 'ok' }
-  if (n('fits')) return { text: `Fits ${what(n('fits'))}${usable.find((o) => o.role)?.role ? ` as ${usable.find((o) => o.role)!.role}` : ''}`, tone: 'ok' }
-  if (usable.length) return { text: 'Not in a setup yet – you pick the one it goes into', tone: '' }
-  return { text: 'Does not work with any setup', tone: 'warn' }
+  const role = usable.find((o) => o.role)?.role
+  if (n('in')) {
+    const vars = { n: n('in'), more: n('fits') }
+    return { text: n('fits') ? say(vars.n === 1 ? 'In {n} setup, fits {more} more' : 'In {n} setups, fits {more} more', vars) : say(vars.n === 1 ? 'In {n} setup' : 'In {n} setups', vars), tone: 'ok' }
+  }
+  if (n('fits')) {
+    const vars = { n: n('fits'), role: role ?? '' }
+    return { text: role ? say(vars.n === 1 ? 'Fits {n} setup as {role}' : 'Fits {n} setups as {role}', vars) : say(vars.n === 1 ? 'Fits {n} setup' : 'Fits {n} setups', vars), tone: 'ok' }
+  }
+  if (usable.length) return { text: say('Not in a setup yet. You pick the one it goes into.'), tone: '' }
+  return { text: say('Does not work with any setup'), tone: 'warn' }
 }
 
 /**

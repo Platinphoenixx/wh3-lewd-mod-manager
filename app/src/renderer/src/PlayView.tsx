@@ -399,13 +399,13 @@ function OptionCard({ s, selected, onClick, preselected, hidden, off, multi }: {
       {multi && !hidden && <div className="tick">{selected ? '✓' : ''}</div>}
       <div className="ph"><ModCover mods={[s.mod]} placeholder={s.mod.name} /></div>
       <div className="body">
-        {preselected && <div className="tag">{s.reasons.some((r) => r.startsWith('Recommended for this setup')) ? t('Recommended') : t('Most players')}</div>}
+        {preselected && <div className="tag">{s.recommended ? t('Recommended') : t('Most players')}</div>}
         {s.until && <div className="until">{untilLabel(s.until)}</div>}
         <div className="t">{s.mod.name}</div>
         {s.replaces && <div className="rep">{t('Replaces {names}', { names: s.replaces.join(', ') })}</div>}
         {hidden && <div className="rep">{t('Not visible with {mod}, which has its own models for her', { mod: hidden.name })}</div>}
         {off && !selected && !hidden && <div className="rep">{off}</div>}
-        <div className="why">{s.reasons.filter((r) => !r.startsWith('Replaces')).join(' · ')}</div>
+        <div className="why">{(s.replaces ? s.reasons.slice(1) : s.reasons).join(' · ')}</div>
         <div className="src">{sourceLabel(s.mod)} · <a onClick={(e) => { e.stopPropagation(); data.openMod(s.mod.id) }}>{t('details')}</a></div>
       </div>
     </div>
@@ -523,7 +523,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     </>
   ) : (
     <>
-    {g.multi && <p className="play-lead">{t('Pick as many as you like. Greyed-out ones clash with a pick; click one to swap.')}{lookedAt(g) || /army looks$/.test(g.note) ? ' ' + t("With none picked, the game's look stays.") : ''}</p>}
+    {g.multi && <p className="play-lead">{t('Pick as many as you like. Greyed-out ones clash with a pick; click one to swap.')}{lookedAt(g) || g.army ? ' ' + t("With none picked, the game's look stays.") : ''}</p>}
     <div className="play-opts">
       {!g.multi && (() => {
         const by = giverOf(g)
@@ -541,7 +541,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     </div>
     </>
   )
-  const keepLabel = (st: Step) => (st.subtitle === 'Already in your list' ? t("Keep the list's look") : st.title.endsWith("'s look") ? t("Keep the game's look") : t('None of these'))
+  const keepLabel = (st: Step) => (st.keep === 'list' ? t("Keep the list's look") : st.keep === 'game' ? t("Keep the game's look") : t('None of these'))
 
   // What the player has picked so far, one line per step (right column).
   const pickedLabel = (st: Step): string => {
@@ -586,7 +586,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
                 <p className="play-lead">{t('Optional. Each changes how one character looks.')}</p>
                 {step.groups.map((g) => (
                   <div key={g.pick[0].key}>
-                    <h3 className="play-section">{g.stage?.character ?? /^(?:They all change|It changes) how (.+) looks$/.exec(g.note)?.[1] ?? g.note}</h3>
+                    <h3 className="play-section">{g.stage?.character ?? g.look ?? g.note}</h3>
                     {group(g, t("Keep the game's look"))}
                   </div>
                 ))}

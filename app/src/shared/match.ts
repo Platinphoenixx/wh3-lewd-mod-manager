@@ -1,5 +1,6 @@
 import type { Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
 import type { InstalledPack } from './api'
+import { say } from './text'
 
 /** Lookup tables from Steam ids and pack names to catalog targets. */
 export interface CatalogIndex {
@@ -188,7 +189,7 @@ export function staleDataPacks(index: CatalogIndex, packs: InstalledPack[]): Sta
     const name = p.file.toLowerCase()
     if (workshopFiles.has(name) && deliberate(p)) continue
     if (workshopFiles.has(name)) {
-      warnings.push({ pack: p, reason: 'Same file name as a subscribed Workshop item; the data copy wins and is probably outdated.' })
+      warnings.push({ pack: p, reason: say('Same file name as a subscribed Workshop item. The copy in the data folder wins and is probably outdated.') })
       continue
     }
     for (const m of index.mods.values()) {

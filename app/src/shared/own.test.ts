@@ -36,7 +36,7 @@ describe('own mods', () => {
   it('places a small mod above the mod it needs and changes, with a reason', () => {
     const order = placeOwnMods(entries, [{ key: 'pack:reskin.pack', name: 'Reskin', paths: ['data/reskin.pack'] }], facts)
     expect(order.map((e) => e.key)).toEqual(['pack:reskin.pack', 'mod:base', 'mod:ui', 'mod:fw'])
-    expect(order[0].own?.reason).toMatch(/^Above Base, which it needs; above Base: changes 1 of its files/)
+    expect(order[0].own?.reason).toMatch(/^Above Base, which it needs\. Above Base: it changes one of its files/)
   })
 
   it('places a bigger mod below the smaller one that changes it, and unrelated mods at the bottom', () => {

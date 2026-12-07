@@ -19,9 +19,9 @@ const BS = '\\'
 const NL = '\n'
 // A JS string literal: '…', "…" or `…` without ${}.
 const LIT = String.raw`('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\x60\\$])*\x60)`
-const ONE = new RegExp(String.raw`(?<![\w.$])(?:t|tr|mark)\(\s*` + LIT, 'g')
-const PLURAL = new RegExp(String.raw`(?<![\w.$])tn\(\s*[^,()]+(?:\([^()]*\))?[^,()]*,\s*` + LIT + String.raw`\s*,\s*` + LIT, 'g')
-const ANY = /(?<![\w.$])(t|tr|tn|mark)\(/g
+const ONE = new RegExp(String.raw`(?<![\w.$])(?:t|tr|mark|say)\(\s*` + LIT, 'g')
+const PLURAL = new RegExp(String.raw`(?<![\w.$])(?:tn|sayN)\(\s*[^,()]+(?:\([^()]*\))?[^,()]*,\s*` + LIT + String.raw`\s*,\s*` + LIT, 'g')
+const ANY = /(?<![\w.$])(t|tr|tn|mark|say|sayN)\(/g
 const BRANCH = new RegExp(String.raw`[?:]\s*` + LIT, 'g')
 const VALUE = new RegExp(String.raw`(?:[:\[,]|=>)\s*` + LIT + String.raw`(?!\s*:)`, 'g')
 const value = (lit) => new Function(`return ${lit}`)()
@@ -70,12 +70,13 @@ const tableTexts = (code, name) => {
 
 const texts = new Map() // English → files
 const dynamic = []
-for (const f of files(src)) {
+// The renderer's files (t, tn, mark from ./i18n) and the shared code's (say, sayN, mark from ./text).
+for (const f of [...files(src), ...files(join(app, 'src', 'shared'))]) {
   const code = readFileSync(f, 'utf8')
-  const name = relative(src, f).replace(/\\/g, '/')
-  if (name === 'i18n.ts') continue
+  const name = relative(src, f).replace(/\\/g, '/').replace(/^\.\.\/\.\.\//, '')
+  if (name === 'i18n.ts' || name === 'shared/text.ts') continue
   // Only files that import the helpers count (another function called t would be noise).
-  if (!/from '\.\/i18n'|from "\.\/i18n"/.test(code)) continue
+  if (!/from '\.\/i18n'|from "\.\/i18n"|from '\.\/text'|from '@shared\/text'/.test(code)) continue
   const add = (s) => { if (s.trim()) (texts.get(s) ?? texts.set(s, new Set()).get(s)).add(name) }
   const seen = new Set()
   for (const m of code.matchAll(ONE)) { add(value(m[1])); seen.add(m.index) }
@@ -88,7 +89,7 @@ for (const f of files(src)) {
     const table = /^\s*([A-Z][A-Z0-9_]+)\s*[[.]/.exec(arg)
     const found = table && tableTexts(code, table[1])
     if (found?.length) { found.forEach(add); continue }
-    if (m[1] === 'tn') {
+    if (m[1] === 'tn' || m[1] === 'sayN') {
       const lits = [...arg.matchAll(new RegExp(String.raw`,\s*` + LIT + String.raw`\s*(?=,|$)`, 'g'))]
       if (lits.length >= 2) { lits.slice(-2).forEach((x) => add(value(x[1]))); continue }
     }

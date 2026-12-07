@@ -3,6 +3,7 @@ import { parseTargetKey, targetKey, type CatalogIndex } from './match'
 import { nameOf, type PacksOf, type Profile, type ResolvedProfile } from './profile'
 import { isHeldBack, type LookUntil } from './suggest'
 import { updateName } from './health'
+import { mark, say, say as sayMarked, sayN } from './text'
 
 /**
  * What the catalog would warn about in a player's list, each point with its reason and where the reason comes from.
@@ -12,15 +13,16 @@ import { updateName } from './health'
  */
 export type CheckKind = 'conflict' | 'stops' | 'outdated' | 'requires' | 'order' | 'avoid' | 'old' | 'looks'
 
+/** In the player's language (read when shown). */
 export const CHECK_LABEL: Record<CheckKind, string> = {
-  conflict: 'Conflict',
-  stops: 'Does not start for others',
-  outdated: 'Outdated',
-  requires: 'Missing requirement',
-  order: 'Load order',
-  avoid: 'Against this setup',
-  old: 'Older than the last big update',
-  looks: 'Looks by stage'
+  get conflict() { return say('Conflict') },
+  get stops() { return say('Does not start for others') },
+  get outdated() { return say('Outdated') },
+  get requires() { return say('Missing requirement') },
+  get order() { return say('Load order') },
+  get avoid() { return say('Against this setup') },
+  get old() { return say('Older than the last big update') },
+  get looks() { return say('Looks by stage') }
 }
 
 const KIND_ORDER: CheckKind[] = ['conflict', 'stops', 'outdated', 'requires', 'order', 'avoid', 'old', 'looks']
@@ -49,18 +51,34 @@ export interface CheckPoint {
   info?: boolean
   /** What players or a maintainer said about the rule. */
   status?: string
+  /** Title, reason and source in English: what a flag sends to the maintainers (the fields above are the player's language). */
+  en?: { title: string; why: string; source: string }
+}
+
+type Vars = Record<string, string | number>
+const fill = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s)
+/** A text in the player's language and in English (`text` is marked where it is written, so the template finds it). */
+interface Said { shown: string; en: string }
+const said = (text: string, vars?: Vars): Said => ({ shown: sayMarked(text, vars), en: fill(text, vars) })
+/** Catalog data (a curated note, a mod's name): the same in every language. */
+const plain = (s: string): Said => ({ shown: s, en: s })
+const joined = (...parts: Said[]): Said => ({ shown: parts.map((p) => p.shown).join(' '), en: parts.map((p) => p.en).join(' ') })
+/** A point from its texts. */
+const point = (p: Omit<CheckPoint, 'title' | 'why' | 'source' | 'en'> & { title: Said; why: Said; source: Said }): CheckPoint => {
+  const { title, why, source, ...rest } = p
+  return { ...rest, title: title.shown, why: why.shown, source: source.shown, en: { title: title.en, why: why.en, source: source.en } }
 }
 
 const SOURCE: Record<Relation['source']['type'], string> = {
-  loverslab: 'LoversLab page',
-  discord: 'Discord post',
-  wiki: 'Wiki',
-  steam: 'Workshop page',
-  nexus: 'Nexus Mods page',
-  inferred: 'Worked out by the catalog from the packs and pages',
-  community: 'Accepted from a player',
-  author: 'Its author, in the app',
-  user: 'Your own rule'
+  loverslab: mark('LoversLab page'),
+  discord: mark('Discord post'),
+  wiki: mark('Wiki'),
+  steam: mark('Workshop page'),
+  nexus: mark('Nexus Mods page'),
+  inferred: mark('Worked out by the catalog from the packs and pages'),
+  community: mark('Accepted from a player'),
+  author: mark('Its author, in the app'),
+  user: mark('Your own rule')
 }
 
 /** A curated note as a sentence (notes are often written as a clause to follow a mod's name). */
@@ -79,59 +97,70 @@ const relationBetween = (index: CatalogIndex, kind: Relation['kind'], a: string,
   modOf(index, a)?.relations.find((r) => r.kind === kind && targetKey(r.target) === b) ??
   modOf(index, b)?.relations.find((r) => r.kind === kind && targetKey(r.target) === a)
 
-const sourceOf = (r?: Relation) => ({ source: r ? SOURCE[r.source.type] : 'Catalog rule', ...(r?.source.url ? { sourceUrl: r.source.url } : {}) })
+const sourceOf = (r?: Relation) => ({ source: said(r ? SOURCE[r.source.type] : mark('Catalog rule')), ...(r?.source.url ? { sourceUrl: r.source.url } : {}) })
 
 /** What players and maintainers said about a rule; null when it is retired. */
 export function withFlag(point: CheckPoint, flags?: Record<string, RuleFlag>): CheckPoint | null {
   const f = flags?.[point.rule]
   if (!f) return point
   if (f.decision === 'retired') return null
-  if (f.decision === 'changed') return { ...point, ...(f.answer ? { why: f.answer } : {}) }
-  if (f.decision === 'kept') return { ...point, status: `Flagged before and checked${f.by === 'author' ? ' by the mod’s author' : ''}${f.date ? ` ${f.date}` : ''}: the rule stays.${f.answer ? ` ${f.answer}` : ''}` }
-  return f.flags ? { ...point, status: `${f.flags} players flagged this as wrong · a maintainer has not looked at it yet` } : point
+  if (f.decision === 'changed') return { ...point, ...(f.answer ? { why: f.answer, ...(point.en ? { en: { ...point.en, why: f.answer } } : {}) } : {}) }
+  if (f.decision === 'kept') {
+    const checked = f.by === 'author'
+      ? (f.date ? say('Flagged before and checked by the mod’s author {date}: the rule stays.', { date: f.date }) : say('Flagged before and checked by the mod’s author: the rule stays.'))
+      : (f.date ? say('Flagged before and checked {date}: the rule stays.', { date: f.date }) : say('Flagged before and checked: the rule stays.'))
+    return { ...point, status: `${checked}${f.answer ? ` ${f.answer}` : ''}` }
+  }
+  return f.flags ? { ...point, status: sayN(f.flags, '{n} player flagged this as wrong · a maintainer has not looked at it yet', '{n} players flagged this as wrong · a maintainer has not looked at it yet') } : point
 }
 
 export function conflictPoint(catalog: Catalog, index: CatalogIndex, c: { a: string; b: string; note?: string }, together = false): CheckPoint {
   const name = (k: string) => nameOf(catalog, index, k)
   // A mod that replaces the other: take out the old one.
   const newer = [c.a, c.b].find((k) => modOf(index, k)?.relations.some((r) => r.kind === 'supersedes' && targetKey(r.target) === (k === c.a ? c.b : c.a)))
-  const remove = (k: string, primary = false): CheckAction => ({ type: 'remove', key: k, label: `Remove ${name(k)}`, ...(primary ? { primary } : {}) })
-  return {
+  const remove = (k: string, primary = false): CheckAction => ({ type: 'remove', key: k, label: say('Remove {mod}', { mod: name(k) }), ...(primary ? { primary } : {}) })
+  const why = c.note ? plain(sentence(c.note)) : said(mark('The catalog marks these two as not working together.'))
+  return point({
     rule: conflictRule(c.a, c.b),
     kind: 'conflict',
-    title: `${name(c.a)} and ${name(c.b)} are both in the list`,
-    why: (c.note ? sentence(c.note) : 'The catalog marks these two as not working together.') + (together ? ' The template plays them together.' : ''),
+    title: said(mark('{a} and {b} are both in the list'), { a: name(c.a), b: name(c.b) }),
+    why: together ? joined(why, said(mark('The template plays them together.'))) : why,
     ...sourceOf(relationBetween(index, 'incompatible', c.a, c.b)),
     keys: [c.a, c.b],
     actions: newer ? [remove(newer === c.a ? c.b : c.a, true)] : [remove(c.a), remove(c.b)],
     ...(together ? { info: true } : {})
-  }
+  })
 }
 
 export function oldPoint(catalog: Catalog, index: CatalogIndex, key: string, updated: string | undefined, major: { date: string; title?: string }): CheckPoint {
-  return {
+  const vars = { mod: nameOf(catalog, index, key), updated: updated ?? '', major: major.date, update: major.title ?? '' }
+  return point({
     rule: oldRule(key, major.date),
     kind: 'old',
-    title: `${nameOf(catalog, index, key)} (${updated ? `updated ${updated}, ` : ''}last big game update ${major.date})`,
-    why: `It changes game data and was not updated since ${major.title ? `“${major.title}”` : 'that update'}. Such mods can stop the game after a patch; many still work.`,
-    source: 'Update date · last major game update',
+    title: updated ? said(mark('{mod} (updated {updated}, last big game update {major})'), vars) : said(mark('{mod} (last big game update {major})'), vars),
+    why: major.title
+      ? said(mark('It changes game data and was not updated since “{update}”. Such mods can stop the game after a patch; many still work.'), vars)
+      : said(mark('It changes game data and was not updated since that update. Such mods can stop the game after a patch; many still work.')),
+    source: said(mark('Update date · last major game update')),
     keys: [key],
     actions: [],
     info: true
-  }
+  })
 }
 
 /** What the app says about a character's looks by stage, as something a player can flag. */
 export function lookPoint(s: LookUntil): CheckPoint {
-  return {
+  return point({
     rule: `looks|${s.key}|${s.character}`,
     kind: 'looks',
-    title: `${s.by} changes how ${s.character} looks by stage`,
-    why: `It has its own model for ${s.stages ? `each of ${s.stages} corruption stages` : 'her corruption stages'} and swaps it as she falls. Other looks for her only hold until her first stage.`,
-    source: 'From the mod’s own files',
+    title: said(mark('{by} changes how {character} looks by stage'), { by: s.by, character: s.character }),
+    why: s.stages
+      ? said(mark('It has its own model for each of {n} corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.'), { n: s.stages })
+      : said(mark('It has its own model for her corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.')),
+    source: said(mark('From the mod’s own files')),
     keys: [s.key],
     actions: []
-  }
+  })
 }
 
 /** Every point for a list in its load order (`order`: highest priority first). */
@@ -155,38 +184,38 @@ export function checkProfile(
     const m = modOf(index, key)
     if (!m) continue
     if (m.stopsGame && !profile.fixes?.[m.id]) {
-      points.push({
-        rule: `stops|${key}`, kind: 'stops', title: m.name,
-        why: `${sentence(m.stopsGame)} If yours runs, you may have a fix; sharing it helps everyone.`,
-        source: 'The catalog’s launch test', keys: [key],
-        actions: [{ type: 'fix', key, label: 'Share the fix you use…' }]
-      })
+      points.push(point({
+        rule: `stops|${key}`, kind: 'stops', title: plain(m.name),
+        why: joined(plain(sentence(m.stopsGame)), said(mark('If yours runs, you may have a fix; sharing it helps everyone.'))),
+        source: said(mark('The catalog’s launch test')), keys: [key],
+        actions: [{ type: 'fix', key, label: say('Share the fix you use…') }]
+      }))
     }
     if (['superseded', 'abandoned'].includes(m.status ?? '')) {
-      points.push({
-        rule: `outdated|${key}`, kind: 'outdated', title: m.name,
-        why: m.status === 'abandoned' ? 'Its author stopped working on it.' : 'A newer mod replaces it.',
-        source: 'Catalog status', keys: [key], actions: [{ type: 'remove', key, label: 'Remove it', primary: true }]
-      })
+      points.push(point({
+        rule: `outdated|${key}`, kind: 'outdated', title: plain(m.name),
+        why: m.status === 'abandoned' ? said(mark('Its author stopped working on it.')) : said(mark('A newer mod replaces it.')),
+        source: said(mark('Catalog status')), keys: [key], actions: [{ type: 'remove', key, label: say('Remove it'), primary: true }]
+      }))
     }
     for (const r of m.relations) {
       const other = targetKey(r.target)
       if (r.kind === 'supersedes' && have.has(other) && !clashing.has(pairOf(key, other))) {
-        points.push({
-          rule: `outdated|${other}|${key}`, kind: 'outdated', title: `${m.name} replaces ${name(other)}`,
-          why: r.note ? sentence(r.note) : `${m.name} replaces it, and both are in the list.`, ...sourceOf(r), keys: [other, key],
-          actions: [{ type: 'remove', key: other, label: `Remove ${name(other)}`, primary: true }]
-        })
+        points.push(point({
+          rule: `outdated|${other}|${key}`, kind: 'outdated', title: said(mark('{mod} replaces {other}'), { mod: m.name, other: name(other) }),
+          why: r.note ? plain(sentence(r.note)) : said(mark('{mod} replaces it, and both are in the list.'), { mod: m.name }), ...sourceOf(r), keys: [other, key],
+          actions: [{ type: 'remove', key: other, label: say('Remove {mod}', { mod: name(other) }), primary: true }]
+        }))
       }
       if (r.kind === 'requires' && !have.has(other)) {
         if (r.condition && !(r.whenPack && packsOf?.(key)?.some((p) => p.toLowerCase() === r.whenPack!.toLowerCase()))) continue
         // A mod in the list that replaces the required one does its job.
         if (order.some((k) => modOf(index, k)?.relations.some((x) => x.kind === 'supersedes' && targetKey(x.target) === other))) continue
-        points.push({
-          rule: `requires|${key}|${other}`, kind: 'requires', title: `${m.name} needs ${name(other)}`,
-          why: r.note ? sentence(r.note) : `The catalog has ${name(other)} as a requirement of this mod, and it is not in the list.`, ...sourceOf(r), keys: [key],
-          actions: [{ type: 'add', key: other, label: `Add ${name(other)}`, primary: true }]
-        })
+        points.push(point({
+          rule: `requires|${key}|${other}`, kind: 'requires', title: said(mark('{mod} needs {other}'), { mod: m.name, other: name(other) }),
+          why: r.note ? plain(sentence(r.note)) : said(mark('The catalog has {other} as a requirement of this mod, and it is not in the list.'), { other: name(other) }), ...sourceOf(r), keys: [key],
+          actions: [{ type: 'add', key: other, label: say('Add {mod}', { mod: name(other) }), primary: true }]
+        }))
       }
     }
     const rules = [
@@ -197,19 +226,20 @@ export function checkProfile(
       const rule = `load|${hi}|${lo}`
       if (!have.has(hi) || !have.has(lo) || pos.get(hi)! < pos.get(lo)! || orderSeen.has(rule)) continue
       orderSeen.add(rule)
-      points.push({
-        rule, kind: 'order', title: `${name(hi)} loads below ${name(lo)}`,
-        why: `${m.loadOrder?.note ? `${m.loadOrder.note} ` : ''}The catalog has ${name(hi)} above ${name(lo)}, so its files win where the two overlap. Your order is the other way round; if it works in game, keep it.`,
-        source: 'Catalog load-order rule', keys: [hi, lo],
-        actions: [{ type: 'move', key: hi, above: lo, label: `Move it above ${name(lo)}` }]
-      })
+      const why = said(mark('The catalog has {hi} above {lo}, so its files win where the two overlap. Your order is the other way round; if it works in game, keep it.'), { hi: name(hi), lo: name(lo) })
+      points.push(point({
+        rule, kind: 'order', title: said(mark('{hi} loads below {lo}'), { hi: name(hi), lo: name(lo) }),
+        why: m.loadOrder?.note ? joined(plain(m.loadOrder.note), why) : why,
+        source: said(mark('Catalog load-order rule')), keys: [hi, lo],
+        actions: [{ type: 'move', key: hi, above: lo, label: say('Move it above {mod}', { mod: name(lo) }) }]
+      }))
     }
     if (avoid.has(key)) {
-      points.push({
-        rule: `avoid|${preset.id}|${key}`, kind: 'avoid', title: `${m.name} runs against “${preset.name}”`,
-        why: sentence(avoid.get(key)!), source: 'The setup’s community channel', keys: [key],
-        actions: [{ type: 'remove', key, label: 'Remove it' }]
-      })
+      points.push(point({
+        rule: `avoid|${preset.id}|${key}`, kind: 'avoid', title: said(mark('{mod} runs against “{setup}”'), { mod: m.name, setup: preset.name }),
+        why: plain(sentence(avoid.get(key)!)), source: said(mark('The setup’s community channel')), keys: [key],
+        actions: [{ type: 'remove', key, label: say('Remove it') }]
+      }))
     }
     if (isHeldBack(m, lastMajor)) points.push(oldPoint(catalog, index, key, m.updated, { date: lastMajor, title: major?.title && updateName(major.title) }))
   }

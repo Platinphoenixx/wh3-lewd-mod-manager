@@ -1,4 +1,5 @@
 import type { GameSettingNeed, Mod } from '@catalog/schema'
+import { say } from './text'
 
 /**
  * Game settings a mod needs (Total Warmaidens III: Unit Detail on Ultra, or its reskinned models stretch). The game keeps
@@ -12,13 +13,14 @@ export const GAME_SETTINGS: Record<string, { label: string; levels: string[] }> 
   gfx_texture_quality: { label: 'Texture Quality', levels: ['Low', 'Medium', 'High', 'Ultra'] }
 }
 
-export const settingLabel = (key: string) => GAME_SETTINGS[key]?.label ?? key
+/** A setting's name and a level, in the player's language. */
+export const settingLabel = (key: string) => (GAME_SETTINGS[key] ? say(GAME_SETTINGS[key].label) : key)
 export const levelLabel = (key: string, value: number | undefined) =>
-  value === undefined ? 'unknown' : GAME_SETTINGS[key]?.levels[value] ?? String(value)
+  value === undefined ? say('unknown') : GAME_SETTINGS[key]?.levels[value] !== undefined ? say(GAME_SETTINGS[key].levels[value]) : String(value)
 /** "Ultra", or "High or better" for a minimum below the top level. */
 export const needLabel = (key: string, min: number) => {
   const levels = GAME_SETTINGS[key]?.levels ?? []
-  return min >= levels.length - 1 ? levelLabel(key, min) : `${levelLabel(key, min)} or better`
+  return min >= levels.length - 1 ? levelLabel(key, min) : say('{level} or better', { level: levelLabel(key, min) })
 }
 
 /** The numeric settings of the game's preferences file. */

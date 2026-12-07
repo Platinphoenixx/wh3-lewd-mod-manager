@@ -1,6 +1,7 @@
 import type { AuthorProfile, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
 import type { Profile } from './profile'
 import type { AuthorOp } from './api'
+import { say } from './text'
 
 /** Spellings of a name count as one: case, spaces and punctuation do not matter ("Kerberos" = "kerberos "). */
 /** A name without case, spaces and punctuation; letters of every script count (two Chinese names must not both become ""). */
@@ -144,7 +145,13 @@ export function updateNews(catalog: Catalog, profileMods: Set<string>, seen: Rec
     const known = seen[m.id]
     next[m.id] = u.date
     if (!profileMods.has(m.id) || !known || known >= u.date) continue // the first sight of a version is no news
-    news.push({ mod: m.id, text: `New version of ${m.name}${u.version ? ` (${u.version})` : ''} from its author${u.note ? `: ${u.note}` : '.'}` })
+    const vars = { name: m.name, version: u.version ?? '', note: u.note ?? '' }
+    news.push({
+      mod: m.id,
+      text: u.note
+        ? say(u.version ? 'New version of {name} ({version}) from its author: {note}' : 'New version of {name} from its author: {note}', vars)
+        : say(u.version ? 'New version of {name} ({version}) from its author.' : 'New version of {name} from its author.', vars)
+    })
   }
   return { news, seen: next }
 }

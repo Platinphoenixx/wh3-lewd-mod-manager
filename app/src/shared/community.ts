@@ -1,5 +1,6 @@
 import type { Catalog, RelationKind } from '@catalog/schema'
 import { parseTargetKey } from './match'
+import { say } from './text'
 
 /** A rule the user added themselves; applied locally right away and optionally sent to the curators. */
 export interface UserRule {
@@ -71,20 +72,21 @@ export function newsFor(
 ): { news: News[]; seen: NewsSeen } {
   const news: News[] = []
   const next: NewsSeen = { setups: { ...seen.setups }, contributions: { ...seen.contributions }, flags: { ...seen.flags } }
-  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
   for (const s of shared) {
     const p = catalog.presets.find((x) => x.id === `community-${s.id}`)
     if (!p) continue
     const now = { up: p.votes?.up ?? 0, down: p.votes?.down ?? 0, uses: p.uses ?? 0 }
     const was = seen.setups[s.id]
     next.setups[s.id] = now
-    if (!was) news.push({ text: `Your setup “${p.name}” is in Play now – other players can find it there.`, to: 'setups' })
+    if (!was) news.push({ text: say('Your setup “{name}” is in Play now. Other players can find it there.', { name: p.name }), to: 'setups' })
     else if (now.up > was.up || now.uses > was.uses) {
+      const more = now.up - was.up
       const parts = [
-        now.up > was.up ? `${plural(now.up - was.up, 'more player', 'more players')} said your setup “${p.name}” worked` : `More players use your setup “${p.name}”`,
-        now.uses ? `${plural(now.uses, 'player uses', 'players use')} it now` : ''
+        now.up > was.up ? say(more === 1 ? '{n} more player said your setup “{name}” worked.' : '{n} more players said your setup “{name}” worked.', { n: more, name: p.name })
+          : say('More players use your setup “{name}”.', { name: p.name }),
+        now.uses ? say(now.uses === 1 ? '{n} player uses it now.' : '{n} players use it now.', { n: now.uses }) : ''
       ].filter(Boolean)
-      news.push({ text: `${parts.join(' – ')}.`, to: 'setups' })
+      news.push({ text: parts.join(' '), to: 'setups' })
     }
   }
   for (const c of contributions) {
@@ -92,7 +94,9 @@ export function newsFor(
     if (!c.url || !st || st.state === 'waiting' || seen.contributions[c.url] === st.state) continue
     next.contributions[c.url] = st.state
     news.push({
-      text: st.state === 'added' ? `Your contribution “${c.title}” is in the catalog now. Thank you!` : `Your contribution “${c.title}” was not added${st.reason ? `: ${st.reason}` : '.'}`,
+      text: st.state === 'added' ? say('Your contribution “{title}” is in the catalog now. Thank you!', { title: c.title })
+        : st.reason ? say('Your contribution “{title}” was not added: {reason}', { title: c.title, reason: st.reason })
+        : say('Your contribution “{title}” was not added.', { title: c.title }),
       to: 'contributions'
     })
   }
@@ -101,15 +105,17 @@ export function newsFor(
     if (!f?.decision || seen.flags[rule] === f.decision) continue
     next.flags[rule] = f.decision
     news.push({
-      text: f.decision === 'retired' ? 'A rule you flagged as wrong is out of the catalog now. Thank you!'
-        : f.decision === 'changed' ? `A rule you flagged has a new reason: ${f.answer ?? ''}`.trim()
-        : `A rule you flagged was checked and stays${f.answer ? `: ${f.answer}` : '.'}`,
+      text: f.decision === 'retired' ? say('A rule you flagged as wrong is out of the catalog now. Thank you!')
+        : f.decision === 'changed' ? say('A rule you flagged has a new reason: {answer}', { answer: f.answer ?? '' }).trim()
+        : f.answer ? say('A rule you flagged was checked and stays: {answer}', { answer: f.answer })
+        : say('A rule you flagged was checked and stays.'),
       to: 'contributions'
     })
   }
   return { news, seen: next }
 }
 
+/** Also the issue's "Type" line, so English here; the app translates it where it shows it. */
 export const CONTRIBUTION_LABEL: Record<ContributionType, string> = {
   'new-mod': 'New mod',
   feedback: 'Feedback',
@@ -132,7 +138,7 @@ export function withUserRules(catalog: Catalog, rules: UserRule[]): Catalog {
         const side = r.kind === 'loadAbove' ? 'above' : 'below'
         lo[side] = [...(lo[side] ?? []), target]
       } else {
-        copy.relations.push({ kind: r.kind, target, note: r.note ? `Your rule: ${r.note}` : 'Your rule', source: { type: 'user' } })
+        copy.relations.push({ kind: r.kind, target, note: r.note ? say('Your rule: {note}', { note: r.note }) : say('Your rule'), source: { type: 'user' } })
       }
     }
     return copy

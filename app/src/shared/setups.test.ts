@@ -85,7 +85,7 @@ describe('guided setups', () => {
 
   it('asks for the character’s look first and ends with quality of life and the review', () => {
     const picks = suggestedFor(catalog, index, miao.presets[0]).picks
-    const stagePick = (character: string, extra: object) => ({ pick: [{ key: 'mod:x', mod: { name: 'x' }, reasons: [] }], note: `They all change how ${character} looks`, score: 1, ...extra }) as unknown as PickOne
+    const stagePick = (character: string, extra: object) => ({ pick: [{ key: 'mod:x', mod: { name: 'x' }, reasons: [] }], note: `They all change how ${character} looks`, look: character, score: 1, ...extra }) as unknown as PickOne
     const staged = { character: 'Miao Ying', stages: 8, key: 'mod:s', by: 'S', campaign: true }
     const own = stepsFor(miao, [stagePick('Miao Ying', { stage: staged })], false)[0]
     expect(own).toMatchObject({ question: 'Miao Ying already changes as she falls', subtitle: 'Her campaign changes it by stage', kind: 'pick' })

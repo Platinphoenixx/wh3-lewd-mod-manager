@@ -1,5 +1,6 @@
 import type { Mod } from '@catalog/schema'
 import type { CatalogIndex } from './match'
+import { say } from './text'
 
 /**
  * Mods nobody can get any more: every Workshop item is gone (removed or made private), the LoversLab page is gone, and
@@ -21,7 +22,7 @@ export function unobtainable(mod: Mod): boolean {
 
 /** Why it is gone, in a few words for the player. */
 export function goneWhy(mod: Mod): string {
-  return mod.sources.steam?.length ? 'removed from the Steam Workshop' : mod.sources.loverslab ? 'its LoversLab page was removed' : 'no longer offered anywhere'
+  return mod.sources.steam?.length ? say('removed from the Steam Workshop') : mod.sources.loverslab ? say('its LoversLab page was removed') : say('no longer offered anywhere')
 }
 
 /** The successor of a mod (a mod that supersedes it), which then stands in for it. */
@@ -58,8 +59,13 @@ export function goneNeeds(index: CatalogIndex, mod: Mod): Mod[] {
   return [...out.values()]
 }
 
-/** One sentence for a mod that cannot work because of what it needs. */
+/** The names of mods nobody can get any more, for a sentence. */
+export const goneNames = (needs: Mod[]) => needs.map((m) => m.name.replace(/\s*\(removed\)$/i, '')).join(', ')
+
+/** Two sentences for a mod that cannot work because of what it needs. */
 export function goneText(needs: Mod[]): string {
-  const [first] = needs
-  return `Needs ${needs.map((m) => m.name.replace(/\s*\(removed\)$/i, '')).join(', ')}, which nobody can get any more (${goneWhy(first)}) – it cannot work without ${needs.length === 1 ? 'it' : 'them'}.`
+  const vars = { mods: goneNames(needs), why: goneWhy(needs[0]) }
+  return needs.length === 1
+    ? say('Needs {mods}, which nobody can get any more ({why}). It cannot work without it.', vars)
+    : say('Needs {mods}, which nobody can get any more ({why}). It cannot work without them.', vars)
 }

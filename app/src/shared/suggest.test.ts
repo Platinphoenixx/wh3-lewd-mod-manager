@@ -141,8 +141,8 @@ describe('ideas for a list', () => {
   const s = (key: string, extra: Partial<Suggestion> = {}) => ({ key, mod: { id: key } as Mod, reasons: [], score: 1, strong: false, tied: false, fits: false, sameLists: 0, ...extra }) as Suggestion
   it('sorts suggestions into looks, add-ons, what lists use, what fits; nothing only popular elsewhere', () => {
     const g = ideaGroups([
-      { pick: [s('look1'), s('look2')], note: 'They all change how Sigvald looks', score: 1 },
-      { pick: [s('v1'), s('v2')], note: 'Versions of the same add-on for X', score: 1 },
+      { pick: [s('look1'), s('look2')], note: 'They all change how Sigvald looks', look: 'Sigvald', score: 1 },
+      { pick: [s('v1'), s('v2')], note: 'Versions of the same add-on for X', addOnFor: 'X', score: 1 },
       s('addon', { tied: true, strong: true }),
       s('list', { strong: true, sameLists: 3 }),
       s('char', { fits: true }),

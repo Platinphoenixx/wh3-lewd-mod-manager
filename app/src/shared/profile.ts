@@ -2,6 +2,7 @@ import type { Catalog, Mod, ModTarget, Preset, PresetEntry, Relation } from '@ca
 import { parseTargetKey, targetKey, type CatalogIndex } from './match'
 import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
+import { say } from './text'
 
 /** A user's profile: a community preset as base, plus switched-on extras and switched-off base entries. */
 export interface Profile {
@@ -285,7 +286,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   }
   // What the community behind a setup recommends with it, and what runs against its point (shown with the reason).
   for (const x of preset.recommends ?? []) add(targetKey(x.target), 'recommended', `Recommended for this setup${x.note ? `: ${x.note}` : ''}`)
-  for (const x of preset.avoid ?? []) add(targetKey(x.target), 'other', `Not for this setup: ${x.note}`)
+  for (const x of preset.avoid ?? []) add(targetKey(x.target), 'other', say('Not for this setup: {note}', { note: x.note ?? '' }))
   for (const m of catalog.mods) {
     for (const r of m.relations) {
       if (r.kind === 'extends' && inProfile.has(targetKey(r.target)) && loads(targetKey(r.target), r.pack)) {
@@ -304,7 +305,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   const chars = preset.playAs.map((c) => c.toLowerCase())
   for (const m of catalog.mods) {
     const hit = m.playAs?.find((p) => chars.some((c) => p.character.toLowerCase().includes(c.split(' ')[0])))
-    if (hit) add(`mod:${m.id}`, 'character', `For ${hit.character}`)
+    if (hit) add(`mod:${m.id}`, 'character', say('For {name}', { name: hit.character }))
   }
   // 3. The rest of the catalog (no translations of things that are not in the profile, no collections);
   //    normal gameplay/UI mods (tag "general") in their own group.

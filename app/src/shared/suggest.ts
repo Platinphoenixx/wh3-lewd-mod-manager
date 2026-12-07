@@ -2,6 +2,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
 import { baseKeys, conflictsIn, type Candidate, type Profile } from './profile'
 import { goneNeeds, unobtainable } from './gone'
+import { say } from './text'
 
 /**
  * "Fill this profile": mods that fit the template's theme and that other players actually combine with
@@ -26,7 +27,9 @@ export interface Suggestion {
   fits: boolean
   /** It fits only because it works with every faction (an all-faction hero, a loading-screen or UI replacer). */
   anyFaction?: boolean
-  /** Reskins in the profile it would replace (same character, last loaded wins). */
+  /** The setup's community recommends it ("Recommended for this setup" is its first reason). */
+  recommended?: boolean
+  /** Reskins in the profile it would replace (same character, last loaded wins); its first reason says so. */
   replaces?: string[]
   /** In how many community lists for the same character that fit this one. */
   sameLists: number
@@ -50,8 +53,14 @@ export interface LookUntil {
 /** Suggestions that do not go together (two reskins of the same character, incompatible mods): pick one. */
 export interface PickOne {
   pick: Suggestion[]
-  /** Why only one can be used, e.g. "They all change how Miao Ying looks". */
+  /** Why only one can be used, e.g. "They all change how Miao Ying looks" (in the player's language: match the fields below). */
   note: string
+  /** The character whose look this choice is ("Miao Ying"; several joined with ", "). */
+  look?: string
+  /** The army whose look this choice is ("Wood Elves"; several joined with ", "). */
+  army?: string
+  /** The mod these are versions of an add-on for. */
+  addOnFor?: string
   score: number
   /** The option selected at first, or none: only an option players of this list really use and that replaces nothing. */
   preselect?: string
@@ -186,7 +195,13 @@ export function suggestForProfile(
     if (m.stopsGame || c.addsDependencies.some((d) => d.startsWith('mod:') && index.mods.get(d.slice(4))?.stopsGame)) continue
     // Nothing nobody can get any more, and nothing that cannot work because what it needs is gone.
     if (unobtainable(m) || goneNeeds(index, m).length) continue
-    const tie = c.reasons.find((r) => /^(Recommended by |Recommended for this setup|Optional for |Extends )/.test(r))?.split(':')[0].replace(/^Extends /, 'Adds to ')
+    // The candidate's reasons (profile.ts, in English) say what ties it to the list.
+    const tieOf = c.reasons.find((r) => /^(Recommended by |Recommended for this setup|Optional for |Extends )/.test(r))?.split(':')[0]
+    const recommended = tieOf === 'Recommended for this setup'
+    const tie = !tieOf ? undefined : recommended ? say('Recommended for this setup')
+      : tieOf.startsWith('Recommended by ') ? say('Recommended by {mod}', { mod: tieOf.slice('Recommended by '.length) })
+      : tieOf.startsWith('Optional for ') ? say('Optional for {mod}', { mod: tieOf.slice('Optional for '.length) })
+      : say('Adds to {mod}', { mod: tieOf.slice('Extends '.length) })
     const forChar = m.playAs?.find((p) => isChar(p.character))?.character
     // A patch is for lists that have what it patches; one that would pull that in (SFO for an SFO patch) is not offered.
     if (m.kind === 'patch' && c.addsDependencies.length) continue
@@ -220,15 +235,15 @@ export function suggestForProfile(
     const reasons: string[] = []
     // What ties a mod to this list (a template mod recommends it, it is for the template's character or faction)
     // weighs more than being popular in lists for other characters.
-    if (ks) { score += 10 * ks + k; reasons.push(`In ${ks} of ${same.length} community lists for ${leadName}`) }
-    else if (k) { score += same.length ? k : k / 3; reasons.push(`In ${k} of ${lists.length} community lists`) }
+    if (ks) { score += 10 * ks + k; reasons.push(say('In {n} of {total} community lists for {name}', { n: ks, total: same.length, name: leadName })) }
+    else if (k) { score += same.length ? k : k / 3; reasons.push(say('In {n} of {total} community lists', { n: k, total: lists.length })) }
     if (tie) { score += 15; reasons.unshift(tie) }
-    if (forChar) { score += 10; reasons.push(`For ${forChar}`) }
-    else if (fits.length) { score += 6; reasons.push(`For ${fits.slice(0, 2).join(', ')}`) }
-    else if (everywhere) { score += 2; reasons.push(broad === 'all factions' ? 'Works with every faction' : 'Works with most factions') }
-    if (subs) { score += Math.log10(subs); reasons.push(`${short(subs)} Workshop subscribers`) }
-    else if (downloads) { score += Math.log10(downloads) + 0.5; reasons.push(`${short(downloads)} LoversLab downloads`) }
-    else if (nexus) { score += Math.log10(nexus) + 0.5; reasons.push(`${short(nexus)} Nexus downloads`) }
+    if (forChar) { score += 10; reasons.push(say('For {name}', { name: forChar })) }
+    else if (fits.length) { score += 6; reasons.push(say('For {name}', { name: fits.slice(0, 2).join(', ') })) }
+    else if (everywhere) { score += 2; reasons.push(broad === 'all factions' ? say('Works with every faction') : say('Works with most factions')) }
+    if (subs) { score += Math.log10(subs); reasons.push(say('{n} Workshop subscribers', { n: short(subs) })) }
+    else if (downloads) { score += Math.log10(downloads) + 0.5; reasons.push(say('{n} LoversLab downloads', { n: short(downloads) })) }
+    else if (nexus) { score += Math.log10(nexus) + 0.5; reasons.push(say('{n} Nexus downloads', { n: short(nexus) })) }
     // A reskin of a character the profile already reskins replaces that look (an add-on to it does not).
     const until: LookUntil | undefined = stage && !exempt ? {
       character: stage.character, ...(stage.stages ? { stages: stage.stages } : {}), key: `mod:${stage.mod.id}`, by: stage.mod.name,
@@ -245,10 +260,10 @@ export function suggestForProfile(
     // Morathi sulivar was picked instead of the template's) is not offered again. The template's own looks stay a choice,
     // and so do an imported list's (its mods are its template).
     if (how.decided && replaces.length && replaces.every((n) => chosenLooks.has(n))) continue
-    if (replaces.length) reasons.unshift(`Replaces ${replaces.join(', ')} in this list`)
+    if (replaces.length) reasons.unshift(say('Replaces {names} in this list', { names: replaces.join(', ') }))
     // An army's look is chosen with the other looks, whatever its tags say (Endo's Combined pack is tagged general).
     out[general && !m.factionLook?.length ? 'general' : 'lewd'].push({
-      key: c.key, mod: m, reasons: reasons.slice(0, 2), score, strong: !!(ks || tie || forChar), tied: !!tie, fits: !!(forChar || fits.length || everywhere), ...(everywhere ? { anyFaction: true } : {}), sameLists: ks, ...(replaces.length ? { replaces } : {}), ...(until ? { until } : {})
+      key: c.key, mod: m, reasons: reasons.slice(0, 2), score, strong: !!(ks || tie || forChar), tied: !!tie, fits: !!(forChar || fits.length || everywhere), ...(everywhere ? { anyFaction: true } : {}), sameLists: ks, ...(recommended ? { recommended } : {}), ...(replaces.length ? { replaces } : {}), ...(until ? { until } : {})
     })
   }
   for (const list of [out.lewd, out.general]) list.sort((a, b) => b.score - a.score || a.mod.name.localeCompare(b.mod.name))
@@ -264,8 +279,7 @@ export function suggestForProfile(
 
 /** The character a look choice is about ("They all change how Miao Ying looks"); none for an army's look. */
 export function lookedAt(g: PickOne): string | undefined {
-  const who = /^(?:They all change|It changes) how (.+) looks$/.exec(g.note)?.[1]
-  return who && !/ army$/.test(who) ? who : undefined
+  return g.look
 }
 
 /** The mod among these that changes the character's look without being her reskin (`Mod.alsoLooks`: an army pack). */
@@ -301,12 +315,12 @@ export function ideaGroups(entries: SuggestionEntry[], declined: Set<string> = n
   const picks = entries.filter(isPickOne).filter((p) => !p.pick.some((s) => declined.has(s.key)))
   const singles = entries.filter((e): e is Suggestion => !isPickOne(e) && !declined.has(e.key) && (e.strong || e.fits))
   const asIdeas = (p: PickOne): Idea[] => p.pick.map((s) => ({ s, pickOf: p.pick[0].key, note: p.note }))
-  const looks = (p: PickOne) => /\blooks$/.test(p.note)
+  const looks = (p: PickOne) => !!(p.look || p.army)
   return [
-    { id: 'looks', title: 'Other looks for characters in your list', hint: 'A look replaces the one your list has for that character; it loads above it.', ideas: picks.filter(looks).flatMap(asIdeas) },
-    { id: 'addons', title: 'Add-ons for mods you have', hint: 'Recommended by, or made for, a mod in your list.', ideas: [...picks.filter((p) => !looks(p)).flatMap(asIdeas), ...singles.filter((s) => s.tied).map((s) => ({ s }))] },
-    { id: 'often', title: 'Often played together with your mods', hint: 'In community lists for the same character that do not clash with yours. Mods a setup for it warns against are never offered.', ideas: singles.filter((s) => !s.tied && s.sameLists).map((s) => ({ s })) },
-    { id: 'more', title: 'For your characters and factions', hint: 'Made for what your list is about.', ideas: singles.filter((s) => !s.tied && !s.sameLists).map((s) => ({ s })) }
+    { id: 'looks', title: say('Other looks for characters in your list'), hint: say('A look replaces the one your list has for that character; it loads above it.'), ideas: picks.filter(looks).flatMap(asIdeas) },
+    { id: 'addons', title: say('Add-ons for mods you have'), hint: say('Recommended by, or made for, a mod in your list.'), ideas: [...picks.filter((p) => !looks(p)).flatMap(asIdeas), ...singles.filter((s) => s.tied).map((s) => ({ s }))] },
+    { id: 'often', title: say('Often played together with your mods'), hint: say('In community lists for the same character that do not clash with yours. Mods a setup for it warns against are never offered.'), ideas: singles.filter((s) => !s.tied && s.sameLists).map((s) => ({ s })) },
+    { id: 'more', title: say('For your characters and factions'), hint: say('Made for what your list is about.'), ideas: singles.filter((s) => !s.tied && !s.sameLists).map((s) => ({ s })) }
   ].filter((g) => g.ideas.length)
 }
 
@@ -322,8 +336,9 @@ export function unitNames(models: string[]): string {
   const names = [...new Set(models.map((u) => u
     .replace(/^[a-z]{3}_/, '').replace(/(_ror|_campaign_\d+|_\d+|_mount)$/g, '').replace(/_/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())))]
-  const shown = names.slice(0, 2).join(' and ')
-  return `${shown}${names.length > 2 ? ` (and ${names.length - 2} more)` : ''} ${names.length > 1 ? 'models' : 'model'}`
+  const [a, b] = names
+  return names.length > 2 ? say('{a} and {b} (and {n} more) models', { a, b, n: names.length - 2 })
+    : names.length === 2 ? say('{a} and {b} models', { a, b }) : say('{a} model', { a })
 }
 
 function reskinSubjects(m: Mod, characters: Map<string, string>): string[] {
@@ -342,33 +357,38 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
   const at = new Map(list.map((s, i) => [s.mod.id, i]))
   const parent = list.map((_, i) => i)
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])))
-  const notes = new Map<number, string>()
+  // What a choice is about: its note and, for a look or an add-on's versions, whose.
+  type Note = Pick<PickOne, 'note' | 'look' | 'army' | 'addOnFor'>
+  const notes = new Map<number, Note>()
+  const looksOf = (look: string): Note => ({ note: say('They all change how {name} looks', { name: look }), look })
+  const armyOf = (army: string): Note => ({ note: say('They all change how the {army} army looks', { army }), army })
   // Why two options cannot be picked together, as said on the option that would go: clash[a][b] is shown on a while b is picked.
   const clash = new Map<number, Map<number, string>>()
   // The reason that says most wins: the same units or look (`over`) before a bare "they do not work together".
-  const mark = (a: number, b: number, why: string, over = false) => {
+  const setClash = (a: number, b: number, why: string, over = false) => {
     if (!clash.has(a)) clash.set(a, new Map())
     if (over || !clash.get(a)!.has(b)) clash.get(a)!.set(b, why)
   }
   // `names` is for the reason that says what the choice is about: an army's look stays one, even when two of its
   // options are also marked incompatible (Endo's Combined pack and Endo's single faction packs).
-  const join = (a: number, b: number, note: string, names = false) => {
+  const join = (a: number, b: number, note: Note, names = false) => {
     const ra = find(a)
     const rb = find(b)
     if (ra !== rb) parent[rb] = ra
     notes.set(ra, names ? note : notes.get(ra) ?? notes.get(rb) ?? note)
   }
-  const both = (a: number, b: number, why: string, over = false) => {
-    mark(a, b, `Not with ${list[b].mod.name}: ${why}`, over)
-    mark(b, a, `Not with ${list[a].mod.name}: ${why}`, over)
+  /** `why(mod)`: the sentence shown on one option while the other (`mod`) is picked. */
+  const both = (a: number, b: number, why: (mod: string) => string, over = false) => {
+    setClash(a, b, why(list[b].mod.name), over)
+    setClash(b, a, why(list[a].mod.name), over)
   }
   for (const [i, sug] of list.entries()) {
     for (const r of sug.mod.relations) {
       // As in conflictsIn: an incompatibility that holds only in a case ("playing as Miao Ying") does not group them.
       if (r.kind === 'incompatible' && !r.condition && 'mod' in r.target && at.has(r.target.mod)) {
         const j = at.get(r.target.mod)!
-        join(i, j, 'These do not work together')
-        both(i, j, 'they do not work together')
+        join(i, j, { note: say('These do not work together') })
+        both(i, j, (mod) => say('Not with {mod}: they do not work together', { mod }))
       }
     }
   }
@@ -378,8 +398,8 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
       if (r.exclusiveGroup && 'mod' in r.target && at.has(r.target.mod)) groups.set(r.exclusiveGroup, [...(groups.get(r.exclusiveGroup) ?? []), at.get(r.target.mod)!])
     }
     for (const members of groups.values()) {
-      for (const j of members.slice(1)) join(members[0], j, `Versions of the same add-on for ${m.name}`)
-      for (const a of members) for (const b of members) if (a !== b) mark(a, b, `Not with ${list[b].mod.name}: versions of the same add-on`)
+      for (const j of members.slice(1)) join(members[0], j, { note: say('Versions of the same add-on for {mod}', { mod: m.name }), addOnFor: m.name })
+      for (const a of members) for (const b of members) if (a !== b) setClash(a, b, say('Not with {mod}: versions of the same add-on', { mod: list[b].mod.name }))
     }
   }
   // Reskins replace models: two reskins of the same character collide. (Faction-wide reskins often touch
@@ -388,8 +408,8 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
   for (const [i, sug] of list.entries()) {
     if (sug.mod.kind !== 'reskin') continue
     for (const subject of reskinSubjects(sug.mod, characters)) {
-      for (const j of subjects.get(subject) ?? []) both(i, j, `both change how ${subject} looks`, true)
-      if (subjects.has(subject)) join(subjects.get(subject)![0], i, `They all change how ${subject} looks`)
+      for (const j of subjects.get(subject) ?? []) both(i, j, (mod) => say('Not with {mod}: both change how {name} looks', { mod, name: subject }), true)
+      if (subjects.has(subject)) join(subjects.get(subject)![0], i, looksOf(subject))
       subjects.set(subject, [...(subjects.get(subject) ?? []), i])
     }
   }
@@ -399,8 +419,8 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
     for (const f of sug.mod.factionLook ?? []) {
       const name = FACTIONS[norm(f)] ?? f
       // Where both packs' unit models are known, only shared ones make them exclude each other.
-      for (const j of armies.get(name) ?? []) if (!sharedUnits(sug.mod, list[j].mod) || sharedUnits(sug.mod, list[j].mod)!.length) both(i, j, 'both dress the same units', true)
-      if (armies.has(name)) join(armies.get(name)![0], i, `They all change how the ${name} army looks`, true)
+      for (const j of armies.get(name) ?? []) if (!sharedUnits(sug.mod, list[j].mod) || sharedUnits(sug.mod, list[j].mod)!.length) both(i, j, (mod) => say('Not with {mod}: both dress the same units', { mod }), true)
+      if (armies.has(name)) join(armies.get(name)![0], i, armyOf(name), true)
       armies.set(name, [...(armies.get(name) ?? []), i])
     }
   }
@@ -411,10 +431,11 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
     for (let j = i + 1; j < list.length; j++) {
       const shared = sharedUnits(a.mod, list[j].mod)
       if (!shared?.length) continue
-      both(i, j, `both replace the ${unitNames(shared)}`, true)
+      const units = unitNames(shared)
+      both(i, j, (mod) => say('Not with {mod}: both replace the {units}', { mod, units }), true)
       // The army it is about: that of a pack for one faction (Endo's Combined pack dresses seven).
       const army = [a.mod, list[j].mod].find((m) => m.factionLook?.length === 1)?.factionLook![0]
-      join(i, j, army ? `They all change how the ${FACTIONS[norm(army)] ?? army} army looks` : 'These dress the same units', !!army)
+      join(i, j, army ? armyOf(FACTIONS[norm(army)] ?? army) : { note: say('These dress the same units') }, !!army)
     }
   }
   // A mod an army pack holds whole (Endo's Spellsingers in his Combined pack) is offered with that army's look, where
@@ -425,9 +446,9 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
       const i = at.get(id)
       if (i === undefined || find(i) === find(j)) continue
       if (!list.some((x, k) => find(k) === find(j) && x.mod.factionLook?.length) || size(i) > 1) continue
-      join(j, i, notes.get(find(j)) ?? 'Pick one')
-      mark(i, j, `Already in ${sug.mod.name}`)
-      mark(j, i, `Holds ${list[i].mod.name} already`)
+      join(j, i, notes.get(find(j)) ?? { note: say('Pick one') })
+      setClash(i, j, say('Already in {mod}', { mod: sug.mod.name }))
+      setClash(j, i, say('Holds {mod} already', { mod: list[i].mod.name }))
     }
   }
   const byRoot = new Map<number, number[]>()
@@ -453,19 +474,21 @@ function pickOneGroups(catalog: Catalog, list: Suggestion[], characters: Map<str
   }
   const entries: SuggestionEntry[] = [...byRoot.entries()].map(([root, ix]) => {
     // In an army's look the army packs come first, what goes with them after.
-    const idx = /army looks$/.test(notes.get(root) ?? '') ? [...ix.filter((i) => list[i].mod.factionLook?.length), ...ix.filter((i) => !list[i].mod.factionLook?.length)] : ix
+    const idx = notes.get(root)?.army ? [...ix.filter((i) => list[i].mod.factionLook?.length), ...ix.filter((i) => !list[i].mod.factionLook?.length)] : ix
     const members = idx.map((i) => list[i])
     if (members.length > 1) {
       const multi = multiOf(idx)
-      return { pick: members, note: notes.get(root) ?? 'Pick one', score: members[0].score, clash: clashOf(idx), ...(multi ? { multi } : {}), ...preselect(idx, multi) }
+      return { pick: members, ...(notes.get(root) ?? { note: say('Pick one') }), score: members[0].score, clash: clashOf(idx), ...(multi ? { multi } : {}), ...preselect(idx, multi) }
     }
     // A single reskin that would replace one in the profile is a choice too ("None" keeps the profile's look).
     const [one] = members
     const army = one.mod.factionLook?.length && !reskinSubjects(one.mod, characters).length
-      ? `the ${one.mod.factionLook.map((f) => FACTIONS[norm(f)] ?? f).join(', ')} army` : undefined
+      ? one.mod.factionLook.map((f) => FACTIONS[norm(f)] ?? f).join(', ') : undefined
     const subjects = reskinSubjects(one.mod, characters)
     const lead = one.mod.kind === 'reskin' && subjects.some((c) => leads.has(c))
-    if (one.replaces || one.until || lead) return { pick: members, note: `It changes how ${army ?? (lead ? subjects.filter((c) => leads.has(c)) : subjects).join(', ')} looks`, score: one.score, ...preselect(idx, false) }
+    const look = (lead ? subjects.filter((c) => leads.has(c)) : subjects).join(', ')
+    const note: Note = army ? { note: say('It changes how the {army} army looks', { army }), army } : { note: say('It changes how {name} looks', { name: look }), ...(look ? { look } : {}) }
+    if (one.replaces || one.until || lead) return { pick: members, ...note, score: one.score, ...preselect(idx, false) }
     return one
   })
   return entries.sort((a, b) => b.score - a.score)

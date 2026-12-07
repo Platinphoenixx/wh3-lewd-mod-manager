@@ -31,8 +31,17 @@
   "(installed as {pack})": [
    "InstallPanel.tsx"
   ],
+  "{a} and {b} (and {n} more) models": [
+   "shared/suggest.ts"
+  ],
+  "{a} and {b} are both in the list": [
+   "shared/check.ts"
+  ],
   "{a} and {b} do not go together": [
    "CommunityView.tsx"
+  ],
+  "{a} and {b} models": [
+   "shared/suggest.ts"
   ],
   "{a} changes {who}'s look by stage": [
    "CommunityView.tsx"
@@ -55,11 +64,23 @@
   "{a} loads above {b}": [
    "CommunityView.tsx"
   ],
+  "{a} model": [
+   "shared/suggest.ts"
+  ],
   "{a} needs {b}": [
    "CommunityView.tsx"
   ],
   "{a} of {b}": [
    "CatalogView.tsx"
+  ],
+  "{a} or {b}": [
+   "shared/setups.ts"
+  ],
+  "{army} army": [
+   "shared/setups.ts"
+  ],
+  "{by} changes how {character} looks by stage": [
+   "shared/check.ts"
   ],
   "{by} changes how {character} looks by stage. These only show before her first stage.": [
    "Suggestions.tsx"
@@ -91,14 +112,26 @@
   "{guides} guides and templates, {shared} shared by players. You can change only your own mods in them: their files, take them out or add a note.": [
    "Author.tsx"
   ],
+  "{hi} loads below {lo}": [
+   "shared/check.ts"
+  ],
   "{installed} installed · {other} other version · {missing} missing": [
    "ProfilesView.tsx"
+  ],
+  "{level} or better": [
+   "shared/gamesettings.ts"
   ],
   "{message} (copied from your folders)": [
    "InstallPanel.tsx"
   ],
   "{message} (moved from your folders)": [
    "InstallPanel.tsx"
+  ],
+  "{mod} (last big game update {major})": [
+   "shared/check.ts"
+  ],
+  "{mod} (updated {updated}, last big game update {major})": [
+   "shared/check.ts"
   ],
   "{mod} has its own look for {who}": [
    "PlayView.tsx"
@@ -109,6 +142,18 @@
   "{mod} mostly until her first corruption stage, then {looks}.": [
    "PlayView.tsx"
   ],
+  "{mod} needs {other}": [
+   "shared/check.ts"
+  ],
+  "{mod} replaces {other}": [
+   "shared/check.ts"
+  ],
+  "{mod} replaces it, and both are in the list.": [
+   "shared/check.ts"
+  ],
+  "{mod} runs against “{setup}”": [
+   "shared/check.ts"
+  ],
   "{mod} until her first corruption stage, then {looks}.": [
    "PlayView.tsx"
   ],
@@ -117,6 +162,12 @@
   ],
   "{mod}: {done} of {n} Workshop items installed.": [
    "ModActions.tsx"
+  ],
+  "{n} add-on recommended for the game's own campaign: events and animations": [
+   "shared/setups.ts"
+  ],
+  "{n} add-ons recommended for the game's own campaign: events and animations": [
+   "shared/setups.ts"
   ],
   "{n} broken": [
    "ModDetail.tsx"
@@ -168,6 +219,9 @@
   ],
   "{n} kept": [
    "PlayView.tsx"
+  ],
+  "{n} LoversLab downloads": [
+   "shared/suggest.ts"
   ],
   "{n} missing": [
    "ProfileEditor.tsx"
@@ -245,11 +299,35 @@
   "{n} mods: {known} in the catalog, {own} of your own.": [
    "ImportDialog.tsx"
   ],
+  "{n} more": [
+   "shared/setups.ts"
+  ],
+  "{n} more mod that fits {name}": [
+   "shared/setups.ts"
+  ],
+  "{n} more mod, recommended by its community": [
+   "shared/setups.ts"
+  ],
+  "{n} more mods that fit {name}, most used first": [
+   "shared/setups.ts"
+  ],
+  "{n} more mods, {r} of them recommended by its community": [
+   "shared/setups.ts"
+  ],
   "{n} more option": [
    "Suggestions.tsx"
   ],
   "{n} more options": [
    "Suggestions.tsx"
+  ],
+  "{n} more player said your setup “{name}” worked.": [
+   "shared/community.ts"
+  ],
+  "{n} more players said your setup “{name}” worked.": [
+   "shared/community.ts"
+  ],
+  "{n} Nexus downloads": [
+   "shared/suggest.ts"
   ],
   "{n} not installed": [
    "ProfileEditor.tsx"
@@ -289,6 +367,9 @@
   "{n} picked": [
    "PlayView.tsx"
   ],
+  "{n} player flagged this as wrong · a maintainer has not looked at it yet": [
+   "shared/check.ts"
+  ],
   "{n} player thinks it is wrong.": [
    "Author.tsx"
   ],
@@ -296,12 +377,21 @@
    "CommunityView.tsx",
    "PlayView.tsx"
   ],
+  "{n} player uses it now.": [
+   "shared/community.ts"
+  ],
+  "{n} players flagged this as wrong · a maintainer has not looked at it yet": [
+   "shared/check.ts"
+  ],
   "{n} players think it is wrong.": [
    "Author.tsx"
   ],
   "{n} players use it": [
    "CommunityView.tsx",
    "PlayView.tsx"
+  ],
+  "{n} players use it now.": [
+   "shared/community.ts"
   ],
   "{n} playset": [
    "PlayView.tsx"
@@ -354,11 +444,20 @@
   "{n} works": [
    "ModDetail.tsx"
   ],
+  "{n} Workshop subscribers": [
+   "shared/suggest.ts"
+  ],
   "{n} yours": [
    "Author.tsx"
   ],
   "{name} (community fix)": [
    "ProfileEditor.tsx"
+  ],
+  "{name} already changes as she falls": [
+   "shared/setups.ts"
+  ],
+  "{name} is in your campaign. Keep the list's look or change it?": [
+   "shared/setups.ts"
   ],
   "{name} looks after their mods in this app. Click for their page.": [
    "Author.tsx"
@@ -368,6 +467,13 @@
   ],
   "{name}, Exalted": [
    "Author.tsx"
+  ],
+  "{name}'s look": [
+   "shared/playwith.ts",
+   "shared/setups.ts"
+  ],
+  "{name}'s look and the army's look, one choice each": [
+   "shared/setups.ts"
   ],
   "{name}'s look:": [
    "PlayView.tsx"
@@ -383,6 +489,9 @@
   ],
   "{p}% of players: it worked": [
    "PlayView.tsx"
+  ],
+  "{part} (one of {n})": [
+   "shared/install.ts"
   ],
   "{role}, playing {who}": [
    "PlayWith.tsx"
@@ -405,6 +514,12 @@
   "+ {n} it needs": [
    "ModActions.tsx"
   ],
+  "+ {n} it needs come along": [
+   "shared/fit.ts"
+  ],
+  "+ {n} it needs comes along": [
+   "shared/fit.ts"
+  ],
   "+ Link": [
    "Author.tsx"
   ],
@@ -416,6 +531,12 @@
   ],
   "▲ {n} worked": [
    "CommunityView.tsx"
+  ],
+  "▲ {p}% of {n} player": [
+   "shared/setups.ts"
+  ],
+  "▲ {p}% of {n} players": [
+   "shared/setups.ts"
   ],
   "▲ {up} players say it worked · ▼ {down}": [
    "PlayWith.tsx"
@@ -465,14 +586,32 @@
   "A long campaign": [
    "FlagDialog.tsx"
   ],
+  "A look replaces the one your list has for that character; it loads above it.": [
+   "shared/suggest.ts"
+  ],
   "a maintainer corrected its name or character": [
    "CommunityView.tsx"
   ],
   "A new look": [
    "look.tsx"
   ],
+  "A newer mod replaces it.": [
+   "shared/check.ts"
+  ],
   "a player": [
    "Hints.tsx"
+  ],
+  "A rule you flagged as wrong is out of the catalog now. Thank you!": [
+   "shared/community.ts"
+  ],
+  "A rule you flagged has a new reason: {answer}": [
+   "shared/community.ts"
+  ],
+  "A rule you flagged was checked and stays: {answer}": [
+   "shared/community.ts"
+  ],
+  "A rule you flagged was checked and stays.": [
+   "shared/community.ts"
   ],
   "A yes or no changes the catalog right away. You are never asked twice.": [
    "Author.tsx"
@@ -491,6 +630,15 @@
   ],
   "above": [
    "Author.tsx"
+  ],
+  "Above {name}, which it needs.": [
+   "shared/own.ts"
+  ],
+  "Above {name}: it changes {n} of its files, so it is probably a patch or reskin for it.": [
+   "shared/own.ts"
+  ],
+  "Above {name}: it changes one of its files, so it is probably a patch or reskin for it.": [
+   "shared/own.ts"
   ],
   "Accept": [
    "Author.tsx"
@@ -513,6 +661,9 @@
   "Accepted #{n}. It is in the catalog in a few minutes.": [
    "ReviewView.tsx"
   ],
+  "Accepted from a player": [
+   "shared/check.ts"
+  ],
   "Add": [
    "Author.tsx",
    "ModActions.tsx",
@@ -521,6 +672,9 @@
   ],
   "Add \"{name}\" to the key of {author}? Mods under that name become theirs too. The key stays the same.": [
    "Author.tsx"
+  ],
+  "Add {mod}": [
+   "shared/check.ts"
   ],
   "Add {mod} to": [
    "ModActions.tsx"
@@ -561,6 +715,9 @@
   "Add to playset": [
    "ModActions.tsx"
   ],
+  "Add-ons for mods you have": [
+   "shared/suggest.ts"
+  ],
   "Added as the same person: {names}. Take a name off (×) if it is someone else.": [
    "Author.tsx"
   ],
@@ -579,8 +736,14 @@
   "Adds {mod}": [
    "PlayView.tsx"
   ],
+  "Adds to {mod}": [
+   "shared/suggest.ts"
+  ],
   "adult, sign-in needed": [
    "ModDetail.tsx"
+  ],
+  "Against this setup": [
+   "shared/check.ts"
   ],
   "All": [
    "Translate.tsx"
@@ -593,6 +756,15 @@
   ],
   "All installed": [
    "ProfileEditor.tsx"
+  ],
+  "Already in {mod}": [
+   "shared/suggest.ts"
+  ],
+  "already in this profile": [
+   "shared/fit.ts"
+  ],
+  "Already in your list": [
+   "shared/setups.ts"
   ],
   "already installed": [
    "PlayView.tsx"
@@ -628,6 +800,9 @@
   "Alternative to {names}. Use only one.": [
    "ProfileEditor.tsx"
   ],
+  "an alternative to {mods}: use only one": [
+   "shared/fit.ts"
+  ],
   "and {n} more": [
    "Creators.tsx"
   ],
@@ -643,6 +818,12 @@
   "Anonymous (or a nickname)": [
    "CommunityView.tsx",
    "ShareDialog.tsx"
+  ],
+  "another character’s campaign": [
+   "shared/fit.ts"
+  ],
+  "another character’s campaign; conflicts with {mods}": [
+   "shared/fit.ts"
   ],
   "Another colour": [
    "Author.tsx"
@@ -706,6 +887,15 @@
   "below": [
    "Author.tsx"
   ],
+  "Below {name}, which needs it.": [
+   "shared/own.ts"
+  ],
+  "Below {name}: that smaller mod changes {n} of its files.": [
+   "shared/own.ts"
+  ],
+  "Below {name}: that smaller mod changes one of its files.": [
+   "shared/own.ts"
+  ],
   "beta": [
    "Author.tsx"
   ],
@@ -737,6 +927,9 @@
   "Built": [
    "SettingsView.tsx"
   ],
+  "Built from the mod page": [
+   "shared/setups.ts"
+  ],
   "Built from the mod page: the mod and everything it requires.": [
    "ProfilesView.tsx"
   ],
@@ -754,6 +947,9 @@
   ],
   "by hand": [
    "ModActions.tsx"
+  ],
+  "Camera, UI, sound …": [
+   "shared/setups.ts"
   ],
   "Campaign": [
    "CatalogView.tsx",
@@ -777,6 +973,15 @@
   "Catalog": [
    "ReportDialog.tsx",
    "SettingsView.tsx"
+  ],
+  "Catalog load-order rule": [
+   "shared/check.ts"
+  ],
+  "Catalog rule": [
+   "shared/check.ts"
+  ],
+  "Catalog status": [
+   "shared/check.ts"
   ],
   "Catalog updates": [
    "SettingsView.tsx"
@@ -953,8 +1158,14 @@
   "Confirm": [
    "Author.tsx"
   ],
+  "Conflict": [
+   "shared/check.ts"
+  ],
   "Conflicts in this playset": [
    "ProfileEditor.tsx"
+  ],
+  "conflicts with {mods}": [
+   "shared/fit.ts"
   ],
   "conflicts with {names}": [
    "ProfileEditor.tsx"
@@ -1101,6 +1312,9 @@
   "Discord and other pages": [
    "InstallPanel.tsx"
   ],
+  "Discord post": [
+   "shared/check.ts"
+  ],
   "Discord version copied": [
    "ReportDialog.tsx"
   ],
@@ -1110,11 +1324,20 @@
   "DLC: {name}": [
    "PlayWith.tsx"
   ],
+  "Does not start as published. Players shared a fix.": [
+   "shared/playwith.ts"
+  ],
+  "Does not start for others": [
+   "shared/check.ts"
+  ],
   "does not work with": [
    "Author.tsx"
   ],
   "Does not work with {names}": [
    "PlayWith.tsx"
+  ],
+  "Does not work with any setup": [
+   "shared/playwith.ts"
   ],
   "done": [
    "ProfileEditor.tsx"
@@ -1193,6 +1416,9 @@
   "e.g. turn 40, after building the temple": [
    "ReportDialog.tsx"
   ],
+  "Each add-on checked against the list · not played together yet": [
+   "shared/setups.ts"
+  ],
   "early game": [
    "ProfilesView.tsx"
   ],
@@ -1218,7 +1444,10 @@
    "Notices.tsx"
   ],
   "Essentials": [
-   "ReportDialog.tsx"
+   "shared/setups.ts"
+  ],
+  "Every lewd mod that works with it ({n})": [
+   "shared/setups.ts"
   ],
   "Every playset that still loads a file your mod no longer has gets its current files.": [
    "Author.tsx"
@@ -1228,10 +1457,13 @@
   ],
   "Everything": [
    "PlayWith.tsx",
-   "ReportDialog.tsx"
+   "shared/setups.ts"
   ],
   "Everything goes to the catalog on GitHub and reaches every player with the next update.": [
    "CommunityView.tsx"
+  ],
+  "Everything in {size}": [
+   "shared/setups.ts"
   ],
   "Everything in this playset is installed.": [
    "InstallPanel.tsx"
@@ -1245,6 +1477,9 @@
   ],
   "Existing profiles are asked before they take your changes. New profiles get them right away.": [
    "Author.tsx"
+  ],
+  "Extended": [
+   "shared/setups.ts"
   ],
   "Extended and Everything": [
    "PlayWith.tsx"
@@ -1293,6 +1528,21 @@
   "Finished a campaign": [
    "ContributeDialog.tsx"
   ],
+  "fits": [
+   "shared/fit.ts"
+  ],
+  "Fits {n} setup": [
+   "shared/playwith.ts"
+  ],
+  "Fits {n} setup as {role}": [
+   "shared/playwith.ts"
+  ],
+  "Fits {n} setups": [
+   "shared/playwith.ts"
+  ],
+  "Fits {n} setups as {role}": [
+   "shared/playwith.ts"
+  ],
   "Fix": [
    "Author.tsx",
    "CommunityView.tsx",
@@ -1320,6 +1570,18 @@
   "Flag as wrong…": [
    "FlagDialog.tsx"
   ],
+  "Flagged before and checked {date}: the rule stays.": [
+   "shared/check.ts"
+  ],
+  "Flagged before and checked by the mod’s author {date}: the rule stays.": [
+   "shared/check.ts"
+  ],
+  "Flagged before and checked by the mod’s author: the rule stays.": [
+   "shared/check.ts"
+  ],
+  "Flagged before and checked: the rule stays.": [
+   "shared/check.ts"
+  ],
   "Folder": [
    "InstallView.tsx"
   ],
@@ -1329,6 +1591,10 @@
   "for": [
    "ReviewView.tsx"
   ],
+  "For {name}": [
+   "shared/profile.ts",
+   "shared/suggest.ts"
+  ],
   "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
    "SettingsView.tsx"
   ],
@@ -1337,6 +1603,9 @@
   ],
   "For your character": [
    "ProfileEditor.tsx"
+  ],
+  "For your characters and factions": [
+   "shared/suggest.ts"
   ],
   "Found": [
    "SettingsView.tsx"
@@ -1367,6 +1636,9 @@
   "from {date} · the mod’s page has one from {newer}": [
    "InstallPanel.tsx"
   ],
+  "From a community guide": [
+   "shared/setups.ts"
+  ],
   "from a player": [
    "Author.tsx"
   ],
@@ -1387,6 +1659,9 @@
   ],
   "From the community": [
    "PlayView.tsx"
+  ],
+  "From the mod’s own files": [
+   "shared/check.ts"
   ],
   "from the Steam Workshop": [
    "PlayView.tsx"
@@ -1410,7 +1685,7 @@
    "Author.tsx"
   ],
   "Full campaign": [
-   "ReportDialog.tsx"
+   "shared/setups.ts"
   ],
   "Full campaign and larger": [
    "PlayWith.tsx"
@@ -1546,6 +1821,9 @@
   "Her campaign brings its own look for every stage.": [
    "PlayView.tsx"
   ],
+  "Her campaign changes it by stage": [
+   "shared/setups.ts"
+  ],
   "hide": [
    "ProfileEditor.tsx"
   ],
@@ -1571,7 +1849,8 @@
   ],
   "High": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "Higher = loaded later = its files win. “Above X” means your mod wins over X.": [
    "Author.tsx"
@@ -1591,6 +1870,9 @@
   "Hints from players": [
    "Hints.tsx"
   ],
+  "Holds {mod} already": [
+   "shared/suggest.ts"
+  ],
   "How": [
    "Author.tsx"
   ],
@@ -1606,6 +1888,15 @@
   "How far did you play?": [
    "CommunityView.tsx",
    "ShareDialog.tsx"
+  ],
+  "How should {name} look?": [
+   "shared/setups.ts"
+  ],
+  "How should the {army} army look?": [
+   "shared/setups.ts"
+  ],
+  "How should your {army} army look?": [
+   "shared/setups.ts"
   ],
   "How to make one: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → Repository access: only {repo} → Permissions: Issues “Read and write”.": [
    "SettingsView.tsx"
@@ -1624,6 +1915,9 @@
   ],
   "If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current. You see this only once.": [
    "App.tsx"
+  ],
+  "If yours runs, you may have a fix; sharing it helps everyone.": [
+   "shared/check.ts"
   ],
   "images": [
    "ContributeDialog.tsx"
@@ -1647,14 +1941,35 @@
   "in {n} files": [
    "ConflictList.tsx"
   ],
+  "In {n} of {total} community lists": [
+   "shared/suggest.ts"
+  ],
+  "In {n} of {total} community lists for {name}": [
+   "shared/suggest.ts"
+  ],
   "in {n} playset": [
    "Author.tsx"
   ],
   "in {n} playsets": [
    "Author.tsx"
   ],
+  "In {n} setup": [
+   "shared/playwith.ts"
+  ],
+  "In {n} setup, fits {more} more": [
+   "shared/playwith.ts"
+  ],
+  "In {n} setups": [
+   "shared/playwith.ts"
+  ],
+  "In {n} setups, fits {more} more": [
+   "shared/playwith.ts"
+  ],
   "In {sizes}": [
    "PlayWith.tsx"
+  ],
+  "In community lists for the same character that do not clash with yours. Mods a setup for it warns against are never offered.": [
+   "shared/suggest.ts"
   ],
   "In the catalog": [
    "ProfileEditor.tsx"
@@ -1679,6 +1994,9 @@
   ],
   "In this playset": [
    "ProfileEditor.tsx"
+  ],
+  "in this profile, switched off": [
+   "shared/fit.ts"
   ],
   "Inappropriate name or notes": [
    "ReviewView.tsx"
@@ -1751,11 +2069,29 @@
   "issue #{n}": [
    "ReviewView.tsx"
   ],
+  "It changes game data and was not updated since “{update}”. Such mods can stop the game after a patch; many still work.": [
+   "shared/check.ts"
+  ],
+  "It changes game data and was not updated since that update. Such mods can stop the game after a patch; many still work.": [
+   "shared/check.ts"
+  ],
+  "It changes how {name} looks": [
+   "shared/suggest.ts"
+  ],
+  "It changes how the {army} army looks": [
+   "shared/suggest.ts"
+  ],
   "it did not start": [
    "CommunityView.tsx"
   ],
   "It didn’t": [
    "App.tsx"
+  ],
+  "It has its own model for each of {n} corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.": [
+   "shared/check.ts"
+  ],
+  "It has its own model for her corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.": [
+   "shared/check.ts"
   ],
   "It is out of date": [
    "ReviewView.tsx"
@@ -1785,11 +2121,20 @@
   "its author": [
    "Hints.tsx"
   ],
+  "Its author stopped working on it.": [
+   "shared/check.ts"
+  ],
+  "Its author, in the app": [
+   "shared/check.ts"
+  ],
   "Its database check failed on {pack} (“{mod}”) in {playset}.": [
    "App.tsx"
   ],
   "Its database check failed on {pack}, a pack that is not in “{playset}”.": [
    "App.tsx"
+  ],
+  "its LoversLab page was removed": [
+   "shared/gone.ts"
   ],
   "Keep": [
    "Author.tsx"
@@ -1855,7 +2200,8 @@
   ],
   "Large": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "last {date}": [
    "ModDetail.tsx"
@@ -1890,6 +2236,9 @@
   "launch-tested {game}": [
    "Author.tsx"
   ],
+  "launch-tested with game {game}": [
+   "shared/setups.ts"
+  ],
   "Leave a hint for {mod}": [
    "Hints.tsx"
   ],
@@ -1914,6 +2263,9 @@
   "Let the app place it again": [
    "ProfileEditor.tsx"
   ],
+  "Lewd add-ons": [
+   "shared/setups.ts"
+  ],
   "Lewd mods": [
    "CatalogView.tsx",
    "Suggestions.tsx"
@@ -1928,7 +2280,8 @@
    "Author.tsx",
    "Hints.tsx",
    "ModDetail.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "shared/check.ts"
   ],
   "Load order as played": [
    "ReviewView.tsx"
@@ -1989,7 +2342,7 @@
   ],
   "Looks": [
    "PlayView.tsx",
-   "ReportDialog.tsx"
+   "shared/setups.ts"
   ],
   "Looks after {n} mod in this app since {since}.": [
    "Author.tsx"
@@ -2002,6 +2355,12 @@
   ],
   "Looks after {n} mods in this app.": [
    "Author.tsx"
+  ],
+  "Looks by stage": [
+   "shared/check.ts"
+  ],
+  "Looks for characters you may meet": [
+   "shared/setups.ts"
   ],
   "Lord, theme or mod…": [
    "PlayWith.tsx"
@@ -2022,6 +2381,9 @@
   "LoversLab offers one file: {file}.": [
    "ModDetail.tsx"
   ],
+  "LoversLab page": [
+   "shared/check.ts"
+  ],
   "LoversLab profile": [
    "Creators.tsx"
   ],
@@ -2030,7 +2392,8 @@
   ],
   "Low": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "low confidence": [
    "ModDetail.tsx"
@@ -2038,6 +2401,9 @@
   "Made by": [
    "Creators.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Made for what your list is about.": [
+   "shared/suggest.ts"
   ],
   "Main menu / loading": [
    "ReportDialog.tsx"
@@ -2071,7 +2437,8 @@
   ],
   "Medium": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "medium confidence": [
    "ModDetail.tsx"
@@ -2084,6 +2451,9 @@
   ],
   "Missing a mod?": [
    "CatalogView.tsx"
+  ],
+  "Missing requirement": [
+   "shared/check.ts"
   ],
   "Mod author": [
    "Author.tsx",
@@ -2135,6 +2505,15 @@
   "More lewd mods": [
    "ProfileEditor.tsx"
   ],
+  "More players use your setup “{name}”.": [
+   "shared/community.ts"
+  ],
+  "More than Essentials: the list as its author plays it": [
+   "shared/setups.ts"
+  ],
+  "More than the guide: the list as its author plays it": [
+   "shared/setups.ts"
+  ],
   "Most players": [
    "PlayView.tsx"
   ],
@@ -2149,6 +2528,9 @@
   ],
   "Move it (saves disk space; an archive moves only when the playset uses all of it)": [
    "SettingsView.tsx"
+  ],
+  "Move it above {mod}": [
+   "shared/check.ts"
   ],
   "Move them to a backup folder": [
    "InstallView.tsx"
@@ -2202,6 +2584,21 @@
    "Author.tsx",
    "Hints.tsx"
   ],
+  "needs {mods}, which nobody can get any more ({why})": [
+   "shared/fit.ts"
+  ],
+  "Needs {mods}, which nobody can get any more ({why}). It cannot work without it.": [
+   "shared/gone.ts"
+  ],
+  "Needs {mods}, which nobody can get any more ({why}). It cannot work without them.": [
+   "shared/gone.ts"
+  ],
+  "Needs {name}, which the game does not start with": [
+   "shared/playwith.ts"
+  ],
+  "Needs {names}, which nobody can get any more ({why})": [
+   "shared/playwith.ts"
+  ],
   "Needs {pack} (installed, not in this playset)": [
    "OwnMods.tsx"
   ],
@@ -2237,6 +2634,18 @@
   ],
   "New version of {mod}": [
    "Author.tsx"
+  ],
+  "New version of {name} ({version}) from its author: {note}": [
+   "shared/authors.ts"
+  ],
+  "New version of {name} ({version}) from its author.": [
+   "shared/authors.ts"
+  ],
+  "New version of {name} from its author: {note}": [
+   "shared/authors.ts"
+  ],
+  "New version of {name} from its author.": [
+   "shared/authors.ts"
   ],
   "New version…": [
    "Author.tsx"
@@ -2275,6 +2684,9 @@
   "Nexus Mods · account needed": [
    "PlayView.tsx"
   ],
+  "Nexus Mods page": [
+   "shared/check.ts"
+  ],
   "No": [
    "Author.tsx"
   ],
@@ -2307,6 +2719,12 @@
   ],
   "No ideas for this list right now.": [
    "ProfileCheck.tsx"
+  ],
+  "No known conflicts · nobody has played all of it together": [
+   "shared/setups.ts"
+  ],
+  "no longer offered anywhere": [
+   "shared/gone.ts"
   ],
   "No mod called “{query}” in this playset, your mods or the catalog.": [
    "ProfileEditor.tsx"
@@ -2367,6 +2785,12 @@
   ],
   "Nobody can get it any more": [
    "ProfileEditor.tsx"
+  ],
+  "nobody can get it any more ({why})": [
+   "shared/fit.ts"
+  ],
+  "Nobody can get it any more ({why})": [
+   "shared/playwith.ts"
   ],
   "Nobody can get it any more ({why}).": [
    "ProfileEditor.tsx"
@@ -2430,6 +2854,9 @@
   "Not checked yet. You need these files yourself.": [
    "PlayView.tsx"
   ],
+  "Not for this setup: {note}": [
+   "shared/profile.ts"
+  ],
   "Not found": [
    "InstallView.tsx",
    "SettingsView.tsx"
@@ -2439,6 +2866,9 @@
   ],
   "Not helpful": [
    "Hints.tsx"
+  ],
+  "Not in a setup yet. You pick the one it goes into.": [
+   "shared/playwith.ts"
   ],
   "not in Campaigns (taken out by a maintainer, or the daily update has not run)": [
    "CommunityView.tsx"
@@ -2495,6 +2925,21 @@
   "Not with": [
    "PlayView.tsx"
   ],
+  "Not with {mod}: both change how {name} looks": [
+   "shared/suggest.ts"
+  ],
+  "Not with {mod}: both dress the same units": [
+   "shared/suggest.ts"
+  ],
+  "Not with {mod}: both replace the {units}": [
+   "shared/suggest.ts"
+  ],
+  "Not with {mod}: they do not work together": [
+   "shared/suggest.ts"
+  ],
+  "Not with {mod}: versions of the same add-on": [
+   "shared/suggest.ts"
+  ],
   "Not with {names}": [
    "PlayView.tsx"
   ],
@@ -2510,6 +2955,9 @@
   ],
   "Nothing changed yet.": [
    "Author.tsx"
+  ],
+  "Nothing else changes": [
+   "shared/setups.ts"
   ],
   "Nothing extra to download": [
    "PlayView.tsx"
@@ -2544,11 +2992,17 @@
   "Offered as an add-on": [
    "PlayWith.tsx"
   ],
+  "Often played together with your mods": [
+   "shared/suggest.ts"
+  ],
   "Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.": [
    "ProfileEditor.tsx"
   ],
   "Old copies in the data folder load instead of the newer Workshop version.": [
    "InstallView.tsx"
+  ],
+  "Older than the last big update": [
+   "shared/check.ts"
   ],
   "on {mod}": [
    "Author.tsx"
@@ -2635,6 +3089,9 @@
    "Author.tsx",
    "ModDetail.tsx"
   ],
+  "Optional": [
+   "shared/setups.ts"
+  ],
   "optional add-on": [
    "Author.tsx"
   ],
@@ -2643,6 +3100,9 @@
   ],
   "optional for": [
    "CommunityView.tsx"
+  ],
+  "Optional for {mod}": [
+   "shared/suggest.ts"
   ],
   "Optional. Each changes how one character looks.": [
    "PlayView.tsx"
@@ -2676,6 +3136,12 @@
   "Other authors (from the catalog)": [
    "look.tsx"
   ],
+  "Other characters": [
+   "shared/setups.ts"
+  ],
+  "Other looks for characters in your list": [
+   "shared/suggest.ts"
+  ],
   "Other mod": [
    "ContributeDialog.tsx"
   ],
@@ -2689,13 +3155,24 @@
    "ProfilesView.tsx"
   ],
   "outdated": [
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "shared/fit.ts"
+  ],
+  "Outdated": [
+   "shared/check.ts",
+   "shared/playwith.ts"
   ],
   "Outdated or removed": [
    "CatalogView.tsx"
   ],
   "Outdated packs": [
    "InstallView.tsx"
+  ],
+  "Outdated, replaced by {name}": [
+   "shared/playwith.ts"
+  ],
+  "outdated: {mod} replaces it": [
+   "shared/fit.ts"
   ],
   "Overlaps": [
    "InstallView.tsx"
@@ -2761,7 +3238,8 @@
    "PlayView.tsx"
   ],
   "Pick one": [
-   "Suggestions.tsx"
+   "Suggestions.tsx",
+   "shared/suggest.ts"
   ],
   "Pick one ({group}):": [
    "ModDetail.tsx"
@@ -2780,6 +3258,9 @@
   ],
   "Placed by its load-order rules": [
    "ProfileEditor.tsx"
+  ],
+  "Placed here by you.": [
+   "shared/own.ts"
   ],
   "Play": [
    "look.tsx"
@@ -2811,6 +3292,9 @@
   ],
   "Played a few turns": [
    "ContributeDialog.tsx"
+  ],
+  "Played as it is by its author": [
+   "shared/setups.ts"
   ],
   "played to": [
    "ReviewView.tsx"
@@ -2870,7 +3354,8 @@
    "Creators.tsx"
   ],
   "Quality of life": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "shared/setups.ts"
   ],
   "Quick questions": [
    "Author.tsx"
@@ -2907,11 +3392,20 @@
    "PlayView.tsx",
    "PlayWith.tsx"
   ],
+  "Recommended by {mod}": [
+   "shared/suggest.ts"
+  ],
   "Recommended by mods in this playset": [
    "ProfileEditor.tsx"
   ],
+  "Recommended by, or made for, a mod in your list.": [
+   "shared/suggest.ts"
+  ],
   "Recommended for this playset": [
    "Author.tsx"
+  ],
+  "Recommended for this setup": [
+   "shared/suggest.ts"
   ],
   "recommends": [
    "Author.tsx"
@@ -2951,8 +3445,11 @@
    "ProfileEditor.tsx",
    "SettingsView.tsx"
   ],
+  "Remove {mod}": [
+   "shared/check.ts"
+  ],
   "Remove it": [
-   "Hints.tsx"
+   "shared/check.ts"
   ],
   "Remove key from this PC": [
    "Author.tsx"
@@ -2962,6 +3459,9 @@
   ],
   "removed": [
    "ProfilesView.tsx"
+  ],
+  "removed from the Steam Workshop": [
+   "shared/gone.ts"
   ],
   "Renamed or added pack files? Change them under Edit → Packs.": [
    "Author.tsx"
@@ -2980,6 +3480,9 @@
   ],
   "Replaces {names}": [
    "PlayView.tsx"
+  ],
+  "Replaces {names} in this list": [
+   "shared/suggest.ts"
   ],
   "Report": [
    "Hints.tsx"
@@ -3037,6 +3540,9 @@
   "Review": [
    "App.tsx"
   ],
+  "Review and install": [
+   "shared/setups.ts"
+  ],
   "Review contributions": [
    "SettingsView.tsx"
   ],
@@ -3074,6 +3580,9 @@
   ],
   "Running Immortal Empires campaign": [
    "ReportDialog.tsx"
+  ],
+  "Same file name as a subscribed Workshop item. The copy in the data folder wins and is probably outdated.": [
+   "shared/match.ts"
   ],
   "Same person?": [
    "Author.tsx"
@@ -3253,7 +3762,7 @@
    "PlayWith.tsx"
   ],
   "Share the fix you use…": [
-   "Hints.tsx"
+   "shared/check.ts"
   ],
   "Share the link to your fix or patched version. Once a maintainer checks it, everyone sees it here.": [
    "PlayWith.tsx"
@@ -3294,6 +3803,9 @@
   "Shared setup": [
    "PlayView.tsx",
    "ReviewView.tsx"
+  ],
+  "Shares no files with the other mods of this profile, so its position does not matter.": [
+   "shared/own.ts"
   ],
   "show": [
    "ProfileEditor.tsx"
@@ -3360,7 +3872,11 @@
   ],
   "Small": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
+  ],
+  "Some do not work together": [
+   "shared/setups.ts"
   ],
   "something else": [
    "CommunityView.tsx"
@@ -3602,10 +4118,17 @@
   ],
   "Texture Quality": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "textures": [
    "ConflictList.tsx"
+  ],
+  "the {army} army": [
+   "shared/playwith.ts"
+  ],
+  "the {army} army's look": [
+   "shared/playwith.ts"
   ],
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": [
    "Author.tsx"
@@ -3628,8 +4151,20 @@
   "the campaign's stage looks": [
    "PlayView.tsx"
   ],
+  "The catalog has {hi} above {lo}, so its files win where the two overlap. Your order is the other way round; if it works in game, keep it.": [
+   "shared/check.ts"
+  ],
+  "The catalog has {other} as a requirement of this mod, and it is not in the list.": [
+   "shared/check.ts"
+  ],
+  "The catalog marks these two as not working together.": [
+   "shared/check.ts"
+  ],
   "The catalog says: {says}": [
    "Author.tsx"
+  ],
+  "The catalog’s launch test": [
+   "shared/check.ts"
   ],
   "The check runs again after every game start.": [
    "InstallView.tsx"
@@ -3637,8 +4172,14 @@
   "the community favourite": [
    "PlayWith.tsx"
   ],
+  "the game does not start with it": [
+   "shared/fit.ts"
+  ],
   "The game does not start with it since the last big game update.": [
    "PlayWith.tsx"
+  ],
+  "The game does not start with it since the last big update": [
+   "shared/playwith.ts"
   ],
   "The game named": [
    "ProfileEditor.tsx"
@@ -3648,6 +4189,9 @@
   ],
   "The game stopped while loading.": [
    "App.tsx"
+  ],
+  "The game's own campaign": [
+   "shared/setups.ts"
   ],
   "The game's report:": [
    "ProfileEditor.tsx"
@@ -3689,6 +4233,12 @@
   "The same for Stellaris: one playset around Lustful Void.": [
    "OtherApps.tsx"
   ],
+  "the setup avoids it: {why}": [
+   "shared/fit.ts"
+  ],
+  "The setup’s community channel": [
+   "shared/check.ts"
+  ],
   "The setups": [
    "PlayWith.tsx"
   ],
@@ -3697,6 +4247,9 @@
   ],
   "The template keeps this order": [
    "ProfileEditor.tsx"
+  ],
+  "The template plays them together.": [
+   "shared/check.ts"
   ],
   "The Variant Selector in the campaign can switch back.": [
    "PlayView.tsx"
@@ -3728,6 +4281,21 @@
   "These come with the list and add no lewd content. Untick what you don't want.": [
    "PlayView.tsx"
   ],
+  "These do not work together": [
+   "shared/suggest.ts"
+  ],
+  "These dress the same units": [
+   "shared/suggest.ts"
+  ],
+  "These rules contradict each other. Check the order.": [
+   "shared/own.ts"
+  ],
+  "They all change how {name} looks": [
+   "shared/suggest.ts"
+  ],
+  "They all change how the {army} army looks": [
+   "shared/suggest.ts"
+  ],
   "They apply in this app at once: playsets and load orders follow them.": [
    "CommunityView.tsx"
   ],
@@ -3736,6 +4304,12 @@
   ],
   "They are moved into the game’s data folder.": [
    "InstallPanel.tsx"
+  ],
+  "They do not work together": [
+   "shared/setups.ts"
+  ],
+  "They overwrite the same units": [
+   "shared/setups.ts"
   ],
   "They work together": [
    "ReviewView.tsx"
@@ -3800,15 +4374,18 @@
   ],
   "Ultra": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "Unit Detail": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "Unit Size": [
    "Author.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "shared/gamesettings.ts"
   ],
   "Units": [
    "CatalogView.tsx",
@@ -3816,7 +4393,8 @@
    "ModDetail.tsx"
   ],
   "unknown": [
-   "ContributeDialog.tsx"
+   "ContributeDialog.tsx",
+   "shared/gamesettings.ts"
   ],
   "Unknown source": [
    "InstallView.tsx"
@@ -3833,6 +4411,9 @@
   ],
   "Up": [
    "ProfileEditor.tsx"
+  ],
+  "Update date · last major game update": [
+   "shared/check.ts"
   ],
   "Updated by its makers": [
    "Author.tsx"
@@ -3905,6 +4486,12 @@
   ],
   "Version ▾": [
    "Author.tsx"
+  ],
+  "Versions of an add-on for {name}": [
+   "shared/setups.ts"
+  ],
+  "Versions of the same add-on for {mod}": [
+   "shared/suggest.ts"
   ],
   "waiting": [
    "CommunityView.tsx"
@@ -3996,7 +4583,8 @@
    "App.tsx"
   ],
   "What you get": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "shared/setups.ts"
   ],
   "What you write is public on the catalog's GitHub. A maintainer decides; from 3 flags on, players see the rule as disputed.": [
    "FlagDialog.tsx"
@@ -4012,6 +4600,15 @@
   ],
   "Which mod?": [
    "Hints.tsx"
+  ],
+  "Which of these do you want?": [
+   "shared/setups.ts"
+  ],
+  "Which one do you want, if any?": [
+   "shared/setups.ts"
+  ],
+  "Which version do you want, if any?": [
+   "shared/setups.ts"
   ],
   "Who do you want to play?": [
    "look.tsx"
@@ -4053,6 +4650,9 @@
   "Why the rule stays, shown to players": [
    "ReviewView.tsx"
   ],
+  "Wiki": [
+   "shared/check.ts"
+  ],
   "with": [
    "Hints.tsx"
   ],
@@ -4074,6 +4674,9 @@
   "work in progress": [
    "Author.tsx"
   ],
+  "Worked out by the catalog from the packs and pages": [
+   "shared/check.ts"
+  ],
   "worked out from the packs": [
    "Author.tsx"
   ],
@@ -4087,11 +4690,17 @@
    "ContributeDialog.tsx",
    "Hints.tsx"
   ],
+  "Works with every faction": [
+   "shared/suggest.ts"
+  ],
   "works with game {v}": [
    "ModDetail.tsx"
   ],
   "Works with issues": [
    "ContributeDialog.tsx"
+  ],
+  "Works with most factions": [
+   "shared/suggest.ts"
   ],
   "Workshop": [
    "OwnMods.tsx"
@@ -4106,7 +4715,8 @@
    "Creators.tsx"
   ],
   "Workshop page": [
-   "OwnMods.tsx"
+   "OwnMods.tsx",
+   "shared/check.ts"
   ],
   "Workshop, LoversLab, Nexus or Discord link": [
    "Author.tsx"
@@ -4156,9 +4766,15 @@
   "You have no playset for this yet. Make one in Campaigns or import your list, play it, then share it.": [
    "ShareDialog.tsx"
   ],
+  "You pick one look per character on the way": [
+   "shared/setups.ts"
+  ],
   "You switched it on after the last start that worked.": [
    "App.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Your army's look": [
+   "shared/setups.ts"
   ],
   "Your banner, a few words and your links (Patreon, Ko-fi, Discord …). Players open it from “Exalted” next to your name. The same banner and pictures make your Exalted look.": [
    "Author.tsx"
@@ -4181,6 +4797,15 @@
   "Your code for {names}:": [
    "Author.tsx"
   ],
+  "Your contribution “{title}” is in the catalog now. Thank you!": [
+   "shared/community.ts"
+  ],
+  "Your contribution “{title}” was not added: {reason}": [
+   "shared/community.ts"
+  ],
+  "Your contribution “{title}” was not added.": [
+   "shared/community.ts"
+  ],
   "Your folders, LoversLab": [
    "SettingsView.tsx"
   ],
@@ -4201,6 +4826,9 @@
   ],
   "Your list brings its own look for every stage.": [
    "PlayView.tsx"
+  ],
+  "Your list changes it by stage": [
+   "shared/setups.ts"
   ],
   "your list's stage looks": [
    "PlayView.tsx"
@@ -4241,6 +4869,9 @@
   "Your own mods go by pack name only. It shows up within a day, marked \"not reviewed\" until a maintainer checks them.": [
    "ShareDialog.tsx"
   ],
+  "Your own rule": [
+   "shared/check.ts"
+  ],
   "Your own rules": [
    "CommunityView.tsx"
   ],
@@ -4258,6 +4889,15 @@
   ],
   "Your profile plays the old list until you decide. In a running campaign, keeping your list is safer.": [
    "Author.tsx"
+  ],
+  "Your rule": [
+   "shared/community.ts"
+  ],
+  "Your rule: {note}": [
+   "shared/community.ts"
+  ],
+  "Your setup “{name}” is in Play now. Other players can find it there.": [
+   "shared/community.ts"
   ],
   "Your shared setups": [
    "CommunityView.tsx"

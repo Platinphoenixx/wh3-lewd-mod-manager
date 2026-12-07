@@ -12,7 +12,11 @@ import '@fontsource/cormorant-garamond/700-italic.css'
 import './styles.css'
 import './design.css'
 import { applyLook } from './look'
-import { setTranslation } from './i18n'
+import { setTranslation, t } from './i18n'
+import { setTranslator } from '@shared/text'
+
+// Words the shared code builds for the player follow the language too.
+setTranslator(t)
 
 // The chosen look before the first paint, so the app never flashes the other one.
 applyLook()

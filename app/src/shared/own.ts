@@ -1,5 +1,6 @@
 import type { InstalledPack } from './api'
 import { IGNORED, tableOf } from './conflicts'
+import { say } from './text'
 
 /**
  * The player's own mods: installed packs the catalog does not know. They are keyed by their
@@ -132,28 +133,26 @@ export function placeOwnMods(
     list.forEach((e, j) => {
       if (namesOf(e.paths).some((n) => oDeps.includes(n))) {
         hi = Math.min(hi, j)
-        why.push(`above ${e.name}, which it needs`)
+        why.push(say('Above {name}, which it needs.', { name: e.name }))
       }
       if (depsOf(e.paths).some((d) => oNames.includes(d))) {
         lo = Math.max(lo, j + 1)
-        why.push(`below ${e.name}, which needs it`)
+        why.push(say('Below {name}, which needs it.', { name: e.name }))
       }
       const c = between(o.paths, e.paths)
       if (!c) return
       if (oFiles <= filesOf(e.paths)) {
         above = Math.min(above ?? j, j)
-        why.push(`above ${e.name}: changes ${c} of its files, so it is probably a patch or reskin for it`)
+        why.push(say(c === 1 ? 'Above {name}: it changes one of its files, so it is probably a patch or reskin for it.' : 'Above {name}: it changes {n} of its files, so it is probably a patch or reskin for it.', { name: e.name, n: c }))
       } else {
         below = Math.max(below ?? j, j)
-        why.push(`below ${e.name}: that smaller mod changes ${c} of its files`)
+        why.push(say(c === 1 ? 'Below {name}: that smaller mod changes one of its files.' : 'Below {name}: that smaller mod changes {n} of its files.', { name: e.name, n: c }))
       }
     })
     const wanted = above ?? (below !== undefined ? below + 1 : list.length)
     const pos = Math.max(lo, Math.min(hi, wanted))
-    const reason = why.length
-      ? why.map((w, i) => (i ? w : w[0].toUpperCase() + w.slice(1))).join('; ') + '.'
-      : 'Shares no files with the other mods of this profile, so its position does not matter.'
-    list.splice(pos, 0, { ...o, own: { reason: lo > hi ? `${reason} These rules contradict each other; check the order.` : reason, pinned: false } })
+    const reason = why.length ? why.join(' ') : say('Shares no files with the other mods of this profile, so its position does not matter.')
+    list.splice(pos, 0, { ...o, own: { reason: lo > hi ? `${reason} ${say('These rules contradict each other. Check the order.')}` : reason, pinned: false } })
   }
 
   const pinned = own.filter((o) => o.key in pins)
@@ -166,7 +165,7 @@ export function placeOwnMods(
       const target = pins[o.key]
       const at = target === null ? list.length : list.findIndex((e) => e.key === target)
       if (at < 0) next.push(o)
-      else list.splice(at, 0, { ...o, own: { reason: 'Placed here by you.', pinned: true } })
+      else list.splice(at, 0, { ...o, own: { reason: say('Placed here by you.'), pinned: true } })
     }
     rest = next
   }

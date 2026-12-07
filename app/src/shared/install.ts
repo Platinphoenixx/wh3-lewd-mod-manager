@@ -1,5 +1,6 @@
 import type { Catalog, Mod, PackRef } from '@catalog/schema'
 import { parseTargetKey, type CatalogIndex } from './match'
+import { say } from './text'
 
 export type InstallSource =
   | { kind: 'steam'; id: string }
@@ -187,7 +188,7 @@ export function neededParts(mod: Mod | undefined, need: string[] | undefined): s
       if (seen.has(ref.exclusiveGroup)) continue
       seen.add(ref.exclusiveGroup)
       const n = mod!.packs.filter((p) => p.exclusiveGroup === ref.exclusiveGroup).length
-      out.push(`${ref.note ?? f}${n > 1 ? ` (one of ${n})` : ''}`)
+      out.push(n > 1 ? say('{part} (one of {n})', { part: ref.note ?? f, n }) : ref.note ?? f)
     } else out.push(ref?.note ?? f)
   }
   return out

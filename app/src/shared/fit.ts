@@ -1,7 +1,8 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
 import { activeProfile, candidates, everythingOn, nameOf, resolveProfile, type Profile } from './profile'
-import { goneNeeds, goneText, goneWhy, unobtainable } from './gone'
+import { goneNames, goneNeeds, goneWhy, unobtainable } from './gone'
+import { say, sayN } from './text'
 
 /**
  * How a catalog mod would fit one of the player's profiles ("Add to profile ▾" in the catalog): already in it, fits (and
@@ -27,33 +28,34 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
   const all = resolveProfile(catalog, index, preset, everythingOn(profile))
   if (all.entries.some((e) => e.key === key)) {
     const on = resolveProfile(catalog, index, preset, activeProfile(profile)).entries.some((e) => e.key === key)
-    return on ? { state: 'in', text: 'already in this profile', canAdd: false, adds: [] }
-      : { state: 'off', text: 'in this profile, switched off', canAdd: true, adds: [] }
+    return on ? { state: 'in', text: say('already in this profile'), canAdd: false, adds: [] }
+      : { state: 'off', text: say('in this profile, switched off'), canAdd: true, adds: [] }
   }
-  if (mod?.stopsGame) return { state: 'stops', text: 'the game does not start with it', canAdd: false, adds: [] }
-  if (mod && unobtainable(mod)) return { state: 'gone', text: `nobody can get it any more (${goneWhy(mod)})`, canAdd: false, adds: [] }
+  if (mod?.stopsGame) return { state: 'stops', text: say('the game does not start with it'), canAdd: false, adds: [] }
+  if (mod && unobtainable(mod)) return { state: 'gone', text: say('nobody can get it any more ({why})', { why: goneWhy(mod) }), canAdd: false, adds: [] }
   const gone = mod ? goneNeeds(index, mod) : []
-  if (gone.length) return { state: 'gone', text: goneText(gone).replace(/^Needs/, 'needs').replace(/\.$/, ''), canAdd: false, adds: [] }
+  if (gone.length) return { state: 'gone', text: say('needs {mods}, which nobody can get any more ({why})', { mods: goneNames(gone), why: goneWhy(gone[0]) }), canAdd: false, adds: [] }
   const avoid = (preset.avoid ?? []).find((a) => targetKey(a.target) === key)
   const c = candidates(catalog, index, preset, profile).find((x) => x.key === key)
   const characters = new Set([...preset.playAs, ...(profile.playAs ?? [])].map(norm))
   const otherStory = !!mod && STORY_KINDS.includes(mod.kind) && !!mod.playAs?.length && !mod.playAs.some((p) => characters.has(norm(p.character)))
   if (c?.conflicts.length) {
+    const mods = names(c.conflicts).join(', ')
     return { state: otherStory ? 'other-story' : 'conflict', canAdd: false, adds: [],
-      text: `${otherStory ? 'another character’s campaign – ' : ''}conflicts with ${names(c.conflicts).join(', ')}` }
+      text: otherStory ? say('another character’s campaign; conflicts with {mods}', { mods }) : say('conflicts with {mods}', { mods }) }
   }
-  if (otherStory) return { state: 'other-story', text: 'another character’s campaign', canAdd: false, adds: [] }
+  if (otherStory) return { state: 'other-story', text: say('another character’s campaign'), canAdd: false, adds: [] }
   if (c?.alternativeTo.length) {
-    return { state: 'alternative', canAdd: false, adds: [], text: `an alternative to ${names(c.alternativeTo).join(', ')} – use only one` }
+    return { state: 'alternative', canAdd: false, adds: [], text: say('an alternative to {mods}: use only one', { mods: names(c.alternativeTo).join(', ') }) }
   }
   if (c?.superseded || ['superseded', 'abandoned'].includes(mod?.status ?? '')) {
     const by = catalog.mods.find((m) => m.relations.some((r) => r.kind === 'supersedes' && 'mod' in r.target && r.target.mod === mod?.id))
-    return { state: 'outdated', canAdd: false, adds: [], text: by ? `outdated – ${by.name} replaces it` : 'outdated' }
+    return { state: 'outdated', canAdd: false, adds: [], text: by ? say('outdated: {mod} replaces it', { mod: by.name }) : say('outdated') }
   }
   const adds = names(c?.addsDependencies ?? [])
-  const along = adds.length ? ` · + ${adds.length} it needs come${adds.length === 1 ? 's' : ''} along` : ''
-  if (avoid) return { state: 'avoided', canAdd: true, adds, text: `the setup avoids it: ${avoid.note}${along}` }
-  return { state: 'fits', canAdd: true, adds, text: `fits${along}` }
+  const along = adds.length ? [sayN(adds.length, '+ {n} it needs comes along', '+ {n} it needs come along')] : []
+  if (avoid) return { state: 'avoided', canAdd: true, adds, text: [say('the setup avoids it: {why}', { why: avoid.note }), ...along].join(' · ') }
+  return { state: 'fits', canAdd: true, adds, text: [say('fits'), ...along].join(' · ') }
 }
 
 /** The profile with the mod added (switched back on when it was there, switched off). */

@@ -51,7 +51,7 @@ describe('mods nobody can get any more', () => {
     expect(goneNeeds(index, m('on-top')).map((x) => x.id)).toEqual(['dead-units'])
     expect(goneNeeds(index, m('maybe'))).toEqual([]) // only in a case
     expect(goneNeeds(index, m('skin'))).toEqual([]) // new-assets replaces old-assets
-    expect(goneText(goneNeeds(index, m('reindeer')))).toBe("Needs Dead's Kislev Units, which nobody can get any more (removed from the Steam Workshop) – it cannot work without it.")
+    expect(goneText(goneNeeds(index, m('reindeer')))).toBe("Needs Dead's Kislev Units, which nobody can get any more (removed from the Steam Workshop). It cannot work without it.")
   })
 
   it('is no longer offered, and nothing waits for it', () => {

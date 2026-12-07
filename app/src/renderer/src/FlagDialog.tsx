@@ -37,7 +37,7 @@ export function FlagDialog({ point, order, onClose, onSent }: { point: CheckPoin
     setBusy(true)
     setError(null)
     const r = await window.api.sendFlag({
-      rule: point.rule, title: point.title, says: point.why, source: point.source, why, text: text.trim(), link: link.trim() || undefined, far,
+      rule: point.rule, title: point.en?.title ?? point.title, says: point.en?.why ?? point.why, source: point.en?.source ?? point.source, why, text: text.trim(), link: link.trim() || undefined, far,
       order: orderText, game: data.scan?.gameVersion, catalog: data.catalog.generatedAt.slice(0, 10)
     })
     setBusy(false)

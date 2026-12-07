@@ -54,7 +54,7 @@ describe('fit of a catalog mod in a profile', () => {
     expect(fitInProfile(catalog, index, preset, profile(), 'mod:clash')).toMatchObject({ state: 'conflict', canAdd: false, text: 'conflicts with atb' })
     expect(fitInProfile(catalog, index, preset, profile(), 'mod:katarin-campaign')).toMatchObject({ state: 'other-story', canAdd: false })
     expect(fitInProfile(catalog, index, preset, profile(), 'mod:broken')).toMatchObject({ state: 'stops', canAdd: false })
-    expect(fitInProfile(catalog, index, preset, profile(), 'mod:old')).toMatchObject({ state: 'outdated', text: 'outdated – new replaces it' })
+    expect(fitInProfile(catalog, index, preset, profile(), 'mod:old')).toMatchObject({ state: 'outdated', text: 'outdated: new replaces it' })
   })
 
   it('lets the player add what the setup avoids, saying so', () => {
