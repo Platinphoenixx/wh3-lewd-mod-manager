@@ -32,7 +32,52 @@ def write(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8", newline="\n")
 
 
+def author_pictures() -> None:
+    """The public profile picture of every mod author with a key (curator/authors.json) → raw/author_pictures.json: from the
+    Steam profile the catalog links for their mods (the profile's public XML), else their LoversLab profile page. An author's
+    own choice (their page in the app) wins in the build; this is only the default."""
+    import re
+    authors_path, catalog_path = RAW.parent / "authors.json", RAW.parent.parent / "catalog" / "catalog.json"
+    if not authors_path.exists() or not catalog_path.exists():
+        return
+    authors = [a for a in json.loads(authors_path.read_text("utf-8")).get("authors", []) if not a.get("revoked")]
+    if not authors:
+        return
+    mods = json.loads(catalog_path.read_text("utf-8")).get("mods", [])
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", str(s).lower())
+    out_path = RAW / "author_pictures.json"
+    out = json.loads(out_path.read_text("utf-8")) if out_path.exists() else {}
+    ua = {"user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"}
+    for a in authors:
+        names = {norm(n) for n in a["names"]}
+        pages = [p for m in mods if names & {norm(x) for x in m.get("authors", [])} for p in m.get("authorPages", [])
+                 if not p.get("name") or norm(p["name"]) in names or norm(p["name"]).rstrip("0123456789") in names]
+        pages += [p for m in mods if names & {norm(x) for x in m.get("authors", [])} for p in m.get("authorPages", [])]
+        picture = None
+        for p in pages:
+            try:
+                sid = re.search(r"steamcommunity\.com/profiles/(\d+)", p["url"])
+                if sid:
+                    xml = urllib.request.urlopen(urllib.request.Request(f"https://steamcommunity.com/profiles/{sid[1]}/?xml=1", headers=ua), timeout=30).read().decode("utf-8", "replace")
+                    m = re.search(r"<avatarFull><!\[CDATA\[(https://[^\]]+)\]\]>", xml)
+                elif "loverslab.com/profile/" in p["url"]:
+                    page = urllib.request.urlopen(urllib.request.Request(p["url"], headers=ua), timeout=30).read().decode("utf-8", "replace")
+                    m = re.search(r'href="(https://[^"]+/uploads/profiles/[^"]+)"[^>]*ipsUserPhoto_xlarge', page) or re.search(r'ipsUserPhoto_xlarge[^>]*src="(https://[^"]+)"', page)
+                else:
+                    continue
+                if m:
+                    picture = m[1]
+                    break
+            except (urllib.error.URLError, TimeoutError, OSError) as e:
+                print(f"{a['id']}: no picture from {p['url']} ({e})")
+        if picture:
+            out[a["id"]] = picture
+    write(out_path, out)
+    print(f"pictures for {len(out)} authors")
+
+
 def main() -> int:
+    author_pictures()
     base, token = os.environ.get("RELAY_URL"), os.environ.get("RELAY_EXPORT_TOKEN")
     if not base or not token:
         print("RELAY_URL / RELAY_EXPORT_TOKEN not set; nothing fetched")

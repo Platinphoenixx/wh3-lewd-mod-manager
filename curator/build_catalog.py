@@ -1849,6 +1849,8 @@ def main():
     # Mod authors (authors.json): who made which mod and template, then their own changes as the very last word.
     authors_path = CURATOR / "authors.json"
     author_data = load(authors_path) if authors_path.exists() else {}
+    pictures_path = CURATOR / "raw" / "author_pictures.json"  # their public profile pictures (fetch_community.py)
+    author_data["_pictures"] = load(pictures_path) if pictures_path.exists() else {}
     author_list = authors_layer.mark_makers(mods, presets, author_data)
     author_report = []
     authors_layer.apply_author_edits(mods, presets, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),

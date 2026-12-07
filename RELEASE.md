@@ -30,8 +30,9 @@ release is all it takes for players to hear about it.
   - **New version?** Publish it as always, then enter the link in the app; players with your mod in a profile get a short note.
   - **Quick questions:** the app asks only what it is unsure about ("Does your mod need X?") – yes, no or "I don't know".
   - Decide on what players report about your mods (flagged rules, hints, shared fixes), and write your own page with your links.
-  - A **Maker look** for the app, only for mod authors.
-- **For players:** "✓ maker" next to an author who looks after their mods here opens their page; playsets show who manages them;
+  - **Exalted:** authors get a look of their own – their war banner in their colour, their picture, their works behind it,
+    iron and parchment – and the title "Exalted" next to their name everywhere in the app.
+- **For players:** "✦ Exalted" next to an author who looks after their mods here opens their page; playsets show who manages them;
   a card tells you when the author of a mod in your profile releases a new version.
 
 Windows: not code-signed, so SmartScreen or your browser may warn once because the app is new

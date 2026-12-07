@@ -144,8 +144,14 @@ community contributions. App UI and catalog texts are English.
     edits as its very last step, so the author's word wins, except fields a maintainer lists in manual.json `authorLocks`
     (`{mod, field}`); closing an edit's issue as not planned undoes it, closing an `author-key` issue revokes the key.
     `Mod.makers`, `Preset.managedBy` ("Managed by …" in Play and Profiles) and `Catalog.authors` (the pages) come from the build.
-    "✓ maker" next to a name opens the author's page (`AuthorPage`); the Maker look (ink and gold, a picture of their own mod
-    behind "Your mods") is offered only with an author key. Editing playsets is not built yet (mocks a4/a5).
+    "✦ Exalted" next to a name opens the author's page (`AuthorPage`: their banner, words, links, mods, playsets). Only with an
+    author key the app offers the **Exalted** look (mocks/b5–b7, `look.tsx` 'exalted', `ExaltedTitle`/`ExaltedBanner`/`ExaltedHero`/
+    `ExaltedGallery` in Author.tsx): iron and rivets, parchment scrolls for headings, their war banner in their colour (`--ex-color`,
+    `--ex-accent`) with their name set inside the cloth at a fixed width (it never runs past the edges), their picture in a gold
+    ring and their works behind everything (blurred with "Blur images"). `Catalog.authors[].picture` is their own choice (Your page)
+    or their public Steam or LoversLab profile picture (`fetch_community.py` `author_pictures` → raw/author_pictures.json, daily),
+    `color` their choice or one of eight picked by their id, `images` their choice or the first picture of each of their mods.
+    Editing playsets is not built yet (mocks a4/a5).
     End-to-end test without anything leaving the PC: wh3-dev-tools/scripts/author_local.mjs (relay, fake GitHub, catalog).
   - `src/shared/match.ts` installed packs ↔ catalog, preset status, stale data packs (tested); an installed Workshop item
     counts for every catalog entry that names it (`steamOwners`: a mod and a placeholder for the same tool). A pack name several mods

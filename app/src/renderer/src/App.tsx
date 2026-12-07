@@ -9,7 +9,7 @@ import { ProfilesView } from './ProfilesView'
 import { PlayView } from './PlayView'
 import { PageGuard } from './PageGuard'
 import { ReviewView } from './ReviewView'
-import { AuthorPage, AuthorView } from './Author'
+import { AuthorPage, AuthorView, ExaltedGallery, ExaltedTitle, shade } from './Author'
 import { CatalogView } from './CatalogView'
 import { InstallView } from './InstallView'
 import { SettingsView } from './SettingsView'
@@ -24,7 +24,7 @@ import { harmlessNote } from '@shared/health'
 import { useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
-import { LookCorner, LookOffer, lookOffered } from './look'
+import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
 
 const SUPPORT_ASKED = 'supportAsked'
 
@@ -74,6 +74,7 @@ export function App() {
   // Mod authors (an author key in Settings) get the "Your mods" tab.
   const [author, setAuthor] = useState<AuthorStatus | null>(null)
   const [openAuthorId, setOpenAuthorId] = useNavState<string | null>('author', null)
+  const look = useLook()
   const openProfile = useCallback<AppData['openProfile']>((target, view) => {
     // The editor opens at the step named in the address (#profiles-install).
     location.hash = view ? `profiles-${view}` : 'profiles'
@@ -118,6 +119,9 @@ export function App() {
     window.addEventListener('maintainer-changed', check)
     return () => window.removeEventListener('maintainer-changed', check)
   }, [setTabCount])
+  useEffect(() => {
+    if (look === 'exalted' && author && !author.ok && !author.hasKey) setLook('bronze')
+  }, [look, author])
   useEffect(() => {
     const check = () => window.api.authorStatus().then(setAuthor, () => setAuthor(null))
     void check()
@@ -357,6 +361,15 @@ export function App() {
   if (error) return <div className="fatal">Could not start: {error}</div>
   if (!effective || !index) return <div className="loading">Loading catalog…</div>
 
+  // The Exalted look belongs to a mod author: their own page in the catalog (or their names until the next update).
+  const exalted = author?.ok && author.author
+    ? effective.authors?.find((a) => a.id === author.author!.id) ?? { name: author.author.names[0], color: '#8e1f3a', images: [] as string[] }
+    : null
+  // Their colour on the whole look: the banner's cloth and a lighter accent.
+  if (exalted) {
+    document.documentElement.style.setProperty('--ex-color', exalted.color)
+    document.documentElement.style.setProperty('--ex-accent', shade(exalted.color, 0.45))
+  }
   const data: AppData = {
     catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
@@ -379,7 +392,7 @@ export function App() {
       >
         {dragging && <div className="drop-overlay">Drop .pack, .7z, .zip or .rar files to install them</div>}
         <header className="topbar">
-          <h1><span className="brand"><span className="brand-name">WH3 Lewd Mod Manager</span><span className="tagline">Excess in all things</span></span></h1>
+          <h1>{look === 'exalted' && exalted ? <ExaltedTitle author={exalted} /> : <span className="brand"><span className="brand-name">WH3 Lewd Mod Manager</span><span className="tagline">Excess in all things</span></span>}</h1>
           <nav>
             {TABS.filter((t) => (t !== 'review' || maintainer) && (t !== 'yours' || author?.ok)).map((t) => (
               <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
@@ -409,6 +422,7 @@ export function App() {
           {tab === 'review' && maintainer && <ReviewView onCount={(n) => setTabCount('review', n ? { n, title: `${n} waiting for review` } : null)} />}
           </PageGuard>
         </main>
+        {look === 'exalted' && exalted && <ExaltedGallery images={exalted.images ?? []} blur={blurImages} />}
         {openModId && <ModDetail id={openModId} onClose={() => setOpenModId(null)} />}
         {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}

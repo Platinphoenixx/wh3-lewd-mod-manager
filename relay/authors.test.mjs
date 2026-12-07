@@ -127,10 +127,10 @@ assert.equal(gh.issues.find((i) => i.number === hintN).state_reason, 'not_planne
 assert.equal((await call('/author/decide', { key, issue: gh.next - 1, action: 'accept' })).status, 400) // someone else's mod
 
 // Their page: links must be https, the text loses control characters.
-r = await call('/author/profile', { key, profile: { bio: 'I make\u0007 Alarielle mods.', links: [{ label: 'Ko-fi', url: 'https://ko-fi.com/x' }, { label: 'Bad', url: 'http://x' }] } })
+r = await call('/author/profile', { key, profile: { bio: 'I make\u0007 Alarielle mods.', links: [{ label: 'Ko-fi', url: 'https://ko-fi.com/x' }, { label: 'Bad', url: 'http://x' }], picture: 'https://img.test/a.jpg', color: '#8E1F3A', images: ['https://img.test/1.png', 'javascript:x'] } })
 assert.equal(r.ok, true)
 const prof = JSON.parse(/```json\s*(\{[\s\S]*?\})\s*```/.exec(gh.issues.at(-1).body)[1])
-assert.deepEqual(prof.profile, { bio: 'I make Alarielle mods.', links: [{ label: 'Ko-fi', url: 'https://ko-fi.com/x' }] })
+assert.deepEqual(prof.profile, { bio: 'I make Alarielle mods.', links: [{ label: 'Ko-fi', url: 'https://ko-fi.com/x' }], picture: 'https://img.test/a.jpg', color: '#8e1f3a', images: ['https://img.test/1.png'] })
 
 // Closing the key's issue revokes it (after the cache time).
 keyIssue.state = 'closed'

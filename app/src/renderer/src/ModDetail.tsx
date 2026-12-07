@@ -3,7 +3,7 @@ import Markdown from 'react-markdown'
 import type { DownloadFile, ModImage, Relation } from '@catalog/schema'
 import { matchInstalled, targetKey } from '@shared/match'
 import { KIND_LABEL, resolveTarget, steamUrl, useData } from './data'
-import { MakerMark } from './Author'
+import { ExaltedMark } from './Author'
 import { CreatorSection } from './Creators'
 import { ModActions } from './ModActions'
 import type { InstalledPack } from '@shared/api'
@@ -100,7 +100,7 @@ export function ModDetail({ id, onClose }: { id: string; onClose(): void }) {
           {mod.curation.confidence !== 'high' && <span className="badge warn">{mod.curation.confidence} confidence</span>}
         </div>
         <ModActions mod={mod} installed={known} />
-        {mod.authors.length > 0 && <p className="muted">by {mod.authors.map((a, i) => <span key={a}>{i ? ', ' : ''}{a} <MakerMark name={a} /></span>)}</p>}
+        {mod.authors.length > 0 && <p className="muted">by {mod.authors.map((a, i) => <span key={a}>{i ? ', ' : ''}{a} <ExaltedMark name={a} /></span>)}</p>}
         {mod.authorUpdate && (
           <p className="small">
             <b>Newest version{mod.authorUpdate.version ? ` ${mod.authorUpdate.version}` : ''}</b>{' '}

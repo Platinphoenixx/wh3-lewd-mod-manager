@@ -20,6 +20,9 @@ MAX_QUESTIONS = 5          # per mod at a time
 MAX_COMPAT = 2             # compatibility questions per mod: only where something points at it
 COUSE_LISTS = 3            # shared setups that use two "incompatible" mods together before the author is asked
 WEAK = {"steam", "inferred", "discord", "community", "wiki"}
+# Banner colours of the Exalted look when an author chose none (picked by their id): crimson, teal, royal blue, olive,
+# bronze, iron, ochre, wine.
+COLORS = ["#8e1f3a", "#1f4f52", "#2c3e66", "#4a5a24", "#6b3a1f", "#3d3d44", "#7a5a12", "#5c1f2e"]
 
 
 def norm(s) -> str:
@@ -50,10 +53,18 @@ def mark_makers(mods: dict, presets: list, data: dict) -> list:
         if managed and p.get("origin") != "community":
             p["managedBy"] = sorted(managed)
     profiles = data.get("profiles", {})
+    pictures = data.get("_pictures", {})
     out = []
     for a in who:
         prof = profiles.get(a["id"], {})
+        own = [m for m in mods.values() if a["id"] in m.get("makers", [])]
+        # Their works for the banner and the gallery: their own choice, else the first picture of each of their mods.
+        works = prof.get("images") or [i["url"] for m in sorted(own, key=lambda m: -len(m.get("images", []))) for i in (m.get("images") or [])[:1]
+                                         if i.get("kind") in ("cover", "screenshot")][:8]
+        picture = prof.get("picture") or pictures.get(a["id"])
         out.append({"id": a["id"], "name": a["names"][0], "names": a["names"], "since": a.get("since"), "mods": count.get(a["id"], 0),
+                    "color": prof.get("color") or COLORS[int(hashlib.sha1(a["id"].encode()).hexdigest(), 16) % len(COLORS)],
+                    **({"picture": picture} if picture else {}), **({"images": works} if works else {}),
                     **({"bio": prof["bio"]} if prof.get("bio") else {}), **({"links": prof["links"]} if prof.get("links") else {})})
     return sorted(out, key=lambda a: a["name"].lower())
 

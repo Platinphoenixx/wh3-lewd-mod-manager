@@ -48,6 +48,12 @@ export interface AuthorProfile {
   mods: number;
   bio?: string;
   links?: { label: string; url: string }[];
+  /** Their picture: their own choice, else their public Steam or LoversLab profile picture (raw/author_pictures.json). */
+  picture?: string;
+  /** Their banner's colour in the Exalted look (#rrggbb): their own choice, else one picked by their id. */
+  color: string;
+  /** Pictures of their works for the banner and the background of the Exalted look. */
+  images?: string[];
 }
 
 /** A small question the catalog asks a mod's author (answered yes, no or "I don't know"; Your mods tab). */

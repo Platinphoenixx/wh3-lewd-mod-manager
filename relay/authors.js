@@ -255,7 +255,11 @@ export async function profile(request, env, github) {
   const author = await keyed(env, github, b)
   const p = b.profile ?? {}
   const links = (Array.isArray(p.links) ? p.links : []).slice(0, 8).map((l) => ({ label: clean(l?.label, 40), url: link(l?.url) })).filter((l) => l.label && l.url)
-  const value = { bio: clean(p.bio, 2000), links }
+  // Their look in the app (Exalted): their picture, their banner's colour, pictures of their works for banner and gallery.
+  const picture = link(p.picture)
+  const color = typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color.toLowerCase() : undefined
+  const images = (Array.isArray(p.images) ? p.images : []).map(link).filter(Boolean).slice(0, 8)
+  const value = { bio: clean(p.bio, 2000), links, ...(picture ? { picture } : {}), ...(color ? { color } : {}), ...(images.length ? { images } : {}) }
   const body = [
     `**${author.names[0]}** updates their page in the app.`, '', value.bio, '', ...links.map((l) => `- ${l.label}: ${l.url}`), '',
     '```json', JSON.stringify({ type: 'author-profile', authorId: author.id, profile: value }), '```'

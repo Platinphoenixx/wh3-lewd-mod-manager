@@ -11,7 +11,7 @@ describe('mod authors', () => {
   const cat = catalog([
     mod('a', { authors: ['Kerberos'] }), mod('b', { authors: ['kerberos '] }), mod('c', { authors: ['Kerberos 2'] }),
     mod('d', { authors: ['Habu', 'Kerberos'] }), mod('e', { authors: ['Someone'], makers: ['kerberos'] })
-  ], { authors: [{ id: 'kerberos', name: 'Kerberos', names: ['Kerberos', 'Kerberos 2'], mods: 4 }] })
+  ], { authors: [{ id: 'kerberos', name: 'Kerberos', names: ['Kerberos', 'Kerberos 2'], mods: 4, color: '#8e1f3a' }] })
 
   it('counts spellings of a name as one and finds similar ones', () => {
     const names = catalogNames(cat)

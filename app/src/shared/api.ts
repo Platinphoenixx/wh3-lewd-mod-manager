@@ -183,6 +183,10 @@ export type AuthorOp =
 export interface AuthorProfileEdit {
   bio: string
   links: { label: string; url: string }[]
+  /** Their look (Exalted): a picture link, the banner's colour, pictures of their works. */
+  picture?: string
+  color?: string
+  images?: string[]
 }
 
 /** An open flag, hint or fix about one of the author's mods. */

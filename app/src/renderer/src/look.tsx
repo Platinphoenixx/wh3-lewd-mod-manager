@@ -6,7 +6,7 @@ import { useData, type AppData } from './data'
  * theme's voice and pictures from Slaanesh mods. Kept per PC in the app's own storage and set on <html data-theme>
  * before the first render (main.tsx), so the app never flashes the other look.
  */
-export type Look = 'bronze' | 'slaanesh' | 'maker'
+export type Look = 'bronze' | 'slaanesh' | 'exalted'
 const KEY = 'look'
 const OFFERED = 'lookOffered'
 const EVENT = 'wh3lmm-look'
@@ -14,7 +14,7 @@ const EVENT = 'wh3lmm-look'
 export function readLook(): Look {
   try {
     const v = localStorage.getItem(KEY)
-    return v === 'slaanesh' || v === 'maker' ? v : 'bronze'
+    return v === 'slaanesh' || v === 'exalted' ? v : 'bronze'
   } catch {
     return 'bronze'
   }
@@ -41,7 +41,7 @@ export const SlaMark = () => <i className="sla-mark" aria-hidden="true" />
 
 export function applyLook(look: Look = readLook()): void {
   probeIcon()
-  if (look === 'slaanesh' || look === 'maker') document.documentElement.dataset.theme = look
+  if (look === 'slaanesh' || look === 'exalted') document.documentElement.dataset.theme = look
   else delete document.documentElement.dataset.theme
 }
 
@@ -125,10 +125,10 @@ export function LookPreview({ look }: { look: Look }) {
   const s = look === 'slaanesh'
   return (
     <div className={`look-preview ${look}`}>
-      <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'maker' && <span className="lp-maker"> ✓ maker</span>}</span><span className="lp-play">▶ Play</span></div>
+      <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'exalted' && <span className="lp-ex"> Exalted</span>}</span><span className="lp-play">▶ Play</span></div>
       <div className="lp-line" />
       <div className="lp-body">
-        <div className="lp-head">{s ? <><SlaMark /> Who will you indulge as?</> : look === 'maker' ? 'Your mods' : 'Who do you want to play?'}</div>
+        <div className="lp-head">{s ? <><SlaMark /> Who will you indulge as?</> : look === 'exalted' ? 'Your mods' : 'Who do you want to play?'}</div>
         <div className="lp-cards"><i /><i className="hot" /><i /></div>
       </div>
     </div>
@@ -176,11 +176,11 @@ export function LookSetting() {
     <section>
       <h2>Look of the app</h2>
       <div className="look-choices settings">
-        {(data.author?.ok || look === 'maker' ? (['bronze', 'slaanesh', 'maker'] as const) : (['bronze', 'slaanesh'] as const)).map((l) => (
+        {(data.author?.ok || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)).map((l) => (
           <label key={l} className={`look-choice${look === l ? ' on' : ''}`}>
             <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
             <LookPreview look={l} />
-            <span>{l === 'bronze' ? <>Bronze <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Maker <span className="muted small">(for mod authors)</span></>}</span>
+            <span>{l === 'bronze' ? <>Bronze <span className="muted small">(default)</span></> : l === 'slaanesh' ? 'Slaanesh' : <>Exalted <span className="muted small">(only for mod authors – your banner, your picture, your works)</span></>}</span>
           </label>
         ))}
       </div>

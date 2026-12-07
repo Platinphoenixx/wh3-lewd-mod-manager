@@ -19,12 +19,12 @@ const KINDS: Record<string, string> = {
 }
 const STATUS: Record<string, string> = { stable: 'stable', beta: 'beta', wip: 'work in progress', abandoned: 'abandoned', superseded: 'replaced by another' }
 
-/** "✓ maker" next to a name whose author runs their mods in the app; opens their page. */
-export function MakerMark({ name }: { name: string }) {
+/** "✦ Exalted" next to a name whose author runs their mods in the app; opens their page. */
+export function ExaltedMark({ name }: { name: string }) {
   const data = useData()
   const a = authorByName(data.catalog, name)
   if (!a) return null
-  return <a className="maker-mark" title={`${a.name} looks after their mods in this app – their page`} onClick={() => data.openAuthor(a.id)}>✓ maker</a>
+  return <a className="ex-mark" title={`${a.name} looks after their mods in this app – their page`} onClick={() => data.openAuthor(a.id)}>Exalted</a>
 }
 
 /** "Managed by …" on a playset made by or built around an author's mods. */
@@ -52,7 +52,8 @@ export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer author-page" onClick={(e) => e.stopPropagation()}>
         <button className="drawer-close" title="Close (Esc)" onClick={onClose}>← Close</button>
-        <h2>{a.name} <span className="maker-mark">✓ maker</span></h2>
+        <div className="author-page-banner"><ExaltedBanner author={a} width={170} /></div>
+        <h2>{a.name} <span className="ex-mark">Exalted</span></h2>
         <p className="muted small">
           Looks after {a.mods} mod{a.mods === 1 ? '' : 's'} in this app{a.since ? ` since ${a.since}` : ''}. What they say about their mods is the last word in the catalog.
           {a.names.length > 1 && <> Also known as {a.names.filter((n) => n !== a.name).join(', ')}.</>}
@@ -264,10 +265,10 @@ export function AuthorView() {
   }
   return (
     <div className="content author-view">
-      {look === 'maker' && (() => {
-        // The Maker look puts a picture of the author's own work behind the heading.
-        const pic = mods.flatMap((m) => m.images ?? []).find((i) => i.kind === 'cover' || i.kind === 'screenshot')
-        return pic && !data.blurImages ? <div className="author-banner" aria-hidden="true" style={{ backgroundImage: `url("${pic.url}")` }} /> : null
+      {(() => {
+        const page = data.catalog.authors?.find((a) => a.id === me.author!.id)
+        const shown = page ?? { name: me.author.names[0], color: '#8e1f3a', images: mods.flatMap((m) => (m.images ?? []).slice(0, 1).map((i) => i.url)).slice(0, 5) }
+        return look === 'exalted' ? <ExaltedHero author={shown} line={mods.slice(0, 3).map((m) => m.name).join(' · ')} /> : null
       })()}
       <div className="author-head">
         <h2>Your mods</h2>
@@ -378,18 +379,26 @@ function WaitingBox({ items, onDone }: { items: AuthorWaiting[] | null; onDone(i
   )
 }
 
+const BANNER_COLORS = ['#8e1f3a', '#5c1f2e', '#6b3a1f', '#7a5a12', '#4a5a24', '#1f4f52', '#2c3e66', '#3d3d44']
+
 function ProfileBox() {
   const data = useData()
   const me = data.author!
   const page = data.catalog.authors?.find((a) => a.id === me.author!.id)
+  const own = modsOfAuthor(data.catalog, me.author!)
+  const pictures = [...new Set(own.flatMap((m) => (m.images ?? []).filter((i) => i.kind === 'cover' || i.kind === 'screenshot').map((i) => i.url)))].slice(0, 40)
   const [open, setOpen] = useState(false)
   const [bio, setBio] = useState(page?.bio ?? '')
   const [links, setLinks] = useState(page?.links?.length ? page.links : [{ label: '', url: '' }])
+  const [picture, setPicture] = useState(page?.picture ?? '')
+  const [color, setColor] = useState(page?.color ?? BANNER_COLORS[0])
+  const [images, setImages] = useState<string[]>(page?.images ?? [])
   const [msg, setMsg] = useState('')
+  const preview = { name: page?.name ?? me.author!.names[0], picture: picture || undefined, color, images }
   return (
     <section className="author-box">
       <h3>Your page</h3>
-      <p className="small muted">Players open it from “✓ maker” next to your name and from “Managed by” on your playsets: a few words of yours and your links (Patreon, Ko-fi, Discord …).</p>
+      <p className="small muted">Players open it from “Exalted” next to your name and from “Managed by” on your playsets: your banner, a few words of yours and your links (Patreon, Ko-fi, Discord …). The same banner, picture and works make your Exalted look of the app.</p>
       {!open ? (
         <div className="row">
           <button onClick={() => setOpen(true)}>Edit your page</button>
@@ -397,6 +406,26 @@ function ProfileBox() {
         </div>
       ) : (
         <>
+          <div className="author-page-edit">
+            <ExaltedBanner author={preview} width={150} />
+            <div>
+              <label className="field">Your picture (a link; your Steam or LoversLab picture by default)
+                <input value={picture} placeholder="https://…" onChange={(e) => setPicture(e.target.value)} />
+              </label>
+              <div className="small">Your banner's colour</div>
+              <div className="row">
+                {BANNER_COLORS.map((c) => <button key={c} className={`swatch${c === color ? ' on' : ''}`} style={{ background: c }} title={c} onClick={() => setColor(c)} />)}
+                <input type="color" value={color} onChange={(e) => setColor(e.target.value)} title="Another colour" />
+              </div>
+            </div>
+          </div>
+          <div className="small" style={{ marginTop: 8 }}>Pictures of your works for your banner and the background ({images.length}/8; none chosen = the first picture of each of your mods)</div>
+          <div className="author-picks">
+            {pictures.map((u) => (
+              <button key={u} className={`pick${images.includes(u) ? ' on' : ''}${data.blurImages ? ' blur' : ''}`} style={{ backgroundImage: `url("${u}")` }}
+                onClick={() => setImages(images.includes(u) ? images.filter((x) => x !== u) : [...images, u].slice(0, 8))}>{images.includes(u) ? images.indexOf(u) + 1 : ''}</button>
+            ))}
+          </div>
           <textarea className="author-bio-edit" value={bio} placeholder="Who you are, what you make, where players find you." onChange={(e) => setBio(e.target.value)} />
           {links.map((l, i) => (
             <div key={i} className="row">
@@ -410,7 +439,10 @@ function ProfileBox() {
           </div>
           <div className="row">
             <button className="primary" onClick={async () => {
-              const r = await window.api.authorProfile({ bio, links: links.filter((l) => l.label.trim() && l.url.trim()) })
+              const r = await window.api.authorProfile({
+                bio, links: links.filter((l) => l.label.trim() && l.url.trim()),
+                ...(/^https:\/\//.test(picture.trim()) ? { picture: picture.trim() } : {}), color, ...(images.length ? { images } : {})
+              })
               setMsg(r.message)
               if (r.ok) setOpen(false)
             }}>Save</button>
@@ -621,5 +653,120 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
         </section>
       </div>
     </div>
+  )
+}
+
+/* -- The Exalted look (mocks/b5–b7): only for mod authors – iron, parchment, their banner in their colour, their picture
+   and their works. Their name is set inside the banner and never runs past its edges. -- */
+
+/** A colour a step darker or lighter (#rrggbb, -1…1). */
+export function shade(hex: string, by: number): string {
+  const n = parseInt(hex.slice(1), 16)
+  const ch = (v: number) => Math.round(by < 0 ? v * (1 + by) : v + (255 - v) * by)
+  return `#${[n >> 16, (n >> 8) & 255, n & 255].map((v) => ch(v).toString(16).padStart(2, '0')).join('')}`
+}
+
+let exId = 0
+function GoldDefs({ id }: { id: string }) {
+  return (
+    <>
+      <linearGradient id={`${id}-gold`} x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stopColor="#f7e6ad" /><stop offset=".45" stopColor="#d9b25c" /><stop offset="1" stopColor="#8a6326" />
+      </linearGradient>
+      <radialGradient id={`${id}-ring`} cx=".38" cy=".32" r=".8">
+        <stop offset="0" stopColor="#f3dfa0" /><stop offset=".55" stopColor="#b88d3e" /><stop offset="1" stopColor="#5a3f14" />
+      </radialGradient>
+    </>
+  )
+}
+const ringPath = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 32 }, (_, i) => {
+    const a = (i / 32) * Math.PI * 2
+    const rr = i % 2 ? r * 0.9 : r
+    return `${i ? 'L' : 'M'}${(cx + rr * Math.cos(a)).toFixed(2)} ${(cy + rr * Math.sin(a)).toFixed(2)}`
+  }).join(' ') + 'Z'
+
+/** Their picture in a notched gold ring (their initial without a picture). */
+export function ExaltedSeal({ author, size = 46 }: { author: { name: string; picture?: string; color: string }; size?: number }) {
+  const [id] = useState(() => `ex${++exId}`)
+  return (
+    <svg className="ex-seal" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+      <defs><GoldDefs id={id} /><clipPath id={`${id}-c`}><circle cx="24" cy="24" r="17" /></clipPath></defs>
+      <path fill={`url(#${id}-ring)`} d={ringPath(24, 24, 23.8)} />
+      <circle cx="24" cy="24" r="17" fill={author.color} />
+      {author.picture
+        ? <image href={author.picture} x="7" y="7" width="34" height="34" clipPath={`url(#${id}-c)`} preserveAspectRatio="xMidYMid slice" />
+        : <text x="24" y="30.5" textAnchor="middle" fontFamily="Georgia,serif" fontSize="18" fontWeight="700" fill="#f3dfa0">{author.name[0]?.toUpperCase()}</text>}
+      <circle cx="24" cy="24" r="17" fill="none" stroke="#3a2a12" strokeWidth="1.4" />
+      <circle cx="24" cy="24" r="18.3" fill="none" stroke="rgba(243,223,160,.7)" strokeWidth=".8" />
+    </svg>
+  )
+}
+
+/** The war banner: their colour, a gold trim, their name (fitted to the cloth), "Exalted" and their picture. */
+export function ExaltedBanner({ author, width = 210 }: { author: { name: string; picture?: string; color: string }; width?: number }) {
+  const [id] = useState(() => `ex${++exId}`)
+  const name = author.name.toUpperCase()
+  const room = 98 // the cloth's inner width in the banner's units
+  const est = (fs: number) => name.length * fs * 0.74 + (name.length - 1) * fs * 0.12
+  const size = Math.max(7, Math.min(17, room / (name.length * 0.86)))
+  // Always a fixed width for the name: never wider than the cloth, whatever the font makes of it.
+  const nameWidth = Math.min(est(size), room)
+  return (
+    <svg className="ex-banner" width={width} height={(width * 124) / 132} viewBox="0 0 132 124" aria-label={`${author.name}, Exalted`}>
+      <defs>
+        <GoldDefs id={id} />
+        <linearGradient id={`${id}-cloth`} x1="0" x2="1">
+          <stop offset="0" stopColor={shade(author.color, -0.45)} /><stop offset=".5" stopColor={author.color} /><stop offset="1" stopColor={shade(author.color, -0.45)} />
+        </linearGradient>
+        <clipPath id={`${id}-c`}><circle cx="66" cy="74" r="15" /></clipPath>
+      </defs>
+      <rect x="0" y="0" width="132" height="6" rx="3" fill={`url(#${id}-gold)`} />
+      <circle cx="3" cy="3" r="4" fill={`url(#${id}-gold)`} /><circle cx="129" cy="3" r="4" fill={`url(#${id}-gold)`} />
+      <path d="M8 6 H124 V110 L104 100 L86 118 L66 104 L46 118 L28 100 L8 110 Z" fill={`url(#${id}-cloth)`} />
+      <path d="M12 9 H120 V105 L104 96 L86 113 L66 100 L46 113 L28 96 L12 105 Z" fill="none" stroke="#d9b25c" strokeWidth="1.2" opacity=".85" />
+      <text x="66" y="31" textAnchor="middle" fontFamily="Georgia,'Times New Roman',serif" fontWeight="700" fontSize={size} 
+        fill={`url(#${id}-gold)`} stroke="rgba(0,0,0,.35)" strokeWidth=".3" textLength={nameWidth} lengthAdjust="spacingAndGlyphs">{name}</text>
+      <text x="66" y="44" textAnchor="middle" fontFamily="'Segoe UI',sans-serif" fontWeight="700" fontSize="5.6" letterSpacing="2" fill="#f0d996">EXALTED</text>
+      <path fill={`url(#${id}-ring)`} d={ringPath(66, 74, 21)} />
+      <circle cx="66" cy="74" r="15" fill={shade(author.color, -0.3)} />
+      {author.picture
+        ? <image href={author.picture} x="51" y="59" width="30" height="30" clipPath={`url(#${id}-c)`} preserveAspectRatio="xMidYMid slice" />
+        : <text x="66" y="80" textAnchor="middle" fontFamily="Georgia,serif" fontSize="16" fontWeight="700" fill="#f3dfa0">{name[0]}</text>}
+      <circle cx="66" cy="74" r="15" fill="none" stroke="#3a2a12" strokeWidth="1.2" />
+    </svg>
+  )
+}
+
+/** The banner over a strip of their works (Your mods, their page). */
+export function ExaltedHero({ author, line }: { author: { name: string; picture?: string; color: string; images?: string[] }; line?: string }) {
+  const data = useData()
+  return (
+    <div className={`ex-hero${data.blurImages ? ' blur' : ''}`}>
+      <div className="ex-works">{(author.images ?? []).slice(0, 5).map((u) => <div key={u} style={{ backgroundImage: `url("${u}")` }} />)}</div>
+      <div className="ex-hero-banner"><ExaltedBanner author={author} /></div>
+      {line && <div className="ex-hero-line">{line}</div>}
+    </div>
+  )
+}
+
+/** The title bar's left side in the Exalted look: their picture, their engraved name, their rank. */
+export function ExaltedTitle({ author }: { author: { name: string; picture?: string; color: string } }) {
+  return (
+    <span className="ex-title">
+      <ExaltedSeal author={author} />
+      <span className="ex-title-names"><b>{author.name}</b><i>Exalted <span>· WH3 Lewd Mod Manager</span></i></span>
+    </span>
+  )
+}
+
+/** Their works, darkened, behind everything. */
+export function ExaltedGallery({ images, blur }: { images: string[]; blur: boolean }) {
+  if (!images.length) return null
+  return (
+    <>
+      <div className={`ex-gallery${blur ? ' blur' : ''}`} aria-hidden="true">{images.slice(0, 8).map((u) => <div key={u} style={{ backgroundImage: `url("${u}")` }} />)}</div>
+      <div className="ex-vignette" aria-hidden="true" />
+    </>
   )
 }
