@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { AuthorQuestion, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
 import { DEFAULTS, OTHER_APPS, type AuthorKeyInfo, type AuthorStatus, type AuthorWaiting } from '@shared/api'
 import wh3lmmIcon from './assets/wh3lmm-icon.png'
@@ -850,10 +850,26 @@ export function ExaltedHero({ author, line }: { author: { name: string; picture?
 
 /** The title bar's left side in the Exalted look: their picture, their engraved name, their rank. */
 export function ExaltedTitle({ author }: { author: { name: string; picture?: string; color: string } }) {
+  // A long name ("Platinphoenixx") is set smaller until it fits whole, like the name on the banner; cut only below 12 px.
+  const ref = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    // As wide as the line below it ("Exalted · WH3 Lewd Mod Manager"): the title block never gets wider for a long name.
+    const below = el.nextElementSibling as HTMLElement | null
+    if (below) el.style.maxWidth = `${below.offsetWidth}px`
+    const fits = () => el.scrollWidth <= el.clientWidth
+    let size = 21
+    el.style.letterSpacing = ''
+    el.style.fontSize = `${size}px`
+    while (!fits() && size > 14) el.style.fontSize = `${--size}px`
+    if (!fits()) el.style.letterSpacing = '.06em' // a very long name: closer letters before smaller ones
+    while (!fits() && size > 11) el.style.fontSize = `${--size}px`
+  }, [author.name])
   return (
     <span className="ex-title">
       <ExaltedSeal author={author} />
-      <span className="ex-title-names"><b>{author.name}</b><i>Exalted <span>· WH3 Lewd Mod Manager</span></i></span>
+      <span className="ex-title-names"><b ref={ref}>{author.name}</b><i>Exalted <span>· WH3 Lewd Mod Manager</span></i></span>
     </span>
   )
 }

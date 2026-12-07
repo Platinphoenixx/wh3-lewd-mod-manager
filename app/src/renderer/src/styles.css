@@ -832,7 +832,7 @@ button.swatch.on { outline: 2px solid #d9b25c; outline-offset: 1px; }
 :root[data-theme="exalted"] .topbar nav { min-width: 0; flex-wrap: wrap; }
 :root[data-theme="exalted"] .topbar nav button { letter-spacing: .07em; font-size: 11.5px; padding-left: 8px; padding-right: 8px; }
 :root[data-theme="exalted"] .topbar .meta { display: none; }
-:root[data-theme="exalted"] .ex-title-names b { max-width: 220px; }
+:root[data-theme="exalted"] .ex-title-names b { max-width: 300px; } /* ExaltedTitle narrows it to the line below and fits the name */
 
 .author-bio-edit, .author-answer textarea { font: inherit; }
 
