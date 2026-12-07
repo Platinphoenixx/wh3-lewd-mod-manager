@@ -144,7 +144,13 @@ def record_author(data: dict, url: str, number, user: str) -> int:
             return 1
         old = next((a for a in store["authors"] if a["id"] == data["authorId"]), {})
         if old.get("issue") == number and not old.get("revoked"):
-            print("already recorded")
+            # The maintainer may add a spelling to the key's issue later ("Kerberos 2" next to "Kerberos"): same key.
+            if old.get("names") != data["names"]:
+                old["names"] = data["names"]
+                save_authors(store)
+                print(f"author {data['authorId']}: names now {' / '.join(data['names'])}")
+            else:
+                print("already recorded")
             return 0
         store["authors"] = [a for a in store["authors"] if a["id"] != data["authorId"]]
         store["authors"].append({"id": data["authorId"], "names": data["names"], "how": data.get("how", "invited"),
