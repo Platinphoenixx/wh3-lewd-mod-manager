@@ -3,7 +3,8 @@ import type { Mod } from '@catalog/schema'
 import { matchInstalled, targetKey } from '@shared/match'
 import { KIND_LABEL, useData } from './data'
 import { ModCover, withParents } from './ModCover'
-import { ModActions } from './ModActions'
+import { ModDetailBody } from './ModDetail'
+import { t } from './i18n'
 
 type Source = 'loverslab' | 'steam' | 'nexus' | 'discord'
 type Sort = 'name' | 'updated'
@@ -62,16 +63,14 @@ function Facet<T extends string>({ title, values, selected, onToggle, label }: {
   const [all, setAll] = useState(false)
   const shown = all ? values : values.slice(0, 10)
   return (
-    <div className="facet">
-      <h4>{title}</h4>
+    <div className="facet2">
+      <div className="kicker roster-group">{title}</div>
       {shown.map(([v, n]) => (
-        <label key={v} className={selected.has(v) ? 'on' : ''}>
-          <input type="checkbox" checked={selected.has(v)} onChange={() => onToggle(v)} />
-          <span>{label(v)}</span>
-          <span className="count">{n}</span>
-        </label>
+        <div key={v} className={`filter-row${selected.has(v) ? ' on' : ''}`} onClick={() => onToggle(v)}>
+          <span>{label(v)}</span><span className="count">{n}</span>
+        </div>
       ))}
-      {values.length > 10 && <button className="link" onClick={() => setAll(!all)}>{all ? 'fewer' : `all ${values.length}`}</button>}
+      {values.length > 10 && <div className="filter-row more" onClick={() => setAll(!all)}>{all ? t('Fewer') : t('All {n}', { n: values.length })} ›</div>}
     </div>
   )
 }
@@ -101,6 +100,8 @@ export function CatalogView() {
   const [showOutdated, setShowOutdated] = useState(false)
   const [onlyInstalled, setOnlyInstalled] = useState(false)
   const [sort, setSort] = useState<Sort>('updated')
+  // The mod shown on the right (a click on a card; the first result until then).
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const installed = useMemo(() => (data.scan ? matchInstalled(data.index, data.scan.packs).known : new Map()), [data.scan, data.index])
   const prepared = useMemo(() => {
@@ -141,61 +142,63 @@ export function CatalogView() {
   const contentCounts = count((x) => [x.content])
   const active = kinds.size + chars.size + sources.size + contents.size
 
+  const shownId = selectedId && result.some((x) => x.m.id === selectedId) ? selectedId : result[0]?.m.id
+  const flag = (on: boolean, label: string, set: (v: boolean) => void) => (
+    <div className={`filter-row${on ? ' on' : ''}`} onClick={() => set(!on)}><span>{label}</span><span className="count">{on ? '✓' : ''}</span></div>
+  )
   return (
-    <div className="catalog2">
-      <aside className="facets">
-        <div className="facet">
-          <h4>Show</h4>
-          <label><input type="checkbox" checked={showTranslations} onChange={(e) => setShowTranslations(e.target.checked)} /><span>Translations</span></label>
-          <label><input type="checkbox" checked={showOutdated} onChange={(e) => setShowOutdated(e.target.checked)} /><span>Outdated / removed</span></label>
-          <label><input type="checkbox" checked={onlyInstalled} onChange={(e) => setOnlyInstalled(e.target.checked)} /><span>Installed only</span></label>
+    <div className="camp mods">
+      <aside className="roster">
+        <div className="roster-head"><h2>{t('Mods')}</h2></div>
+        <div className="roster-list">
+          <Facet title={t('Content')} values={contentCounts} selected={contents} onToggle={toggler(contents, setContents)} label={(c) => t(CONTENT_LABEL[c])} />
+          <Facet title={t('Kind')} values={kindCounts} selected={kinds} onToggle={toggler(kinds, setKinds)} label={(k) => KIND_LABEL[k]} />
+          <Facet title={t('Character')} values={charCounts} selected={chars} onToggle={toggler(chars, setChars)} label={(c) => c} />
+          <Facet title={t('Source')} values={sourceCounts} selected={sources} onToggle={toggler(sources, setSources)} label={(x) => SOURCE_LABEL[x]} />
+          <div className="facet2">
+            <div className="kicker roster-group">{t('Show')}</div>
+            {flag(onlyInstalled, t('Installed only'), setOnlyInstalled)}
+            {flag(showTranslations, t('Translations'), setShowTranslations)}
+            {flag(showOutdated, t('Outdated or removed'), setShowOutdated)}
+          </div>
+          {active > 0 && <div className="roster-foot"><a onClick={() => { setKinds(new Set()); setChars(new Set()); setSources(new Set()); setContents(new Set()) }}>{t('Clear filters ({n})', { n: active })}</a></div>}
         </div>
-        <Facet title="Content" values={contentCounts} selected={contents} onToggle={toggler(contents, setContents)} label={(c) => CONTENT_LABEL[c]} />
-        <Facet title="Kind" values={kindCounts} selected={kinds} onToggle={toggler(kinds, setKinds)} label={(k) => KIND_LABEL[k]} />
-        <Facet title="Character" values={charCounts} selected={chars} onToggle={toggler(chars, setChars)} label={(c) => c} />
-        <Facet title="Source" values={sourceCounts} selected={sources} onToggle={toggler(sources, setSources)} label={(s) => SOURCE_LABEL[s]} />
-        {active > 0 && <button onClick={() => { setKinds(new Set()); setChars(new Set()); setSources(new Set()); setContents(new Set()) }}>Clear filters ({active})</button>}
       </aside>
-      <section className="results">
-        <div className="toolbar">
-          <input className="search" type="search" placeholder="Search names, descriptions, authors, characters, pack files…" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <section className="mods-main">
+        <div className="mods-bar">
+          <input className="search" type="search" placeholder={t('Name, author, character or pack file…')} value={query} onChange={(e) => setQuery(e.target.value)} />
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="updated">Recently updated</option>
-            <option value="name">Name</option>
+            <option value="updated">{t('Newest')}</option>
+            <option value="name">{t('Name')}</option>
           </select>
-          <span className="muted small">{result.length} of {prepared.length} mods</span>
-          <button className="suggest" onClick={() => data.contribute({ type: 'new-mod' })}>Missing a mod? Suggest it</button>
+          <span className="muted small">{t('{a} of {b}', { a: result.length, b: prepared.length })}</span>
+          <button className="btn" onClick={() => data.contribute({ type: 'new-mod' })}>{t('Missing a mod?')}</button>
         </div>
-        <div className="grid">
-          {result.map(({ m, chars: cs }) => {
+        <div className="mods-grid">
+          {result.map(({ m }) => {
             const isInstalled = installed.has(targetKey({ mod: m.id }))
             return (
-              <article key={m.id} className="mod-card" onClick={() => data.openMod(m.id)}>
-                <div className="cover">
-                  <ModCover mods={withParents(data.index.mods, m)} placeholder={KIND_LABEL[m.kind]} />
-                  <span className="kind-chip">{KIND_LABEL[m.kind]}</span>
-                  {isInstalled && <span className="installed-chip">installed</span>}
-                </div>
-                <div className="info">
-                  <h3 title={m.name}>{m.name}</h3>
-                  <div className="byline">
-                    {m.authors.length > 0 && <span>{m.authors.slice(0, 2).join(', ')}</span>}
-                    {updatedOf(m) && <span className="muted"> · {updatedOf(m).slice(0, 10)}</span>}
+              <article key={m.id} className={`mod-tile${m.id === shownId ? ' on' : ''}`} onClick={() => setSelectedId(m.id)} onDoubleClick={() => data.openMod(m.id)}>
+                <div className="im"><ModCover mods={withParents(data.index.mods, m)} placeholder={KIND_LABEL[m.kind]} /></div>
+                <div className="tx">
+                  <div className="k">
+                    <span>{KIND_LABEL[m.kind]}</span>
+                    {m.status && m.status !== 'stable' && <span className="st">{m.status}</span>}
+                    {m.curation.confidence === 'low' && <span className="st">{t('unverified')}</span>}
+                    {isInstalled && <span className="have">✓ {t('Installed')}</span>}
                   </div>
-                  <p>{m.summary}</p>
-                  <div className="chips">
-                    {cs.slice(0, 3).map((c) => <span key={c} className="chip">{c}</span>)}
-                    {m.status && m.status !== 'stable' && <span className={`chip status-${m.status}`}>{m.status}</span>}
-                    {m.curation.confidence === 'low' && <span className="chip warn">unverified</span>}
-                  </div>
-                  <ModActions mod={m} installed={installed} />
+                  <b title={m.name}>{m.name}</b>
+                  <small>{[m.authors.slice(0, 2).join(', '), updatedOf(m).slice(0, 10)].filter(Boolean).join(' · ')}</small>
                 </div>
               </article>
             )
           })}
         </div>
-        {result.length === 0 && <p className="muted pad">No mods match. Try fewer filters or another search.</p>}
+        {result.length === 0 && <p className="muted pad">{t('No mods match. Try fewer filters or another search.')}</p>}
       </section>
+      <aside className="side mods-side">
+        <div className="pad">{shownId ? <ModDetailBody key={shownId} id={shownId} /> : null}</div>
+      </aside>
     </div>
   )
 }
