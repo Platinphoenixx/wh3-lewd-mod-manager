@@ -636,10 +636,6 @@
   "A rule you flagged was checked and stays.": [
    "shared/community.ts"
   ],
-  "A whole faction plays differently, as any of its lords": [
-   "PlayView.tsx",
-   "Start.tsx"
-  ],
   "A yes or no changes the catalog right away. You are never asked twice.": [
    "Author.tsx"
   ],
@@ -3090,10 +3086,6 @@
   "once checked, tested before Play": [
    "Hints.tsx"
   ],
-  "One mod gives one lord a lewd story of their own": [
-   "PlayView.tsx",
-   "Start.tsx"
-  ],
   "one of its {n} packs": [
    "ProfileEditor.tsx"
   ],
@@ -3836,10 +3828,6 @@
   "Setups from the community": [
    "PlayView.tsx"
   ],
-  "Several campaign mods working together: corruption stages, events, the lord changes as you play": [
-   "PlayView.tsx",
-   "Start.tsx"
-  ],
   "Several versions are installed. Only the chosen one is loaded.": [
    "ProfileEditor.tsx"
   ],
@@ -4126,6 +4114,7 @@
    "Author.tsx"
   ],
   "Support": [
+   "App.tsx",
    "Creators.tsx"
   ],
   "Support links": [
@@ -4299,10 +4288,6 @@
   ],
   "The game's own campaign": [
    "shared/setups.ts"
-  ],
-  "The game's own campaign: new looks for the lord and the army, a few lewd events": [
-   "PlayView.tsx",
-   "Start.tsx"
   ],
   "The game's report:": [
    "ProfileEditor.tsx"

@@ -93,18 +93,12 @@ const readStored = <T,>(key: string, fallback: T): T => {
   try { return JSON.parse(localStorage.getItem(key) ?? '') as T } catch { return fallback }
 }
 
-/** What each depth of the start page promises (setups.ts `depthOf`); translated where shown. */
+/** The names of the start page's depths (setups.ts `depthOf`); translated where shown. */
 export const DEPTH_TITLE = {
   full: 'Full Lewd Campaigns', story: 'Lewd Stories', faction: 'Lewd Factions', looks: 'Looks & Add-ons'
 }
 export const DEPTH_ONE = {
   full: 'Full lewd campaign', story: 'Lewd story', faction: 'Lewd faction', looks: 'Looks & add-ons', none: 'No adult content yet'
-}
-export const DEPTH_LEAD = {
-  full: 'Several campaign mods working together: corruption stages, events, the lord changes as you play',
-  story: 'One mod gives one lord a lewd story of their own',
-  faction: 'A whole faction plays differently, as any of its lords',
-  looks: "The game's own campaign: new looks for the lord and the army, a few lewd events"
 }
 
 /**
@@ -162,7 +156,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
     const list = of(d).filter(hit)
     return list.length > 0 && (
       <>
-        <div className="tier-head"><h3 className="fd">{t(DEPTH_TITLE[d])}</h3><span>{t(DEPTH_LEAD[d])}</span></div>
+        <h3 className="fd tier-head">{t(DEPTH_TITLE[d])}</h3>
         <div className={`who-grid ${d}`}>{list.map((s) => tile(s))}</div>
       </>
     )
@@ -192,7 +186,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
         {tier('full')}
         {tier('story')}
         {q ? found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>
-          : <div className="wall">{half('faction')}<div className="wall-mid" />{half('looks')}</div>}
+          : <div className="wall">{half('faction')}<div className="wall-mid"><i /></div>{half('looks')}</div>}
       </div>
       <aside className="start-side">
         {mine.length > 0 && (
@@ -286,13 +280,13 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
 }
 
 /** The factions, or the lords of the game's own campaign: the same tiles as the start page. */
-export function SubjectGrid({ title, lead, subjects, onSelect, onBack }: { title: string; lead?: string; subjects: Subject[]; onSelect(key: string): void; onBack(): void }) {
+export function SubjectGrid({ title, subjects, onSelect, onBack }: { title: string; subjects: Subject[]; onSelect(key: string): void; onBack(): void }) {
   const data = useData()
   return (
     <div className="start one">
       <div className="start-main">
         <div className="crumb"><a onClick={onBack}>← {t('Start')}</a></div>
-        <div className="start-head"><h2 className="fd">{title}</h2>{lead && <span className="muted">{lead}</span>}</div>
+        <div className="start-head"><h2 className="fd">{title}</h2></div>
         <div className="who-grid">
           {subjects.map((s) => (
             <div key={s.key} className="who" onClick={() => onSelect(s.key)}>

@@ -12,7 +12,7 @@ import {
 import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
 import { ModCover } from './ModCover'
-import { DEPTH_LEAD, DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
+import { DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
 import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
@@ -81,7 +81,7 @@ export function PlayView() {
   if (subject && community) return <div className="cpage-wide"><CommunitySetups subject={subject} onBack={() => setCommunity(false)} onOpenSetup={setSetup} /></div>
   if (subject) return <SubjectView key={subject.key + (pin?.mod ?? '')} subject={subject} pin={pin} onHome={home} onUnpin={() => setPin(null)} onContinue={setTier} onOpenSetup={setSetup} onCommunity={() => setCommunity(true)} />
   if (group) return (
-    <SubjectGrid title={t(DEPTH_TITLE[group])} lead={t(DEPTH_LEAD[group])} onBack={home} onSelect={choose}
+    <SubjectGrid title={t(DEPTH_TITLE[group])} onBack={home} onSelect={choose}
       subjects={subjects.filter((s) => s.depth === group).sort((a, b) => group === 'looks' ? a.name.localeCompare(b.name) : 0)} />
   )
   return (

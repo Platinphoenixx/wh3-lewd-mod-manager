@@ -20,7 +20,8 @@ community contributions. App UI and catalog texts are English.
     sessionStorage `playNow`, or Install when something is missing), Import Modlist above the tiles, and "Who will you
     play?" by how much lewd content a subject's lists bring (`Subject.depth`, `depthOf` in `setups.ts`, checked in
     `catalog-data.test.ts`): Full Lewd Campaigns (two or more campaign/progression mods in its lists) as large tiles,
-    Lewd Stories (one such mod, or a character without) smaller, and a wall split in two halves – Lewd Factions (a theme
+    Lewd Stories (one such mod, or a character without) smaller – both rows share the column's width –, and below a wall
+    that takes the height left, split in two halves by a glowing slanted line – Lewd Factions (a theme
     without such a mod: Beastmen, Greenskins) and Looks & Add-ons (the game's own lords) – each leading to a page of its
     own; a template's `depth` (preset-desc.json) overrides the rule, "none" (no adult content yet: Shenzoo) keeps it off
     the start page and only the search finds it. Every tile shows a picture no earlier tile shows (same file name counts).

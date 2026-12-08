@@ -450,7 +450,7 @@ export function App() {
             </button>
           ))}
           <div className="right">
-            <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}>♥</a>
+            <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}><span className="heart">♥</span>{t('Support')}</a>
             {tab !== 'play' && <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />}
           </div>
         </nav>
