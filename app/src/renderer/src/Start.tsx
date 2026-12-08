@@ -13,18 +13,31 @@ import { ExaltedBanner } from './Author'
 import { t, tn } from './i18n'
 
 /**
- * Pictures chosen for a character by hand, where the automatic choice would take one with writing on it or a strip of
- * small figures: the subject's name → a piece of the picture's address (it must be one of its mods' pictures).
+ * Pictures chosen for a subject by hand (2026-12, from every picture of its mods): the one that shows the character or
+ * group best, without writing over it, and moving where there is one (Valkia). The subject's name → a piece of the
+ * picture's address; it must be a picture of one of its mods or of a mod its lists load or recommend (the Beastmen's
+ * own mod has only small icons).
  */
 const PORTRAITS: Record<string, string> = {
   Alarielle: 'Alarielle_placeholder_1.png',
-  'Miao Ying': 'LKG1YP1CTQG18TY0WI',
+  // Westluo's Pleasure Princess: Miao Ying casting lightning, corrupted.
+  'Miao Ying': '47E1BE3ED498D5AFC5B53F96934902C4C78DA9A3',
   Morathi: 'imgpile.com/images/97eRCS',
   // Azazel's Realm: Azazel with Miao Ying – his, not Katarin's.
   Azazel: 'a1fd0ee81353830ea0f07a557bdcce2e',
+  // Azazel's Realm: the daemons of Slaanesh together.
+  'Daemons of Slaanesh': 'e5e03e4f2711811280642e2a50877175',
   Katarin: '297-1764871844-508578158',
+  Sigvald: 'sigvalda_body1',
   'Valkia the Bloody': 'imgpile.com/images/TvTXTo',
-  'Fay Enchantress': '93-1683881951-175562506'
+  Drycha: '20240922152453_1',
+  'Fay Enchantress': '93-1683881951-175562506',
+  // Marks of the Wild (in the Beastmen's list): a herd of Beastmen.
+  Beastmen: '2902530AAF770C161377BA33D6DB7AA1A3AFF90D',
+  'Elspeth von Draken': 'F706DA9D20A00490EE9C1CA9883DD8CC9A952FA',
+  Khalida: '43D0FC80D1BB911EE5AEE2FF79550D035DBA870C',
+  Neferata: '406-1792273843-1757197256',
+  'Repanse de Lyonesse': '191-1710457577-1937828710'
 }
 
 const loaded = new Map<string, Promise<{ w: number; h: number } | null>>()
@@ -88,7 +101,9 @@ export function Pic({ urls, className, letter, first }: { urls: string[]; classN
 export function subjectPictures(data: ReturnType<typeof useData>, s: Subject): string[] & { chosen?: boolean } {
   const urls = bigImages(s.coverMods.map((id) => data.index.mods.get(id)))
   const pick = PORTRAITS[s.name]
-  const hit = pick ? urls.find((u) => u.includes(pick)) : undefined
+  const inLists = () => bigImages([...new Set(s.presets.flatMap((p) => [...p.entries, ...(p.recommends ?? [])].map((e) => (e.target && 'mod' in e.target ? e.target.mod : ''))))]
+    .map((id) => data.index.mods.get(id)))
+  const hit = pick ? urls.find((u) => u.includes(pick)) ?? inLists().find((u) => u.includes(pick)) : undefined
   return hit ? Object.assign([hit, ...urls.filter((u) => u !== hit)], { chosen: true }) : urls
 }
 
