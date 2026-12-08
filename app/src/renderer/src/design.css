@@ -429,13 +429,13 @@ code { background: var(--panel-2); border-radius: 4px; }
 .author-view .author-box h3 { margin-top: 0; }
 .author-view .author-row { border-bottom: 1px solid var(--line-soft); padding: 8px 0; }
 /* Settings → Look: the default card in Steel & Ember */
-.look-preview:not(.slaanesh):not(.exalted) { background: #0b0d10; border-color: #232a33; }
-.look-preview:not(.slaanesh):not(.exalted) .lp-bar { background: #11151a; }
-.look-preview:not(.slaanesh):not(.exalted) .lp-title, .look-preview:not(.slaanesh):not(.exalted) .lp-head { font-family: 'Barlow', 'Segoe UI', sans-serif; font-size: 13px; color: #e4e8ec; }
-.look-preview:not(.slaanesh):not(.exalted) .lp-play { background: #d07a2e; color: #1a0f05; }
-.look-preview:not(.slaanesh):not(.exalted) .lp-line { background: #232a33; }
-.look-preview:not(.slaanesh):not(.exalted) .lp-cards i { border-color: #232a33; background: linear-gradient(#171c22 66%, #11151a 66%); }
-.look-preview:not(.slaanesh):not(.exalted) .lp-cards i.hot { border-color: #e0893a; }
+.look-preview.bronze { background: #0b0d10; border-color: #232a33; }
+.look-preview.bronze .lp-bar { background: #11151a; }
+.look-preview.bronze .lp-title, .look-preview.bronze .lp-head { font-family: 'Barlow', 'Segoe UI', sans-serif; font-size: 13px; color: #e4e8ec; }
+.look-preview.bronze .lp-play { background: #d07a2e; color: #1a0f05; }
+.look-preview.bronze .lp-line { background: #232a33; }
+.look-preview.bronze .lp-cards i { border-color: #232a33; background: linear-gradient(#171c22 66%, #11151a 66%); }
+.look-preview.bronze .lp-cards i.hot { border-color: #e0893a; }
 .look-choice { border-radius: 10px !important; }
 .look-choice.on { box-shadow: inset 0 0 0 1.5px var(--accent); border-color: transparent !important; }
 /* Exalted: the author's seal and name in the title bar */
@@ -516,6 +516,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 .start-head { display: flex; align-items: center; gap: 14px; margin: 16px 0 2px; }
 .start-head h2 { font-size: 28px; margin: 0; }
 .start-search { width: 280px; position: relative; }
+.start-search .play-with-results { left: auto !important; right: 0; }
 .start-head .import { margin-left: auto; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
 .start-head .import .ico { color: var(--accent); font-size: 16px; }
 /* The main column fills the page: tiles share their row's width, the wall takes the height that is left. */

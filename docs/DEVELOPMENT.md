@@ -143,7 +143,12 @@ community contributions. App UI and catalog texts are English.
     a field (draft in userData/translations/draft-<lang>.json); Send goes to the relay (`/translation`, texts whose
     {placeholders} differ are dropped) → issue labelled `translation`; a maintainer's `accepted` makes
     apply-contribution.yml merge it into `translations/<lang>.json` (`curator/translations.py`, later sends replace texts).
-  - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default) or Slaanesh, per PC in localStorage `look`, set on
+  - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default, now Steel & Ember), Slaanesh, Exalted (authors) or a faction look
+    (`skins.css`, mocks/bold1–bold7: Khorne – chamfered corners and red heading shields; Avelorn – elven arches; Grand Cathay – red lacquer,
+    gold frames, a jade Play; Kislev – frost glass and icicles; Parchment – a light book page with framed pictures and a wax-seal Play), each
+    with the faction's mark from the player's `data/ui.pack` (`wh3lmm://game/<look>-icon`, `GAME_ICONS` in `main/index.ts`; `<html
+    data-skin-icon="game">` once loaded, no mark without the game) in the title bar, before the start page's heading and as a faint
+    watermark. Per PC in localStorage `look`, set on
     `<html data-theme>` before the first render (`main.tsx`); the Slaanesh look is a second set of tokens plus ornaments in
     `styles.css` (`:root[data-theme="slaanesh"]`), a few headings in Play in the theme's voice (`useLook`; instructions stay
     plain), and pictures from Slaanesh mods picked by the maintainer (`BANNERS`/`CORNERS`: mod id + a piece of the image

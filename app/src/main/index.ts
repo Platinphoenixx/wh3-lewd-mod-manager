@@ -382,18 +382,30 @@ async function workshopPreview(id: string): Promise<Response> {
   return new Response(null, { status: 404 })
 }
 
-// wh3lmm://game/slaanesh-icon serves the game's own Slaanesh mark for the Slaanesh look, read from the player's ui.pack
-// (nothing of the game is shipped with the app); without the game the look keeps its own rosette.
-const SLAANESH_ICON = 'ui/flags/wh3_main_sla_seducers_of_slaanesh/mon_icon.png'
-let slaaneshIcon: Promise<Buffer | null> | null = null
+// wh3lmm://game/<look>-icon serves the game's own faction mark for a look (Slaanesh, Khorne, Kislev, …), read from the
+// player's ui.pack (nothing of the game is shipped with the app); without the game a look keeps its drawn mark or none.
+const GAME_ICONS: Record<string, string> = {
+  'slaanesh-icon': 'ui/flags/wh3_main_sla_seducers_of_slaanesh/mon_icon.png',
+  'khorne-icon': 'ui/flags/wh3_dlc20_chs_valkia/mon_icon.png',
+  'avelorn-icon': 'ui/flags/wh2_main_hef_avelorn/mon_icon.png',
+  'cathay-icon': 'ui/flags/wh3_main_cth_the_northern_provinces/mon_icon.png',
+  'kislev-icon': 'ui/flags/wh3_main_ksl_the_ice_court/mon_icon.png',
+  'parchment-icon': 'ui/flags/wh_main_emp_empire/mon_icon.png'
+}
+const gameIcons = new Map<string, Promise<Buffer | null>>()
 async function gameIcon(name: string): Promise<Response> {
-  if (name !== 'slaanesh-icon') return new Response(null, { status: 404 })
-  slaaneshIcon ??= (async () => {
-    const game = (lastScan ?? (await currentScan())).gamePath
-    return game ? readPackFile(join(game, 'data', 'ui.pack'), SLAANESH_ICON).catch(() => null) : null
-  })()
-  const png = await slaaneshIcon
-  if (!png) slaaneshIcon = null // try again once the game is found
+  const file = GAME_ICONS[name]
+  if (!file) return new Response(null, { status: 404 })
+  let read = gameIcons.get(name)
+  if (!read) {
+    read = (async () => {
+      const game = (lastScan ?? (await currentScan())).gamePath
+      return game ? readPackFile(join(game, 'data', 'ui.pack'), file).catch(() => null) : null
+    })()
+    gameIcons.set(name, read)
+  }
+  const png = await read
+  if (!png) gameIcons.delete(name) // try again once the game is found
   return png ? new Response(new Uint8Array(png), { headers: { 'content-type': 'image/png', 'access-control-allow-origin': '*' } }) : new Response(null, { status: 404 })
 }
 

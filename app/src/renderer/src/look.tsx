@@ -5,19 +5,24 @@ import { useExaltedPreview } from './Author'
 import { t, tn } from './i18n'
 
 /**
- * The app's look (mocks/g1–g8): Bronze, the default, or Slaanesh – rose and lilac, ornaments, a few headings in the
- * theme's voice and pictures from Slaanesh mods. Kept per PC in the app's own storage and set on <html data-theme>
- * before the first render (main.tsx), so the app never flashes the other look.
+ * The app's look (mocks/g1–g8, sk1–sk8, bold1–bold7): Steel & Ember, the default ("bronze" in storage), Slaanesh – rose
+ * and lilac, ornaments, a few headings in the theme's voice and pictures from Slaanesh mods –, Exalted for mod authors, and
+ * the faction skins Khorne, Avelorn, Grand Cathay, Kislev and Parchment, each with its own shapes and the faction's mark
+ * from the game. Kept per PC in the app's own storage and set on <html data-theme> before the first render (main.tsx),
+ * so the app never flashes the other look.
  */
-export type Look = 'bronze' | 'slaanesh' | 'exalted'
+export const SKINS = ['khorne', 'avelorn', 'cathay', 'kislev', 'parchment'] as const
+export type Skin = (typeof SKINS)[number]
+export type Look = 'bronze' | 'slaanesh' | 'exalted' | Skin
+const LOOKS: readonly Look[] = ['bronze', 'slaanesh', 'exalted', ...SKINS]
 const KEY = 'look'
 const OFFERED = 'lookOffered'
 const EVENT = 'wh3lmm-look'
 
 export function readLook(): Look {
   try {
-    const v = localStorage.getItem(KEY)
-    return v === 'slaanesh' || v === 'exalted' ? v : 'bronze'
+    const v = localStorage.getItem(KEY) as Look | null
+    return v && LOOKS.includes(v) ? v : 'bronze'
   } catch {
     return 'bronze'
   }
@@ -39,13 +44,41 @@ function probeIcon(): void {
   img.src = SLAANESH_ICON
 }
 
+/**
+ * A faction skin's mark (Valkia's wings, Avelorn's heart, Cathay's dragon, the Ice Court's star, the Empire's griffin),
+ * read from the player's ui.pack like the Slaanesh mark. Once it loaded, <html data-skin-icon="game"> shows it in the
+ * title bar, before the start page's heading and as a faint watermark (skins.css); without the game the skin has none.
+ */
+const skinIcons = new Map<Skin, boolean>()
+function showSkinIcon(look: Look): void {
+  const root = document.documentElement
+  const skin = (SKINS as readonly string[]).includes(look) ? (look as Skin) : null
+  if (!skin) {
+    root.style.removeProperty('--skin-icon')
+    delete root.dataset.skinIcon
+    return
+  }
+  const url = `wh3lmm://game/${skin}-icon`
+  const set = () => {
+    if (readLook() !== skin) return
+    root.style.setProperty('--skin-icon', `url("${url}")`)
+    root.dataset.skinIcon = 'game'
+  }
+  delete root.dataset.skinIcon
+  if (skinIcons.get(skin)) return set()
+  const img = new Image()
+  img.onload = () => { skinIcons.set(skin, true); set() }
+  img.src = url
+}
+
 /** The look's mark: the game's Slaanesh icon, or the rosette when the game is not found. */
 export const SlaMark = () => <i className="sla-mark" aria-hidden="true" />
 
 export function applyLook(look: Look = readLook()): void {
   probeIcon()
-  if (look === 'slaanesh' || look === 'exalted') document.documentElement.dataset.theme = look
-  else delete document.documentElement.dataset.theme
+  if (look === 'bronze') delete document.documentElement.dataset.theme
+  else document.documentElement.dataset.theme = look
+  showSkinIcon(look)
 }
 
 export function setLook(look: Look): void {
@@ -123,12 +156,13 @@ export function LookBanner() {
   )
 }
 
-/** Small drawn previews of both looks for the settings and the one-time question (no screenshots, no pictures). */
+/** Small drawn previews of the looks for the settings and the one-time question (no screenshots, no pictures). */
 export function LookPreview({ look }: { look: Look }) {
   const s = look === 'slaanesh'
+  const skin = (SKINS as readonly string[]).includes(look)
   return (
     <div className={`look-preview ${look}`}>
-      <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'exalted' && <span className="lp-ex"> {t('Exalted')}</span>}</span><span className="lp-play">▶ {t('Play')}</span></div>
+      <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}{skin && <i className="lp-mark" aria-hidden="true" style={{ backgroundImage: `url("wh3lmm://game/${look}-icon")` }} />}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'exalted' && <span className="lp-ex"> {t('Exalted')}</span>}</span><span className="lp-play">▶ {t('Play')}</span></div>
       <div className="lp-line" />
       <div className="lp-body">
         <div className="lp-head">{s ? <><SlaMark /> {t('Who will you indulge as?')}</> : look === 'exalted' ? t('Your mods') : t('Who do you want to play?')}</div>
@@ -136,6 +170,15 @@ export function LookPreview({ look }: { look: Look }) {
       </div>
     </div>
   )
+}
+
+/** The name and a few words for each look in Settings. */
+const SKIN_LABEL: Record<Skin, [string, string]> = {
+  khorne: ['Khorne', '(brass and blood, hard edges)'],
+  avelorn: ['Avelorn', '(forest and gold leaf, elven arches)'],
+  cathay: ['Grand Cathay', '(red lacquer, gold frames, jade)'],
+  kislev: ['Kislev', '(frost glass and icicles)'],
+  parchment: ['Parchment', '(a light page of a book)']
 }
 
 /** Asked once at the first start of 0.2.0 (and at a fresh install): try the new look? */
@@ -204,11 +247,11 @@ export function LookSetting() {
     <section>
       <h2>{t('Look of the app')}</h2>
       <div className="look-choices settings">
-        {(data.author?.ok || data.maintainer || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)).map((l) => (
+        {([...(data.author?.ok || data.maintainer || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)), ...SKINS] as Look[]).map((l) => (
           <label key={l} className={`look-choice${look === l ? ' on' : ''}`}>
             <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
             <LookPreview look={l} />
-            <span>{l === 'bronze' ? <>{t('Steel & Ember')} <span className="muted small">{t('(default)')}</span></> : l === 'slaanesh' ? t('Slaanesh') : <>{t('Exalted')} <span className="muted small">{!data.author?.ok && data.maintainer ? t('(for mod authors: your banner, picture and works; as a maintainer you can try it as any author)') : t('(for mod authors: your banner, picture and works)')}</span></>}</span>
+            <span>{l === 'bronze' ? <>{t('Steel & Ember')} <span className="muted small">{t('(default)')}</span></> : l === 'slaanesh' ? t('Slaanesh') : l !== 'exalted' ? <>{t(SKIN_LABEL[l][0])} <span className="muted small">{t(SKIN_LABEL[l][1])}</span></> : <>{t('Exalted')} <span className="muted small">{!data.author?.ok && data.maintainer ? t('(for mod authors: your banner, picture and works; as a maintainer you can try it as any author)') : t('(for mod authors: your banner, picture and works)')}</span></>}</span>
           </label>
         ))}
       </div>
@@ -217,7 +260,7 @@ export function LookSetting() {
         <input type="checkbox" checked={data.blurImages} onChange={(e) => data.setBlurImages(e.target.checked)} />
         {t('Blur images')} <span className="muted small">{t('(for screenshots and streams)')}</span>
       </label>
-      <p className="small muted">{t('Changes colours, ornaments, a few headings and pictures. Nothing else.')}</p>
+      <p className="small muted">{t("Changes colours, shapes, ornaments, a few headings and pictures (the faction looks show the faction's mark from your game). Nothing else.")}</p>
       {pics.length > 0 && (
         <p className="small muted">
           {t("Pictures in the Slaanesh look, from the mods' own pages:")}{' '}

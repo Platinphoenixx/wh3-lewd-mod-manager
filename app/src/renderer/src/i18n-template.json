@@ -16,6 +16,12 @@
   "({off} of its mods off, {added} added)": [
    "ImportDialog.tsx"
   ],
+  "(a light page of a book)": [
+   "look.tsx"
+  ],
+  "(brass and blood, hard edges)": [
+   "look.tsx"
+  ],
   "(default)": [
    "look.tsx"
   ],
@@ -28,8 +34,17 @@
   "(for screenshots and streams)": [
    "look.tsx"
   ],
+  "(forest and gold leaf, elven arches)": [
+   "look.tsx"
+  ],
+  "(frost glass and icicles)": [
+   "look.tsx"
+  ],
   "(installed as {pack})": [
    "InstallPanel.tsx"
+  ],
+  "(red lacquer, gold frames, jade)": [
+   "look.tsx"
   ],
   "{a} and {b} (and {n} more) models": [
    "shared/suggest.ts"
@@ -907,6 +922,9 @@
   "auto": [
    "ProfileEditor.tsx"
   ],
+  "Avelorn": [
+   "look.tsx"
+  ],
   "Back": [
    "PlayView.tsx",
    "Translate.tsx"
@@ -1052,7 +1070,7 @@
   "Change…": [
    "Author.tsx"
   ],
-  "Changes colours, ornaments, a few headings and pictures. Nothing else.": [
+  "Changes colours, shapes, ornaments, a few headings and pictures (the faction looks show the faction's mark from your game). Nothing else.": [
    "look.tsx"
   ],
   "Changes game data and is older than the last major game update.": [
@@ -1862,6 +1880,9 @@
   "Got it working?": [
    "PlayWith.tsx"
   ],
+  "Grand Cathay": [
+   "look.tsx"
+  ],
   "green = not in the base list": [
    "ReviewView.tsx"
   ],
@@ -2255,9 +2276,15 @@
   "Key for {names}, shown only once:": [
    "Author.tsx"
   ],
+  "Khorne": [
+   "look.tsx"
+  ],
   "Kind": [
    "CatalogView.tsx",
    "ContributeDialog.tsx"
+  ],
+  "Kislev": [
+   "look.tsx"
   ],
   "known and harmless": [
    "InstallView.tsx"
@@ -3343,6 +3370,9 @@
   ],
   "Packs the catalog does not know": [
    "ReviewView.tsx"
+  ],
+  "Parchment": [
+   "look.tsx"
   ],
   "partly installed": [
    "InstallPanel.tsx"
