@@ -13,31 +13,39 @@ import { ExaltedBanner, FeaturedSetup } from './Author'
 import { t, tn } from './i18n'
 
 /**
- * Pictures chosen for a subject by hand (2026-12, from every picture of its mods): the one that shows the character or
- * group best, without writing over it, and moving where there is one (Valkia). The subject's name → a piece of the
- * picture's address; it must be a picture of one of its mods or of a mod its lists load or recommend (the Beastmen's
- * own mod has only small icons).
+ * The picture of every start-page subject, picked by the maintainer (2026-12-09) from all pictures of its mods: the
+ * subject's name → a piece of the picture's address. It must be a picture of one of its mods or of a mod its lists load
+ * or recommend (the Beastmen's own mod has only small icons); a subject not named here takes the first that fits.
  */
 const PORTRAITS: Record<string, string> = {
-  Alarielle: 'Alarielle_placeholder_1.png',
-  // Westluo's Pleasure Princess: Miao Ying casting lightning, corrupted.
-  'Miao Ying': '47E1BE3ED498D5AFC5B53F96934902C4C78DA9A3',
-  Morathi: 'imgpile.com/images/97eRCS',
-  // Azazel's Realm: Azazel with Miao Ying – his, not Katarin's.
-  Azazel: 'a1fd0ee81353830ea0f07a557bdcce2e',
-  // Azazel's Realm: the daemons of Slaanesh together.
-  'Daemons of Slaanesh': 'e5e03e4f2711811280642e2a50877175',
-  Katarin: '297-1764871844-508578158',
-  Sigvald: 'sigvalda_body1',
-  'Valkia the Bloody': 'imgpile.com/images/TvTXTo',
-  Drycha: '20240922152453_1',
-  'Fay Enchantress': '93-1683881951-175562506',
-  // Marks of the Wild (in the Beastmen's list): a herd of Beastmen.
+  Alarielle: 'Alarielle_placeholder_1.png.68f02e2befdb95d2',
+  'Miao Ying': 'miao_5_alt-min.png.56cb4dac091e47545df475f2d',
+  Katarin: 'TkTxYi.png',
+  Morathi: 'Tqeroc.png',
+  Azazel: '1.png.a1fd0ee81353830ea0f07a557bdcce2e.png',
+  'Daemons of Slaanesh': '8.png.e5e03e4f2711811280642e2a50877175.png',
+  Sigvald: 'siggy_109213630_1.jpg.838f2bd5a4db5f4b1a36fa',
+  "Lin's Corrupted Ascension": 'LKG1YP1CTQG18TY0WI.jpg.c13bf95b0b6d693c37d95',
+  Imrik: 'E41B84E987453319B09A4398C363834773F9A708',
+  'Valkia the Bloody': 'biSkbr.png',
+  Drycha: 'Lin_Corruption_Drycha.png.bd0fa3687749d7db75',
+  'Fay Enchantress': 'Lin_Corruption_Fay.png.0c57a77cb43e73a3673a6',
+  "Khalida's corruption": 'khalida_corruption.png.30102025c8154b777adb1',
   Beastmen: '2902530AAF770C161377BA33D6DB7AA1A3AFF90D',
-  'Elspeth von Draken': 'F706DA9D20A00490EE9C1CA9883DD8CC9A952FA',
+  Greenskins: 'emp.thumb.png.36357f627dd8ea86f886e990ee325e',
+  'Aranessa Saltspite': '342-1777826926-1626449697.png',
+  'Elspeth von Draken': 'F706DA9D20A00490EE9C1CA9883DD8CC9A952FA9',
+  Hellebron: '197-1714589760-2126139214.png',
+  'Isabella von Carstein': 'CCE624A3A7EB02C64ECDB8E0160C8B597EE942D3',
+  'Karl Franz': 'B76A1A1659024C2EB165C3857CF6E95718EF33C3',
   Khalida: '43D0FC80D1BB911EE5AEE2FF79550D035DBA870C',
-  Neferata: '406-1792273843-1757197256',
-  'Repanse de Lyonesse': '191-1710457577-1937828710'
+  Malekith: '196-1712526877-1731118023.png',
+  Nagash: 'EC1941D4CFB1E6723D0F4AF1461AFD53E428AB83',
+  Neferata: '406-1792273843-1757197256.jpg',
+  'Repanse de Lyonesse': '191-1710457577-1937828710.png',
+  'Sisters of Twilight': '5F3CA43A8CA0189D1C2188FEEBFBB168BCD7A34F',
+  Teclis: 'Screenshot2025-09-01080200.jpg.ad91c5fb96955',
+  'Vilitch the Curseling': '107-1687319034-1136118841.png'
 }
 
 const loaded = new Map<string, Promise<{ w: number; h: number } | null>>()

@@ -15,8 +15,8 @@ community contributions. App UI and catalog texts are English.
     (`TitleBar.tsx`, frameless window), most views in three columns (list · the picked item · details).
     Pictures go through `Pic` (`renderer/src/Start.tsx`): never larger than they are – of a subject's pictures the first
     that fills the frame, else the biggest at its own size on a blur of itself; `PORTRAITS` names a hand-picked one per
-    subject (2026-12, chosen from all of its mods' pictures: the character without writing over it, moving where there is
-    one – Valkia's); it may come from a mod the subject's lists load or recommend (the Beastmen's herd from Marks of the Wild).
+    start-page subject (picked by the maintainer 2026-12-09 from all of its mods' pictures); it may come from a mod the
+    subject's lists load or recommend (the Beastmen's herd from Marks of the Wild).
   - Start (`renderer/src/Start.tsx`): Continue (the playset played last, ▶ Play opens it and starts it once through
     sessionStorage `playNow`, or Install when something is missing), Import Modlist above the tiles, and "Who will you
     play?" by how much lewd content a subject's lists bring (`Subject.depth`, `depthOf` in `setups.ts`, checked in
