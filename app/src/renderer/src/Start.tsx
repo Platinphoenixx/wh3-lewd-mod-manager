@@ -8,7 +8,8 @@ import { useData } from './data'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
 import { OtherApps } from './OtherApps'
-import { useLook } from './look'
+import { LookBanner, useLook } from './look'
+import { ExaltedBanner } from './Author'
 import { t, tn } from './i18n'
 
 /**
@@ -197,7 +198,18 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
         {q ? found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>
           : <div className="wall">{half('faction')}<div className="wall-mid"><i /></div>{half('looks')}</div>}
       </div>
+      {slaanesh && <LookBanner />}
       <aside className="start-side">
+        {data.exalted && (
+          <div className="start-exalted">
+            <ExaltedBanner author={data.exalted} width={72} />
+            <div className="tx">
+              <b>{data.exalted.name}</b>
+              <small>{t('Exalted')}</small>
+              {data.exalted.id && <a onClick={() => data.openAuthor(data.exalted!.id!)}>{t('Your page')} ›</a>}
+            </div>
+          </div>
+        )}
         {mine.length > 0 && (
           <section>
             <h3 className="fd">{t('Your playsets')}</h3>

@@ -449,7 +449,8 @@ export function App() {
   const data: AppData = {
     catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, maintainerUser, openAuthor: setOpenAuthorId
+    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, maintainerUser, openAuthor: setOpenAuthorId,
+    exalted: look === 'exalted' ? exalted : null
   }
 
   return (

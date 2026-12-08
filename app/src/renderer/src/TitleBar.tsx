@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import appIcon from './assets/wh3lmm-icon.png'
 import { t } from './i18n'
+import { SlaMark, useLook } from './look'
 
 /**
  * The window has no system frame (main/index.ts): this bar is where it is dragged, double-clicked to maximize, and
@@ -13,10 +14,13 @@ export function TitleBar({ who }: { who?: React.ReactNode }) {
     void window.api.winIsMax().then(setMax)
     return window.api.onWinMax(setMax)
   }, [])
+  // Slaanesh: the game's Slaanesh mark (or the rosette) and the look's motto instead of the app's icon.
+  const slaanesh = useLook() === 'slaanesh'
   return (
     <div className="titlebar" onDoubleClick={() => void window.api.winToggleMax()}>
-      <img className="tb-icon" src={appIcon} alt="" />
+      {slaanesh ? <SlaMark /> : <img className="tb-icon" src={appIcon} alt="" />}
       {who ? <span className="tb-who">{who}</span> : <span className="tb-name">WH3 Lewd Mod Manager</span>}
+      {slaanesh && !who && <span className="tb-motto">{t('Excess in all things')}</span>}
       <div className="tb-buttons" onDoubleClick={(e) => e.stopPropagation()}>
         <button title={t('Minimize')} onClick={() => void window.api.winMinimize()}>
           <svg viewBox="0 0 10 10"><path d="M1 5.5h8" /></svg>

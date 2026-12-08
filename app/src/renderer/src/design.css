@@ -26,13 +26,13 @@
   --art-sat: .9;
 }
 :root[data-theme="exalted"] {
-  --bg: #0f0e0c; --panel: #171512; --panel-2: #1f1c18; --hover: #29251f;
-  --line: #34302a; --line-soft: #24211c; --edge: rgba(242, 212, 138, .09);
-  --text: #efe6d2; --text-2: #cfc3a8; --muted: #8f846f;
-  --accent: #d9b25c; --accent-2: #f2d48a; --on-accent: #1b1206; --link: #f2d48a;
-  --prim: var(--ex-color, #8e1f3a); --prim-2: color-mix(in srgb, var(--ex-color, #8e1f3a) 75%, #fff 20%); --on-prim: #f6e7c1;
-  --glow: color-mix(in srgb, var(--ex-color, #8e1f3a) 45%, transparent); --sel: rgba(217, 178, 92, .12);
-  --art-sat: .7;
+  /* steel and gold (mocks/sk5, sk8): neutral dark steel, gold for what matters, the author's colour only as a glow */
+  --bg: #0b0c0e; --panel: #14161a; --panel-2: #1b1e23; --hover: #22262c;
+  --line: #2c3037; --line-soft: #1e2126; --edge: rgba(230, 210, 160, .10);
+  --text: #ecebe7; --text-2: #c9c7c1; --muted: #8b8d93;
+  --accent: #e2bd62; --accent-2: #f3d98f; --on-accent: #17120a; --link: #e8c776;
+  --prim: #d6a940; --prim-2: #f6dc92; --on-prim: #17120a; --glow: rgba(226, 189, 98, .25); --sel: rgba(226, 189, 98, .12);
+  --art-sat: .8;
 }
 
 body { font-family: var(--fb); font-size: 14px; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
@@ -595,3 +595,77 @@ code { background: var(--panel-2); border-radius: 4px; }
 .cpage-side .facts span:nth-child(odd) { color: var(--muted); }
 .cpage-side .facts span:nth-child(even) { color: var(--text-2); }
 .cpage-side .callout { margin-top: 16px; }
+
+/* ── Slaanesh: the flair of the old look in the new layout (mocks/sk1, sk2) ─────────────────────────────────────────
+   Silk behind everything, the game's Slaanesh mark (or the rosette) and the motto in the title bar, the Daemonettes
+   banner over the top of the start page (LookBanner), headings with the mark and a fading line, a rose glow. */
+:root[data-theme="slaanesh"] body { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20900%20700%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-40%20640%20C%20180%20520%2C%20260%20700%2C%20470%20560%20S%20760%20360%2C%20940%20470%27%20stroke%3D%27%23e46aae%27%20stroke-opacity%3D%27.09%27%20stroke-width%3D%272%27/%3E%3Cpath%20d%3D%27M-40%20600%20C%20160%20470%2C%20300%20660%2C%20500%20520%20S%20770%20300%2C%20940%20400%27%20stroke%3D%27%23b490e6%27%20stroke-opacity%3D%27.08%27%20stroke-width%3D%271.5%27/%3E%3Cpath%20d%3D%27M-40%20680%20C%20220%20580%2C%20320%20720%2C%20520%20610%20S%20800%20430%2C%20940%20540%27%20stroke%3D%27%23f6b3d9%27%20stroke-opacity%3D%27.06%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M120%20700%20C%20260%20600%2C%20420%20640%2C%20560%20500%20S%20760%20240%2C%20900%20260%27%20stroke%3D%27%23e46aae%27%20stroke-opacity%3D%27.05%27%20stroke-width%3D%276%27/%3E%3C/svg%3E") center / cover fixed, radial-gradient(1200px 520px at 50% -180px, rgba(228, 106, 174, .14), transparent 70%), var(--bg); }
+:root[data-theme="slaanesh"] .titlebar, :root[data-theme="slaanesh"] .menu { background: linear-gradient(180deg, #221628, #1b1320); }
+:root[data-theme="slaanesh"] .titlebar { height: 40px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #e46aae 25%, #b490e6 75%, transparent) 1; }
+.titlebar .sla-mark { width: 24px; height: 24px; flex: none; vertical-align: 0; }
+:root[data-theme="slaanesh"] .titlebar .tb-name { font-style: italic; font-size: 17px; background: linear-gradient(90deg, #f6c6e2, #e46aae 45%, #b490e6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.titlebar .tb-motto { font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
+:root[data-theme="slaanesh"] .menu > button.m.on::before { background: linear-gradient(90deg, #e46aae, #b490e6); box-shadow: 0 0 14px rgba(228, 106, 174, .7); }
+:root[data-theme="slaanesh"] .btn.primary { background: linear-gradient(135deg, #ee86c0, #e46aae 45%, #b06fd8); box-shadow: 0 0 0 1px rgba(255, 210, 235, .12) inset, 0 4px 22px rgba(228, 106, 174, .45); }
+.start { position: relative; }
+.start > .look-banner { left: 0; right: 0; width: auto; height: 430px; opacity: .7; z-index: 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .75) 40%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .75) 40%, transparent 100%); }
+.start > .look-banner-tint { display: none; }
+.start > .look-credit { top: 2px; right: 412px; font-size: 11px; }
+.start > .start-main, .start > .start-side { position: relative; z-index: 1; }
+:root[data-theme="slaanesh"] .cont-card { background: color-mix(in srgb, var(--panel) 62%, transparent); backdrop-filter: blur(6px); box-shadow: inset 0 0 0 1px rgba(240, 166, 207, .25), 0 0 30px rgba(228, 106, 174, .12); }
+:root[data-theme="slaanesh"] .start-row { background: color-mix(in srgb, var(--panel) 85%, transparent); }
+:root[data-theme="slaanesh"] .start-head h2, :root[data-theme="slaanesh"] .tier-head, :root[data-theme="slaanesh"] .start-side h3, :root[data-theme="slaanesh"] .comm-head h3 { display: flex; align-items: center; gap: 10px; }
+:root[data-theme="slaanesh"] .start-head h2::before, :root[data-theme="slaanesh"] .tier-head::before, :root[data-theme="slaanesh"] .start-side h3::before { content: ''; flex: 0 0 18px; height: 18px; background: var(--rosette) center / contain no-repeat; }
+:root[data-theme="slaanesh"][data-sla-icon="game"] .start-head h2::before, :root[data-theme="slaanesh"][data-sla-icon="game"] .tier-head::before, :root[data-theme="slaanesh"][data-sla-icon="game"] .start-side h3::before {
+  background: linear-gradient(135deg, #f6c6e2, #e46aae 55%, #b490e6); -webkit-mask: var(--sla-icon) center / contain no-repeat; mask: var(--sla-icon) center / contain no-repeat; flex-basis: 22px; height: 22px; }
+:root[data-theme="slaanesh"] .tier-head::after, :root[data-theme="slaanesh"] .start-side h3::after { content: ''; flex: 1; height: 1px; max-width: 320px; background: linear-gradient(90deg, rgba(228, 106, 174, .6), rgba(180, 144, 230, .25), transparent); }
+:root[data-theme="slaanesh"] .who { transition: transform .2s; }
+:root[data-theme="slaanesh"] .who:hover { transform: translateY(-3px); }
+:root[data-theme="slaanesh"] .who:hover .pic { box-shadow: 0 0 0 1px rgba(240, 166, 207, .7), 0 10px 34px rgba(228, 106, 174, .35); }
+:root[data-theme="slaanesh"] .wall-mid i { background: linear-gradient(180deg, #f6c6e2, #e46aae 50%, #b490e6); }
+
+/* ── Exalted: steel and gold (mocks/sk5, sk8) ──────────────────────────────────────────────────────────────────────
+   Their works stay behind the content (ExaltedGallery is fixed, so the content gets its own layer), the author's colour
+   as a glow at the top, gold headings with a diamond and a fading rule, steel cards with a gold edge and rivets. */
+:root[data-theme="exalted"] main, :root[data-theme="exalted"] .titlebar { position: relative; z-index: 1; }
+:root[data-theme="exalted"] body { background: radial-gradient(1400px 700px at 30% -20%, color-mix(in srgb, var(--ex-color, #8e1f3a) 22%, transparent), transparent 70%), var(--bg); }
+:root[data-theme="exalted"] .ex-gallery { opacity: .22; filter: grayscale(.6) blur(1px); }
+:root[data-theme="exalted"] .titlebar, :root[data-theme="exalted"] .menu { background: linear-gradient(180deg, #1c1f24, #121418); }
+:root[data-theme="exalted"] .titlebar { box-shadow: 0 1px 0 rgba(226, 189, 98, .55), 0 2px 0 #000; }
+:root[data-theme="exalted"] .menu { box-shadow: 0 -1px 0 rgba(226, 189, 98, .55), 0 -2px 0 #000; }
+:root[data-theme="exalted"] .menu > button.m { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; }
+:root[data-theme="exalted"] .menu > button.m.on { color: var(--accent-2); }
+:root[data-theme="exalted"] .menu > button.m.on::before { background: linear-gradient(90deg, transparent, var(--accent), transparent); box-shadow: 0 0 12px rgba(226, 189, 98, .6); }
+:root[data-theme="exalted"] .tier-head, :root[data-theme="exalted"] .start-side h3, :root[data-theme="exalted"] .start-head h2, :root[data-theme="exalted"] .comm-head h3 {
+  display: flex; align-items: center; gap: 12px; text-transform: uppercase; letter-spacing: .12em; font-size: 20px;
+  background: linear-gradient(180deg, #fbe7a8, #e2bd62 50%, #a77d2c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="exalted"] .tier-head::before, :root[data-theme="exalted"] .start-side h3::before { content: ''; width: 8px; height: 8px; transform: rotate(45deg); background: var(--accent); box-shadow: 0 0 8px rgba(226, 189, 98, .7); flex: none; }
+:root[data-theme="exalted"] .tier-head::after, :root[data-theme="exalted"] .start-side h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(226, 189, 98, .7), rgba(226, 189, 98, .15) 60%, transparent); }
+:root[data-theme="exalted"] .cont-card, :root[data-theme="exalted"] .start-row, :root[data-theme="exalted"] .cpage .size, :root[data-theme="exalted"] .stage-sizes .size {
+  position: relative; background: linear-gradient(180deg, #1a1d22, #121418); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), inset 0 0 0 1px rgba(226, 189, 98, .18), 0 8px 24px rgba(0, 0, 0, .5); }
+:root[data-theme="exalted"] .cont-card::before { content: ''; position: absolute; inset: 6px; pointer-events: none;
+  background: radial-gradient(circle at 0 0, #c9a654 1.6px, transparent 2.2px), radial-gradient(circle at 100% 0, #c9a654 1.6px, transparent 2.2px),
+    radial-gradient(circle at 0 100%, #c9a654 1.6px, transparent 2.2px), radial-gradient(circle at 100% 100%, #c9a654 1.6px, transparent 2.2px); }
+:root[data-theme="exalted"] .btn.primary { background: linear-gradient(180deg, #f6dc92, #d6a940 55%, #9b7124); color: #17120a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 4px 18px rgba(226, 189, 98, .25); }
+:root[data-theme="exalted"] .btn:not(.primary) { background: linear-gradient(180deg, #23272d, #181b1f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), inset 0 0 0 1px #2e333a; }
+:root[data-theme="exalted"] .who .pic { box-shadow: 0 0 0 1px rgba(226, 189, 98, .25), 0 8px 22px rgba(0, 0, 0, .5); }
+:root[data-theme="exalted"] .who:hover .pic { box-shadow: 0 0 0 2px var(--accent), 0 8px 26px rgba(226, 189, 98, .25); }
+:root[data-theme="exalted"] .wall-mid i { background: linear-gradient(180deg, #fbe7a8, #e2bd62 50%, #a77d2c); }
+/* their war banner on the start page, over their playsets */
+.start-exalted { display: flex; align-items: flex-start; gap: 12px; margin: -14px 0 -12px; }
+:root[data-theme="exalted"] .start-side { gap: 14px; }
+.start-exalted .ex-banner { flex: none; }
+.start-exalted .tx { display: flex; flex-direction: column; gap: 1px; padding-top: 12px; min-width: 0; }
+.start-exalted b { font-family: var(--fd); font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.start-exalted small { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+.start-exalted a { font-size: 13px; margin-top: 3px; }
+/* the small Exalted preview in Settings follows steel and gold */
+.look-preview.exalted { background: #0b0c0e; border-color: #2c3037; }
+.look-preview.exalted .lp-bar { background: linear-gradient(180deg, #1c1f24, #121418); box-shadow: 0 1px 0 rgba(226, 189, 98, .55); }
+.look-preview.exalted .lp-name, .look-preview.exalted .lp-title { font-family: 'Barlow', 'Segoe UI', sans-serif; }
+.look-preview.exalted .lp-head { background: linear-gradient(180deg, #fbe7a8, #e2bd62 50%, #a77d2c); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0;
+  font-family: 'Barlow', 'Segoe UI', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
+.look-preview.exalted .lp-cards i { border: 1px solid rgba(226, 189, 98, .25); background: linear-gradient(#1a1d22 66%, #121418 66%); }
+.look-preview.exalted .lp-cards i.hot { border-color: #e2bd62; }
+.look-preview.slaanesh .lp-name, .look-preview.slaanesh .lp-head { font-family: 'Barlow', 'Segoe UI', sans-serif; }
