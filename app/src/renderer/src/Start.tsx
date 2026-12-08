@@ -93,13 +93,27 @@ const readStored = <T,>(key: string, fallback: T): T => {
   try { return JSON.parse(localStorage.getItem(key) ?? '') as T } catch { return fallback }
 }
 
+/** What each depth of the start page promises (setups.ts `depthOf`); translated where shown. */
+export const DEPTH_TITLE = {
+  full: 'Full Lewd Campaigns', story: 'Lewd Stories', faction: 'Lewd Factions', looks: 'Looks & Add-ons'
+}
+export const DEPTH_ONE = {
+  full: 'Full lewd campaign', story: 'Lewd story', faction: 'Lewd faction', looks: 'Looks & add-ons', none: 'No adult content yet'
+}
+export const DEPTH_LEAD = {
+  full: 'Several campaign mods working together: corruption stages, events, the lord changes as you play',
+  story: 'One mod gives one lord a lewd story of their own',
+  faction: 'A whole faction plays differently, as any of its lords',
+  looks: "The game's own campaign: new looks for the lord and the army, a few lewd events"
+}
+
 /**
- * The start page: the playset played last with ▶ PLAY, every character to start a new campaign with (themes, the
- * game's own campaign and bringing a list along in the same grid), and on the right the player's playsets, what the
- * community plays and the search.
+ * The start page: the playset played last with ▶ PLAY, Import Modlist, the characters by how much lewd content their
+ * lists bring – full campaigns as large tiles, single stories smaller, factions and the game's own lords as the two
+ * halves of a wall leading to pages of their own –, and on the right the player's playsets and what the community plays.
  */
 export function StartPage({ subjects, query, search, onSelect, onGroup }: {
-  subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onGroup(g: 'themes' | 'vanilla'): void
+  subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onGroup(g: 'faction' | 'looks'): void
 }) {
   const data = useData()
   const slaanesh = useLook() === 'slaanesh'
@@ -110,60 +124,75 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
-  // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with).
+  // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with); the two
+  // halves of the wall then give way to the lords and factions it found.
   const q = query.trim().toLowerCase()
   const hit = (s: Subject) => !q || s.name.toLowerCase().includes(q) || s.characters.some((c) => c.toLowerCase().includes(q)) || (s.alsoAs ?? []).some((c) => c.toLowerCase().includes(q))
-  const chars = subjects.filter((s) => s.kind === 'character' && !s.vanilla && hit(s))
-  const found = q ? subjects.filter((s) => (s.kind === 'theme' || s.vanilla) && hit(s)) : []
-  const themes = subjects.filter((s) => s.kind === 'theme')
-  const vanilla = subjects.filter((s) => s.vanilla)
+  const of = (d: Subject['depth']) => subjects.filter((s) => s.depth === d)
+  const found = q ? subjects.filter((s) => ['faction', 'looks', 'none'].includes(s.depth) && hit(s)) : []
   const community = useMemo(() => subjects.flatMap((s) => communityOf(s).slice(0, 3)).filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i)
     .sort((a, b) => voteScore(b.votes) - voteScore(a.votes)).slice(0, 4), [subjects])
   const subjectOf = (p: Preset) => subjects.find((s) => s.presets.includes(p))
+  // Every tile its own picture: one an earlier tile shows (Lin's Ascension and Miao Ying share her mod's) gives way.
+  const pics = useMemo(() => {
+    // The same picture in another size has another address (LoversLab's ".thumb", Steam's ?imw=): its file name counts.
+    const same = (u: string) => { const f = u.replace(/[?#].*$/, '').split('/').pop() ?? u; const stem = f.split('.')[0]; return stem.length >= 8 ? stem : u.replace(/[?#].*$/, '') }
+    const used = new Set<string>()
+    const out = new Map<string, { urls: string[]; chosen?: boolean }>()
+    for (const d of ['full', 'story', 'faction', 'looks', 'none']) for (const s of subjects.filter((x) => x.depth === d)) {
+      const all = subjectPictures(data, s)
+      const rest = all.filter((u) => !used.has(same(u)))
+      const urls = rest.length ? rest : all
+      out.set(s.key, { urls, chosen: urls[0] === all[0] && all.chosen })
+      if (urls[0]) used.add(same(urls[0]))
+    }
+    return out
+  }, [subjects, data])
+  const picOf = (s: Subject, letter?: string) => <Pic key={s.key} urls={pics.get(s.key)?.urls ?? []} first={pics.get(s.key)?.chosen} letter={letter} />
+  const sub = (s: Subject) => s.kind === 'character' ? tn(s.presets.length, '{n} playset', '{n} playsets')
+    : t('as {who}', { who: s.characters.slice(0, 3).join(', ') + (s.characters.length > 3 ? ' …' : '') })
+  const tile = (s: Subject, small?: string) => (
+    <div key={s.key} className="who" onClick={() => onSelect(s.key)}>
+      {picOf(s, s.name.slice(0, 1))}
+      <b>{s.name}</b>
+      <small>{small ?? sub(s)}</small>
+    </div>
+  )
+  const tier = (d: 'full' | 'story') => {
+    const list = of(d).filter(hit)
+    return list.length > 0 && (
+      <>
+        <div className="tier-head"><h3 className="fd">{t(DEPTH_TITLE[d])}</h3><span>{t(DEPTH_LEAD[d])}</span></div>
+        <div className={`who-grid ${d}`}>{list.map((s) => tile(s))}</div>
+      </>
+    )
+  }
+  const half = (g: 'faction' | 'looks') => {
+    const list = of(g)
+    const names = g === 'faction' ? list.map((s) => s.name).join(' · ') : tn(list.length, '{n} lord', '{n} lords')
+    return list.length > 0 && (
+      <div className={`half ${g}`} onClick={() => onGroup(g)}>
+        <div className="tiles">{list.slice(0, g === 'faction' ? 3 : 6).map((s) => picOf(s))}</div>
+        <div className="tx">
+          <h3 className="fd">{t(DEPTH_TITLE[g])}</h3>
+          <p>{names}<span className="go">{t('Show all')} ›</span></p>
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="start">
       <div className="start-main">
         {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
         <div className="start-head">
-          <h2 className="fd">{t('Start a new campaign')}</h2>
-          <span className="muted">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</span>
+          <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
+          <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
           <div className="start-search">{search}</div>
         </div>
-        <div className="who-grid">
-          {chars.map((s) => (
-            <div key={s.key} className="who" onClick={() => onSelect(s.key)}>
-              <Pic urls={subjectPictures(data, s)} first={subjectPictures(data, s).chosen} letter={s.name.slice(0, 1)} />
-              <b>{s.name}</b>
-              <small>{tn(s.presets.length, '{n} playset', '{n} playsets')}</small>
-            </div>
-          ))}
-          {found.map((s) => (
-            <div key={s.key} className="who" onClick={() => onSelect(s.key)}>
-              <Pic urls={subjectPictures(data, s)} first={subjectPictures(data, s).chosen} letter={s.name.slice(0, 1)} />
-              <b>{s.name}</b>
-              <small>{s.vanilla ? t("The game's own campaign") : t('Theme')}</small>
-            </div>
-          ))}
-          {!q && themes.length > 0 && (
-            <div className="who" onClick={() => onGroup('themes')}>
-              <Pic urls={subjectPictures(data, themes[0])} first={subjectPictures(data, themes[0]).chosen} letter="T" />
-              <b>{t('Themes')}</b>
-              <small>{themes.map((s) => s.name).slice(0, 3).join(', ')}{themes.length > 3 ? ' …' : ''}</small>
-            </div>
-          )}
-          {!q && vanilla.length > 0 && (
-            <div className="who" onClick={() => onGroup('vanilla')}>
-              <Pic urls={subjectPictures(data, vanilla[0])} first={subjectPictures(data, vanilla[0]).chosen} letter="G" />
-              <b>{t("The game's own campaign")}</b>
-              <small>{tn(vanilla.length, '{n} lord', '{n} lords')}</small>
-            </div>
-          )}
-          {!q && <div className="who alt" onClick={() => setImporting(true)}>
-            <div className="pic"><span className="pic-letter">⇪</span></div>
-            <b>{t('Bring your own list')}</b>
-            <small>{t('CA launcher, WH3 Mod Manager, .twmods')}</small>
-          </div>}
-        </div>
+        {tier('full')}
+        {tier('story')}
+        {q ? found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>
+          : <div className="wall">{half('faction')}<div className="wall-mid" />{half('looks')}</div>}
       </div>
       <aside className="start-side">
         {mine.length > 0 && (
@@ -231,10 +260,10 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   }
   return (
     <>
-      <div className="kicker">{t('Continue')}</div>
       <div className="cont-card">
         <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
         <div className="tx">
+          <div className="kicker">{t('Continue')}</div>
           <h2 className="fd">{profile.name}</h2>
           <div className="facts">
             {status && <span>{tn(status.n, '{n} mod', '{n} mods')}</span>}
@@ -256,14 +285,14 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   )
 }
 
-/** Themes, or the lords of the game's own campaign: the same tiles as the start page. */
-export function SubjectGrid({ title, subjects, onSelect, onBack }: { title: string; subjects: Subject[]; onSelect(key: string): void; onBack(): void }) {
+/** The factions, or the lords of the game's own campaign: the same tiles as the start page. */
+export function SubjectGrid({ title, lead, subjects, onSelect, onBack }: { title: string; lead?: string; subjects: Subject[]; onSelect(key: string): void; onBack(): void }) {
   const data = useData()
   return (
     <div className="start one">
       <div className="start-main">
         <div className="crumb"><a onClick={onBack}>← {t('Start')}</a></div>
-        <div className="start-head"><h2 className="fd">{title}</h2></div>
+        <div className="start-head"><h2 className="fd">{title}</h2>{lead && <span className="muted">{lead}</span>}</div>
         <div className="who-grid">
           {subjects.map((s) => (
             <div key={s.key} className="who" onClick={() => onSelect(s.key)}>

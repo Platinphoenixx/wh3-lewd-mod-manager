@@ -12,7 +12,7 @@ import {
 import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
 import { ModCover } from './ModCover'
-import { Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
+import { DEPTH_LEAD, DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
 import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
@@ -54,8 +54,8 @@ export function PlayView() {
   // A mod page the back button returns to needs them too.
   const facts = useMemo(() => (factsOn || withMod ? subjectFacts(data.catalog, data.index, subjects) : null), [factsOn, withMod, data.catalog, data.index, subjects])
   const [query, setQuery] = useState('')
-  // Themes or the game's own lords as a grid of their own (from the start page's tiles).
-  const [group, setGroup] = useNavState<'themes' | 'vanilla' | null>('play.group', null)
+  // The factions or the game's own lords as a grid of their own (from the start page's wall).
+  const [group, setGroup] = useNavState<'faction' | 'looks' | null>('play.group', null)
   // Without a choice the start page shows.
   const subject = subjects.find((s) => s.key === subjectKey)
   // The search's words go with the start page: an empty field after coming back shows every tile.
@@ -81,8 +81,8 @@ export function PlayView() {
   if (subject && community) return <div className="cpage-wide"><CommunitySetups subject={subject} onBack={() => setCommunity(false)} onOpenSetup={setSetup} /></div>
   if (subject) return <SubjectView key={subject.key + (pin?.mod ?? '')} subject={subject} pin={pin} onHome={home} onUnpin={() => setPin(null)} onContinue={setTier} onOpenSetup={setSetup} onCommunity={() => setCommunity(true)} />
   if (group) return (
-    <SubjectGrid title={group === 'themes' ? t('Themes') : t("The game's own campaign")} onBack={home} onSelect={choose}
-      subjects={group === 'themes' ? subjects.filter((s) => s.kind === 'theme') : subjects.filter((s) => s.vanilla).sort((a, b) => a.name.localeCompare(b.name))} />
+    <SubjectGrid title={t(DEPTH_TITLE[group])} lead={t(DEPTH_LEAD[group])} onBack={home} onSelect={choose}
+      subjects={subjects.filter((s) => s.depth === group).sort((a, b) => group === 'looks' ? a.name.localeCompare(b.name) : 0)} />
   )
   return (
     <StartPage subjects={subjects} query={query} onSelect={choose} onGroup={setGroup}
@@ -133,7 +133,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const most = [...subject.presets].filter((x) => x.votes && x.votes.up + x.votes.down >= 3).sort((x, y) => (y.votes!.up + y.votes!.down) - (x.votes!.up + x.votes!.down))[0]
   const best = most ? Math.round((100 * most.votes!.up) / (most.votes!.up + most.votes!.down)) : null
   const tested = subject.presets.some((x) => x.launchTest?.result === 'main menu')
-  const kicker = subject.vanilla ? (subject.factions ?? []).join(' · ') : subject.kind === 'theme' ? t('Theme') : subject.factions?.join(' · ') ?? ''
+  const kicker = [t(DEPTH_ONE[subject.depth]), ...(subject.kind === 'theme' ? [] : subject.factions ?? [])].join(' · ')
   const topShared = shared.filter((x) => x !== favourite).slice(0, 5)
   return (
     <div className="cpage">

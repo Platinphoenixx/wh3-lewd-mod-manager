@@ -146,10 +146,16 @@ export interface Preset {
    */
   modernized?: { from: string; to: string; note?: string }[];
   /**
-   * A list about a group or subject rather than one character (e.g. "Daemons of Slaanesh"): the app shows it
-   * under Themes instead of "Play as". Lists without it belong to their first playAs character.
+   * A list about a group or subject rather than one character (e.g. "Daemons of Slaanesh"): the app shows it by
+   * its name on the start page, at its depth. Lists without it belong to their first playAs character.
    */
   theme?: string;
+  /**
+   * How much lewd content the list brings, where the app's own rule (setups.ts `depthOf`: campaign and progression mods
+   * in its lists) would say otherwise; from preset-desc.json. "none": no adult content (yet) – not on the start page,
+   * only found by searching.
+   */
+  depth?: "full" | "story" | "faction" | "looks" | "none";
   /**
    * curator/launch_test.py started the game with exactly this list's packs (only kept while the list still has
    * the same packs): "main menu" = the game loaded every mod.

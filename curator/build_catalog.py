@@ -1734,7 +1734,7 @@ def main():
 
     preset_desc = load(CURATOR / "work" / "preset-desc.json") if (CURATOR / "work" / "preset-desc.json").exists() else {}
     for p in presets:
-        p |= {k: v for k, v in preset_desc.get(p["id"], {}).items() if k in ("description", "highlights", "coverMods", "theme")}
+        p |= {k: v for k, v in preset_desc.get(p["id"], {}).items() if k in ("description", "highlights", "coverMods", "theme", "depth")}
     presets += community_presets(presets, mods, external, pack_owner, unresolved, steam_owner, ext_to_mod)
 
     # Launch test results (curator/launch_test.py) count while the template still has exactly the tested packs;

@@ -17,9 +17,14 @@ community contributions. App UI and catalog texts are English.
     that fills the frame, else the biggest at its own size on a blur of itself; `PORTRAITS` names a hand-picked one per
     character where the first ones carry writing or are strips of small figures.
   - Start (`renderer/src/Start.tsx`): Continue (the playset played last, ▶ Play opens it and starts it once through
-    sessionStorage `playNow`, or Install when something is missing), "Start a new campaign" as tiles of every character
-    plus Themes, the game's own campaign and Bring your own list (the search narrows the tiles and finds mods to play
-    with), on the right the player's playsets and what the community plays. A character's page: portrait, sizes with
+    sessionStorage `playNow`, or Install when something is missing), Import Modlist above the tiles, and "Who will you
+    play?" by how much lewd content a subject's lists bring (`Subject.depth`, `depthOf` in `setups.ts`, checked in
+    `catalog-data.test.ts`): Full Lewd Campaigns (two or more campaign/progression mods in its lists) as large tiles,
+    Lewd Stories (one such mod, or a character without) smaller, and a wall split in two halves – Lewd Factions (a theme
+    without such a mod: Beastmen, Greenskins) and Looks & Add-ons (the game's own lords) – each leading to a page of its
+    own; a template's `depth` (preset-desc.json) overrides the rule, "none" (no adult content yet: Shenzoo) keeps it off
+    the start page and only the search finds it. Every tile shows a picture no earlier tile shows (same file name counts).
+    The search narrows the tiles and finds mods to play with; on the right the player's playsets and what the community plays. A character's page: portrait, sizes with
     what vouches for each, Begin, the community's setups and Good to know.
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates
     are grouped by character ("Play as", the first playAs, spellings joined; lords' names take the game's spelling from
@@ -511,7 +516,8 @@ over all layers – fix texts there.
   `manual.json` `playCoverage` lists the communities that must stay reachable from Play (one of their mods in a template);
   `catalog-data.test.ts` fails when one is missing.
 - `curator/work/preset-desc.json` `theme`: a template about a group rather than one character ("Daemons of Slaanesh");
-  the app lists it under Themes.
+  the start page groups it by its depth like a character (Full Lewd Campaigns, Lewd Stories or Lewd Factions). `depth`
+  overrides the start page's level where the rule is wrong.
 - `curator/work/part-5.json`: Workshop finds from the Discord research and the Steam items they refer to.
   Tags: `general` = normal gameplay/UI/visual mods players combine with the lewd ones (own group in
   profiles, "Content" filter in the catalog), `beautification` = reskins without nudity.

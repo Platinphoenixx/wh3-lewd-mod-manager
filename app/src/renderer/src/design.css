@@ -501,24 +501,51 @@ code { background: var(--panel-2); border-radius: 4px; }
 .blur-images .pic .pic-blur { filter: blur(30px) brightness(.4); }
 
 /* Start page */
-.start { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; padding: 20px 26px; height: 100%; overflow: auto; }
+.start { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; padding: 16px 26px; height: 100%; overflow: auto; }
 .start.one { grid-template-columns: minmax(0, 1fr); }
 .start .kicker { margin-bottom: 8px; }
-.cont-card { display: grid; grid-template-columns: 132px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 16px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
-.cont-card .pic { width: 132px; height: 132px; }
-.cont-card h2 { font-size: 30px; margin: 0 0 6px; }
+.cont-card { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 12px; border-radius: 12px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.cont-card .pic { width: 84px; height: 84px; }
+.cont-card .kicker { margin-bottom: 4px; }
+.cont-card h2 { font-size: 28px; margin: 0 0 4px; }
 .cont-card .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-2); }
 .cont-card .acts { display: flex; flex-direction: column; gap: 10px; }
-.start-head { display: flex; align-items: baseline; gap: 16px; margin: 24px 0 14px; }
+.start-head { display: flex; align-items: center; gap: 14px; margin: 16px 0 2px; }
 .start-head h2 { font-size: 28px; margin: 0; }
-.start-search { margin-left: auto; width: 300px; position: relative; }
+.start-search { width: 280px; position: relative; }
+.start-head .import { margin-left: auto; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.start-head .import .ico { color: var(--accent); font-size: 16px; }
+.tier-head { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 8px; }
+.tier-head h3 { font-size: 23px; margin: 0; white-space: nowrap; }
+.tier-head span { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-grid.full { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.who-grid.full .pic { aspect-ratio: 5 / 6; }
+.who-grid.story { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.who-grid.story .pic { aspect-ratio: 1 / 1; }
+.who-grid.story b { font-size: 13px; margin-top: 6px; }
+.who-grid.found { margin-top: 16px; }
+/* Factions and the game's own lords: two halves of one wall of pictures, split by a slanted line of embers. */
+.wall { position: relative; display: flex; height: 132px; margin-top: 14px; }
+.wall .half { position: relative; flex: 1; overflow: hidden; cursor: pointer; background: var(--panel); }
+.wall .half.faction { clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%); border-radius: 12px 0 0 12px; margin-right: -18px; }
+.wall .half.looks { clip-path: polygon(42px 0, 100% 0, 100% 100%, 0 100%); border-radius: 0 12px 12px 0; margin-left: -18px; }
+.wall .half:only-child { clip-path: none; margin: 0; border-radius: 12px; }
+.wall .tiles { position: absolute; inset: 0; display: flex; }
+.wall .tiles .pic { flex: 1; height: 100%; border-radius: 0; filter: saturate(.85) brightness(.8); transition: filter .2s; }
+.wall .half:hover .tiles .pic { filter: saturate(1) brightness(.95); }
+.wall .half::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(8, 10, 12, .95) 8%, rgba(8, 10, 12, .35) 60%, rgba(8, 10, 12, .1)); }
+.wall .tx { position: absolute; z-index: 1; left: 22px; right: 60px; bottom: 14px; }
+.wall .half.looks .tx { left: 62px; right: 22px; }
+.wall h3 { font-size: 27px; line-height: 1.05; margin: 0; text-shadow: 0 2px 10px #000; }
+.wall p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wall .go { color: var(--accent); font-weight: 600; margin-left: 10px; }
+.wall-mid { position: absolute; z-index: 2; left: 50%; top: 0; bottom: 0; width: 3px; background: var(--accent); transform: translateX(-50%) skewX(-17.6deg); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); pointer-events: none; }
 .who-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
 .who { cursor: pointer; min-width: 0; }
 .who .pic { aspect-ratio: 3 / 4; transition: box-shadow .15s, transform .15s; }
 .who:hover .pic { box-shadow: 0 0 0 2px var(--accent); }
-.who b { display: block; margin-top: 8px; font-size: 14px; }
+.who b { display: block; margin-top: 7px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .who small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.who.alt .pic { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--edge); }
 .start-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .start-side h3 { font-size: 21px; margin: 0 0 8px; }
 .start-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--panel); border-radius: 8px; margin-bottom: 6px; cursor: pointer; }

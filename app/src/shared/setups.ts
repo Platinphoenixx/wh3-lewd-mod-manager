@@ -25,6 +25,31 @@ export interface Subject {
   vanilla?: boolean
   /** The factions the subject's lords lead, as the app names them ("Wood Elves"). */
   factions?: string[]
+  /** How much lewd content its lists bring (`depthOf`): the start page groups by it. */
+  depth: Depth
+}
+
+/**
+ * How far a subject's lists go, deepest first: several campaign and progression mods working together ("full"), one
+ * such mod for one lord ("story"), a faction played differently without one ("faction"), the game's own campaign with
+ * looks and add-ons ("looks"), no adult content ("none": not on the start page, found by searching).
+ */
+export type Depth = 'full' | 'story' | 'faction' | 'looks' | 'none'
+export const DEPTHS: Depth[] = ['full', 'story', 'faction', 'looks']
+
+/**
+ * The depth of a subject, from what its lists hold (the community's own lists count only where nothing else exists);
+ * a template's `depth` from the catalog wins.
+ */
+export function depthOf(s: Pick<Subject, 'kind' | 'presets' | 'vanilla'>, index: CatalogIndex): Depth {
+  const set = s.presets.find((p) => p.depth)?.depth
+  if (set) return set
+  if (s.vanilla) return 'looks'
+  const own = s.presets.filter((p) => p.origin !== 'community' && p.origin !== 'vanilla')
+  const lists = own.length ? own : s.presets
+  const story = new Set(lists.flatMap((p) => p.entries.flatMap((e) => e.target && 'mod' in e.target ? [e.target.mod] : []))
+    .filter((id) => ['campaign', 'progression'].includes(index.mods.get(id)?.kind ?? '')))
+  return story.size >= 2 ? 'full' : story.size === 1 || s.kind === 'character' ? 'story' : 'faction'
 }
 
 const letters = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
@@ -59,7 +84,7 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
     const kind = p.theme ? 'theme' : 'character'
     const name = p.theme ?? chars[0] ?? p.name
     const key = `${kind}:${letters(name)}`
-    const s = subjects.get(key) ?? { kind, key, name, characters: [], presets: [], coverMods: [] }
+    const s = subjects.get(key) ?? { kind, key, name, characters: [], presets: [], coverMods: [], depth: 'story' as Depth }
     s.presets.push(p)
     s.characters = [...new Set([...s.characters, ...(kind === 'character' ? [name] : chars)])]
     s.factions = [...new Set([...(s.factions ?? []), ...(p.factions ?? []).map((f) => FACTIONS[f.toLowerCase()] ?? f)])]
@@ -75,6 +100,7 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
   }
   // Only lists that need no campaign mod: a lord a mod also makes playable is no vanilla subject.
   for (const s of subjects.values()) s.vanilla = s.presets.some((p) => p.origin === 'vanilla') && s.presets.every((p) => p.origin === 'vanilla' || p.origin === 'community')
+  for (const s of subjects.values()) s.depth = depthOf(s, index)
   // A picture per subject: a mod about the character (progression and campaign first), else the lists' covers;
   // a picture another subject already shows is used only when nothing else is left.
   const used = new Set<string>()

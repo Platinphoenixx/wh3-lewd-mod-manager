@@ -636,6 +636,10 @@
   "A rule you flagged was checked and stays.": [
    "shared/community.ts"
   ],
+  "A whole faction plays differently, as any of its lords": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
   "A yes or no changes the catalog right away. You are never asked twice.": [
    "Author.tsx"
   ],
@@ -863,6 +867,9 @@
   "Apply this choice": [
    "Suggestions.tsx"
   ],
+  "as {who}": [
+   "Start.tsx"
+  ],
   "Assets": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
@@ -933,9 +940,6 @@
   ],
   "Blur images": [
    "look.tsx"
-  ],
-  "Bring your own list": [
-   "Start.tsx"
   ],
   "Broken": [
    "ContributeDialog.tsx"
@@ -1725,6 +1729,14 @@
   "Full campaign and larger": [
    "PlayWith.tsx"
   ],
+  "Full lewd campaign": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
+  "Full Lewd Campaigns": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
   "Full load order": [
    "ReportDialog.tsx"
   ],
@@ -1965,6 +1977,9 @@
   ],
   "Import a mod list": [
    "ImportDialog.tsx"
+  ],
+  "Import Modlist": [
+   "Start.tsx"
   ],
   "Imported from {source} on {date}, with its load order and packs.": [
    "ProfileEditor.tsx"
@@ -2297,9 +2312,25 @@
   "Lewd add-ons": [
    "shared/setups.ts"
   ],
+  "Lewd faction": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
+  "Lewd Factions": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
   "Lewd mods": [
    "CatalogView.tsx",
    "Suggestions.tsx"
+  ],
+  "Lewd Stories": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
+  "Lewd story": [
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "Link": [
    "Author.tsx"
@@ -2375,6 +2406,14 @@
   "Looks": [
    "PlayView.tsx",
    "shared/setups.ts"
+  ],
+  "Looks & add-ons": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
+  "Looks & Add-ons": [
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "Looks after {n} mod in this app since {since}.": [
    "Author.tsx"
@@ -2726,6 +2765,10 @@
   "No account needed. Links are removed; please don’t name other players. It becomes a public GitHub issue, and only this app can change or delete it later.": [
    "Hints.tsx"
   ],
+  "No adult content yet": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
   "no answer": [
    "OwnMods.tsx"
   ],
@@ -3046,6 +3089,10 @@
   ],
   "once checked, tested before Play": [
    "Hints.tsx"
+  ],
+  "One mod gives one lord a lewd story of their own": [
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "one of its {n} packs": [
    "ProfileEditor.tsx"
@@ -3789,6 +3836,10 @@
   "Setups from the community": [
    "PlayView.tsx"
   ],
+  "Several campaign mods working together: corruption stages, events, the lord changes as you play": [
+   "PlayView.tsx",
+   "Start.tsx"
+  ],
   "Several versions are installed. Only the chosen one is loaded.": [
    "ProfileEditor.tsx"
   ],
@@ -3868,6 +3919,9 @@
   ],
   "Show again": [
    "ProfileCheck.tsx"
+  ],
+  "Show all": [
+   "Start.tsx"
   ],
   "Show all {n}": [
    "Creators.tsx"
@@ -3962,9 +4016,6 @@
    "App.tsx",
    "PlayView.tsx",
    "PlayWith.tsx",
-   "Start.tsx"
-  ],
-  "Start a new campaign": [
    "Start.tsx"
   ],
   "Start the game with the {n} installed packs anyway?": [
@@ -4247,9 +4298,11 @@
    "App.tsx"
   ],
   "The game's own campaign": [
-   "PlayView.tsx",
-   "Start.tsx",
    "shared/setups.ts"
+  ],
+  "The game's own campaign: new looks for the lord and the army, a few lewd events": [
+   "PlayView.tsx",
+   "Start.tsx"
   ],
   "The game's report:": [
    "ProfileEditor.tsx"
@@ -4320,14 +4373,6 @@
   ],
   "Their word on their mods is final in the catalog.": [
    "Author.tsx"
-  ],
-  "Theme": [
-   "PlayView.tsx",
-   "Start.tsx"
-  ],
-  "Themes": [
-   "PlayView.tsx",
-   "Start.tsx"
   ],
   "Then the campaign's models take over. The Variant Selector can switch back.": [
    "PlayView.tsx"

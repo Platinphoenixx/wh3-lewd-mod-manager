@@ -117,6 +117,14 @@ describe('catalog', () => {
     expect(subjectsOf(catalog, index).some((x) => x.vanilla && x.name === 'Sisters of Twilight')).toBe(true)
   })
 
+  it('the start page groups subjects by how much lewd content their lists bring', () => {
+    const depth = Object.fromEntries(subjectsOf(catalog, index).map((s) => [s.name, s.depth]))
+    expect([depth.Alarielle, depth['Miao Ying'], depth['Daemons of Slaanesh']]).toEqual(['full', 'full', 'full'])
+    expect([depth.Drycha, depth["Lin's Corrupted Ascension"], depth.Imrik]).toEqual(['story', 'story', 'story'])
+    expect([depth.Beastmen, depth.Greenskins]).toEqual(['faction', 'faction'])
+    expect([depth['Sisters of Twilight'], depth.Shenzoo]).toEqual(['looks', 'none'])
+  })
+
   it('every character and theme has a recommended size, and no size brings a conflict', () => {
     const bad: string[] = []
     for (const s of subjectsOf(catalog, index)) {
