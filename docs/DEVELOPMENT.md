@@ -24,7 +24,9 @@ community contributions. App UI and catalog texts are English.
     that takes the height left, split in two halves by a glowing slanted line – Lewd Factions (a theme
     without such a mod: Beastmen, Greenskins) and Looks & Add-ons (the game's own lords) – each leading to a page of its
     own; a template's `depth` (preset-desc.json) overrides the rule, "none" (no adult content yet: Shenzoo) keeps it off
-    the start page and only the search finds it. Every tile shows a picture no earlier tile shows (same file name counts).
+    the start page and only the search finds it. Every tile shows a picture no other tile shows (same folder and file name
+    count; hand-picked ones first), and the story mod a Lewd Story theme is built on gives its pictures to that theme before
+    the characters it can also be played as (Khalida's Corruption is not Azazel's picture).
     The search narrows the tiles and finds mods to play with; on the right the player's playsets and what the community plays. A character's page: portrait, sizes with
     what vouches for each, Begin, the community's setups and Good to know.
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates

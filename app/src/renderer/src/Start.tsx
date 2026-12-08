@@ -19,7 +19,9 @@ const PORTRAITS: Record<string, string> = {
   Alarielle: 'Alarielle_placeholder_1.png',
   'Miao Ying': 'LKG1YP1CTQG18TY0WI',
   Morathi: 'imgpile.com/images/97eRCS',
-  Katarin: 'a1fd0ee81353830ea0f07a557bdcce2e',
+  // Azazel's Realm: Azazel with Miao Ying – his, not Katarin's.
+  Azazel: 'a1fd0ee81353830ea0f07a557bdcce2e',
+  Katarin: '297-1764871844-508578158',
   'Valkia the Bloody': 'imgpile.com/images/TvTXTo',
   'Fay Enchantress': '93-1683881951-175562506'
 }
@@ -129,11 +131,18 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const subjectOf = (p: Preset) => subjects.find((s) => s.presets.includes(p))
   // Every tile its own picture: one an earlier tile shows (Lin's Ascension and Miao Ying share her mod's) gives way.
   const pics = useMemo(() => {
-    // The same picture in another size has another address (LoversLab's ".thumb", Steam's ?imw=): its file name counts.
-    const same = (u: string) => { const f = u.replace(/[?#].*$/, '').split('/').pop() ?? u; const stem = f.split('.')[0]; return stem.length >= 8 ? stem : u.replace(/[?#].*$/, '') }
+    // The same picture in another size has another address (LoversLab's ".thumb" with its own hash, Steam's ?imw=,
+    // Nexus's thumbnails/): its folder and file name without extensions count ("monthly_2024_04/1").
+    const same = (u: string) => {
+      const parts = u.replace(/[?#].*$/, '').split('/').filter(Boolean)
+      const file = (parts.pop() ?? u).split('.')[0]
+      return `${parts.pop() ?? ''}/${file}`
+    }
     const used = new Set<string>()
     const out = new Map<string, { urls: string[]; chosen?: boolean }>()
-    for (const d of ['full', 'story', 'faction', 'looks', 'none']) for (const s of subjects.filter((x) => x.depth === d)) {
+    // Hand-picked pictures (PORTRAITS) first: Katarin keeps hers though Azazel's Realm shows the same one.
+    const order = ['full', 'story', 'faction', 'looks', 'none'].flatMap((d) => subjects.filter((x) => x.depth === d))
+    for (const s of [...order.filter((x) => subjectPictures(data, x).chosen), ...order.filter((x) => !subjectPictures(data, x).chosen)]) {
       const all = subjectPictures(data, s)
       const rest = all.filter((u) => !used.has(same(u)))
       const urls = rest.length ? rest : all

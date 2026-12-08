@@ -106,6 +106,13 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
   const used = new Set<string>()
   const cover = (m?: Mod) => m?.images?.find((i) => i.kind === 'cover')?.url ?? m?.images?.[0]?.url
   const list = [...subjects.values()].sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name))
+  // The story mod a theme of its own is built on (Lewd Stories: one such mod): its pictures stand for that theme, so a
+  // character the mod can also be played as takes them only after her own (Khalida's Corruption leads with Azazel).
+  const themeOwn = new Map<string, string>()
+  for (const s of subjects.values()) if (s.kind === 'theme' && s.depth === 'story') for (const p of s.presets) if (p.origin !== 'community') for (const e of p.entries) {
+    const id = e.target && 'mod' in e.target ? e.target.mod : undefined
+    if (id && ['campaign', 'progression'].includes(index.mods.get(id)?.kind ?? '')) themeOwn.set(id, s.key)
+  }
   // Characters pick their picture first: a theme can do with another of its characters' mods.
   for (const s of [...list].sort((a, b) => Number(a.kind === 'theme') - Number(b.kind === 'theme'))) {
     // For a theme: mods about its characters, those its lists use first.
@@ -123,8 +130,9 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
         const lead = (m: Mod) => Number(!!m.playAs?.[0] && canon(m.playAs[0].character.split(/\s*[/,]\s*/)[0]) === s.name)
         // A character: the mods she leads, then her lists' story mods. A theme: the mods about its characters alone first.
         const leadStory = (m: Mod) => lead(m) * Number(rank(m) <= 2) // her own campaign, progression or reskin
+        const elsewhere = (m: Mod) => Number(!!themeOwn.get(m.id) && themeOwn.get(m.id) !== s.key)
         const order = s.kind === 'character'
-          ? [leadStory(b) - leadStory(a), rank(a) - rank(b), listed, outside(a) - outside(b)]
+          ? [elsewhere(a) - elsewhere(b), leadStory(b) - leadStory(a), rank(a) - rank(b), listed, outside(a) - outside(b)]
           : [outside(a) - outside(b), listed, rank(a) - rank(b)]
         return order.find((x) => x !== 0) ?? (b.images?.length ?? 0) - (a.images?.length ?? 0)
       })
