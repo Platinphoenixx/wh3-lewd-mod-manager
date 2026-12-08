@@ -345,6 +345,12 @@
   "{n} of your own": [
    "ProfileEditor.tsx"
   ],
+  "{n} old copies are in the game’s data folder:": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} old copies of mods in this list are in the game’s data folder: {files}.": [
+   "ProfileEditor.tsx"
+  ],
   "{n} open": [
    "ProfileEditor.tsx"
   ],
@@ -831,6 +837,18 @@
   ],
   "an alternative to {mods}: use only one": [
    "shared/fit.ts"
+  ],
+  "an old copy in the game’s data folder.": [
+   "ProfileEditor.tsx"
+  ],
+  "An old copy is in the game’s data folder:": [
+   "ProfileEditor.tsx"
+  ],
+  "an old copy of “{name}” in the game’s data folder.": [
+   "ProfileEditor.tsx"
+  ],
+  "An old copy of a mod in this list is in the game’s data folder: {files}.": [
+   "ProfileEditor.tsx"
   ],
   "and {n} more": [
    "Creators.tsx"
@@ -2139,6 +2157,18 @@
   "It loads above the setup's mods of the same kind, so it shows in the game.": [
    "PlayWith.tsx"
   ],
+  "It loads instead of the current version and can stop the game while loading.": [
+   "ProfileEditor.tsx"
+  ],
+  "It loads instead of the current version. Move it away and start again.": [
+   "ProfileEditor.tsx"
+  ],
+  "It named {pack}, an old copy in the game’s data folder. It loads instead of the current version.": [
+   "App.tsx"
+  ],
+  "It named {pack}, an old copy of “{mod}” in the game’s data folder. It loads instead of the current version.": [
+   "App.tsx"
+  ],
   "It needs {mod}, which stops the game since the last big game update.": [
    "PlayWith.tsx"
   ],
@@ -2599,17 +2629,29 @@
   "Move it above {mod}": [
    "shared/check.ts"
   ],
+  "Move it to a backup folder and play": [
+   "App.tsx",
+   "ProfileEditor.tsx"
+  ],
   "Move them to a backup folder": [
    "InstallView.tsx"
+  ],
+  "Move to a backup folder": [
+   "ProfileEditor.tsx"
+  ],
+  "Move to a backup folder and play": [
+   "ProfileEditor.tsx"
   ],
   "Move up (higher priority)": [
    "ProfileEditor.tsx"
   ],
   "Moved {n} pack to:": [
-   "InstallView.tsx"
+   "InstallView.tsx",
+   "ProfileEditor.tsx"
   ],
   "Moved {n} packs to:": [
-   "InstallView.tsx"
+   "InstallView.tsx",
+   "ProfileEditor.tsx"
   ],
   "must load above": [
    "ContributeDialog.tsx",
@@ -3057,7 +3099,9 @@
    "ProfileCheck.tsx"
   ],
   "Nothing was moved.": [
-   "InstallView.tsx"
+   "App.tsx",
+   "InstallView.tsx",
+   "ProfileEditor.tsx"
   ],
   "of {n} mods on": [
    "ProfileEditor.tsx"
@@ -3356,6 +3400,9 @@
   ],
   "Play {name} with this fix": [
    "PlayWith.tsx"
+  ],
+  "Play anyway": [
+   "ProfileEditor.tsx"
   ],
   "Play as": [
    "ModDetail.tsx"

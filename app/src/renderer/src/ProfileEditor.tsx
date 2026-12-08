@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
-import { matchInstalled, parseTargetKey } from '@shared/match'
+import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
 import { activeProfile, baseKeys, candidates, dependentsOf, everythingOn, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
@@ -514,7 +514,32 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const chooseVariant = (key: string, group: string, file: string) =>
     onChange({ ...profile, variants: { ...profile.variants, [key]: { ...profile.variants?.[key], [group]: file } } })
 
-  const play = async () => {
+  // Old copies in the game's data folder of this list's mods (the LoversLab file of a mod now on the Workshop): they load
+  // instead of the current one and can stop the game while loading. ▶ Play asks about them first.
+  const staleHere = useMemo(
+    () => (data.scan ? staleFor(data.index, data.scan.packs, order.map((o) => o.key), launch.packs.map((p) => p.file)) : []),
+    [data.scan, data.index, order, launch]
+  )
+  const moveStale = async (paths: string[], andPlay: boolean) => {
+    const r = await window.api.backupPacks(paths)
+    data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : tr('Nothing was moved.') })
+    // The game's folder is read again; ▶ Play starts once it has been (the effect below).
+    if (andPlay && r.moved.length) { sessionStorage.setItem('playNow', profile.id); sessionStorage.setItem('playNowMoved', JSON.stringify(r.moved)) }
+    data.rescan()
+  }
+  const play = async (anyway = false) => {
+    if (staleHere.length && !anyway) {
+      const names = staleHere.map((w) => `${w.pack.file}${w.modId ? ` (“${nameOf(data.catalog, data.index, `mod:${w.modId}`)}”)` : ''}`).join(', ')
+      data.notify({
+        id: 'stale-before-play', kind: 'error', timeout: 0,
+        text: <><b>{tn(staleHere.length, 'An old copy is in the game’s data folder:', '{n} old copies are in the game’s data folder:')}</b> {names}. {tr('It loads instead of the current version and can stop the game while loading.')}</>,
+        actions: [
+          { label: tr('Move to a backup folder and play'), run: () => void moveStale(staleHere.map((w) => w.pack.path), true) },
+          { label: tr('Play anyway'), run: () => void play(true) }
+        ]
+      })
+      return
+    }
     if (notReady.length) {
       const list = notReady.slice(0, 15).join('\n')
       const more = notReady.length > 15 ? `\n${tr('…and {n} more', { n: notReady.length - 15 })}` : ''
@@ -547,6 +572,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // ▶ Play on the start page opens this playset and starts it here, once, when the game's folder has been read.
   useEffect(() => {
     if (sessionStorage.getItem('playNow') !== profile.id || !data.scan) return
+    // After old copies were moved away, the start waits until the game's folder has been read again without them.
+    const moved = JSON.parse(sessionStorage.getItem('playNowMoved') ?? '[]') as string[]
+    if (data.scan.packs.some((p) => p.source === 'data' && moved.includes(p.file))) return
+    sessionStorage.removeItem('playNowMoved')
     sessionStorage.removeItem('playNow')
     void play()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -608,6 +637,11 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
     if (r.ok) setStopReported(true)
     data.notify({ kind: r.ok ? 'done' : 'error', text: r.message })
   }
+  // The pack the game named is an old copy in the data folder: moving it away is the fix, not switching a mod off.
+  const stopStale = useMemo(
+    () => (dbStop?.pack && data.scan ? staleDataPacks(data.index, data.scan.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase()) : undefined),
+    [dbStop?.pack, data.scan, data.index]
+  )
   const stopWhen = dbStop ? new Date(dbStop.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
 
   const sourceOf = (key: string): string | undefined => {
@@ -646,7 +680,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         <div className="ps-actions">
           <button className="btn" title={tr('Other players can install it from Campaigns')} onClick={() => setSharing(true)}>{tr('Share')}</button>
           <button className="btn" onClick={() => confirm(tr('Delete the playset “{name}”?', { name: profile.name })) && onDelete()}>{tr('Delete')}</button>
-          <button className="btn primary big play" onClick={play} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
+          <button className="btn primary big play" onClick={() => void play()} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
         </div>
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
@@ -798,20 +832,36 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           {stopOn && dbStop && (
             <div className="stop-box" role="alert">
               <div className="stop-head">✕ {tr('Your last start stopped while the game loaded its database ({when})', { when: stopWhen })}</div>
-              <p>
-                {tr('The game named')} <b>{dbStop.pack}</b>{dbStop.name ? <> {tr('from “{name}”', { name: dbStop.name })}</> : <> ({tr('not a mod of this playset')})</>}.
-                {dbStop.added ? ` ${tr('You switched it on after the last start that worked.')}` : ''}{' '}
-                {tr('Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.')}
-              </p>
+              {stopStale ? (
+                <p>
+                  {tr('The game named')} <b>{dbStop.pack}</b>: {stopStale.modId
+                    ? tr('an old copy of “{name}” in the game’s data folder.', { name: nameOf(data.catalog, data.index, `mod:${stopStale.modId}`) })
+                    : tr('an old copy in the game’s data folder.')}{' '}
+                  {tr('It loads instead of the current version. Move it away and start again.')}
+                </p>
+              ) : (
+                <p>
+                  {tr('The game named')} <b>{dbStop.pack}</b>{dbStop.name ? <> {tr('from “{name}”', { name: dbStop.name })}</> : <> ({tr('not a mod of this playset')})</>}.
+                  {dbStop.added ? ` ${tr('You switched it on after the last start that worked.')}` : ''}{' '}
+                  {tr('Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.')}
+                </p>
+              )}
               <p className="small muted">
                 {tr("The game's report:")} {dbStop.table ? tr('table {name}', { name: tableLabel(dbStop.table) ?? '' }) : tr('no table named')}{dbStop.record ? <>, {tr('entry {id}', { id: dbStop.record ?? '' })}</> : null}
               </p>
               <div className="stop-actions">
-                {dbStop.key && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
+                {stopStale && <button className="primary" onClick={() => { clearDbStop(profile.id); void moveStale([stopStale.pack.path], true) }}>{tr('Move it to a backup folder and play')}</button>}
+                {!stopStale && dbStop.key && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
                 <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? tr('Reported. Thank you!') : tr('Report it to the catalog')}</button>
                 <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? tr('Keep it on') : tr('Hide this')}</button>
               </div>
             </div>
+          )}
+          {staleHere.length > 0 && !stopStale && (
+            <p className="callout warn small">
+              {tr(staleHere.length === 1 ? 'An old copy of a mod in this list is in the game’s data folder: {files}.' : '{n} old copies of mods in this list are in the game’s data folder: {files}.', { n: staleHere.length, files: staleHere.map((w) => w.pack.file).join(', ') })}{' '}
+              <button className="link" onClick={() => void moveStale(staleHere.map((w) => w.pack.path), false)}>{tr('Move to a backup folder')}</button>
+            </p>
           )}
           {missingEntries.length > 0 && (
             <p className="callout warn small">
@@ -955,7 +1005,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             orderNote={tr("Where two packs have the same file, the game uses the higher one's.")}
           />
           <p className="step-next">
-            <button className="btn primary big play" onClick={play} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
+            <button className="btn primary big play" onClick={() => void play()} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
           </p>
         </section>
       )}

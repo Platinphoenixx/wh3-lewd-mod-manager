@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import type { InstalledPack } from './api'
-import { buildIndex, matchInstalled, presetStatus, staleDataPacks } from './match'
+import { buildIndex, matchInstalled, presetStatus, staleDataPacks, staleFor } from './match'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -105,6 +105,24 @@ describe('match', () => {
     const old = pack('endo_matched_updated.pack', 'data')
     const lazyLL = { ...pack('MiaoYingCorrupted_Compendium.pack', 'data'), modId: 'll-23876' }
     expect(staleDataPacks(buildIndex(cat), [cb, old, lazyLL]).map((w) => w.pack.file)).toEqual(['endo_matched_updated.pack'])
+  })
+
+  it('names for a list only the old copies of its own mods (Gorak: the LoversLab Compendium next to the Workshop one)', () => {
+    const cat: Catalog = { ...catalog, presets: [], mods: [
+      mod('ll-23876', { packs: [{ file: 'MiaoYingCorrupted_Compendium_workshop.pack', from: 'steam', steamId: '3705392682' }], sources: { steam: [{ id: '3705392682' }] },
+        cleanup: { staleDataPacks: ['MiaoYingCorrupted_Compendium.pack'], note: 'old LL file' } }),
+      mod('ll-42028', { packs: [{ file: 'Alarielle_Temptation_Bloom.pack', from: 'steam', steamId: '3644437727' }], cleanup: { staleDataPacks: ['Alarielle_Temptation_Bloom*.pack'], note: 'moved to Steam' } })
+    ] }
+    const ix = buildIndex(cat)
+    const packs = [
+      pack('MiaoYingCorrupted_Compendium_workshop.pack', 'workshop', '3705392682'),
+      pack('MiaoYingCorrupted_Compendium.pack', 'data'),
+      pack('Alarielle_Temptation_Bloom.pack', 'workshop', '3644437727'),
+      pack('Alarielle_Temptation_Bloom_Assets.pack', 'data')
+    ]
+    expect(staleFor(ix, packs, ['mod:ll-23876'], []).map((w) => w.pack.file)).toEqual(['MiaoYingCorrupted_Compendium.pack'])
+    expect(staleFor(ix, packs, [], ['alarielle_temptation_bloom_assets.pack']).map((w) => w.pack.file)).toEqual(['Alarielle_Temptation_Bloom_Assets.pack'])
+    expect(staleFor(ix, packs, ['mod:other'], [])).toEqual([])
   })
 
   it('takes a pack name several mods list as the current main pack, not a superseded or optional copy', () => {

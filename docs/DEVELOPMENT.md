@@ -116,6 +116,11 @@ community contributions. App UI and catalog texts are English.
     (localStorage `goodStart:<profile>`), keeps the stop until the next start (`dbStop:<profile>`, `dbstopStore.ts`) and shows a
     card; the load order shows a banner and marks the row ("Switch it off and play", "Report it to the catalog": relay report with
     the signature `dbStopLine`, which the build turns into a known issue from 3 players on, like script errors).
+    When the pack the game named is an old copy in the data folder (`staleDataPacks`, a catalog `cleanup` rule: Gorak's
+    LoversLab Compendium next to its Workshop version), card and banner say so and offer "Move it to a backup folder and play"
+    instead. ▶ Play first asks about old copies of the list's own mods (`staleFor` in `match.ts`, tested): "Move to a backup
+    folder and play" or "Play anyway"; the load order names them too. After moving, the start waits until the game's folder
+    was read again without them (sessionStorage `playNowMoved`).
   - Game settings and players' hints (`renderer/src/Hints.tsx`, `src/shared/gamesettings.ts` + `src/main/gamesettings.ts`, tested;
     mocks/k1–k3): `Mod.gameSettings` (a setting of the game's `preferences.script.txt` and its lowest level, e.g. Total Warmaidens III:
     `gfx_unit_quality` 3 = Unit Detail Ultra, its author on Nexus) is checked in the install step ("Game settings this list needs") and,

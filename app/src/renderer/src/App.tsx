@@ -3,7 +3,7 @@ import type { Catalog } from '@catalog/schema'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type UserRule } from '@shared/community'
 import { catalogNames, updateNews } from '@shared/authors'
-import { buildIndex } from '@shared/match'
+import { buildIndex, staleDataPacks, type CatalogIndex } from '@shared/match'
 import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
 import { PlayView } from './PlayView'
@@ -254,6 +254,8 @@ export function App() {
   // A start that stopped while the game loaded its database: the game's report names the pack; the card names the mod of
   // the profile it belongs to and whether it came after the last start that worked (mocks/e1_crash_card.png). A start
   // that got to the main menu (the script log was written) becomes the profile's last good start.
+  // The game's folder and the catalog as they are now, for the card after a stop (the listener is set up once).
+  const gameRef = useRef<{ scan: GameScan | null; index: CatalogIndex | null }>({ scan: null, index: null })
   useEffect(() => window.api.onGameExited(async ({ startedAt, dbStop }) => {
     const snap = await window.api.lastLaunch().catch(() => null)
     if (!snap || snap.at !== startedAt) return
@@ -267,6 +269,41 @@ export function App() {
     const mark = markFor(dbStop, profileId, snap.entries, lastGoodStart(profileId))
     saveDbStop(mark)
     const show = () => openProfile({ profile: profileId }, 'order')
+    // The pack the game named is an old copy in the data folder (Gorak: the LoversLab Compendium next to the Workshop
+    // one): moving it away is the fix.
+    const { scan: now, index: ix } = gameRef.current
+    const old = dbStop.pack && now && ix ? staleDataPacks(ix, now.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase()) : undefined
+    if (old) {
+      const mod = old.modId ? ix!.mods.get(old.modId)?.name : undefined
+      notify({
+        id: `dbstop:${profileId}`,
+        kind: 'error',
+        timeout: 0,
+        text: (
+          <>
+            <b>{t('The game stopped while loading.')}</b>{' '}
+            {mod
+              ? t('It named {pack}, an old copy of “{mod}” in the game’s data folder. It loads instead of the current version.', { pack: old.pack.file, mod })
+              : t('It named {pack}, an old copy in the game’s data folder. It loads instead of the current version.', { pack: old.pack.file })}
+          </>
+        ),
+        actions: [
+          {
+            label: t('Move it to a backup folder and play'),
+            run: () => void window.api.backupPacks([old.pack.path]).then((r) => {
+              if (!r.moved.length) { notify({ kind: 'error', text: t('Nothing was moved.') }); return }
+              clearDbStop(profileId)
+              sessionStorage.setItem('playNow', profileId)
+              sessionStorage.setItem('playNowMoved', JSON.stringify(r.moved))
+              rescan()
+              show()
+            })
+          },
+          { label: t('Show the list'), run: show }
+        ]
+      })
+      return
+    }
     notify({
       id: `dbstop:${profileId}`,
       kind: 'error',
@@ -287,7 +324,7 @@ export function App() {
           ]
         : [{ label: t('Show the list'), run: show }]
     })
-  }), [notify, openProfile])
+  }), [notify, openProfile, rescan])
 
   useEffect(() => window.api.onGameExited(async ({ startedAt }) => {
     const s = await window.api.scriptReport().catch(() => null)
@@ -362,6 +399,7 @@ export function App() {
   // The user's own rules are merged into the catalog, so every view (profiles, options, load order) respects them.
   const effective = useMemo(() => (catalog ? withUserRules(catalog, rules) : null), [catalog, rules])
   const index = useMemo(() => (effective ? buildIndex(effective) : null), [effective])
+  gameRef.current = { scan, index }
 
   // Names for Workshop items the catalog does not know, asked once per item from the Steam client.
   const [workshopDetails, setWorkshopDetails] = useState<AppData['workshopDetails']>({})

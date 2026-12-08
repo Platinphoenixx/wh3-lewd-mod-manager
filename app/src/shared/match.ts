@@ -169,6 +169,16 @@ function globToRegExp(glob: string): RegExp {
  * Data-folder packs that shadow Workshop copies. The game prefers data/ over the Workshop,
  * so an old LoversLab copy of a mod that moved to Steam breaks it.
  */
+/**
+ * The outdated data-folder copies that matter for one list: those of its mods and those with the name of a pack it
+ * starts. ▶ Play asks about them first; the card after a database stop offers to move the one the game named.
+ */
+export function staleFor(index: CatalogIndex, packs: InstalledPack[], keys: Iterable<string>, files: Iterable<string>): StaleWarning[] {
+  const k = new Set(keys)
+  const f = new Set([...files].map((x) => x.toLowerCase()))
+  return staleDataPacks(index, packs).filter((w) => (w.modId && k.has(`mod:${w.modId}`)) || f.has(w.pack.file.toLowerCase()))
+}
+
 export function staleDataPacks(index: CatalogIndex, packs: InstalledPack[]): StaleWarning[] {
   const workshop = packs.filter((p) => p.source === 'workshop')
   const workshopFiles = new Set(workshop.map((p) => p.file.toLowerCase()))
