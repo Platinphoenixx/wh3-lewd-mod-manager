@@ -528,7 +528,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 .who-grid.story b { font-size: 13px; margin-top: 6px; }
 .who-grid.found { margin-top: 16px; }
 /* Factions and the game's own lords: two halves of one wall of pictures, split by a slanted line of embers. */
-.wall { position: relative; display: flex; flex: 1 0 132px; max-height: 340px; margin-top: 14px; }
+.wall { position: relative; display: flex; flex: 1 1 132px; min-height: 112px; max-height: 340px; margin-top: 14px; } /* shrinks a little where the title bar is taller (Slaanesh, Exalted), so nothing scrolls */
 .wall .half { position: relative; flex: 1; overflow: hidden; cursor: pointer; background: var(--panel); }
 .wall .half.faction { clip-path: polygon(0 0, 100% 0, calc(100% - 42px) 100%, 0 100%); border-radius: 12px 0 0 12px; margin-right: -18px; }
 .wall .half.looks { clip-path: polygon(42px 0, 100% 0, 100% 100%, 0 100%); border-radius: 0 12px 12px 0; margin-left: -18px; }
@@ -654,7 +654,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 :root[data-theme="exalted"] .wall-mid i { background: linear-gradient(180deg, #fbe7a8, #e2bd62 50%, #a77d2c); }
 /* their war banner on the start page, over their playsets */
 .start-exalted { display: flex; align-items: flex-start; gap: 12px; margin: -14px 0 -12px; }
-:root[data-theme="exalted"] .start-side { gap: 14px; }
+:root[data-theme="exalted"] .start-side { gap: 12px; }
 .start-exalted .ex-banner { flex: none; }
 .start-exalted .tx { display: flex; flex-direction: column; gap: 1px; padding-top: 12px; min-width: 0; }
 .start-exalted b { font-family: var(--fd); font-size: 20px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
