@@ -14,12 +14,12 @@
     "dist:linux": "electron-vite build && electron-builder --linux --publish never"
   },
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
     "7zip-bin": "5.2.0",
     "node-unrar-js": "2.0.2",
     "steamworks.js": "0.4.0"
   },
   "devDependencies": {
-    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
     "@types/node": "26.6.6",
     "@types/react": "19.3.0",

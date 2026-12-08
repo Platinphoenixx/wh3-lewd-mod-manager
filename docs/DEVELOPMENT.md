@@ -10,8 +10,8 @@ community contributions. App UI and catalog texts are English.
 - `app/` – Electron 45 + electron-vite + React 19 + TypeScript.
   - `src/main/` game/Workshop detection and pack scan (`game.ts`), catalog loading with an ETag update
     check every two hours, also while the app stays open (`catalog.ts`, `catalog:refresh`; a newer catalog replaces the shown one quietly), JSON storage of profiles/settings/rules/contributions in the app's userData (`store.ts`)
-  - Look (2026-12, mocks/st1_home.png, st2_character.png): `design.css` over `styles.css` – Steel & Ember with Cormorant
-    Garamond + Inter (Slaanesh and Exalted are palettes of it), the menu at the bottom, the app's own title bar
+  - Look (2026-12, mocks/st1_home.png, st2_character.png): `design.css` over `styles.css` – Steel & Ember with Barlow
+    (headings at 90 %) + Inter (Slaanesh and Exalted are palettes of it), the menu at the bottom, the app's own title bar
     (`TitleBar.tsx`, frameless window), most views in three columns (list · the picked item · details).
     Pictures go through `Pic` (`renderer/src/Start.tsx`): never larger than they are – of a subject's pictures the first
     that fills the frame, else the biggest at its own size on a blur of itself; `PORTRAITS` names a hand-picked one per

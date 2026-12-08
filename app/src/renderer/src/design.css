@@ -1,8 +1,8 @@
 /*
  * The app's design (2026-12, mocks/u1–u10, sources mocks/redesign): concept "lord select" – a list on the left, the
  * content in the middle, details on the right, the menu at the bottom like a game's. Three looks share it as palettes:
- * Steel & Ember (default), Slaanesh, Exalted (mod authors). Type: Cormorant Garamond for names and titles, Inter for
- * everything else (both bundled, OFL). Loaded after styles.css: its variables override the old ones, so views not
+ * Steel & Ember (default), Slaanesh, Exalted (mod authors). Type: Barlow for names and titles (at 90 %, picked with the
+ * player in a font test, 2026-12-08), Inter for everything else (both bundled, OFL). Loaded after styles.css: its variables override the old ones, so views not
  * rebuilt yet wear the new colours too.
  */
 :root {
@@ -13,7 +13,7 @@
   --prim: #d07a2e; --prim-2: #eb9b4c; --on-prim: #1a0f05; --glow: rgba(235, 155, 76, .3); --sel: rgba(217, 138, 58, .12);
   --ok: #8fbf84; --warn: #e0a94e; --danger: #e06a5a;
   --radius: 6px;
-  --fd: 'Cormorant Garamond', Georgia, serif;
+  --fd: 'Barlow', 'Segoe UI', system-ui, sans-serif;
   --fb: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --art-sat: .62; --art-tint: 0;
 }
@@ -37,6 +37,8 @@
 
 body { font-family: var(--fb); font-size: 14px; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
 h1, h2, .fd { font-family: var(--fd); font-weight: 700; letter-spacing: .005em; }
+/* Headings a tenth smaller than their sizes say: Barlow runs larger than the serif they were set for. */
+h1, h2, h3, .fd { zoom: .9; }
 :root[data-theme="slaanesh"] h1, :root[data-theme="slaanesh"] h2 { font-style: italic; }
 a { color: var(--link); }
 .kicker { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
@@ -200,7 +202,7 @@ main { flex: 1; min-height: 0; overflow: hidden; }
 .get-tile b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-weight: 600; font-size: 13px; line-height: 1.25; }
 .get-tile small { display: block; font-size: 11.5px; color: var(--muted); }
 .get-tile small.ok-text { color: var(--ok); }
-/* Cormorant writes old-style figures ("6o"): numbers stand upright everywhere. */
+/* Numbers stand upright everywhere (old-style figures in some fonts). */
 h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-nums; }
 
 /* ── Playsets ────────────────────────────────────────────────────────────────────────── */
@@ -429,7 +431,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 /* Settings → Look: the default card in Steel & Ember */
 .look-preview:not(.slaanesh):not(.exalted) { background: #0b0d10; border-color: #232a33; }
 .look-preview:not(.slaanesh):not(.exalted) .lp-bar { background: #11151a; }
-.look-preview:not(.slaanesh):not(.exalted) .lp-title, .look-preview:not(.slaanesh):not(.exalted) .lp-head { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 13px; color: #e4e8ec; }
+.look-preview:not(.slaanesh):not(.exalted) .lp-title, .look-preview:not(.slaanesh):not(.exalted) .lp-head { font-family: 'Barlow', 'Segoe UI', sans-serif; font-size: 13px; color: #e4e8ec; }
 .look-preview:not(.slaanesh):not(.exalted) .lp-play { background: #d07a2e; color: #1a0f05; }
 .look-preview:not(.slaanesh):not(.exalted) .lp-line { background: #232a33; }
 .look-preview:not(.slaanesh):not(.exalted) .lp-cards i { border-color: #232a33; background: linear-gradient(#171c22 66%, #11151a 66%); }
