@@ -85,6 +85,53 @@ export function ManagedBy({ preset }: { preset: Preset }) {
   )
 }
 
+/** "maker of ATB": the author's mod in this list (else their first), by its short name where it has one. */
+export function makerOf(catalog: Catalog, preset: Preset, a: { id: string; names: string[] }): string | undefined {
+  const theirs = modsOfAuthor(catalog, a)
+  const inList = new Set(preset.entries.map((e) => (e.target && 'mod' in e.target ? e.target.mod : '')))
+  const m = theirs.find((x) => inList.has(x.id)) ?? theirs[0]
+  if (!m) return undefined
+  // Its own short name where it gives one ("(ATB)"); a long name of three or more words by its initials ("Alarielle,
+  // Temptation's Bloom" → ATB); else the name without what stands in brackets.
+  const short = /\(([A-Z]{2,6})\)/.exec(m.name)?.[1]
+  const name = m.name.replace(/\s*[([].*?[)\]]/g, '').trim()
+  const words = name.split(/[\s,:–-]+/).filter((w) => /^[A-Z]/.test(w))
+  return short ?? (name.length > 26 && words.length >= 3 ? words.map((w) => w[0]).join('') : name)
+}
+
+/**
+ * A setup a mod author shared (mocks/f1, f2): their picture in a gold ring, their name with the Exalted mark, their mod,
+ * their words and how it went. Shown first, whatever its votes. `row` is the start page's one-line form.
+ */
+export function FeaturedSetup({ p, onOpen, row }: { p: Preset; onOpen(): void; row?: boolean }) {
+  const data = useData()
+  const a = data.catalog.authors?.find((x) => x.id === p.managedBy?.[0])
+  if (!a) return null
+  const of = makerOf(data.catalog, p, a)
+  const ring = <span className="ring" style={a.picture ? { backgroundImage: `url("${a.picture}")` } : undefined}>{a.picture ? null : a.name.slice(0, 1)}</span>
+  const votes = p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : ''
+  const facts = [tn(p.entries.length, '{n} mod', '{n} mods'), p.community?.far ? t('played to {far}', { far: p.community.far }) : '',
+    p.uses ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''].filter(Boolean).join(' · ')
+  const who = <a onClick={(e) => { e.stopPropagation(); data.openAuthor(a.id) }}>{a.name} ✦ {t('Exalted')}</a>
+  if (row) {
+    return (
+      <div className="start-row featrow" onClick={onOpen}>
+        {ring}
+        <div className="tx"><b>{p.name}</b><small className="by">✦ {of ? t('{name}, maker of {mod}', { name: a.name, mod: of }) : a.name}</small><small>{facts}</small></div>
+        <span className="v">{votes || t('new')}</span>
+      </div>
+    )
+  }
+  return (
+    <div className="feat" onClick={onOpen}>
+      <div className="k">✦ {t("Shared by a mod's maker")}</div>
+      <div className="who2">{ring}<div className="tx"><b>{p.name}</b><span className="by">{who}{of ? ' · ' + t('maker of {mod}', { mod: of }) : ''}</span></div></div>
+      {p.description && <div className="note">“{p.description.length > 160 ? p.description.slice(0, 157).replace(/\s+\S*$/, '') + ' …' : p.description}”</div>}
+      <small>{[facts, votes].filter(Boolean).join(' · ')}</small>
+    </div>
+  )
+}
+
 /** An author's page: their words, their links, their mods and playsets. */
 export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
   const data = useData()

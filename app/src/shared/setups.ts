@@ -427,10 +427,13 @@ export function favouriteOf(shared: Preset[]): Preset | undefined {
     .sort((a, b) => b.votes!.up - a.votes!.up || voteScore(b.votes) - voteScore(a.votes))[0]
 }
 
-/** The setups players shared for a subject, best rated first. */
+/** A setup a mod author shared from their app with their key (the build makes it theirs while the key stands). */
+export const byMaker = (p: Preset): boolean => p.origin === 'community' && !!p.managedBy?.length
+
+/** The setups players shared for a subject: the ones mod authors shared first, then best rated first. */
 export function communityOf(subject: Subject): Preset[] {
   return subject.presets.filter((p) => p.origin === 'community')
-    .sort((a, b) => voteScore(b.votes) - voteScore(a.votes) || (b.source.date ?? '').localeCompare(a.source.date ?? ''))
+    .sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || voteScore(b.votes) - voteScore(a.votes) || (b.source.date ?? '').localeCompare(a.source.date ?? ''))
 }
 
 /** What a shared setup adds to and leaves out of the template it was built on. */

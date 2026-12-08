@@ -42,6 +42,7 @@ def mark_makers(mods: dict, presets: list, data: dict) -> list:
     """Mod.makers, Preset.managedBy and the catalog's list of authors with a page of their own."""
     who = active(data)
     by_name = {norm(n): a["id"] for a in who for n in a["names"]}
+    by_id = {a["id"]: a for a in who}
     count = {}
     for m in mods.values():
         makers = sorted({by_name[norm(n)] for n in m.get("authors", []) if norm(n) in by_name})
@@ -57,6 +58,12 @@ def mark_makers(mods: dict, presets: list, data: dict) -> list:
         managed |= set((core or {}).get("makers", []))
         if managed and p.get("origin") != "community":
             p["managedBy"] = sorted(managed)
+        # A setup a mod author shared with their key is theirs (featured in Play, edited like their other playsets) as
+        # long as the key stands; shown under their catalog name, not the name they typed.
+        mine = (p.get("community") or {}).get("author") if p.get("origin") == "community" else None
+        if mine in by_id:
+            p["managedBy"] = [mine]
+            p.setdefault("source", {})["author"] = by_id[mine]["names"][0]
     profiles = data.get("profiles", {})
     pictures = data.get("_pictures", {})
     out = []

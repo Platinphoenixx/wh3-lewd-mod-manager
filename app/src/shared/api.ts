@@ -371,8 +371,11 @@ export interface Api {
   authorDecide(issue: number, action: string, answer?: string): Promise<{ ok: boolean; message: string }>
   /** Flags a rule of the catalog as wrong (relay /flag), or takes the flag back. */
   sendFlag(f: RelayFlag): Promise<RelayResult>
-  /** Shares a profile as a setup other players can install (relay /setup; shown after the daily catalog update). */
-  sendSetup(s: SharedSetup): Promise<RelayResult>
+  /**
+   * Shares a profile as a setup other players can install (relay /setup; shown after the daily catalog update).
+   * `asAuthor`: a mod author shares it as theirs – main sends their key along, the relay checks it.
+   */
+  sendSetup(s: SharedSetup, opts?: { asAuthor?: boolean }): Promise<RelayResult>
   /** Changes the name and words of a setup this install shared (relay /setup/edit; only that install may). */
   editSetup(s: { id: string; name: string; shownAs?: string; far?: string; notes?: string }): Promise<RelayResult>
   /** A profile was made from a shared setup (relay /use; counted once per install and setup). */

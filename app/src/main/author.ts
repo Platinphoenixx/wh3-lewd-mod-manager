@@ -18,6 +18,8 @@ async function key(): Promise<string | null> {
   if (!existsSync(FILE()) || !canProtect()) return null
   return safeStorage.decryptString(await readFile(FILE()))
 }
+/** The stored key, for the relay only (a setup shared as the author's, changing its words from another PC). */
+export const storedAuthorKey = key
 
 type Answer = { ok?: boolean; message?: string; [k: string]: unknown }
 async function call(path: string, body: object): Promise<Answer> {

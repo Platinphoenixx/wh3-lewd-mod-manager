@@ -7,7 +7,7 @@ import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
-  communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
+  byMaker, communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
@@ -16,7 +16,7 @@ import { DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } 
 import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
-import { ManagedBy } from './Author'
+import { FeaturedSetup, ManagedBy } from './Author'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
@@ -134,7 +134,9 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const best = most ? Math.round((100 * most.votes!.up) / (most.votes!.up + most.votes!.down)) : null
   const tested = subject.presets.some((x) => x.launchTest?.result === 'main menu')
   const kicker = [t(DEPTH_ONE[subject.depth]), ...(subject.kind === 'theme' ? [] : subject.factions ?? [])].join(' · ')
-  const topShared = shared.filter((x) => x !== favourite).slice(0, 5)
+  // Setups mod authors shared stand first, in a box of their own; the rest by votes below.
+  const fromMakers = shared.filter(byMaker).slice(0, 2)
+  const topShared = shared.filter((x) => x !== favourite && !byMaker(x)).slice(0, Math.max(2, 5 - 2 * fromMakers.length))
   return (
     <div className="cpage">
       <aside className="cpage-pics">
@@ -195,6 +197,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           <h3 className="fd">{t('From the community')}</h3>
           <a onClick={() => setSharing(true)}>{t('Share yours')}</a>
         </div>
+        {fromMakers.map((x) => <FeaturedSetup key={x.id} p={x} onOpen={() => onOpenSetup(x)} />)}
         {topShared.length ? topShared.map((x) => (
           <div key={x.id} className="comm-row" onClick={() => onOpenSetup(x)}>
             <div className="tx">
@@ -203,8 +206,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
             </div>
             <span className="v">{x.votes ? `▲ ${x.votes.up} · ▼ ${x.votes.down}` : t('new')}</span>
           </div>
-        )) : <p className="hint">{t('No shared setups yet.')}</p>}
-        {shared.length > topShared.length && <a className="all" onClick={onCommunity}>{t('All {n} setups', { n: shared.length })} ›</a>}
+        )) : !fromMakers.length && <p className="hint">{t('No shared setups yet.')}</p>}
+        {shared.length > topShared.length + fromMakers.length && <a className="all" onClick={onCommunity}>{t('All {n} setups', { n: shared.length })} ›</a>}
         {main?.preset.tips?.length ? <Tips tips={main.preset.tips} /> : null}
         <div className="facts">
           {guide && guide.dlc?.length > 0 && <><span>{t('DLC')}</span><span>{guide.dlc.map((d) => d.name.replace(/^Total War: WARHAMMER (II|III)? ?- ?/, '')).join(', ')}</span></>}
@@ -232,7 +235,7 @@ function CommunitySetups({ subject, onBack, onOpenSetup }: { subject: Subject; o
             {shared.map((p) => (
               <tr key={p.id} onClick={() => onOpenSetup(p)}>
                 <td>
-                  <b>{p.name}</b>
+                  <b>{p.name}</b>{byMaker(p) && <span className="feat-mark"> ✦ {t("Shared by a mod's maker")}</span>}
                   <div className="small muted"><SetupFacts p={p} /></div>
                   <SetupWarnings p={p} />
                 </td>

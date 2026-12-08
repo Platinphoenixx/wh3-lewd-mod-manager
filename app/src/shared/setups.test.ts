@@ -4,7 +4,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { setTranslator } from './text'
 import {
-  communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
+  byMaker, communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -132,6 +132,14 @@ describe('shared setups', () => {
     expect(favouriteOf([p('disputed', 12, 15)])).toBeUndefined() // more said it did not work
     expect(favouriteOf([p('sure', 11, 0), p('popular', 30, 6)])?.id).toBe('popular') // the most players who said it worked
     expect(voteLine({ up: 40, down: 4 })).toBe('▲ 91% of 44 players')
+  })
+
+  it("puts what a mod author shared first, whatever its votes (the build makes it theirs: managedBy)", () => {
+    const withMaker: Catalog = { ...cat, presets: [...cat.presets, { ...shared('maker'), managedBy: ['kerberos'] }] }
+    const s = subjectsOf(withMaker, buildIndex(withMaker)).find((x) => x.name === 'Miao Ying')!
+    expect(communityOf(s).map((p) => p.id)).toEqual(['maker', 'many', 'few', 'bad'])
+    expect(byMaker(s.presets.find((p) => p.id === 'maker')!)).toBe(true)
+    expect(byMaker(s.presets.find((p) => p.id === 'many')!)).toBe(false)
   })
 
   it('keeps shared setups out of the sizes', () => {

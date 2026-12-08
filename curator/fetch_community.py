@@ -20,7 +20,7 @@ from pathlib import Path
 
 RAW = Path(__file__).resolve().parent / "raw"
 HINT_KEEP = ("id", "at", "edited", "mod", "kind", "text", "setting", "other", "game", "up", "down", "reports")
-KEEP = ("id", "at", "name", "shownAs", "far", "notes", "base", "playAs", "theme", "game", "app", "catalog", "entries", "own", "review")
+KEEP = ("id", "at", "name", "shownAs", "far", "notes", "base", "playAs", "theme", "game", "app", "catalog", "entries", "own", "review", "author")
 
 
 def get(base: str, token: str, path: str) -> dict:

@@ -670,3 +670,20 @@ code { background: var(--panel-2); border-radius: 4px; }
 .look-preview.exalted .lp-cards i { border: 1px solid rgba(226, 189, 98, .25); background: linear-gradient(#1a1d22 66%, #121418 66%); }
 .look-preview.exalted .lp-cards i.hot { border-color: #e2bd62; }
 .look-preview.slaanesh .lp-name, .look-preview.slaanesh .lp-head { font-family: 'Barlow', 'Segoe UI', sans-serif; }
+
+/* A setup a mod author shared (mocks/f1, f2): gold, first in "From the community". */
+.feat { border: 1px solid #b08a45; background: linear-gradient(180deg, rgba(176,138,69,.13), rgba(176,138,69,.04)); border-radius: 8px; padding: 12px 12px 11px; margin: 4px 0 12px; cursor: pointer; }
+.feat:hover { background: linear-gradient(180deg, rgba(176,138,69,.2), rgba(176,138,69,.06)); }
+.feat .k { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #d9b56a; margin-bottom: 8px; }
+.feat .who2 { display: flex; gap: 10px; align-items: center; }
+.feat .who2 .tx { min-width: 0; }
+.feat .ring, .featrow .ring { width: 40px; height: 40px; border-radius: 50%; border: 2px solid #c9a25a; background: #2a2218 center / cover; flex: none; display: grid; place-items: center; color: #d9b56a; font-weight: 700; box-shadow: 0 0 0 2px rgba(0,0,0,.5); }
+.feat b { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat .by, .feat .by a { font-size: 12.5px; color: #d9b56a; }
+.feat small { display: block; color: var(--muted); font-size: 12px; margin-top: 7px; line-height: 1.4; }
+.feat .note { font-style: italic; color: var(--text-2); margin-top: 6px; font-size: 12.5px; line-height: 1.45; }
+.start-row.featrow { border: 1px solid #b08a45; background: linear-gradient(180deg, rgba(176,138,69,.14), rgba(176,138,69,.04)); }
+.start-row.featrow .ring { width: 44px; height: 44px; }
+.start-row.featrow small { display: block; }
+.start-row.featrow small.by { color: #d9b56a; }
+.feat-mark { color: #d9b56a; font-size: 12px; }

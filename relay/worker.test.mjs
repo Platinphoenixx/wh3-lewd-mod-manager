@@ -91,6 +91,23 @@ assert.match(issues.at(-1).body, new RegExp(`"setupId":"${held.id}"`))
 assert.match(issues.at(-1).body, /"base":"readman-alarielle-early"/) // the whole list for the review
 assert.equal((await s('POST', '/setup', { ...list, entries: [] })).status, 400)
 
+// A mod author's app sends their key along: the setup is theirs (the relay keeps their id, never the key); a key that
+// is not known shares it as anyone's. Their key also lets them change its words from another PC.
+const ak = 'wh3lmm-author-ABCD-EFGH-IJKL-MNOP-QRST'
+const akHash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ak)))].map((x) => x.toString(16).padStart(2, '0')).join('')
+store.set(`authorkey:${akHash}`, JSON.stringify({ author: { id: 'kerberos', names: ['Kerberos', 'Kerberos 2'] }, checked: Date.now() }))
+const sa = from('4.4.4.1')
+const byAuthor = await (await sa('POST', '/setup', { ...list, key: ak })).json()
+const stAuthor = JSON.parse(store.get(`setup:${byAuthor.id}`))
+assert.equal(stAuthor.author, 'kerberos')
+assert.ok(!JSON.stringify(stAuthor).includes(ak))
+store.set(`authorkey:${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('wh3lmm-author-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ')))].map((x) => x.toString(16).padStart(2, '0')).join('')}`, JSON.stringify({ author: null, checked: Date.now() }))
+const notAuthor = await (await sa('POST', '/setup', { ...list, key: 'wh3lmm-author-ZZZZ-ZZZZ-ZZZZ-ZZZZ-ZZZZ' })).json()
+assert.equal(JSON.parse(store.get(`setup:${notAuthor.id}`)).author, undefined)
+assert.equal((await from('4.4.4.2')('POST', '/setup/edit', { id: byAuthor.id, installId: 'other-pc', key: ak, name: 'Kerberos plays Alarielle' })).status, 200)
+assert.equal(JSON.parse(store.get(`setup:${byAuthor.id}`)).name, 'Kerberos plays Alarielle')
+assert.equal((await from('4.4.4.2')('POST', '/setup/edit', { id: byAuthor.id, installId: 'other-pc', name: 'Nope' })).status, 400)
+
 // One vote per install and setup: voting again replaces it; counts and reasons in the export, never install ids.
 const v = from('9.9.9.9')
 await v('POST', '/vote', { installId: 'install-a', setup: 'readman-alarielle-early', worked: false, reason: 'start' })
@@ -101,7 +118,7 @@ assert.equal((await call('GET', '/votes')).status, 401)
 const counted = (await (await call('GET', '/votes', null, { authorization: 'Bearer export' })).json()).votes
 assert.deepEqual(counted['readman-alarielle-early'], { up: 1, down: 1, reasons: { campaign: 1 } })
 const shared = (await (await call('GET', '/setups', null, { authorization: 'Bearer export' })).json()).setups
-assert.equal(shared.length, 2)
+assert.equal(shared.length, 4) // two from anyone, one by a mod author, one with a key nobody knows
 assert.ok([...store.keys()].every((k) => !k.includes('install-')))
 
 // Only the install that shared a setup can change its words; links go as everywhere.

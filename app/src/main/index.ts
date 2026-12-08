@@ -23,7 +23,7 @@ import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate } from './appUpdate'
 import { accept, addAuthorNames, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
-import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey } from './author'
+import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
 import { subscribeWorkshop, workshopDetails } from './steam'
@@ -221,8 +221,10 @@ async function installId(): Promise<string> {
 }
 ipcMain.handle('relay:report', async (_e, r: RelayReport) => relay('/report', { ...r, installId: await installId() }))
 ipcMain.handle('relay:contribution', (_e, c: RelayContribution) => relay('/contribution', c))
-ipcMain.handle('relay:setup', async (_e, s: SharedSetup) =>
-  relay('/setup', { ...s, app: app.getVersion(), installId: await installId() }))
+ipcMain.handle('relay:setup', async (_e, s: SharedSetup, opts?: { asAuthor?: boolean }) => {
+  const key = opts?.asAuthor ? await storedAuthorKey() : null
+  return relay('/setup', { ...s, app: app.getVersion(), installId: await installId(), ...(key ? { key } : {}) })
+})
 // Maintainer access (maintainer.ts): the catalog repository from the settings, as for contributions.
 const repo = async () => (await getSettings()).contribRepo || DEFAULTS.contribRepo
 ipcMain.handle('maint:status', async () => maintainerStatus(await repo()))
@@ -249,8 +251,11 @@ ipcMain.handle('author:waiting', () => authorWaiting())
 ipcMain.handle('author:decide', (_e, issue: number, action: string, answer?: string) => authorDecide(issue, action, answer))
 ipcMain.handle('relay:vote', async (_e, v: { setup: string; worked: boolean; reason?: string }) => relay('/vote', { ...v, installId: await installId() }))
 // The player's own shared setups (edit their words, count a profile made from one) and what became of their contributions.
-ipcMain.handle('relay:setupEdit', async (_e, s: { id: string; name: string; shownAs?: string; far?: string; notes?: string }) =>
-  relay('/setup/edit', { ...s, installId: await installId() }))
+// A mod author's key lets them change the words of a setup they shared as theirs from another PC too.
+ipcMain.handle('relay:setupEdit', async (_e, s: { id: string; name: string; shownAs?: string; far?: string; notes?: string }) => {
+  const key = await storedAuthorKey()
+  return relay('/setup/edit', { ...s, installId: await installId(), ...(key ? { key } : {}) })
+})
 ipcMain.handle('relay:use', async (_e, setup: string) => relay('/use', { setup, installId: await installId() }))
 ipcMain.handle('shared:list', () => readJson<SharedRecord[]>('shared-setups.json', []))
 ipcMain.handle('shared:save', (_e, list: SharedRecord[]) => writeJson('shared-setups.json', list))

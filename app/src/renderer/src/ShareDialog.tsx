@@ -21,6 +21,9 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const [notes, setNotes] = useState('')
   const [name, setName] = useState(given?.name ?? '')
   const [busy, setBusy] = useState(false)
+  // A mod author shares as themselves (mocks/f1): shown first on the character's page, theirs to change later.
+  const me = data.author?.ok ? data.author.author : undefined
+  const [asAuthor, setAsAuthor] = useState(true)
   const [done, setDone] = useState<string | null>(null)
 
   // Opened from a character's page: the player's profiles for that character.
@@ -53,7 +56,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const send = async () => {
     if (!setup) return
     setBusy(true)
-    const r = await window.api.sendSetup(setup)
+    const r = await window.api.sendSetup(setup, { asAuthor: !!me && asAuthor })
     // Remembered for "Your shared setups" (Community): votes, players who use it, changing its words later.
     if (r.ok && r.id) {
       const mine = await window.api.listShared()
@@ -95,7 +98,13 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
               </p>
             )}
             <label>{t('Name')}<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-            <label>{t('Shown as')}<input value={shownAs} maxLength={40} placeholder={t('Anonymous (or a nickname)')} onChange={(e) => setShownAs(e.target.value)} /></label>
+            {me && (
+              <label className="check">
+                <input type="checkbox" checked={asAuthor} onChange={(e) => setAsAuthor(e.target.checked)} />
+                {t("Share as {name} ✦ – shown first on the character's page, and yours to change later", { name: me.names[0] })}
+              </label>
+            )}
+            {!(me && asAuthor) && <label>{t('Shown as')}<input value={shownAs} maxLength={40} placeholder={t('Anonymous (or a nickname)')} onChange={(e) => setShownAs(e.target.value)} /></label>}
             <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>
             <label>{t('Notes for players')}<textarea rows={3} value={notes} maxLength={1000} placeholder={t('What it is good for, what you changed and why (no links)')} onChange={(e) => setNotes(e.target.value)} /></label>
             <p className="small muted">

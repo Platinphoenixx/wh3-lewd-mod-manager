@@ -175,6 +175,9 @@ async function setup(request, env) {
   const own = (Array.isArray(b.own) ? b.own : []).slice(0, 200).map((p) => str(p, 200, 'own pack'))
   const name = plain(b.name, 120)
   if (!name) throw new UserError('name is missing.')
+  // Sent by a mod author's app with their key: the setup is theirs (featured in Play, theirs to edit). A key that no
+  // longer stands shares it as anyone's.
+  const by = typeof b.key === 'string' && b.key ? await authors.resolveKey(env, github, b.key) : null
   const entry = {
     id: crypto.randomUUID().replace(/-/g, '').slice(0, 12),
     at: new Date().toISOString(),
@@ -188,6 +191,7 @@ async function setup(request, env) {
     theme: plain(b.theme, 60) || undefined,
     game: optStr(b.game, 20), app: optStr(b.app, 20), catalog: optStr(b.catalog, 20),
     entries: clean, own,
+    ...(by ? { author: by.id } : {}),
     // A list of catalog mods only is shown after the next daily update; anything else waits for a maintainer.
     review: own.length > 0 || clean.some((e) => !e.mod)
   }
@@ -195,7 +199,7 @@ async function setup(request, env) {
   if (!entry.review) return json({ ok: true, id: entry.id, message: 'Thank you – your setup will appear in the app within a day.' })
   const unknown = [...own, ...clean.filter((e) => !e.mod).map((e) => e.pack)]
   const body = [
-    `**Shared setup:** ${entry.name}`, '', `Packs the catalog does not know (${unknown.length}):`, ...unknown.slice(0, 50).map((p) => `- \`${p}\``),
+    `**Shared setup:** ${entry.name}`, ...(by ? [`**Shared by the mod author:** ${by.names[0]}`] : []), '', `Packs the catalog does not know (${unknown.length}):`, ...unknown.slice(0, 50).map((p) => `- \`${p}\``),
     '', 'Label this issue `accepted` to show the setup in the app.', '',
     // The whole list for the maintainer (the app's Review tab shows it against the catalog); public anyway once accepted.
     '```json', JSON.stringify({
@@ -223,7 +227,9 @@ async function editSetup(request, env) {
   const raw = await env.REPORTS.get(`setup:${id}`)
   if (!raw) throw new UserError('This setup is not known (any more).')
   const entry = JSON.parse(raw)
-  if (entry.by !== (await hash(env, str(b.installId, 64, 'installId')))) throw new UserError('Only the app that shared this setup can change it.')
+  const mine = entry.by === (await hash(env, str(b.installId, 64, 'installId')))
+  const theirs = !mine && entry.author && typeof b.key === 'string' && b.key && (await authors.resolveKey(env, github, b.key))?.id === entry.author
+  if (!mine && !theirs) throw new UserError('Only the app that shared this setup can change it.')
   const name = plain(b.name, 120)
   if (!name) throw new UserError('name is missing.')
   Object.assign(entry, { name, shownAs: plain(b.shownAs, 40) || undefined, far: plain(b.far, 120) || undefined, notes: plain(b.notes, 1000) || undefined, edited: new Date().toISOString() })

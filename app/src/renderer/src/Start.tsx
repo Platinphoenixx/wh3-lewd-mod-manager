@@ -3,13 +3,13 @@ import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import { communityOf, voteScore, type Subject } from '@shared/setups'
+import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
 import { OtherApps } from './OtherApps'
 import { LookBanner, useLook } from './look'
-import { ExaltedBanner } from './Author'
+import { ExaltedBanner, FeaturedSetup } from './Author'
 import { t, tn } from './i18n'
 
 /**
@@ -142,8 +142,9 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const hit = (s: Subject) => !q || s.name.toLowerCase().includes(q) || s.characters.some((c) => c.toLowerCase().includes(q)) || (s.alsoAs ?? []).some((c) => c.toLowerCase().includes(q))
   const of = (d: Subject['depth']) => subjects.filter((s) => s.depth === d)
   const found = q ? subjects.filter((s) => ['faction', 'looks', 'none'].includes(s.depth) && hit(s)) : []
+  // What mod authors shared first (mocks/f2), then the best rated.
   const community = useMemo(() => subjects.flatMap((s) => communityOf(s).slice(0, 3)).filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i)
-    .sort((a, b) => voteScore(b.votes) - voteScore(a.votes)).slice(0, 4), [subjects])
+    .sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || voteScore(b.votes) - voteScore(a.votes)).slice(0, 4), [subjects])
   const subjectOf = (p: Preset) => subjects.find((s) => s.presets.includes(p))
   // Every tile its own picture: one an earlier tile shows (Lin's Ascension and Miao Ying share her mod's) gives way.
   const pics = useMemo(() => {
@@ -245,6 +246,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           <h3 className="fd">{t('From the community')}</h3>
           {community.length ? community.map((p) => {
             const s = subjectOf(p)
+            if (byMaker(p)) return <FeaturedSetup key={p.id} p={p} row onOpen={() => s && onSelect(s.key)} />
             return (
               <div key={p.id} className="start-row" onClick={() => s && onSelect(s.key)}>
                 <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />

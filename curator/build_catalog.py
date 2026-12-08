@@ -278,7 +278,8 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
     accepted = {c.get("setupId") for c in store.get("accepted", []) if c.get("type") == "setup"}
     rejected = {c.get("setupId") for c in store.get("rejected", []) if c.get("type") == "setup"}
     # A maintainer's correction of a shared setup (community.json "setupEdits"): its shown name and its character,
-    # e.g. a list the app's import matched to the wrong character's template.
+    # e.g. a list the app's import matched to the wrong character's template, or the mod author who shared it before
+    # the app sent their key along ("author": their id).
     edits = {e["setupId"]: e for e in store.get("setupEdits", [])}
     by_id = {p["id"]: p for p in presets}
     out = []
@@ -286,7 +287,7 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         if s["id"] in rejected:
             continue
         corrected = s["id"] in edits
-        s = s | {k: v for k, v in edits.get(s["id"], {}).items() if k in ("name", "playAs") and v}
+        s = s | {k: v for k, v in edits.get(s["id"], {}).items() if k in ("name", "playAs", "author") and v}
         reviewed = not s.get("review") or s["id"] in accepted
         entries = []
         for e in s.get("entries", []):
@@ -337,7 +338,10 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
             "entries": entries,
             "community": {k: v for k, v in {"base": s.get("base"), "far": s.get("far"), "game": s.get("game"),
                                             "own": own, "reviewed": None if reviewed or not own else False,
-                                            "corrected": True if corrected else None}.items()
+                                            "corrected": True if corrected else None,
+                                            # Shared from an app holding a mod author's key (the relay checked it):
+                                            # authors_layer makes it theirs while the key stands.
+                                            "author": s.get("author") if isinstance(s.get("author"), str) else None}.items()
                           if v is not None and v != [] and v != ""},
         })
         if not reviewed and own:

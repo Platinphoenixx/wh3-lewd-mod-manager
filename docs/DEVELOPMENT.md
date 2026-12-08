@@ -15,7 +15,8 @@ community contributions. App UI and catalog texts are English.
     (`TitleBar.tsx`, frameless window), most views in three columns (list · the picked item · details).
     Pictures go through `Pic` (`renderer/src/Start.tsx`): never larger than they are – of a subject's pictures the first
     that fills the frame, else the biggest at its own size on a blur of itself; `PORTRAITS` names a hand-picked one per
-    character where the first ones carry writing or are strips of small figures.
+    subject (2026-12, chosen from all of its mods' pictures: the character without writing over it, moving where there is
+    one – Valkia's); it may come from a mod the subject's lists load or recommend (the Beastmen's herd from Marks of the Wild).
   - Start (`renderer/src/Start.tsx`): Continue (the playset played last, ▶ Play opens it and starts it once through
     sessionStorage `playNow`, or Install when something is missing), Import Modlist above the tiles, and "Who will you
     play?" by how much lewd content a subject's lists bring (`Subject.depth`, `depthOf` in `setups.ts`, checked in
@@ -68,7 +69,11 @@ community contributions. App UI and catalog texts are English.
     (one Sexiest Grand Cathay pack per unit) joins the army's choice and goes with the packs of other units, and two army packs
     whose models differ do not exclude each other.
     Shared setups (`origin: "community"`) are listed under "Setups from the community", best rated first (Wilson lower
-    bound of the votes); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
+    bound of the votes); one a mod author shared as theirs (ShareDialog "Share as … ✦": main sends their stored key along,
+    the relay checks it and keeps only their id, `community.author`; authors_layer sets `managedBy` while the key stands,
+    `byMaker`) stands first, whatever its votes – a gold box on the character's page and the first row of "From the
+    community" on the start page (mocks/f1, f2) – and is theirs to edit like their other playsets; `setupEdits` `author`
+    assigns one shared before; the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
     shows what it adds to and leaves out of its template; "Use this setup" leads through the same choices.
     `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page; `setupFromProfile`:
     an entry that names no pack is shared with the mod's own packs; the build repairs setups app 0.1.0 shared with the mod's name).

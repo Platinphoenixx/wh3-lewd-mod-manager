@@ -399,6 +399,7 @@
    "Author.tsx"
   ],
   "{n} player uses it": [
+   "Author.tsx",
    "CommunityView.tsx",
    "PlayView.tsx",
    "Start.tsx"
@@ -413,6 +414,7 @@
    "Author.tsx"
   ],
   "{n} players use it": [
+   "Author.tsx",
    "CommunityView.tsx",
    "PlayView.tsx",
    "Start.tsx"
@@ -504,6 +506,9 @@
    "OwnMods.tsx"
   ],
   "{name}, Exalted": [
+   "Author.tsx"
+  ],
+  "{name}, maker of {mod}": [
    "Author.tsx"
   ],
   "{name}'s look": [
@@ -2533,6 +2538,9 @@
   "Maintainer": [
    "SettingsView.tsx"
   ],
+  "maker of {mod}": [
+   "Author.tsx"
+  ],
   "Makes a playset of another launcher’s active mods, in their load order. The other launcher stays as it is.": [
    "ImportDialog.tsx"
   ],
@@ -3454,6 +3462,7 @@
    "ReviewView.tsx"
   ],
   "played to {far}": [
+   "Author.tsx",
    "PlayView.tsx",
    "Start.tsx"
   ],
@@ -3916,6 +3925,9 @@
   "Share another fix…": [
    "PlayWith.tsx"
   ],
+  "Share as {name} ✦ – shown first on the character's page, and yours to change later": [
+   "ShareDialog.tsx"
+  ],
   "Share the fix you use…": [
    "shared/check.ts"
   ],
@@ -3944,6 +3956,10 @@
    "PlayView.tsx"
   ],
   "Shared by {name}": [
+   "PlayView.tsx"
+  ],
+  "Shared by a mod's maker": [
+   "Author.tsx",
    "PlayView.tsx"
   ],
   "shared by a player": [
