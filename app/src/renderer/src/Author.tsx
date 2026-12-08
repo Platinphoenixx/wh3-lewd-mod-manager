@@ -936,10 +936,14 @@ export function ExaltedTitle({ author }: { author: { name: string; picture?: str
 
 /** Their works, darkened, behind everything. */
 export function ExaltedGallery({ images, blur }: { images: string[]; blur: boolean }) {
-  if (!images.length) return null
+  // A full 4 × 2 wall or none: fewer than four pictures (the maker's two app icons) would each be blown up to a quarter
+  // of the window; four to seven repeat until the wall is full.
+  const works = [...new Set(images)]
+  if (works.length < 4) return null
+  const wall = Array.from({ length: 8 }, (_, i) => works[i % works.length])
   return (
     <>
-      <div className={`ex-gallery${blur ? ' blur' : ''}`} aria-hidden="true">{images.slice(0, 8).map((u) => <div key={u} style={{ backgroundImage: `url("${u}")` }} />)}</div>
+      <div className={`ex-gallery${blur ? ' blur' : ''}`} aria-hidden="true">{wall.map((u, i) => <div key={i} style={{ backgroundImage: `url("${u}")` }} />)}</div>
       <div className="ex-vignette" aria-hidden="true" />
     </>
   )
