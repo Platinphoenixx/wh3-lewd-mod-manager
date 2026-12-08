@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T15:58:23+00:00",
+  "generatedAt": "2026-12-08T16:59:50+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -60778,6 +60778,80 @@
       "confirmed": "2026-11-06"
     },
     {
+      "id": "steam-3852975525",
+      "name": "Valkia Variants (Standalone)",
+      "authors": [
+        "PassingbyPosts"
+      ],
+      "kind": "reskin",
+      "tags": [
+        "reskin",
+        "valkia",
+        "khorne",
+        "passingbypost"
+      ],
+      "packs": [
+        {
+          "file": "Valkia_Variants.pack",
+          "from": "steam",
+          "steamId": "3852975525"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-variant-selector"
+          },
+          "note": "Its Workshop page lists the Variant Selector as required; the pack's script picks the look through it.",
+          "source": {
+            "type": "steam"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-24004"
+          },
+          "note": "For Valkia without her corruption campaign (its author): the campaign holds the same models and changes her look by stage, and this pack's script (valkia_variants_default.lua) sets her look back on every load.",
+          "source": {
+            "type": "discord"
+          }
+        }
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3852975525",
+            "title": "Valkia Variants (Standalone)"
+          }
+        ]
+      },
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-08",
+        "confidence": "high"
+      },
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/17933684183982076901/F2B3852352276726EA8F64C9CAE386AD2BE7FEA2/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "description": "PassingbyPosts's model-only pack of Corrupted Valkia's looks, for players who do not play her corruption campaign. It holds the campaign's Valkia models, portraits and variant tables (411 of its 412 files are in the campaign's own pack) and a small script that gives Valkia her N0 look in a new campaign and on every load; the Variant Selector switches between the stage looks.\n\nNot together with Passing's Corrupted Valkia: the campaign changes her look by stage, and this pack's script would set it back on every load.",
+      "features": [
+        "Every stage look of Corrupted Valkia, without the storyline",
+        "Starts with her N0 look; switch with the Variant Selector"
+      ],
+      "recommendedFor": "Players who want Corrupted Valkia's looks in a normal Valkia campaign.",
+      "summary": "Corrupted Valkia's looks for Valkia without her campaign: the models of every stage, picked with the Variant Selector, her N0 look by default.",
+      "changesData": false,
+      "makers": [
+        "passingbyposts"
+      ]
+    },
+    {
       "id": "nx-219",
       "name": "Valkia_sulivar_style",
       "authors": [
@@ -96578,7 +96652,7 @@
         "PassingByPosts"
       ],
       "since": "2026-12-07",
-      "mods": 7,
+      "mods": 8,
       "color": "#4a5a24",
       "picture": "https://static.loverslab.com/uploads/profiles/profile/photo-1003423.jpg",
       "images": [
@@ -96587,7 +96661,8 @@
         "https://imgpile.com/images/dfORWk.png",
         "https://images.steamusercontent.com/ugc/12220389727889296665/FDDF98F380A8BE5A676842A298176D64FF1B915E/?imw=268&imh=268&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true",
         "https://imgpile.com/images/bcSLbF.png",
-        "https://imgpile.com/images/TgMBv1.png"
+        "https://imgpile.com/images/TgMBv1.png",
+        "https://images.steamusercontent.com/ugc/17933684183982076901/F2B3852352276726EA8F64C9CAE386AD2BE7FEA2/"
       ]
     },
     {

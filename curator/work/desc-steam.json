@@ -969,5 +969,14 @@
       "Deprecated – use the voiced version"
     ],
     "recommendedFor": "Nobody new; kept for lists that still have it."
+  },
+  "steam-3852975525": {
+    "summary": "Corrupted Valkia's looks for Valkia without her campaign: the models of every stage, picked with the Variant Selector, her N0 look by default.",
+    "description": "PassingbyPosts's model-only pack of Corrupted Valkia's looks, for players who do not play her corruption campaign. It holds the campaign's Valkia models, portraits and variant tables (411 of its 412 files are in the campaign's own pack) and a small script that gives Valkia her N0 look in a new campaign and on every load; the Variant Selector switches between the stage looks.\n\nNot together with Passing's Corrupted Valkia: the campaign changes her look by stage, and this pack's script would set it back on every load.",
+    "features": [
+      "Every stage look of Corrupted Valkia, without the storyline",
+      "Starts with her N0 look; switch with the Variant Selector"
+    ],
+    "recommendedFor": "Players who want Corrupted Valkia's looks in a normal Valkia campaign."
   }
 }

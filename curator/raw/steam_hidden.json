@@ -1521,5 +1521,32 @@
   "collections": [],
   "error": "Steam error page, also when logged in (removed or private)",
   "note": "checked 2026-11-01"
+ },
+ "3852975525": {
+  "title": "Valkia Variants (Standalone)",
+  "authors": [
+   "PassingbyPosts"
+  ],
+  "description": "Variant standalone pack for Valkia",
+  "required": [
+   {
+    "id": "2888171970",
+    "title": "Variant Selector"
+   }
+  ],
+  "requiredDlc": [],
+  "stats": [
+   "717.712 MB",
+   "8 Dec @ 8:41am"
+  ],
+  "tags": [
+   "mod"
+  ],
+  "images": [
+   "https://images.steamusercontent.com/ugc/17933684183982076901/F2B3852352276726EA8F64C9CAE386AD2BE7FEA2/"
+  ],
+  "collections": [],
+  "error": null,
+  "note": "hidden from the public API (adult); page read in the built-in browser 2026-12-08"
  }
 }

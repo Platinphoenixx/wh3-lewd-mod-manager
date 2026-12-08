@@ -1,0 +1,61 @@
+{
+  "_comment": "Valkia Variants (Standalone), Workshop 3852975525, posted by its author PassingbyPosts on Discord 2026-12-08 ('a model only version defaulting to her N0 variant' for running Valkia's variants without the storyline). Pack read from the Workshop copy: 411 of its 412 files are in Corrupted Valkia's Valkia_Workshop.pack (409 the same size), the one more is a script that sets Valkia's look on every load.",
+  "mods": [
+    {
+      "id": "steam-3852975525",
+      "name": "Valkia Variants (Standalone)",
+      "authors": [
+        "PassingbyPosts"
+      ],
+      "kind": "reskin",
+      "tags": [
+        "reskin",
+        "valkia",
+        "khorne",
+        "passingbypost"
+      ],
+      "packs": [
+        {
+          "file": "Valkia_Variants.pack",
+          "from": "steam",
+          "steamId": "3852975525"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-variant-selector"
+          },
+          "note": "Its Workshop page lists the Variant Selector as required; the pack's script picks the look through it.",
+          "source": {
+            "type": "steam"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-24004"
+          },
+          "note": "For Valkia without her corruption campaign (its author): the campaign holds the same models and changes her look by stage, and this pack's script (valkia_variants_default.lua) sets her look back on every load.",
+          "source": {
+            "type": "discord"
+          }
+        }
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3852975525",
+            "title": "Valkia Variants (Standalone)"
+          }
+        ]
+      },
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-08",
+        "confidence": "high"
+      }
+    }
+  ]
+}
