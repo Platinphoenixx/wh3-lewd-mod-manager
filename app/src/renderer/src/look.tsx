@@ -7,11 +7,11 @@ import { t, tn } from './i18n'
 /**
  * The app's look (mocks/g1–g8, sk1–sk8, bold1–bold7): Steel & Ember, the default ("bronze" in storage), Slaanesh – rose
  * and lilac, ornaments, a few headings in the theme's voice and pictures from Slaanesh mods –, Exalted for mod authors, and
- * the faction skins Khorne, Avelorn, Grand Cathay, Kislev and Parchment, each with its own shapes and the faction's mark
+ * the faction skins Avelorn, Grand Cathay and Parchment, each with its own shapes and the faction's mark
  * from the game. Kept per PC in the app's own storage and set on <html data-theme> before the first render (main.tsx),
  * so the app never flashes the other look.
  */
-export const SKINS = ['khorne', 'avelorn', 'cathay', 'kislev', 'parchment'] as const
+export const SKINS = ['avelorn', 'cathay', 'parchment'] as const
 export type Skin = (typeof SKINS)[number]
 export type Look = 'bronze' | 'slaanesh' | 'exalted' | Skin
 const LOOKS: readonly Look[] = ['bronze', 'slaanesh', 'exalted', ...SKINS]
@@ -174,10 +174,8 @@ export function LookPreview({ look }: { look: Look }) {
 
 /** The name and a few words for each look in Settings. */
 const SKIN_LABEL: Record<Skin, [string, string]> = {
-  khorne: ['Khorne', '(brass and blood, hard edges)'],
   avelorn: ['Avelorn', '(forest and gold leaf, elven arches)'],
   cathay: ['Grand Cathay', '(red lacquer, gold frames, jade)'],
-  kislev: ['Kislev', '(frost glass and icicles)'],
   parchment: ['Parchment', '(a light page of a book)']
 }
 

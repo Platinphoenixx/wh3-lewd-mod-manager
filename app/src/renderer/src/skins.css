@@ -1,40 +1,8 @@
 /*
- * Faction looks (mocks/bold1–bold7): Khorne, Avelorn, Grand Cathay, Kislev and Parchment. Each is a palette of the
+ * Faction looks (mocks/bold1–bold7): Avelorn, Grand Cathay and Parchment. Each is a palette of the
  * design.css tokens plus shapes of its own; set by <html data-theme> (look.tsx). The faction's mark comes from the
  * player's ui.pack (wh3lmm://game/<look>-icon); <html data-skin-icon="game"> once it loaded, nothing without the game.
  */
-
-/* ───────────── KHORNE: brass and blood, hard edges, chamfered corners, heavy capitals ───────────── */
-:root[data-theme="khorne"] { --bg: #0d0706; --panel: #170d0b; --panel-2: #21110e; --hover: #2c1612; --line: #4a2a1d; --line-soft: #2a1611; --edge: rgba(201, 150, 70, .16);
-  --text: #f4ece6; --text-2: #d8c6bb; --muted: #9b8274; --accent: #e8453a; --accent-2: #ff7a6b; --link: #d9a24c; --prim: #a3170f; --prim-2: #e0402f; --on-prim: #fff3ea; --glow: rgba(232, 69, 58, .4); --sel: rgba(232, 69, 58, .15); --radius: 0; }
-:root[data-theme="khorne"] body { background:
-  repeating-linear-gradient(135deg, rgba(0,0,0,.25) 0 2px, transparent 2px 9px),
-  radial-gradient(900px 500px at 75% -10%, rgba(200, 30, 20, .35), transparent 70%), radial-gradient(800px 600px at 0% 110%, rgba(120, 15, 10, .35), transparent 70%), #0d0706; }
-:root[data-theme="khorne"] .titlebar, :root[data-theme="khorne"] .menu { background: linear-gradient(180deg, #2b1410, #140908); }
-:root[data-theme="khorne"] .titlebar { box-shadow: 0 2px 0 #c9964a, 0 4px 0 #3a1a10, 0 6px 18px rgba(0,0,0,.7); }
-:root[data-theme="khorne"] .menu { box-shadow: 0 -2px 0 #c9964a, 0 -4px 0 #3a1a10; }
-:root[data-theme="khorne"] .titlebar .tb-name, :root[data-theme="khorne"] .menu > button.m { text-transform: uppercase; letter-spacing: .18em; }
-:root[data-theme="khorne"] .menu > button.m.on { color: #fff; background: linear-gradient(180deg, rgba(232,69,58,.25), transparent); }
-:root[data-theme="khorne"] .menu > button.m.on::before { height: 4px; background: #e8453a; box-shadow: 0 0 18px #e8453a; }
-:root[data-theme="khorne"] h1, :root[data-theme="khorne"] h2, :root[data-theme="khorne"] h3, :root[data-theme="khorne"] .fd { text-transform: uppercase; letter-spacing: .06em; }
-:root[data-theme="khorne"] .tier-head, :root[data-theme="khorne"] .start-side h3, :root[data-theme="khorne"] .start-head h2 {
-  display: inline-block; width: max-content; align-self: flex-start; padding: 4px 22px 4px 14px; color: #fff; font-size: 20px;
-  background: linear-gradient(180deg, #b91d13, #6d0d08); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); box-shadow: inset 0 2px 0 rgba(255,180,150,.3); }
-:root[data-theme="khorne"] .start-head h2 { font-size: 24px; }
-:root[data-theme="khorne"] .who .pic, :root[data-theme="khorne"] .cont-card .pic, :root[data-theme="khorne"] .start-row .pic { border-radius: 0;
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
-:root[data-theme="khorne"] .who { filter: drop-shadow(0 0 0 #c9964a); }
-:root[data-theme="khorne"] .who:hover { filter: drop-shadow(0 0 2px #e8453a) drop-shadow(0 0 10px rgba(232,69,58,.6)); }
-:root[data-theme="khorne"] .who b { text-transform: uppercase; letter-spacing: .05em; }
-:root[data-theme="khorne"] .cont-card, :root[data-theme="khorne"] .start-row, :root[data-theme="khorne"] .cpage .size, :root[data-theme="khorne"] .stage-sizes .size {
-  border-radius: 0; background: linear-gradient(180deg, #1d0f0c, #120807); clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
-  box-shadow: inset 0 0 0 2px #5a3520, inset 0 0 0 3px #0d0706, inset 0 0 40px rgba(0,0,0,.6); }
-:root[data-theme="khorne"] .btn { border-radius: 0; text-transform: uppercase; letter-spacing: .1em; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
-:root[data-theme="khorne"] .btn.primary { background: linear-gradient(180deg, #ff5a45, #b3170e 55%, #5e0a06); color: #fff; box-shadow: inset 0 0 0 2px #e0a85a; }
-:root[data-theme="khorne"] .btn:not(.primary) { background: linear-gradient(180deg, #3a2218, #1d0f0b); box-shadow: inset 0 0 0 1px #c9964a; color: #f3d9b0; }
-:root[data-theme="khorne"] .wall .half { border-radius: 0; }
-:root[data-theme="khorne"] .wall-mid i { background: linear-gradient(180deg, #ff6b55, #a3170f); }
-:root[data-theme="khorne"] .start-search input, :root[data-theme="khorne"] input { border-radius: 0; }
 
 /* ───────────── AVELORN: forest and gold leaf, elven arches, soft light through leaves ───────────── */
 :root[data-theme="avelorn"] { --bg: #08100a; --panel: #0f1a11; --panel-2: #152418; --hover: #1c301f; --line: #2b4a2f; --line-soft: #1b2e1e; --edge: rgba(231,207,122,.12);
@@ -85,29 +53,6 @@
 :root[data-theme="cathay"] .btn:not(.primary) { background: linear-gradient(180deg, #5a150e, #3a0c08); color: #f6d98c; box-shadow: inset 0 0 0 1px #e2ba5c; }
 :root[data-theme="cathay"] .wall-mid i { background: linear-gradient(180deg, #f6d98c, #e2ba5c); }
 
-/* ───────────── KISLEV: frost glass, icicles, ice-blue light ───────────── */
-:root[data-theme="kislev"] { --bg: #070b12; --panel: #0d1726; --panel-2: #132034; --hover: #1a2b44; --line: rgba(190,225,255,.22); --line-soft: rgba(190,225,255,.10); --edge: rgba(210,235,255,.22);
-  --text: #f2f8ff; --text-2: #cddcec; --muted: #8ea4bb; --accent: #a9dcff; --accent-2: #dff2ff; --link: #a9dcff; --prim: #6fb3e6; --prim-2: #d6efff; --on-prim: #04111f; --glow: rgba(169,220,255,.4); --sel: rgba(169,220,255,.14); --radius: 10px; }
-:root[data-theme="kislev"] body { background:
-  radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,.7), transparent), radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,.6), transparent),
-  radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,.5), transparent), radial-gradient(1px 1px at 85% 65%, rgba(255,255,255,.6), transparent),
-  radial-gradient(1px 1px at 10% 70%, rgba(255,255,255,.5), transparent) 0 0 / 240px 240px,
-  linear-gradient(180deg, #0f1c30, #070b12 60%); }
-:root[data-theme="kislev"] .titlebar { background: linear-gradient(180deg, rgba(200,230,255,.16), rgba(200,230,255,.05)); backdrop-filter: blur(10px); box-shadow: 0 1px 0 rgba(220,240,255,.5); position: relative; }
-:root[data-theme="kislev"] .titlebar::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px; pointer-events: none; z-index: 30;
-  background: linear-gradient(180deg, rgba(220,240,255,.55), rgba(220,240,255,0)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='14'%3E%3Cpath d='M0 0h60L56 6 52 2 47 12 42 3 36 8 30 1 25 14 20 2 14 7 9 1 5 9 0 0Z'/%3E%3C/svg%3E") 0 0 / 60px 14px repeat-x; }
-:root[data-theme="kislev"] .menu { background: linear-gradient(0deg, rgba(200,230,255,.12), rgba(200,230,255,.04)); backdrop-filter: blur(10px); box-shadow: 0 -1px 0 rgba(220,240,255,.5); }
-:root[data-theme="kislev"] .menu > button.m.on::before { background: linear-gradient(90deg, transparent, #e6f6ff, transparent); box-shadow: 0 0 16px #a9dcff; }
-:root[data-theme="kislev"] .tier-head, :root[data-theme="kislev"] .start-side h3, :root[data-theme="kislev"] .start-head h2 { text-transform: uppercase; letter-spacing: .2em; font-weight: 600;
-  background: linear-gradient(180deg, #ffffff, #a9dcff); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px rgba(169,220,255,.5)); }
-:root[data-theme="kislev"] .cont-card, :root[data-theme="kislev"] .start-row, :root[data-theme="kislev"] .cpage .size, :root[data-theme="kislev"] .stage-sizes .size, :root[data-theme="kislev"] .other-apps {
-  background: linear-gradient(160deg, rgba(210,235,255,.12), rgba(210,235,255,.03)); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(210,235,255,.18), 0 10px 30px rgba(0,0,0,.4); }
-:root[data-theme="kislev"] .who .pic { border-radius: 10px; box-shadow: 0 0 0 1px rgba(220,240,255,.5), inset 0 0 30px rgba(200,230,255,.25), 0 10px 26px rgba(0,0,0,.5); }
-:root[data-theme="kislev"] .who:hover .pic { box-shadow: 0 0 0 2px #e6f6ff, 0 0 28px rgba(169,220,255,.6); }
-:root[data-theme="kislev"] .btn.primary { background: linear-gradient(180deg, #ffffff, #b9e3ff 45%, #6fb3e6); color: #04111f; box-shadow: inset 0 1px 0 #fff, 0 0 26px rgba(169,220,255,.5); }
-:root[data-theme="kislev"] .btn:not(.primary) { background: rgba(210,235,255,.08); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px rgba(210,235,255,.35); }
-:root[data-theme="kislev"] .wall-mid i { background: linear-gradient(180deg, #fff, #a9dcff); }
-
 /* ───────────── PARCHMENT: a book page – ink, drop capitals, a wax seal ───────────── */
 :root[data-theme="parchment"] { --bg: #e8d9b5; --panel: #f3e9cf; --panel-2: #e6d6b0; --hover: #ddcaa0; --line: #b59b68; --line-soft: #d3bf94; --edge: rgba(80,50,20,.22);
   --text: #26190c; --text-2: #4a3721; --muted: #7a6649; --accent: #8a1c1c; --accent-2: #a9332a; --link: #8a1c1c; --prim: #8a1c1c; --prim-2: #b8382c; --on-prim: #fbefd6; --glow: rgba(138,28,28,.25); --sel: rgba(138,28,28,.10);
@@ -149,19 +94,11 @@
 :root[data-skin-icon="game"] .app::after { content: ''; position: fixed; right: -60px; bottom: 20px; width: 520px; height: 520px; pointer-events: none; z-index: 0; background: var(--skin-icon) center / contain no-repeat; opacity: .07; }
 :root[data-skin-icon="game"] main { position: relative; z-index: 1; }
 :root[data-skin-icon="game"] .start-head h2::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 10px; vertical-align: -6px; background: var(--skin-icon) center / contain no-repeat; border-radius: 0; box-shadow: none; flex: none; }
-:root[data-theme="kislev"][data-skin-icon="game"] .start-head h2::before { filter: drop-shadow(0 0 6px rgba(169,220,255,.6)); }
 :root[data-theme="parchment"][data-skin-icon="game"] .app::after { opacity: .10; filter: sepia(1) brightness(.6); }
 :root[data-theme="parchment"] .menu .support { color: #f0e1bd; }
 
 /* ───────────── previews in Settings ───────────── */
 .look-preview .lp-mark { display: inline-block; width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; background: center / contain no-repeat; }
-.look-preview.khorne { background: #0d0706; border-color: #c9964a; }
-.look-preview.khorne .lp-bar { background: linear-gradient(180deg, #2b1410, #140908); box-shadow: 0 1px 0 #c9964a; }
-.look-preview.khorne .lp-name, .look-preview.khorne .lp-head { text-transform: uppercase; letter-spacing: .1em; font-family: 'Barlow', 'Segoe UI', sans-serif; }
-.look-preview.khorne .lp-head { display: inline-block; padding: 1px 12px 1px 6px; color: #fff; background: linear-gradient(180deg, #b91d13, #6d0d08); clip-path: polygon(0 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
-.look-preview.khorne .lp-play { background: linear-gradient(180deg, #ff5a45, #b3170e); color: #fff; border-radius: 0; }
-.look-preview.khorne .lp-cards i { border-radius: 0; border-color: #5a3520; background: linear-gradient(#21110e 66%, #170d0b 66%); clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
-.look-preview.khorne .lp-cards i.hot { border-color: #e8453a; }
 .look-preview.avelorn { background: radial-gradient(160px 90px at 30% -20px, rgba(255,236,160,.14), transparent 70%), #08100a; border-color: rgba(236,209,124,.5); }
 .look-preview.avelorn .lp-bar { background: linear-gradient(180deg, #15281a, #0c170e); }
 .look-preview.avelorn .lp-head { font: italic 600 12px 'Barlow', 'Segoe UI', sans-serif; color: #f6e7b0; }
@@ -175,12 +112,6 @@
 .look-preview.cathay .lp-play { background: radial-gradient(circle at 35% 30%, #8ff0cf, #1b8a6b 60%); color: #031410; border-radius: 999px; box-shadow: inset 0 0 0 1px #e2ba5c; }
 .look-preview.cathay .lp-cards i { border: 1px solid #e2ba5c; background: linear-gradient(#2a120d 66%, #1f0d0a 66%); }
 .look-preview.cathay .lp-cards i.hot { border-color: #3fbf98; }
-.look-preview.kislev { background: linear-gradient(180deg, #0f1c30, #070b12); border-color: rgba(220,240,255,.45); }
-.look-preview.kislev .lp-bar { background: rgba(200,230,255,.12); }
-.look-preview.kislev .lp-head { font: 600 11px 'Barlow', 'Segoe UI', sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #dff2ff; text-shadow: 0 0 6px rgba(169,220,255,.6); }
-.look-preview.kislev .lp-play { background: linear-gradient(180deg, #fff, #b9e3ff 45%, #6fb3e6); color: #04111f; }
-.look-preview.kislev .lp-cards i { border-color: rgba(220,240,255,.35); background: linear-gradient(160deg, rgba(210,235,255,.14), rgba(210,235,255,.03)); }
-.look-preview.kislev .lp-cards i.hot { border-color: #e6f6ff; box-shadow: 0 0 10px rgba(169,220,255,.5); }
 .look-preview.parchment { background: linear-gradient(180deg, #f0e4c6, #e3d1a6); border-color: #b59b68; }
 .look-preview.parchment .lp-bar { background: #2b1d10; }
 .look-preview.parchment .lp-title { color: #f0e1bd; font: italic 600 11px Georgia, serif; }

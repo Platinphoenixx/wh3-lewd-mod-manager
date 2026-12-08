@@ -382,14 +382,12 @@ async function workshopPreview(id: string): Promise<Response> {
   return new Response(null, { status: 404 })
 }
 
-// wh3lmm://game/<look>-icon serves the game's own faction mark for a look (Slaanesh, Khorne, Kislev, …), read from the
+// wh3lmm://game/<look>-icon serves the game's own faction mark for a look (Slaanesh, Avelorn, Grand Cathay, …), read from the
 // player's ui.pack (nothing of the game is shipped with the app); without the game a look keeps its drawn mark or none.
 const GAME_ICONS: Record<string, string> = {
   'slaanesh-icon': 'ui/flags/wh3_main_sla_seducers_of_slaanesh/mon_icon.png',
-  'khorne-icon': 'ui/flags/wh3_dlc20_chs_valkia/mon_icon.png',
   'avelorn-icon': 'ui/flags/wh2_main_hef_avelorn/mon_icon.png',
   'cathay-icon': 'ui/flags/wh3_main_cth_the_northern_provinces/mon_icon.png',
-  'kislev-icon': 'ui/flags/wh3_main_ksl_the_ice_court/mon_icon.png',
   'parchment-icon': 'ui/flags/wh_main_emp_empire/mon_icon.png'
 }
 const gameIcons = new Map<string, Promise<Buffer | null>>()

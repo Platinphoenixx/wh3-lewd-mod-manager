@@ -144,8 +144,8 @@ community contributions. App UI and catalog texts are English.
     {placeholders} differ are dropped) → issue labelled `translation`; a maintainer's `accepted` makes
     apply-contribution.yml merge it into `translations/<lang>.json` (`curator/translations.py`, later sends replace texts).
   - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default, now Steel & Ember), Slaanesh, Exalted (authors) or a faction look
-    (`skins.css`, mocks/bold1–bold7: Khorne – chamfered corners and red heading shields; Avelorn – elven arches; Grand Cathay – red lacquer,
-    gold frames, a jade Play; Kislev – frost glass and icicles; Parchment – a light book page with framed pictures and a wax-seal Play), each
+    (`skins.css`, mocks/bold1–bold7: Avelorn – elven arches; Grand Cathay – red lacquer, gold frames, a jade Play; Parchment – a light book
+    page with framed pictures and a wax-seal Play; Khorne and Kislev were tried and dropped), each
     with the faction's mark from the player's `data/ui.pack` (`wh3lmm://game/<look>-icon`, `GAME_ICONS` in `main/index.ts`; `<html
     data-skin-icon="game">` once loaded, no mark without the game) in the title bar, before the start page's heading and as a faint
     watermark. Per PC in localStorage `look`, set on
