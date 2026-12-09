@@ -81,10 +81,11 @@ function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
     return () => window.removeEventListener('focus', read)
   }, [])
   if (!last) return null
+  // The name opens the playset; ▶ Play opens it and starts the game (sessionStorage playNow, like the start page).
   return (
-    <div className="cont" title={t('Open this playset')} onClick={() => onOpen(last.id)}>
-      <div><small>{t('Continue')}</small><b>{last.name}</b></div>
-      <span className="btn primary play">▸ {t('Open')}</span>
+    <div className="cont">
+      <div className="cont-name" title={t('Open this playset')} onClick={() => onOpen(last.id)}><small>{t('Continue')}</small><b>{last.name}</b></div>
+      <button className="btn primary play" title={t('Start the game with this playset')} onClick={() => { sessionStorage.setItem('playNow', last.id); onOpen(last.id) }}>▶ {t('Play')}</button>
     </div>
   )
 }
@@ -592,7 +593,7 @@ export function App() {
           ))}
           <div className="right">
             <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}><span className="heart">♥</span>{t('Support')}</a>
-            {tab !== 'play' && <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />}
+            <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />
           </div>
         </nav>
         {look === 'exalted' && exalted && <ExaltedGallery images={exalted.images ?? []} blur={blurImages} />}

@@ -1853,7 +1853,8 @@
    "SettingsView.tsx"
   ],
   "For you": [
-   "CommunityView.tsx"
+   "CommunityView.tsx",
+   "Scene.tsx"
   ],
   "For your character": [
    "ProfileEditor.tsx"
@@ -3507,7 +3508,6 @@
    "SettingsView.tsx"
   ],
   "Open": [
-   "App.tsx",
    "Author.tsx"
   ],
   "Open {site}": [
@@ -3757,6 +3757,7 @@
    "shared/own.ts"
   ],
   "Play": [
+   "App.tsx",
    "Start.tsx",
    "look.tsx"
   ],
@@ -4490,6 +4491,9 @@
   ],
   "Start the game with the {n} installed packs anyway?": [
    "ProfileEditor.tsx"
+  ],
+  "Start the game with this playset": [
+   "App.tsx"
   ],
   "Start translating": [
    "Translate.tsx"
