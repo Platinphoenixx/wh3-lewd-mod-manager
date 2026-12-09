@@ -7,9 +7,18 @@ import { SlaMark, useLook } from './look'
  * The window has no system frame (main/index.ts): this bar is where it is dragged, double-clicked to maximize, and
  * minimized, maximized or closed. Its colours follow the look.
  */
-/** `who`: the mod author's name and seal in the Exalted look. */
-export function TitleBar({ who }: { who?: React.ReactNode }) {
+/**
+ * `who`: the mod author's name and seal in the Exalted look. Next to the name the app's version (mocks/ver1–3): a click
+ * opens Settings → Updates; once a new version is downloaded it reads "0.5.0 → 0.5.1 · Restart" and installs it.
+ */
+export function TitleBar({ who, openUpdates }: { who?: React.ReactNode; openUpdates?: () => void }) {
   const [max, setMax] = useState(false)
+  const [version, setVersion] = useState('')
+  const [ready, setReady] = useState<string | null>(null)
+  useEffect(() => {
+    void window.api.appVersion().then(setVersion)
+    return window.api.onUpdateReady((u) => setReady(u.version))
+  }, [])
   useEffect(() => {
     void window.api.winIsMax().then(setMax)
     return window.api.onWinMax(setMax)
@@ -21,6 +30,9 @@ export function TitleBar({ who }: { who?: React.ReactNode }) {
       {slaanesh ? <SlaMark /> : <img className="tb-icon" src={appIcon} alt="" />}
       {who ? <span className="tb-who">{who}</span> : <span className="tb-name">WH3 Lewd Mod Manager</span>}
       {slaanesh && !who && <span className="tb-motto">{t('Excess in all things')}</span>}
+      {version && (ready
+        ? <span className="tb-ver ready" title={t('Version {v} is ready – click to restart and install it', { v: ready })} onClick={() => void window.api.installUpdate()} onDoubleClick={(e) => e.stopPropagation()}>{version} → {ready} · {t('Restart')}</span>
+        : <span className="tb-ver" title={t('Version {v} – Settings → Updates', { v: version })} onClick={openUpdates} onDoubleClick={(e) => e.stopPropagation()}>{version}</span>)}
       <div className="tb-buttons" onDoubleClick={(e) => e.stopPropagation()}>
         <button title={t('Minimize')} onClick={() => void window.api.winMinimize()}>
           <svg viewBox="0 0 10 10"><path d="M1 5.5h8" /></svg>

@@ -3841,6 +3841,9 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx"
   ],
+  "Restart": [
+   "TitleBar.tsx"
+  ],
   "Restart now": [
    "App.tsx"
   ],
@@ -4854,6 +4857,12 @@
   ],
   "Version (optional)": [
    "Author.tsx"
+  ],
+  "Version {v} – Settings → Updates": [
+   "TitleBar.tsx"
+  ],
+  "Version {v} is ready – click to restart and install it": [
+   "TitleBar.tsx"
   ],
   "Version {v} is ready. It installs when you close the app.": [
    "App.tsx"

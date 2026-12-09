@@ -531,7 +531,7 @@ export function App() {
         onDragLeave={(e) => { if (!e.relatedTarget) endDrag() }}
         onDrop={onDrop}
       >
-        <TitleBar who={look === 'exalted' && exalted ? <ExaltedTitle author={exalted} /> : null} />
+        <TitleBar who={look === 'exalted' && exalted ? <ExaltedTitle author={exalted} /> : null} openUpdates={() => { sessionStorage.setItem('settingsAt', 'catalog'); setTab('settings') }} />
         {dragging && <div className="drop-overlay">{t('Drop .pack, .7z, .zip or .rar files to install them')}</div>}
         <main>
           <PageGuard key={tab} onReset={() => setTab('play')}>
