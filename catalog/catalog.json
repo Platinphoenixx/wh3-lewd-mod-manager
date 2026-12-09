@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T13:02:58+00:00",
+  "generatedAt": "2026-12-09T13:26:48+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -6121,6 +6121,18 @@
           "whenPack": "!tdw_corrupted_buildings_add_Amazon_Warrior.pack"
         },
         {
+          "kind": "incompatible",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "whenPack": "tdw_corrupted_buildings_add_endos_kislev.pack",
+          "note": "MrDustV's merged TDW pack already holds this add-on (502 of its 528 files, read from both packs); loading both crashes, according to its author (2026-12-05). Leave the Kislev add-on out when using the merged pack.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1259903817751990303"
+          }
+        },
+        {
           "kind": "requires",
           "target": {
             "mod": "nx-185"
@@ -8092,6 +8104,7 @@
         "If the stage 4/5/6 scenes did not trigger after patch 9.0 (fixed 2026-10-05), load a save from before the landmark-upgrade mission or the building that triggers the stage was completed.",
         "The 2026-10-16 update changes the victory conditions (tied to the corrupted World Roots progression, Hexoatl replaces Morathi as long-victory target) and fixes the missing stage 6 corruption-adaptation province effect; both only apply in a NEW campaign.",
         "Since the 2026-12-07 ATB update, choosing stage 7 makes the corrupted Alarielle the faction leader, so she can also fight quest battles locked to the faction leader (such as the newest DLC's endgame scenarios). A campaign that already reached stage 7 before that update has to load a save from before stage 7 for this to apply.",
+        "Do not pick the Archaon / Chaos Invasion (End Times) endgame scenario in a campaign with ATB, Azazel's Realm or Dust's Corrupted Heroes; pick one of the other endgame scenarios (the ATB/AZR author 2026-11-17 and 2026-12-08, the DCH author 2026-12-05).",
         "Avoid: Do not combine ATB and kerb_Alarielle_corrupted_wef_units with tdw_corrupted_buildings_add_wef",
         "Avoid: Custom load orders",
         "Avoid: Playing as Dechala not recommended since 3.0 (VO conflict; patch kerb_alar_PLAY_AS_DECHALA_patch)",
@@ -11024,6 +11037,7 @@
         "The latest Alarielle, Temptation's Bloom (ATB) needs the Steam version of Azazel's Realm. Without ATB the Corrupted Avelorn technology never unlocks; Azazel's Realm does not require it.",
         "The play-as overwrite crashes the game at launch if the Corrupted Compendium itself is not enabled. With it enabled while playing Miao, Ensign Loi appears on turn 1 and the Emissary events do not run; for other lords it starts the Compendium at tier 2 once Miao is allied or vassalised through Azazel's quest.",
         "Since the 2026-09-01 update, when playing Archaon Arbaal still joins him but starts wounded and Archaon no longer gets his starting province. Since 2026-09-25 any player faction gets the Lord of the Endtimes dilemma when the Valkia endgame crisis spawns.",
+        "Do not pick the Archaon / Chaos Invasion (End Times) endgame scenario in a campaign with ATB, Azazel's Realm or Dust's Corrupted Heroes; pick one of the other endgame scenarios (the ATB/AZR author 2026-11-17 and 2026-12-08, the DCH author 2026-12-05).",
         "Recommended: Readman mods per recommended modlist",
         "Avoid: Archaon: confederating Valkia/N'Kari/Changeling is blocked by the mod (breaks the endgame crisis)"
       ],
@@ -17047,7 +17061,8 @@
         "Updated for patch 9.0 on 2026-09-27; older copies cause a database crash naming the Compendium.",
         "Saves started with the old LoversLab pack ask for the missing old mod after switching to the Steam version; load them with a mod manager that allows missing mods.",
         "The final battle starts from a quest-battle marker south-east of Nan Gau that appears only after all Compendium scenes have been viewed; walk Miao (or the overwrite's character) onto it to open the side-choice dilemma.",
-        "If Ensign Loi appears on turn 1, the Azazel play-as overwrite is enabled by mistake; disable it when playing Miao."
+        "If Ensign Loi appears on turn 1, the Azazel play-as overwrite is enabled by mistake; disable it when playing Miao.",
+        "Playing Miao Ying, a scene on turn 1 shows that Lazy's Miao progression is working (the ATB author, 2026-11-22)."
       ],
       "curation": {
         "lastChecked": "2026-10-31",
@@ -22675,7 +22690,8 @@
         "Citadel of Dusk (a playable faction with its own lord and hero) is also available as the standalone Steam item 3829276482 since 2026-10-29; the same content is built into DCH from the 2026-10-30 update, so the standalone item is not needed together with DCH.",
         "The Citadel of Dusk lord and hero are spawned on turn 1: adding it to a running campaign does not give them, but it does not break the save either; summon them with console commands.",
         "The 2026-10-30 update ('Choices Have Consequences') makes the mod explicit (adults only) and adds support for the ATB finale: Pulvis, Mikaela and Nicola confront Alarielle, and the choice leads to an extra Aliathra lord model (playable Aliathra needs LHEC; the quest chain exists only when played with ATB).",
-        "SFO: DCH only adds units, buildings and heroes, so it should work with SFO in theory, but SFO raises unit health, numbers and damage, so DCH units will be weak without a balance patch (untested, author 2026-10-19)."
+        "SFO: DCH only adds units, buildings and heroes, so it should work with SFO in theory, but SFO raises unit health, numbers and damage, so DCH units will be weak without a balance patch (untested, author 2026-10-19).",
+        "Do not pick the Archaon / Chaos Invasion (End Times) endgame scenario in a campaign with ATB, Azazel's Realm or Dust's Corrupted Heroes; pick one of the other endgame scenarios (the ATB/AZR author 2026-11-17 and 2026-12-08, the DCH author 2026-12-05)."
       ],
       "knownIssues": [
         "Capturing a barracks in Morathi's territory can give the corrupted High Elf units before ATB stage 5; the author has a lock script and offered it to the ATB author (as of 2026-10-20).",
@@ -51178,6 +51194,9 @@
         "The updated Steam version (3760606729, July 2026) replaces the old SEU Miao Ying extension; remove the old seu_miaoying_submod_extension pack.",
         "Since the 2026-07-16 update the separate 'SEU Generic' mod (seu_generic_content pack) is no longer needed and should not be used; its events are merged into this mod. The update is not expected to break current saves.",
         "Since 2026-07-19 it also works when playing Azazel (Azazel's Realm): SEU dilemmas start once Miao Ying is at stage 6 and confederated into his faction, the Zhao confederation dilemma comes 10 turns after that, and a Yuanshan Fu dilemma after the Azazel versus Miao quest battle lets him vassalise or confederate her. All SEU dilemmas share a 3-turn cooldown."
+      ],
+      "knownIssues": [
+        "In a Miao Ying campaign the dilemma to make Zhao a vassal after paying 10,000 does nothing and comes back every few turns; the mod's maintainer knows of it (2026-11-28), no fix yet."
       ],
       "images": [
         {

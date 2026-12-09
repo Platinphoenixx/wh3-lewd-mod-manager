@@ -1237,6 +1237,53 @@
           }
         }
       ]
+    },
+    {
+      "id": "ll-42028",
+      "installNotes+": [
+        "Do not pick the Archaon / Chaos Invasion (End Times) endgame scenario in a campaign with ATB, Azazel's Realm or Dust's Corrupted Heroes; pick one of the other endgame scenarios (the ATB/AZR author 2026-11-17 and 2026-12-08, the DCH author 2026-12-05)."
+      ]
+    },
+    {
+      "id": "ll-27930",
+      "installNotes+": [
+        "Do not pick the Archaon / Chaos Invasion (End Times) endgame scenario in a campaign with ATB, Azazel's Realm or Dust's Corrupted Heroes; pick one of the other endgame scenarios (the ATB/AZR author 2026-11-17 and 2026-12-08, the DCH author 2026-12-05)."
+      ]
+    },
+    {
+      "id": "dc-dust-s-corrupted-heroes-dch",
+      "installNotes+": [
+        "Do not pick the Archaon / Chaos Invasion (End Times) endgame scenario in a campaign with ATB, Azazel's Realm or Dust's Corrupted Heroes; pick one of the other endgame scenarios (the ATB/AZR author 2026-11-17 and 2026-12-08, the DCH author 2026-12-05)."
+      ]
+    },
+    {
+      "id": "ll-36002",
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "whenPack": "tdw_corrupted_buildings_add_endos_kislev.pack",
+          "note": "MrDustV's merged TDW pack already holds this add-on (502 of its 528 files, read from both packs); loading both crashes, according to its author (2026-12-05). Leave the Kislev add-on out when using the merged pack.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1259903817751990303"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension",
+      "knownIssues+": [
+        "In a Miao Ying campaign the dilemma to make Zhao a vassal after paying 10,000 does nothing and comes back every few turns; the mod's maintainer knows of it (2026-11-28), no fix yet."
+      ]
+    },
+    {
+      "id": "ll-23876",
+      "installNotes+": [
+        "Playing Miao Ying, a scene on turn 1 shows that Lazy's Miao progression is working (the ATB author, 2026-11-22)."
+      ]
     }
   ]
 }
