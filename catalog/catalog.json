@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T13:34:47+00:00",
+  "generatedAt": "2026-12-09T19:25:33+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-07T17:45:55+00:00",
+      "fetchedAt": "2026-12-09T19:25:02+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -70194,7 +70194,7 @@
         "ll-23876"
       ],
       "votes": {
-        "up": 73,
+        "up": 74,
         "down": 2,
         "reasons": {
           "start": 2
@@ -72604,7 +72604,7 @@
         "ll-27930"
       ],
       "votes": {
-        "up": 26,
+        "up": 27,
         "down": 11,
         "reasons": {
           "campaign": 10,
@@ -73565,6 +73565,10 @@
           }
         }
       ],
+      "votes": {
+        "up": 1,
+        "down": 0
+      },
       "launchTest": {
         "result": "main menu",
         "game": "9.0.5",
@@ -78472,7 +78476,7 @@
         "up": 2,
         "down": 0
       },
-      "uses": 12,
+      "uses": 13,
       "tips": [
         {
           "target": {
@@ -86569,7 +86573,7 @@
         "reviewed": false
       },
       "votes": {
-        "up": 1,
+        "up": 2,
         "down": 0
       },
       "uses": 9
@@ -98610,166 +98614,479 @@
   ],
   "stats": {
     "active": {
-      "month": 126,
-      "today": 126,
-      "week": 126,
+      "month": 273,
+      "today": 273,
+      "week": 273,
       "yesterday": 0
     },
     "app": {
-      "0.5.0": 39
+      "0.5.0": 59,
+      "0.5.4": 27,
+      "other": 5
     },
     "broken": [],
     "day": "2026-12-09",
     "game": {
-      "9.0.6": 33
+      "9.0.5": 5,
+      "9.0.6": 68
     },
     "gaps": [
       {
-        "players": 9,
-        "presets": {},
-        "steamId": "2789903475"
-      },
-      {
-        "players": 7,
+        "players": 19,
         "presets": {},
         "steamId": "2789863945"
       },
       {
-        "players": 7,
+        "players": 15,
         "presets": {},
-        "steamId": "2790007728"
+        "steamId": "3811098873"
       },
       {
-        "players": 7,
-        "presets": {},
-        "steamId": "2790444477"
-      },
-      {
-        "players": 7,
+        "players": 14,
         "presets": {},
         "steamId": "2845454582"
       },
       {
-        "players": 7,
+        "players": 13,
+        "presets": {},
+        "steamId": "2789903475"
+      },
+      {
+        "players": 13,
         "presets": {},
         "steamId": "2873961274"
       },
       {
-        "players": 7,
-        "presets": {},
-        "steamId": "2899955636"
-      },
-      {
-        "players": 7,
+        "players": 13,
         "presets": {},
         "steamId": "3134922105"
       },
       {
-        "players": 7,
+        "players": 12,
         "presets": {},
-        "steamId": "3287245285"
+        "steamId": "2790444477"
       },
       {
-        "players": 7,
+        "players": 12,
+        "presets": {},
+        "steamId": "2899955636"
+      },
+      {
+        "players": 12,
         "presets": {},
         "steamId": "3502673197"
       },
       {
-        "players": 6,
-        "presets": {},
-        "steamId": "3278112051"
-      },
-      {
-        "players": 6,
-        "presets": {},
-        "steamId": "3360555384"
-      },
-      {
-        "players": 6,
-        "presets": {},
-        "steamId": "3571431962"
-      },
-      {
-        "players": 5,
-        "presets": {},
-        "steamId": "2789844959"
-      },
-      {
-        "players": 5,
+        "players": 11,
         "presets": {},
         "steamId": "2789857945"
       },
       {
-        "players": 5,
+        "players": 11,
         "presets": {},
-        "steamId": "2789896451"
+        "steamId": "2790007728"
       },
       {
-        "players": 5,
-        "presets": {},
-        "steamId": "2796990765"
-      },
-      {
-        "players": 5,
-        "presets": {},
-        "steamId": "2825728189"
-      },
-      {
-        "players": 5,
-        "presets": {},
-        "steamId": "2852724610"
-      },
-      {
-        "players": 5,
+        "players": 11,
         "presets": {},
         "steamId": "2856936614"
       },
       {
-        "players": 5,
+        "players": 11,
         "presets": {},
-        "steamId": "2858037598"
+        "steamId": "3287245285"
       },
       {
-        "players": 5,
+        "players": 11,
+        "presets": {},
+        "steamId": "3293001739"
+      },
+      {
+        "players": 10,
         "presets": {},
         "steamId": "2865989899"
       },
       {
-        "players": 5,
+        "players": 10,
         "presets": {},
         "steamId": "2950121489"
       },
       {
-        "players": 5,
+        "players": 10,
+        "presets": {},
+        "steamId": "3360555384"
+      },
+      {
+        "players": 10,
+        "presets": {},
+        "steamId": "3571431962"
+      },
+      {
+        "players": 9,
         "presets": {},
         "steamId": "3016830682"
       },
       {
-        "players": 5,
+        "players": 8,
+        "presets": {},
+        "steamId": "2789844959"
+      },
+      {
+        "players": 8,
+        "presets": {},
+        "steamId": "2852724610"
+      },
+      {
+        "players": 8,
+        "presets": {},
+        "steamId": "2856126380"
+      },
+      {
+        "players": 8,
+        "presets": {},
+        "steamId": "2890463783"
+      },
+      {
+        "players": 8,
+        "presets": {},
+        "steamId": "2969242283"
+      },
+      {
+        "players": 8,
+        "presets": {},
+        "steamId": "3064165524"
+      },
+      {
+        "players": 8,
+        "presets": {},
+        "steamId": "3617889521"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2795421325"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2802194489"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2825728189"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2890463744"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2981798646"
+      },
+      {
+        "players": 7,
         "presets": {},
         "steamId": "3029928348"
       },
       {
-        "players": 5,
+        "players": 7,
+        "presets": {},
+        "steamId": "3212062676"
+      },
+      {
+        "players": 7,
         "presets": {},
         "steamId": "3236567583"
       },
       {
-        "players": 5,
+        "players": 7,
+        "presets": {},
+        "steamId": "3278112051"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "3314618468"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "3473395551"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "3561358754"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "3562868157"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "3739994254"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2789896451"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2796990765"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2853185162"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2855155169"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2858037598"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2861432598"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2984641517"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2985441419"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2986543735"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "2987536840"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "3030619117"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "3237104792"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "3253398688"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "3261132178"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "3455990749"
+      },
+      {
+        "players": 6,
+        "presets": {},
+        "steamId": "3460878402"
+      },
+      {
+        "players": 6,
         "presets": {},
         "steamId": "3562633421"
       },
       {
+        "players": 6,
+        "presets": {},
+        "steamId": "3660806424"
+      },
+      {
         "players": 5,
         "presets": {},
-        "steamId": "3811098873"
+        "steamId": "2789845128"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2789884957"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2790060570"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2790584452"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2790733660"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2793720664"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2842834772"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2857518205"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2866673136"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2878109953"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2903535243"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2933920316"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2962593994"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2974154874"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2978043725"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2982084808"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3027582343"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3123174920"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3282381269"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3434034825"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3440283762"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3481437904"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3557551800"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3562634107"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3674295514"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3726379991"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3727513610"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3768502987"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3822187184"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3832464049"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3846214452"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3846412996"
       }
     ],
     "lang": {
-      "en": 42
+      "en": 91
     },
     "os": {
-      "win": 42
+      "win": 90
     },
     "played": {
       "mods": {},
