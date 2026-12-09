@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Catalog, CatalogStats } from '@catalog/schema'
+import type { InstalledPack } from '@shared/api'
 import { buildIndex } from '@shared/match'
 import { resolveProfile } from '@shared/profile'
 import { subjectsOf, tiersFor } from '@shared/setups'
@@ -31,7 +32,7 @@ describe('anonymous statistics', () => {
   })
 
   it('sends Workshop items the catalog does not know, with the template that loads them', () => {
-    const packs = [{ file: 'x.pack', source: 'workshop' as const, steamId: '999999991', path: '', size: 1 }, { file: 'y.pack', source: 'data' as const, path: '', size: 1 }]
+    const packs = [{ file: 'x.pack', source: 'workshop' as const, steamId: '999999991', path: '', size: 1 }, { file: 'y.pack', source: 'data' as const, path: '', size: 1 }] as InstalledPack[]
     expect(gapsFrom(index, packs, [{ presetId: 'readman-alarielle-early', extras: ['steamId:999999991'] }])).toEqual([{ steamId: '999999991', preset: 'readman-alarielle-early' }])
   })
 

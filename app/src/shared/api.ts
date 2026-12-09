@@ -88,6 +88,8 @@ export interface Settings {
   preferNewer?: boolean
   /** Linux: the Proton folder to start the game with. Unset = the one Steam uses for the game. */
   protonPath?: string
+  /** Install new app versions by themselves (installed Windows app, AppImage): on unless false. */
+  autoUpdate?: boolean
   /** Anonymous statistics (shared/stats.ts): on unless false; who turns them off no longer sees what they show. */
   stats?: boolean
 }
@@ -429,6 +431,11 @@ export interface Api {
   saveHints(list: OwnHint[]): Promise<void>
   /** A newer release of the app on GitHub (checked at most daily), or null. */
   appUpdate(): Promise<{ version: string; url: string } | null>
+  /** Starts automatic updates unless turned off; false where the app does not update itself (portable, from source). */
+  autoUpdate(): Promise<boolean>
+  /** A new version was downloaded: install it now (the app restarts). */
+  installUpdate(): Promise<void>
+  onUpdateReady(cb: (u: { version: string }) => void): () => void
   /** File overlaps between installed packs; `paths` in load order, highest priority first. */
   packConflicts(paths: string[]): Promise<ConflictReport & { unreadable: string[] }>
   /** Dependencies, file counts, tables and shared files of installed packs (to place own mods). */

@@ -23,7 +23,7 @@ import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
-import { checkAppUpdate } from './appUpdate'
+import { checkAppUpdate, installUpdateNow, startAutoUpdate } from './appUpdate'
 import { accept, addAuthorNames, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
@@ -200,6 +200,14 @@ ipcMain.handle('app:version', () => app.getVersion())
 ipcMain.handle('app:build', () => __BUILD_INFO__)
 ipcMain.handle('app:home', () => homedir())
 ipcMain.handle('app:update', async () => checkAppUpdate((await getSettings()).contribRepo || DEFAULTS.contribRepo))
+// Automatic updates unless the player turned them off (Settings.autoUpdate): true when the app updates itself, so the
+// renderer shows no download card.
+ipcMain.handle('update:auto', async (e) => {
+  if ((await getSettings()).autoUpdate === false) return false
+  const win = BrowserWindow.fromWebContents(e.sender)
+  return win ? startAutoUpdate(win) : false
+})
+ipcMain.handle('update:install', () => installUpdateNow())
 
 // The relay gets only what the player saw in the dialog, plus a random id made once on this PC so the
 // weekly update can count players instead of reports.

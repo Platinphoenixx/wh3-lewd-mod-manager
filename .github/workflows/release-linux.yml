@@ -41,7 +41,8 @@ jobs:
         if: inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ inputs.tag }}" release/*.AppImage --clobber
+        # latest-linux.yml: the AppImage (0.5.0 on) updates itself from it (electron-updater).
+        run: gh release upload "${{ inputs.tag }}" release/*.AppImage release/latest-linux.yml --clobber
       - name: Keep for testers
         if: inputs.tag == ''
         uses: actions/upload-artifact@v4

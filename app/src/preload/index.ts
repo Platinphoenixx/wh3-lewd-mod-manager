@@ -88,6 +88,13 @@ const api: Api = {
   newsSeen: () => ipcRenderer.invoke('news:seen'),
   saveNewsSeen: (seen) => ipcRenderer.invoke('news:save', seen),
   appUpdate: () => ipcRenderer.invoke('app:update'),
+  autoUpdate: () => ipcRenderer.invoke('update:auto'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateReady: (cb) => {
+    const f = (_e: unknown, u: { version: string }) => cb(u)
+    ipcRenderer.on('update:ready', f)
+    return () => { ipcRenderer.removeListener('update:ready', f) }
+  },
   subscribeWorkshop: (ids) => ipcRenderer.invoke('steam:subscribe', ids),
   installFromFile: (modId, fix) => ipcRenderer.invoke('install:file', modId, fix),
   installFromLoversLab: (url, modId, hints) => ipcRenderer.invoke('install:loverslab', url, modId, hints),

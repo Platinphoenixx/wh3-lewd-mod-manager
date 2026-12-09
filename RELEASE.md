@@ -8,15 +8,19 @@ release is all it takes for players to hear about it.
 3. Build: `npm run dist` → `app/release/WH3-Lewd-Mod-Manager-Setup-<version>.exe` and
    `WH3-Lewd-Mod-Manager-<version>-portable.exe`. Start the portable one once to check it opens.
 4. Commit and push the version bump.
-5. Publish (tag `v<version>`, the two exe files, notes below):
+5. Publish (tag `v<version>`, the two exe files, `latest.yml` and the setup's `.blockmap`, notes below):
    ```
-   gh release create v0.2.0 app/release/WH3-Lewd-Mod-Manager-Setup-0.2.0.exe app/release/WH3-Lewd-Mod-Manager-0.2.0-portable.exe --title "0.2.0" --notes-file notes.md
+   gh release create v0.5.0 app/release/WH3-Lewd-Mod-Manager-Setup-0.5.0.exe app/release/WH3-Lewd-Mod-Manager-Setup-0.5.0.exe.blockmap app/release/latest.yml app/release/WH3-Lewd-Mod-Manager-0.5.0-portable.exe --title "0.5.0" --notes-file notes.md
    ```
-   The catalog is bundled as of the build; the app downloads newer catalogs by itself.
+   From 0.5.0 on the installed app updates itself from the newest release (electron-updater reads `latest.yml`, the
+   blockmap lets it download only what changed): a release without `latest.yml` reaches nobody automatically. Check that
+   `latest.yml` names the version being released. The portable exe cannot update itself; it still gets the card with
+   the download page. The catalog is bundled as of the build; the app downloads newer catalogs by itself.
 6. Linux (only when it needs a fix, or every few releases – Windows comes first): Actions → *Linux build* → Run workflow
    with the release's tag (e.g. `v0.2.5`) attaches the AppImage
    (`WH3-Lewd-Mod-Manager-<version>-Linux-Potentially-Shitty-Vibecoded-Version-x86_64.AppImage`) a few minutes later;
-   without a tag it only builds one for testers (the run's artifact). It builds the branch it is started on (main), so a
+   without a tag it only builds one for testers (the run's artifact). It also attaches `latest-linux.yml`, from which
+   AppImages of 0.5.0 on update themselves – only from releases that carry an AppImage. It builds the branch it is started on (main), so a
    Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
    without an AppImage say in their notes which release has the current Linux version.
 

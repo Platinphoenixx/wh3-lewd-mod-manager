@@ -406,8 +406,12 @@ community contributions. App UI and catalog texts are English.
   - `src/renderer/` UI; commands in `app/`: `npm run typecheck`, `npm test`, `npm run build`, `npm run start`, `npm run dist`
     (electron-builder: Windows installer + portable exe in app/release/, see RELEASE.md); `npm run dist:linux` builds the
     AppImage, on Linux only (`.github/workflows/release-linux.yml`, started by hand: Windows comes first, the Linux version is
-    rebuilt only for a fix or every few releases; with a release tag it attaches the AppImage there, else keeps it as an artifact). `src/main/appUpdate.ts` asks
-    GitHub's latest release at most daily and the app shows a card when it is newer; it never updates itself.
+    rebuilt only for a fix or every few releases; with a release tag it attaches the AppImage there, else keeps it as an artifact). `src/main/appUpdate.ts`: the installed Windows app and
+    the AppImage update themselves (electron-updater, `publish` github in package.json; the release carries `latest.yml` /
+    `latest-linux.yml` and the blockmap): a new version downloads in the background, installs when the app closes, and a
+    card offers "Restart now" (`update:ready`/`update:install`); Settings → Updates turns it off (`Settings.autoUpdate`).
+    The portable exe, a build from source and a player who turned it off get the old card instead (GitHub's latest release
+    asked at most daily). `WH3LMM_UPDATE_URL` points the updater at a local folder with the same files (tests).
     Settings show the version with the build date and commit (`__BUILD_INFO__`, set in `electron.vite.config.ts`).
   - Release defaults (catalog URL, contribution repo) live in `DEFAULTS` in `src/shared/api.ts`.
 - `curator/` – Python pipeline that builds the catalog (`pip install -r curator/requirements.txt`).

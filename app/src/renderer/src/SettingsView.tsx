@@ -50,7 +50,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
     { id: 'language' as const, title: t('Language'), sub: languageName() },
     { id: 'game' as const, title: t('Game'), sub: data.scan?.gamePath ? t('Found') : t('Not found') },
     { id: 'downloads' as const, title: t('Downloads'), sub: t('Your folders, LoversLab') },
-    { id: 'catalog' as const, title: t('Catalog'), sub: data.catalog.generatedAt.slice(0, 10) },
+    { id: 'catalog' as const, title: t('Updates'), sub: t('App and catalog') },
     { id: 'stats' as const, title: t('Statistics'), sub: statsOn(settings) ? t('On · anonymous') : t('Off') },
     { id: 'author' as const, title: t('Mod author'), sub: data.author?.ok ? t('Your key works') : t('For mod authors') },
     { id: 'maintainer' as const, title: t('Maintainer'), sub: data.maintainer ? t('Token works') : t('Review contributions') }
@@ -158,6 +158,14 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
       </section>
         </>}
         {at === 'catalog' && <>
+      <section>
+        <h2>{t('App updates')}</h2>
+        <label className="check">
+          <input type="checkbox" checked={settings.autoUpdate !== false} onChange={(e) => void save({ ...settings, autoUpdate: e.target.checked })} />
+          {t('Install new versions automatically')}
+        </label>
+        <p className="small muted">{t('A new version downloads in the background and installs when you close the app – or right away with “Restart now”. Off: a card tells you about it and links the download page. The portable version cannot update itself.')}</p>
+      </section>
       <section>
         <h2>{t('Catalog updates')}</h2>
         <p className="small muted">{t('Only to try another catalog: the address of its catalog.json.')}</p>

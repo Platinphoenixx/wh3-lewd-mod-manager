@@ -662,6 +662,9 @@
   "A new look": [
    "look.tsx"
   ],
+  "A new version downloads in the background and installs when you close the app – or right away with “Restart now”. Off: a card tells you about it and links the download page. The portable version cannot update itself.": [
+   "SettingsView.tsx"
+  ],
   "A newer mod replaces it.": [
    "shared/check.ts"
   ],
@@ -918,6 +921,12 @@
   ],
   "app {v}": [
    "Stats.tsx"
+  ],
+  "App and catalog": [
+   "SettingsView.tsx"
+  ],
+  "App updates": [
+   "SettingsView.tsx"
   ],
   "App version": [
    "Stats.tsx"
@@ -2183,6 +2192,9 @@
   ],
   "Install it": [
    "ProfileEditor.tsx"
+  ],
+  "Install new versions automatically": [
+   "SettingsView.tsx"
   ],
   "Install notes (one per line)": [
    "Author.tsx"
@@ -3829,6 +3841,9 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx"
   ],
+  "Restart now": [
+   "App.tsx"
+  ],
   "Restore": [
    "TitleBar.tsx"
   ],
@@ -4783,6 +4798,9 @@
   "Updated to the newest versions ({n} changes)": [
    "ProfilesView.tsx"
   ],
+  "Updates": [
+   "SettingsView.tsx"
+  ],
   "Use {n} file": [
    "InstallPanel.tsx"
   ],
@@ -4836,6 +4854,9 @@
   ],
   "Version (optional)": [
    "Author.tsx"
+  ],
+  "Version {v} is ready. It installs when you close the app.": [
+   "App.tsx"
   ],
   "Version {v} of WH3 Lewd Mod Manager is out.": [
    "App.tsx"

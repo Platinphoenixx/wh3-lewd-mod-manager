@@ -248,15 +248,28 @@ export function App() {
     })().catch(() => {})
     return () => { stop = true }
   }, [catalog, notify])
-  // A newer app release (asked at most daily): one card with the download page; nothing installs by itself.
+  // App updates. The installed app (and the AppImage) downloads a new version by itself and installs it when it closes;
+  // a card offers to restart now. Where it cannot (portable exe) or the player turned it off: a card with the download
+  // page (asked at most daily).
+  useEffect(() => window.api.onUpdateReady((u) => notify({
+    id: 'update-ready',
+    kind: 'info',
+    timeout: 0,
+    text: t('Version {v} is ready. It installs when you close the app.', { v: u.version }),
+    actions: [{ label: t('Restart now'), run: () => void window.api.installUpdate() }]
+  })), [notify])
   useEffect(() => {
-    window.api.appUpdate().then((u) => u && notify({
-      kind: 'info',
-      timeout: 0,
-      text: t('Version {v} of WH3 Lewd Mod Manager is out.', { v: u.version }),
-      actions: [{ label: t('Open download page'), run: () => void window.api.openExternal(u.url) }]
-    }), () => {})
-  }, [notify])
+    if (!settingsRead) return
+    void window.api.autoUpdate().then((auto) => {
+      if (auto) return
+      return window.api.appUpdate().then((u) => u && notify({
+        kind: 'info',
+        timeout: 0,
+        text: t('Version {v} of WH3 Lewd Mod Manager is out.', { v: u.version }),
+        actions: [{ label: t('Open download page'), run: () => void window.api.openExternal(u.url) }]
+      }))
+    }).catch(() => {})
+  }, [notify, settingsRead])
   // A start that stopped while the game loaded its database: the game's report names the pack; the card names the mod of
   // the profile it belongs to and whether it came after the last start that worked (mocks/e1_crash_card.png). A start
   // that got to the main menu (the script log was written) becomes the profile's last good start.
