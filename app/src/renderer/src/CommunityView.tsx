@@ -55,7 +55,9 @@ export function CommunityView() {
     return () => window.removeEventListener('click', close)
   }, [menu])
   const featuredIds = new Set(lists.featured.map((m) => m.id))
-  const picked = lists.forYou.filter((f) => !featuredIds.has(f.mod.id) && f.reasons.length > 1)
+  // What fits the player first (a reason of their own), then the rest of the feed, so the row is never empty.
+  const inSubs = new Set(lists.fromSubs.slice(0, 5).map((f) => f.mod.id))
+  const picked = lists.forYou.filter((f) => !featuredIds.has(f.mod.id) && !inSubs.has(f.mod.id))
   const subsShown = filter ? lists.fromSubs.filter((f) => f.reasons[0] === filter) : lists.fromSubs
   const tabs: { id: View; title: string; n?: number }[] = [
     { id: 'foryou', title: t('For you') },
@@ -116,7 +118,7 @@ export function CommunityView() {
             {subs.length > 0 && !subsShown.length && <p className="muted small feed-note">{t('Nothing new from your subscriptions in the last 30 days.')}</p>}
             {picked.length > 0 && (
               <section className="feed-row">
-                <div className="feed-row-head"><h2 className="fd">{t('Picked for you')}</h2><span className="small muted">{t('From your playsets and subscriptions, on this PC only')}</span></div>
+                <div className="feed-row-head"><h2 className="fd">{t('Picked for you')}</h2><span className="small muted">{t('By your playsets and subscriptions first; worked out on this PC only')}</span></div>
                 <div className="feed-cards">
                   {picked.slice(0, 5).map((f) => <FeedCard key={f.mod.id} mod={f.mod} why={f.why} reason={f.reasons[0]} onHide={() => notForMe.hide(f.mod.id)} />)}
                 </div>

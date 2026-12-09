@@ -1110,6 +1110,9 @@
   "By its maker ✦": [
    "CommunityView.tsx"
   ],
+  "By your playsets and subscriptions first; worked out on this PC only": [
+   "CommunityView.tsx"
+  ],
   "CA launcher, WH3 Mod Manager, .twmods": [
    "Start.tsx"
   ],
@@ -1761,6 +1764,9 @@
   "Find a mod or pack file in this playset": [
    "ProfileEditor.tsx"
   ],
+  "Find an author, faction or character…": [
+   "Scene.tsx"
+  ],
   "Finished a campaign": [
    "ContributeDialog.tsx"
   ],
@@ -1944,9 +1950,6 @@
   ],
   "from your playsets": [
    "Scene.tsx"
-  ],
-  "From your playsets and subscriptions, on this PC only": [
-   "CommunityView.tsx"
   ],
   "From your subscriptions": [
    "CommunityView.tsx"
@@ -3083,7 +3086,8 @@
    "Notices.tsx"
   ],
   "Next": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Scene.tsx"
   ],
   "Next: a few choices with pictures, then install.": [
    "PlayView.tsx"
@@ -3401,6 +3405,7 @@
    "PlayView.tsx"
   ],
   "Nothing found.": [
+   "Scene.tsx",
    "Translate.tsx"
   ],
   "Nothing is deleted.": [
@@ -3852,6 +3857,9 @@
   ],
   "Preview as": [
    "look.tsx"
+  ],
+  "Previous": [
+   "Scene.tsx"
   ],
   "progression": [
    "Scene.tsx"
@@ -4381,7 +4389,8 @@
    "Start.tsx"
   ],
   "Show all {n}": [
-   "Creators.tsx"
+   "Creators.tsx",
+   "Scene.tsx"
   ],
   "Show all {n} matches": [
    "ProfileEditor.tsx"
@@ -4389,6 +4398,7 @@
   "Show fewer": [
    "Creators.tsx",
    "InstallPanel.tsx",
+   "Scene.tsx",
    "Suggestions.tsx"
   ],
   "Show it in the list": [
@@ -4599,7 +4609,7 @@
   "suggested": [
    "SettingsView.tsx"
   ],
-  "Suggested: authors whose mods are in your playsets.": [
+  "Suggested first: authors whose mods are in your playsets.": [
    "Scene.tsx"
   ],
   "Summary (one to three sentences, shown in lists)": [

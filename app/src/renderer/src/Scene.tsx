@@ -8,7 +8,8 @@ import type { Mod } from '@catalog/schema'
 import type { Profile } from '@shared/profile'
 import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
-import { normName } from '@shared/authors'
+import { catalogNames, normName } from '@shared/authors'
+import { subjectsOf } from '@shared/setups'
 import { statsOn } from '@shared/stats'
 import { useData } from './data'
 import { CreatorLink } from './Author'
@@ -118,7 +119,7 @@ export function HeartButton({ mod }: { mod: Mod }) {
   return (
     <button className={`heart-btn${h.on ? ' on' : ''}`} title={h.on ? t('You recommend it – click to take it back') : t('Recommend it to other players')}
       onClick={(e) => { e.stopPropagation(); void h.toggle() }}>
-      ♥ {h.on ? t('Recommended') : t('Recommend')}{h.count ? ` · ${h.count}` : ''}
+      {h.on ? '♥' : '♡'} {h.on ? t('Recommended') : t('Recommend')}{h.count ? ` · ${h.count}` : ''}
     </button>
   )
 }
@@ -149,7 +150,8 @@ export function FeedCard({ mod, why, reason, topic, onHide }: { mod: Mod; why?: 
         {reason && <small className="why">{reason}</small>}
       </div>
       <div className="foot">
-        <span className={`h${h.on ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); void h.toggle() }} title={t('Recommend it to other players')}>♥{h.count ? ` ${h.count}` : ''}</span>
+        <button className={`heart-mini${h.on ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); void h.toggle() }}
+          title={h.on ? t('You recommend it – click to take it back') : t('Recommend it to other players')}>{h.on ? '♥' : '♡'}{h.count ? ` ${h.count}` : ''}</button>
         <span>{t(KIND[mod.kind] ?? mod.kind)}</span>
       </div>
     </div>
@@ -215,36 +217,45 @@ export function FeaturedMagazine({ mods }: { mods: Mod[] }) {
   )
 }
 
-/** The start page's featured banner between Continue and "Who will you play?" (mocks/cn2): it changes every few
- * seconds; a click on a small picture shows that one. */
+/** The start page's featured banner between "Who will you play?" and the tiles' row above (mocks/cn2): it changes every
+ * few seconds (not while the mouse is on it); ‹ › and the dots pick one. */
 export function FeaturedBanner({ mods }: { mods: Mod[] }) {
   const data = useData()
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  const n = mods.length
   useEffect(() => {
-    if (paused || mods.length < 2) return
-    const timer = setInterval(() => setI((x) => (x + 1) % mods.length), 8000)
+    if (paused || n < 2) return
+    const timer = setInterval(() => setI((x) => (x + 1) % n), 8000)
     return () => clearInterval(timer)
-  }, [paused, mods.length])
-  const m = mods[i % Math.max(1, mods.length)]
+  }, [paused, n, i])
+  const m = mods[i % Math.max(1, n)]
   if (!m) return null
   const author = (m.authors ?? [])[0]
-  const others = mods.map((x, k) => ({ x, k })).filter(({ k }) => k !== i % mods.length).slice(0, 2)
+  const go = (d: number) => setI((x) => (x + d + n) % n)
   return (
     <div className="feat-banner" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onClick={() => data.openMod(m.id)}>
       <Pic key={m.id} urls={bigImages([m])} className="feat-bg" />
       <div className="feat-tx">
         <div className="kicker">{t('Featured')} · {featuredKicker(data.catalog, m)}</div>
         <h2 className="fd">{m.name}</h2>
-        <p>{author && <>{t('by')} {author} · </>}{m.featured?.text ?? m.summary}</p>
+        <p className="by">{author && <>{t('by')} <CreatorLink name={author} /></>}</p>
+        <p className="sum">{m.featured?.text ?? m.summary}</p>
+        <div className="feat-actions" onClick={(e) => e.stopPropagation()}>
+          <AddToProfile mod={m} primary />
+          <button onClick={() => data.openMod(m.id)}>{t('Details')}</button>
+          <HeartButton mod={m} />
+        </div>
       </div>
-      <div className="feat-actions" onClick={(e) => e.stopPropagation()}>
-        <button onClick={() => data.openMod(m.id)}>{t('Details')}</button>
-        <AddToProfile mod={m} primary />
-        {others.map(({ x, k }) => (
-          <span key={x.id} className="feat-thumb" title={x.name} onClick={() => setI(k)}><ModCover mods={[x]} placeholder={x.name.slice(0, 1)} /></span>
-        ))}
-      </div>
+      {n > 1 && (
+        <>
+          <button className="feat-arrow prev" title={t('Previous')} onClick={(e) => { e.stopPropagation(); go(-1) }}>‹</button>
+          <button className="feat-arrow next" title={t('Next')} onClick={(e) => { e.stopPropagation(); go(1) }}>›</button>
+          <div className="feat-dots" onClick={(e) => e.stopPropagation()}>
+            {mods.map((x, k) => <i key={x.id} className={k === i % n ? 'on' : ''} title={x.name} onClick={() => setI(k)} />)}
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -255,19 +266,39 @@ export function SubscriptionsDialog({ onClose }: { onClose(): void }) {
   const data = useData()
   const ctx = useFeedContext()
   const { subs } = useSubscriptions()
+  const [q, setQ] = useState('')
+  const [open, setOpen] = useState<Record<string, boolean>>({})
   const day = today()
   const suggested = useMemo(() => suggestedSubs(data.catalog, ctx), [data.catalog, ctx])
-  const group = (kind: Subscription['kind'], extra: Subscription[]) => {
-    const seen = new Set<string>()
-    return [...subs.filter((s) => s.kind === kind), ...suggested.filter((s) => s.kind === kind), ...extra]
-      .filter((s) => (seen.has(subKey(s)) ? false : (seen.add(subKey(s)), true))).slice(0, 6)
+  // Everything one can subscribe to: every author in the catalog (the big names first), every faction and character
+  // the catalog has mods for, the themes.
+  const all = useMemo(() => {
+    const big = (data.catalog.scene ?? []).filter((a) => a.big).map((a) => authorSub(a.name, a.id))
+    const authors = catalogNames(data.catalog).map((a) => {
+      const sc = data.catalog.scene?.find((x) => x.names.some((n) => normName(n) === normName(a.name)))
+      return authorSub(sc ? sc.name : a.name, sc?.id)
+    })
+    const tags = new Set(data.catalog.mods.flatMap((m) => (m.tags ?? []).map((x) => x.toLowerCase())))
+    const factions = Object.keys(FACTIONS).filter((f) => tags.has(f)).map(factionSub)
+    const chars = [...new Set(subjectsOf(data.catalog, data.index).flatMap((x) => (x.kind === 'character' ? x.characters : [])))].map(characterSub)
+    return { author: [...big, ...authors], faction: factions, character: chars, theme: THEMES.map((x) => ({ kind: 'theme' as const, key: x.key, name: x.name })) }
+  }, [data.catalog, data.index])
+  const counts = useMemo(() => new Map<string, ReturnType<typeof subCounts>>(), [data.catalog])
+  const countOf = (s: Subscription) => {
+    if (!counts.has(subKey(s))) counts.set(subKey(s), subCounts(data.catalog, s, day))
+    return counts.get(subKey(s))!
   }
-  const bigNames = (data.catalog.scene ?? []).filter((a) => a.big).map((a) => authorSub(a.name, a.id))
-  const factions = ['slaanesh', 'wood elves', 'high elves', 'dark elves', 'cathay', 'beastmen'].map(factionSub)
-  const chars = ['Alarielle', 'Miao Ying', 'Katarin', 'Morathi'].map(characterSub)
+  const group = (kind: Subscription['kind']) => {
+    const seen = new Set<string>()
+    const list = [...subs.filter((s) => s.kind === kind), ...suggested.filter((s) => s.kind === kind), ...all[kind]]
+      .filter((s) => (seen.has(subKey(s)) ? false : (seen.add(subKey(s)), true)))
+      .filter((s) => kind === 'theme' || countOf(s).mods > 0)
+    const hit = q.trim() ? list.filter((s) => normName(subName(s)).includes(normName(q))) : list
+    return { shown: q.trim() || open[kind] ? hit : hit.slice(0, 6), total: hit.length }
+  }
   const fromPlaysets = (s: Subscription) => suggested.some((x) => subKey(x) === subKey(s))
   const tile = (s: Subscription) => {
-    const n = subCounts(data.catalog, s, day)
+    const n = countOf(s)
     const pic = data.catalog.mods.find((m) => matches(m, s) && coverCandidates(m).length)
     const theme = s.kind === 'theme' ? THEMES.find((x) => x.key === s.key) : undefined
     return (
@@ -275,10 +306,24 @@ export function SubscriptionsDialog({ onClose }: { onClose(): void }) {
         <span className="ic">{pic ? <ModCover mods={[pic]} /> : null}</span>
         <div className="tx">
           <b>{subName(s)}{s.kind === 'author' && data.catalog.authors?.some((a) => a.id === s.key) ? ' ✦' : ''}</b>
-          <small>{theme ? t(theme.text) : [tn(n.mods, '{n} mod', '{n} mods'), n.fresh ? t('{n} new', { n: n.fresh }) : '', fromPlaysets(s) && s.kind === 'character' ? t('from your playsets') : ''].filter(Boolean).join(' · ')}</small>
+          <small>{theme ? t(theme.text) : [tn(n.mods, '{n} mod', '{n} mods'), n.fresh ? t('{n} new', { n: n.fresh }) : '', fromPlaysets(s) ? t('from your playsets') : ''].filter(Boolean).join(' · ')}</small>
         </div>
         <SubscribeButton sub={s} />
       </div>
+    )
+  }
+  const section = (kind: Subscription['kind'], title: string, note?: string) => {
+    const g = group(kind)
+    if (!g.total) return null
+    return (
+      <>
+        <div className="sub-head">
+          <h4 className="kicker">{title}</h4>
+          {!q.trim() && g.total > 6 && <a onClick={() => setOpen({ ...open, [kind]: !open[kind] })}>{open[kind] ? t('Show fewer') : t('Show all {n}', { n: g.total })}</a>}
+        </div>
+        <div className="sub-grid">{g.shown.map(tile)}</div>
+        {note && <p className="small muted">{note}</p>}
+      </>
     )
   }
   return (
@@ -287,15 +332,12 @@ export function SubscriptionsDialog({ onClose }: { onClose(): void }) {
         <button className="close" onClick={onClose}>×</button>
         <h2>{t('Your subscriptions')}</h2>
         <p className="lead">{t('New mods and new versions from what you subscribe to come first in For you, and a card tells you when one arrives. Kept on this PC, nothing is sent.')}</p>
-        <h4 className="kicker">{t('Authors')}</h4>
-        <div className="sub-grid">{group('author', bigNames).map(tile)}</div>
-        {suggested.some((s) => s.kind === 'author') && <p className="small muted">{t('Suggested: authors whose mods are in your playsets.')}</p>}
-        <h4 className="kicker">{t('Factions')}</h4>
-        <div className="sub-grid">{group('faction', factions).map(tile)}</div>
-        <h4 className="kicker">{t('Characters')}</h4>
-        <div className="sub-grid">{group('character', chars).map(tile)}</div>
-        <h4 className="kicker">{t('Themes')}</h4>
-        <div className="sub-grid">{THEMES.map((x) => tile({ kind: 'theme', key: x.key, name: x.name }))}</div>
+        <input className="sub-search" value={q} autoFocus placeholder={t('Find an author, faction or character…')} onChange={(e) => setQ(e.target.value)} />
+        {section('author', t('Authors'), !q.trim() && suggested.some((s) => s.kind === 'author') ? t('Suggested first: authors whose mods are in your playsets.') : undefined)}
+        {section('faction', t('Factions'))}
+        {section('character', t('Characters'))}
+        {section('theme', t('Themes'))}
+        {q.trim() && !(['author', 'faction', 'character', 'theme'] as const).some((k) => group(k).total) && <p className="muted">{t('Nothing found.')}</p>}
         <div className="form-actions spread">
           <span className="small muted">{t('Also on every author, character and mod page: ★ Subscribe.')}</span>
           <button className="primary" onClick={onClose}>{t('Done')}</button>

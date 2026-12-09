@@ -837,8 +837,10 @@ code { background: var(--panel-2); border-radius: 4px; }
 .feed-card small { display: block; color: var(--muted); margin-top: 3px; }
 .feed-card small.why { color: var(--text-2); }
 .feed-card .foot { display: flex; justify-content: space-between; padding: 6px 12px 10px; color: var(--muted); font-size: 12px; }
-.feed-card .foot .h { cursor: pointer; }
-.feed-card .foot .h.on { color: var(--accent); }
+.feed-card .foot { align-items: center; }
+.heart-mini { padding: 3px 10px; min-height: 0; font-size: 13px; line-height: 1.3; border-radius: 6px; color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.heart-mini:hover { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.heart-mini.on { color: var(--accent); background: var(--sel); box-shadow: inset 0 0 0 1px var(--accent); }
 .feed-card .hide { position: absolute; top: 6px; right: 6px; z-index: 1; width: 24px; height: 24px; padding: 0; border-radius: 50%; line-height: 1; opacity: 0; background: rgba(8, 10, 12, .75); }
 .feed-card:hover .hide { opacity: 1; }
 
@@ -861,25 +863,45 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .form-actions.spread { justify-content: space-between; align-items: center; margin-top: 18px; }
 
 /* The start page's featured banner (mocks/cn2) */
-.feat-banner { position: relative; flex: none; display: flex; align-items: center; gap: 18px; height: 108px; margin-top: 10px; padding: 0 18px 0 26px; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.feat-banner { position: relative; flex: none; display: flex; align-items: stretch; height: 214px; margin-bottom: 4px; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
 .feat-banner .feat-bg { position: absolute; inset: 0; border-radius: 0; }
-.feat-banner .feat-bg > img { object-position: 50% 30%; }
-.feat-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 12, .95) 0%, rgba(8, 10, 12, .8) 45%, rgba(8, 10, 12, .35) 100%); }
-.feat-tx, .feat-actions { position: relative; z-index: 1; }
-.feat-tx { flex: 1; min-width: 0; }
-.feat-tx .kicker { color: var(--accent); margin-bottom: 4px; }
-.feat-tx h2 { font-size: 24px; margin: 0 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.feat-tx p { margin: 0; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.feat-actions { display: flex; align-items: center; gap: 10px; }
-.feat-thumb { width: 76px; height: 50px; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--edge); opacity: .85; }
-.feat-thumb:hover { opacity: 1; box-shadow: 0 0 0 1px var(--accent); }
-.feat-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.feat-banner .feat-bg > img { object-position: 50% 28%; }
+.feat-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 12, .95) 0%, rgba(8, 10, 12, .78) 40%, rgba(8, 10, 12, .15) 85%); }
+.feat-tx { position: relative; z-index: 1; display: flex; flex-direction: column; width: min(560px, 62%); padding: 20px 0 18px 56px; }
+.feat-tx .kicker { color: var(--accent); margin-bottom: 6px; }
+.feat-tx h2 { font-size: 30px; line-height: 1.1; margin: 0 0 4px; text-shadow: 0 2px 12px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.feat-tx .by { margin: 0 0 6px; color: var(--text-2); }
+.feat-tx .sum { margin: 0; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.feat-actions { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 12px; }
+.feat-arrow { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 34px; height: 54px; padding: 0; font-size: 26px; line-height: 1; border-radius: 8px; background: rgba(8, 10, 12, .55); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); opacity: .75; }
+.feat-arrow:hover { opacity: 1; color: var(--accent); }
+.feat-arrow.prev { left: 10px; }
+.feat-arrow.next { right: 10px; }
+.feat-dots { position: absolute; z-index: 2; right: 56px; bottom: 16px; display: flex; gap: 7px; }
+.feat-dots i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); cursor: pointer; }
+.feat-dots i.on { background: var(--accent); }
+
+/* Continue in the start page's right column, above the other playsets */
+.start-side .cont-card.side-cont { grid-template-columns: 64px minmax(0, 1fr); gap: 12px 14px; padding: 14px; margin-bottom: 18px; }
+.start-side .cont-card.side-cont .pic { width: 64px; height: 64px; }
+.start-side .cont-card.side-cont h2 { font-size: 21px; }
+.start-side .cont-card.side-cont .facts { gap: 2px 12px; font-size: 13px; }
+.start-side .cont-card.side-cont .acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Room for the banner: a flatter Continue, square campaign tiles, 2:1 stories, a lower wall */
-.cont-card { grid-template-columns: 62px minmax(0, 1fr) auto; gap: 18px; padding: 10px 12px; }
-.cont-card .pic { width: 62px; height: 62px; }
-.cont-card h2 { font-size: 24px; }
-.cont-card .acts { flex-direction: row; }
-.who-grid.full .pic { aspect-ratio: 5 / 4; }
-.who-grid.story .pic { aspect-ratio: 2.2 / 1; }
-.wall { max-height: 220px; }
+.who-grid.full .pic { aspect-ratio: 1 / 1; }
+.who-grid.story .pic { aspect-ratio: 2 / 1; }
+
+.sub-search { width: 100%; margin: 4px 0 6px; }
+.sub-head { display: flex; align-items: baseline; gap: 16px; }
+.sub-head a { margin-left: auto; color: var(--accent); cursor: pointer; font-weight: 600; font-size: 13px; }
+
+/* One look for every row of actions (featured, magazine, mod page, Continue): the same height, size and alignment;
+   the main action first, then Details, then ♡ / ★. */
+.feat-actions, .mag-actions, .scene-actions, .start-side .cont-card.side-cont .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.feat-actions > button, .mag-actions > button, .scene-actions > button, .start-side .side-cont .acts > button,
+.feat-actions .add-profile > button, .mag-actions .add-profile > button {
+  height: 38px; margin: 0; padding: 0 16px; font-size: 14px; font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.start-side .cont-card.side-cont .acts { display: grid; grid-template-columns: 1fr 1fr; }
+.start-side .side-cont .acts > button { height: 42px; width: 100%; font-size: 15px; letter-spacing: normal; }

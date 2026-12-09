@@ -146,7 +146,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
   // Featured mods of the scene (mocks/cn2), shown between Continue and "Who will you play?".
-  const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 3), [data.catalog])
+  const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 5), [data.catalog])
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
   // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with); the two
@@ -216,7 +216,6 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   return (
     <div className="start">
       <div className="start-main">
-        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
         {!q && feat.length > 0 && <FeaturedBanner mods={feat} />}
         <div className="start-head">
           <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
@@ -240,10 +239,11 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
             </div>
           </div>
         )}
-        {mine.length > 0 && (
+        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
+        {mine.length > 1 && (
           <section>
             <h3 className="fd">{t('Your playsets')}</h3>
-            {mine.slice(0, 4).map((p) => {
+            {mine.filter((p) => p.id !== last?.id).slice(0, 3).map((p) => {
               const s = subjects.find((x) => x.presets.some((y) => y.id === p.presetId))
               return (
                 <div key={p.id} className="start-row" onClick={() => data.openProfile({ profile: p.id }, 'order')}>
@@ -306,7 +306,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   }
   return (
     <>
-      <div className="cont-card">
+      <div className="cont-card side-cont">
         <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
         <div className="tx">
           <div className="kicker">{t('Continue')}</div>
