@@ -483,3 +483,13 @@ export function setupFromProfile(
   }
   return { ...words, base: preset.id, playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own }
 }
+
+/** Who shared a community playset: its maker (an Exalted author who manages it) or the name the player gave when sharing;
+ * null when shared anonymously. */
+export function sharedBy(catalog: Catalog, p: Preset): string | null {
+  if (p.origin !== 'community') return null
+  const a = p.managedBy?.length ? catalog.authors?.find((x) => x.id === p.managedBy![0]) : undefined
+  if (a) return a.name
+  const n = p.source.author?.trim()
+  return n && n.toLowerCase() !== 'anonymous' ? n : null
+}

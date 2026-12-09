@@ -3,7 +3,7 @@ import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
+import { byMaker, communityOf, sharedBy, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
@@ -269,7 +269,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
                 <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
                 <div className="tx">
                   <b>{p.name}</b>
-                  <small>{tn(p.entries.length, '{n} mod', '{n} mods')}{p.uses && statsOn(data.settings) ? ' · ' + tn(p.uses, '{n} player uses it', '{n} players use it') : ''}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}{p.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}</small>
+                  <small>{sharedBy(data.catalog, p) ? t('by {name}', { name: sharedBy(data.catalog, p)! }) + ' · ' : ''}{tn(p.entries.length, '{n} mod', '{n} mods')}{p.uses && statsOn(data.settings) ? ' · ' + tn(p.uses, '{n} player uses it', '{n} players use it') : ''}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}{p.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}</small>
                 </div>
                 <span className="v">{p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : t('new')}</span>
               </div>

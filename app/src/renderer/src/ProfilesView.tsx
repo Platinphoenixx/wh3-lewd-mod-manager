@@ -10,6 +10,7 @@ import { ImportDialog } from './ImportDialog'
 import { MadeBy, worksOf } from './Creators'
 import { ManagedBy } from './Author'
 import { presetForProfile } from '@shared/authors'
+import { sharedBy } from '@shared/setups'
 import { useNavState } from './nav'
 import { moveProfile, sortProfiles, usedLabel, type ProfileSort } from '@shared/profileSort'
 import { t, tn } from './i18n'
@@ -290,7 +291,7 @@ export function ProfilesView() {
             return (
               <div key={origin}>
                 <div className="roster-group kicker">{originTitle(origin)}</div>
-                {list.map((x) => item(x.id, selected?.kind === 'preset' && selected.id === x.id, presetCover(data, x), x.name, tn(x.entries.length, '{n} mod', '{n} mods'), () => setSelected({ kind: 'preset', id: x.id })))}
+                {list.map((x) => { const by = sharedBy(data.catalog, x); return item(x.id, selected?.kind === 'preset' && selected.id === x.id, presetCover(data, x), x.name, [tn(x.entries.length, '{n} mod', '{n} mods'), by ? t('by {name}', { name: by }) : ''].filter(Boolean).join(' · '), () => setSelected({ kind: 'preset', id: x.id })) })}
               </div>
             )
           })}
