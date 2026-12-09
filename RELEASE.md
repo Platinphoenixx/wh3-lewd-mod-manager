@@ -22,6 +22,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.5.1
+
+**WH3 Lewd Mod Manager 0.5.1 – fresher numbers. 18+ only.**
+
+- *Community → The app in numbers* and the "without a crash" counts now update every few hours instead of once a day,
+  and show how many players use the app today.
+- The first update that installs itself: if you have 0.5.0, it downloads in the background and installs when you close
+  the app (or click *Restart now*).
+
 ## Notes for 0.5.0
 
 **WH3 Lewd Mod Manager 0.5.0 – a new look, a start page, and updates that install themselves. 18+ only.**
