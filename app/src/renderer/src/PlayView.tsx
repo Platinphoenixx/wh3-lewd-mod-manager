@@ -337,9 +337,11 @@ function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Su
       <SetupWarnings p={setup} />
       {setup.description && <p className="play-lead">“{setup.description}”</p>}
       <div className="play-diff">
-        <div><h4>{t('Added to {name}', { name: base?.name ?? t('the template') })} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>
+        {base
+          ? <div><h4>{t('Added to {name}', { name: base.name })} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>
+          : <div><h4>{t('Its mods – a list of its own')} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>}
         <div>
-          <h4>{t('Left out')} · {d.dropped.length}</h4><div className="play-chips">{d.dropped.map(chip)}</div>
+          {base && <><h4>{t('Left out')} · {d.dropped.length}</h4><div className="play-chips">{d.dropped.map(chip)}</div></>}
           <h4 style={{ marginTop: 14 }}>{t('Own mods, not in the catalog')} · {setup.community?.own?.length ?? 0}</h4>
           {setup.community?.own?.length
             ? <p className="small muted">{setup.community.own.join(', ')}. {setup.community.reviewed === false ? t('Not checked yet. You need these files yourself.') : t('Checked by a maintainer. You need these files yourself.')}</p>

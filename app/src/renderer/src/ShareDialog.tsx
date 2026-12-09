@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Profile } from '@shared/profile'
-import { setupFromProfile } from '@shared/setups'
+import { setupFromProfile, subjectsOf } from '@shared/setups'
 import { presetForProfile } from '@shared/authors'
 import { useData } from './data'
 import { useEscape } from './escape'
@@ -40,19 +40,32 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const profile = profiles.find((p) => p.id === id)
   const base = profile && data.catalog.presets.find((p) => p.id === profile.presetId)
   const preset = profile && base && presetForProfile(base, profile).preset
-  const setup = useMemo(() => (profile && preset
-    ? setupFromProfile(data.catalog, data.index, preset, profile, {
+  // What it builds on: the playset's own template (''), another template, or nothing – a list of its own, then shown
+  // for the character or theme the player picks.
+  const OWN = '__own'
+  const subjects = useMemo(() => subjectsOf(data.catalog, data.index).filter((x) => x.depth !== 'none'), [data.catalog, data.index])
+  const templates = useMemo(() => data.catalog.presets.filter((p) => p.origin !== 'community'), [data.catalog])
+  const [baseId, setBaseId] = useState('')
+  const [subjectKey, setSubjectKey] = useState('')
+  const chosen = baseId === OWN ? null : baseId ? templates.find((p) => p.id === baseId) ?? preset : preset
+  const ownSubject = subjects.find((x) => x.key === subjectKey) ?? subjects.find((x) => x.presets.some((p) => p.id === profile?.presetId)) ?? subjects[0]
+  const setup = useMemo(() => {
+    if (!profile || !preset) return null
+    const s = setupFromProfile(data.catalog, data.index, preset, profile, {
       name: name.trim(), shownAs: shownAs.trim() || undefined, far: far.trim() || undefined, notes: notes.trim() || undefined,
       game: data.scan?.gameVersion, catalog: data.catalog.generatedAt.slice(0, 10)
     })
-    : null), [profile, preset, name, shownAs, far, notes, data])
-  // Compared by mod (or external) id with the template: what the player added and left out.
+    if (chosen === preset) return s
+    if (chosen) return { ...s, base: chosen.id, playAs: profile.playAs ?? chosen.playAs, theme: chosen.theme }
+    return { ...s, base: undefined, playAs: ownSubject?.characters ?? s.playAs, theme: ownSubject?.kind === 'theme' ? ownSubject.name : undefined }
+  }, [profile, preset, chosen, ownSubject, name, shownAs, far, notes, data])
+  // Compared by mod (or external) id with the chosen template: what the player added and left out.
   const diff = useMemo(() => {
-    if (!setup || !preset) return null
+    if (!setup || !chosen) return null
     const mine = new Set(setup.entries.map((e) => e.mod))
-    const base = new Set(preset.entries.map((e) => (e.target ? Object.values(e.target)[0] : e.pack)))
+    const base = new Set(chosen.entries.map((e) => (e.target ? Object.values(e.target)[0] : e.pack)))
     return { added: [...mine].filter((x) => !base.has(x!)).length, dropped: [...base].filter((x) => !mine.has(x)).length }
-  }, [setup, preset])
+  }, [setup, chosen])
 
   const send = async () => {
     if (!setup) return
@@ -93,9 +106,27 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
                 </select>
               </label>
             )}
-            {setup && preset && (
+            <label>{t('Based on')}
+              <select value={baseId} onChange={(e) => setBaseId(e.target.value)}>
+                {preset && <option value="">{preset.name} {t('(its template)')}</option>}
+                <option value={OWN}>{t('Nothing – a list of my own')}</option>
+                <optgroup label={t('Other templates')}>
+                  {templates.filter((p) => p.id !== preset?.id).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                </optgroup>
+              </select>
+            </label>
+            {baseId === OWN && (
+              <label>{t('Who do you play?')}
+                <select value={ownSubject?.key ?? ''} onChange={(e) => setSubjectKey(e.target.value)}>
+                  {subjects.map((x) => <option key={x.key} value={x.key}>{x.name}</option>)}
+                </select>
+                <span className="small muted">{t('Players find it on that page.')}</span>
+              </label>
+            )}
+            {setup && (
               <p className="share-sum">
-                {t('based on')} <b>{preset.name}</b> · <b>+ {diff?.added ?? 0}</b> {t('mods')} · <b>− {diff?.dropped ?? 0}</b> {t('left out')}
+                {chosen ? <>{t('based on')} <b>{chosen.name}</b> · <b>+ {diff?.added ?? 0}</b> {t('mods')} · <b>− {diff?.dropped ?? 0}</b> {t('left out')}</>
+                  : <><b>{setup.entries.length}</b> {t('packs')} · {t('a list of its own for {who}', { who: ownSubject?.name ?? '' })}</>} {' '}
                 · <b>{setup.own.length}</b> {t('own mods')}{setup.game ? <> · {t('game')} <b>{setup.game}</b></> : null}
               </p>
             )}

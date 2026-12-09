@@ -449,7 +449,8 @@ export interface SharedSetup {
   shownAs?: string
   far?: string
   notes?: string
-  base: string
+  /** The template it builds on; none for a list of its own. */
+  base?: string
   playAs: string[]
   theme?: string
   game?: string

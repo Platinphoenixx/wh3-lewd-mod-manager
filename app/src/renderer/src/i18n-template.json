@@ -43,6 +43,9 @@
   "(installed as {pack})": [
    "InstallPanel.tsx"
   ],
+  "(its template)": [
+   "ShareDialog.tsx"
+  ],
   "(red lacquer, gold frames, jade)": [
    "look.tsx"
   ],
@@ -693,6 +696,9 @@
   "A link that shows it (optional)": [
    "FlagDialog.tsx"
   ],
+  "a list of its own for {who}": [
+   "ShareDialog.tsx"
+  ],
   "A long campaign": [
    "FlagDialog.tsx"
   ],
@@ -1047,6 +1053,9 @@
   ],
   "based on": [
    "ReviewView.tsx",
+   "ShareDialog.tsx"
+  ],
+  "Based on": [
    "ShareDialog.tsx"
   ],
   "Before you save": [
@@ -2506,6 +2515,9 @@
   "its LoversLab page was removed": [
    "shared/gone.ts"
   ],
+  "Its mods – a list of its own": [
+   "PlayView.tsx"
+  ],
   "Keep": [
    "Author.tsx"
   ],
@@ -3500,6 +3512,9 @@
    "CommunityView.tsx",
    "ShareDialog.tsx"
   ],
+  "Nothing – a list of my own": [
+   "ShareDialog.tsx"
+  ],
   "Nothing changed yet.": [
    "Author.tsx"
   ],
@@ -3737,6 +3752,9 @@
   "Other playsets with your mods": [
    "Author.tsx"
   ],
+  "Other templates": [
+   "ShareDialog.tsx"
+  ],
   "other version": [
    "ProfilesView.tsx"
   ],
@@ -3791,7 +3809,8 @@
    "PlayView.tsx"
   ],
   "packs": [
-   "ReviewView.tsx"
+   "ReviewView.tsx",
+   "ShareDialog.tsx"
   ],
   "Packs": [
    "Author.tsx",
@@ -3924,6 +3943,9 @@
   ],
   "Players": [
    "ReviewView.tsx"
+  ],
+  "Players find it on that page.": [
+   "ShareDialog.tsx"
   ],
   "Players find it on the character's page. Their votes decide its place.": [
    "ShareDialog.tsx"
@@ -5014,9 +5036,6 @@
   "The setups": [
    "PlayWith.tsx"
   ],
-  "the template": [
-   "PlayView.tsx"
-  ],
   "The template keeps this order": [
    "ProfileEditor.tsx"
   ],
@@ -5476,6 +5495,9 @@
   ],
   "Which version do you want, if any?": [
    "shared/setups.ts"
+  ],
+  "Who do you play?": [
+   "ShareDialog.tsx"
   ],
   "Who do you want to play?": [
    "look.tsx"
