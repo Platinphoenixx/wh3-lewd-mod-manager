@@ -109,6 +109,7 @@ export function publicCounts(s) {
   return {
     day: s.active?.day ?? '',
     active: Object.fromEntries(['today', 'yesterday', 'week', 'month'].map((k) => [k, (s.active?.[k] ?? 0) * ACTIVE_FACTOR])),
+    daily: (s.daily ?? []).filter((d) => d.players >= MIN_PLAYERS).map((d) => ({ day: d.day, players: d.players * ACTIVE_FACTOR })),
     app: shares(s.app), os: shares(s.os), lang: shares(s.lang), game: shares(s.game),
     played: { mods: games(s.played?.mods), tiers: games(s.played?.tiers), setups: games(s.played?.setups) },
     broken: (s.downloads ?? []).filter((b) => b.players >= MIN_BROKEN).sort((a, b) => b.players - a.players || a.mod.localeCompare(b.mod)),
@@ -146,6 +147,9 @@ export async function exportStats(env, { cleanup = true } = {}) {
   const count = async (from, to) => (await db.prepare('SELECT COUNT(DISTINCT who) AS n FROM active WHERE day >= ? AND day <= ?').bind(from, to).first())?.n ?? 0
   // Today so far, yesterday, and the 7 and 30 days up to today.
   const active = { day: today, today: await count(today, today), yesterday: await count(yesterday, yesterday), week: await count(day(6), today), month: await count(day(29), today) }
+  // Players per day for the last 90 days (the "over time" chart).
+  const daily = ((await db.prepare('SELECT day, COUNT(DISTINCT who) AS n FROM active WHERE day >= ? GROUP BY day ORDER BY day').bind(day(KEEP_DAYS)).all()).results ?? [])
+    .map((r) => ({ day: r.day, players: r.n }))
   // What each install used last in the last 30 days.
   const latest = (await db.prepare(`SELECT a.app, a.os, a.lang, a.game FROM active a JOIN (SELECT who, MAX(day) AS d FROM active WHERE day >= ? GROUP BY who) l
     ON a.who = l.who AND a.day = l.d`).bind(day(30)).all()).results ?? []
@@ -168,5 +172,5 @@ export async function exportStats(env, { cleanup = true } = {}) {
       if (preset) bump(g.presets, preset)
     }
   }
-  return { ok: true, stats: { active, ...by, played, downloads, gaps } }
+  return { ok: true, stats: { active, daily, ...by, played, downloads, gaps } }
 }

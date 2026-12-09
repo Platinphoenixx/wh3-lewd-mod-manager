@@ -348,3 +348,66 @@ export function CommunityNumbers() {
     </div>
   )
 }
+
+/** A small bar chart of one series over time: thin bars with rounded tops on a baseline, the highest value and the
+ * first and last day as labels, every bar's value on hover. */
+function Bars({ points, label }: { points: { x: string; y: number }[]; label(p: { x: string; y: number }): string }) {
+  const [hover, setHover] = useState<number | null>(null)
+  const W = 600, H = 150, top = 14, bottom = 22
+  const max = Math.max(1, ...points.map((p) => p.y))
+  const step = W / points.length
+  const bw = Math.max(2, Math.min(22, step - 2))
+  const h = (y: number) => ((H - top - bottom) * y) / max
+  return (
+    <div className="ts-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" onMouseLeave={() => setHover(null)}>
+        <line x1={0} x2={W} y1={H - bottom} y2={H - bottom} className="ts-base" />
+        {points.map((p, i) => {
+          const x = i * step + (step - bw) / 2, bh = h(p.y), y = H - bottom - bh
+          return (
+            <g key={p.x} onMouseEnter={() => setHover(i)}>
+              <rect x={i * step} y={0} width={step} height={H} fill="transparent" />
+              {bh > 0 && <path className={`ts-bar${hover === i ? ' on' : ''}`} d={`M${x},${H - bottom} V${y + Math.min(4, bh)} Q${x},${y} ${x + Math.min(4, bw / 2)},${y} H${x + bw - Math.min(4, bw / 2)} Q${x + bw},${y} ${x + bw},${y + Math.min(4, bh)} V${H - bottom} Z`} />}
+            </g>
+          )
+        })}
+      </svg>
+      <div className="ts-axis"><span>{points[0]?.x}</span><span className="ts-max">{t('up to {n}', { n: max.toLocaleString() })}</span><span>{points[points.length - 1]?.x}</span></div>
+      <div className="ts-tip">{hover !== null ? label(points[hover]) : ' '}</div>
+    </div>
+  )
+}
+
+/** Over time: players per day (statistics, from 5 players a day on) and new catalog mods per week. */
+export function HistoryNumbers() {
+  const data = useData()
+  const s = data.catalog.stats
+  const today = new Date().toISOString().slice(0, 10)
+  const days = (s?.daily ?? []).filter((d) => d.day < today).map((d) => ({ x: d.day.slice(5), y: d.players }))
+  const weeks = useMemo(() => {
+    // Weeks (from Monday) since the catalog's first days, when it was built from all at once.
+    const start = '2026-11-03'
+    const monday = (iso: string) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10) }
+    const out = new Map<string, number>()
+    for (let d = new Date(monday(start) + 'T00:00:00Z'); d.toISOString().slice(0, 10) <= today; d.setUTCDate(d.getUTCDate() + 7)) out.set(d.toISOString().slice(0, 10), 0)
+    for (const m of data.catalog.mods) if (m.added && m.added >= start && showable(m)) { const w = monday(m.added); if (out.has(w)) out.set(w, out.get(w)! + 1) }
+    return [...out].map(([x, y]) => ({ x: x.slice(5), y }))
+  }, [data.catalog, today])
+  return (
+    <div className="stats-numbers">
+      <h3 className="stats-sec">{t('Over time')}</h3>
+      <div className="stats-cols two">
+        <div>
+          <h4>{t('Players per day')}</h4>
+          {!statsOn(data.settings) ? <p className="small muted"><Locked>{t('For the players who share statistics')}</Locked></p>
+            : days.length >= 2 ? <Bars points={days} label={(p) => t('{day}: {n} players', { day: p.x, n: p.y })} />
+            : <p className="small muted">{t('Shown once there are a few days with 5 players or more.')}</p>}
+        </div>
+        <div>
+          <h4>{t('New mods in the catalog per week')}</h4>
+          <Bars points={weeks} label={(p) => t('Week of {day}: {n} new mods', { day: p.x, n: p.y })} />
+        </div>
+      </div>
+    </div>
+  )
+}

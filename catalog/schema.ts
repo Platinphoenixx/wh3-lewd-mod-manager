@@ -65,6 +65,8 @@ export interface CatalogStats {
   day: string;
   /** Installs that used the app today so far, yesterday, and in the 7 and 30 days up to the day. */
   active: { today?: number; yesterday: number; week: number; month: number };
+  /** Players per day, the last 90 days (days with 5 players or more). */
+  daily?: { day: string; players: number }[];
   /** What the installs of the last 30 days used last (smaller groups as "other"). */
   app: Record<string, number>;
   os: Record<string, number>;

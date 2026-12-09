@@ -955,3 +955,11 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 /* Continue grows when a look's buttons are taller, instead of covering its lines. */
 .start-side .cont-card.side-cont { height: auto; min-height: var(--top-h); }
 .heart-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Over time: one series per chart, the look's accent, a recessive baseline and labels in text colours. */
+.ts-chart svg { display: block; width: 100%; height: 150px; }
+.ts-base { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ts-bar { fill: var(--prim); opacity: .85; }
+.ts-bar.on { opacity: 1; fill: var(--accent-2); }
+.ts-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.ts-tip { min-height: 18px; margin-top: 4px; font-size: 12.5px; color: var(--text-2); }

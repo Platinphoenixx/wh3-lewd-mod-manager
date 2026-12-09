@@ -109,6 +109,9 @@
   "{by} gives her a new model at each of {n} corruption stages. Nothing to install.": [
    "PlayView.tsx"
   ],
+  "{day}: {n} players": [
+   "Stats.tsx"
+  ],
   "{done} of {n} translated": [
    "Translate.tsx"
   ],
@@ -1888,6 +1891,9 @@
   "For mod authors": [
    "SettingsView.tsx"
   ],
+  "For the players who share statistics": [
+   "Stats.tsx"
+  ],
   "For you": [
    "CommunityView.tsx"
   ],
@@ -3110,6 +3116,9 @@
   "New mods and versions come first in For you, and a card tells you when one arrives.": [
    "Scene.tsx"
   ],
+  "New mods in the catalog per week": [
+   "Stats.tsx"
+  ],
   "New playset with this mod…": [
    "ModActions.tsx"
   ],
@@ -3746,6 +3755,9 @@
   "outdated: {mod} replaces it": [
    "shared/fit.ts"
   ],
+  "Over time": [
+   "Stats.tsx"
+  ],
   "Overlaps": [
    "InstallView.tsx"
   ],
@@ -3912,6 +3924,9 @@
    "ShareDialog.tsx"
   ],
   "players on {day}": [
+   "Stats.tsx"
+  ],
+  "Players per day": [
    "Stats.tsx"
   ],
   "Players recommend it": [
@@ -4540,6 +4555,9 @@
    "CommunityView.tsx"
   ],
   "Shown once 5 players had one running for an hour.": [
+   "Stats.tsx"
+  ],
+  "Shown once there are a few days with 5 players or more.": [
    "Stats.tsx"
   ],
   "shown to everyone from the next catalog update": [
@@ -5194,6 +5212,9 @@
   "Up": [
    "ProfileEditor.tsx"
   ],
+  "up to {n}": [
+   "Stats.tsx"
+  ],
   "Update date · last major game update": [
    "shared/check.ts"
   ],
@@ -5327,6 +5348,9 @@
    "Author.tsx"
   ],
   "warnings when a download is broken for other players": [
+   "Stats.tsx"
+  ],
+  "Week of {day}: {n} new mods": [
    "Stats.tsx"
   ],
   "WH3 Mod Manager – current mod list": [

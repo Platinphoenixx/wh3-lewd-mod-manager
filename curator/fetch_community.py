@@ -104,6 +104,7 @@ def public_stats(s: dict | None) -> dict | None:
     return {
         "day": a.get("day", ""),
         "active": {k: a.get(k, 0) * ACTIVE_FACTOR for k in ("today", "yesterday", "week", "month")},
+        "daily": [{"day": d["day"], "players": d["players"] * ACTIVE_FACTOR} for d in s.get("daily") or [] if d.get("players", 0) >= MIN_PLAYERS],
         **{k: shares(s.get(k) or {}) for k in ("app", "os", "lang", "game")},
         "played": {k: games((s.get("played") or {}).get(k) or {}) for k in ("mods", "tiers", "setups")},
         "broken": sorted((b for b in s.get("downloads") or [] if b.get("players", 0) >= MIN_BROKEN), key=lambda b: (-b["players"], b["mod"])),

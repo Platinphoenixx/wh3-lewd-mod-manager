@@ -4,7 +4,7 @@ import { CONTRIBUTION_LABEL, type Contribution, type ContributionStatus, type Sh
 import { nameOf } from '@shared/profile'
 import { useData } from './data'
 import { statsOn } from '@shared/stats'
-import { CatalogNumbers, CommunityNumbers, StatsNumbers } from './Stats'
+import { CatalogNumbers, CommunityNumbers, HistoryNumbers, StatsNumbers } from './Stats'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 import { favourites, featured, forYou, fromSubscriptions, newMods, subKey, subName, updatedMods, type Why } from '@shared/feed'
@@ -139,7 +139,7 @@ export function CommunityView() {
         {view === 'updated' && <><h2 className="fd feed-title">{t('Updated')}</h2><p className="muted feed-lead">{t('Changed in the last 30 days, newest first.')}</p>{grid(lists.updated, 'updated')}</>}
         {view === 'favourites' && <><h2 className="fd feed-title">{t('Favourites')}</h2><p className="muted feed-lead">{t('What players recommend (♥), with what they had running for an hour or more when they share statistics.')}</p>{lists.favourites.length ? grid(lists.favourites) : <p className="muted">{t('Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.')}</p>}</>}
         {view === 'playsets' && <Playsets presets={lists.playsets} />}
-        {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
+        {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><HistoryNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
         {activity.some((a) => a.id === view) && <Activity at={view as ActivityAt} />}
       </div>
       {subsOpen && <SubscriptionsDialog onClose={() => setSubsOpen(false)} />}
