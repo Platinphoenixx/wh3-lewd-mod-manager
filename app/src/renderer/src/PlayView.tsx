@@ -9,7 +9,7 @@ import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
   byMaker, communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
-import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
+import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
 import { ModCover } from './ModCover'
 import { DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
@@ -24,6 +24,8 @@ import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
 import { dlcLine, ModSearch, PlayWithPage, type Pin } from './PlayWith'
 import { useNavState } from './nav'
+import { SubscribeButton } from './Scene'
+import { characterSub, factionSub } from '@shared/feed'
 import { useLook } from './look'
 import { t, tn, mark } from './i18n'
 
@@ -162,7 +164,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           </div>
         )}
         {kicker && <div className="kicker">{kicker}</div>}
-        <h1 className="fd">{subject.name}</h1>
+        <h1 className="fd">{subject.name} <SubscribeButton sub={subject.kind === 'character' ? characterSub(subject.name) : subject.factions?.length === 1 ? factionSub(Object.keys(FACTIONS).find((k) => FACTIONS[k] === subject.factions![0]) ?? subject.factions[0]) : characterSub(subject.name)} /></h1>
         <div className="markdown lead"><Markdown>{more ? desc : first}</Markdown></div>
         {desc !== first && <a className="more" onClick={() => setMore(!more)}>{more ? t('Less') : t('More about this campaign')}</a>}
         <div className="line">

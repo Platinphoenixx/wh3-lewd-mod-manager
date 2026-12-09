@@ -5,6 +5,8 @@ import { resolveProfile, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
 import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
+import { featured } from '@shared/feed'
+import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
@@ -143,6 +145,8 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   useEffect(() => { void window.api.listProfiles().then(setProfiles) }, [])
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
+  // Featured mods of the scene (mocks/cn2), shown between Continue and "Who will you play?".
+  const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 3), [data.catalog])
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
   // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with); the two
@@ -213,6 +217,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
     <div className="start">
       <div className="start-main">
         {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
+        {!q && feat.length > 0 && <FeaturedBanner mods={feat} />}
         <div className="start-head">
           <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
           <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>

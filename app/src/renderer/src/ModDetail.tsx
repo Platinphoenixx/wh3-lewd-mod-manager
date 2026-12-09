@@ -4,6 +4,7 @@ import type { DownloadFile, ModImage, Relation } from '@catalog/schema'
 import { matchInstalled, targetKey } from '@shared/match'
 import { KIND_LABEL, resolveTarget, steamUrl, useData } from './data'
 import { CreatorLink, ExaltedMark } from './Author'
+import { HeartButton, SubscribeButton, authorSubOf } from './Scene'
 import { CreatorSection } from './Creators'
 import { ModActions } from './ModActions'
 import { ModStats } from './Stats'
@@ -118,6 +119,10 @@ export function ModDetailBody({ id }: { id: string }) {
       <ModActions mod={mod} installed={known} />
       <ModStats mod={mod.id} />
       {mod.authors.length > 0 && <p className="muted">{t('by')} {mod.authors.map((a, i) => <span key={a}>{i ? ', ' : ''}<CreatorLink name={a} /> <ExaltedMark name={a} /></span>)}</p>}
+      <div className="scene-actions">
+        <HeartButton mod={mod} />
+        {authorSubOf(data, mod) && <SubscribeButton sub={authorSubOf(data, mod)!} label />}
+      </div>
       {mod.authorUpdate && (
         <p className="small">
           <b>{mod.authorUpdate.version ? t('Newest version {v}', { v: mod.authorUpdate.version }) : t('Newest version')}</b>{' '}

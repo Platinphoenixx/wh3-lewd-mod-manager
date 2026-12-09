@@ -80,7 +80,7 @@ community contributions. App UI and catalog texts are English.
     an entry that names no pack is shared with the mod's own packs; the build repairs setups app 0.1.0 shared with the mod's name).
     After a game session of 20 minutes or more, one card per profile and day asks "Did it work?" (`App.tsx`, relay `/vote`).
     A profile Play makes from a shared setup counts once per install (relay `/use` → `raw/uses.json` → `Preset.uses`, "N players
-    use it"). Community → "Your shared setups" lists what this install shared (`userData/shared-setups.json`) with its votes, the
+    use it"). Community → Your activity → "Your shared setups" lists what this install shared (`userData/shared-setups.json`) with its votes, the
     reasons it did not work (`votes.reasons`), its users and whether a maintainer corrected it (`community.corrected`); "Edit your
     notes…" changes its name and words (relay `/setup/edit`, only from the install that shared it). "Sent contributions" shows
     what became of each (its GitHub issue, read without a token at most daily, `main/contribStatus.ts`) and of flagged rules.
@@ -119,6 +119,25 @@ community contributions. App UI and catalog texts are English.
   - Support bubble (`SupportBubble` in `App.tsx`, mocks/d1_donate_bubble.png): once per player (localStorage `supportAsked`, set when
     shown), after a clean session of a game the app started – 20+ minutes, exit code 0 (`launch.ts` passes it with `game:exited`),
     the script log written during it and no real script failure; after "It worked" when "Did it work?" is asked for that game.
+  - Community, the scene's showcase (0.6, `renderer/src/CommunityView.tsx`, `renderer/src/Scene.tsx`, `src/shared/feed.ts` tested,
+    `curator/scene.py`; mocks/cn1–cn3, mocks/community-konzept.md): full width, tabs For you · Featured · New · Updated ·
+    Favourites · Playsets; ★ Subscriptions, Your activity ▾ (shared setups, sent contributions, own rules, the app in numbers)
+    and Suggest a mod. Featured as a magazine (one big, two beside it) and on the start page as a banner between Continue and
+    "Who will you play?" (it changes every 8 s; the tiles are flatter so nothing scrolls). The build (`scene.py`) keeps
+    `raw/first_seen.json` (the day each mod came into the catalog and the day a new version – LoversLab, Nexus or its maker's
+    "New version…", not Workshop updates – was first seen; filled once from the git history with `python scene.py backfill`) →
+    `Mod.added`, `Mod.newVersion`; `Catalog.scene` lists lewd modders by reach (Workshop subscribers, LoversLab and Nexus
+    downloads), the 12 most reached and every Exalted author are `big`; a big name's new lewd mod is featured 21 days, a new
+    version 14 (`Mod.featured`), a maintainer's pick (manual.json `featured`: mod, text, until) comes first. ♥ Recommend (one
+    per install and mod, relay `/mod/vote`, also with statistics off) → `raw/mod_votes.json` → `Mod.hearts`; Favourites rank
+    by hearts (few count for less) plus the "1 h+ without a crash" numbers when statistics are on. Subscriptions to authors
+    (by their Exalted id or name), factions, characters and themes (reskins, campaigns, translations) stay on this PC
+    (localStorage `subscriptions`; ★ Subscribe on mod, author, creator and character pages; the dialog suggests the
+    playsets' authors and characters); "From your subscriptions" shows their new and updated mods, and a news card tells
+    each new mod or version once (`subscriptionNews`, `subNewsSeen`; what a subscription already had when taken out is only
+    remembered). "For you" ranks featured, new, updated and favourites by the player's subscriptions, characters,
+    factions, the mods their playsets build on and the authors they use (`forYou`), each card saying why; "Not for me"
+    (localStorage `notForMe`) hides one. Nothing of the ranking leaves the PC.
   - Anonymous statistics (`src/shared/stats.ts`, `src/main/stats.ts`, `renderer/src/Stats.tsx`, `relay/stats.js`, tested;
     mocks/stats1–7): on unless the player turns them off (`Settings.stats`; a card once after the update, localStorage
     `statsTold`, "Learn more" → Settings → Statistics). Once a day (`stats-last.json`) the app sends that it was used (app

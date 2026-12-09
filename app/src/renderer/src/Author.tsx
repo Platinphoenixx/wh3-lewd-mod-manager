@@ -8,6 +8,8 @@ import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm
 import type { Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
+import { SubscribeButton, authorSubOf } from './Scene'
+import { authorSub } from '@shared/feed'
 import { statsOn } from '@shared/stats'
 import { useEscape } from './escape'
 import { useLook } from './look'
@@ -179,11 +181,10 @@ function CreatorPage({ name, onClose }: { name: string; onClose(): void }) {
         <button className="drawer-close" title={t('Close (Esc)')} onClick={onClose}>{t('← Close')}</button>
         <h2>{name}</h2>
         <p className="muted small">{tn(mods.length, '{n} mod in the catalog.', '{n} mods in the catalog.')}</p>
-        {pages.length > 0 && (
-          <div className="author-links">
-            {pages.map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
-          </div>
-        )}
+        <div className="author-links">
+          <SubscribeButton sub={authorSubOf(data, { ...mods[0], authors: [name] }) ?? authorSub(name)} label />
+          {pages.map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
+        </div>
         <h3>{t('Their mods')}</h3>
         <ModList mods={mods} onClose={onClose} />
       </aside>
@@ -213,12 +214,11 @@ export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
           {a.names.length > 1 && <> {t('Also known as {names}.', { names: a.names.filter((n) => n !== a.name).join(', ') })}</>}
         </p>
         {a.bio && <div className="author-bio">{a.bio.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
-        {a.links?.length || pages.length ? (
-          <div className="author-links">
-            {(a.links ?? []).map((l) => <button key={l.url} onClick={() => window.api.openExternal(l.url)}>{l.label} ↗</button>)}
-            {pages.filter((p) => !a.links?.some((l) => l.url === p.url)).map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
-          </div>
-        ) : null}
+        <div className="author-links">
+          <SubscribeButton sub={authorSub(a.name, a.id)} label />
+          {(a.links ?? []).map((l) => <button key={l.url} onClick={() => window.api.openExternal(l.url)}>{l.label} ↗</button>)}
+          {pages.filter((p) => !a.links?.some((l) => l.url === p.url)).map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
+        </div>
         <h3>{t('Their mods')}</h3>
         <ModList mods={mods} onClose={onClose} />
         {playsets.length > 0 && (

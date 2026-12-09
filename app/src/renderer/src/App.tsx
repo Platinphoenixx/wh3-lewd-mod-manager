@@ -3,6 +3,7 @@ import type { Catalog } from '@catalog/schema'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type UserRule } from '@shared/community'
 import { catalogNames, updateNews } from '@shared/authors'
+import { subscriptionNews, type SubNewsSeen, type Subscription } from '@shared/feed'
 import { buildIndex, staleDataPacks, type CatalogIndex } from '@shared/match'
 import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
@@ -21,7 +22,7 @@ import { NoticeStack, useNotices } from './Notices'
 import { ReportDialog } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
-import { useBackForwardKeys, useNavState } from './nav'
+import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
@@ -233,6 +234,17 @@ export function App() {
       for (const n of u.news.slice(0, 3)) {
         notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: t('See the mod'), run: () => setOpenModId(n.mod) }] })
       }
+      // New mods and versions from the player's subscriptions (Community → ★ Subscriptions): once each; the first run
+      // only remembers what there is.
+      let seenSubs: SubNewsSeen | null = null
+      try { const v = localStorage.getItem('subNewsSeen'); const p = v ? JSON.parse(v) : null; seenSubs = p?.mods ? p : null } catch { /* starts empty */ }
+      let subs: Subscription[] = []
+      try { subs = JSON.parse(localStorage.getItem('subscriptions') ?? '[]') } catch { /* none */ }
+      const sn = subscriptionNews(catalog, subs, new Date().toISOString().slice(0, 10), seenSubs)
+      if (subs.length || seenSubs) localStorage.setItem('subNewsSeen', JSON.stringify(sn.seen))
+      for (const n of sn.news.slice(0, 3)) {
+        notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: t('See the mod'), run: () => setOpenModId(n.mod) }] })
+      }
       await window.api.saveNewsSeen(r.seen)
       for (const n of r.news.slice(0, 3)) {
         notify({
@@ -240,8 +252,7 @@ export function App() {
           actions: [{
             label: n.to === 'setups' ? t('See your setups') : t('See your contributions'),
             run: () => {
-              setTab('community')
-              setTimeout(() => document.getElementById(n.to === 'setups' ? 'your-setups' : 'your-contributions')?.scrollIntoView({ block: 'start' }), 300)
+              openPlace({ tab: 'community', 'community.view': n.to === 'setups' ? 'setups' : 'sent' })
             }
           }]
         })

@@ -83,7 +83,7 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
 }
 
 /** "Add to profile ▾": the player's profiles, how the mod fits each, and a new profile around it. */
-function AddToProfile({ mod }: { mod: Mod }) {
+export function AddToProfile({ mod, primary }: { mod: Mod; primary?: boolean }) {
   const data = useData()
   const key = `mod:${mod.id}`
   const [open, setOpen] = useState(false)
@@ -113,7 +113,7 @@ function AddToProfile({ mod }: { mod: Mod }) {
 
   return (
     <span className={`add-profile ${open ? 'open' : ''}`}>
-      <button onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>{t('Add to playset')} ▾</button>
+      <button className={primary ? 'primary' : undefined} onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>{t('Add to playset')} ▾</button>
       {open && (
         <div className="add-profile-pop" onClick={(e) => e.stopPropagation()}>
           <div className="small muted add-profile-head">{t('Add {mod} to', { mod: mod.name })}</div>

@@ -38,6 +38,23 @@ export interface Catalog {
   authors?: AuthorProfile[];
   /** What the apps counted anonymously (relay/stats.js → raw/stats.json; numbers from 5 players on, downloads from 3). */
   stats?: CatalogStats;
+  /**
+   * The scene (curator/scene.py): lewd modders by reach (Workshop subscribers, LoversLab and Nexus downloads of their
+   * catalog mods); `big` marks the big names (the most reached and every Exalted author), whose new mods and versions
+   * are featured.
+   */
+  scene?: SceneAuthor[];
+}
+
+export interface SceneAuthor {
+  name: string;
+  /** Their Exalted author id, when they have a key. */
+  id?: string;
+  /** Every spelling of the name in the catalog. */
+  names: string[];
+  reach: number;
+  mods: number;
+  big?: boolean;
 }
 
 /** Players per game version ("9.0.6" → 37). */
@@ -368,6 +385,17 @@ export interface Mod {
   questions?: AuthorQuestion[];
   /** The newest version its maker entered in the app (link, version, what changed, the game version it works with). */
   authorUpdate?: { date: string; link: string; version?: string; note?: string; works?: string };
+  /** The day it first was in the catalog (curator/raw/first_seen.json). */
+  added?: string;
+  /** The day a new version (on its LoversLab or Nexus page, or entered by its maker) was first seen. */
+  newVersion?: { date: string; version?: string };
+  /**
+   * Featured in Community and on the start page: a big name's new mod (21 days) or new version (14 days), or a
+   * maintainer's pick (manual.json "featured", with its own words).
+   */
+  featured?: { why: 'new' | 'version' | 'pick'; since: string; until: string; text?: string };
+  /** Players who recommend it (♥, one per install; relay /mod/vote → raw/mod_votes.json). */
+  hearts?: number;
   installNotes?: string[];    // things a human must know (MCT settings, start a new campaign...)
 
   /** Accepted community feedback ("how does it work for you"), counted per verdict. */

@@ -404,7 +404,7 @@ input[type='radio'] { accent-color: var(--accent); }
 .play-box .line span:last-child { text-align: right; color: var(--text-2); }
 .play-box .wide-button { width: 100%; margin: 12px 0 6px; }
 /* Small thumbnails have no room for the "loading image…" text: only the shimmer. */
-main .play-chip img:not([data-done]), main .play-toggle img:not([data-done]) {
+main .play-chip img:not([data-done]), main .play-toggle img:not([data-done]), .sub-tile .ic img:not([data-done]), .feat-thumb img:not([data-done]) {
   background: linear-gradient(100deg, var(--panel-2) 30%, var(--hover) 50%, var(--panel-2) 70%) 0 0 / 300% 100%;
   animation: img-wait-small 1.6s ease-in-out infinite;
 }

@@ -81,6 +81,7 @@ const api: Api = {
   listHints: () => ipcRenderer.invoke('hints:list'),
   saveHints: (list) => ipcRenderer.invoke('hints:save', list),
   sendVote: (v) => ipcRenderer.invoke('relay:vote', v),
+  modVote: (v) => ipcRenderer.invoke('relay:modVote', v),
   editSetup: (s) => ipcRenderer.invoke('relay:setupEdit', s),
   sendUse: (setup) => ipcRenderer.invoke('relay:use', setup),
   listShared: () => ipcRenderer.invoke('shared:list'),

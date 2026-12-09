@@ -21,7 +21,7 @@ describe('catalog workflows', () => {
   it('every raw file the fetch writes is one the build reads', () => {
     const written = [...read('curator/fetch_community.py').matchAll(/RAW \/ "([^"]+)"/g)].map((m) => m[1])
     expect(written).toEqual(expect.arrayContaining(['community_setups.json', 'votes.json', 'uses.json', 'flags.json', 'hints.json', 'stats.json']))
-    const build = read('curator/build_catalog.py') + read('curator/authors_layer.py')
+    const build = read('curator/build_catalog.py') + read('curator/authors_layer.py') + read('curator/scene.py')
     for (const name of written) expect(build.includes(`"${name}"`), `build_catalog.py never reads raw/${name}`).toBe(true)
   })
 

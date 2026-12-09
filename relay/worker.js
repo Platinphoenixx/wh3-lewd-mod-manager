@@ -55,6 +55,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/setup/edit') return await editSetup(request, env)
       if (request.method === 'POST' && url.pathname === '/use') return await use(request, env)
       if (request.method === 'POST' && url.pathname === '/vote') return await vote(request, env)
+      if (request.method === 'POST' && url.pathname === '/mod/vote') return await modVote(request, env)
       if (request.method === 'POST' && url.pathname === '/flag') return await flag(request, env)
       if (request.method === 'GET' && url.pathname === '/setups') return await exportSetups(request, env)
       if (request.method === 'GET' && url.pathname === '/votes') return await exportVotes(request, env)
@@ -279,6 +280,19 @@ async function vote(request, env) {
   return json({ ok: true, message: 'Thank you – counted.' })
 }
 
+/** ♥ Recommend: one heart per install and mod, taken back with on: false; the export counts them, no install ids. */
+async function modVote(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  const mod = str(b.mod, 80, 'mod')
+  if (!ID.test(mod)) throw new UserError('Unknown mod.')
+  if (typeof b.on !== 'boolean') throw new UserError('on is missing.')
+  const key = `heart:${mod}:${await hash(env, str(b.installId, 64, 'installId'))}`
+  if (b.on) await env.REPORTS.put(key, '', { metadata: { d: new Date().toISOString().slice(0, 10) } })
+  else await env.REPORTS.delete(key)
+  return json({ ok: true, message: b.on ? 'Thank you – counted.' : 'Taken back.' })
+}
+
 const RULE = /^(conflict|requires|load|outdated|stops|avoid|old|looks)\|[^\r\n]{1,280}$/
 const WHY = { works: 'They work together', outdated: 'It is out of date', reason: 'The reason or source is wrong', other: 'Something else' }
 const FAR = ['Main menu only', 'A few turns', 'A long campaign']
@@ -398,7 +412,13 @@ async function exportVotes(request, env) {
     const id = k.name.split(':')[1]
     uses[id] = (uses[id] ?? 0) + 1
   }
-  return json({ ok: true, votes, uses })
+  // Hearts per mod (♥ Recommend), counts only.
+  const hearts = {}
+  for (const k of await listAll(env, 'heart:')) {
+    const id = k.name.split(':')[1]
+    hearts[id] = (hearts[id] ?? 0) + 1
+  }
+  return json({ ok: true, votes, uses, hearts })
 }
 
 const HINT_KINDS = ['general', 'load', 'setting', 'with']
