@@ -351,7 +351,9 @@ function EditSetupDialog({ setup, onClose, onSaved }: { setup: SharedRecord; onC
           <div className="form">
             <p className="small muted">{t('The mod list stays as shared. To change it, share it again.')}</p>
             <label>{t('Name')}<input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
-            <label>{t('Shown as')}<input value={shownAs} maxLength={40} placeholder={t('Anonymous (or a nickname)')} onChange={(e) => setShownAs(e.target.value)} /></label>
+            <label>{t('Your name')}<input value={shownAs} maxLength={40} placeholder={t('e.g. your Discord or LoversLab name')} onChange={(e) => setShownAs(e.target.value)} />
+              <span className="small muted">{t('Shown as “by …” with the playset. Leave it empty to share anonymously.')}</span>
+            </label>
             <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>
             <label>{t('Notes for players')}<textarea rows={4} value={notes} maxLength={1000} placeholder={t('What it is good for, what you changed and why (no links)')} onChange={(e) => setNotes(e.target.value)} /></label>
             <div className="form-actions">

@@ -16,7 +16,8 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const data = useData()
   const [profiles, setProfiles] = useState<Profile[]>(given ? [given] : [])
   const [id, setId] = useState(given?.id ?? '')
-  const [shownAs, setShownAs] = useState('')
+  // The name the player gave last time they shared (kept on this PC only).
+  const [shownAs, setShownAs] = useState(() => localStorage.getItem('shareName') ?? '')
   const [far, setFar] = useState('')
   const [notes, setNotes] = useState('')
   const [name, setName] = useState(given?.name ?? '')
@@ -59,6 +60,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
     const r = await window.api.sendSetup(setup, { asAuthor: !!me && asAuthor })
     // Remembered for "Your shared setups" (Community): votes, players who use it, changing its words later.
     if (r.ok && r.id) {
+      try { if (!(me && asAuthor)) localStorage.setItem('shareName', shownAs.trim()) } catch { /* only for this session */ }
       const mine = await window.api.listShared()
       await window.api.saveShared([...mine, { id: r.id, name: setup.name, shownAs: setup.shownAs, far: setup.far, notes: setup.notes, at: new Date().toISOString() }])
     }
@@ -104,11 +106,15 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
                 {t("Share as {name} ✦ – shown first on the character's page, and yours to change later", { name: me.names[0] })}
               </label>
             )}
-            {!(me && asAuthor) && <label>{t('Shown as')}<input value={shownAs} maxLength={40} placeholder={t('Anonymous (or a nickname)')} onChange={(e) => setShownAs(e.target.value)} /></label>}
+            {!(me && asAuthor) && (
+              <label>{t('Your name')}<input value={shownAs} maxLength={40} placeholder={t('e.g. your Discord or LoversLab name')} onChange={(e) => setShownAs(e.target.value)} />
+                <span className="small muted">{t('Shown as “by …” with the playset. Leave it empty to share anonymously.')}</span>
+              </label>
+            )}
             <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>
             <label>{t('Notes for players')}<textarea rows={3} value={notes} maxLength={1000} placeholder={t('What it is good for, what you changed and why (no links)')} onChange={(e) => setNotes(e.target.value)} /></label>
             <p className="small muted">
-              {t('Sent: the mod list in its load order, the list it is based on, the game version and what you wrote. Not sent: your name, folders, your other playsets.')}{' '}
+              {t('Sent: the mod list in its load order, the list it is based on, the game version and what you wrote here. Not sent: your Steam or PC name, folders, your other playsets.')}{' '}
               {setup?.own.length ? t('Your own mods go by pack name only. It shows up within a day, marked "not reviewed" until a maintainer checks them.') : t('It shows up within a day.')}
             </p>
             <div className="form-actions">

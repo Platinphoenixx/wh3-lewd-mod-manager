@@ -957,10 +957,6 @@
   "anonymous": [
    "PlayView.tsx"
   ],
-  "Anonymous (or a nickname)": [
-   "CommunityView.tsx",
-   "ShareDialog.tsx"
-  ],
   "Anonymous statistics": [
    "Stats.tsx"
   ],
@@ -1671,6 +1667,10 @@
   ],
   "e.g. turn 40, after building the temple": [
    "ReportDialog.tsx"
+  ],
+  "e.g. your Discord or LoversLab name": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
   ],
   "Each add-on checked against the list · not played together yet": [
    "shared/setups.ts"
@@ -4406,7 +4406,7 @@
   "Sent from this PC": [
    "Stats.tsx"
   ],
-  "Sent: the mod list in its load order, the list it is based on, the game version and what you wrote. Not sent: your name, folders, your other playsets.": [
+  "Sent: the mod list in its load order, the list it is based on, the game version and what you wrote here. Not sent: your Steam or PC name, folders, your other playsets.": [
    "ShareDialog.tsx"
   ],
   "Set it for me": [
@@ -4549,7 +4549,7 @@
   "shown as": [
    "ReviewView.tsx"
   ],
-  "Shown as": [
+  "Shown as “by …” with the playset. Leave it empty to share anonymously.": [
    "CommunityView.tsx",
    "ShareDialog.tsx"
   ],
@@ -5745,6 +5745,10 @@
   ],
   "Your mods ({n})": [
    "ProfileEditor.tsx"
+  ],
+  "Your name": [
+   "CommunityView.tsx",
+   "ShareDialog.tsx"
   ],
   "Your name in the catalog…": [
    "Author.tsx"
