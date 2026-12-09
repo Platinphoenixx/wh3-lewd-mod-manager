@@ -89,7 +89,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         <section>
           <h2>Proton</h2>
           <p className="small muted">
-            {t('This is the Linux version, the "Potentially Shitty Vibecoded Version" (beta). If something does not work, please tell us.')}{' '}
+            {t('This is the Linux version. If something does not work, please tell us.')}{' '}
             {t('The app starts the game with the Proton Steam uses for it. Choose another Proton folder only if the game does not start.')}
           </p>
           <p>{proton.proton ?? t('Not found')}</p>

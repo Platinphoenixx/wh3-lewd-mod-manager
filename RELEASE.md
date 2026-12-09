@@ -17,7 +17,7 @@ release is all it takes for players to hear about it.
    `latest.yml` names the version being released. The portable exe cannot update itself; it still gets the card with
    the download page. The catalog is bundled as of the build; the app downloads newer catalogs by itself.
 6. Linux: publishing the release starts Actions → *Linux build*, which builds the release's tag and attaches the AppImage
-   (`WH3-Lewd-Mod-Manager-<version>-Linux-Potentially-Shitty-Vibecoded-Version-x86_64.AppImage`) and `latest-linux.yml`
+   (`WH3-Lewd-Mod-Manager-<version>-Linux-x86_64.AppImage`) and `latest-linux.yml`
    a few minutes later; AppImages of 0.5.0 on update themselves from it. Check that the run went through. Run by hand with
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
@@ -49,8 +49,8 @@ release is all it takes for players to hear about it.
   it. Fair share: who turns them off does not see these numbers either.
 
 Windows: not code-signed, so SmartScreen or your browser may warn once (*More info → Run anyway* / *Keep*) – for the
-last time, as later versions install themselves. Linux: the AppImage of the "Potentially Shitty Vibecoded Version"
-(beta) now comes with every release and updates itself too. Make it executable (`chmod +x`, or *Properties → Allow
+last time, as later versions install themselves. Linux: the AppImage now comes with every release, under a plain name
+(`WH3-Lewd-Mod-Manager-0.5.0-Linux-x86_64.AppImage`), and updates itself too. Make it executable (`chmod +x`, or *Properties → Allow
 executing*) and start it; if the game starts without your mods, please say so on the LoversLab page or Discord and
 include `~/.config/wh3-lewd-mod-manager/launch.log`.
 

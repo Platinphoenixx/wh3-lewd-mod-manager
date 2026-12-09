@@ -1,4 +1,4 @@
-# The Linux version (AppImage, beta, the "Potentially Shitty Vibecoded Version"). Built for every release: publishing a
+# The Linux version (AppImage). Built for every release: publishing a
 # release starts it, it builds that release's tag and attaches the AppImage and latest-linux.yml, from which AppImages of
 # 0.5.0 on update themselves like the Windows app. By hand (Actions → Linux build → Run workflow) it builds the branch it
 # is started on: with a release tag (e.g. v0.5.0) it attaches to that release (replacing files of the same name), a Linux
@@ -54,6 +54,6 @@ jobs:
         if: env.TAG == ''
         uses: actions/upload-artifact@v4
         with:
-          name: wh3-lewd-mod-manager-linux-potentially-shitty-vibecoded-version
+          name: wh3-lewd-mod-manager-linux
           path: app/release/*.AppImage
           retention-days: 30
