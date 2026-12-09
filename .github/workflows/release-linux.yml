@@ -33,6 +33,8 @@ jobs:
         with:
           # A published release builds exactly its tag; a run by hand builds the branch it was started on.
           ref: ${{ github.event.release.tag_name || github.ref }}
+      # The changelog shows the day each version was tagged (electron.vite.config.ts); the tagged commits alone are enough.
+      - run: git fetch --quiet --depth=1 origin '+refs/tags/*:refs/tags/*'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
