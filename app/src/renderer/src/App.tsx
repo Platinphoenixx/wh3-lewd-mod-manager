@@ -419,6 +419,16 @@ export function App() {
   const effective = useMemo(() => (catalog ? withUserRules(catalog, rules) : null), [catalog, rules])
   const index = useMemo(() => (effective ? buildIndex(effective) : null), [effective])
   gameRef.current = { scan, index }
+  // The statistics' public numbers fresh from the relay every two hours (the catalog brings them once a day).
+  const [liveStats, setLiveStats] = useState<Catalog['stats'] | null>(null)
+  useEffect(() => {
+    if (!settingsRead || !statsOn(settings)) { setLiveStats(null); return }
+    const get = () => void window.api.statsPublic().then(setLiveStats).catch(() => {})
+    get()
+    const timer = setInterval(get, 2 * 60 * 60 * 1000 + 60_000)
+    return () => clearInterval(timer)
+  }, [settingsRead, settings.stats])
+  const withStats = useMemo(() => (effective && liveStats ? { ...effective, stats: liveStats } : effective), [effective, liveStats])
 
   // Anonymous statistics (shared/stats.ts, mocks/stats1–7). A clean session of an hour or more – quit normally, got to
   // the main menu, no mod failed – notes what it played for the next daily send.
@@ -511,7 +521,7 @@ export function App() {
     document.documentElement.style.setProperty('--ex-accent', shade(exalted.color, 0.45))
   }
   const data: AppData = {
-    catalog: effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
+    catalog: withStats ?? effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
     notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, maintainerUser, openAuthor: setOpenAuthorId,
     exalted: look === 'exalted' ? exalted : null

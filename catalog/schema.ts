@@ -44,10 +44,10 @@ export interface Catalog {
 export type GameCounts = Record<string, number>;
 
 export interface CatalogStats {
-  /** The last full day counted. */
+  /** The day counted up to (today when the app fetched the numbers fresh from the relay). */
   day: string;
-  /** Installs that used the app on that day, in the 7 and the 30 days up to it. */
-  active: { yesterday: number; week: number; month: number };
+  /** Installs that used the app today so far, yesterday, and in the 7 and 30 days up to the day. */
+  active: { today?: number; yesterday: number; week: number; month: number };
   /** What the installs of the last 30 days used last (smaller groups as "other"). */
   app: Record<string, number>;
   os: Record<string, number>;

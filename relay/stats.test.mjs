@@ -53,7 +53,8 @@ sqlite.prepare('UPDATE downloads SET day = ?').run(y)
 
 assert.equal((await call('GET', '/stats')).status, 401)
 const s = await exported()
-assert.deepEqual(s.active, { day: y, yesterday: 3, week: 3, month: 3 })
+const t = new Date().toISOString().slice(0, 10)
+assert.deepEqual(s.active, { day: t, today: 0, yesterday: 3, week: 3, month: 3 })
 assert.deepEqual(s.os, { win: 2, linux: 1 })
 assert.deepEqual(s.lang, { en: 2, de: 1 })
 assert.deepEqual(s.app, { '0.5.0': 2, '0.4.2': 1 })
@@ -64,6 +65,15 @@ assert.deepEqual(s.downloads, [{ mod: 'll-9', source: 'loverslab', kind: 'not-on
 assert.deepEqual(s.gaps['3851204417'], { players: 2, presets: { 'readman-alarielle-early': 1 } })
 assert.ok(!JSON.stringify(s).includes('install-'))
 assert.ok(sqlite.prepare("SELECT who FROM active").all().every((r) => !r.who.includes('install')))
+
+// The public numbers (no token): only from 5 players on, cached; counts for today so far.
+const pub = await (await call('GET', '/stats/public')).json()
+assert.equal(pub.ok, true)
+assert.deepEqual(pub.stats.active, { today: 0, yesterday: 3, week: 3, month: 3 })
+assert.deepEqual(pub.stats.played.mods, {}) // 2 players are not enough
+assert.deepEqual(pub.stats.os, {})
+assert.equal(pub.stats.broken.length, 0) // 2 < 3
+assert.ok(!JSON.stringify(pub).includes('install-'))
 
 // An install's data can be deleted; an empty gap list removes its row.
 await ping({ ...base, gaps: [] })

@@ -126,7 +126,9 @@ community contributions. App UI and catalog texts are English.
     (relay `/stats/delete`). Relay `/ping` keeps it in D1 (`STATS`, `relay/schema.sql`; KV's free 1,000 writes a day would
     not do), the install only as a salted hash, at most four rows per ping and only what changed, nothing older than 90 days.
     The daily job (`fetch_community.py` `public_stats`) publishes numbers from 5 installs on (broken downloads from 3) into
-    `raw/stats.json` → `Catalog.stats`: players who had a mod, size or setup running 1 h+ without a crash (mod page, character
+    `raw/stats.json` → `Catalog.stats`; fresher, the relay's `GET /stats/public` gives the same public numbers (thresholds
+    in `publicCounts`, Cloudflare cache an hour, today so far counted) and the app fetches it at most every two hours while
+    statistics are on (`publicStats` in main, `stats-public.json`; App.tsx lays it over the catalog's): players who had a mod, size or setup running 1 h+ without a crash (mod page, character
     page and size cards), broken downloads (mod page), Community → The app in numbers (and, for maintainers, broken downloads
     and missing Workshop items). Fair share: with statistics off nothing is sent (not even `/use`) and these numbers, "N
     players use it" included, show a lock with "Turn on"; turning off asks first and says so.

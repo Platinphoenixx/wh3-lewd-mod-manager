@@ -188,9 +188,11 @@ export function StatsNumbers() {
   return (
     <div className="stats-numbers">
       <h2>{t('The app in numbers')}</h2>
-      <p className="small muted">{t('Counted anonymously by the apps that share statistics; updated daily. Numbers under 5 players are not shown.')}</p>
+      <p className="small muted">{t('Counted anonymously by the apps that share statistics; updated every few hours. Numbers under 5 players are not shown.')}</p>
       <div className="kpis">
-        <div className="kpi"><b>{s.active.yesterday.toLocaleString()}</b><small>{t('players on {day}', { day: s.day })}</small></div>
+        {s.active.today !== undefined
+          ? <div className="kpi"><b>{s.active.today.toLocaleString()}</b><small>{t('players today')}</small></div>
+          : <div className="kpi"><b>{s.active.yesterday.toLocaleString()}</b><small>{t('players on {day}', { day: s.day })}</small></div>}
         <div className="kpi"><b>{s.active.week.toLocaleString()}</b><small>{t('in the last 7 days')}</small></div>
         <div className="kpi"><b>{s.active.month.toLocaleString()}</b><small>{t('in the last 30 days')}</small></div>
       </div>

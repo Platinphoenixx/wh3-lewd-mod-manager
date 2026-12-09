@@ -27,7 +27,7 @@
  *
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
  *                       waiting, decide – all but the claim need the author's key
- *   POST /ping, /stats/delete; GET /stats   anonymous statistics in D1 (stats.js): once a day unless the player turned
+ *   POST /ping, /stats/delete; GET /stats, /stats/public   anonymous statistics in D1 (stats.js): once a day unless the player turned
  *                       it off; deleting everything of an install; counts for the daily job
  *
  * Nothing about the sender is stored: no IP address, no name; votes and setups keep only a salted hash of the
@@ -68,6 +68,7 @@ export default {
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       if (request.method === 'POST' && url.pathname === '/ping') return await statsPing(request, env)
       if (request.method === 'POST' && url.pathname === '/stats/delete') return await statsDelete(request, env)
+      if (request.method === 'GET' && url.pathname === '/stats/public') return await stats.publicStats(env, request)
       if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await stats.exportStats(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {

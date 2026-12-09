@@ -7,7 +7,7 @@ import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, net, protocol
 import type { FileHint } from '@shared/install'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
 import { statsOn } from '@shared/stats'
-import { dropPendingStats, forgetStats, noteStats, sendDailyStats, statsLog } from './stats'
+import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
@@ -273,6 +273,7 @@ ipcMain.handle('stats:daily', async (_e, i: Pick<StatsPing, 'game' | 'lang' | 'g
 ipcMain.handle('stats:log', () => statsLog())
 ipcMain.handle('stats:forget', async () => forgetStats(await installId()))
 ipcMain.handle('stats:drop', () => dropPendingStats())
+ipcMain.handle('stats:public', () => publicStats())
 ipcMain.handle('shared:list', () => readJson<SharedRecord[]>('shared-setups.json', []))
 ipcMain.handle('shared:save', (_e, list: SharedRecord[]) => writeJson('shared-setups.json', list))
 ipcMain.handle('contrib:status', (_e, urls: string[]) => contributionStatus(urls))

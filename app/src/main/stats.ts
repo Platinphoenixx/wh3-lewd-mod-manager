@@ -1,4 +1,5 @@
 import { app, net } from 'electron'
+import type { CatalogStats } from '@catalog/schema'
 import { DEFAULTS, type StatsLogEntry, type StatsNote, type StatsPing } from '@shared/api'
 import { statsOn } from '@shared/stats'
 import { getSettings, readJson, writeJson } from './store'
@@ -72,6 +73,28 @@ export async function sendDailyStats(installId: string, info: Pick<StatsPing, 'g
 }
 
 export const statsLog = () => readJson<StatsLogEntry[]>(SENT, [])
+
+/**
+ * The public numbers fresh from the relay (GET /stats/public, cached there for an hour), at most every two hours –
+ * the catalog has them only once a day. Nothing is sent with the request; with statistics off they are not fetched.
+ */
+const PUBLIC = 'stats-public.json'
+const PUBLIC_EVERY_MS = 2 * 60 * 60 * 1000
+export async function publicStats(): Promise<CatalogStats | null> {
+  if (!(await enabled())) return null
+  const kept = await readJson<{ at?: number; stats?: CatalogStats | null }>(PUBLIC, {})
+  if (kept.at && Date.now() - kept.at < PUBLIC_EVERY_MS) return kept.stats ?? null
+  const base = ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, '')
+  try {
+    const res = await net.fetch(`${base}/stats/public`)
+    const r = (await res.json()) as { ok?: boolean; stats?: CatalogStats | null }
+    if (!res.ok || !r.ok) return kept.stats ?? null
+    await writeJson(PUBLIC, { at: Date.now(), stats: r.stats ?? null })
+    return r.stats ?? null
+  } catch {
+    return kept.stats ?? null
+  }
+}
 
 /** Turned off: what was collected and not yet sent goes. */
 export async function dropPendingStats(): Promise<void> {

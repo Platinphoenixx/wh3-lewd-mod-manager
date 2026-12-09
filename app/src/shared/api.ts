@@ -406,6 +406,8 @@ export interface Api {
   statsLog(): Promise<StatsLogEntry[]>
   statsForget(): Promise<{ ok: boolean; message: string }>
   statsDrop(): Promise<void>
+  /** The public numbers fresh from the relay (at most every two hours); null with statistics off or offline. */
+  statsPublic(): Promise<import('@catalog/schema').CatalogStats | null>
   /** Setups this install shared, and saving that list. */
   listShared(): Promise<SharedRecord[]>
   saveShared(list: SharedRecord[]): Promise<void>

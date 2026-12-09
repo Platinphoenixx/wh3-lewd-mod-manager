@@ -50,6 +50,7 @@ const api: Api = {
   statsLog: () => ipcRenderer.invoke('stats:log'),
   statsForget: () => ipcRenderer.invoke('stats:forget'),
   statsDrop: () => ipcRenderer.invoke('stats:drop'),
+  statsPublic: () => ipcRenderer.invoke('stats:public'),
   maintainerStatus: () => ipcRenderer.invoke('maint:status'),
   setMaintainerToken: (t) => ipcRenderer.invoke('maint:setToken', t),
   clearMaintainerToken: () => ipcRenderer.invoke('maint:clear'),

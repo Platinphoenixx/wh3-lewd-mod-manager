@@ -87,15 +87,60 @@ export async function forget(env, who) {
 
 const bump = (o, k, n = 1) => { o[k] = (o[k] ?? 0) + n }
 
+export const MIN_PLAYERS = 5 // a number about players is shown from this many installs on
+export const MIN_BROKEN = 3 // a download counts as broken from this many installs on
+
+/** What of the counts may be public (also curator/fetch_community.py public_stats): smaller groups go, or into "other". */
+export function publicCounts(s) {
+  if (!s) return null
+  const shares = (d) => {
+    const out = {}; let other = 0
+    for (const [k, n] of Object.entries(d ?? {}).sort((a, b) => b[1] - a[1])) { if (n >= MIN_PLAYERS) out[k] = n; else other += n }
+    if (other >= MIN_PLAYERS) out.other = other
+    return out
+  }
+  const games = (d) => Object.fromEntries(Object.entries(d ?? {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([, n]) => n >= MIN_PLAYERS))])
+    .filter(([, v]) => Object.keys(v).length))
+  return {
+    day: s.active?.day ?? '',
+    active: { today: s.active?.today ?? 0, yesterday: s.active?.yesterday ?? 0, week: s.active?.week ?? 0, month: s.active?.month ?? 0 },
+    app: shares(s.app), os: shares(s.os), lang: shares(s.lang), game: shares(s.game),
+    played: { mods: games(s.played?.mods), tiers: games(s.played?.tiers), setups: games(s.played?.setups) },
+    broken: (s.downloads ?? []).filter((b) => b.players >= MIN_BROKEN).sort((a, b) => b.players - a.players || a.mod.localeCompare(b.mod)),
+    gaps: Object.entries(s.gaps ?? {}).filter(([, v]) => v.players >= MIN_PLAYERS).sort((a, b) => b[1].players - a[1].players)
+      .map(([steamId, v]) => ({ steamId, players: v.players, presets: Object.fromEntries(Object.entries(v.presets).filter(([, n]) => n >= 2)) }))
+  }
+}
+
+/**
+ * The public numbers for the apps (GET /stats/public, no token): what the catalog would show, but fresh – kept in
+ * Cloudflare's cache for an hour, so many apps cost one database read an hour.
+ */
+export async function publicStats(env, request) {
+  const cache = typeof caches !== 'undefined' ? caches.default : null
+  const key = new Request(new URL('/stats/public', request.url).toString())
+  const hit = cache && (await cache.match(key))
+  if (hit) return hit
+  const { stats } = await exportStats(env, { cleanup: false })
+  const res = new Response(JSON.stringify({ ok: true, stats: publicCounts(stats) }), {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' }
+  })
+  if (cache) await cache.put(key, res.clone())
+  return res
+}
+
 /** Counts for the daily job (raw/stats.json); old rows go first. No install hashes leave the relay. */
-export async function exportStats(env) {
+export async function exportStats(env, { cleanup = true } = {}) {
   const db = env.STATS
   if (!db) return { ok: true, stats: null }
-  const old = day(KEEP_DAYS)
-  await db.batch(['active', 'played', 'downloads', 'gaps'].map((t) => db.prepare(`DELETE FROM ${t} WHERE day < ?`).bind(old)))
-  const yesterday = day(1)
+  if (cleanup) {
+    const old = day(KEEP_DAYS)
+    await db.batch(['active', 'played', 'downloads', 'gaps'].map((t) => db.prepare(`DELETE FROM ${t} WHERE day < ?`).bind(old)))
+  }
+  const today = day(), yesterday = day(1)
   const count = async (from, to) => (await db.prepare('SELECT COUNT(DISTINCT who) AS n FROM active WHERE day >= ? AND day <= ?').bind(from, to).first())?.n ?? 0
-  const active = { day: yesterday, yesterday: await count(yesterday, yesterday), week: await count(day(7), yesterday), month: await count(day(30), yesterday) }
+  // Today so far, yesterday, and the 7 and 30 days up to today.
+  const active = { day: today, today: await count(today, today), yesterday: await count(yesterday, yesterday), week: await count(day(6), today), month: await count(day(29), today) }
   // What each install used last in the last 30 days.
   const latest = (await db.prepare(`SELECT a.app, a.os, a.lang, a.game FROM active a JOIN (SELECT who, MAX(day) AS d FROM active WHERE day >= ? GROUP BY who) l
     ON a.who = l.who AND a.day = l.d`).bind(day(30)).all()).results ?? []
