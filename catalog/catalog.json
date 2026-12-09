@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T12:41:25+00:00",
+  "generatedAt": "2026-12-09T12:45:20+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-09T12:40:55+00:00",
+      "fetchedAt": "2026-12-09T12:44:50+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -2249,7 +2249,10 @@
       ],
       "updated": "2026-04-09",
       "changesData": true,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "endo"
+      ]
     },
     {
       "id": "steam-3702690266",
@@ -24414,7 +24417,10 @@
         "All Empire units (not heroes) plus Arch Lector and Warrior Priests, with new unit cards; mostly lore-friendly looks."
       ],
       "updated": "2026-02-04",
-      "changesData": true
+      "changesData": true,
+      "makers": [
+        "endo"
+      ]
     },
     {
       "id": "nx-293",
@@ -24478,7 +24484,10 @@
       ],
       "updated": "2025-12-17",
       "changesData": false,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "endo"
+      ]
     },
     {
       "id": "ll-27230",
@@ -35690,7 +35699,21 @@
           "thumb": "https://images.steamusercontent.com/ugc/1807641959565177816/4694CDE6E007567B799DD7B97B63C0DC2293B041/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true"
         }
       ],
-      "changesData": true
+      "changesData": true,
+      "makers": [
+        "lewdivan"
+      ],
+      "questions": [
+        {
+          "id": "q-e30cf83947",
+          "kind": "compatible",
+          "target": {
+            "mod": "dc-more-lustful-daemonettes-varieties-standalone"
+          },
+          "text": "Do Lewd Ivan daemonettes / steeds / fiends / Miao dragon and More Lustful Daemonettes Varieties (Standalone) work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "ll-25677",
@@ -55567,7 +55590,10 @@
         "Replaces Miao Ying's human form; 4K textures. Original model by petruz."
       ],
       "updated": "2023-06-08",
-      "changesData": false
+      "changesData": false,
+      "makers": [
+        "lewdivan"
+      ]
     },
     {
       "id": "nx-102",
@@ -55627,7 +55653,10 @@
       ],
       "updated": "2023-06-07",
       "changesData": false,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "lewdivan"
+      ]
     },
     {
       "id": "nx-234",
@@ -59423,7 +59452,10 @@
       ],
       "updated": "2023-06-30",
       "changesData": false,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "lewdivan"
+      ]
     },
     {
       "id": "ll-28614",
@@ -98055,10 +98087,11 @@
       "id": "endo",
       "name": "Endo",
       "names": [
-        "Endo"
+        "Endo",
+        "endotw"
       ],
       "since": "2026-12-09",
-      "mods": 27,
+      "mods": 30,
       "color": "#4a5a24",
       "images": [
         "https://images.steamusercontent.com/ugc/15155504048612129557/7CCE75005C86058E13641E5C1910705768EAABE1/",
@@ -98084,6 +98117,22 @@
       "picture": "https://static.loverslab.com/uploads/profiles/monthly_2024_02/Kerberos.png.c8cba6bafeab70e58be5194ea59e2f60.png",
       "images": [
         "https://images.steamusercontent.com/ugc/1754735880952880894/3347DD68565BC09D0D750642F313215A415C89CD/"
+      ]
+    },
+    {
+      "id": "lewdivan",
+      "name": "LewdIvan",
+      "names": [
+        "LewdIvan"
+      ],
+      "since": "2026-12-09",
+      "mods": 4,
+      "color": "#3d3d44",
+      "images": [
+        "https://staticdelivery.nexusmods.com/mods/4717/images/111/111-1688124789-596348869.png",
+        "https://staticdelivery.nexusmods.com/mods/4717/images/102/102-1686152150-1507105406.png",
+        "https://staticdelivery.nexusmods.com/mods/4717/images/103/103-1686199572-1158408113.png",
+        "https://images.steamusercontent.com/ugc/1807641959565177816/4694CDE6E007567B799DD7B97B63C0DC2293B041/"
       ]
     },
     {
@@ -98149,9 +98198,9 @@
   ],
   "stats": {
     "active": {
-      "month": 123,
-      "today": 123,
-      "week": 123,
+      "month": 126,
+      "today": 126,
+      "week": 126,
       "yesterday": 0
     },
     "app": {
@@ -98305,10 +98354,10 @@
       }
     ],
     "lang": {
-      "en": 41
+      "en": 42
     },
     "os": {
-      "win": 41
+      "win": 42
     },
     "played": {
       "mods": {},
