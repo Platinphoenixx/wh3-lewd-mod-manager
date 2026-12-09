@@ -784,7 +784,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 .comm2-head h1 { font-size: 26px; margin: 0; }
 .comm2-tabs { display: flex; gap: 22px; flex: 1; min-width: 0; }
 .comm2-tabs a { color: var(--text-2); font-weight: 600; font-size: 15px; padding: 6px 0; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
-.comm2-tabs a:hover { color: var(--text); }
+.comm2-tabs a:hover { color: var(--text); text-decoration: none; }
 .comm2-tabs a.on { color: var(--text); border-bottom-color: var(--accent); }
 .comm2-tabs .n { color: var(--muted); font-weight: 500; font-size: 12px; margin-left: 6px; }
 .comm2-actions { display: flex; gap: 10px; }
@@ -830,8 +830,8 @@ code { background: var(--panel-2); border-radius: 4px; }
 .text-filter a.on { color: var(--accent); font-weight: 600; }
 .feed-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
 .feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: max-content; gap: 14px; }
-.feed-card { position: relative; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); transition: box-shadow .15s, transform .15s; }
-.feed-card:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 6px 20px rgba(0, 0, 0, .35); transform: translateY(-1px); }
+.feed-card { position: relative; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: 0 0 0 1px var(--edge); transition: box-shadow .15s, transform .15s; }
+.feed-card:hover { box-shadow: 0 0 0 1px var(--accent), 0 6px 20px rgba(0, 0, 0, .35); transform: translateY(-1px); }
 .feed-card > .pic { aspect-ratio: 16 / 10; border-radius: 0; }
 .feed-card > .pic > img, .feed-card > .pic > .placeholder { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; display: grid; place-items: center; color: var(--muted); font-size: 28px; }
 .feed-card .tx { padding: 10px 12px 4px; flex: 1; }
@@ -841,7 +841,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 .feed-card small.why { color: var(--text-2); }
 .feed-card .foot { display: flex; justify-content: space-between; padding: 6px 12px 10px; color: var(--muted); font-size: 12px; }
 .feed-card .foot { align-items: center; }
-.heart-mini { padding: 3px 10px; min-height: 0; font-size: 13px; line-height: 1.3; border-radius: 6px; color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.heart-mini { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: 0; padding: 0 9px; min-height: 0; font-size: 13px; line-height: 1; border-radius: 6px; color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
 .heart-mini:hover { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .heart-mini.on { color: var(--accent); background: var(--sel); box-shadow: inset 0 0 0 1px var(--accent); }
 .feed-card .hide { position: absolute; top: 6px; right: 6px; z-index: 1; width: 24px; height: 24px; padding: 0; border-radius: 50%; line-height: 1; opacity: 0; background: rgba(8, 10, 12, .75); }
@@ -919,3 +919,39 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .cont-lines li.warn .ic { color: var(--warn); }
 .cont-lines li.link { cursor: pointer; }
 .cont-lines li.link:hover span:last-child { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Statistics: sections with three columns side by side */
+.stats-numbers .stats-sec { margin: 26px 0 2px; font-size: 18px; }
+.stats-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 28px; max-width: 1100px; }
+.stats-cols h4 { margin: 10px 0 6px; font-size: 14px; color: var(--text-2); }
+.stats-cols .rank { display: inline-block; width: 22px; color: var(--muted); }
+
+.stats-cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stats-cols .bar { grid-template-columns: 170px minmax(0, 1fr) 44px; }
+.kpis.six { max-width: 1100px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Statistics in Community: the whole width, numbers and groups as cards (Settings keeps the plain list). */
+.comm2-body .activity.stats-page { max-width: none; }
+.comm2-body .stats-numbers > h2, .comm2-body .stats-numbers .stats-sec { font-family: var(--fd); font-size: 20px; margin: 26px 0 4px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.comm2-body .stats-numbers:first-child > h2 { border-top: 0; padding-top: 0; margin-top: 8px; }
+.comm2-body .stats-numbers .kpis { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); max-width: none; gap: 14px; margin: 14px 0 16px; }
+.comm2-body .stats-numbers .kpi { padding: 18px 20px; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, var(--panel)), var(--panel)); box-shadow: 0 0 0 1px var(--edge); }
+.comm2-body .stats-numbers .kpi b { font-size: 40px; line-height: 1; color: var(--accent-2); }
+.comm2-body .stats-numbers .kpi small { display: block; margin-top: 6px; font-size: 13px; color: var(--text-2); }
+.comm2-body .stats-numbers .bars, .comm2-body .stats-cols { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); max-width: none; gap: 14px; }
+.comm2-body .stats-numbers .bars > div, .comm2-body .stats-cols > div { background: var(--panel); border-radius: 10px; padding: 14px 18px 12px; box-shadow: 0 0 0 1px var(--edge); }
+.comm2-body .stats-numbers .bars h3, .comm2-body .stats-cols h4 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.comm2-body .stats-numbers .bar { grid-template-columns: minmax(90px, 40%) minmax(0, 1fr) 46px; }
+.comm2-body .stats-numbers .bar i { background: linear-gradient(90deg, var(--prim), var(--accent-2)); }
+.comm2-body .stats-numbers .tbl td.n { width: auto; white-space: nowrap; }
+
+/* Text on pictures (featured magazine and banner): always light, whatever the look's own text colour (Parchment's is
+   dark); kicker and links a lighter shade of the look's accent. */
+.mag-tx, .feat-tx { color: #efe9df; }
+:root[data-theme] .mag-main h1, :root[data-theme] .mag-small b, :root[data-theme] .feat-tx h2 { color: #fff; }
+.mag .by, .mag .sum, .mag-small small, .feat-tx .by, .feat-tx .sum { color: rgba(239, 233, 223, .82); }
+.mag .kicker, .feat-tx .kicker { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.mag-tx a, .feat-tx a { color: color-mix(in srgb, var(--accent) 45%, #fff); }
+/* Continue grows when a look's buttons are taller, instead of covering its lines. */
+.start-side .cont-card.side-cont { height: auto; min-height: var(--top-h); }
+.heart-btn { display: inline-flex; align-items: center; gap: 6px; }

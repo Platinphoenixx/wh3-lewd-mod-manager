@@ -119,7 +119,7 @@ export function HeartButton({ mod }: { mod: Mod }) {
   return (
     <button className={`heart-btn${h.on ? ' on' : ''}`} title={h.on ? t('You recommend it – click to take it back') : t('Recommend it to other players')}
       onClick={(e) => { e.stopPropagation(); void h.toggle() }}>
-      {h.on ? '♥' : '♡'} {h.on ? t('Recommended') : t('Recommend')}{h.count ? ` · ${h.count}` : ''}
+      <span className="hg">{h.on ? '♥' : '♡'}</span> {h.on ? t('Recommended') : t('Recommend')}{h.count ? ` · ${h.count}` : ''}
     </button>
   )
 }
@@ -151,7 +151,7 @@ export function FeedCard({ mod, why, reason, topic, onHide }: { mod: Mod; why?: 
       </div>
       <div className="foot">
         <button className={`heart-mini${h.on ? ' on' : ''}`} onClick={(e) => { e.stopPropagation(); void h.toggle() }}
-          title={h.on ? t('You recommend it – click to take it back') : t('Recommend it to other players')}>{h.on ? '♥' : '♡'}{h.count ? ` ${h.count}` : ''}</button>
+          title={h.on ? t('You recommend it – click to take it back') : t('Recommend it to other players')}><span className="hg">{h.on ? '♥' : '♡'}</span>{h.count ? ` ${h.count}` : ''}</button>
         <span>{t(KIND[mod.kind] ?? mod.kind)}</span>
       </div>
     </div>
