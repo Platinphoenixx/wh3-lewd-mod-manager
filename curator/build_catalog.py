@@ -1897,6 +1897,8 @@ def main():
         "gameUpdates": load(CURATOR / "raw" / "game_updates.json") if (CURATOR / "raw" / "game_updates.json").exists() else [],
         **({"ruleFlags": rule_flags} if rule_flags else {}),
         **({"authors": author_list} if author_list else {}),
+        # Anonymous statistics (fetch_community.py, numbers from 5 players on): shown to players who share them.
+        **({"stats": load(CURATOR / "raw" / "stats.json")} if (CURATOR / "raw" / "stats.json").exists() else {}),
     }
     # Only a real content change gets a new timestamp: otherwise every scheduled build would commit a
     # "new" catalog and every app would download it again.

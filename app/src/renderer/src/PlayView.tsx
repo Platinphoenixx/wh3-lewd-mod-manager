@@ -17,6 +17,8 @@ import { guideFor } from './ProfilesView'
 import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
 import { FeaturedSetup, ManagedBy } from './Author'
+import { Locked } from './Stats'
+import { statsOn, subjectPlayers, tierPlayers } from '@shared/stats'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
@@ -133,6 +135,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const most = [...subject.presets].filter((x) => x.votes && x.votes.up + x.votes.down >= 3).sort((x, y) => (y.votes!.up + y.votes!.down) - (x.votes!.up + x.votes!.down))[0]
   const best = most ? Math.round((100 * most.votes!.up) / (most.votes!.up + most.votes!.down)) : null
   const tested = subject.presets.some((x) => x.launchTest?.result === 'main menu')
+  // Players who had its core mod running an hour or more without a crash (anonymous statistics).
+  const played = useMemo(() => subjectPlayers(data.catalog.stats, data.catalog, data.index, subject), [data.catalog, data.index, subject])
   const kicker = [t(DEPTH_ONE[subject.depth]), ...(subject.kind === 'theme' ? [] : subject.factions ?? [])].join(' · ')
   // Setups mod authors shared stand first, in a box of their own; the rest by votes below.
   const fromMakers = shared.filter(byMaker).slice(0, 2)
@@ -165,6 +169,9 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           {!subject.vanilla && <span>{tn(subject.presets.length, '{n} playset', '{n} playsets')}</span>}
           {best !== null && <span className="ok-text">{t('{p}% of players: it worked', { p: best })}</span>}
           {tested && <span>{t('Launch-tested')}</span>}
+          {played && (statsOn(data.settings)
+            ? <span className="ok-text">✓ {t('{n} players: 1 h+ without a crash (game {v})', { n: played.players, v: played.game })}</span>
+            : <Locked />)}
           {subject.alsoAs && <span>{t('Also as {names}', { names: subject.alsoAs.join(', ') })}</span>}
           {main?.preset.managedBy?.length ? <span className="managed"><ManagedBy preset={main.preset} /></span> : null}
         </div>
@@ -176,6 +183,13 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
               {ti.recommended && <div className="rec">{t('Recommended')}</div>}
               <p>{pinned ? (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name })) : ti.lines[0] ?? ''}</p>
               <p className="proof">{ti.proof}{!ti.extras.length && ti.preset.votes ? ` · ▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ''}</p>
+              {(() => {
+                const n = tierPlayers(data.catalog.stats, subject, ti.id)
+                if (!n) return null
+                return statsOn(data.settings)
+                  ? <span className="ran">✓ {tn(n.players, '{n} player: 1 h+ without a crash', '{n} players: 1 h+ without a crash')}</span>
+                  : <span className="locked">🔒 {t('players without a crash')}</span>
+              })()}
             </div>
           ))}
           {favourite && favTier && (
@@ -202,7 +216,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           <div key={x.id} className="comm-row" onClick={() => onOpenSetup(x)}>
             <div className="tx">
               <b>{x.name}</b>
-              <small>{tn(x.entries.length, '{n} mod', '{n} mods')}{x.uses ? ' · ' + tn(x.uses, '{n} player uses it', '{n} players use it') : ''}{x.community?.far ? ' · ' + t('played to {far}', { far: x.community.far }) : ''}{x.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}{x.community?.reviewed === false ? ' · ' + t('not reviewed') : ''}</small>
+              <small>{tn(x.entries.length, '{n} mod', '{n} mods')}{x.uses && statsOn(data.settings) ? ' · ' + tn(x.uses, '{n} player uses it', '{n} players use it') : ''}{x.community?.far ? ' · ' + t('played to {far}', { far: x.community.far }) : ''}{x.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}{x.community?.reviewed === false ? ' · ' + t('not reviewed') : ''}</small>
             </div>
             <span className="v">{x.votes ? `▲ ${x.votes.up} · ▼ ${x.votes.down}` : t('new')}</span>
           </div>

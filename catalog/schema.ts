@@ -36,6 +36,29 @@ export interface Catalog {
    * page or handed out by a maintainer). Their page in the app: a few words of their own and their links.
    */
   authors?: AuthorProfile[];
+  /** What the apps counted anonymously (relay/stats.js → raw/stats.json; numbers from 5 players on, downloads from 3). */
+  stats?: CatalogStats;
+}
+
+/** Players per game version ("9.0.6" → 37). */
+export type GameCounts = Record<string, number>;
+
+export interface CatalogStats {
+  /** The last full day counted. */
+  day: string;
+  /** Installs that used the app on that day, in the 7 and the 30 days up to it. */
+  active: { yesterday: number; week: number; month: number };
+  /** What the installs of the last 30 days used last (smaller groups as "other"). */
+  app: Record<string, number>;
+  os: Record<string, number>;
+  lang: Record<string, number>;
+  game: Record<string, number>;
+  /** Players who had it running an hour or more without a crash: mods by id, Play sizes ("<subject>:<size>"), shared setups. */
+  played: { mods: Record<string, GameCounts>; tiers: Record<string, GameCounts>; setups: Record<string, GameCounts> };
+  /** Downloads that failed for several players in the last 14 days. */
+  broken: { mod: string; source: string; kind: string; players: number; last: string }[];
+  /** Workshop items the catalog does not know, from 5 installs on, with the templates they load with. */
+  gaps: { steamId: string; players: number; presets: Record<string, number> }[];
 }
 
 export interface AuthorProfile {

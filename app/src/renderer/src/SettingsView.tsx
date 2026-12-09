@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { DEFAULTS, SUPPORT_URL, type MaintainerStatus, type Settings } from '@shared/api'
 import type { LocalScan } from '@shared/localfiles'
 import { useData } from './data'
+import { StatsSetting } from './Stats'
+import { statsOn } from '@shared/stats'
 import { LookSetting } from './look'
 import { AuthorSettings, InviteAuthors } from './Author'
 import { languageName, t, tn } from './i18n'
@@ -17,7 +19,12 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const [looking, setLooking] = useState(false)
   const [proton, setProton] = useState<{ proton?: string; error?: string } | null>(null)
   // The section shown (before any early return: hooks run in the same order every time).
-  const [at, setAt] = useState<'look' | 'language' | 'game' | 'downloads' | 'catalog' | 'author' | 'maintainer'>('look')
+  // "Learn more" on the statistics card opens its section (sessionStorage settingsAt).
+  const [at, setAt] = useState<'look' | 'language' | 'game' | 'downloads' | 'catalog' | 'stats' | 'author' | 'maintainer'>(() => {
+    const want = sessionStorage.getItem('settingsAt')
+    sessionStorage.removeItem('settingsAt')
+    return want === 'stats' ? 'stats' : 'look'
+  })
 
   useEffect(() => {
     window.api.getSettings().then(setSettings)
@@ -44,6 +51,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
     { id: 'game' as const, title: t('Game'), sub: data.scan?.gamePath ? t('Found') : t('Not found') },
     { id: 'downloads' as const, title: t('Downloads'), sub: t('Your folders, LoversLab') },
     { id: 'catalog' as const, title: t('Catalog'), sub: data.catalog.generatedAt.slice(0, 10) },
+    { id: 'stats' as const, title: t('Statistics'), sub: statsOn(settings) ? t('On · anonymous') : t('Off') },
     { id: 'author' as const, title: t('Mod author'), sub: data.author?.ok ? t('Your key works') : t('For mod authors') },
     { id: 'maintainer' as const, title: t('Maintainer'), sub: data.maintainer ? t('Token works') : t('Review contributions') }
   ]
@@ -182,6 +190,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
       </section>
         </>}
         {at === 'author' && <AuthorSettings />}
+        {at === 'stats' && <StatsSetting settings={settings} save={save} />}
         {at === 'maintainer' && <Maintainer repo={settings.contribRepo || DEFAULTS.contribRepo} />}
         {saved && <p className="small muted">{t('Saved. Catalog changes apply after restarting the app.')}</p>}
       </div>

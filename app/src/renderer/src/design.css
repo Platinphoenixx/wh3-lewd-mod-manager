@@ -687,3 +687,48 @@ code { background: var(--panel-2); border-radius: 4px; }
 .start-row.featrow small { display: block; }
 .start-row.featrow small.by { color: #d9b56a; }
 .feat-mark { color: #d9b56a; font-size: 12px; }
+
+/* Anonymous statistics (mocks/stats1–7) */
+.stats-set .ms-row { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.stats-set .ms-row .switch { width: 40px; height: 22px; border-radius: 11px; border: 0; position: relative; background: var(--hover); cursor: pointer; padding: 0; }
+.stats-set .ms-row .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: left .15s; }
+.stats-set .ms-row .switch.on::after { left: 21px; background: #fff; }
+.stats-set .ms-row b { font-size: 15px; }
+.stats-set .fair { color: var(--text-2); margin: 0 0 12px; }
+.stats-set .ms-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 6px 0 10px; }
+.stats-set .ms-cols h3, .stats-set .ms-log h3 { font-size: 14px; margin: 0 0 6px; }
+.stats-set .ms-cols ul { margin: 0; padding-left: 18px; color: var(--text-2); font-size: 13.5px; line-height: 1.6; }
+.stats-set .ms-btns { display: flex; gap: 10px; align-items: center; margin-top: 4px; }
+.stats-set .ms-log { margin-top: 14px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.stats-set .ms-log table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.stats-set .ms-log td { padding: 6px 8px; border-bottom: 1px solid var(--line-soft); vertical-align: top; color: var(--text-2); }
+.stats-set .ms-log td:first-child { color: var(--muted); white-space: nowrap; width: 110px; }
+.stats-set .ms-log code { font-size: 12px; color: var(--text); }
+.modal.stats-off { max-width: 560px; }
+.modal.stats-off ul { line-height: 1.7; color: var(--text-2); }
+.locked { color: var(--muted); font-size: 13px; }
+.locked a { color: var(--link); cursor: pointer; }
+.size .ran, .size .locked { display: block; margin-top: 6px; font-size: 12.5px; }
+.size .ran { color: var(--ok); font-weight: 600; }
+.played { margin: 12px 0; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--ok) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 30%, transparent); }
+.played b { color: var(--ok); font-size: 14px; display: block; }
+.played small { color: var(--muted); font-size: 12px; display: block; margin-top: 3px; }
+.played-off { margin: 10px 0; }
+.dlbroken { margin: 8px 0 12px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--warn) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent); font-size: 13px; }
+.dlbroken b { color: var(--warn); }
+.stats-numbers .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 10px 0 18px; }
+.stats-numbers .kpi { background: var(--panel-2); border-radius: 10px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--edge); }
+.stats-numbers .kpi b { display: block; font: 700 30px 'Barlow', sans-serif; color: var(--text); }
+.stats-numbers .kpi small { color: var(--muted); }
+.stats-numbers .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 18px; }
+.stats-numbers h3 { font-size: 14px; margin: 6px 0 8px; }
+.stats-numbers .bar { display: grid; grid-template-columns: 80px 1fr 40px; gap: 8px; align-items: center; font-size: 13px; margin: 5px 0; color: var(--text-2); }
+.stats-numbers .bar span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stats-numbers .bar span:nth-child(2) { display: block; height: 8px; border-radius: 4px; background: var(--hover); overflow: hidden; }
+.stats-numbers .bar i { display: block; height: 100%; border-radius: 4px; background: var(--prim); }
+.stats-numbers .bar span:last-child { text-align: right; color: var(--muted); }
+.stats-numbers .tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+.stats-numbers .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line-soft); color: var(--text-2); }
+.stats-numbers .tbl td.n { text-align: right; color: var(--text); font-weight: 600; width: 70px; }
+.stats-numbers .tbl a { color: var(--link); cursor: pointer; }
+.stats-numbers .forme { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }

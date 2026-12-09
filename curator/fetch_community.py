@@ -77,6 +77,39 @@ def author_pictures() -> None:
     print(f"pictures for {len(out)} authors")
 
 
+MIN_PLAYERS = 5    # a number about players is published from this many installs on
+MIN_BROKEN = 3     # a download counts as broken from this many installs on
+
+
+def public_stats(s: dict | None) -> dict | None:
+    """What of the relay's counts may be public (raw/stats.json → Catalog.stats): smaller groups go, or into "other"."""
+    if not s:
+        return None
+    def shares(d: dict) -> dict:
+        out, other = {}, 0
+        for k, n in sorted(d.items(), key=lambda x: -x[1]):
+            if n >= MIN_PLAYERS:
+                out[k] = n
+            else:
+                other += n
+        if other >= MIN_PLAYERS:
+            out["other"] = other
+        return out
+    def games(d: dict) -> dict:
+        return {k: {g: n for g, n in v.items() if n >= MIN_PLAYERS} for k, v in sorted(d.items())
+                if any(n >= MIN_PLAYERS for n in v.values())}
+    a = s.get("active") or {}
+    return {
+        "day": a.get("day", ""),
+        "active": {k: a.get(k, 0) for k in ("yesterday", "week", "month")},
+        **{k: shares(s.get(k) or {}) for k in ("app", "os", "lang", "game")},
+        "played": {k: games((s.get("played") or {}).get(k) or {}) for k in ("mods", "tiers", "setups")},
+        "broken": sorted((b for b in s.get("downloads") or [] if b.get("players", 0) >= MIN_BROKEN), key=lambda b: (-b["players"], b["mod"])),
+        "gaps": sorted(({"steamId": k, "players": v["players"], "presets": {p: n for p, n in v.get("presets", {}).items() if n >= 2}}
+                        for k, v in (s.get("gaps") or {}).items() if v.get("players", 0) >= MIN_PLAYERS), key=lambda g: -g["players"]),
+    }
+
+
 def main() -> int:
     author_pictures()
     base, token = os.environ.get("RELAY_URL"), os.environ.get("RELAY_EXPORT_TOKEN")
@@ -102,6 +135,13 @@ def main() -> int:
         write(RAW / "hints.json", sorted(hints, key=lambda t: t["at"]))
     except urllib.error.HTTPError as e:
         print(f"no hints from the relay ({e.code})")
+    # Anonymous statistics (relay/stats.js): only numbers from MIN_PLAYERS installs on reach the public repository.
+    try:
+        stats = public_stats(get(base, token, "/stats").get("stats"))
+        if stats:
+            write(RAW / "stats.json", stats)
+    except urllib.error.HTTPError as e:
+        print(f"no statistics from the relay ({e.code})")
     print(f"{len(setups)} shared setups, votes for {len(votes)} setups")
     return 0
 

@@ -181,6 +181,12 @@
   "{n} broken": [
    "ModDetail.tsx"
   ],
+  "{n} catalog mod": [
+   "Stats.tsx"
+  ],
+  "{n} catalog mods": [
+   "Stats.tsx"
+  ],
   "{n} change not saved yet": [
    "Author.tsx"
   ],
@@ -345,6 +351,9 @@
   "{n} more players said your setup “{name}” worked.": [
    "shared/community.ts"
   ],
+  "{n} more with {v}": [
+   "Stats.tsx"
+  ],
   "{n} Nexus downloads": [
    "shared/suggest.ts"
   ],
@@ -395,6 +404,9 @@
   "{n} player flagged this as wrong · a maintainer has not looked at it yet": [
    "shared/check.ts"
   ],
+  "{n} player had it running 1 h+ without a crash": [
+   "Stats.tsx"
+  ],
   "{n} player thinks it is wrong.": [
    "Author.tsx"
   ],
@@ -407,8 +419,14 @@
   "{n} player uses it now.": [
    "shared/community.ts"
   ],
+  "{n} player: 1 h+ without a crash": [
+   "PlayView.tsx"
+  ],
   "{n} players flagged this as wrong · a maintainer has not looked at it yet": [
    "shared/check.ts"
+  ],
+  "{n} players had it running 1 h+ without a crash": [
+   "Stats.tsx"
   ],
   "{n} players think it is wrong.": [
    "Author.tsx"
@@ -421,6 +439,12 @@
   ],
   "{n} players use it now.": [
    "shared/community.ts"
+  ],
+  "{n} players: 1 h+ without a crash": [
+   "PlayView.tsx"
+  ],
+  "{n} players: 1 h+ without a crash (game {v})": [
+   "PlayView.tsx"
   ],
   "{n} playset": [
    "PlayView.tsx",
@@ -880,6 +904,9 @@
    "CommunityView.tsx",
    "ShareDialog.tsx"
   ],
+  "Anonymous statistics": [
+   "Stats.tsx"
+  ],
   "another character’s campaign": [
    "shared/fit.ts"
   ],
@@ -888,6 +915,12 @@
   ],
   "Another colour": [
    "Author.tsx"
+  ],
+  "app {v}": [
+   "Stats.tsx"
+  ],
+  "App version": [
+   "Stats.tsx"
   ],
   "Apply these {n} choices": [
    "Suggestions.tsx"
@@ -974,6 +1007,9 @@
   ],
   "Broken": [
    "ContributeDialog.tsx"
+  ],
+  "Broken downloads": [
+   "Stats.tsx"
   ],
   "Broken or incomplete list": [
    "ReviewView.tsx"
@@ -1203,7 +1239,8 @@
    "CommunityView.tsx"
   ],
   "Community favourite": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Stats.tsx"
   ],
   "Community fixes in this playset": [
    "InstallPanel.tsx"
@@ -1301,6 +1338,12 @@
   "Could not start: {error}": [
    "App.tsx"
   ],
+  "counted anonymously": [
+   "Stats.tsx"
+  ],
+  "Counted anonymously by the apps that share statistics; updated daily. Numbers under 5 players are not shown.": [
+   "Stats.tsx"
+  ],
   "Crash at start": [
    "App.tsx"
   ],
@@ -1337,6 +1380,9 @@
   "Delete": [
    "Hints.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Delete my data": [
+   "Stats.tsx"
   ],
   "Delete the playset “{name}”?": [
    "ProfileEditor.tsx"
@@ -1429,6 +1475,9 @@
   "Download by hand": [
    "PlayView.tsx"
   ],
+  "Download from {source} failed for {n} players lately": [
+   "Stats.tsx"
+  ],
   "Download the file there, then add it here or drop it onto this window.": [
    "InstallPanel.tsx"
   ],
@@ -1453,6 +1502,9 @@
   ],
   "Downloads": [
    "SettingsView.tsx"
+  ],
+  "Downloads that failed: which mod, where from, what went wrong": [
+   "Stats.tsx"
   ],
   "Drag a playset to move it.": [
    "ProfilesView.tsx"
@@ -1510,6 +1562,7 @@
    "Notices.tsx"
   ],
   "Essentials": [
+   "Stats.tsx",
    "shared/setups.ts"
   ],
   "Every lewd mod that works with it ({n})": [
@@ -1523,6 +1576,7 @@
   ],
   "Everything": [
    "PlayWith.tsx",
+   "Stats.tsx",
    "shared/setups.ts"
   ],
   "Everything goes to the catalog on GitHub and reaches every player with the next update.": [
@@ -1552,6 +1606,7 @@
    "Author.tsx"
   ],
   "Extended": [
+   "Stats.tsx",
    "shared/setups.ts"
   ],
   "Extended and Everything": [
@@ -1567,7 +1622,11 @@
    "ProfileEditor.tsx"
   ],
   "failed": [
-   "InstallPanel.tsx"
+   "InstallPanel.tsx",
+   "Stats.tsx"
+  ],
+  "Fair share:": [
+   "Stats.tsx"
   ],
   "Features": [
    "ModDetail.tsx"
@@ -1657,6 +1716,9 @@
   ],
   "Folder": [
    "InstallView.tsx"
+  ],
+  "Folders and the names of your own mod files": [
+   "Stats.tsx"
   ],
   "Folders with mod downloads (packs or archives). Installing takes a file from here before downloading it.": [
    "SettingsView.tsx"
@@ -1759,6 +1821,7 @@
    "Author.tsx"
   ],
   "Full campaign": [
+   "Stats.tsx",
    "shared/setups.ts"
   ],
   "Full campaign and larger": [
@@ -1789,7 +1852,8 @@
    "PlayView.tsx",
    "PlayWith.tsx",
    "ReportDialog.tsx",
-   "ReviewView.tsx"
+   "ReviewView.tsx",
+   "Stats.tsx"
   ],
   "Game {v}": [
    "PlayView.tsx"
@@ -1830,7 +1894,8 @@
    "Hints.tsx"
   ],
   "Game version": [
-   "ContributeDialog.tsx"
+   "ContributeDialog.tsx",
+   "Stats.tsx"
   ],
   "Game, app and catalog version": [
    "ReportDialog.tsx"
@@ -1903,6 +1968,9 @@
   "Helpful ({up}) · Not helpful ({down})": [
    "Hints.tsx"
   ],
+  "Helps every player: how many played a list for an hour without a crash, downloads that broke, Workshop mods the catalog is missing. Counted once a day, without anything that tells who you are.": [
+   "Stats.tsx"
+  ],
   "Her campaign brings its own look for every stage.": [
    "PlayView.tsx"
   ],
@@ -1973,6 +2041,12 @@
   "How far did you play?": [
    "CommunityView.tsx",
    "ShareDialog.tsx"
+  ],
+  "how many players had a list or mod running 1 h+ without a crash": [
+   "Stats.tsx"
+  ],
+  "how many players use a shared setup": [
+   "Stats.tsx"
   ],
   "How much do you want?": [
    "PlayView.tsx"
@@ -2063,6 +2137,12 @@
   ],
   "in the catalog now": [
    "CommunityView.tsx"
+  ],
+  "in the last 30 days": [
+   "Stats.tsx"
+  ],
+  "in the last 7 days": [
+   "Stats.tsx"
   ],
   "in the list, not in the catalog": [
    "ReviewView.tsx"
@@ -2245,6 +2325,9 @@
   "Keep my list": [
    "Author.tsx"
   ],
+  "Keep sharing": [
+   "Stats.tsx"
+  ],
   "Keep the campaign's looks": [
    "Suggestions.tsx"
   ],
@@ -2290,6 +2373,7 @@
   ],
   "Language": [
    "SettingsView.tsx",
+   "Stats.tsx",
    "Translate.tsx"
   ],
   "Large": [
@@ -2334,6 +2418,9 @@
   ],
   "launch-tested with game {game}": [
    "shared/setups.ts"
+  ],
+  "Learn more": [
+   "App.tsx"
   ],
   "Leave a hint for {mod}": [
    "Hints.tsx"
@@ -2387,6 +2474,9 @@
   ],
   "Links (LoversLab, Steam, Discord message, …), separated by spaces": [
    "ContributeDialog.tsx"
+  ],
+  "Lists you played for an hour or more without a crash: the catalog mods in them and the game version": [
+   "Stats.tsx"
   ],
   "Load order": [
    "Author.tsx",
@@ -2647,6 +2737,9 @@
   "Mostly until her first stage": [
    "Suggestions.tsx"
   ],
+  "mostly with {list}": [
+   "Stats.tsx"
+  ],
   "Move down (lower priority)": [
    "ProfileEditor.tsx"
   ],
@@ -2743,6 +2836,9 @@
   ],
   "Needs & conflicts": [
    "Author.tsx"
+  ],
+  "Never sent": [
+   "Stats.tsx"
   ],
   "Never suggested and never in a size. Players see your reason.": [
    "Author.tsx"
@@ -2876,6 +2972,12 @@
   "No mods match. Try fewer filters or another search.": [
    "CatalogView.tsx"
   ],
+  "No name, no Steam account, no folders, no clicks. Numbers only show from 5 players on.": [
+   "App.tsx"
+  ],
+  "No numbers yet – they come with the daily catalog update.": [
+   "Stats.tsx"
+  ],
   "No overlap with this playset.": [
    "OwnMods.tsx"
   ],
@@ -2973,7 +3075,8 @@
    "Suggestions.tsx"
   ],
   "None.": [
-   "InstallView.tsx"
+   "InstallView.tsx",
+   "Stats.tsx"
   ],
   "None. Everything comes from the catalog.": [
    "PlayView.tsx"
@@ -3110,11 +3213,17 @@
   "Nothing is deleted.": [
    "InstallView.tsx"
   ],
+  "Nothing is sent while statistics are off.": [
+   "Stats.tsx"
+  ],
   "Nothing more to suggest.": [
    "Suggestions.tsx"
   ],
   "Nothing odd.": [
    "ReviewView.tsx"
+  ],
+  "Nothing sent yet – the first send comes with the next start of the app.": [
+   "Stats.tsx"
   ],
   "Nothing to decide.": [
    "ReviewView.tsx"
@@ -3130,8 +3239,14 @@
    "InstallView.tsx",
    "ProfileEditor.tsx"
   ],
+  "Numbers are only shown from 5 players on. A random install number stands for this PC; the server keeps only a scrambled form of it and throws away what is older than 90 days.": [
+   "Stats.tsx"
+  ],
   "of {n} mods on": [
    "ProfileEditor.tsx"
+  ],
+  "Off": [
+   "SettingsView.tsx"
   ],
   "off, not loaded": [
    "ProfileEditor.tsx"
@@ -3145,11 +3260,17 @@
   "Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.": [
    "ProfileEditor.tsx"
   ],
+  "Okay": [
+   "App.tsx"
+  ],
   "Old copies in the data folder load instead of the newer Workshop version.": [
    "InstallView.tsx"
   ],
   "Older than the last big update": [
    "shared/check.ts"
+  ],
+  "On · anonymous": [
+   "SettingsView.tsx"
   ],
   "on {mod}": [
    "Author.tsx"
@@ -3165,6 +3286,9 @@
   ],
   "only {condition}": [
    "ModDetail.tsx"
+  ],
+  "Only for maintainers": [
+   "Stats.tsx"
   ],
   "Only links and what you write here are sent, no files. Once a maintainer accepts it, players get it offered with this mod.": [
    "ContributeDialog.tsx"
@@ -3277,7 +3401,8 @@
   ],
   "other": [
    "ConflictList.tsx",
-   "ContributeDialog.tsx"
+   "ContributeDialog.tsx",
+   "Stats.tsx"
   ],
   "Other": [
    "App.tsx",
@@ -3458,6 +3583,9 @@
   "Played as it is by its author": [
    "shared/setups.ts"
   ],
+  "Played most – 1 h+ without a crash": [
+   "Stats.tsx"
+  ],
   "played to": [
    "ReviewView.tsx"
   ],
@@ -3466,11 +3594,17 @@
    "PlayView.tsx",
    "Start.tsx"
   ],
+  "Player numbers hidden – you don’t share statistics": [
+   "Stats.tsx"
+  ],
   "Players": [
    "ReviewView.tsx"
   ],
   "Players find it on the character's page. Their votes decide its place.": [
    "ShareDialog.tsx"
+  ],
+  "players on {day}": [
+   "Stats.tsx"
   ],
   "Players see it already, as not checked. A game setting hint becomes a check before Play once accepted. Reject hides it.": [
    "ReviewView.tsx"
@@ -3480,6 +3614,9 @@
   ],
   "Players see your answer instead of the flag count.": [
    "ReviewView.tsx"
+  ],
+  "players without a crash": [
+   "PlayView.tsx"
   ],
   "players’ hint": [
    "Hints.tsx"
@@ -3884,6 +4021,9 @@
   "Sent contributions": [
    "CommunityView.tsx"
   ],
+  "Sent from this PC": [
+   "Stats.tsx"
+  ],
   "Sent: the mod list in its load order, the list it is based on, the game version and what you wrote. Not sent: your name, folders, your other playsets.": [
    "ShareDialog.tsx"
   ],
@@ -3921,6 +4061,9 @@
   ],
   "Share a playset that works": [
    "CommunityView.tsx"
+  ],
+  "Share anonymous statistics": [
+   "Stats.tsx"
   ],
   "Share another fix…": [
    "PlayWith.tsx"
@@ -4049,6 +4192,9 @@
    "Hints.tsx",
    "shared/gamesettings.ts"
   ],
+  "so everyone can see how many players had a list running for an hour without a crash, broken downloads get fixed faster and missing Workshop mods find their way into the catalog.": [
+   "App.tsx"
+  ],
   "Some do not work together": [
    "shared/setups.ts"
   ],
@@ -4105,6 +4251,9 @@
   ],
   "State": [
    "ProfileEditor.tsx"
+  ],
+  "Statistics": [
+   "SettingsView.tsx"
   ],
   "Status": [
    "Author.tsx"
@@ -4258,6 +4407,9 @@
   "Switched on ({n})": [
    "ProfileEditor.tsx"
   ],
+  "System": [
+   "Stats.tsx"
+  ],
   "table {name}": [
    "ProfileEditor.tsx"
   ],
@@ -4305,6 +4457,9 @@
   "textures": [
    "ConflictList.tsx"
   ],
+  "That this app was used today: its version, Windows or Linux, language, game version": [
+   "Stats.tsx"
+  ],
   "the {army} army": [
    "shared/playwith.ts"
   ],
@@ -4319,6 +4474,19 @@
   ],
   "The app has {n} texts.": [
    "Translate.tsx"
+  ],
+  "The app in numbers": [
+   "CommunityView.tsx",
+   "Stats.tsx"
+  ],
+  "the app in numbers (Community)": [
+   "Stats.tsx"
+  ],
+  "The app in numbers is for the players who share statistics": [
+   "Stats.tsx"
+  ],
+  "The app now counts a few things anonymously": [
+   "App.tsx"
   ],
   "The app reads each pack and places it in the load order.": [
    "OwnMods.tsx"
@@ -4447,6 +4615,9 @@
   "Then the campaign's models take over. The Variant Selector can switch back.": [
    "PlayView.tsx"
   ],
+  "Then this PC sends nothing more – and you also no longer see what the statistics of the others show:": [
+   "Stats.tsx"
+  ],
   "Then you can remove the code again.": [
    "Author.tsx"
   ],
@@ -4547,6 +4718,15 @@
   ],
   "Try the Slaanesh look": [
    "look.tsx"
+  ],
+  "Turn off": [
+   "Stats.tsx"
+  ],
+  "Turn on": [
+   "Stats.tsx"
+  ],
+  "Turn statistics off?": [
+   "Stats.tsx"
   ],
   "UI images": [
    "ConflictList.tsx"
@@ -4697,6 +4877,9 @@
   "Warnings from player reports stay next to yours.": [
    "Author.tsx"
   ],
+  "warnings when a download is broken for other players": [
+   "Stats.tsx"
+  ],
   "WH3 Mod Manager – current mod list": [
    "Hints.tsx"
   ],
@@ -4714,6 +4897,9 @@
   ],
   "What happens in your game, what you checked": [
    "FlagDialog.tsx"
+  ],
+  "What is counted": [
+   "Stats.tsx"
   ],
   "What is it about?": [
    "Hints.tsx"
@@ -4752,6 +4938,9 @@
   "What the playset is and how to play it (shown on its page)": [
    "Author.tsx"
   ],
+  "what the statistics show – players without a crash, how many use a setup, the app in numbers, broken downloads – is for the players who share them.": [
+   "Stats.tsx"
+  ],
   "What they need comes along.": [
    "Suggestions.tsx"
   ],
@@ -4760,6 +4949,9 @@
   ],
   "What went wrong?": [
    "App.tsx"
+  ],
+  "What you click or look at in the app": [
+   "Stats.tsx"
   ],
   "What you get": [
    "PlayView.tsx",
@@ -4841,6 +5033,9 @@
   "With another mod": [
    "Hints.tsx"
   ],
+  "with game {v}": [
+   "Stats.tsx"
+  ],
   "With none picked, the game's look stays.": [
    "PlayView.tsx"
   ],
@@ -4885,13 +5080,23 @@
    "OwnMods.tsx"
   ],
   "Workshop {id}": [
-   "InstallView.tsx"
+   "InstallView.tsx",
+   "Stats.tsx"
   ],
   "Workshop {id}: {error}": [
    "InstallPanel.tsx"
   ],
+  "Workshop {ids}": [
+   "Stats.tsx"
+  ],
   "Workshop files": [
    "Creators.tsx"
+  ],
+  "Workshop mods the catalog does not know": [
+   "Stats.tsx"
+  ],
+  "Workshop mods you have installed that the catalog does not know: their Workshop numbers": [
+   "Stats.tsx"
   ],
   "Workshop page": [
    "OwnMods.tsx",
@@ -4997,6 +5202,9 @@
   "Your installed mods": [
    "ProfileEditor.tsx"
   ],
+  "Your IP address (not stored)": [
+   "Stats.tsx"
+  ],
   "Your key works": [
    "SettingsView.tsx"
   ],
@@ -5041,6 +5249,9 @@
   ],
   "Your name in the catalog…": [
    "Author.tsx"
+  ],
+  "Your name, Steam account or any login": [
+   "Stats.tsx"
   ],
   "Your order": [
    "ProfilesView.tsx"
@@ -5087,6 +5298,9 @@
   ],
   "your version {version}": [
    "Author.tsx"
+  ],
+  "Your votes, shared setups and hints work as before. You can turn it on again any time; the numbers show again right away.": [
+   "Stats.tsx"
   ],
   "yours": [
    "Hints.tsx"

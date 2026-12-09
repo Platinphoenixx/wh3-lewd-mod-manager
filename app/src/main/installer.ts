@@ -11,6 +11,8 @@ import { catalogPackName, pickDownloads, type DownloadRow, type FileHint, hintsL
 import type { PackRef } from '@catalog/schema'
 import type { LoversLabJob, LoversLabProgress } from '@shared/api'
 import { progressText } from '@shared/progress'
+import { noteDownload } from './stats'
+
 
 const run = promisify(execFile)
 
@@ -82,7 +84,10 @@ export async function installFile(file: string, dataPath: string, modId?: string
       temp = await mkdtemp(join(app.getPath('temp'), 'wh3lmm-'))
       await extract(file, temp)
       packs = await listPacks(temp)
-      if (!packs.length) return { ok: false, message: `${basename(file)} contains no .pack file.`, packs: [] }
+      if (!packs.length) {
+        void noteDownload(modId, 'other', 'pack-missing')
+        return { ok: false, message: `${basename(file)} contains no .pack file.`, packs: [] }
+      }
     }
     const records = await readJson<InstalledRecord[]>('installed.json', [])
     const known = await packsOfMod(modId).catch(() => [])
@@ -90,7 +95,10 @@ export async function installFile(file: string, dataPath: string, modId?: string
     const done: string[] = []
     // only: the packs to take (file name in lower case -> the catalog's name), for a file found in the player's folders.
     const taken = only ? packs.filter((p) => only[basename(p).toLowerCase()]) : packs
-    if (only && !taken.length) return { ok: false, message: `${basename(file)} no longer holds the expected pack.`, packs: [] }
+    if (only && !taken.length) {
+      void noteDownload(modId, 'other', 'pack-missing')
+      return { ok: false, message: `${basename(file)} no longer holds the expected pack.`, packs: [] }
+    }
     for (const p of taken) {
       const name = only ? only[basename(p).toLowerCase()] : catalogPackName(basename(p), known)
       // A pack the catalog marks optional for this mod (an old copy another mod replaces with a fixed one of the same
@@ -604,6 +612,8 @@ export async function downloadQueueFromLoversLab(
         if (new Set(rows.map((r) => r.href)).size < 2) continue
         qlog(`file list: ${rows.map((r) => r.name).join(', ')}`)
         const picks = pickDownloads(rows, job.archives)
+        // The catalog names the file, the page lists files, but not that one: the catalog's source is out of date.
+        if (!picks && job.archives?.length) void noteDownload(job.modId, 'loverslab', 'not-on-page')
         if (!picks) {
           const which = wanted.length
             ? `click “Download” at ${wanted.join(' and ')} (marked below)`

@@ -114,6 +114,21 @@ community contributions. App UI and catalog texts are English.
   - Support bubble (`SupportBubble` in `App.tsx`, mocks/d1_donate_bubble.png): once per player (localStorage `supportAsked`, set when
     shown), after a clean session of a game the app started – 20+ minutes, exit code 0 (`launch.ts` passes it with `game:exited`),
     the script log written during it and no real script failure; after "It worked" when "Did it work?" is asked for that game.
+  - Anonymous statistics (`src/shared/stats.ts`, `src/main/stats.ts`, `renderer/src/Stats.tsx`, `relay/stats.js`, tested;
+    mocks/stats1–7): on unless the player turns them off (`Settings.stats`; a card once after the update, localStorage
+    `statsTold`, "Learn more" → Settings → Statistics). Once a day (`stats-last.json`) the app sends that it was used (app
+    version, Windows/Linux, language, game version), the catalog mods, Play sizes and shared setups of sessions of an hour or
+    more that quit normally, reached the main menu and had no real script error (`playedFrom`; noted after `game:exited` in
+    `stats-pending.json`), downloads that failed because the catalog's source is broken (a LoversLab page without the file the
+    catalog names, an archive without the pack, a Workshop item gone) and installed Workshop items the catalog does not know
+    (`gapsFrom`, with the template that loads them). What was sent is listed in Settings (`stats-sent.json`); "Delete my data"
+    (relay `/stats/delete`). Relay `/ping` keeps it in D1 (`STATS`, `relay/schema.sql`; KV's free 1,000 writes a day would
+    not do), the install only as a salted hash, at most four rows per ping and only what changed, nothing older than 90 days.
+    The daily job (`fetch_community.py` `public_stats`) publishes numbers from 5 installs on (broken downloads from 3) into
+    `raw/stats.json` → `Catalog.stats`: players who had a mod, size or setup running 1 h+ without a crash (mod page, character
+    page and size cards), broken downloads (mod page), Community → The app in numbers (and, for maintainers, broken downloads
+    and missing Workshop items). Fair share: with statistics off nothing is sent (not even `/use`) and these numbers, "N
+    players use it" included, show a lock with "Turn on"; turning off asks first and says so.
   - Database stops (`src/shared/dbstop.ts`, tested; mocks/e1_crash_card.png, e2_crash_list.png): when a game the app started stops
     while loading its database, the game writes `crash_report/bad_mods_report.txt` (pack, table, entry); main reads it with
     `game:exited` when it was written during this start (`WH3LMM_CRASH_DIR` for tests). App.tsx names the profile's mod that

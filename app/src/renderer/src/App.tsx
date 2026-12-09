@@ -27,7 +27,9 @@ import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopS
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
 import { t, tn } from './i18n'
 import { TitleBar } from './TitleBar'
+import { gapsFrom, playedFrom, PLAYED_MS, statsOn } from '@shared/stats'
 
+const STATS_TOLD = 'statsTold'
 const SUPPORT_ASKED = 'supportAsked'
 
 /** The one-time support bubble under "♥ Support this app" (mocks/d1_donate_bubble.png). */
@@ -90,6 +92,10 @@ export function App() {
   const [scan, setScan] = useState<GameScan | null>(null)
   const [rules, setRules] = useState<UserRule[]>([])
   const [settings, setSettings] = useState<Settings>({})
+  // Statistics go out only once the real settings are read (a player who turned them off sends nothing, not even once).
+  const [settingsRead, setSettingsRead] = useState(false)
+  const settingsRef = useRef<Settings>({})
+  settingsRef.current = settings
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useNavState<Tab>('tab', () => {
     const h = location.hash.slice(1).split('-')[0] // e.g. #profiles-order
@@ -167,7 +173,7 @@ export function App() {
   useEffect(() => {
     window.api.getCatalog().then(setCatalog, (e) => setError(String(e)))
     window.api.listRules().then(setRules)
-    window.api.getSettings().then(setSettings)
+    window.api.getSettings().then((s) => { setSettings(s); setSettingsRead(true) })
     rescan()
   }, [rescan])
 
@@ -400,6 +406,51 @@ export function App() {
   const effective = useMemo(() => (catalog ? withUserRules(catalog, rules) : null), [catalog, rules])
   const index = useMemo(() => (effective ? buildIndex(effective) : null), [effective])
   gameRef.current = { scan, index }
+
+  // Anonymous statistics (shared/stats.ts, mocks/stats1–7). A clean session of an hour or more – quit normally, got to
+  // the main menu, no mod failed – notes what it played for the next daily send.
+  const effRef = useRef<Catalog | null>(null)
+  effRef.current = effective
+  useEffect(() => window.api.onGameExited(async ({ startedAt, ranMs, code, dbStop }) => {
+    if (ranMs < PLAYED_MS || code !== 0 || dbStop || !statsOn(settingsRef.current)) return
+    const s = await window.api.scriptReport().catch(() => null)
+    if (!s?.written || s.written < startedAt || realFailures(s.failed).length) return
+    const snap = await window.api.lastLaunch().catch(() => null)
+    const cat = effRef.current
+    const ix = gameRef.current.index
+    if (!snap || snap.at !== startedAt || !cat || !ix) return
+    const p = playedFrom(cat, ix, snap.entries.map((e) => e.key))
+    if (p.mods.length) void window.api.statsNote({ played: { game: snap.game.version ?? '', ...p } })
+  }), [])
+  // Once a day: that the app was used, with what collected since and the Workshop items the catalog does not know.
+  useEffect(() => {
+    if (!settingsRead || !index || !scan || !statsOn(settings)) return
+    void window.api.listProfiles()
+      .then((profiles) => window.api.statsDaily({ game: scan.gameVersion ?? '', lang: settings.language || 'en', gaps: gapsFrom(index, scan.packs, profiles) }))
+      .catch(() => {})
+  }, [settingsRead, index, scan, settings.stats, settings.language])
+  // Told once (mocks/stats1): what is counted; "Learn more" opens Settings → Statistics, where it can be turned off.
+  useEffect(() => {
+    if (!settingsRead || !statsOn(settings)) return
+    try {
+      if (localStorage.getItem(STATS_TOLD)) return
+      localStorage.setItem(STATS_TOLD, new Date().toISOString().slice(0, 10))
+    } catch { return }
+    notify({
+      id: 'stats-told', kind: 'info', timeout: 0,
+      text: (
+        <>
+          <b>{t('The app now counts a few things anonymously')}</b>{' – '}
+          {t('so everyone can see how many players had a list running for an hour without a crash, broken downloads get fixed faster and missing Workshop mods find their way into the catalog.')}
+          <br /><span className="small muted">{t('No name, no Steam account, no folders, no clicks. Numbers only show from 5 players on.')}</span>
+        </>
+      ),
+      actions: [
+        { label: t('Okay'), run: () => {} },
+        { label: t('Learn more'), run: () => { sessionStorage.setItem('settingsAt', 'stats'); setTab('settings') } }
+      ]
+    })
+  }, [settingsRead])
 
   // Names for Workshop items the catalog does not know, asked once per item from the Steam client.
   const [workshopDetails, setWorkshopDetails] = useState<AppData['workshopDetails']>({})

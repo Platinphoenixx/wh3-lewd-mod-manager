@@ -132,6 +132,11 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
     const r = await window.api.subscribeWorkshop(ids)
     note(r.ok ? tr('Steam: {done} of {n} installed.', { done: r.results.filter((x) => x.status === 'installed').length, n: ids.length }) : r.message ?? tr('Steam failed.'))
     r.results.filter((x) => x.error).forEach((x) => note(tr('Workshop {id}: {error}', { id: x.id, error: x.error ?? '' })))
+    // An item the Workshop no longer has: the catalog's source is broken (anonymous statistics, if on).
+    r.results.filter((x) => x.status === 'failed' && /not on the Workshop any more/.test(x.error ?? '')).forEach((x) => {
+      const mod = steam.find((i) => (i.source as { id: string }).id === x.id)?.modId
+      if (mod) void window.api.statsNote({ download: { mod, source: 'steam', kind: 'item-gone' } })
+    })
     setBusy(null)
     data.rescan()
   }

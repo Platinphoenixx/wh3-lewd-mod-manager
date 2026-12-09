@@ -27,6 +27,8 @@
  *
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
  *                       waiting, decide – all but the claim need the author's key
+ *   POST /ping, /stats/delete; GET /stats   anonymous statistics in D1 (stats.js): once a day unless the player turned
+ *                       it off; deleting everything of an install; counts for the daily job
  *
  * Nothing about the sender is stored: no IP address, no name; votes and setups keep only a salted hash of the
  * app's random install id (so one install has one vote per setup). Cloudflare's rate limiter counts
@@ -37,6 +39,7 @@
  */
 
 import * as authors from './authors.js'
+import * as stats from './stats.js'
 
 const MAX_TEXT = 30000
 const TYPES = ['new-mod', 'feedback', 'rule', 'correction', 'fix']
@@ -63,9 +66,12 @@ export default {
       if (request.method === 'POST' && url.pathname === '/translation') return await translation(request, env)
       if (request.method === 'GET' && url.pathname === '/translation') return await exportTranslation(request, env, url)
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
+      if (request.method === 'POST' && url.pathname === '/ping') return await statsPing(request, env)
+      if (request.method === 'POST' && url.pathname === '/stats/delete') return await statsDelete(request, env)
+      if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await stats.exportStats(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      const user = e instanceof UserError || e instanceof authors.AuthorError
+      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError
       if (!user) console.error(e)
       return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
@@ -235,6 +241,18 @@ async function editSetup(request, env) {
   Object.assign(entry, { name, shownAs: plain(b.shownAs, 40) || undefined, far: plain(b.far, 120) || undefined, notes: plain(b.notes, 1000) || undefined, edited: new Date().toISOString() })
   await env.REPORTS.put(`setup:${id}`, JSON.stringify(entry))
   return json({ ok: true, message: 'Saved – the app shows the change within a day.' })
+}
+
+/** The app's daily anonymous statistics (stats.js); the install only as a salted hash. */
+async function statsPing(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  return json(await stats.ping(env, await hash(env, str(b.installId, 64, 'installId')), b))
+}
+async function statsDelete(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  return json(await stats.forget(env, await hash(env, str(b.installId, 64, 'installId'))))
 }
 
 /** A player made a profile from a setup (Play): one count per install and setup, no matter how often. */

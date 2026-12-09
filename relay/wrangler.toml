@@ -19,3 +19,12 @@ namespace_id = "1001"
   [ratelimits.simple]
   limit = 5
   period = 60
+
+# Anonymous statistics (stats.js, schema.sql) in D1 – KV allows only 1,000 writes a day on the free plan. Created once:
+#   npx wrangler d1 create wh3lmm-stats   (put the printed id here and uncomment)
+#   npx wrangler d1 execute wh3lmm-stats --remote --file=schema.sql
+# Until then the relay answers /ping with ok and keeps nothing.
+# [[d1_databases]]
+# binding = "STATS"
+# database_name = "wh3lmm-stats"
+# database_id = "…"

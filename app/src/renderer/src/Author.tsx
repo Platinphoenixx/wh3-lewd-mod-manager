@@ -8,6 +8,7 @@ import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm
 import type { Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
+import { statsOn } from '@shared/stats'
 import { useEscape } from './escape'
 import { useLook } from './look'
 import { t, tn, mark } from './i18n'
@@ -111,7 +112,7 @@ export function FeaturedSetup({ p, onOpen, row }: { p: Preset; onOpen(): void; r
   const ring = <span className="ring" style={a.picture ? { backgroundImage: `url("${a.picture}")` } : undefined}>{a.picture ? null : a.name.slice(0, 1)}</span>
   const votes = p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : ''
   const facts = [tn(p.entries.length, '{n} mod', '{n} mods'), p.community?.far ? t('played to {far}', { far: p.community.far }) : '',
-    p.uses ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''].filter(Boolean).join(' · ')
+    p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''].filter(Boolean).join(' · ')
   const who = <a onClick={(e) => { e.stopPropagation(); data.openAuthor(a.id) }}>{a.name} ✦ {t('Exalted')}</a>
   if (row) {
     return (

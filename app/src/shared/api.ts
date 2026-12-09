@@ -88,7 +88,25 @@ export interface Settings {
   preferNewer?: boolean
   /** Linux: the Proton folder to start the game with. Unset = the one Steam uses for the game. */
   protonPath?: string
+  /** Anonymous statistics (shared/stats.ts): on unless false; who turns them off no longer sees what they show. */
+  stats?: boolean
 }
+
+/** The day's anonymous statistics (relay /ping; shared/stats.ts, main/stats.ts). */
+export interface StatsPing {
+  app: string
+  os: 'win' | 'linux' | 'mac'
+  lang: string
+  game: string
+  /** Sessions of an hour or more without a crash, per game version: catalog mods, Play sizes, shared setups fully in them. */
+  played?: { game: string; mods: string[]; tiers?: string[]; setups?: string[] }[]
+  /** Downloads that failed because the catalog's source is broken. */
+  downloads?: { mod: string; source: string; kind: string }[]
+  /** Workshop items installed that the catalog does not know (with a playset template that loads them). */
+  gaps?: { steamId: string; preset?: string }[]
+}
+export type StatsNote = { played?: NonNullable<StatsPing['played']>[number]; download?: NonNullable<StatsPing['downloads']>[number] }
+export interface StatsLogEntry { day: string; ping: StatsPing }
 
 /** What a problem report sends to the relay (the app adds a random install id). */
 export interface RelayReport {
@@ -380,6 +398,12 @@ export interface Api {
   editSetup(s: { id: string; name: string; shownAs?: string; far?: string; notes?: string }): Promise<RelayResult>
   /** A profile was made from a shared setup (relay /use; counted once per install and setup). */
   sendUse(setup: string): Promise<RelayResult>
+  /** Anonymous statistics: a note for the next daily send, the daily send itself, what was sent, deleting everything. */
+  statsNote(n: StatsNote): Promise<void>
+  statsDaily(info: Pick<StatsPing, 'game' | 'lang' | 'gaps'>): Promise<boolean>
+  statsLog(): Promise<StatsLogEntry[]>
+  statsForget(): Promise<{ ok: boolean; message: string }>
+  statsDrop(): Promise<void>
   /** Setups this install shared, and saving that list. */
   listShared(): Promise<SharedRecord[]>
   saveShared(list: SharedRecord[]): Promise<void>

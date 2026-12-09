@@ -6,6 +6,7 @@ import { KIND_LABEL, resolveTarget, steamUrl, useData } from './data'
 import { ExaltedMark } from './Author'
 import { CreatorSection } from './Creators'
 import { ModActions } from './ModActions'
+import { ModStats } from './Stats'
 import type { InstalledPack } from '@shared/api'
 import { useEscape } from './escape'
 import { GameSettingsSection, HintsSection } from './Hints'
@@ -115,6 +116,7 @@ export function ModDetailBody({ id }: { id: string }) {
         {mod.curation.confidence !== 'high' && <span className="badge warn">{mod.curation.confidence === 'low' ? t('low confidence') : t('medium confidence')}</span>}
       </div>
       <ModActions mod={mod} installed={known} />
+      <ModStats mod={mod.id} />
       {mod.authors.length > 0 && <p className="muted">{t('by')} {mod.authors.map((a, i) => <span key={a}>{i ? ', ' : ''}{a} <ExaltedMark name={a} /></span>)}</p>}
       {mod.authorUpdate && (
         <p className="small">

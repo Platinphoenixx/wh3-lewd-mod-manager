@@ -5,7 +5,9 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
-import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings } from '@shared/api'
+import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
+import { statsOn } from '@shared/stats'
+import { dropPendingStats, forgetStats, noteStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
@@ -256,7 +258,13 @@ ipcMain.handle('relay:setupEdit', async (_e, s: { id: string; name: string; show
   const key = await storedAuthorKey()
   return relay('/setup/edit', { ...s, installId: await installId(), ...(key ? { key } : {}) })
 })
-ipcMain.handle('relay:use', async (_e, setup: string) => relay('/use', { setup, installId: await installId() }))
+// Counting a setup's players is part of the statistics: not sent when the player turned them off.
+ipcMain.handle('relay:use', async (_e, setup: string) => (statsOn(await getSettings()) ? relay('/use', { setup, installId: await installId() }) : { ok: true, message: '' }))
+ipcMain.handle('stats:note', (_e, n: StatsNote) => noteStats(n))
+ipcMain.handle('stats:daily', async (_e, i: Pick<StatsPing, 'game' | 'lang' | 'gaps'>) => sendDailyStats(await installId(), i))
+ipcMain.handle('stats:log', () => statsLog())
+ipcMain.handle('stats:forget', async () => forgetStats(await installId()))
+ipcMain.handle('stats:drop', () => dropPendingStats())
 ipcMain.handle('shared:list', () => readJson<SharedRecord[]>('shared-setups.json', []))
 ipcMain.handle('shared:save', (_e, list: SharedRecord[]) => writeJson('shared-setups.json', list))
 ipcMain.handle('contrib:status', (_e, urls: string[]) => contributionStatus(urls))

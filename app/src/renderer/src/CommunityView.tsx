@@ -3,6 +3,8 @@ import type { Preset } from '@catalog/schema'
 import { CONTRIBUTION_LABEL, type Contribution, type ContributionStatus, type SharedRecord } from '@shared/community'
 import { nameOf } from '@shared/profile'
 import { useData } from './data'
+import { statsOn } from '@shared/stats'
+import { StatsNumbers } from './Stats'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 
@@ -50,11 +52,12 @@ export function CommunityView() {
     return f?.flags ? tn(f.flags, 'waiting, {n} player flagged it', 'waiting, {n} players flagged it') : t('waiting')
   }
 
-  const [at, setAt] = useState<'setups' | 'sent' | 'rules'>('setups')
+  const [at, setAt] = useState<'setups' | 'sent' | 'rules' | 'numbers'>('setups')
   const sections = [
     { id: 'setups' as const, title: t('Your shared setups'), n: shared.length },
     { id: 'sent' as const, title: t('Sent contributions'), n: sent.length + flagged.length },
-    { id: 'rules' as const, title: t('Your own rules'), n: data.rules.length }
+    { id: 'rules' as const, title: t('Your own rules'), n: data.rules.length },
+    { id: 'numbers' as const, title: t('The app in numbers'), n: '' as number | string }
   ]
   return (
     <div className="camp comm">
@@ -70,6 +73,7 @@ export function CommunityView() {
         </div>
       </aside>
       <div className="content comm-main">
+        {at === 'numbers' && <StatsNumbers />}
         {at === 'setups' && (
           <section id="your-setups">
             <h1 className="question">{t('Your shared setups')}</h1>
@@ -85,7 +89,7 @@ export function CommunityView() {
                       <span className="votes-mini">{v ? `▲ ${v.up} · ▼ ${v.down}` : t('no votes yet')}</span>
                     </div>
                     <div className="why">{sharedState(sr, pr)}</div>
-                    {pr && <p>{sharedStats(pr)}</p>}
+                    {pr && <p>{sharedStats(pr, statsOn(data.settings))}</p>}
                     <div className="row-links">
                       <a onClick={() => setEditing(sr)}>{t('Edit your notes')}</a>
                       {pr && <a onClick={() => data.openProfile({ preset: pr.id })}>{t('Open in the editor')}</a>}
@@ -160,13 +164,13 @@ function sharedState(s: SharedRecord, p?: Preset): string {
 }
 
 /** "▲ 14 worked · ▼ 1 didn't (it did not start) · 23 players use it" */
-function sharedStats(p: Preset): string {
+function sharedStats(p: Preset, on: boolean): string {
   const v = p.votes
   const why = Object.entries(v?.reasons ?? {}).map(([k, n]) => `${n > 1 ? `${n}× ` : ''}${REASON[k] ? t(REASON[k]) : k}`).join(', ')
   return [
     v ? t('▲ {n} worked', { n: v.up }) : t('no votes yet'),
     v?.down ? `${t("▼ {n} didn't", { n: v.down })}${why ? ` (${why})` : ''}` : '',
-    p.uses ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''
+    p.uses && on ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''
   ].filter(Boolean).join(' · ')
 }
 
