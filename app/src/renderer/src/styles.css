@@ -762,7 +762,7 @@ a.ex-mark { cursor: pointer; }
 .author-page-edit > div { flex: 1; }
 button.swatch { width: 26px; height: 26px; padding: 0; border-radius: 3px; border: 2px solid rgba(0, 0, 0, .5); box-shadow: none; }
 button.swatch.on { outline: 2px solid #d9b25c; outline-offset: 1px; }
-.author-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin: 6px 0 10px; max-height: 220px; overflow-y: auto; }
+.author-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-rows: max-content; gap: 6px; margin: 6px 0 10px; max-height: 220px; overflow-y: auto; }
 .author-picks .pick { height: 60px; padding: 0; background: center / cover no-repeat; border: 2px solid transparent; font: 700 15px Georgia, serif; color: #fff; text-shadow: 0 1px 3px #000; }
 .author-picks .pick.blur { filter: blur(4px); }
 .author-picks .pick.on { border-color: #d9b25c; }

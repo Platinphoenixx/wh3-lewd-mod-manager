@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.5.3
+
+**WH3 Lewd Mod Manager 0.5.3 – scrolling in Mods again. 18+ only.**
+
+Bugfixes:
+- *Mods*: the list of mods, the filters and a mod's details scroll again (since 0.5.0 they could not be scrolled).
+
 ## Notes for 0.5.2
 
 **WH3 Lewd Mod Manager 0.5.2 – a small changelog. 18+ only.**
