@@ -25,8 +25,8 @@ type View = 'foryou' | 'featured' | 'new' | 'updated' | 'favourites' | 'playsets
 
 /**
  * Community (mocks/cn1–cn3): the scene's showcase – featured mods, what is new and updated, what players recommend,
- * shared playsets, and "For you" from the player's subscriptions and playsets. What the player sent (setups,
- * contributions, rules) and the app's numbers are under "Your activity".
+ * shared playsets (the player's own on top), and "For you" from the player's subscriptions and playsets; what the player
+ * sent (contributions, flags, rules) and the statistics have tabs of their own.
  */
 export function CommunityView() {
   const data = useData()
@@ -34,7 +34,6 @@ export function CommunityView() {
   // Places saved before the Your contributions tab name its parts.
   const view: View = stored === 'sent' || stored === 'rules' ? 'contributions' : stored === 'setups' ? 'playsets' : stored
   const [subsOpen, setSubsOpen] = useState(false)
-  const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string | null>(null)
   const ctx = useFeedContext()
   const { subs } = useSubscriptions()
@@ -50,12 +49,6 @@ export function CommunityView() {
     fromSubs: fromSubscriptions(data.catalog, subs, day),
     playsets: data.catalog.presets.filter((p) => p.origin === 'community').sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || voteScore(b.votes) - voteScore(a.votes))
   }), [data.catalog, day, ctx, subs])
-  useEffect(() => {
-    if (!menu) return
-    const close = () => setMenu(false)
-    window.addEventListener('click', close)
-    return () => window.removeEventListener('click', close)
-  }, [menu])
   const featuredIds = new Set(lists.featured.map((m) => m.id))
   // What fits the player first (a reason of their own), then the rest of the feed, so the row is never empty.
   const inSubs = new Set(lists.fromSubs.slice(0, 5).map((f) => f.mod.id))
@@ -71,9 +64,6 @@ export function CommunityView() {
     { id: 'contributions', title: t('Your contributions') },
     { id: 'numbers', title: t('Statistics') }
   ]
-  const activity: { id: ActivityAt; title: string }[] = [
-    { id: 'setups', title: t('Your shared setups') }
-  ]
   const grid = (mods: Mod[], why?: Why) => (
     <div className="feed-grid">{mods.map((m) => <FeedCard key={m.id} mod={m} why={why} />)}</div>
   )
@@ -88,15 +78,6 @@ export function CommunityView() {
         </nav>
         <div className="comm2-actions">
           <button onClick={() => setSubsOpen(true)}>★ {t('Subscriptions')}{subs.length ? ` · ${subs.length}` : ''}</button>
-          <span className={`menu-wrap${menu ? ' open' : ''}`}>
-            <button className={activity.some((a) => a.id === view) ? 'on' : ''} onClick={(e) => { e.stopPropagation(); setMenu(!menu) }}>{t('Your activity')} ▾</button>
-            {menu && (
-              <div className="menu-pop" onClick={(e) => e.stopPropagation()}>
-                {activity.map((a) => <a key={a.id} onClick={() => { setView(a.id); setMenu(false) }}>{a.title}</a>)}
-                <a onClick={() => { setMenu(false); data.goTab('profiles') }}>{t('Share a playset that works')}</a>
-              </div>
-            )}
-          </span>
           <button onClick={() => data.contribute({ type: 'new-mod' })}>{t('Suggest a mod')}</button>
         </div>
       </header>
@@ -142,7 +123,6 @@ export function CommunityView() {
         {view === 'playsets' && <><Activity show={['setups']} /><Playsets presets={lists.playsets} /></>}
         {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><HistoryNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
         {view === 'contributions' && <Activity show={['sent', 'rules']} />}
-        {activity.some((a) => a.id === view) && <Activity show={[view as ActivityAt]} />}
       </div>
       {subsOpen && <SubscriptionsDialog onClose={() => setSubsOpen(false)} />}
     </div>
@@ -156,7 +136,7 @@ function Playsets({ presets }: { presets: Preset[] }) {
   return (
     <>
       <h2 className="fd feed-title">{t('Playsets from the community')}</h2>
-      <p className="muted feed-lead">{t('Lists players shared that worked for them; the makers’ own first, then the best rated.')}</p>
+      <p className="muted feed-lead">{t('Lists players shared that worked for them; the makers’ own first, then the best rated.')} <a onClick={() => data.goTab('profiles')}>{t('Share one of yours from its playset')} ›</a></p>
       <div className="feed-grid playsets">
         {presets.map((p) => {
           const s = subjects.find((x) => x.presets.includes(p))

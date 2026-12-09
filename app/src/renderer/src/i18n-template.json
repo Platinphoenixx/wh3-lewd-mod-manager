@@ -4463,9 +4463,6 @@
   "Share a fix…": [
    "PlayWith.tsx"
   ],
-  "Share a playset that works": [
-   "CommunityView.tsx"
-  ],
   "Share anonymous statistics": [
    "Stats.tsx"
   ],
@@ -4474,6 +4471,9 @@
   ],
   "Share as {name} ✦ – shown first on the character's page, and yours to change later": [
    "ShareDialog.tsx"
+  ],
+  "Share one of yours from its playset": [
+   "CommunityView.tsx"
   ],
   "Share the fix you use…": [
    "shared/check.ts"
@@ -5678,9 +5678,6 @@
    "App.tsx",
    "ProfileEditor.tsx"
   ],
-  "Your activity": [
-   "CommunityView.tsx"
-  ],
   "Your army's look": [
    "shared/setups.ts"
   ],
@@ -5823,9 +5820,6 @@
   ],
   "Your setup “{name}” is in Play now. Other players can find it there.": [
    "shared/community.ts"
-  ],
-  "Your shared setups": [
-   "CommunityView.tsx"
   ],
   "Your subscriptions": [
    "Scene.tsx"
