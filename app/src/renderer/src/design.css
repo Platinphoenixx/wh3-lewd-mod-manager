@@ -421,7 +421,7 @@ input[type='checkbox'], input[type='radio'] { box-shadow: none; accent-color: va
 .content > h2, .content section > h2 { font-size: 28px; }
 code { background: var(--panel-2); border-radius: 4px; }
 /* dialogs */
-.modal-backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(3px); z-index: 40; }
+.modal-backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(3px); z-index: 40; margin: 0 !important; }
 .modal { background: var(--panel); border-radius: 12px; padding: 26px 28px; box-shadow: 0 24px 60px rgba(0, 0, 0, .6), inset 0 0 0 1px var(--edge); }
 .modal h2 { font-size: 30px; margin: 0 0 10px; }
 .modal .close { background: none; box-shadow: none; font-size: 20px; color: var(--muted); padding: 2px 8px; }
