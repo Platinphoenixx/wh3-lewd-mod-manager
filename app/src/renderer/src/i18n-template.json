@@ -181,6 +181,12 @@
   "{n} broken": [
    "ModDetail.tsx"
   ],
+  "{n} bugfix": [
+   "Changelog.tsx"
+  ],
+  "{n} bugfixes": [
+   "Changelog.tsx"
+  ],
   "{n} catalog mod": [
    "Stats.tsx"
   ],
@@ -830,8 +836,14 @@
   "All {n} setups": [
    "PlayView.tsx"
   ],
+  "All changes": [
+   "App.tsx"
+  ],
   "All installed": [
    "ProfileEditor.tsx"
+  ],
+  "All versions": [
+   "Changelog.tsx"
   ],
   "Already in {mod}": [
    "shared/suggest.ts"
@@ -1032,6 +1044,9 @@
   ],
   "browser": [
    "InstallPanel.tsx"
+  ],
+  "Bugfixes": [
+   "Changelog.tsx"
   ],
   "builds on": [
    "Author.tsx"
@@ -1350,7 +1365,7 @@
   "counted anonymously": [
    "Stats.tsx"
   ],
-  "Counted anonymously by the apps that share statistics; updated every few hours. Numbers under 5 players are not shown.": [
+  "Counted anonymously by the apps that share statistics, from app 0.5.0 on; updated every few hours. Numbers under 5 players are not shown.": [
    "Stats.tsx"
   ],
   "Crash at start": [
@@ -4709,6 +4724,9 @@
   "This playset's template is no longer in the catalog.": [
    "ProfilesView.tsx"
   ],
+  "this version": [
+   "Changelog.tsx"
+  ],
   "Those marked “until her first stage” change her look and portrait only until then.": [
    "PlayView.tsx"
   ],
@@ -4861,6 +4879,9 @@
   "Version (optional)": [
    "Author.tsx"
   ],
+  "Version {v}": [
+   "Changelog.tsx"
+  ],
   "Version {v} – Settings → Updates": [
    "TitleBar.tsx"
   ],
@@ -4992,6 +5013,9 @@
   ],
   "What you write is public on the catalog's GitHub. A maintainer decides; from 3 flags on, players see the rule as disputed.": [
    "FlagDialog.tsx"
+  ],
+  "What's new": [
+   "Changelog.tsx"
   ],
   "Where did it happen?": [
    "ReportDialog.tsx"

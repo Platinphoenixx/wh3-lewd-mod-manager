@@ -414,7 +414,11 @@ community contributions. App UI and catalog texts are English.
     `latest-linux.yml` and the blockmap): a new version downloads in the background, installs when the app closes, and a
     card offers "Restart now" (`update:ready`/`update:install`); Settings → Updates turns it off (`Settings.autoUpdate`).
     The portable exe, a build from source and a player who turned it off get the old card instead (GitHub's latest release
-    asked at most daily). `WH3LMM_UPDATE_URL` points the updater at a local folder with the same files (tests).
+    asked at most daily). Changelog (`renderer/src/Changelog.tsx`, `src/shared/changelog.ts`, tested; mocks/cl1–cl2):
+    the notes in RELEASE.md, read when the app is built (`__CHANGELOG__` in `electron.vite.config.ts`, dates from the
+    git tags) – headline, `- ` items and items under `Bugfixes:` (summed up as "+ N bugfixes"); after an update a card
+    names every version since the one the player had (localStorage `changelogSeen`; before 0.5.2 nothing was kept, so
+    `statsTold` stands for 0.5.1), Settings' side column lists all of them. `WH3LMM_UPDATE_URL` points the updater at a local folder with the same files (tests).
     Settings show the version with the build date and commit (`__BUILD_INFO__`, set in `electron.vite.config.ts`).
   - Release defaults (catalog URL, contribution repo) live in `DEFAULTS` in `src/shared/api.ts`.
 - `curator/` – Python pipeline that builds the catalog (`pip install -r curator/requirements.txt`).

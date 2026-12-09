@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { ChangelogSide } from './Changelog'
 import { DEFAULTS, SUPPORT_URL, type MaintainerStatus, type Settings } from '@shared/api'
 import type { LocalScan } from '@shared/localfiles'
 import { useData } from './data'
@@ -214,6 +215,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
             <a onClick={() => window.api.openExternal(`https://github.com/${DEFAULTS.contribRepo}/releases`)}>{t('Releases')}</a>
             <a onClick={() => window.api.openExternal(SUPPORT_URL)}>♥ {t('Support this app')}</a>
           </div>
+          {version && <ChangelogSide current={version} />}
         </div>
       </aside>
     </div>

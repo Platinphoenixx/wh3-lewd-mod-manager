@@ -737,3 +737,23 @@ code { background: var(--panel-2); border-radius: 4px; }
 .stats-numbers .tbl td.n { text-align: right; color: var(--text); font-weight: 600; width: 70px; }
 .stats-numbers .tbl a { color: var(--link); cursor: pointer; }
 .stats-numbers .forme { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+
+/* Changelog (Changelog.tsx, mocks/cl1–cl2): the card after an update and the list in Settings' side column. */
+.cl-card { max-height: 46vh; overflow-y: auto; padding-right: 4px; }
+.cl-card .cl-head { margin-top: 8px; }
+.cl-card .cl-head:first-child { margin-top: 0; }
+.cl-items { margin: 4px 0 0 16px; padding: 0; line-height: 1.45; }
+.cl-items li + li { margin-top: 3px; }
+.cl-fixes-head { margin-top: 6px; font-size: 12px; font-weight: 600; opacity: .8; }
+.cl-fixes { font-size: 12.5px; opacity: .9; }
+.cl-fixes-link { display: inline-block; margin-top: 4px; }
+.changelog { margin-top: 26px; }
+.changelog .cl-title { margin-bottom: 8px; }
+.changelog .cl-now { margin-bottom: 12px; font-size: 13px; }
+.changelog .cl-row { display: flex; justify-content: space-between; align-items: baseline; }
+.changelog .cl-old { border-top: 1px solid rgba(255, 255, 255, .08); padding: 7px 0; font-size: 13px; }
+.changelog .cl-old .cl-items { margin-bottom: 4px; }
+.changelog .cl-line { display: flex; gap: 8px; color: inherit; cursor: pointer; text-decoration: none; }
+.changelog .cl-line b { min-width: 38px; }
+.changelog .cl-line .cl-t { flex: 1; }
+.changelog .cl-all { display: inline-block; margin-top: 6px; }

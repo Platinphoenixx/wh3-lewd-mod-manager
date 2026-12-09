@@ -25,6 +25,7 @@ import { useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
+import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
 import { TitleBar } from './TitleBar'
 import { gapsFrom, playedFrom, PLAYED_MS, statsOn } from '@shared/stats'
@@ -474,6 +475,22 @@ export function App() {
       ]
     })
   }, [settingsRead])
+
+  // After an update: what changed since the version this player had – every version they skipped (mocks/cl1).
+  useEffect(() => {
+    void window.api.appVersion().then((v) => {
+      const entries = unseenChanges(v)
+      if (!entries.length) return
+      notify({
+        id: 'whats-new', kind: 'news', timeout: 0,
+        text: <WhatsNew entries={entries} />,
+        actions: [
+          { label: t('All changes'), run: () => { sessionStorage.setItem('settingsAt', 'catalog'); setTab('settings') } },
+          { label: t('Okay'), run: () => {} }
+        ]
+      })
+    }).catch(() => {})
+  }, [])
 
   // Names for Workshop items the catalog does not know, asked once per item from the Steam client.
   const [workshopDetails, setWorkshopDetails] = useState<AppData['workshopDetails']>({})

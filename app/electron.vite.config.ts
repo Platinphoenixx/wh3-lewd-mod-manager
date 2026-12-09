@@ -1,7 +1,9 @@
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
+import { parseReleaseNotes } from './src/shared/changelog'
 
 const shared = { '@catalog': resolve(__dirname, '../catalog'), '@shared': resolve(__dirname, 'src/shared') }
 
@@ -19,6 +21,19 @@ const buildInfo = {
   commit
 }
 
+// The changelog the app shows (src/shared/changelog.ts): the notes in RELEASE.md, each version with the day it was tagged.
+const tagDates: Record<string, string> = {}
+try {
+  const refs = execSync("git for-each-ref refs/tags --format=%(refname:short)=%(creatordate:short)", { cwd: __dirname, stdio: ['ignore', 'pipe', 'ignore'] }).toString()
+  for (const line of refs.split(/\r?\n/)) {
+    const m = /^v(\d+\.\d+\.\d+)=(\d{4}-\d{2}-\d{2})$/.exec(line.trim())
+    if (m) tagDates[m[1]] = m[2]
+  }
+} catch {
+  // no tags (a shallow checkout): the changelog has no dates
+}
+const changelog = parseReleaseNotes(readFileSync(resolve(__dirname, '../RELEASE.md'), 'utf8'), tagDates)
+
 export default defineConfig({
   main: {
     define: { __BUILD_INFO__: JSON.stringify(buildInfo) },
@@ -32,6 +47,7 @@ export default defineConfig({
   },
   preload: { resolve: { alias: shared } },
   renderer: {
+    define: { __CHANGELOG__: JSON.stringify(changelog) },
     resolve: { alias: shared },
     plugins: [react()]
   }

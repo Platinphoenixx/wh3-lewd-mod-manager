@@ -16,11 +16,26 @@ release is all it takes for players to hear about it.
    blockmap lets it download only what changed): a release without `latest.yml` reaches nobody automatically. Check that
    `latest.yml` names the version being released. The portable exe cannot update itself; it still gets the card with
    the download page. The catalog is bundled as of the build; the app downloads newer catalogs by itself.
+   The notes below are also the app's changelog (`src/shared/changelog.ts`, read when the app is built): the bold
+   headline, the changes as `- ` items, small fixes as items under a line `Bugfixes:` (the app sums them up);
+   paragraphs that are no items (download hints) are only shown on GitHub. Write the notes before `npm run dist`.
 6. Linux: publishing the release starts Actions → *Linux build*, which builds the release's tag and attaches the AppImage
    (`WH3-Lewd-Mod-Manager-<version>-Linux-x86_64.AppImage`) and `latest-linux.yml`
    a few minutes later; AppImages of 0.5.0 on update themselves from it. Check that the run went through. Run by hand with
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
+
+## Notes for 0.5.2
+
+**WH3 Lewd Mod Manager 0.5.2 – a small changelog. 18+ only.**
+
+- **What's new:** after an update the app shows what changed – every version since the one you had, also when you
+  skipped a few. *Settings* lists all versions next to the app's version (a click on the version in the title bar
+  opens it).
+
+Bugfixes:
+- *Community → The app in numbers* says that it counts from app 0.5.0 on.
+- A game that ended while the app sent its daily statistics could lose its "1 h without a crash" note.
 
 ## Notes for 0.5.1
 

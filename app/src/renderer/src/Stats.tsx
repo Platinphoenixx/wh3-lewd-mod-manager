@@ -188,7 +188,7 @@ export function StatsNumbers() {
   return (
     <div className="stats-numbers">
       <h2>{t('The app in numbers')}</h2>
-      <p className="small muted">{t('Counted anonymously by the apps that share statistics; updated every few hours. Numbers under 5 players are not shown.')}</p>
+      <p className="small muted">{t('Counted anonymously by the apps that share statistics, from app 0.5.0 on; updated every few hours. Numbers under 5 players are not shown.')}</p>
       <div className="kpis">
         {s.active.today !== undefined
           ? <div className="kpi"><b>{s.active.today.toLocaleString()}</b><small>{t('players today')}</small></div>
