@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T12:45:20+00:00",
+  "generatedAt": "2026-12-09T13:02:58+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-09T12:44:50+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -8091,6 +8091,7 @@
         "The confederated lords (Drycha, Dechala, Sisters of Twilight and others) can only be recruited if the matching DLC is owned; otherwise they appear as patrons but cannot be used, and a missing DLC can make a lord vanish after confederation.",
         "If the stage 4/5/6 scenes did not trigger after patch 9.0 (fixed 2026-10-05), load a save from before the landmark-upgrade mission or the building that triggers the stage was completed.",
         "The 2026-10-16 update changes the victory conditions (tied to the corrupted World Roots progression, Hexoatl replaces Morathi as long-victory target) and fixes the missing stage 6 corruption-adaptation province effect; both only apply in a NEW campaign.",
+        "Since the 2026-12-07 ATB update, choosing stage 7 makes the corrupted Alarielle the faction leader, so she can also fight quest battles locked to the faction leader (such as the newest DLC's endgame scenarios). A campaign that already reached stage 7 before that update has to load a save from before stage 7 for this to apply.",
         "Avoid: Do not combine ATB and kerb_Alarielle_corrupted_wef_units with tdw_corrupted_buildings_add_wef",
         "Avoid: Custom load orders",
         "Avoid: Playing as Dechala not recommended since 3.0 (VO conflict; patch kerb_alar_PLAY_AS_DECHALA_patch)",

@@ -262,7 +262,8 @@
         "If the Corrupted Alarielle technology does not unlock after the stage 4-to-5 scene, run cm:unlock_technology(cm:get_local_faction_name(), \"azzy_avelorn\"); the likely cause is that the ATB file did not receive the Steam update (delete the local file to force it).",
         "The confederated lords (Drycha, Dechala, Sisters of Twilight and others) can only be recruited if the matching DLC is owned; otherwise they appear as patrons but cannot be used, and a missing DLC can make a lord vanish after confederation.",
         "If the stage 4/5/6 scenes did not trigger after patch 9.0 (fixed 2026-10-05), load a save from before the landmark-upgrade mission or the building that triggers the stage was completed.",
-        "The 2026-10-16 update changes the victory conditions (tied to the corrupted World Roots progression, Hexoatl replaces Morathi as long-victory target) and fixes the missing stage 6 corruption-adaptation province effect; both only apply in a NEW campaign."
+        "The 2026-10-16 update changes the victory conditions (tied to the corrupted World Roots progression, Hexoatl replaces Morathi as long-victory target) and fixes the missing stage 6 corruption-adaptation province effect; both only apply in a NEW campaign.",
+        "Since the 2026-12-07 ATB update, choosing stage 7 makes the corrupted Alarielle the faction leader, so she can also fight quest battles locked to the faction leader (such as the newest DLC's endgame scenarios). A campaign that already reached stage 7 before that update has to load a save from before stage 7 for this to apply."
       ]
     },
     {
