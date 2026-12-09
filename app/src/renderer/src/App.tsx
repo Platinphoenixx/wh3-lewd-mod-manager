@@ -253,7 +253,7 @@ export function App() {
           actions: [{
             label: n.to === 'setups' ? t('See your setups') : t('See your contributions'),
             run: () => {
-              openPlace({ tab: 'community', 'community.view': n.to === 'setups' ? 'setups' : 'sent' })
+              openPlace({ tab: 'community', 'community.view': n.to === 'setups' ? 'setups' : 'contributions' })
             }
           }]
         })

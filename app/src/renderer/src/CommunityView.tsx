@@ -21,7 +21,7 @@ const RULE_TEXT: Record<string, string> = {
 const REASON: Record<string, string> = { start: 'it did not start', campaign: 'a crash in the campaign', content: 'content missing or broken', other: 'something else' }
 
 export type ActivityAt = 'setups' | 'sent' | 'rules' | 'numbers'
-type View = 'foryou' | 'featured' | 'new' | 'updated' | 'favourites' | 'playsets' | ActivityAt
+type View = 'foryou' | 'featured' | 'new' | 'updated' | 'favourites' | 'playsets' | 'contributions' | ActivityAt
 
 /**
  * Community (mocks/cn1–cn3): the scene's showcase – featured mods, what is new and updated, what players recommend,
@@ -30,7 +30,9 @@ type View = 'foryou' | 'featured' | 'new' | 'updated' | 'favourites' | 'playsets
  */
 export function CommunityView() {
   const data = useData()
-  const [view, setView] = useNavState<View>('community.view', 'foryou')
+  const [stored, setView] = useNavState<View>('community.view', 'foryou')
+  // Places saved before the Your contributions tab name its parts.
+  const view: View = stored === 'sent' || stored === 'rules' ? 'contributions' : stored
   const [subsOpen, setSubsOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string | null>(null)
@@ -66,12 +68,11 @@ export function CommunityView() {
     { id: 'updated', title: t('Updated'), n: lists.updated.length },
     { id: 'favourites', title: t('Favourites') },
     { id: 'playsets', title: t('Playsets'), n: lists.playsets.length },
+    { id: 'contributions', title: t('Your contributions') },
     { id: 'numbers', title: t('Statistics') }
   ]
   const activity: { id: ActivityAt; title: string }[] = [
-    { id: 'setups', title: t('Your shared setups') },
-    { id: 'sent', title: t('Sent contributions') },
-    { id: 'rules', title: t('Your own rules') }
+    { id: 'setups', title: t('Your shared setups') }
   ]
   const grid = (mods: Mod[], why?: Why) => (
     <div className="feed-grid">{mods.map((m) => <FeedCard key={m.id} mod={m} why={why} />)}</div>
@@ -140,7 +141,8 @@ export function CommunityView() {
         {view === 'favourites' && <><h2 className="fd feed-title">{t('Favourites')}</h2><p className="muted feed-lead">{t('What players recommend (♥), with what they had running for an hour or more when they share statistics.')}</p>{lists.favourites.length ? grid(lists.favourites) : <p className="muted">{t('Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.')}</p>}</>}
         {view === 'playsets' && <Playsets presets={lists.playsets} />}
         {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><HistoryNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
-        {activity.some((a) => a.id === view) && <Activity at={view as ActivityAt} />}
+        {view === 'contributions' && <Activity show={['sent', 'rules']} />}
+        {activity.some((a) => a.id === view) && <Activity show={[view as ActivityAt]} />}
       </div>
       {subsOpen && <SubscriptionsDialog onClose={() => setSubsOpen(false)} />}
     </div>
@@ -175,7 +177,7 @@ function Playsets({ presets }: { presets: Preset[] }) {
   )
 }
 
-function Activity({ at }: { at: ActivityAt }) {
+function Activity({ show }: { show: ActivityAt[] }) {
   const data = useData()
   const [sent, setSent] = useState<Contribution[]>([])
   const [shared, setShared] = useState<SharedRecord[]>([])
@@ -214,7 +216,7 @@ function Activity({ at }: { at: ActivityAt }) {
 
   return (
     <div className="activity">
-        {at === 'setups' && (
+        {show.includes('setups') && (
           <section id="your-setups">
             <h1 className="question">{t('Your shared setups')}</h1>
             <p className="lead">{t('What players say about the lists you shared. Nobody sees who voted.')}</p>
@@ -240,9 +242,10 @@ function Activity({ at }: { at: ActivityAt }) {
             )}
           </section>
         )}
-        {at === 'sent' && (
+        {show.includes('sent') && (
           <section id="your-contributions">
-            <h1 className="question">{t('Sent contributions')}</h1>
+            <h2 className="fd feed-title">{t('Sent contributions')}</h2>
+            <p className="muted feed-lead">{t('Mods you suggested, feedback, corrections, fixes and the rules you flagged – and what became of them.')}</p>
             {sent.length + flagged.length === 0 && <p className="muted">{t('None yet. Open a mod for feedback, rules and corrections.')}</p>}
             {[...sent].reverse().map((c) => (
               <div key={c.id} className="sent-row">
@@ -262,10 +265,10 @@ function Activity({ at }: { at: ActivityAt }) {
             ))}
           </section>
         )}
-        {at === 'rules' && (
+        {show.includes('rules') && (
           <section>
-            <h1 className="question">{t('Your own rules')}</h1>
-            <p className="lead">{t('They apply in this app at once: playsets and load orders follow them.')}</p>
+            <h2 className="fd feed-title contrib-sec">{t('Your own rules')}</h2>
+            <p className="muted feed-lead">{t('They apply in this app at once: playsets and load orders follow them.')}</p>
             {data.rules.length === 0 ? <p className="muted">{t('None yet. Open a mod and use “Suggest a rule”.')}</p> : data.rules.map((r) => (
               <div key={r.id} className="sent-row">
                 <span className="title"><a onClick={() => data.openMod(r.modId)}>{data.index.mods.get(r.modId)?.name ?? r.modId}</a> {RULE_TEXT[r.kind] ? t(RULE_TEXT[r.kind]) : r.kind} {nameOf(data.catalog, data.index, r.other)}{r.note && <span className="muted"> · {r.note}</span>}</span>
