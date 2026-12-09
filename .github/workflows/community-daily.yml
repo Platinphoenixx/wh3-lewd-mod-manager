@@ -29,15 +29,22 @@ jobs:
         env:
           RELAY_URL: ${{ secrets.RELAY_URL }}
           RELAY_EXPORT_TOKEN: ${{ secrets.RELAY_EXPORT_TOKEN }}
+          FETCH_PROBLEMS: ${{ runner.temp }}/fetch-problems.txt
         run: python curator/fetch_community.py
       - name: Rebuild the catalog if they changed
         run: |
-          git add curator/raw/community_setups.json curator/raw/votes.json curator/raw/uses.json curator/raw/flags.json curator/raw/hints.json curator/raw/author_pictures.json curator/raw/stats.json 2>/dev/null || true
+          # The whole folder: whatever the fetch writes is committed (a file missing from a list here kept the statistics
+          # out of the catalog once; app/src/main/workflows.test.ts checks this).
+          git add curator/raw
           if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
           python curator/build_catalog.py
           git config user.name "catalog-bot"
           git config user.email "catalog-bot@users.noreply.github.com"
-          git add catalog/catalog.json curator/raw/community_setups.json curator/raw/votes.json
-          git add curator/raw/flags.json curator/raw/uses.json curator/raw/hints.json curator/raw/author_pictures.json curator/raw/stats.json 2>/dev/null || true
+          git add catalog/catalog.json curator/raw
           git commit -m "Community setups, votes, flags and statistics $(date -u +%Y-%m-%d)"
           git push
+      - name: Fail when a part could not be fetched
+        # After the commit, so what did arrive is in the catalog; a failed run is what GitHub mails the maintainer about.
+        run: |
+          f="$RUNNER_TEMP/fetch-problems.txt"
+          if [ -s "$f" ]; then echo "Not fetched:"; cat "$f"; exit 1; fi

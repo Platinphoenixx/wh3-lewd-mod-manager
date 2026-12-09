@@ -1,5 +1,6 @@
-"""Shared setups, "it worked / it didn't" votes, flagged rules and players' hints from the relay → curator/raw/community_setups.json,
-votes.json, flags.json, hints.json.
+"""Shared setups, "it worked / it didn't" votes, flagged rules, players' hints and the public statistics from the relay →
+curator/raw/community_setups.json, votes.json, uses.json, flags.json, hints.json, stats.json (+ author_pictures.json).
+The workflows commit the whole curator/raw folder (app/src/main/workflows.test.ts checks it).
 
 Players share their mod lists from the app and vote on the setups they played (relay/worker.js). This script reads
 both with the export token. Into the repository go only the setups (mod list, the template they build on, the
@@ -110,12 +111,36 @@ def public_stats(s: dict | None) -> dict | None:
     }
 
 
+PROBLEMS: list[str] = []
+
+
+def problem(text: str) -> None:
+    """A part that could not be fetched: a warning in the run, and – where the workflow names a file in FETCH_PROBLEMS – a
+    line there, so the run's last step fails after the rest was committed and GitHub tells the maintainer by mail
+    (a "no statistics" line nobody reads kept the statistics out of the catalog once)."""
+    PROBLEMS.append(text)
+    print(f"::warning::{text}")
+
+
 def main() -> int:
+    try:
+        main_parts()
+    finally:
+        out = os.environ.get("FETCH_PROBLEMS")
+        if out and PROBLEMS:
+            Path(out).write_text("".join(f"{t}\n" for t in PROBLEMS), "utf-8")
+    return 0
+
+
+def main_parts() -> None:
     author_pictures()
     base, token = os.environ.get("RELAY_URL"), os.environ.get("RELAY_EXPORT_TOKEN")
     if not base or not token:
-        print("RELAY_URL / RELAY_EXPORT_TOKEN not set; nothing fetched")
-        return 0
+        if os.environ.get("GITHUB_ACTIONS"):
+            problem("RELAY_URL / RELAY_EXPORT_TOKEN not set: nothing fetched from the relay")
+        else:
+            print("RELAY_URL / RELAY_EXPORT_TOKEN not set; nothing fetched")
+        return
     setups = [{k: s[k] for k in KEEP if s.get(k) not in (None, "", [])} for s in get(base, token, "/setups").get("setups", [])]
     exported = get(base, token, "/votes")
     votes = {k: {"up": v["up"], "down": v["down"], **({"reasons": v["reasons"]} if v.get("reasons") else {})}
@@ -128,22 +153,23 @@ def main() -> int:
     try:
         write(RAW / "flags.json", get(base, token, "/flags").get("flags", {}))
     except urllib.error.HTTPError as e:
-        print(f"no flags from the relay ({e.code})")
+        problem(f"no flags from the relay ({e.code})")
     # Players' hints on catalog mods with their "helpful" counts and reports (no install ids; the relay keeps only a hash).
     try:
         hints = [{k: t[k] for k in HINT_KEEP if t.get(k) not in (None, "", [])} for t in get(base, token, "/hints").get("hints", [])]
         write(RAW / "hints.json", sorted(hints, key=lambda t: t["at"]))
     except urllib.error.HTTPError as e:
-        print(f"no hints from the relay ({e.code})")
+        problem(f"no hints from the relay ({e.code})")
     # Anonymous statistics (relay/stats.js): only numbers from MIN_PLAYERS installs on reach the public repository.
     try:
         stats = public_stats(get(base, token, "/stats").get("stats"))
         if stats:
             write(RAW / "stats.json", stats)
+        else:
+            problem("the relay sent no statistics")
     except urllib.error.HTTPError as e:
-        print(f"no statistics from the relay ({e.code})")
+        problem(f"no statistics from the relay ({e.code})")
     print(f"{len(setups)} shared setups, votes for {len(votes)} setups")
-    return 0
 
 
 if __name__ == "__main__":

@@ -452,7 +452,10 @@ The project keeps itself current without anyone's manual work or paid service.
   (or loose packs it named) has learned since become entries; its free text loses links and markup; `community.json` `setupEdits` lets a maintainer
   correct a setup's shown name and character, e.g. an imported list matched to the wrong character's template) and `votes`
   to every template. Players' hints on mods come along the same way (`raw/hints.json`, see Game settings and players' hints).
-  Commits only when something changed.
+  Commits only when something changed. Every job that commits takes the whole `curator/raw` folder, not a list of files
+  (a list without `stats.json` kept the statistics out of the catalog once); a part the fetch could not get (missing
+  secrets in CI, the relay answering an error) is a warning and a line in `FETCH_PROBLEMS`, and the daily job's last step
+  fails after committing the rest, so GitHub mails the maintainer. `app/src/main/workflows.test.ts` checks both.
 - Apps download only `catalog.json` (asked every two hours, downloaded only when it changed: ETag); they never query LoversLab/Steam/Discord
   except for showing images. Sending (reports, contributions, setups, votes) goes to the relay only when the player does it.
 
