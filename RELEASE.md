@@ -25,6 +25,16 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.5.4
+
+**WH3 Lewd Mod Manager 0.5.4 – a page for every creator. 18+ only.**
+
+- A creator's name opens their page in the app: their mods in the catalog and buttons to their Steam Workshop,
+  LoversLab profile and support pages (Patreon, Ko-fi, …). Exalted authors keep their own page, now with these buttons too.
+
+Bugfixes:
+- *♥ Support* next to a creator no longer gets cut off at the edge of a mod's page.
+
 ## Notes for 0.5.3
 
 **WH3 Lewd Mod Manager 0.5.3 – Mods with more room. 18+ only.**

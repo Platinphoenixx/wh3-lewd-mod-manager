@@ -3,7 +3,7 @@ import Markdown from 'react-markdown'
 import type { DownloadFile, ModImage, Relation } from '@catalog/schema'
 import { matchInstalled, targetKey } from '@shared/match'
 import { KIND_LABEL, resolveTarget, steamUrl, useData } from './data'
-import { ExaltedMark } from './Author'
+import { CreatorLink, ExaltedMark } from './Author'
 import { CreatorSection } from './Creators'
 import { ModActions } from './ModActions'
 import { ModStats } from './Stats'
@@ -117,7 +117,7 @@ export function ModDetailBody({ id }: { id: string }) {
       </div>
       <ModActions mod={mod} installed={known} />
       <ModStats mod={mod.id} />
-      {mod.authors.length > 0 && <p className="muted">{t('by')} {mod.authors.map((a, i) => <span key={a}>{i ? ', ' : ''}{a} <ExaltedMark name={a} /></span>)}</p>}
+      {mod.authors.length > 0 && <p className="muted">{t('by')} {mod.authors.map((a, i) => <span key={a}>{i ? ', ' : ''}<CreatorLink name={a} /> <ExaltedMark name={a} /></span>)}</p>}
       {mod.authorUpdate && (
         <p className="small">
           <b>{mod.authorUpdate.version ? t('Newest version {v}', { v: mod.authorUpdate.version }) : t('Newest version')}</b>{' '}

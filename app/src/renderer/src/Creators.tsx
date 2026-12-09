@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ExternalMod, Mod, ModTarget, Preset } from '@catalog/schema'
 import { useData, type AppData } from './data'
-import { ExaltedMark } from './Author'
+import { CreatorLink, ExaltedMark } from './Author'
 import { t, tn } from './i18n'
 
 /**
@@ -87,6 +87,15 @@ export function creatorOfMod(data: AppData, mod: Mod): Creator | undefined {
 /** ♥ Support: the creator's support pages as a small menu. */
 export function SupportButton({ c }: { c: Creator }) {
   const [open, setOpen] = useState(false)
+  // The menu opens to the left under the button; where that would leave the drawer or column it sits in (which cut it
+  // off), it opens to the right.
+  const pop = useRef<HTMLSpanElement>(null)
+  const [right, setRight] = useState(false)
+  useLayoutEffect(() => {
+    if (!open || !pop.current) { setRight(false); return }
+    const box = pop.current.closest('.drawer, .side, .pad, main')?.getBoundingClientRect()
+    if (box && pop.current.getBoundingClientRect().left < box.left + 4) setRight(true)
+  }, [open])
   useEffect(() => {
     if (!open) return
     const close = () => setOpen(false)
@@ -98,7 +107,7 @@ export function SupportButton({ c }: { c: Creator }) {
     <span className="support-menu">
       <button className="support-link" onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>♥ {t('Support')}</button>
       {open && (
-        <span className="support-pop" onClick={(e) => e.stopPropagation()}>
+        <span ref={pop} className={`support-pop${right ? ' to-right' : ''}`} onClick={(e) => e.stopPropagation()}>
           {c.support.map((s) => (
             <a key={s.url} onClick={() => { window.api.openExternal(s.url); setOpen(false) }}>
               {s.platform}{s.owner ? ` · ${s.owner}` : ''}
@@ -111,13 +120,9 @@ export function SupportButton({ c }: { c: Creator }) {
   )
 }
 
+/** The creator's name opens their page in the app; their profiles and support pages are buttons there. */
 function CreatorName({ c }: { c: Creator }) {
-  const label = c.page ? (c.page.site === 'loverslab' ? t('LoversLab profile') : t('Workshop files')) : undefined
-  return (
-    <>
-      {c.page ? <a title={label} onClick={() => window.api.openExternal(c.page!.url)}>{c.name}</a> : <span>{c.name}</span>} <ExaltedMark name={c.name} />
-    </>
-  )
+  return <><CreatorLink name={c.name} /> <ExaltedMark name={c.name} /></>
 }
 
 /** Made by: one line per creator with their mods and what those do. */

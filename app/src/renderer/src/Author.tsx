@@ -73,6 +73,30 @@ export function ExaltedMark({ name }: { name: string }) {
   return <a className="ex-mark" title={t('{name} looks after their mods in this app. Click for their page.', { name: a.name })} onClick={() => data.openAuthor(a.id)}>{t('Exalted')}</a>
 }
 
+/** A creator's name that opens their page in the app (an Exalted author's, or a plain one put together from the catalog). */
+export function CreatorLink({ name }: { name: string }) {
+  const data = useData()
+  const a = authorByName(data.catalog, name)
+  return <a className="creator-link" onClick={(e) => { e.stopPropagation(); data.openAuthor(a ? a.id : CREATOR + name) }}>{name}</a>
+}
+const CREATOR = 'creator:'
+
+/** Where a creator is outside the app: their profile pages and support links, from all their mods in the catalog. */
+function pagesOf(mods: Mod[], names: string[]): { label: string; url: string }[] {
+  const mine = new Set(names.map((n) => n.toLowerCase()))
+  const out = new Map<string, string>()
+  for (const m of mods) {
+    for (const p of m.authorPages ?? []) {
+      if (p.name && !mine.has(p.name.toLowerCase())) continue
+      out.set(p.url, p.site === 'loverslab' ? t('LoversLab profile') : t('Steam Workshop'))
+    }
+  }
+  for (const m of mods) {
+    for (const s of m.support ?? []) if (!s.owner || mine.has(s.owner.toLowerCase())) out.set(s.url, `♥ ${s.platform}`)
+  }
+  return [...out].map(([url, label]) => ({ url, label }))
+}
+
 /** "Managed by …" on a playset made by or built around an author's mods. */
 export function ManagedBy({ preset }: { preset: Preset }) {
   const data = useData()
@@ -134,12 +158,46 @@ export function FeaturedSetup({ p, onOpen, row }: { p: Preset; onOpen(): void; r
 }
 
 /** An author's page: their words, their links, their mods and playsets. */
+function ModList({ mods, onClose }: { mods: Mod[]; onClose(): void }) {
+  const data = useData()
+  // The mod's page lies under this one: close it first, Back brings it back.
+  return (
+    <ul className="plain-list">
+      {mods.map((m) => <li key={m.id}><a onClick={() => { onClose(); data.openMod(m.id) }}>{m.name}</a> <span className="muted small">{m.summary.split(/(?<=\.)\s/)[0]}</span></li>)}
+    </ul>
+  )
+}
+
+/** The page of a creator without an author key: their mods in the catalog and where to find them outside the app. */
+function CreatorPage({ name, onClose }: { name: string; onClose(): void }) {
+  const data = useData()
+  const mods = modsOfAuthor(data.catalog, { id: '', names: [name] })
+  const pages = pagesOf(mods, [name])
+  return (
+    <div className="drawer-backdrop" onClick={onClose}>
+      <aside className="drawer author-page" onClick={(e) => e.stopPropagation()}>
+        <button className="drawer-close" title={t('Close (Esc)')} onClick={onClose}>{t('← Close')}</button>
+        <h2>{name}</h2>
+        <p className="muted small">{tn(mods.length, '{n} mod in the catalog.', '{n} mods in the catalog.')}</p>
+        {pages.length > 0 && (
+          <div className="author-links">
+            {pages.map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
+          </div>
+        )}
+        <h3>{t('Their mods')}</h3>
+        <ModList mods={mods} onClose={onClose} />
+      </aside>
+    </div>
+  )
+}
+
 export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
   const data = useData()
   useEscape(onClose)
   const a = data.catalog.authors?.find((x) => x.id === id)
-  if (!a) return null
+  if (!a) return id.startsWith(CREATOR) ? <CreatorPage name={id.slice(CREATOR.length)} onClose={onClose} /> : null
   const mods = modsOfAuthor(data.catalog, a)
+  const pages = pagesOf(mods, a.names)
   const playsets = data.catalog.presets.filter((p) => p.managedBy?.includes(a.id))
   return (
     <div className="drawer-backdrop" onClick={onClose}>
@@ -155,15 +213,14 @@ export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
           {a.names.length > 1 && <> {t('Also known as {names}.', { names: a.names.filter((n) => n !== a.name).join(', ') })}</>}
         </p>
         {a.bio && <div className="author-bio">{a.bio.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
-        {a.links?.length ? (
+        {a.links?.length || pages.length ? (
           <div className="author-links">
-            {a.links.map((l) => <button key={l.url} onClick={() => window.api.openExternal(l.url)}>{l.label}</button>)}
+            {(a.links ?? []).map((l) => <button key={l.url} onClick={() => window.api.openExternal(l.url)}>{l.label} ↗</button>)}
+            {pages.filter((p) => !a.links?.some((l) => l.url === p.url)).map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
           </div>
         ) : null}
         <h3>{t('Their mods')}</h3>
-        <ul className="plain-list">
-          {mods.map((m) => <li key={m.id}><a onClick={() => data.openMod(m.id)}>{m.name}</a> <span className="muted small">{m.summary.split(/(?<=\.)\s/)[0]}</span></li>)}
-        </ul>
+        <ModList mods={mods} onClose={onClose} />
         {playsets.length > 0 && (
           <>
             <h3>{t('Playsets they manage')}</h3>

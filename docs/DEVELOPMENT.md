@@ -215,6 +215,9 @@ community contributions. App UI and catalog texts are English.
     edits as its very last step, so the author's word wins, except fields a maintainer lists in manual.json `authorLocks`
     (`{mod, field}`); closing an edit's issue as not planned undoes it, closing an `author-key` issue revokes the key.
     `Mod.makers`, `Preset.managedBy` ("Managed by …" in Play and Profiles) and `Catalog.authors` (the pages) come from the build.
+    A creator's name anywhere (mod page, Made by, Play with) opens their page in the app (`CreatorLink`): an Exalted author's
+    page, or for anyone else one put together from the catalog (`CreatorPage`: their mods); both carry buttons to their
+    Workshop/LoversLab profiles and support pages, taken from all their mods (`pagesOf`).
     "✦ Exalted" next to a name opens the author's page (`AuthorPage`: their banner, words, links, mods, playsets). Only with an
     author key the app offers the **Exalted** look (a maintainer may try it – by default as themselves: their GitHub name and picture from `/user` (the app's maker – the catalog repository's owner – with their own logo, assets/maker-logo.png), the apps as their works – or as any catalog author: Settings → Look → Preview as,
     `useExaltedPreview`/`previewAuthor`, localStorage `exaltedPreview`; an author without a key is put together from the catalog, no picture) (mocks/b5–b7, `look.tsx` 'exalted', `ExaltedTitle`/`ExaltedBanner`/`ExaltedHero`/

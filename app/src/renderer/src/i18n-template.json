@@ -274,6 +274,9 @@
   "{n} mod changes game data and is older than the last major game update, {date}.": [
    "ProfileEditor.tsx"
   ],
+  "{n} mod in the catalog.": [
+   "Author.tsx"
+  ],
   "{n} mod is not installed yet.": [
    "ProfileEditor.tsx"
   ],
@@ -311,6 +314,9 @@
   ],
   "{n} mods change game data and are older than the last major game update, {date}.": [
    "ProfileEditor.tsx"
+  ],
+  "{n} mods in the catalog.": [
+   "Author.tsx"
   ],
   "{n} mods of this playset are not fully installed:": [
    "ProfileEditor.tsx"
@@ -1064,13 +1070,11 @@
    "ProfileEditor.tsx"
   ],
   "by": [
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "PlayWith.tsx"
   ],
   "by {author}": [
    "Author.tsx"
-  ],
-  "by {name}": [
-   "PlayWith.tsx"
   ],
   "by hand": [
    "ModActions.tsx"
@@ -2629,7 +2633,7 @@
    "shared/check.ts"
   ],
   "LoversLab profile": [
-   "Creators.tsx"
+   "Author.tsx"
   ],
   "LoversLab: {done} of {n} installed.": [
    "InstallPanel.tsx"
@@ -4312,6 +4316,7 @@
    "InstallPanel.tsx"
   ],
   "Steam Workshop": [
+   "Author.tsx",
    "CatalogView.tsx",
    "ModActions.tsx"
   ],
@@ -5154,9 +5159,6 @@
   ],
   "Workshop {ids}": [
    "Stats.tsx"
-  ],
-  "Workshop files": [
-   "Creators.tsx"
   ],
   "Workshop mods the catalog does not know": [
    "Stats.tsx"

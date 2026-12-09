@@ -286,6 +286,7 @@ main img:not([data-done]) {
 a.plain { color: var(--text); }
 .support-menu { position: relative; display: inline-block; }
 .support-pop { position: absolute; right: 0; top: 30px; z-index: 5; display: flex; flex-direction: column; min-width: 230px; padding: 6px; text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.support-pop.to-right { right: auto; left: 0; }
 .support-pop a { display: block; padding: 5px 10px; border-radius: 4px; color: var(--text); white-space: nowrap; }
 .support-pop a:hover { background: var(--panel-2); text-decoration: none; }
 .support-pop .muted { display: block; font-size: 11px; }

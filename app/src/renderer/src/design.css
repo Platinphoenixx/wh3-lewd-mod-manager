@@ -387,6 +387,7 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .camp.check, .camp.comm, .camp.set { grid-template-columns: 290px minmax(0, 1fr) 340px; }
 table.entries.plain td { border-bottom: 1px solid var(--line-soft); }
 .plain-list { columns: 2; column-gap: 30px; }
+.plain-list li { break-inside: avoid; }
 .filter-row.big { padding: 9px 18px; font-size: 14px; font-weight: 600; color: var(--text); }
 .votes-mini { margin-left: auto; font-size: 12.5px; color: var(--text-2); }
 .row-links { display: flex; gap: 18px; margin-top: 10px; font-size: 13px; }

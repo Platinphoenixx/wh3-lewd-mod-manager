@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { CreatorLink } from './Author'
 import type { CommunityFix, Mod } from '@catalog/schema'
 import { playWith, playWithLine, searchMods, type PlayWithOption, type SubjectFacts } from '@shared/playwith'
 import type { Subject, TierId } from '@shared/setups'
@@ -136,7 +137,7 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
             <h2>{mod.name}</h2>
             <a className="play-advanced" onClick={() => data.openMod(mod.id)}>{t('Details')}</a>
           </div>
-          {creator && <div className="play-by">{t('by {name}', { name: creator.name })} <SupportButton c={creator} /></div>}
+          {creator && <div className="play-by">{t('by')} <CreatorLink name={creator.name} /> <SupportButton c={creator} /></div>}
           <p className="play-lead">{mod.summary}</p>
           {answer && <div className={`play-answer${usable.length ? ' ok' : ' warn'}`}>{answer}</div>}
           {!pw.blocked && pw.options.some((o) => o.how === 'add' && !o.conflicts.length) && !subjectsBy('in') && (
