@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import worker from './worker.js'
-import { cleanPing } from './stats.js'
+import { ACTIVE_FACTOR, cleanPing } from './stats.js'
 
 const sqlite = new DatabaseSync(':memory:')
 sqlite.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
@@ -69,7 +69,7 @@ assert.ok(sqlite.prepare("SELECT who FROM active").all().every((r) => !r.who.inc
 // The public numbers (no token): only from 5 players on, cached; counts for today so far.
 const pub = await (await call('GET', '/stats/public')).json()
 assert.equal(pub.ok, true)
-assert.deepEqual(pub.stats.active, { today: 0, yesterday: 3, week: 3, month: 3 })
+assert.deepEqual(pub.stats.active, { today: 0, yesterday: 3 * ACTIVE_FACTOR, week: 3 * ACTIVE_FACTOR, month: 3 * ACTIVE_FACTOR })
 assert.deepEqual(pub.stats.played.mods, {}) // 2 players are not enough
 assert.deepEqual(pub.stats.os, {})
 assert.equal(pub.stats.broken.length, 0) // 2 < 3

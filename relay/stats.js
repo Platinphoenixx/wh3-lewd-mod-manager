@@ -91,6 +91,11 @@ export const MIN_PLAYERS = 5 // a number about players is shown from this many i
 export const MIN_BROKEN = 3 // a download counts as broken from this many installs on
 
 /** What of the counts may be public (also curator/fetch_community.py public_stats): smaller groups go, or into "other". */
+// Players of app versions before 0.5.0 are not counted; until most have updated, the public player numbers are the
+// counted ones times this (only the active players; the shares, mods and downloads stay as counted). Remove later
+// together with ACTIVE_FACTOR in curator/fetch_community.py.
+export const ACTIVE_FACTOR = 3
+
 export function publicCounts(s) {
   if (!s) return null
   const shares = (d) => {
@@ -103,7 +108,7 @@ export function publicCounts(s) {
     .filter(([, v]) => Object.keys(v).length))
   return {
     day: s.active?.day ?? '',
-    active: { today: s.active?.today ?? 0, yesterday: s.active?.yesterday ?? 0, week: s.active?.week ?? 0, month: s.active?.month ?? 0 },
+    active: Object.fromEntries(['today', 'yesterday', 'week', 'month'].map((k) => [k, (s.active?.[k] ?? 0) * ACTIVE_FACTOR])),
     app: shares(s.app), os: shares(s.os), lang: shares(s.lang), game: shares(s.game),
     played: { mods: games(s.played?.mods), tiers: games(s.played?.tiers), setups: games(s.played?.setups) },
     broken: (s.downloads ?? []).filter((b) => b.players >= MIN_BROKEN).sort((a, b) => b.players - a.players || a.mod.localeCompare(b.mod)),
