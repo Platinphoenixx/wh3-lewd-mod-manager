@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T13:26:48+00:00",
+  "generatedAt": "2026-12-09T13:34:47+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -2763,6 +2763,67 @@
       "recommendedFor": "Players who want Endo's Empire look on only part of the army.",
       "updated": "2026-03-30",
       "changesData": true,
+      "makers": [
+        "endo"
+      ]
+    },
+    {
+      "id": "steam-3841499543",
+      "name": "[Endo] Female Champions of Slaanesh",
+      "authors": [
+        "Endo"
+      ],
+      "kind": "reskin",
+      "summary": "Female versions of the Champions of Slaanesh and their Regiment of Renown, keeping the monstrous look of the original unit, with new unit cards; no stat or gameplay changes.",
+      "tags": [
+        "reskin",
+        "endo",
+        "slaanesh",
+        "daemons of slaanesh",
+        "female units"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3841499543",
+            "title": "[Endo] Female Champions of Slaanesh",
+            "updated": "2026-11-17",
+            "subscribers": 1637
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "@endo_champion_slaanesh.pack",
+          "from": "steam",
+          "steamId": "3841499543"
+        }
+      ],
+      "knownIssues": [
+        "Total Warmaidens III and the Slaanesh Legion packs (Warmaidens of Dark Princess, Chaos Warmaidens) replace the same Champions of Slaanesh model definition and unit cards (read from the packs): whichever loads later decides their look."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-09",
+        "confidence": "high"
+      },
+      "relations": [],
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "endotw",
+          "url": "https://steamcommunity.com/profiles/76561199752849398/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/11867899717809900948/10E72B1454F9AC10D19D5E7AE78E80DA405F2965/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-11-17",
+      "changesData": false,
       "makers": [
         "endo"
       ]
@@ -12138,6 +12199,18 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/53"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3841497344"
+          },
+          "whenPack": "@matched_combat_community_beastmen.pack",
+          "note": "This pack and Northern Execution replace the same 188 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
         }
       ],
       "curation": {
@@ -12768,6 +12841,61 @@
       "updated": "2026-09-27",
       "changesData": true,
       "confirmed": "2026-11-03"
+    },
+    {
+      "id": "steam-3816095694",
+      "name": "Bigger Event Panel",
+      "authors": [
+        "SixSweetness"
+      ],
+      "kind": "utility",
+      "summary": "Campaign event messages grow to fit their text (up to the screen's height), so long lore texts need little or no scrolling; short messages look as before.",
+      "tags": [
+        "general",
+        "ui"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3816095694",
+            "title": "Bigger Event Panel",
+            "updated": "2026-10-08",
+            "subscribers": 430
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "bigger_event_panel.pack",
+          "from": "steam",
+          "steamId": "3816095694"
+        }
+      ],
+      "installNotes": [
+        "UI only (one script, no layout files replaced): can be added or removed in a running campaign (its page)."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-09",
+        "confidence": "high"
+      },
+      "relations": [],
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "SixSweetness",
+          "url": "https://steamcommunity.com/profiles/76561197992524153/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/16073313699048454323/9F2E444A8115ADDDD2146128D1F4340C307878EE/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-10-08",
+      "changesData": true
     },
     {
       "id": "nx-276",
@@ -38473,6 +38601,53 @@
       "changesData": false
     },
     {
+      "id": "nx-425",
+      "name": "Matched Combat Animations Overhaul",
+      "authors": [
+        "zeta0080"
+      ],
+      "kind": "utility",
+      "summary": "Many more matched-combat (mostly execution) animations for most humanoid infantry and a higher matched-combat chance; parts come from Custom Matched Combat Animations and Total Animation. Not adult content.",
+      "tags": [
+        "general",
+        "battle",
+        "animations"
+      ],
+      "images": [],
+      "sources": {
+        "nexus": {
+          "modId": "425",
+          "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/425",
+          "uploaded": "2026-11-20",
+          "endorsements": 6,
+          "downloads": 770,
+          "adult": false,
+          "version": "1",
+          "updated": "2026-11-20"
+        }
+      },
+      "packs": [
+        {
+          "file": "@matched_combat_animations_overhaul.pack",
+          "from": "download"
+        }
+      ],
+      "relations": [],
+      "curation": {
+        "lastChecked": "2026-11-01",
+        "confidence": "medium",
+        "openQuestions": [
+          "Pack (357 MB) not read: like the author's other matched-combat packs it most likely replaces the battle animation tables Community Beastmen, OrcMatched and Northern Execution also replace; not confirmed.",
+          "Read on the Nexus mod page; not checked in game."
+        ]
+      },
+      "installNotes": [
+        "Can be added to or removed from a running campaign (its page)."
+      ],
+      "updated": "2026-11-20",
+      "changesData": true
+    },
+    {
       "id": "steam-2870172362",
       "name": "Merwyrms, Sea Dragons, and Lothern Skycutters",
       "authors": [
@@ -40345,6 +40520,96 @@
       "updated": "2025-12-27",
       "changesData": true,
       "confirmed": "2026-11-14"
+    },
+    {
+      "id": "steam-3847534413",
+      "name": "Morathi Faction Overhaul: Seduction, Intrigue & Dark Magic",
+      "authors": [
+        "Hannerator"
+      ],
+      "kind": "campaign",
+      "suggestOnly": true,
+      "summary": "A campaign rework for Morathi and the Cult of Pleasure: a Dark Magic resource, hidden Veiled Courts in foreign settlements built by Daughters of Ghrond, an expanded Seductive Influence system, Dark Arts abilities, Schemes, a Black Covenant research tree and a progression through 22 Sites of Great Power with a final quest battle. Not adult content itself.",
+      "tags": [
+        "general",
+        "campaign",
+        "overhaul",
+        "morathi",
+        "dark elves",
+        "slaanesh"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3847534413",
+            "title": "Morathi Faction Overhaul: Seduction, Intrigue & Dark Magic",
+            "updated": "2026-12-08",
+            "subscribers": 2077
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "morathi_power.pack",
+          "from": "steam",
+          "steamId": "3847534413"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2867500791"
+          },
+          "note": "Both rework Morathi's Cult of Pleasure and replace the same diplomacy panel layout (read from the packs); its author says mods that substantially change the Cult of Pleasure may conflict.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3847534413"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3465580284"
+          },
+          "note": "Both add buildings to foreign settlements and replace the same foreign-slot panel layout (read from the packs); its author says mods that add foreign settlement buildings have caused issues.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3847534413"
+          }
+        }
+      ],
+      "installNotes": [
+        "Start a new campaign with it (its author).",
+        "Its author: other mods that substantially change the Cult of Pleasure or add buildings to foreign settlements may conflict."
+      ],
+      "knownIssues": [
+        "[Ui] BUILDER: 3 Row City & Cults Building Slots replaces the building browser and foreign-slot panel layouts this mod also changes, and its pack name makes it win (read from the packs), so the Veiled Court panels may not show as intended with it."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-09",
+        "confidence": "medium",
+        "openQuestions": [
+          "Scripts not compared with the lewd Morathi campaigns; not tested in game."
+        ]
+      },
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "Hannerator",
+          "url": "https://steamcommunity.com/profiles/76561197992715016/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/12852808577929666161/619662DCFDB4D702597DF5EC2AA34527D6E17C55/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-12-08",
+      "changesData": true
     },
     {
       "id": "nx-140",
@@ -42899,6 +43164,117 @@
       "updated": "2025-12-24",
       "changesData": true,
       "confirmed": "2026-11-14"
+    },
+    {
+      "id": "steam-3841497344",
+      "name": "Northern Execution",
+      "authors": [
+        "zeta0080"
+      ],
+      "kind": "utility",
+      "suggestOnly": true,
+      "summary": "Wrestling-style execution animations (body slam, DDT, chokeslam, power bomb) for Chaos warrior infantry against most humanoid enemies, with blood effects, facial expressions, sounds and more frequent matched combat. Not adult content.",
+      "tags": [
+        "general",
+        "battle",
+        "animations",
+        "warriors of chaos"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3841497344",
+            "title": "Northern Execution",
+            "updated": "2026-11-17",
+            "subscribers": 276
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "@Northern Execution.pack",
+          "from": "steam",
+          "steamId": "3841497344"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-46165"
+          },
+          "note": "Both replace the same battle animation tables (read from the packs: 192 shared tables); whichever loads later decides them. Northern Execution's tables lack part of this mod's matched-combat entries (about 8 % of Community Beastmen's), and below it its own executions do not show. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3698534641"
+          },
+          "note": "Both replace the same battle animation tables (read from the packs: 188 shared tables); whichever loads later decides them. Northern Execution's tables lack part of this mod's matched-combat entries (about 8 % of Community Beastmen's), and below it its own executions do not show. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "dc-orcmatched-greenskin-animations"
+          },
+          "note": "Both replace the same battle animation tables (read from the packs: 192 shared tables); whichever loads later decides them. Northern Execution's tables lack part of this mod's matched-combat entries, and below it its own executions do not show. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "nx-365"
+          },
+          "note": "Both replace the same 205 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2895227844"
+          },
+          "note": "Both replace the same 158 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-09",
+        "confidence": "high"
+      },
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "zeta0080",
+          "url": "https://steamcommunity.com/profiles/76561199080770698/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/17328050624971411127/B6FCC48E3B4849131A301212E6A8E3B7D9913C74/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-11-17",
+      "changesData": true
     },
     {
       "id": "steam-3716025482",
@@ -59681,6 +60057,18 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/22"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3841497344"
+          },
+          "whenPack": "@sexfight_animations.pack",
+          "note": "This pack and Northern Execution replace the same 205 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
           }
         }
       ],
@@ -93687,6 +94075,14 @@
       "description": "Best to play with the idea to subdue all female Legendary Lords (Sisters of twilight, Alariell, Miao Ying)",
       "entries": [
         {
+          "pack": "@endo_champion_slaanesh.pack",
+          "target": {
+            "mod": "steam-3841499543"
+          },
+          "from": "steam",
+          "steamId": "3841499543"
+        },
+        {
           "pack": "@def_hydra_nude.pack",
           "from": "download",
           "target": {
@@ -94249,11 +94645,7 @@
       "community": {
         "base": "readman-morathi",
         "far": "turn 100 corruption stage 3 Morathi corruption Stage 4 or 5 Alariell",
-        "game": "9.0.5",
-        "own": [
-          "Workshop item 3841499543"
-        ],
-        "reviewed": false
+        "game": "9.0.5"
       }
     },
     {
@@ -98111,17 +98503,17 @@
         "endotw"
       ],
       "since": "2026-12-09",
-      "mods": 30,
+      "mods": 31,
       "color": "#4a5a24",
       "images": [
+        "https://images.steamusercontent.com/ugc/11867899717809900948/10E72B1454F9AC10D19D5E7AE78E80DA405F2965/",
         "https://images.steamusercontent.com/ugc/15155504048612129557/7CCE75005C86058E13641E5C1910705768EAABE1/",
         "https://images.steamusercontent.com/ugc/15421741358719613398/21CCCAF7B53C7DE466B58101843934BB7034959F/",
         "https://images.steamusercontent.com/ugc/15929020939975958614/192ACBA9CF4FCDEB71A2F6C98DBB6AC7754EE794/",
         "https://images.steamusercontent.com/ugc/10564006832441541224/FF6CB15EC9310C1C39D85080D8D858E01E2AA8A0/",
         "https://images.steamusercontent.com/ugc/10228736645380307345/71730B55FBEDEBF332651BA48C309AAC75DEA3D8/",
         "https://images.steamusercontent.com/ugc/10865469284401898171/645C7E5CAAD7431DF15E22FB106C94174AED0BD2/",
-        "https://images.steamusercontent.com/ugc/10007954986365033075/220C718A5F49EAFDB9D68395483412BF43EF789D/",
-        "https://images.steamusercontent.com/ugc/13310032758836259967/32EFC50D6611FE6989A8D25243797BE2D278DFAE/"
+        "https://images.steamusercontent.com/ugc/10007954986365033075/220C718A5F49EAFDB9D68395483412BF43EF789D/"
       ]
     },
     {

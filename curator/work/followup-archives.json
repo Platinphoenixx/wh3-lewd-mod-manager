@@ -1420,6 +1420,40 @@
         "confidence": "high",
         "openQuestions": []
       }
+    },
+    {
+      "id": "nx-22",
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3841497344"
+          },
+          "whenPack": "@sexfight_animations.pack",
+          "note": "This pack and Northern Execution replace the same 205 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nx-53",
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3841497344"
+          },
+          "whenPack": "@matched_combat_community_beastmen.pack",
+          "note": "This pack and Northern Execution replace the same 188 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
+          }
+        }
+      ]
     }
   ]
 }

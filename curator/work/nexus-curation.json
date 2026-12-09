@@ -1104,6 +1104,13 @@
       "Neferata",
       "LessIsGood's Khalida model as a Neferata reskin.",
       []
+    ],
+    "425": [
+      "utility",
+      "general,battle,animations",
+      "",
+      "Many more matched-combat (mostly execution) animations for most humanoid infantry and a higher matched-combat chance; parts come from Custom Matched Combat Animations and Total Animation. Not adult content.",
+      []
     ]
   },
   "packs": {
@@ -4174,6 +4181,21 @@
       ],
       "notes": [
         "The author's Lady Repanse model with revealing armour."
+      ]
+    },
+    "425": {
+      "version": "1",
+      "updated": "2026-11-20",
+      "packs": [
+        {
+          "file": "@matched_combat_animations_overhaul.pack"
+        }
+      ],
+      "notes": [
+        "Can be added to or removed from a running campaign (its page)."
+      ],
+      "openQuestions": [
+        "Pack (357 MB) not read: like the author's other matched-combat packs it most likely replaces the battle animation tables Community Beastmen, OrcMatched and Northern Execution also replace; not confirmed."
       ]
     }
   }
