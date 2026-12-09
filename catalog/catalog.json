@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T11:51:49+00:00",
+  "generatedAt": "2026-12-09T12:38:48+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-09T11:51:43+00:00",
+      "fetchedAt": "2026-12-09T12:38:26+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -9205,7 +9205,21 @@
       },
       "updated": "2025-10-20",
       "changesData": false,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "dehess"
+      ],
+      "questions": [
+        {
+          "id": "q-6f2673fa26",
+          "kind": "compatible",
+          "target": {
+            "mod": "nx-28"
+          },
+          "text": "Do Ancient Warmaidens repack (Tomb Kings, standalone) and Warmaidens of Tomb Kings work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "steam-2934267802",
@@ -15972,7 +15986,30 @@
       ],
       "updated": "2026-11-08",
       "changesData": true,
-      "confirmed": "2026-11-15"
+      "confirmed": "2026-11-15",
+      "makers": [
+        "dehess"
+      ],
+      "questions": [
+        {
+          "id": "q-8a8be77c0d",
+          "kind": "compatible",
+          "target": {
+            "mod": "steam-2895227844"
+          },
+          "text": "Do Community Beastmen ALL versions and Custom Matched Combat Animations (on hiatus) work together?",
+          "why": "Players said so on Discord."
+        },
+        {
+          "id": "q-bc05e89ea4",
+          "kind": "compatible",
+          "target": {
+            "mod": "steam-2896264280"
+          },
+          "text": "Do Community Beastmen ALL versions and Matched Combat + Reload Animations Submod work together?",
+          "why": "Players said so on Discord."
+        }
+      ]
     },
     {
       "id": "steam-3698534641",
@@ -26677,7 +26714,10 @@
       ],
       "recommendedFor": "For Teclis players who want a different look, especially in campaigns with Community Beastmen; purely visual.",
       "updated": "2025-09-01",
-      "changesData": false
+      "changesData": false,
+      "makers": [
+        "dehess"
+      ]
     },
     {
       "id": "steam-3279560220",
@@ -27381,7 +27421,10 @@
       ],
       "recommendedFor": "For Warriors of Chaos profiles with Valkia that want a futanari model. Visual only.",
       "updated": "2025-07-22",
-      "changesData": false
+      "changesData": false,
+      "makers": [
+        "dehess"
+      ]
     },
     {
       "id": "ll-42706",
@@ -27481,7 +27524,10 @@
       "recommendedFor": "For Dark Elf campaigns with Hellebron or Death Hags. Use the full version, as the reskin-only version is no longer supported.",
       "updated": "2026-11-06",
       "changesData": true,
-      "confirmed": "2026-11-14"
+      "confirmed": "2026-11-14",
+      "makers": [
+        "dehess"
+      ]
     },
     {
       "id": "steam-3376886102",
@@ -97909,6 +97955,22 @@
   },
   "authors": [
     {
+      "id": "dehess",
+      "name": "DeHess",
+      "names": [
+        "DeHess"
+      ],
+      "since": "2026-12-09",
+      "mods": 5,
+      "color": "#8e1f3a",
+      "images": [
+        "https://static.loverslab.com/screenshots/monthly_2025_06/Screenshot2025-06-21140446.jpg.b42f63d40d35a3e65fdf4af961de8d64.jpg",
+        "https://static.loverslab.com/screenshots/monthly_2025_12/Screenshot2025-12-21122239.png.a4503b4277d7b0db8b17a941b59a782d.png",
+        "https://static.loverslab.com/screenshots/monthly_2025_07/Screenshot2025-07-22082749.jpg.a4bd807c0a74abda2b33aba20c8c622a.jpg",
+        "https://static.loverslab.com/screenshots/monthly_2025_09/Screenshot2025-09-01080200.jpg.ad91c5fb969551c7b93053aff28b8bfd.jpg"
+      ]
+    },
+    {
       "id": "kerberos",
       "name": "Kerberos",
       "names": [
@@ -97986,24 +98048,44 @@
   ],
   "stats": {
     "active": {
-      "month": 37,
-      "today": 37,
-      "week": 37,
+      "month": 123,
+      "today": 123,
+      "week": 123,
       "yesterday": 0
     },
     "app": {
-      "0.5.0": 36
+      "0.5.0": 39
     },
     "broken": [],
     "day": "2026-12-09",
     "game": {
-      "9.0.6": 29
+      "9.0.6": 33
     },
     "gaps": [
       {
-        "players": 7,
+        "players": 9,
         "presets": {},
         "steamId": "2789903475"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2789863945"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2790007728"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2790444477"
+      },
+      {
+        "players": 7,
+        "presets": {},
+        "steamId": "2845454582"
       },
       {
         "players": 7,
@@ -98023,22 +98105,32 @@
       {
         "players": 7,
         "presets": {},
+        "steamId": "3287245285"
+      },
+      {
+        "players": 7,
+        "presets": {},
         "steamId": "3502673197"
       },
       {
         "players": 6,
         "presets": {},
-        "steamId": "2789863945"
+        "steamId": "3278112051"
       },
       {
         "players": 6,
         "presets": {},
-        "steamId": "2845454582"
+        "steamId": "3360555384"
       },
       {
         "players": 6,
         "presets": {},
-        "steamId": "3287245285"
+        "steamId": "3571431962"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2789844959"
       },
       {
         "players": 5,
@@ -98048,12 +98140,37 @@
       {
         "players": 5,
         "presets": {},
-        "steamId": "2790444477"
+        "steamId": "2789896451"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2796990765"
       },
       {
         "players": 5,
         "presets": {},
         "steamId": "2825728189"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2852724610"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2856936614"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2858037598"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "2865989899"
       },
       {
         "players": 5,
@@ -98068,7 +98185,12 @@
       {
         "players": 5,
         "presets": {},
-        "steamId": "3360555384"
+        "steamId": "3029928348"
+      },
+      {
+        "players": 5,
+        "presets": {},
+        "steamId": "3236567583"
       },
       {
         "players": 5,
@@ -98078,14 +98200,14 @@
       {
         "players": 5,
         "presets": {},
-        "steamId": "3571431962"
+        "steamId": "3811098873"
       }
     ],
     "lang": {
-      "en": 37
+      "en": 41
     },
     "os": {
-      "win": 37
+      "win": 41
     },
     "played": {
       "mods": {},
