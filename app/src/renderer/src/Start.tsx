@@ -227,8 +227,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
         </div>
         {tier('full')}
         {tier('story')}
-        {q ? found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>
-          : <div className="wall">{half('faction')}<div className="wall-mid"><i /></div>{half('looks')}</div>}
+        {q && found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>}
       </div>
       {slaanesh && <LookBanner />}
       <aside className="start-side">
@@ -278,6 +277,8 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
         </section>
         <OtherApps />
       </aside>
+      {/* The wall runs under both columns and takes the height that is left. */}
+      {!q && <div className="start-wall"><div className="wall">{half('faction')}<div className="wall-mid"><i /></div>{half('looks')}</div></div>}
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}
