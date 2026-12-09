@@ -179,10 +179,14 @@ export function CatalogView() {
             <option value="updated">{t('Newest')}</option>
             <option value="name">{t('Name')}</option>
           </select>
-          <select value={beside ? 'side' : 'drawer'} onChange={(e) => setDetails(e.target.value === 'side')} title={t('Where a mod opens')}>
-            <option value="drawer">{t('Details over the list')}</option>
-            <option value="side">{t('Details beside the list')}</option>
-          </select>
+          <div className="view-toggle" role="group" aria-label={t('Where a mod opens')}>
+            <button className={beside ? '' : 'on'} aria-pressed={!beside} title={t('Details over the list')} onClick={() => setDetails(false)}>
+              <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" className="frame" /><rect x="3" y="3" width="4" height="4" rx=".6" /><rect x="8" y="3" width="4" height="4" rx=".6" /><rect x="3" y="9" width="4" height="4" rx=".6" /><rect x="10.5" y="2" width="7.5" height="12" rx="1.2" className="over" /></svg>
+            </button>
+            <button className={beside ? 'on' : ''} aria-pressed={beside} title={t('Details beside the list')} onClick={() => setDetails(true)}>
+              <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" className="frame" /><rect x="3" y="3" width="3.5" height="4" rx=".6" /><rect x="7.5" y="3" width="3.5" height="4" rx=".6" /><rect x="3" y="9" width="3.5" height="4" rx=".6" /><rect x="7.5" y="9" width="3.5" height="4" rx=".6" /><line x1="12.6" y1="2" x2="12.6" y2="14" className="frame" /><rect x="14" y="3" width="3.5" height="1.6" rx=".5" /><rect x="14" y="6" width="3.5" height="1.2" rx=".5" /><rect x="14" y="8.5" width="3.5" height="1.2" rx=".5" /></svg>
+            </button>
+          </div>
           <span className="muted small">{t('{a} of {b}', { a: result.length, b: prepared.length })}</span>
           <button className="btn" onClick={() => data.contribute({ type: 'new-mod' })}>{t('Missing a mod?')}</button>
         </div>

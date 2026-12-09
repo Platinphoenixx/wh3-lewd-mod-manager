@@ -100,7 +100,7 @@ community contributions. App UI and catalog texts are English.
     Alt+←/→ restore one (values of views not on screen wait in `pending` until they mount); a view's own default choice uses
     `{ replace: true }` and joins the current place. `openPlace` goes to a place in one step (catalog → Play's page for a mod).
   - Mods tab (`renderer/src/CatalogView.tsx`): filters and tiles; a click opens the mod's page in the drawer (`ModDetail`),
-    or – "Details beside the list", localStorage `modsDetails` = `side` – in a third column. The three-column views
+    or – the switch in the bar (`.view-toggle`), localStorage `modsDetails` = `side` – in a third column. The three-column views
     keep the window's height (`.camp` row `minmax(0, 1fr)`), so each column scrolls itself; a grid that scrolls itself
     needs `grid-auto-rows: max-content`, or its rows collapse.
   - Catalog buttons (`renderer/src/ModActions.tsx`, on cards and the mod's page): Subscribe (Steam, the mod and what it strictly
