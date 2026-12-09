@@ -16,13 +16,11 @@ release is all it takes for players to hear about it.
    blockmap lets it download only what changed): a release without `latest.yml` reaches nobody automatically. Check that
    `latest.yml` names the version being released. The portable exe cannot update itself; it still gets the card with
    the download page. The catalog is bundled as of the build; the app downloads newer catalogs by itself.
-6. Linux (only when it needs a fix, or every few releases – Windows comes first): Actions → *Linux build* → Run workflow
-   with the release's tag (e.g. `v0.2.5`) attaches the AppImage
-   (`WH3-Lewd-Mod-Manager-<version>-Linux-Potentially-Shitty-Vibecoded-Version-x86_64.AppImage`) a few minutes later;
-   without a tag it only builds one for testers (the run's artifact). It also attaches `latest-linux.yml`, from which
-   AppImages of 0.5.0 on update themselves – only from releases that carry an AppImage. It builds the branch it is started on (main), so a
-   Linux fix after a release goes onto the newest release without a new Windows build (say so in its notes). Releases
-   without an AppImage say in their notes which release has the current Linux version.
+6. Linux: publishing the release starts Actions → *Linux build*, which builds the release's tag and attaches the AppImage
+   (`WH3-Lewd-Mod-Manager-<version>-Linux-Potentially-Shitty-Vibecoded-Version-x86_64.AppImage`) and `latest-linux.yml`
+   a few minutes later; AppImages of 0.5.0 on update themselves from it. Check that the run went through. Run by hand with
+   a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
+   testers (the run's artifact).
 
 ## Notes for 0.4.2
 

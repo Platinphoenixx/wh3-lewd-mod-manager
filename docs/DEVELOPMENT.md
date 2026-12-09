@@ -405,8 +405,8 @@ community contributions. App UI and catalog texts are English.
     conflict, and no preselected choice replaces or conflicts with a template mod. Run `npm test` after every build.
   - `src/renderer/` UI; commands in `app/`: `npm run typecheck`, `npm test`, `npm run build`, `npm run start`, `npm run dist`
     (electron-builder: Windows installer + portable exe in app/release/, see RELEASE.md); `npm run dist:linux` builds the
-    AppImage, on Linux only (`.github/workflows/release-linux.yml`, started by hand: Windows comes first, the Linux version is
-    rebuilt only for a fix or every few releases; with a release tag it attaches the AppImage there, else keeps it as an artifact). `src/main/appUpdate.ts`: the installed Windows app and
+    AppImage, on Linux only (`.github/workflows/release-linux.yml`: every published release builds its tag and attaches the AppImage and
+    `latest-linux.yml`; by hand with a tag it re-attaches a Linux fix, without one it keeps the AppImage as an artifact). `src/main/appUpdate.ts`: the installed Windows app and
     the AppImage update themselves (electron-updater, `publish` github in package.json; the release carries `latest.yml` /
     `latest-linux.yml` and the blockmap): a new version downloads in the background, installs when the app closes, and a
     card offers "Restart now" (`update:ready`/`update:install`); Settings → Updates turns it off (`Settings.autoUpdate`).

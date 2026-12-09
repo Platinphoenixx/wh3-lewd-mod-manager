@@ -1,16 +1,18 @@
-# The Linux version (AppImage, beta, the "Potentially Shitty Vibecoded Version"). Windows comes first: the Linux version
-# is only rebuilt when it needs a fix or every few releases, so this runs only by hand (Actions → Linux build → Run
-# workflow). It builds the branch it is started on (main), so a Linux fix made after a release can go out without a new
-# Windows release: with a release tag (e.g. v0.2.5) the AppImage is attached to that release (replacing one of the same
-# name); without one it is kept as the run's artifact for testers. Built on Linux, so the programs it carries (7-Zip, Steam's library) keep their
-# "executable" mark, which a build on Windows would lose.
+# The Linux version (AppImage, beta, the "Potentially Shitty Vibecoded Version"). Built for every release: publishing a
+# release starts it, it builds that release's tag and attaches the AppImage and latest-linux.yml, from which AppImages of
+# 0.5.0 on update themselves like the Windows app. By hand (Actions → Linux build → Run workflow) it builds the branch it
+# is started on: with a release tag (e.g. v0.5.0) it attaches to that release (replacing files of the same name), a Linux
+# fix without a new Windows build; without one it keeps the AppImage as the run's artifact for testers. Built on Linux,
+# so the programs it carries (7-Zip, Steam's library) keep their "executable" mark, which a build on Windows would lose.
 name: Linux build
 
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach the AppImage to (e.g. v0.2.5); empty = only keep it as an artifact'
+        description: 'Release tag to attach the AppImage to (e.g. v0.5.0); empty = only keep it as an artifact'
         required: false
         default: ''
 
@@ -24,8 +26,13 @@ jobs:
     defaults:
       run:
         working-directory: app
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # A published release builds exactly its tag; a run by hand builds the branch it was started on.
+          ref: ${{ github.event.release.tag_name || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -38,13 +45,13 @@ jobs:
         continue-on-error: true
       - run: npm run dist:linux
       - name: Attach to the release
-        if: inputs.tag != ''
+        if: env.TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         # latest-linux.yml: the AppImage (0.5.0 on) updates itself from it (electron-updater).
-        run: gh release upload "${{ inputs.tag }}" release/*.AppImage release/latest-linux.yml --clobber
+        run: gh release upload "$TAG" release/*.AppImage release/latest-linux.yml --clobber
       - name: Keep for testers
-        if: inputs.tag == ''
+        if: env.TAG == ''
         uses: actions/upload-artifact@v4
         with:
           name: wh3-lewd-mod-manager-linux-potentially-shitty-vibecoded-version
