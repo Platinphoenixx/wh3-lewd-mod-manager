@@ -172,6 +172,9 @@
   "{mod}: {done} of {n} Workshop items installed.": [
    "ModActions.tsx"
   ],
+  "{mods} lewd mods and {playsets} ready-made playsets for Total War: Warhammer III": [
+   "Start.tsx"
+  ],
   "{n} add-on recommended for the game's own campaign: events and animations": [
    "shared/setups.ts"
   ],
@@ -1853,8 +1856,7 @@
    "SettingsView.tsx"
   ],
   "For you": [
-   "CommunityView.tsx",
-   "Scene.tsx"
+   "CommunityView.tsx"
   ],
   "For your character": [
    "ProfileEditor.tsx"
@@ -3555,7 +3557,8 @@
    "InstallPanel.tsx"
   ],
   "Open this playset": [
-   "App.tsx"
+   "App.tsx",
+   "Start.tsx"
   ],
   "Opens in its own window; sign in once. The window shows which file to take.": [
    "InstallPanel.tsx"
@@ -3758,7 +3761,6 @@
   ],
   "Play": [
    "App.tsx",
-   "Start.tsx",
    "look.tsx"
   ],
   "PLAY": [
@@ -5196,6 +5198,9 @@
   ],
   "warnings when a download is broken for other players": [
    "Stats.tsx"
+  ],
+  "WH3 Lewd Mod Manager": [
+   "Start.tsx"
   ],
   "WH3 Mod Manager – current mod list": [
    "Hints.tsx"

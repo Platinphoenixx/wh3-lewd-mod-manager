@@ -884,13 +884,6 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .feat-dots i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); cursor: pointer; }
 .feat-dots i.on { background: var(--accent); }
 
-/* Continue in the start page's right column, above the other playsets */
-.start-side .cont-card.side-cont { height: var(--top-h); grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; gap: 12px 16px; padding: 22px 18px 18px; margin: 0; flex: none; }
-.start-side .cont-card.side-cont .pic { width: 84px; height: 84px; }
-.start-side .cont-card.side-cont h2 { font-size: 24px; }
-.start-side .cont-card.side-cont .facts { gap: 2px 12px; font-size: 13px; }
-.start-side .cont-card.side-cont .acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
 /* Room for the banner: a flatter Continue, square campaign tiles, 2:1 stories, a lower wall */
 .who-grid.full .pic { aspect-ratio: 1 / 1; }
 .who-grid.story .pic { aspect-ratio: 2 / 1; }
@@ -901,23 +894,36 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 
 /* One look for every row of actions (featured, magazine, mod page, Continue): the same height, size and alignment;
    the main action first, then Details, then ♡ / ★. */
-.feat-actions, .mag-actions, .scene-actions, .start-side .cont-card.side-cont .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.feat-actions > button, .mag-actions > button, .scene-actions > button, .start-side .side-cont .acts > button,
+.feat-actions, .mag-actions, .scene-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.feat-actions > button, .mag-actions > button, .scene-actions > button,
 .feat-actions .add-profile > button, .mag-actions .add-profile > button {
   height: 38px; margin: 0; padding: 0 16px; font-size: 14px; font-weight: 600; line-height: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
 }
-.start-side .cont-card.side-cont .acts { display: grid; grid-template-columns: 1fr 1fr; }
-.start-side .side-cont .acts > button { height: 42px; width: 100%; font-size: 15px; letter-spacing: normal; }
 
-/* The start page's right column: as tall as the page, "For you" takes what is left. */
-.start-side { min-height: 100%; }
-.side-foryou { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.side-head { display: flex; align-items: baseline; }
-.side-head .all { margin-left: auto; }
-.side-list { flex: 1; min-height: 0; overflow: hidden; }
-.side-list .start-row { height: 52px; box-sizing: border-box; }
-.side-list .start-row .pic { overflow: hidden; }
-.side-list .start-row .pic img, .side-list .start-row .pic .placeholder { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
-.side-list .start-row .tx { min-width: 0; }
-.side-list .start-row b, .side-list .start-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.side-list .start-row small { color: var(--muted); font-size: 12px; }
+
+/* The start page: a head across the whole width (the app, Continue), then the featured banner and the tiles; the right
+   column floats, so what comes below it uses the whole width. */
+.start { display: block; }
+.start-top { display: flex; align-items: center; gap: 16px; padding: 2px 0 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
+.start-top .app-logo { width: 46px; height: 46px; border-radius: 10px; }
+.start-top .app-name h1 { font-size: 26px; margin: 0; line-height: 1.1; }
+.start-top .app-name p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.cont-mini { margin-left: auto; display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 8px; border-radius: 10px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); cursor: pointer; max-width: 560px; min-width: 0; }
+.cont-mini:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.cont-mini .pic { width: 48px; height: 48px; flex: none; border-radius: 8px; }
+.cont-mini .tx { min-width: 0; display: flex; flex-direction: column; }
+.cont-mini .kicker { font-size: 10px; }
+.cont-mini b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cont-mini .facts { color: var(--text-2); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cont-mini button { flex: none; height: 36px; margin: 0; padding: 0 14px; font-weight: 600; }
+.start > .start-side { float: right; width: 360px; margin: 0 0 12px 24px; }
+.start > .start-main { display: block; min-height: 0; }
+.start-main > .feat-banner, .start-main > .who-grid, .start-main > .wall, .start-main > .start-head { display: flow-root; }
+.start-main > .feat-banner { display: flex; }
+.start-main > .start-head { display: flex; }
+.start-main > .wall { display: flex; flex: none; max-height: none; min-height: 150px; }
+.start-main > .who-grid { display: grid; }
+/* Wide windows: the tiles fill the row but stop growing in height; their pictures are cut wider instead. */
+.start-main > .who-grid .who { container-type: inline-size; }
+.start-main > .who-grid.full .pic { aspect-ratio: auto; width: 100%; height: min(100cqw, 250px); }
+.start-main > .who-grid.story .pic { aspect-ratio: auto; width: 100%; height: min(50cqw, 170px); }

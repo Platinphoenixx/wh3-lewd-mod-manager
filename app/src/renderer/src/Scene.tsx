@@ -3,10 +3,10 @@
  * localStorage), the feed's context from their playsets, and the pieces Community and the start page share – cards,
  * the featured magazine and banner, ★ Subscribe, ♥ Recommend and the subscriptions dialog.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { Mod } from '@catalog/schema'
 import type { Profile } from '@shared/profile'
-import { authorSub, characterSub, factionSub, featured, featuredKicker, forYou, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
+import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
 import { catalogNames, normName } from '@shared/authors'
 import { subjectsOf } from '@shared/setups'
@@ -355,38 +355,3 @@ export function authorSubOf(data: ReturnType<typeof useData>, mod: Mod): Subscri
   return authorSub(a ? a.name : name, a?.id)
 }
 
-/** The start page's right column below the playsets: "For you" from the feed, as many whole rows as there is room for
- * (the column is as tall as the page; nothing scrolls). */
-export function ForYouSide({ onAll }: { onAll(): void }) {
-  const data = useData()
-  const ctx = useFeedContext()
-  const box = useRef<HTMLDivElement>(null)
-  const [fit, setFit] = useState(4)
-  const items = useMemo(() => {
-    const feat = new Set(featured(data.catalog, ctx.today, 5).map((m) => m.id))
-    return forYou(data.catalog, ctx, 20).filter((f) => !feat.has(f.mod.id))
-  }, [data.catalog, ctx])
-  useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const measure = () => setFit(Math.max(0, Math.floor((el.clientHeight + 6) / 58)))
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
-  if (!items.length) return null
-  return (
-    <section className="side-foryou">
-      <div className="side-head"><h3 className="fd">{t('For you')}</h3><a className="all" onClick={onAll}>{t('All')} ›</a></div>
-      <div className="side-list" ref={box}>
-        {items.slice(0, fit).map((f) => (
-          <div key={f.mod.id} className="start-row" title={f.reasons[0]} onClick={() => data.openMod(f.mod.id)}>
-            <span className="pic"><ModCover mods={[f.mod]} placeholder={f.mod.name.slice(0, 1)} /></span>
-            <div className="tx"><b>{f.mod.name}</b><small>{[t(WHY_LABEL[f.why]), f.reasons[0]].filter(Boolean).join(' · ')}</small></div>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}

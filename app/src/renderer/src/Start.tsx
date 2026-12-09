@@ -6,8 +6,8 @@ import { sortProfiles, usedLabel } from '@shared/profileSort'
 import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
 import { featured } from '@shared/feed'
-import { FeaturedBanner, ForYouSide } from './Scene'
-import { openPlace } from './nav'
+import { FeaturedBanner } from './Scene'
+import appIcon from './assets/wh3lmm-icon.png'
 import { statsOn } from '@shared/stats'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
@@ -147,6 +147,24 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
   // Featured mods of the scene (mocks/cn2), shown between Continue and "Who will you play?".
+  const lewdCount = useMemo(() => data.catalog.mods.filter((m) => !(m.tags ?? []).includes('general') && m.status !== 'superseded' && !(m.curation?.openQuestions ?? []).some((x) => x.includes('Known only from references'))).length, [data.catalog])
+  // The wall takes the height left below the tiles (the page does not scroll); what is below the right column runs
+  // across the whole width (the column floats).
+  const startRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = startRef.current
+    if (!el) return
+    const fill = () => {
+      const wall = el.querySelector<HTMLElement>('.wall')
+      if (!wall) return
+      const top = wall.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop
+      wall.style.height = `${Math.max(150, el.clientHeight - top - 18)}px`
+    }
+    fill()
+    const ro = new ResizeObserver(fill)
+    ro.observe(el)
+    return () => ro.disconnect()
+  })
   const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 5), [data.catalog])
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
@@ -215,20 +233,15 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
     )
   }
   return (
-    <div className="start">
-      <div className="start-main">
-        {!q && feat.length > 0 && <FeaturedBanner mods={feat} />}
-        <div className="start-head">
-          <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
-          <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
-          <div className="start-search">{search}</div>
+    <div className="start" ref={startRef}>
+      <header className="start-top">
+        <img className="app-logo" src={appIcon} alt="" />
+        <div className="app-name">
+          <h1 className="fd">{t('WH3 Lewd Mod Manager')}</h1>
+          <p>{t('{mods} lewd mods and {playsets} ready-made playsets for Total War: Warhammer III', { mods: lewdCount, playsets: subjects.reduce((n, x) => n + x.presets.length, 0) })}</p>
         </div>
-        {tier('full')}
-        {tier('story')}
-        {q ? found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>
-          : <div className="wall">{half('faction')}<div className="wall-mid"><i /></div>{half('looks')}</div>}
-      </div>
-      {slaanesh && <LookBanner />}
+        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
+      </header>
       <aside className="start-side">
         {data.exalted && (
           <div className="start-exalted">
@@ -240,7 +253,6 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
             </div>
           </div>
         )}
-        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
         {mine.length > 1 && (
           <section>
             <h3 className="fd">{t('Your playsets')}</h3>
@@ -275,8 +287,20 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           }) : <p className="muted small">{t('No shared setups yet.')}</p>}
         </section>
         <OtherApps />
-        <ForYouSide onAll={() => openPlace({ tab: 'community', 'community.view': 'foryou' })} />
       </aside>
+      <div className="start-main">
+        {!q && feat.length > 0 && <FeaturedBanner mods={feat} />}
+        <div className="start-head">
+          <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
+          <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
+          <div className="start-search">{search}</div>
+        </div>
+        {tier('full')}
+        {tier('story')}
+        {q ? found.length > 0 && <div className="who-grid story found">{found.map((s) => tile(s, t(DEPTH_ONE[s.depth])))}</div>
+          : <div className="wall">{half('faction')}<div className="wall-mid"><i /></div>{half('looks')}</div>}
+      </div>
+      {slaanesh && <LookBanner />}
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}
@@ -302,34 +326,22 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
     const missing = known ? r.entries.filter((e) => !known.has(e.key) && !e.key.startsWith('own:')).length : null
     return { n: r.entries.length, missing }
   }, [data.catalog, data.index, data.scan, preset, profile])
-  const play = () => {
-    sessionStorage.setItem('playNow', profile.id)
-    data.openProfile({ profile: profile.id }, 'order')
-  }
+  const open = () => data.openProfile({ profile: profile.id }, status?.missing ? 'install' : 'order')
+  // A slim line in the page's head: ▶ Play is in the bottom bar on every tab.
   return (
-    <>
-      <div className="cont-card side-cont">
-        <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
-        <div className="tx">
-          <div className="kicker">{t('Continue')}</div>
-          <h2 className="fd">{profile.name}</h2>
-          <div className="facts">
-            {status && <span>{tn(status.n, '{n} mod', '{n} mods')}</span>}
-            {status?.missing === 0 && <span className="ok-text">✓ {t('Everything installed')}</span>}
-            {!!status?.missing && <span className="warn-text">{tn(status.missing, '{n} to install', '{n} to install')}</span>}
-            {used && <span>{usedLabel(used)}</span>}
-          </div>
-        </div>
-        <div className="acts">
-          {status?.missing ? (
-            <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
-          ) : (
-            <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>
-          )}
-          <button className="btn" onClick={() => data.openProfile({ profile: profile.id }, 'order')}>{t('Open playset')}</button>
-        </div>
+    <div className="cont-mini" title={t('Open this playset')} onClick={open}>
+      <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
+      <div className="tx">
+        <small className="kicker">{t('Continue')}</small>
+        <b>{profile.name}</b>
+        <span className="facts">
+          {[status ? tn(status.n, '{n} mod', '{n} mods') : '', used ? usedLabel(used) : ''].filter(Boolean).join(' · ')}
+          {status?.missing === 0 && <span className="ok-text"> · ✓ {t('Everything installed')}</span>}
+          {!!status?.missing && <span className="warn-text"> · {tn(status.missing, '{n} to install', '{n} to install')}</span>}
+        </span>
       </div>
-    </>
+      <button onClick={(e) => { e.stopPropagation(); open() }}>{status?.missing ? t('Install') : t('Open playset')}</button>
+    </div>
   )
 }
 
