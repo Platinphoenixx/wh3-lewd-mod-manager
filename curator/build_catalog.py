@@ -1855,6 +1855,14 @@ def main():
     author_data = load(authors_path) if authors_path.exists() else {}
     pictures_path = CURATOR / "raw" / "author_pictures.json"  # their public profile pictures (fetch_community.py)
     author_data["_pictures"] = load(pictures_path) if pictures_path.exists() else {}
+    # One name per person (manual.json authorAliases: the same Workshop profile, or only case differs).
+    aliases = (load(manual) if manual.exists() else {}).get("authorAliases", {})
+    for m in mods.values():
+        if m.get("authors"):
+            m["authors"] = list(dict.fromkeys(aliases.get(a, a) for a in m["authors"]))
+        for pg in m.get("authorPages") or []:
+            if pg.get("name") in aliases:
+                pg["name"] = aliases[pg["name"]]
     author_list = authors_layer.mark_makers(mods, presets, author_data)
     author_report = []
     authors_layer.apply_author_edits(mods, presets, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
