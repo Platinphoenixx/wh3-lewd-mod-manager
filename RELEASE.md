@@ -27,7 +27,10 @@ release is all it takes for players to hear about it.
 
 ## Notes for 0.5.3
 
-**WH3 Lewd Mod Manager 0.5.3 – scrolling in Mods again. 18+ only.**
+**WH3 Lewd Mod Manager 0.5.3 – Mods with more room. 18+ only.**
+
+- *Mods*: a click on a mod opens its page over the list, so the list gets the whole width. *Details beside the list*
+  (next to the sorting) brings back the column on the right.
 
 Bugfixes:
 - *Mods*: the list of mods, the filters and a mod's details scroll again (since 0.5.0 they could not be scrolled).

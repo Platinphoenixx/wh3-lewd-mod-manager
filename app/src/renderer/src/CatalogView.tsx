@@ -89,6 +89,8 @@ type Content = 'lewd' | 'general'
 const contentOf = (m: Mod): Content => (m.tags.includes('general') ? 'general' : 'lewd')
 const CONTENT_LABEL: Record<Content, string> = { lewd: 'Lewd mods', general: 'General mods' }
 
+const DETAILS_KEY = 'modsDetails'
+
 export function CatalogView() {
   const data = useData()
   const [query, setQuery] = useState('')
@@ -102,6 +104,12 @@ export function CatalogView() {
   const [sort, setSort] = useState<Sort>('updated')
   // The mod shown on the right (a click on a card; the first result until then).
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // A mod opens in the drawer over the list (the default) or, if the player prefers, in a column beside it (per PC).
+  const [beside, setBeside] = useState(() => { try { return localStorage.getItem(DETAILS_KEY) === 'side' } catch { return false } })
+  const setDetails = (side: boolean) => {
+    setBeside(side)
+    try { localStorage.setItem(DETAILS_KEY, side ? 'side' : 'drawer') } catch { /* kept for this session only */ }
+  }
 
   const installed = useMemo(() => (data.scan ? matchInstalled(data.index, data.scan.packs).known : new Map()), [data.scan, data.index])
   const prepared = useMemo(() => {
@@ -147,7 +155,7 @@ export function CatalogView() {
     <div className={`filter-row${on ? ' on' : ''}`} onClick={() => set(!on)}><span>{label}</span><span className="count">{on ? '✓' : ''}</span></div>
   )
   return (
-    <div className="camp mods">
+    <div className={`camp mods${beside ? '' : ' wide'}`}>
       <aside className="roster">
         <div className="roster-head"><h2>{t('Mods')}</h2></div>
         <div className="roster-list">
@@ -171,6 +179,10 @@ export function CatalogView() {
             <option value="updated">{t('Newest')}</option>
             <option value="name">{t('Name')}</option>
           </select>
+          <select value={beside ? 'side' : 'drawer'} onChange={(e) => setDetails(e.target.value === 'side')} title={t('Where a mod opens')}>
+            <option value="drawer">{t('Details over the list')}</option>
+            <option value="side">{t('Details beside the list')}</option>
+          </select>
           <span className="muted small">{t('{a} of {b}', { a: result.length, b: prepared.length })}</span>
           <button className="btn" onClick={() => data.contribute({ type: 'new-mod' })}>{t('Missing a mod?')}</button>
         </div>
@@ -178,7 +190,7 @@ export function CatalogView() {
           {result.map(({ m }) => {
             const isInstalled = installed.has(targetKey({ mod: m.id }))
             return (
-              <article key={m.id} className={`mod-tile${m.id === shownId ? ' on' : ''}`} onClick={() => setSelectedId(m.id)} onDoubleClick={() => data.openMod(m.id)}>
+              <article key={m.id} className={`mod-tile${beside && m.id === shownId ? ' on' : ''}`} onClick={() => (beside ? setSelectedId(m.id) : data.openMod(m.id))}>
                 <div className="im"><ModCover mods={withParents(data.index.mods, m)} placeholder={t(KIND_LABEL[m.kind])} /></div>
                 <div className="tx">
                   <div className="k">
@@ -196,9 +208,11 @@ export function CatalogView() {
         </div>
         {result.length === 0 && <p className="muted pad">{t('No mods match. Try fewer filters or another search.')}</p>}
       </section>
-      <aside className="side mods-side">
-        <div className="pad">{shownId ? <ModDetailBody key={shownId} id={shownId} /> : null}</div>
-      </aside>
+      {beside && (
+        <aside className="side mods-side">
+          <div className="pad">{shownId ? <ModDetailBody key={shownId} id={shownId} /> : null}</div>
+        </aside>
+      )}
     </div>
   )
 }

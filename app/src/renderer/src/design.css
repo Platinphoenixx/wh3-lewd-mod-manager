@@ -316,6 +316,8 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 
 /* ── Mods: filters | tiles | the mod's page ─────────────────────────────────────────── */
 .camp.mods { grid-template-columns: 240px minmax(0, 1fr) 440px; }
+.camp.mods.wide { grid-template-columns: 240px minmax(0, 1fr); }
+.mods-bar > span { white-space: nowrap; }
 .facet2 { margin-bottom: 4px; }
 .filter-row { display: flex; justify-content: space-between; padding: 5px 18px; color: var(--text-2); font-size: 13.5px; cursor: pointer; }
 .filter-row:hover { background: color-mix(in srgb, var(--sel) 60%, transparent); }
