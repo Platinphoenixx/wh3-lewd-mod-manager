@@ -5,6 +5,9 @@ import { resolveProfile, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
 import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
+import { presetForProfile } from '@shared/authors'
+import type { LaunchSnapshot } from '@shared/report'
+import { lastGoodStart, useDbStop } from './dbstopStore'
 import { featured } from '@shared/feed'
 import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
@@ -288,46 +291,77 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   )
 }
 
-/** The playset played last: what it is, whether everything is installed, ▶ PLAY (it opens the playset and starts). */
+/**
+ * The playset played last, with what one wants to know before playing: whether everything is installed, mods that got
+ * a new version and the makers' changes since it was last played, how its last start went and whether the game had a
+ * big update since. A line shows only when it has something to say; ▶ PLAY opens the playset and starts.
+ */
 function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects: Subject[]; used?: string }) {
   const data = useData()
-  const preset = data.catalog.presets.find((p) => p.id === profile.presetId)
+  const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+  const preset = base && presetForProfile(base, profile).preset
+  const pending = base ? presetForProfile(base, profile).pending : []
   const s = subjects.find((x) => x.presets.some((y) => y.id === profile.presetId))
+  const stop = useDbStop(profile.id)
+  const [last, setLast] = useState<LaunchSnapshot | null>(null)
+  useEffect(() => { void window.api.lastLaunch().then((l) => setLast(l?.profile.id === profile.id ? l : null), () => {}) }, [profile.id])
   const status = useMemo(() => {
     if (!preset) return null
     const r = resolveProfile(data.catalog, data.index, preset, profile)
     const known = data.scan ? matchInstalled(data.index, data.scan.packs).known : null
     const missing = known ? r.entries.filter((e) => !known.has(e.key) && !e.key.startsWith('own:')).length : null
-    return { n: r.entries.length, missing }
-  }, [data.catalog, data.index, data.scan, preset, profile])
+    // New versions (on the mod's page or from its maker) since the playset was last started (else last opened).
+    const since = (last ? new Date(last.at).toISOString() : used ?? profile.updatedAt).slice(0, 10)
+    const fresh = r.entries.flatMap((e) => {
+      const m = e.key.startsWith('mod:') ? data.index.mods.get(e.key.slice(4)) : undefined
+      const day = [m?.newVersion?.date ?? '', m?.authorUpdate?.date ?? ''].sort().pop()
+      return m && day && day > since ? [m] : []
+    })
+    return { n: r.entries.length, missing, fresh }
+  }, [data.catalog, data.index, data.scan, preset, profile, used, last])
+  const gameUpdate = (data.catalog.gameUpdates ?? []).find((u) => last && u.date > new Date(last.at).toISOString().slice(0, 10))
   const play = () => {
     sessionStorage.setItem('playNow', profile.id)
     data.openProfile({ profile: profile.id }, 'order')
   }
+  const lines: { icon: string; text: string; tone?: 'ok' | 'warn'; go?: () => void }[] = []
+  if (status?.missing === 0) lines.push({ icon: '✓', text: t('Everything installed'), tone: 'ok' })
+  if (status?.missing) lines.push({ icon: '!', text: tn(status.missing, '{n} mod to install', '{n} mods to install'), tone: 'warn', go: () => data.openProfile({ profile: profile.id }, 'install') })
+  if (status?.fresh.length) {
+    const names = status.fresh.slice(0, 2).map((m) => m.name).join(', ') + (status.fresh.length > 2 ? ' …' : '')
+    lines.push({ icon: '↻', text: tn(status.fresh.length, 'New version: {names}', '{n} new versions: {names}').replace('{names}', names), go: () => data.openProfile({ profile: profile.id }, 'order') })
+  }
+  if (pending.length) lines.push({ icon: '✎', text: t('Updated by its makers on {date}', { date: pending[0].date }), go: () => data.openProfile({ profile: profile.id }, 'order') })
+  if (stop) lines.push({ icon: '!', text: t('The last start stopped while loading'), tone: 'warn', go: () => data.openProfile({ profile: profile.id }, 'order') })
+  else if (last) lines.push({ icon: '▸', text: lastGoodStart(profile.id) ? t('Last start {date}: reached the main menu', { date: new Date(last.at).toISOString().slice(0, 10) }) : t('Last start {date}', { date: new Date(last.at).toISOString().slice(0, 10) }) })
+  if (gameUpdate) lines.push({ icon: '!', text: t('Big game update since: {title}', { title: gameUpdate.title }), tone: 'warn' })
+  // What needs doing first (warnings), then what is new, then how it went.
+  lines.sort((a, b) => Number(b.tone === 'warn') - Number(a.tone === 'warn'))
   return (
-    <>
-      <div className="cont-card side-cont">
-        <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
-        <div className="tx">
-          <div className="kicker">{t('Continue')}</div>
-          <h2 className="fd">{profile.name}</h2>
-          <div className="facts">
-            {status && <span>{tn(status.n, '{n} mod', '{n} mods')}</span>}
-            {status?.missing === 0 && <span className="ok-text">✓ {t('Everything installed')}</span>}
-            {!!status?.missing && <span className="warn-text">{tn(status.missing, '{n} to install', '{n} to install')}</span>}
-            {used && <span>{usedLabel(used)}</span>}
-          </div>
-        </div>
-        <div className="acts">
-          {status?.missing ? (
-            <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
-          ) : (
-            <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>
-          )}
-          <button className="btn" onClick={() => data.openProfile({ profile: profile.id }, 'order')}>{t('Open playset')}</button>
+    <div className="cont-card side-cont">
+      <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
+      <div className="tx">
+        <div className="kicker">{t('Continue')}</div>
+        <h2 className="fd">{profile.name}</h2>
+        <div className="facts">
+          {status && <span>{tn(status.n, '{n} mod', '{n} mods')}</span>}
+          {used && <span>{usedLabel(used)}</span>}
         </div>
       </div>
-    </>
+      <ul className="cont-lines">
+        {lines.map((l, i) => (
+          <li key={i} className={`${l.tone ?? ''}${l.go ? ' link' : ''}`} onClick={l.go} title={l.text}><span className="ic">{l.icon}</span><span>{l.text}</span></li>
+        ))}
+      </ul>
+      <div className="acts">
+        {status?.missing ? (
+          <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
+        ) : (
+          <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>
+        )}
+        <button className="btn" onClick={() => data.openProfile({ profile: profile.id }, 'order')}>{t('Open playset')}</button>
+      </div>
+    </div>
   )
 }
 

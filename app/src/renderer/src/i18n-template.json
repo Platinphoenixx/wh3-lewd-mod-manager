@@ -291,6 +291,9 @@
   "{n} mod to get": [
    "InstallPanel.tsx"
   ],
+  "{n} mod to install": [
+   "Start.tsx"
+  ],
   "{n} mods": [
    "Author.tsx",
    "CommunityView.tsx",
@@ -334,6 +337,9 @@
   "{n} mods to get": [
    "InstallPanel.tsx"
   ],
+  "{n} mods to install": [
+   "Start.tsx"
+  ],
   "{n} mods; in the file, not in the Discord version": [
    "ReportDialog.tsx"
   ],
@@ -372,6 +378,9 @@
   ],
   "{n} new": [
    "Scene.tsx"
+  ],
+  "{n} new versions: {names}": [
+   "Start.tsx"
   ],
   "{n} Nexus downloads": [
    "shared/suggest.ts"
@@ -505,9 +514,6 @@
   ],
   "{n} texts": [
    "ReviewView.tsx"
-  ],
-  "{n} to install": [
-   "Start.tsx"
   ],
   "{n} waiting for review": [
    "App.tsx"
@@ -1049,6 +1055,9 @@
   ],
   "Between installed mods": [
    "InstallView.tsx"
+  ],
+  "Big game update since: {title}": [
+   "Start.tsx"
   ],
   "Blur images": [
    "look.tsx"
@@ -2530,6 +2539,12 @@
   "last looked {when}": [
    "SettingsView.tsx"
   ],
+  "Last start {date}": [
+   "Start.tsx"
+  ],
+  "Last start {date}: reached the main menu": [
+   "Start.tsx"
+  ],
   "Last start {when}: {n} mod scripts loaded.": [
    "InstallView.tsx"
   ],
@@ -3063,6 +3078,9 @@
   ],
   "New version of {name} from its author.": [
    "shared/authors.ts"
+  ],
+  "New version: {names}": [
+   "Start.tsx"
   ],
   "New version…": [
    "Author.tsx"
@@ -4816,6 +4834,9 @@
   "The game's report:": [
    "ProfileEditor.tsx"
   ],
+  "The last start stopped while loading": [
+   "Start.tsx"
+  ],
   "The launch test was done with the old list. “launch-tested” comes back after the next test.": [
    "Author.tsx"
   ],
@@ -5074,6 +5095,9 @@
   ],
   "Updated by its makers": [
    "Author.tsx"
+  ],
+  "Updated by its makers on {date}": [
+   "Start.tsx"
   ],
   "Updated to the newest versions ({n} change)": [
    "ProfilesView.tsx"
