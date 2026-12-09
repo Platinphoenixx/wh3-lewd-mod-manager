@@ -232,7 +232,9 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .ps-title { position: relative; z-index: 2; min-width: 0; flex: 1; }
 .ps-title .kicker { color: var(--accent); }
 .ps-title .profile-name { font-family: var(--fd); font-weight: 700; font-size: 38px; color: var(--text); background: transparent; border: 0; padding: 2px 0; margin: 2px 0 4px; width: 100%; max-width: 760px; outline: none; }
-.ps-title .profile-name:focus { box-shadow: 0 1px 0 var(--accent); }
+.ps-title .profile-name { box-shadow: none; border-radius: 0; cursor: text; }
+.ps-title .profile-name:hover { box-shadow: 0 1px 0 var(--line); }
+.ps-title .profile-name:focus { box-shadow: 0 2px 0 var(--accent); }
 .ps-stats { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--text-2); font-size: 13.5px; }
 .ps-actions { position: absolute; z-index: 3; right: 28px; top: 20px; display: flex; gap: 8px; align-items: center; }
 .ps-tabs { display: flex; gap: 4px; padding: 0 22px; box-shadow: inset 0 -1px 0 var(--edge); margin-bottom: 16px; }
