@@ -964,3 +964,5 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .ts-axis { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .ts-tip { min-height: 18px; margin-top: 4px; font-size: 12.5px; color: var(--text-2); }
 .comm2-body .contrib-sec { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
+.comm2-body .shared-by-you { margin-bottom: 26px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+.comm2-body .shared-by-you .issue { max-width: 900px; }

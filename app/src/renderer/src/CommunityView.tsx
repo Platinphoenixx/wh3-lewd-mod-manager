@@ -32,7 +32,7 @@ export function CommunityView() {
   const data = useData()
   const [stored, setView] = useNavState<View>('community.view', 'foryou')
   // Places saved before the Your contributions tab name its parts.
-  const view: View = stored === 'sent' || stored === 'rules' ? 'contributions' : stored
+  const view: View = stored === 'sent' || stored === 'rules' ? 'contributions' : stored === 'setups' ? 'playsets' : stored
   const [subsOpen, setSubsOpen] = useState(false)
   const [menu, setMenu] = useState(false)
   const [filter, setFilter] = useState<string | null>(null)
@@ -139,7 +139,7 @@ export function CommunityView() {
         {view === 'new' && <><h2 className="fd feed-title">{t('New in the catalog')}</h2><p className="muted feed-lead">{t('In the catalog for less than 30 days, newest first.')}</p>{grid(lists.fresh, 'new')}</>}
         {view === 'updated' && <><h2 className="fd feed-title">{t('Updated')}</h2><p className="muted feed-lead">{t('Changed in the last 30 days, newest first.')}</p>{grid(lists.updated, 'updated')}</>}
         {view === 'favourites' && <><h2 className="fd feed-title">{t('Favourites')}</h2><p className="muted feed-lead">{t('What players recommend (♥), with what they had running for an hour or more when they share statistics.')}</p>{lists.favourites.length ? grid(lists.favourites) : <p className="muted">{t('Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.')}</p>}</>}
-        {view === 'playsets' && <Playsets presets={lists.playsets} />}
+        {view === 'playsets' && <><Activity show={['setups']} /><Playsets presets={lists.playsets} /></>}
         {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><HistoryNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
         {view === 'contributions' && <Activity show={['sent', 'rules']} />}
         {activity.some((a) => a.id === view) && <Activity show={[view as ActivityAt]} />}
@@ -216,11 +216,11 @@ function Activity({ show }: { show: ActivityAt[] }) {
 
   return (
     <div className="activity">
-        {show.includes('setups') && (
-          <section id="your-setups">
-            <h1 className="question">{t('Your shared setups')}</h1>
-            <p className="lead">{t('What players say about the lists you shared. Nobody sees who voted.')}</p>
-            {shared.length === 0 ? <p className="muted">{t('None yet. Played a list that works? Share it from its playset.')}</p> : (
+        {show.includes('setups') && shared.length > 0 && (
+          <section id="your-setups" className="shared-by-you">
+            <h2 className="fd feed-title">{t('Shared by you')}</h2>
+            <p className="muted feed-lead">{t('What players say about the lists you shared. Nobody sees who voted.')}</p>
+            {(
               [...shared].reverse().map((sr) => {
                 const pr = data.catalog.presets.find((x) => x.id === `community-${sr.id}`)
                 const v = pr?.votes
