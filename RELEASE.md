@@ -22,6 +22,38 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.5.0
+
+**WH3 Lewd Mod Manager 0.5.0 – a new look, a start page, and updates that install themselves. 18+ only.**
+
+- **The last version you download by hand:** from now on the app updates itself. A new version downloads in the
+  background and installs when you close the app, or at once with *Restart now* (or a click on the version in the
+  title bar). *Settings → Updates* turns it off. The portable version cannot update itself and keeps the card with the
+  download page.
+- **New design:** dark steel with ember accents, the app's own title bar, the menu at the bottom, and most views in three
+  columns – list, the picked item, details.
+- **Start page:** *Continue* starts the playset you played last with one click. *Who will you play?* shows Full Lewd
+  Campaigns, Lewd Stories, Lewd Factions and Looks & Add-ons, every tile with its own picture; the search finds
+  characters and mods to play with.
+- **Looks:** Slaanesh reworked (silk, the game's Slaanesh mark, the Daemonettes banner), Exalted for mod authors, and three
+  faction looks – Avelorn, Grand Cathay and Parchment – with the faction's mark taken from your game.
+- **Languages:** *Settings → Language* picks a translation players made; *Help translate* lets you translate the app
+  yourself and send it.
+- **Playsets from mod makers:** a setup a mod author shares from the app stands first on the character's page and the
+  start page, in gold with their picture.
+- **Old copies in the data folder** (an old LoversLab pack next to its Workshop version) are found when the game stops on
+  one and before *Play*, with an offer to move them to a backup folder.
+- **Anonymous statistics** (on unless you turn them off): how many players had a list or mod running for an hour without
+  a crash, downloads that broke, Workshop mods the catalog is missing, and how many use the app. No name, no Steam
+  account, no folders, no clicks; numbers only from 5 players on. *Settings → Statistics* shows what was sent and deletes
+  it. Fair share: who turns them off does not see these numbers either.
+
+Windows: not code-signed, so SmartScreen or your browser may warn once (*More info → Run anyway* / *Keep*) – for the
+last time, as later versions install themselves. Linux: the AppImage of the "Potentially Shitty Vibecoded Version"
+(beta) now comes with every release and updates itself too. Make it executable (`chmod +x`, or *Properties → Allow
+executing*) and start it; if the game starts without your mods, please say so on the LoversLab page or Discord and
+include `~/.config/wh3-lewd-mod-manager/launch.log`.
+
 ## Notes for 0.4.2
 
 **WH3 Lewd Mod Manager 0.4.2 – fixes for mod authors. 18+ only.**
