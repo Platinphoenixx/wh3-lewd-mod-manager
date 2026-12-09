@@ -6,8 +6,7 @@ import { sortProfiles, usedLabel } from '@shared/profileSort'
 import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
 import { featured } from '@shared/feed'
-import { FeaturedBanner, ForYouSide } from './Scene'
-import { openPlace } from './nav'
+import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
@@ -275,7 +274,6 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           }) : <p className="muted small">{t('No shared setups yet.')}</p>}
         </section>
         <OtherApps />
-        <ForYouSide onAll={() => openPlace({ tab: 'community', 'community.view': 'foryou' })} />
       </aside>
       {importing && (
         <ImportDialog

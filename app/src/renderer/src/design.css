@@ -909,15 +909,3 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .start-side .cont-card.side-cont .acts { display: grid; grid-template-columns: 1fr 1fr; }
 .start-side .side-cont .acts > button { height: 42px; width: 100%; font-size: 15px; letter-spacing: normal; }
 
-/* The start page's right column: as tall as the page, "For you" takes what is left. */
-.start-side { min-height: 100%; }
-.side-foryou { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.side-head { display: flex; align-items: baseline; }
-.side-head .all { margin-left: auto; }
-.side-list { flex: 1; min-height: 0; overflow: hidden; }
-.side-list .start-row { height: 52px; box-sizing: border-box; }
-.side-list .start-row .pic { overflow: hidden; }
-.side-list .start-row .pic img, .side-list .start-row .pic .placeholder { width: 100%; height: 100%; object-fit: cover; display: grid; place-items: center; }
-.side-list .start-row .tx { min-width: 0; }
-.side-list .start-row b, .side-list .start-row small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.side-list .start-row small { color: var(--muted); font-size: 12px; }
