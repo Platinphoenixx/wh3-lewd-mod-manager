@@ -324,19 +324,30 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
     sessionStorage.setItem('playNow', profile.id)
     data.openProfile({ profile: profile.id }, 'order')
   }
-  const lines: { icon: string; text: string; tone?: 'ok' | 'warn'; go?: () => void }[] = []
-  if (status?.missing === 0) lines.push({ icon: '✓', text: t('Everything installed'), tone: 'ok' })
-  if (status?.missing) lines.push({ icon: '!', text: tn(status.missing, '{n} mod to install', '{n} mods to install'), tone: 'warn', go: () => data.openProfile({ profile: profile.id }, 'install') })
-  if (status?.fresh.length) {
-    const names = status.fresh.slice(0, 2).map((m) => m.name).join(', ') + (status.fresh.length > 2 ? ' …' : '')
-    lines.push({ icon: '↻', text: tn(status.fresh.length, 'New version: {names}', '{n} new versions: {names}').replace('{names}', names), go: () => data.openProfile({ profile: profile.id }, 'order') })
-  }
-  if (pending.length) lines.push({ icon: '✎', text: t('Updated by its makers on {date}', { date: pending[0].date }), go: () => data.openProfile({ profile: profile.id }, 'order') })
-  if (stop) lines.push({ icon: '!', text: t('The last start stopped while loading'), tone: 'warn', go: () => data.openProfile({ profile: profile.id }, 'order') })
-  else if (last) lines.push({ icon: '▸', text: lastGoodStart(profile.id) ? t('Last start {date}: reached the main menu', { date: new Date(last.at).toISOString().slice(0, 10) }) : t('Last start {date}', { date: new Date(last.at).toISOString().slice(0, 10) }) })
-  if (gameUpdate) lines.push({ icon: '!', text: t('Big game update since: {title}', { title: gameUpdate.title }), tone: 'warn' })
-  // What needs doing first (warnings), then what is new, then how it went.
-  lines.sort((a, b) => Number(b.tone === 'warn') - Number(a.tone === 'warn'))
+  // Always the same four lines, each in its good or its warning state, short enough for one line (no "…").
+  const day = (at: number | string) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  const openIt = (step: 'order' | 'install') => () => data.openProfile({ profile: profile.id }, step)
+  const news = (status?.fresh.length ?? 0) + (pending.length ? 1 : 0)
+  const lines: { icon: string; text: string; tone?: 'ok' | 'warn'; go?: () => void; title?: string }[] = [
+    status?.missing
+      ? { icon: '!', text: tn(status.missing, '{n} mod to install', '{n} mods to install'), tone: 'warn', go: openIt('install') }
+      : { icon: '✓', text: t('Everything installed'), tone: 'ok' },
+    news
+      ? {
+          icon: '↻', go: openIt('order'),
+          text: status?.fresh.length && pending.length ? t('New versions and changes by its makers')
+            : status?.fresh.length ? tn(status.fresh.length, '{n} mod has a new version', '{n} mods have a new version')
+            : t('Changed by its makers on {date}', { date: day(pending[0].date) }),
+          title: (status?.fresh ?? []).map((m) => m.name).join(', ')
+        }
+      : { icon: '✓', text: last ? t('No new versions since your last start') : t('No new versions known'), tone: 'ok' },
+    !last ? { icon: '–', text: t('Game updates: checked at its first start') }
+      : gameUpdate ? { icon: '!', text: t('Big game update since your last start'), tone: 'warn', title: gameUpdate.title }
+      : { icon: '✓', text: t('No big game update since your last start'), tone: 'ok' },
+    stop ? { icon: '!', text: t('Last start stopped while loading'), tone: 'warn', go: openIt('order') }
+      : last ? { icon: '▸', text: lastGoodStart(profile.id) ? t('Last start {date}: main menu reached', { date: day(last.at) }) : t('Last start {date}', { date: day(last.at) }) }
+      : { icon: '–', text: t('Not started from the app yet') }
+  ]
   return (
     <div className="cont-card side-cont">
       <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
@@ -350,7 +361,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
       </div>
       <ul className="cont-lines">
         {lines.map((l, i) => (
-          <li key={i} className={`${l.tone ?? ''}${l.go ? ' link' : ''}`} onClick={l.go} title={l.text}><span className="ic">{l.icon}</span><span>{l.text}</span></li>
+          <li key={i} className={`${l.tone ?? ''}${l.go ? ' link' : ''}`} onClick={l.go} title={l.title || undefined}><span className="ic">{l.icon}</span><span>{l.text}</span></li>
         ))}
       </ul>
       <div className="acts">

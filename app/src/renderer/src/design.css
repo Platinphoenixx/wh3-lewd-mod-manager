@@ -912,9 +912,8 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 
 
 /* What Continue has to say before playing: one line each, only when there is something to say. */
-.cont-lines { grid-column: 1 / -1; align-self: stretch; list-style: none; margin: 2px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line-soft); overflow: hidden; display: flex; flex-direction: column; gap: 7px; }
+.cont-lines { grid-column: 1 / -1; align-self: stretch; list-style: none; margin: 2px 0 0; padding: 8px 0 4px; border-top: 1px solid var(--line-soft); display: flex; flex-direction: column; justify-content: space-evenly; gap: 4px; }
 .cont-lines li { display: flex; gap: 10px; align-items: baseline; color: var(--text-2); font-size: 13.5px; line-height: 1.35; min-width: 0; }
-.cont-lines li > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cont-lines li .ic { flex: none; width: 16px; text-align: center; color: var(--muted); font-weight: 700; }
 .cont-lines li.ok .ic, .cont-lines li.ok { color: var(--ok); }
 .cont-lines li.warn .ic { color: var(--warn); }

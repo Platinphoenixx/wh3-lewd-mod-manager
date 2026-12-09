@@ -276,6 +276,9 @@
   "{n} mod changes game data and is older than the last major game update, {date}.": [
    "ProfileEditor.tsx"
   ],
+  "{n} mod has a new version": [
+   "Start.tsx"
+  ],
   "{n} mod in the catalog.": [
    "Author.tsx"
   ],
@@ -321,6 +324,9 @@
   ],
   "{n} mods change game data and are older than the last major game update, {date}.": [
    "ProfileEditor.tsx"
+  ],
+  "{n} mods have a new version": [
+   "Start.tsx"
   ],
   "{n} mods in the catalog.": [
    "Author.tsx"
@@ -378,9 +384,6 @@
   ],
   "{n} new": [
    "Scene.tsx"
-  ],
-  "{n} new versions: {names}": [
-   "Start.tsx"
   ],
   "{n} Nexus downloads": [
    "shared/suggest.ts"
@@ -1056,7 +1059,7 @@
   "Between installed mods": [
    "InstallView.tsx"
   ],
-  "Big game update since: {title}": [
+  "Big game update since your last start": [
    "Start.tsx"
   ],
   "Blur images": [
@@ -1184,6 +1187,9 @@
   ],
   "Change…": [
    "Author.tsx"
+  ],
+  "Changed by its makers on {date}": [
+   "Start.tsx"
   ],
   "Changed in the last 30 days, newest first.": [
    "CommunityView.tsx"
@@ -2036,6 +2042,9 @@
   "Game settings this playset needs": [
    "Hints.tsx"
   ],
+  "Game updates: checked at its first start": [
+   "Start.tsx"
+  ],
   "Game version": [
    "ContributeDialog.tsx",
    "Stats.tsx"
@@ -2542,11 +2551,14 @@
   "Last start {date}": [
    "Start.tsx"
   ],
-  "Last start {date}: reached the main menu": [
+  "Last start {date}: main menu reached": [
    "Start.tsx"
   ],
   "Last start {when}: {n} mod scripts loaded.": [
    "InstallView.tsx"
+  ],
+  "Last start stopped while loading": [
+   "Start.tsx"
   ],
   "Last used": [
    "ProfilesView.tsx"
@@ -3079,11 +3091,11 @@
   "New version of {name} from its author.": [
    "shared/authors.ts"
   ],
-  "New version: {names}": [
-   "Start.tsx"
-  ],
   "New version…": [
    "Author.tsx"
+  ],
+  "New versions and changes by its makers": [
+   "Start.tsx"
   ],
   "New wording of the rule:": [
    "Author.tsx"
@@ -3145,6 +3157,9 @@
   "no base list": [
    "ReviewView.tsx"
   ],
+  "No big game update since your last start": [
+   "Start.tsx"
+  ],
   "No CA launcher or WH3 Mod Manager lists on this PC.": [
    "ImportDialog.tsx"
   ],
@@ -3180,6 +3195,12 @@
   ],
   "No name, no Steam account, no folders, no clicks. Numbers only show from 5 players on.": [
    "App.tsx"
+  ],
+  "No new versions known": [
+   "Start.tsx"
+  ],
+  "No new versions since your last start": [
+   "Start.tsx"
   ],
   "No numbers yet – they come with the daily catalog update.": [
    "Stats.tsx"
@@ -3366,6 +3387,9 @@
   ],
   "not shown (taken out by a maintainer, or the daily update has not run)": [
    "CommunityView.tsx"
+  ],
+  "Not started from the app yet": [
+   "Start.tsx"
   ],
   "Not there?": [
    "ProfileEditor.tsx"
@@ -4834,9 +4858,6 @@
   "The game's report:": [
    "ProfileEditor.tsx"
   ],
-  "The last start stopped while loading": [
-   "Start.tsx"
-  ],
   "The launch test was done with the old list. “launch-tested” comes back after the next test.": [
    "Author.tsx"
   ],
@@ -5095,9 +5116,6 @@
   ],
   "Updated by its makers": [
    "Author.tsx"
-  ],
-  "Updated by its makers on {date}": [
-   "Start.tsx"
   ],
   "Updated to the newest versions ({n} change)": [
    "ProfilesView.tsx"
