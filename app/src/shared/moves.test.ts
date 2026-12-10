@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyMoves, movedKeys, moveTarget } from './moves'
+import { applyMoves, freezeMoves, movedKeys, moveTarget, type Moves } from './moves'
 
 const list = (...keys: string[]) => keys.map((key) => ({ key }))
 const keys = (l: { key: string }[]) => l.map((e) => e.key)
@@ -29,5 +29,15 @@ describe('moves in a load order', () => {
     const rec = ['a', 'b', 'c', 'd']
     expect(movedKeys(['a', 'd', 'b', 'c'], rec, { d: 'b' })).toEqual(['d'])
     expect(movedKeys(rec, rec, { b: 'c' })).toEqual([])
+  })
+
+  it('keeps an earlier move in place when its neighbour moves away', () => {
+    const rec = ['a', 'b', 'c', 'd']
+    // d dragged above b, then b dragged to the bottom: d stays second
+    let moved: Moves = { d: 'b' }
+    const now = applyMoves(list(...rec), moved).map((e) => e.key)
+    const next = now.filter((k) => k !== 'b').concat('b')
+    moved = freezeMoves(next, ['d', 'b'])
+    expect(keys(applyMoves(list(...rec), moved))).toEqual(['a', 'd', 'c', 'b'])
   })
 })

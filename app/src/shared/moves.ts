@@ -38,6 +38,19 @@ export function applyMoves<T extends { key: string }>(entries: T[], moved: Moves
   return list
 }
 
+/**
+ * The moves that keep `list` exactly as it stands: every key of `keys` sits above the entry now below it. Taken after each drag
+ * or put-back, so a mod moved earlier stays where it is when the neighbour it was placed above moves away.
+ */
+export function freezeMoves(list: string[], keys: string[]): Moves {
+  const moves: Moves = {}
+  for (const k of keys) {
+    const i = list.indexOf(k)
+    if (i >= 0) moves[k] = list[i + 1] ?? null
+  }
+  return moves
+}
+
 /** The move that puts `key` at position `to` of `order` (indexes of the list before the move): the key it then sits above. */
 export function moveTarget(order: string[], key: string, to: number): string | null {
   const rest = order.filter((k) => k !== key)

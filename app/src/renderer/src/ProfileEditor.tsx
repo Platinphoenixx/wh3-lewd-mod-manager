@@ -5,7 +5,7 @@ import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@share
 import { activeProfile, baseKeys, candidates, dependentsOf, everythingOn, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
-import { applyMoves, movedKeys, moveTarget } from '@shared/moves'
+import { applyMoves, freezeMoves, movedKeys, moveTarget } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
 import { t as tr, tn } from './i18n'
@@ -276,7 +276,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const doAction = (a: CheckAction) => {
     if (a.type === 'fix') return data.contribute({ type: 'fix', modId: a.key.replace(/^mod:/, '') })
     if (a.type === 'add') return addExtras([a.key])
-    if (a.type === 'move' && a.above && profile.imported) return onChange({ ...profile, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above) } })
+    if (a.type === 'move' && a.above && profile.imported) {
+      const moved = { ...profile.moved }
+      delete moved[a.key] // the list's own order decides again
+      return onChange({ ...profile, moved, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above) } })
+    }
     if (a.type === 'remove') {
       onChange({
         ...profile,
@@ -388,21 +392,26 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Dragging a row keeps it directly above its new lower neighbour (Profile.moved); "Put back" and "Back to the
   // recommended order" drop those places again. An own mod's earlier pin ("auto") stays its own thing.
   const [dragging, setDragging] = useState<string | null>(null)
-  const grabbed = useRef<string | null>(null) // a row only starts to move from its grip
   const [dropAt, setDropAt] = useState<{ key: string; after: boolean } | null>(null)
+  // After each change every moved mod keeps the place it has on screen (freezeMoves), and a mod that now stands where the
+  // app would put it anyway is no move to remember.
+  const settleMoves = (list: string[], keys: string[]) => {
+    const moved = freezeMoves(list, keys)
+    const still = movedKeys(applyMoves(recommendedAll, moved).map((o) => o.key), recommendedAll.map((o) => o.key), moved)
+    return Object.fromEntries(Object.entries(moved).filter(([k]) => still.includes(k)))
+  }
   const dropTo = (key: string, to: number) => {
     const keys = orderAll.map((o) => o.key)
     const target = moveTarget(keys, key, to)
-    const moved = { ...profile.moved, [key]: target }
-    // Dropped where the app would put it anyway: no move to remember.
-    const rec = recommendedAll.map((o) => o.key)
-    if (movedKeys(applyMoves(orderAll, moved).map((o) => o.key), rec, moved).indexOf(key) < 0) delete moved[key]
-    onChange({ ...profile, moved })
+    const list = keys.filter((k) => k !== key)
+    list.splice(target === null ? list.length : list.indexOf(target), 0, key)
+    onChange({ ...profile, moved: settleMoves(list, [...new Set([...movedNow, key])]) })
   }
   const putBack = (key: string) => {
-    const moved = { ...profile.moved }
-    delete moved[key]
-    onChange({ ...profile, moved })
+    const others = movedNow.filter((k) => k !== key)
+    // Its place in the recommended order, everyone else where they stand now.
+    const list = applyMoves(recommendedAll, freezeMoves(orderAll.map((o) => o.key).filter((k) => k !== key), others)).map((o) => o.key)
+    onChange({ ...profile, moved: settleMoves(list, others) })
   }
   const recommendedPlace = (key: string) => {
     const i = recommendedAll.findIndex((o) => o.key === key)
@@ -943,13 +952,6 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 const drop = dropAt?.key === o.key && dragging && dragging !== o.key ? (dropAt.after ? ' drop-after' : ' drop-before') : ''
                 return (
                   <tr key={o.key} className={`${!on ? 'off' : isInstalled ? 'state-installed' : 'state-missing'}${ask ? ' ask' : ''}${on && stopOn && dbStop?.key === o.key ? ' stopped' : ''}${picked === o.key ? ' picked' : ''}${dragging === o.key ? ' dragging' : ''}${drop}`}
-                    draggable
-                    onDragStart={(ev) => {
-                      if (grabbed.current !== o.key) { ev.preventDefault(); return }
-                      ev.dataTransfer.effectAllowed = 'move'
-                      ev.dataTransfer.setData('text/plain', o.key)
-                      setDragging(o.key)
-                    }}
                     onDragOver={(ev) => {
                       if (!dragging) return
                       ev.preventDefault()
@@ -960,12 +962,20 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                     onDrop={(ev) => {
                       ev.preventDefault()
                       if (dragging && dropAt && dragging !== dropAt.key) dropTo(dragging, orderAll.findIndex((x) => x.key === dropAt.key) + (dropAt.after ? 1 : 0))
-                      grabbed.current = null; setDragging(null); setDropAt(null)
+                      setDragging(null); setDropAt(null)
                     }}
-                    onDragEnd={() => { grabbed.current = null; setDragging(null); setDropAt(null) }}
                     onClick={(ev) => { if (!(ev.target as HTMLElement).closest('button, a, select')) setPicked(o.key) }}>
                     <td className="sw">
-                      <span className="grip" title={tr('Drag to move')} onMouseDown={() => { grabbed.current = o.key }} onMouseUp={() => { grabbed.current = null }}>⠿</span>
+                      <span className="grip" title={tr('Drag to move')} draggable
+                        onDragStart={(ev) => {
+                          const row = (ev.currentTarget as HTMLElement).closest('tr')
+                          if (row) ev.dataTransfer.setDragImage(row, 30, row.offsetHeight / 2)
+                          ev.dataTransfer.effectAllowed = 'move'
+                          ev.dataTransfer.setData('text/plain', o.key)
+                          setDragging(o.key)
+                          setPicked(o.key)
+                        }}
+                        onDragEnd={() => { setDragging(null); setDropAt(null) }}>⠿</span>
                       <button className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on}
                         title={on ? tr('Loaded. Switch off to leave it out of the game.') : e?.origin === 'dependency' ? tr('Comes with {name} and is switched on with it', { name: e.requiredBy ?? '' }) : tr('Switched off, not loaded')}
                         onClick={() => switchOne(o.key)} />
