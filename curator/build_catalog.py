@@ -1929,6 +1929,21 @@ def main():
         # Anonymous statistics (fetch_community.py, numbers from 5 players on): shown to players who share them.
         **({"stats": load(CURATOR / "raw" / "stats.json")} if (CURATOR / "raw" / "stats.json").exists() else {}),
     }
+    # manual.json linkReplacements: links that died where they are quoted (a Discord invite the mod pages still name) point
+    # at what works now, everywhere in the catalog.
+    swaps = {k: v for k, v in man.get("linkReplacements", {}).items() if not k.startswith("_")}
+    if swaps:
+        def swap(x):
+            if isinstance(x, str):
+                for old, new in swaps.items():
+                    x = x.replace(old, new)
+                return x
+            if isinstance(x, list):
+                return [swap(v) for v in x]
+            if isinstance(x, dict):
+                return {k: swap(v) for k, v in x.items()}
+            return x
+        catalog = swap(catalog)
     # Only a real content change gets a new timestamp: otherwise every scheduled build would commit a
     # "new" catalog and every app would download it again.
     previous = load(OUT) if OUT.exists() else None

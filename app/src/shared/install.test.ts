@@ -249,7 +249,7 @@ describe('a mod installed in part', () => {
 
 describe('Discord posts', () => {
   it('names the server of a post and how to join it', () => {
-    expect(discordServerOf('https://discord.com/channels/965342581745668136/1004257551283662848/1437802218748379136')?.invite).toBe('https://discord.com/invite/lazyicarus')
+    expect(discordServerOf('https://discord.com/channels/965342581745668136/1004257551283662848/1437802218748379136')?.invite).toBe('https://discord.gg/W4qkrNwUMk')
     expect(discordServerOf('https://discord.com/channels/1/2/3')).toBeNull()
   })
 })

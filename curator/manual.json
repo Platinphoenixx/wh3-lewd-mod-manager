@@ -1,4 +1,10 @@
 {
+  "linkReplacements": {
+    "_comment": "Links that died where they are quoted (mod pages still name them): replaced everywhere in the catalog (build_catalog.py). Checked with Discord's public invite lookup on 2026-12-11: the vanity invite 'lazyicarus' is gone, W4qkrNwUMk is LazyIcarus's Hub and does not expire.",
+    "https://discord.com/invite/lazyicarus": "https://discord.gg/W4qkrNwUMk",
+    "https://discord.gg/lazyicarus": "https://discord.gg/W4qkrNwUMk",
+    " (also discord.com/invite/lazyicarus)": ""
+  },
   "characterTips": {
     "_comment": "A hint for every list that plays the character and has the target mod (templates, guides, shared setups): shown as 'Good to know' on the character's page and in Play's review (build_catalog.py character_tips).",
     "Miao Ying": [

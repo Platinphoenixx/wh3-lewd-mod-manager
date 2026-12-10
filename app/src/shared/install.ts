@@ -9,9 +9,10 @@ export type InstallSource =
   | { kind: 'discord'; url: string }
   | { kind: 'manual'; url?: string }
 
-/** Discord servers that hold posts the catalog links to, with their public invites (from the mods' own pages). */
+/** Discord servers that hold posts the catalog links to, with a public invite that does not expire (checked 2026-12-11; the
+ * vanity link discord.com/invite/lazyicarus some mod pages name is gone). */
 const DISCORD_SERVERS: Record<string, { name: string; invite: string }> = {
-  '965342581745668136': { name: "LazyIcarus's Hub", invite: 'https://discord.com/invite/lazyicarus' }
+  '965342581745668136': { name: "LazyIcarus's Hub", invite: 'https://discord.gg/W4qkrNwUMk' }
 }
 
 /** Discord opens a post only for members of its server: the server of a post link and how to join it, when known. */
