@@ -80,10 +80,13 @@ community contributions. App UI and catalog texts are English.
     an entry that names no pack is shared with the mod's own packs; the build repairs setups app 0.1.0 shared with the mod's name).
     After a game session of 20 minutes or more, one card per profile and day asks "Did it work?" (`App.tsx`, relay `/vote`).
     A profile Play makes from a shared setup counts once per install (relay `/use` → `raw/uses.json` → `Preset.uses`, "N players
-    use it"). Community → Your activity → "Your shared setups" lists what this install shared (`userData/shared-setups.json`) with its votes, the
+    use it"). Community → Playsets → "Shared by you" (only once something was shared) lists what this install shared (`userData/shared-setups.json`) with its votes, the
     reasons it did not work (`votes.reasons`), its users and whether a maintainer corrected it (`community.corrected`); "Edit your
-    notes…" changes its name and words (relay `/setup/edit`, only from the install that shared it). "Sent contributions" shows
-    what became of each (its GitHub issue, read without a token at most daily, `main/contribStatus.ts`) and of flagged rules.
+    notes…" changes its name and words (relay `/setup/edit`, only from the install that shared it). Community → Your contributions shows
+    what became of each sent contribution (its GitHub issue, read without a token at most daily, `main/contribStatus.ts`), of flagged
+    rules, and the player's own rules. Sharing asks for "Your name" (shown as "by …", localStorage `shareName`; a maker's name comes
+    by itself, `sharedBy`) and what it is "Based on": its template, another one, or nothing – a list of its own for a character or
+    theme the player picks.
     At start `newsFor` (`shared/community.ts`, tested) turns what changed since last time (`userData/news-seen.json`) into a few
     "News" cards: a setup now in Play, more players saying it worked or using it, a contribution added or not, a flag decided.
     "Play with a mod…" (`PlayWith.tsx` + `src/shared/playwith.ts`, tested): a search by name or Steam/LoversLab/Nexus link;
@@ -121,8 +124,10 @@ community contributions. App UI and catalog texts are English.
     the script log written during it and no real script failure; after "It worked" when "Did it work?" is asked for that game.
   - Community, the scene's showcase (0.6, `renderer/src/CommunityView.tsx`, `renderer/src/Scene.tsx`, `src/shared/feed.ts` tested,
     `curator/scene.py`; mocks/cn1–cn3, mocks/community-konzept.md): full width, tabs For you · Featured · New · Updated ·
-    Favourites · Playsets; ★ Subscriptions, Your activity ▾ (shared setups, sent contributions, own rules, the app in numbers)
-    and Suggest a mod. Featured as a magazine (one big, two beside it) and on the start page as a banner between Continue and
+    Favourites · Playsets · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
+    per week from `Catalog.stats.daily`); ★ Subscriptions and Suggest a mod. In the Parchment look ♥ is a wax seal with the Empire's
+    mark. The start page's right column holds Continue with four lines that are always filled (installed, new versions and makers'
+    changes, a game update since the last start, the last start). Featured as a magazine (one big, two beside it) and on the start page as a banner between Continue and
     "Who will you play?" (it changes every 8 s; the tiles are flatter so nothing scrolls). The build (`scene.py`) keeps
     `raw/first_seen.json` (the day each mod came into the catalog and the day a new version – LoversLab, Nexus or its maker's
     "New version…", not Workshop updates – was first seen; filled once from the git history with `python scene.py backfill`) →
@@ -263,6 +268,11 @@ community contributions. App UI and catalog texts are English.
     off (dimmed, not loaded, not installed). A template mod switched off goes to `Profile.removed`, an added or own mod to
     `Profile.off` (`activeProfile`/`everythingOn` in `profile.ts`); a requirement goes off and on with the mods that need it.
     Switching off what loaded mods need asks first and names them (`dependentsOf`, tested): "Switch both off" / "Keep it on".
+    Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png): `Profile.moved` keeps
+    the key it now sits above (`applyMoves` in `src/shared/moves.ts`, tested; a switched-off target counts by its place in the full
+    list), on top of the recommended order; the launch list, the Check tab and a shared setup use it. The row reads "Moved by you",
+    the side column says where the app would put it with "↺ Put back"; above the list "N mods moved by you", "↺ Back to the
+    recommended order" and "Share this order…" (a load-order rule against the neighbour it passed, prefilled, not applied locally).
   - `src/shared/profile.ts` profile builder: options per template, dependencies, conflicts,
     alternatives (exclusiveGroup), load order (tested; added mods are placed one by one and then moved until every
     load-order rule between two entries holds, whoever declares it, and an added submod/patch/translation beats what it

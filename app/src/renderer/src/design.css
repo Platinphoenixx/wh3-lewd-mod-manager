@@ -270,12 +270,23 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .order-side .kv2 { display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; font-size: 13px; margin-bottom: 14px; }
 .order-side .kv2 span:nth-child(odd) { color: var(--muted); }
 .order-side .kv2 .file { overflow-wrap: anywhere; color: var(--text-2); }
-.order-side .btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.order-side .btns .btn { padding: 7px 12px; font-size: 13px; }
+.order-side .by a { color: var(--accent-2); cursor: pointer; white-space: nowrap; }
+/* one row of buttons: they share the column's width and never wrap */
+.order-side .btns { display: flex; flex-wrap: nowrap; gap: 6px; }
+.order-side .btns .btn { flex: 1 1 auto; padding: 7px 8px; font-size: 13px; white-space: nowrap; min-width: 0; }
 /* the switch in the list, in the look's colour */
 .switch.on { background: var(--prim) !important; box-shadow: 0 0 10px var(--glow); }
 .order-layout table.entries { table-layout: fixed; }
-.order-layout table.entries td.sw { width: 46px; }
+.order-layout table.entries td.sw { width: 66px; white-space: nowrap; }
+/* drag and drop: a grip per row, the dragged row fades, a line shows where it lands */
+.order-layout .grip { display: inline-block; width: 14px; margin-right: 6px; color: var(--muted); opacity: .5; cursor: grab; font-size: 16px; line-height: 1; vertical-align: middle; user-select: none; }
+.order-layout tr:hover .grip { opacity: 1; color: var(--text); }
+.order-layout tr.dragging { opacity: .35; }
+.order-layout tr.drop-before td { box-shadow: inset 0 3px 0 var(--prim); }
+.order-layout tr.drop-after td { box-shadow: inset 0 -3px 0 var(--prim); }
+.order-summary .moved-bar { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.order-summary .moved-count { color: var(--accent-2); margin-right: 4px; }
+.order-summary .moved-bar .btn { padding: 6px 14px; margin: 0; }
 .order-layout table.entries td.num { width: 32px; }
 .order-layout table.entries td.thumb { width: 54px; }
 .order-layout table.entries td:nth-child(5) { width: 128px; }

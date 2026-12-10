@@ -300,6 +300,9 @@
   "{n} mod is not installed yet.": [
    "ProfileEditor.tsx"
   ],
+  "{n} mod moved by you": [
+   "ProfileEditor.tsx"
+  ],
   "{n} mod of this playset is not fully installed:": [
    "ProfileEditor.tsx"
   ],
@@ -345,6 +348,9 @@
   ],
   "{n} mods in the catalog.": [
    "Author.tsx"
+  ],
+  "{n} mods moved by you": [
+   "ProfileEditor.tsx"
   ],
   "{n} mods of this playset are not fully installed:": [
    "ProfileEditor.tsx"
@@ -1005,7 +1011,8 @@
   "Assets": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "at least {level}": [
    "Author.tsx"
@@ -1037,6 +1044,12 @@
   "Back": [
    "PlayView.tsx",
    "Translate.tsx"
+  ],
+  "Back to the place the app recommends": [
+   "ProfileEditor.tsx"
+  ],
+  "Back to the recommended order": [
+   "ProfileEditor.tsx"
   ],
   "Back to the start": [
    "PageGuard.tsx"
@@ -1168,7 +1181,8 @@
   "Campaign": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "campaigns": [
    "shared/feed.ts"
@@ -1353,7 +1367,8 @@
   "Collection": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Colours and pictures": [
    "SettingsView.tsx"
@@ -1600,9 +1615,6 @@
    "Notices.tsx",
    "Scene.tsx"
   ],
-  "Down": [
-   "ProfileEditor.tsx"
-  ],
   "Download": [
    "Hints.tsx",
    "InstallPanel.tsx",
@@ -1651,6 +1663,9 @@
   ],
   "Drag a playset to move it.": [
    "ProfilesView.tsx"
+  ],
+  "Drag to move": [
+   "ProfileEditor.tsx"
   ],
   "Drop .pack, .7z, .zip or .rar files on this window, or:": [
    "OwnMods.tsx"
@@ -1935,7 +1950,8 @@
   "Framework": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Frameworks": [
    "Stats.tsx"
@@ -2983,9 +2999,6 @@
   "mostly with {list}": [
    "Stats.tsx"
   ],
-  "Move down (lower priority)": [
-   "ProfileEditor.tsx"
-  ],
   "Move it (saves disk space; an archive moves only when the playset uses all of it)": [
    "SettingsView.tsx"
   ],
@@ -3005,15 +3018,21 @@
   "Move to a backup folder and play": [
    "ProfileEditor.tsx"
   ],
-  "Move up (higher priority)": [
-   "ProfileEditor.tsx"
-  ],
   "Moved {n} pack to:": [
    "InstallView.tsx",
    "ProfileEditor.tsx"
   ],
   "Moved {n} packs to:": [
    "InstallView.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Moved by you": [
+   "ProfileEditor.tsx"
+  ],
+  "Moved by you – recommended is {n}, at the top": [
+   "ProfileEditor.tsx"
+  ],
+  "Moved by you – recommended is {n}, below {name}": [
    "ProfileEditor.tsx"
   ],
   "must load above": [
@@ -3840,7 +3859,8 @@
   "Patch": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Patches": [
    "Stats.tsx"
@@ -4018,7 +4038,8 @@
   "Progression": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Progressions": [
    "Stats.tsx"
@@ -4028,6 +4049,9 @@
   ],
   "Publish it as usual, then tell the app here. Players who have it in a profile get a short note.": [
    "Author.tsx"
+  ],
+  "Put back": [
+   "ProfileEditor.tsx"
   ],
   "Put the code in your Steam profile’s summary or in the description of one of your public Workshop items.": [
    "Author.tsx"
@@ -4218,7 +4242,8 @@
   "Reskin": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "reskins": [
    "shared/feed.ts"
@@ -4481,6 +4506,9 @@
   "Share the link to your fix or patched version. Once a maintainer checks it, everyone sees it here.": [
    "PlayWith.tsx"
   ],
+  "Share this order…": [
+   "ProfileEditor.tsx"
+  ],
   "Share this setup": [
    "ShareDialog.tsx"
   ],
@@ -4724,7 +4752,8 @@
   "Submod": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Submods": [
    "Stats.tsx"
@@ -5164,6 +5193,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileEditor.tsx",
    "ReviewView.tsx"
   ],
   "translations": [
@@ -5211,7 +5241,8 @@
   "Units": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Units, lords and heroes": [
    "Stats.tsx"
@@ -5234,9 +5265,6 @@
   ],
   "unverified": [
    "CatalogView.tsx",
-   "ProfileEditor.tsx"
-  ],
-  "Up": [
    "ProfileEditor.tsx"
   ],
   "up to {n}": [
@@ -5313,7 +5341,8 @@
   "Utility": [
    "CatalogView.tsx",
    "ContributeDialog.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ProfileEditor.tsx"
   ],
   "Version": [
    "InstallView.tsx",

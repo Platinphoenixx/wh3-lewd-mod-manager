@@ -10,6 +10,8 @@ export interface ContributeRequest {
   modId?: string
   /** Form fields filled in advance (e.g. what the app knows about an own mod). */
   prefill?: Record<string, string>
+  /** Whether "Use this rule in my app now" starts ticked (default yes; not when the playset already has the order). */
+  applyLocally?: boolean
 }
 
 const RULE_KINDS: { value: UserRule['kind']; label: string }[] = [
@@ -51,7 +53,7 @@ export function ContributeDialog({ req, onClose }: { req: ContributeRequest; onC
   const data = useData()
   const mod: Mod | undefined = req.modId ? data.index.mods.get(req.modId) : undefined
   const [f, setF] = useState<Record<string, string>>({ verdict: 'works', ruleKind: 'requires', far: 'Played 20+ turns', gameVersion: data.scan?.gameVersion ?? '', ...req.prefill })
-  const [applyLocally, setApplyLocally] = useState(true)
+  const [applyLocally, setApplyLocally] = useState(req.applyLocally ?? true)
   const [done, setDone] = useState<string | null>(null)
   const set = (k: string) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
 

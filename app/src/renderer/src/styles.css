@@ -563,6 +563,7 @@ table.entries tr.ask td { background: var(--panel-2); }
 .ask-line { margin-top: 6px; color: var(--warn); }
 .ask-line button { margin: 0 0 0 8px; font-size: 12px; padding: 2px 8px; }
 .order-summary { display: flex; gap: 14px; align-items: baseline; margin: 6px 0 2px; }
+.order-summary:has(.moved-bar) { align-items: center; margin: 10px 0 12px; }
 .order-summary b { font-weight: 600; }
 /* the maintainer's other apps: a small banner on Play, can be hidden */
 .other-apps { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }

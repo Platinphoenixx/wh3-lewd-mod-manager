@@ -1,6 +1,7 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { isOwnKey } from './own'
+import { applyMoves } from './moves'
 import { baseKeys, candidates, conflictsIn, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
 import { say, sayN } from './text'
@@ -462,7 +463,7 @@ export interface SharedSetup {
 }
 
 export function setupFromProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'playAs'>,
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'playAs' | 'moved'>,
   words: Pick<SharedSetup, 'name' | 'shownAs' | 'far' | 'notes' | 'game' | 'catalog'>
 ): SharedSetup {
   const entries: SharedSetup['entries'] = []
@@ -470,7 +471,8 @@ export function setupFromProfile(
   // Own mods (packs the catalog does not know) are placed by the editor, not by resolveProfile: taken from the extras.
   const ownName = (key: string) => (key.startsWith('steamId:') ? `Workshop item ${key.slice(8)}` : key.slice(key.indexOf(':') + 1))
   for (const k of profile.extras.filter(isOwnKey)) own.push(ownName(k))
-  for (const e of resolveProfile(catalog, index, preset, profile).entries) {
+  // The list as the player plays it: mods they dragged elsewhere stand where they put them.
+  for (const e of applyMoves(resolveProfile(catalog, index, preset, profile).entries, profile.moved)) {
     const [kind, id] = [e.key.slice(0, e.key.indexOf(':')), e.key.slice(e.key.indexOf(':') + 1)]
     if (kind !== 'mod' && kind !== 'external') {
       if (!own.includes(ownName(e.key))) own.push(ownName(e.key))
