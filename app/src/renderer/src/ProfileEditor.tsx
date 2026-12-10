@@ -9,6 +9,7 @@ import { applyMoves, freezeMoves, movedKeys, moveTarget } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
 import { t as tr, tn } from './i18n'
+import { playNow, PLAY_NOW_EVENT } from './playnow'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
@@ -21,7 +22,7 @@ import { PlaysetChanged } from './Author'
 import { lastMajorUpdate, olderThanGame } from '@shared/health'
 import { buildReport, errorSignature, type LaunchSnapshot } from '@shared/report'
 import { dbStopLine, tableLabel } from '@shared/dbstop'
-import { clearDbStop, saveDbStop, useDbStop } from './dbstopStore'
+import { clearDbStop, saveDbStop, useDbStop, saveLastStart } from './dbstopStore'
 import { ideaGroups, isPickOne, suggestForProfile, type Suggestion } from '@shared/suggest'
 import { DecideChoices, SuggestedMods } from './Suggestions'
 import { ShareDialog } from './ShareDialog'
@@ -576,7 +577,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const r = await window.api.backupPacks(paths)
     data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : tr('Nothing was moved.') })
     // The game's folder is read again; ▶ Play starts once it has been (the effect below).
-    if (andPlay && r.moved.length) { sessionStorage.setItem('playNow', profile.id); sessionStorage.setItem('playNowMoved', JSON.stringify(r.moved)) }
+    if (andPlay && r.moved.length) playNow(profile.id, r.moved)
     data.rescan()
   }
   const play = async (anyway = false) => {
@@ -619,9 +620,17 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       removed: profile.removed.map((k) => nameOf(data.catalog, data.index, k))
     }
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot)
+    if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.message })
   }
-  // ▶ Play on the start page opens this playset and starts it here, once, when the game's folder has been read.
+  // ▶ Play on the start page or in the bottom bar opens this playset and starts it here, once, when the game's folder has
+  // been read; the event reaches this editor when it is already open.
+  const [playAsked, setPlayAsked] = useState(0)
+  useEffect(() => {
+    const on = () => setPlayAsked((n) => n + 1)
+    window.addEventListener(PLAY_NOW_EVENT, on)
+    return () => window.removeEventListener(PLAY_NOW_EVENT, on)
+  }, [])
   useEffect(() => {
     if (sessionStorage.getItem('playNow') !== profile.id || !data.scan) return
     // After old copies were moved away, the start waits until the game's folder has been read again without them.
@@ -631,7 +640,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     sessionStorage.removeItem('playNow')
     void play()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile.id, data.scan])
+  }, [profile.id, data.scan, playAsked])
   // The last start of this profile stopped while the game loaded its database (App.tsx reads the game's report):
   // a banner over the load order and the mod's row marked while it is still on (mocks/e2_crash_list.png).
   const dbStop = useDbStop(profile.id)

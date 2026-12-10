@@ -127,14 +127,18 @@ community contributions. App UI and catalog texts are English.
     Favourites · Playsets · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
     per week from `Catalog.stats.daily`); ★ Subscriptions and Suggest a mod. In the Parchment look ♥ is a wax seal with the Empire's
     mark. The start page's right column holds Continue with four lines that are always filled (installed, new versions and makers'
-    changes, a game update since the last start, the last start). Featured as a magazine (one big, two beside it) and on the start page as a banner between Continue and
+    changes, a game update since the last start, the last start: `lastStart:<profile>` in localStorage, written by ▶ Play and when
+    the game closes, `dbstopStore.ts`). ▶ Play outside the editor goes through `playnow.ts` (sessionStorage `playNow` plus an event,
+    so an editor that is already open starts too). Featured as a magazine (one big, two beside it) and on the start page as a banner between Continue and
     "Who will you play?" (it changes every 8 s; the tiles are flatter so nothing scrolls). The build (`scene.py`) keeps
     `raw/first_seen.json` (the day each mod came into the catalog and the day a new version – LoversLab, Nexus or its maker's
-    "New version…", not Workshop updates – was first seen; filled once from the git history with `python scene.py backfill`) →
+    "New version…", not Workshop updates – was first seen: a version no page of the mod named before, `versions` keeps them; filled once from the git history with `python scene.py backfill`) →
     `Mod.added`, `Mod.newVersion`; `Catalog.scene` lists lewd modders by reach (Workshop subscribers, LoversLab and Nexus
     downloads), the 12 most reached and every Exalted author are `big`; a big name's new lewd mod is featured 21 days, a new
-    version 14 (`Mod.featured`), a maintainer's pick (manual.json `featured`: mod, text, until) comes first. ♥ Recommend (one
-    per install and mod, relay `/mod/vote`, also with statistics off) → `raw/mod_votes.json` → `Mod.hearts`; Favourites rank
+    version 14 (`Mod.featured`), a maintainer's pick (manual.json `featured`: mod, text, since, until; without until it stays) comes first. The app
+    downloads the catalog from main, so these fields reach players only once the catalog with them is on main. ♥ Recommend (one
+    per install and mod, relay `/mod/vote` – keyed by the install's hash, so "Delete my data" takes them away, and a repeated
+    heart costs no KV write –, also with statistics off) → `raw/mod_votes.json` → `Mod.hearts`; Favourites rank
     by hearts (few count for less) plus the "1 h+ without a crash" numbers when statistics are on. Subscriptions to authors
     (by their Exalted id or name), factions, characters and themes (reskins, campaigns, translations) stay on this PC
     (localStorage `subscriptions`; ★ Subscribe on mod, author, creator and character pages; the dialog suggests the
@@ -142,7 +146,7 @@ community contributions. App UI and catalog texts are English.
     each new mod or version once (`subscriptionNews`, `subNewsSeen`; what a subscription already had when taken out is only
     remembered). "For you" ranks featured, new, updated and favourites by the player's subscriptions, characters,
     factions, the mods their playsets build on and the authors they use (`forYou`), each card saying why; "Not for me"
-    (localStorage `notForMe`) hides one. Nothing of the ranking leaves the PC.
+    (localStorage `notForMe`) hides one ("N hidden – show them again" brings them back). Nothing of the ranking leaves the PC.
   - Anonymous statistics (`src/shared/stats.ts`, `src/main/stats.ts`, `renderer/src/Stats.tsx`, `relay/stats.js`, tested;
     mocks/stats1–7): on unless the player turns them off (`Settings.stats`; a card once after the update, localStorage
     `statsTold`, "Learn more" → Settings → Statistics). Once a day (`stats-last.json`) the app sends that it was used (app

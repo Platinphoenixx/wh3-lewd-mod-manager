@@ -26,7 +26,9 @@ const EVENT = 'scene-store'
 function read<T>(key: string, fallback: T): T {
   try {
     const v = localStorage.getItem(key)
-    return v ? (JSON.parse(v) as T) : fallback
+    const p: unknown = v ? JSON.parse(v) : fallback
+    // Only a value of the same shape counts (a list stays a list, a map a map): anything else is as if nothing was kept.
+    return p !== null && typeof p === typeof fallback && Array.isArray(p) === Array.isArray(fallback) ? (p as T) : fallback
   } catch {
     return fallback
   }
@@ -53,7 +55,7 @@ export function useSubscriptions() {
 }
 export function useNotForMe() {
   const [ids, setIds] = useStored<string[]>('notForMe', [])
-  return { ids: new Set(ids), hide: (id: string) => setIds([...new Set([...ids, id])]), undo: (id: string) => setIds(ids.filter((x) => x !== id)) }
+  return { ids: new Set(ids), hide: (id: string) => setIds([...new Set([...ids, id])]), clear: () => setIds([]) }
 }
 
 /** ♥ Recommend: the player's hearts, with the count the catalog had when they gave one (it reaches the catalog a day
@@ -71,7 +73,11 @@ export function useHeart(mod: Mod) {
     setMine(next)
     const r = await window.api.modVote({ mod: mod.id, on: !on }).catch(() => ({ ok: false, message: t('Not sent – no connection.') }))
     if (!r.ok) {
-      setMine(mine)
+      // Only this heart goes back; one given to another mod meanwhile stays.
+      const now = read<Record<string, number>>('myHearts', {})
+      if (on) now[mod.id] = mine[mod.id]
+      else delete now[mod.id]
+      setMine(now)
       data.notify({ kind: 'error', text: r.message })
     }
   }
@@ -160,8 +166,8 @@ export function FeedCard({ mod, why, reason, topic, onHide }: { mod: Mod; why?: 
 const KIND: Record<string, string> = { framework: 'framework', campaign: 'campaign', progression: 'progression', reskin: 'reskin', units: 'units', submod: 'submod', patch: 'patch', translation: 'translation', assets: 'assets', utility: 'utility', collection: 'collection' }
 
 /** A row of cards with a title and "All ›". */
-export function CardRow({ title, items, all, extra, reasonAsTopic, allLabel }: { title: string; items: FeedItem[] | Mod[]; all?(): void; extra?: React.ReactNode; reasonAsTopic?: boolean; allLabel?: string }) {
-  if (!items.length) return null
+export function CardRow({ title, items, all, extra, reasonAsTopic, allLabel, empty }: { title: string; items: FeedItem[] | Mod[]; all?(): void; extra?: React.ReactNode; reasonAsTopic?: boolean; allLabel?: string; empty?: React.ReactNode }) {
+  if (!items.length && !empty) return null
   return (
     <section className="feed-row">
       <div className="feed-row-head">
@@ -169,6 +175,7 @@ export function CardRow({ title, items, all, extra, reasonAsTopic, allLabel }: {
         {extra}
         {all && <a className="all" onClick={all}>{allLabel ?? t('All')} ›</a>}
       </div>
+      {!items.length && <p className="muted small">{empty}</p>}
       <div className="feed-cards">
         {items.slice(0, 5).map((x) => ('mod' in x
           ? <FeedCard key={x.mod.id} mod={x.mod} why={x.why} {...(reasonAsTopic ? { topic: x.reasons[0] } : { reason: x.reasons[0] })} />
@@ -195,7 +202,7 @@ export function FeaturedMagazine({ mods }: { mods: Mod[] }) {
           <p className="by">{author && <>{t('by')} <CreatorLink name={author} /></>}{main.updated ? ` · ${t('updated {date}', { date: main.updated.slice(0, 10) })}` : ''}</p>
           <p className="sum">{main.featured?.text ?? main.summary}</p>
           <div className="mag-actions" onClick={(e) => e.stopPropagation()}>
-            <AddToProfile mod={main} primary />
+            <AddToProfile key={main.id} mod={main} primary float />
             <button onClick={() => data.openMod(main.id)}>{t('Details')}</button>
             {author && <SubscribeButton sub={authorSub(a ? a.name : author, a?.id)} label />}
           </div>
@@ -223,12 +230,13 @@ export function FeaturedBanner({ mods }: { mods: Mod[] }) {
   const data = useData()
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [adding, setAdding] = useState(false) // "Add to playset" is open: the banner stays on its mod
   const n = mods.length
   useEffect(() => {
-    if (paused || n < 2) return
+    if (paused || adding || n < 2) return
     const timer = setInterval(() => setI((x) => (x + 1) % n), 8000)
     return () => clearInterval(timer)
-  }, [paused, n, i])
+  }, [paused, adding, n, i])
   const m = mods[i % Math.max(1, n)]
   if (!m) return null
   const author = (m.authors ?? [])[0]
@@ -242,7 +250,7 @@ export function FeaturedBanner({ mods }: { mods: Mod[] }) {
         <p className="by">{author && <>{t('by')} <CreatorLink name={author} /></>}</p>
         <p className="sum">{m.featured?.text ?? m.summary}</p>
         <div className="feat-actions" onClick={(e) => e.stopPropagation()}>
-          <AddToProfile mod={m} primary />
+          <AddToProfile key={m.id} mod={m} primary float onOpen={setAdding} />
           <button onClick={() => data.openMod(m.id)}>{t('Details')}</button>
           <HeartButton mod={m} />
         </div>
@@ -292,7 +300,7 @@ export function SubscriptionsDialog({ onClose }: { onClose(): void }) {
     const seen = new Set<string>()
     const list = [...subs.filter((s) => s.kind === kind), ...suggested.filter((s) => s.kind === kind), ...all[kind]]
       .filter((s) => (seen.has(subKey(s)) ? false : (seen.add(subKey(s)), true)))
-      .filter((s) => kind === 'theme' || countOf(s).mods > 0)
+      .filter((s) => kind === 'theme' || subs.some((x) => subKey(x) === subKey(s)) || countOf(s).mods > 0) // the player's own always stay
     const hit = q.trim() ? list.filter((s) => normName(subName(s)).includes(normName(q))) : list
     return { shown: q.trim() || open[kind] ? hit : hit.slice(0, 6), total: hit.length }
   }

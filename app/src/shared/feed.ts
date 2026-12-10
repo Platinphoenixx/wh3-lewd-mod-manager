@@ -174,8 +174,9 @@ export function fromSubscriptions(catalog: Catalog, subs: Subscription[], today:
   const out: FeedItem[] = []
   for (const m of catalog.mods) {
     const why = recent.get(m.id)
-    const s = why && subs.find((x) => matches(m, x))
-    if (why && s) out.push({ mod: m, why, reasons: [subName(s)], score: Date.parse(why === 'new' ? m.added! : updatedOn(m)) })
+    // Every subscription it belongs to (the first names it on the card; filtering by any of them finds it).
+    const hit = why ? subs.filter((x) => matches(m, x)) : []
+    if (why && hit.length) out.push({ mod: m, why, reasons: hit.map(subName), score: Date.parse(why === 'new' ? m.added! : updatedOn(m)) })
   }
   return out.sort((a, b) => b.score - a.score)
 }

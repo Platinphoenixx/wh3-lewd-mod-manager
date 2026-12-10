@@ -329,7 +329,7 @@ export function CommunityNumbers() {
         <div className="kpi"><b>{n.shared}</b><small>{t('playsets shared by players')}</small></div>
         <div className="kpi"><b>{n.up}</b><small>{tn(n.lists, '“It worked” for {n} list', '“It worked” for {n} lists')}{n.down ? ' · ' + t('{n} didn’t', { n: n.down }) : ''}</small></div>
         <div className="kpi"><b>{n.hints || '–'}</b><small>{n.hints ? t('hints from players on mods') : t('hints from players: none yet')}</small></div>
-        <div className="kpi"><b>{n.hearts || '–'}</b><small>{n.hearts ? t('mods recommended (♥)') : t('mods recommended (♥): none yet')}</small></div>
+        <div className="kpi"><b>{n.hearts || '–'}</b><small>{n.hearts ? t('recommendations (♥) for mods') : t('recommendations (♥): none yet')}</small></div>
       </div>
       <div className="stats-cols two">
         <div>

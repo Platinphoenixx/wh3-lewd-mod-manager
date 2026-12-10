@@ -26,20 +26,28 @@ VERSION_DAYS = 14       # a big name's new version is featured this long
 SCENE_LIST = 40         # authors listed in Catalog.scene
 
 
-def version_of(m: dict) -> str | None:
-    """The version a mod's own page states (LoversLab, Nexus) or its author gave in the app. Workshop updates have no
-    version and come often for small things, so they do not count."""
+def versions_of(m: dict) -> list[str]:
+    """The versions a mod's own pages state (LoversLab, Nexus) and its author gave in the app, the author's word last.
+    Workshop updates have no version and come often for small things, so they do not count."""
     s = m.get("sources") or {}
-    parts = [f"ll:{s['loverslab']['version']}" if (s.get("loverslab") or {}).get("version") else "",
-             f"nx:{s['nexus']['version']}" if (s.get("nexus") or {}).get("version") else "",
-             f"app:{m['authorUpdate']['version']}" if (m.get("authorUpdate") or {}).get("version") else ""]
-    v = "|".join(p for p in parts if p)
-    return v or None
+    out = []
+    for v in [(s.get("loverslab") or {}).get("version"), (s.get("nexus") or {}).get("version"), (m.get("authorUpdate") or {}).get("version")]:
+        v = str(v).strip() if v else ""
+        if v and v not in out:
+            out.append(v)
+    return out
 
 
-def shown_version(v: str | None) -> str | None:
-    """'ll:3.1|app:3.2' → '3.2' (the author's word last)."""
-    return v.split("|")[-1].split(":", 1)[1] if v else None
+def _same(v: str) -> str:
+    return v.lower().lstrip("v").strip()
+
+
+def _known(e: dict) -> list[str]:
+    """The versions seen of a mod so far; older files kept one string such as 'll:3.1|app:3.2'."""
+    if "versions" in e:
+        return e["versions"]
+    old = e.get("version") or ""
+    return [p.split(":", 1)[1] for p in old.split("|") if ":" in p] if ":" in old else ([old] if old else [])
 
 
 def is_stub(m: dict) -> bool:
@@ -49,16 +57,26 @@ def is_stub(m: dict) -> bool:
 def track(mods: dict, seen: dict, today: str) -> bool:
     """Adds new mods and changed versions to `seen`; True when something changed."""
     changed = False
+    # A new version is one no page of the mod named before: the author entering 3.2 in the app and the LoversLab page
+    # saying 3.2 a week later is one new version, not two; a page that only now states a version it had is none.
     for mid, m in mods.items():
-        v = version_of(m)
+        vs = versions_of(m)
         e = seen.get(mid)
         if e is None:
-            seen[mid] = {"added": today, **({"version": v} if v else {})}
+            seen[mid] = {"added": today, **({"versions": vs, "version": vs[-1]} if vs else {})}
             changed = True
-        elif v and e.get("version") != v:
-            if e.get("version"):
+            continue
+        known = _known(e)
+        new = [v for v in vs if _same(v) not in {_same(k) for k in known}]
+        if new:
+            if known:
                 e["versionSeen"] = today
-            e["version"] = v
+            e["version"] = new[-1]
+            known = known + new
+            changed = True
+        if vs and e.get("versions") != known:
+            e["versions"] = known
+            e["version"] = e.get("version") if e.get("version") in known else known[-1]
             changed = True
     return changed
 
@@ -118,7 +136,7 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
         if e.get("added"):
             m["added"] = e["added"]
         if e.get("versionSeen"):
-            m["newVersion"] = {"date": e["versionSeen"], **({"version": shown_version(e.get("version"))} if e.get("version") else {})}
+            m["newVersion"] = {"date": e["versionSeen"], **({"version": e["version"]} if e.get("version") and e.get("versions") else {})}
         if (n := hearts.get(mid)):
             m["hearts"] = n
         if is_stub(m) or "general" in (m.get("tags") or []) or m.get("status") in ("superseded", "abandoned") or not any(norm(a) in big for a in m.get("authors") or []):
@@ -126,17 +144,22 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
         # A big name's new mod (in the catalog lately and changed lately itself: an old mod the catalog only now
         # learned of is no news) or new version.
         fresh = m.get("updated") and date.fromisoformat(m["updated"][:10]) >= day - timedelta(days=60)
-        if e.get("added") and fresh and date.fromisoformat(e["added"]) > day - timedelta(days=NEW_DAYS):
+        if e.get("added") and fresh and date.fromisoformat(e["added"]) >= day - timedelta(days=NEW_DAYS):
             m["featured"] = {"why": "new", "since": e["added"],
                              "until": (date.fromisoformat(e["added"]) + timedelta(days=NEW_DAYS)).isoformat()}
-        elif e.get("versionSeen") and date.fromisoformat(e["versionSeen"]) > day - timedelta(days=VERSION_DAYS):
+        elif e.get("versionSeen") and date.fromisoformat(e["versionSeen"]) >= day - timedelta(days=VERSION_DAYS):
             m["featured"] = {"why": "version", "since": e["versionSeen"],
                              "until": (date.fromisoformat(e["versionSeen"]) + timedelta(days=VERSION_DAYS)).isoformat()}
-    # A maintainer's own picks (manual.json "featured": mod, text, until) come first while they last.
+    # A maintainer's own picks (manual.json "featured": mod, text, since, until) come first while they last; without
+    # "until" a pick stays, without "since" it counts from the mod's first day in the catalog (a fixed day, so the
+    # catalog does not change with every build).
     for f in manual.get("featured", []):
-        if isinstance(f, dict) and f.get("mod") in mods and f.get("until", "9999") >= today:
-            mods[f["mod"]]["featured"] = {"why": "pick", "since": f.get("since", today), "until": f.get("until", ""),
-                                          **({"text": f["text"]} if f.get("text") else {})}
+        if not isinstance(f, dict) or f.get("mod") not in mods:
+            continue
+        until = str(f.get("until") or "9999-12-31")
+        if until >= today:
+            since = str(f.get("since") or (seen.get(f["mod"]) or {}).get("added") or "2026-01-01")
+            mods[f["mod"]]["featured"] = {"why": "pick", "since": since, "until": until, **({"text": f["text"]} if f.get("text") else {})}
     return listed
 
 

@@ -24,10 +24,11 @@ import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
-import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
+import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
+import { playNow } from './playnow'
 import { TitleBar } from './TitleBar'
 import { gapsFrom, playedFrom, PLAYED_MS, statsOn } from '@shared/stats'
 
@@ -85,7 +86,7 @@ function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
   return (
     <div className="cont">
       <div className="cont-name" title={t('Open this playset')} onClick={() => onOpen(last.id)}><small>{t('Continue')}</small><b>{last.name}</b></div>
-      <button className="btn primary play" title={t('Start the game with this playset')} onClick={() => { sessionStorage.setItem('playNow', last.id); onOpen(last.id) }}>▶ {t('Play')}</button>
+      <button className="btn primary play" title={t('Start the game with this playset')} onClick={() => { playNow(last.id); onOpen(last.id) }}>▶ {t('Play')}</button>
     </div>
   )
 }
@@ -240,7 +241,7 @@ export function App() {
       let seenSubs: SubNewsSeen | null = null
       try { const v = localStorage.getItem('subNewsSeen'); const p = v ? JSON.parse(v) : null; seenSubs = p?.mods ? p : null } catch { /* starts empty */ }
       let subs: Subscription[] = []
-      try { subs = JSON.parse(localStorage.getItem('subscriptions') ?? '[]') } catch { /* none */ }
+      try { const p = JSON.parse(localStorage.getItem('subscriptions') ?? '[]'); subs = Array.isArray(p) ? p : [] } catch { /* none */ }
       const sn = subscriptionNews(catalog, subs, new Date().toISOString().slice(0, 10), seenSubs)
       if (subs.length || seenSubs) localStorage.setItem('subNewsSeen', JSON.stringify(sn.seen))
       for (const n of sn.news.slice(0, 3)) {
@@ -295,9 +296,12 @@ export function App() {
     if (!dbStop) {
       clearDbStop(profileId) // the game got past its database this time
       const s = await window.api.scriptReport().catch(() => null)
-      if (s?.written && s.written >= startedAt) saveGoodStart(profileId, snap.entries.map((e) => e.key))
+      const menu = !!s?.written && s.written >= startedAt
+      if (menu) saveGoodStart(profileId, snap.entries.map((e) => e.key))
+      saveLastStart(profileId, { at: startedAt, menu })
       return
     }
+    saveLastStart(profileId, { at: startedAt, menu: false })
     const mark = markFor(dbStop, profileId, snap.entries, lastGoodStart(profileId))
     saveDbStop(mark)
     const show = () => openProfile({ profile: profileId }, 'order')
@@ -325,8 +329,7 @@ export function App() {
             run: () => void window.api.backupPacks([old.pack.path]).then((r) => {
               if (!r.moved.length) { notify({ kind: 'error', text: t('Nothing was moved.') }); return }
               clearDbStop(profileId)
-              sessionStorage.setItem('playNow', profileId)
-              sessionStorage.setItem('playNowMoved', JSON.stringify(r.moved))
+              playNow(profileId, r.moved)
               rescan()
               show()
             })
@@ -441,7 +444,8 @@ export function App() {
     const timer = setInterval(get, 2 * 60 * 60 * 1000 + 60_000)
     return () => clearInterval(timer)
   }, [settingsRead, settings.stats])
-  const withStats = useMemo(() => (effective && liveStats ? { ...effective, stats: liveStats } : effective), [effective, liveStats])
+  // The relay's numbers are fresher; what it does not send (an older relay without the days) stays the catalog's.
+  const withStats = useMemo(() => (effective && liveStats ? { ...effective, stats: { ...effective.stats, ...liveStats } as Catalog['stats'] } : effective), [effective, liveStats])
 
   // Anonymous statistics (shared/stats.ts, mocks/stats1–7). A clean session of an hour or more – quit normally, got to
   // the main menu, no mod failed – notes what it played for the next daily send.

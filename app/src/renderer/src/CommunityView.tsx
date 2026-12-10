@@ -53,7 +53,9 @@ export function CommunityView() {
   // What fits the player first (a reason of their own), then the rest of the feed, so the row is never empty.
   const inSubs = new Set(lists.fromSubs.slice(0, 5).map((f) => f.mod.id))
   const picked = lists.forYou.filter((f) => !featuredIds.has(f.mod.id) && !inSubs.has(f.mod.id))
-  const subsShown = filter ? lists.fromSubs.filter((f) => f.reasons[0] === filter) : lists.fromSubs
+  // A filter for a subscription the player has since taken back counts as none.
+  const on = filter && subs.some((s) => subName(s) === filter) ? filter : null
+  const subsShown = on ? lists.fromSubs.filter((f) => f.reasons.includes(on)).map((f) => ({ ...f, reasons: [on] })) : lists.fromSubs
   const tabs: { id: View; title: string; n?: number }[] = [
     { id: 'foryou', title: t('For you') },
     { id: 'featured', title: t('Featured'), n: lists.allFeatured.length },
@@ -87,9 +89,10 @@ export function CommunityView() {
             <FeaturedMagazine mods={lists.featured} />
             {subs.length > 0 ? (
               <CardRow title={t('From your subscriptions')} items={subsShown} all={() => setSubsOpen(true)} allLabel={t('Manage')} reasonAsTopic
+                empty={on ? t('Nothing new from {name} in the last 30 days.', { name: on }) : t('Nothing new from your subscriptions in the last 30 days.')}
                 extra={<span className="text-filter">
-                  <a className={!filter ? 'on' : ''} onClick={() => setFilter(null)}>{t('All')}</a>
-                  {subs.map((s) => <a key={subKey(s)} className={filter === subName(s) ? 'on' : ''} onClick={() => setFilter(subName(s))}>{subName(s)}</a>)}
+                  <a className={!on ? 'on' : ''} onClick={() => setFilter(null)}>{t('All')}</a>
+                  {subs.map((s) => <a key={subKey(s)} className={on === subName(s) ? 'on' : ''} onClick={() => setFilter(subName(s))}>{subName(s)}</a>)}
                 </span>} />
             ) : (
               <section className="feed-row empty-subs">
@@ -97,10 +100,12 @@ export function CommunityView() {
                 <p className="muted">{t('Subscribe to authors, factions, characters or themes: their new mods and versions come first here.')} <a onClick={() => setSubsOpen(true)}>{t('Choose subscriptions')} ›</a></p>
               </section>
             )}
-            {subs.length > 0 && !subsShown.length && <p className="muted small feed-note">{t('Nothing new from your subscriptions in the last 30 days.')}</p>}
-            {picked.length > 0 && (
+            {(picked.length > 0 || notForMe.ids.size > 0) && (
               <section className="feed-row">
-                <div className="feed-row-head"><h2 className="fd">{t('Picked for you')}</h2><span className="small muted">{t('By your playsets and subscriptions first; worked out on this PC only')}</span></div>
+                <div className="feed-row-head">
+                  <h2 className="fd">{t('Picked for you')}</h2><span className="small muted">{t('By your playsets and subscriptions first; worked out on this PC only')}</span>
+                  {notForMe.ids.size > 0 && <a className="all" onClick={notForMe.clear}>{tn(notForMe.ids.size, '{n} hidden – show it again', '{n} hidden – show them again')}</a>}
+                </div>
                 <div className="feed-cards">
                   {picked.slice(0, 5).map((f) => <FeedCard key={f.mod.id} mod={f.mod} why={f.why} reason={f.reasons[0]} onHide={() => notForMe.hide(f.mod.id)} />)}
                 </div>
@@ -141,7 +146,9 @@ function Playsets({ presets }: { presets: Preset[] }) {
         {presets.map((p) => {
           const s = subjects.find((x) => x.presets.includes(p))
           return (
-            <div key={p.id} className="feed-card" onClick={() => openPlace({ tab: 'play', 'play.subject': s?.key ?? null, 'play.setup': p })}>
+            // A setup without a character or theme of the start page (a list of its own nobody plays as) opens as a
+            // playset in Playsets; the rest on Play's page for the setup.
+            <div key={p.id} className="feed-card" onClick={() => openPlace(s ? { tab: 'play', 'play.subject': s.key, 'play.setup': p } : { tab: 'profiles', 'profiles.selected': { kind: 'preset', id: p.id } })}>
               <div className="pic">{s ? <Pic urls={subjectPictures(data, s)} first={subjectPictures(data, s).chosen} letter={p.name.slice(0, 1)} /> : null}</div>
               <div className="tx">
                 <div className="kicker">{byMaker(p) ? t('By its maker ✦') : s?.name ?? ''}</div>

@@ -240,6 +240,12 @@
   "{n} files": [
    "SettingsView.tsx"
   ],
+  "{n} hidden – show it again": [
+   "CommunityView.tsx"
+  ],
+  "{n} hidden – show them again": [
+   "CommunityView.tsx"
+  ],
   "{n} hint": [
    "Hints.tsx"
   ],
@@ -2948,12 +2954,6 @@
   "Mods older than the last big game update": [
    "ReportDialog.tsx"
   ],
-  "mods recommended (♥)": [
-   "Stats.tsx"
-  ],
-  "mods recommended (♥): none yet": [
-   "Stats.tsx"
-  ],
   "Mods that fit the ones you have.": [
    "ProfileCheck.tsx"
   ],
@@ -3556,6 +3556,9 @@
   "Nothing more to suggest.": [
    "Suggestions.tsx"
   ],
+  "Nothing new from {name} in the last 30 days.": [
+   "CommunityView.tsx"
+  ],
   "Nothing new from your subscriptions in the last 30 days.": [
    "CommunityView.tsx"
   ],
@@ -4098,6 +4101,12 @@
   ],
   "Recommend it to other players": [
    "Scene.tsx"
+  ],
+  "recommendations (♥) for mods": [
+   "Stats.tsx"
+  ],
+  "recommendations (♥): none yet": [
+   "Stats.tsx"
   ],
   "Recommended": [
    "ModDetail.tsx",

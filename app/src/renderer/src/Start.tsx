@@ -7,7 +7,7 @@ import { byMaker, communityOf, sharedBy, voteScore, type Subject } from '@shared
 import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
-import { lastGoodStart, useDbStop } from './dbstopStore'
+import { useDbStop, useLastStart } from './dbstopStore'
 import { featured } from '@shared/feed'
 import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
@@ -17,6 +17,8 @@ import { OtherApps } from './OtherApps'
 import { LookBanner, useLook } from './look'
 import { ExaltedBanner, FeaturedSetup } from './Author'
 import { t, tn } from './i18n'
+import { playNow } from './playnow'
+import { openPlace } from './nav'
 
 /**
  * The picture of every start-page subject, picked by the maintainer (2026-12-09) from all pictures of its mods: the
@@ -263,9 +265,11 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           <h3 className="fd">{t('From the community')}</h3>
           {community.length ? community.map((p) => {
             const s = subjectOf(p)
-            if (byMaker(p)) return <FeaturedSetup key={p.id} p={p} row onOpen={() => s && onSelect(s.key)} />
+            // A list of its own that no start-page character or theme plays opens as a playset.
+            const open = () => (s ? onSelect(s.key) : openPlace({ tab: 'profiles', 'profiles.selected': { kind: 'preset', id: p.id } }))
+            if (byMaker(p)) return <FeaturedSetup key={p.id} p={p} row onOpen={open} />
             return (
-              <div key={p.id} className="start-row" onClick={() => s && onSelect(s.key)}>
+              <div key={p.id} className="start-row" onClick={open}>
                 <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
                 <div className="tx">
                   <b>{p.name}</b>
@@ -303,8 +307,12 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   const pending = base ? presetForProfile(base, profile).pending : []
   const s = subjects.find((x) => x.presets.some((y) => y.id === profile.presetId))
   const stop = useDbStop(profile.id)
-  const [last, setLast] = useState<LaunchSnapshot | null>(null)
-  useEffect(() => { void window.api.lastLaunch().then((l) => setLast(l?.profile.id === profile.id ? l : null), () => {}) }, [profile.id])
+  // This playset's own last start (kept per playset when it starts and when the game closes); before 0.6 only the app's
+  // very last start was kept, which counts when it was this playset's.
+  const own = useLastStart(profile.id)
+  const [older, setOlder] = useState<LaunchSnapshot | null>(null)
+  useEffect(() => { void window.api.lastLaunch().then((l) => setOlder(l?.profile.id === profile.id ? l : null), () => {}) }, [profile.id])
+  const last = own ?? (older ? { at: older.at } : undefined)
   const status = useMemo(() => {
     if (!preset) return null
     const r = resolveProfile(data.catalog, data.index, preset, profile)
@@ -321,7 +329,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   }, [data.catalog, data.index, data.scan, preset, profile, used, last])
   const gameUpdate = (data.catalog.gameUpdates ?? []).find((u) => last && u.date > new Date(last.at).toISOString().slice(0, 10))
   const play = () => {
-    sessionStorage.setItem('playNow', profile.id)
+    playNow(profile.id)
     data.openProfile({ profile: profile.id }, 'order')
   }
   // Always the same four lines, each in its good or its warning state, short enough for one line (no "…").
@@ -345,7 +353,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
       : gameUpdate ? { icon: '!', text: t('Big game update since your last start'), tone: 'warn', title: gameUpdate.title }
       : { icon: '✓', text: t('No big game update since your last start'), tone: 'ok' },
     stop ? { icon: '!', text: t('Last start stopped while loading'), tone: 'warn', go: openIt('order') }
-      : last ? { icon: '▸', text: lastGoodStart(profile.id) ? t('Last start {date}: main menu reached', { date: day(last.at) }) : t('Last start {date}', { date: day(last.at) }) }
+      : last ? { icon: '▸', text: last.menu ? t('Last start {date}: main menu reached', { date: day(last.at) }) : t('Last start {date}', { date: day(last.at) }) }
       : { icon: '–', text: t('Not started from the app yet') }
   ]
   return (

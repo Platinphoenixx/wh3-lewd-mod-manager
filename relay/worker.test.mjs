@@ -134,6 +134,9 @@ assert.equal((await hw('POST', '/mod/vote', { installId: 'install-c', mod: 'll-1
 const hearts = (await (await call('GET', '/votes', null, { authorization: 'Bearer export' })).json()).hearts
 assert.deepEqual(hearts, { 'll-42028': 2 })
 assert.ok([...store.keys()].every((k) => !k.includes('install-')))
+// "Delete my data" takes this install's hearts away too.
+assert.equal((await hw('POST', '/stats/delete', { installId: 'install-a' })).status, 200)
+assert.deepEqual((await (await call('GET', '/votes', null, { authorization: 'Bearer export' })).json()).hearts, { 'll-42028': 1 })
 
 // Only the install that shared a setup can change its words; links go as everywhere.
 const e = from('8.8.8.8')

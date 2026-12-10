@@ -159,6 +159,17 @@ describe('shared setups', () => {
     // An added mod names no pack in the profile: its own pack file is shared, never its name.
     expect(s.entries.find((e) => e.mod === 'miao-skin-b')?.pack).toBe('miao-skin-b.pack')
   })
+
+  it('shares only what is switched on, in the order the player dragged it to', () => {
+    const order = (p: Parameters<typeof setupFromProfile>[3]) => setupFromProfile(catalog, index, catalog.presets[0], p, { name: 'Mine' })
+    const off = order({ extras: ['mod:miao-skin-b', 'pack:my_tweaks.pack'], removed: [], off: ['mod:miao-skin-b', 'pack:my_tweaks.pack'] })
+    expect(off.entries.map((e) => e.mod)).not.toContain('miao-skin-b')
+    expect(off.own).toEqual([])
+    const plain = order({ extras: [], removed: [] }).entries.map((e) => e.mod)
+    const last = plain[plain.length - 1]
+    const moved = order({ extras: [], removed: [], moved: { [`mod:${last}`]: `mod:${plain[0]}` } }).entries.map((e) => e.mod)
+    expect(moved[0]).toBe(last)
+  })
 })
 
 describe('lords in the game\'s own campaign', () => {
