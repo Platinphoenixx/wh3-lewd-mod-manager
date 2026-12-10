@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T14:21:44+00:00",
+  "generatedAt": "2026-12-10T14:22:51+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-10T14:21:15+00:00",
+      "fetchedAt": "2026-12-10T14:22:11+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -15518,16 +15518,6 @@
       ],
       "relations": [
         {
-          "kind": "incompatible",
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "note": "Dust's Corrupted Heroes contains the same faction since its 2026-10-30 update; use one of the two.",
-          "source": {
-            "type": "discord"
-          }
-        },
-        {
           "kind": "requires",
           "target": {
             "external": "ext-mixu-unlocker"
@@ -15568,17 +15558,6 @@
       "confirmed": "2026-11-15",
       "makers": [
         "mrdustv"
-      ],
-      "questions": [
-        {
-          "id": "q-6f267c552f",
-          "kind": "compatible",
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Do Citadel of Dusk Standalone (Dust) and Dust's Corrupted Heroes (DCH) work together?",
-          "why": "Players said so on Discord."
-        }
       ],
       "added": "2026-11-02"
     },
@@ -17166,18 +17145,6 @@
             "url": "https://www.loverslab.com/files/file/33808-corrupted-chars-can-seduce/"
           },
           "whenPack": "tdw_cth_seduce.pack"
-        },
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "ll-23966"
-          },
-          "condition": "Katarin version (tdw_kat_seduce)",
-          "source": {
-            "type": "loverslab",
-            "url": "https://www.loverslab.com/files/file/33808-corrupted-chars-can-seduce/"
-          },
-          "whenPack": "tdw_kat_seduce.pack"
         },
         {
           "kind": "requires",
@@ -100833,6 +100800,21 @@
     "old|mod:ll-26591|2026-09-24": {
       "decision": "retired",
       "date": "2026-11-23"
+    },
+    "conflict|external:ext-landmarks-of-legend|mod:ll-42028": {
+      "decision": "kept",
+      "date": "2026-12-10",
+      "answer": "Thank you. A few turns are not enough to tell: the Korean list warns that the landmarks pile up later in a campaign. The warning stays until more players report a long campaign with both."
+    },
+    "conflict|mod:dc-dust-s-corrupted-heroes-dch|mod:steam-3829276482": {
+      "decision": "retired",
+      "date": "2026-12-10",
+      "answer": "Thank you. DCH's current pack does not contain the Citadel of Dusk yet (its maker plans to fold it in with a later update), so both can be used together for now."
+    },
+    "requires|mod:ll-33808|mod:ll-23966": {
+      "decision": "retired",
+      "date": "2026-12-10",
+      "answer": "Right: the Steam item of Lazy's Katarin progression is enough for the Katarin seduce pack. The catalog now asks for Lazy's Corruption Progression Katarin (Steam) instead of the LoversLab version."
     }
   },
   "authors": [
@@ -100862,7 +100844,7 @@
       "since": "2026-12-09",
       "mods": 32,
       "color": "#4a5a24",
-      "picture": "https://avatars.fastly.steamstatic.com/a64e32a30325cd5e327de9186fe3242dc2ef1dc7_full.jpg",
+      "picture": "https://static.loverslab.com/uploads/profiles/monthly_2023_07/Nerv.jpg.b3c066f949a6d8e2f4476691e8ecf8bd.jpg",
       "images": [
         "https://static.loverslab.com/screenshots/monthly_2024_05/post1.jpg.1be2f4fde11a53db6b200555b7b25bca.jpg",
         "https://images.steamusercontent.com/ugc/11867899717809900948/10E72B1454F9AC10D19D5E7AE78E80DA405F2965/",

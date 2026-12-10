@@ -304,6 +304,42 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/50",
       "issue": 50,
       "accepted": "2026-12-10"
+    },
+    {
+      "type": "flag",
+      "rule": "conflict|external:ext-landmarks-of-legend|mod:ll-42028",
+      "title": "Alarielle, Temptation's Bloom and Landmarks of Legend are both in the list",
+      "says": "According to the Korean list it collides with the Corrupted Landmarks (too many landmarks).",
+      "source": "LoversLab page",
+      "decision": "keep",
+      "answer": "Thank you. A few turns are not enough to tell: the Korean list warns that the landmarks pile up later in a campaign. The warning stays until more players report a long campaign with both.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/18",
+      "issue": 18,
+      "accepted": "2026-12-10"
+    },
+    {
+      "type": "flag",
+      "rule": "conflict|mod:dc-dust-s-corrupted-heroes-dch|mod:steam-3829276482",
+      "title": "Citadel of Dusk Standalone (Dust) and Dust's Corrupted Heroes (DCH) are both in the list",
+      "says": "Dust's Corrupted Heroes contains the same faction since its 2026-10-30 update; use one of the two.",
+      "source": "Discord post",
+      "decision": "retire",
+      "answer": "Thank you. DCH's current pack does not contain the Citadel of Dusk yet (its maker plans to fold it in with a later update), so both can be used together for now.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/21",
+      "issue": 21,
+      "accepted": "2026-12-10"
+    },
+    {
+      "type": "flag",
+      "rule": "requires|mod:ll-33808|mod:ll-23966",
+      "title": "Corrupted Chars can Seduce needs Lazy's Corrupted Katarin (STAGES + RESKINS)",
+      "says": "The catalog has Lazy's Corrupted Katarin (STAGES + RESKINS) as a requirement of this mod, and it is not in the list.",
+      "source": "LoversLab page",
+      "decision": "retire",
+      "answer": "Right: the Steam item of Lazy's Katarin progression is enough for the Katarin seduce pack. The catalog now asks for Lazy's Corruption Progression Katarin (Steam) instead of the LoversLab version.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/35",
+      "issue": 35,
+      "accepted": "2026-12-10"
     }
   ],
   "setupEdits": [
