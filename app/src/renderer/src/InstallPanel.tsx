@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CommunityFix, Mod } from '@catalog/schema'
 import type { LoversLabJob, LoversLabProgress, SteamProgress } from '@shared/api'
-import { archivesFor, downloadHints, installSourceFor, neededParts, packHints, packsToFetch, type InstallSource } from '@shared/install'
+import { archivesFor, discordServerOf, downloadHints, installSourceFor, neededParts, packHints, packsToFetch, type InstallSource } from '@shared/install'
 import type { ResolvedEntry } from '@shared/profile'
 import { useData } from './data'
 import { ModCover, withParents } from './ModCover'
@@ -237,17 +237,20 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
   const otherRow = (i: (typeof items)[number]) => {
     const needs = neededParts(i.modId ? data.index.mods.get(i.modId) : undefined, i.entry.need)
     const q = i.modId ? queue[i.modId] : undefined
+    const server = i.source.kind === 'discord' ? discordServerOf(i.source.url) : null
     return (
       <div key={rowKey(i)} className="inst-row">
         {thumb(i)}
         <div className="tx">
           <b>{i.entry.name}</b>
           <small>{[partOf(i), needs.length ? tr('needs {parts}', { parts: needs.join(', ') }) : ''].filter(Boolean).join(' · ')}</small>
+          {server && <small className="muted">{tr('Discord shows the post only to members of {server}: join it first, then open the post.', { server: server.name })}</small>}
         </div>
         <span className={`st${q ? ' go' : ''}`}>{q ? (q.status === 'installed' ? tr('partly installed') : QUEUE_LABEL[q.status]) : ''}</span>
         <span className="acts">
           {i.source.kind === 'loverslab' && <button className="btn" disabled={!!busy} onClick={() => fromLL(i)}>{tr('Download')}</button>}
           {i.source.kind === 'nexus' && <><button className="btn" disabled={!!busy} onClick={() => fromNexus(i)}>{tr('Download')}</button><a onClick={() => window.api.openExternal((i.source as { url: string }).url)}>{tr('browser')}</a></>}
+          {server && <a onClick={() => window.api.openExternal(server.invite)}>{tr('Join {server}', { server: server.name })}</a>}
           {i.source.kind === 'discord' && <button className="btn" onClick={() => window.api.openExternal((i.source as { url: string }).url)}>{tr('Open the post')}</button>}
           {i.source.kind === 'manual' && i.source.url && <button className="btn" onClick={() => window.api.openExternal((i.source as { url: string }).url)}>{tr('Open the page')}</button>}
           <a onClick={() => !busy && fromFile(i)}>{tr('Add file…')}</a>

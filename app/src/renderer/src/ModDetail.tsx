@@ -12,6 +12,7 @@ import type { InstalledPack } from '@shared/api'
 import { useEscape } from './escape'
 import { GameSettingsSection, HintsSection } from './Hints'
 import { t } from './i18n'
+import { discordServerOf } from '@shared/install'
 
 const RELATION_TITLE: Record<Relation['kind'], string> = {
   requires: 'Requires',
@@ -239,7 +240,8 @@ export function ModDetailBody({ id }: { id: string }) {
             <li key={s.id}><a href={steamUrl(s.id)} target="_blank">Steam: {s.title ?? s.id}{s.unlisted ? ` (${t('unlisted')})` : ''}</a></li>
           ))}
           {mod.sources.discord?.map((d, i) => (
-            <li key={i}>{d.messageUrl ? <a href={d.messageUrl} target="_blank">Discord {d.channel}</a> : `Discord ${d.channel}`}</li>
+            <li key={i}>{d.messageUrl ? <a href={d.messageUrl} target="_blank">Discord {d.channel}</a> : `Discord ${d.channel}`}
+              {d.messageUrl && discordServerOf(d.messageUrl) && <> · <a onClick={() => void window.api.openExternal(discordServerOf(d.messageUrl!)!.invite)}>{t('join {server} to see it', { server: discordServerOf(d.messageUrl)!.name })}</a></>}</li>
           ))}
         </ul>
         {mod.sources.downloads && mod.sources.downloads.length > 0 && <Downloads files={mod.sources.downloads} />}

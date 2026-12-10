@@ -29,6 +29,7 @@ release is all it takes for players to hear about it.
 
 Bugfixes:
 - *Community*: the tab with the players' shared lists is called *Full Playsets*.
+- A download posted on Discord says that Discord shows the post only to members of its server, with a link to join it.
 
 ## Notes for 0.6.1
 

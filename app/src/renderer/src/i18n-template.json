@@ -1601,6 +1601,9 @@
   "Discord post": [
    "shared/check.ts"
   ],
+  "Discord shows the post only to members of {server}: join it first, then open the post.": [
+   "InstallPanel.tsx"
+  ],
   "Discord version copied": [
    "ReportDialog.tsx"
   ],
@@ -2554,6 +2557,12 @@
   "Its mods – a list of its own": [
    "PlayView.tsx"
   ],
+  "Join {server}": [
+   "InstallPanel.tsx"
+  ],
+  "join {server} to see it": [
+   "ModDetail.tsx"
+  ],
   "Keep": [
    "Author.tsx"
   ],
@@ -2671,6 +2680,9 @@
   ],
   "launch-tested with game {game}": [
    "shared/setups.ts"
+  ],
+  "LazyIcarus's Hub": [
+   "ReportDialog.tsx"
   ],
   "Learn more": [
    "App.tsx"

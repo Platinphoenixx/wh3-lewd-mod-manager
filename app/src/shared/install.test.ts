@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks } from './install'
+import { archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf } from './install'
 
 function mod(id: string, sources: Mod['sources']): Mod {
   return { id, name: id, authors: [], kind: 'units', summary: '', tags: [], sources, packs: [], relations: [], curation: { lastChecked: '', confidence: 'high' } }
@@ -244,5 +244,12 @@ describe('a mod installed in part', () => {
     expect(hintsLeft(hints, new Set(['skin_b.pack'])).map((h) => h.name)).toEqual(['hair_a.pack'])
     expect(hintsLeft(hints, new Set(['skin_a.pack', 'skin_a.pack'])).map((h) => h.name)).toEqual(['hair_a.pack'])
     expect(hintsLeft(hints, new Set(['skin_b.pack', 'hair_b.pack']))).toEqual([])
+  })
+})
+
+describe('Discord posts', () => {
+  it('names the server of a post and how to join it', () => {
+    expect(discordServerOf('https://discord.com/channels/965342581745668136/1004257551283662848/1437802218748379136')?.invite).toBe('https://discord.com/invite/lazyicarus')
+    expect(discordServerOf('https://discord.com/channels/1/2/3')).toBeNull()
   })
 })

@@ -9,6 +9,17 @@ export type InstallSource =
   | { kind: 'discord'; url: string }
   | { kind: 'manual'; url?: string }
 
+/** Discord servers that hold posts the catalog links to, with their public invites (from the mods' own pages). */
+const DISCORD_SERVERS: Record<string, { name: string; invite: string }> = {
+  '965342581745668136': { name: "LazyIcarus's Hub", invite: 'https://discord.com/invite/lazyicarus' }
+}
+
+/** Discord opens a post only for members of its server: the server of a post link and how to join it, when known. */
+export function discordServerOf(url: string): { name: string; invite: string } | null {
+  const id = /discord\.com\/channels\/(\d+)\//.exec(url)?.[1]
+  return id ? DISCORD_SERVERS[id] ?? null : null
+}
+
 /**
  * Where to get a missing profile entry. Steam comes first (it updates itself), then LoversLab, then
  * Nexus Mods (opened in the player's own browser), then a Discord post; anything else has to be added by
