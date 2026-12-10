@@ -27,12 +27,17 @@ release is all it takes for players to hear about it.
 
 ## Notes for 0.6.1
 
-**WH3 Lewd Mod Manager 0.6.1 – moving mods works. 18+ only.**
+**WH3 Lewd Mod Manager 0.6.1 – moving mods works, better playsets first. 18+ only.**
+
+- **Playsets from the community** are ordered by what speaks for them: "It worked" votes, how many players use them,
+  how many had them running an hour without a crash, and how far their sharer played. A card shows "Played to turn 100"
+  and the hour without a crash where the eye goes.
 
 Bugfixes:
 - *Load order*: dragging a mod by its grip moves it (in 0.6.0 it only selected the text of the rows); the list scrolls
   when you drag near its top or bottom.
 - *Exalted* look: Continue on the start page stands level with the featured banner again, your banner below it.
+- *Statistics*: the lists for maintainers are folded under one line.
 
 ## Notes for 0.6.0
 

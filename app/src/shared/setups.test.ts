@@ -4,7 +4,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { setTranslator } from './text'
 import {
-  byMaker, communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
+  byMaker, communityOf, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -310,5 +310,20 @@ describe('profileName', () => {
     expect(profileName('Alarielle', 'Full campaign')).toBe('Alarielle – Full campaign')
     expect(profileName('Alarielle', 'Alarielle – Everything')).toBe('Alarielle – Everything')
     expect(profileName('Miao Ying', 'Extended', 'Lin AllInOne')).toBe('Miao Ying – Extended + Lin AllInOne')
+  })
+})
+
+describe('ranking shared playsets', () => {
+  const p = (id: string, extra: Partial<Preset> = {}): Preset => ({ id, name: id, origin: 'community', entries: [], source: { type: 'community', date: '2026-12-01' }, ...extra } as Preset)
+  it('reads how far a sharer played', () => {
+    expect(turnsPlayed('turn 100 corruption stage 3 Morathi')).toBe(100)
+    expect(turnsPlayed('160 turns')).toBe(160)
+    expect(turnsPlayed('Finished the campaign')).toBe(200)
+    expect(turnsPlayed('stage 4')).toBeNull()
+  })
+  it('puts what players vouch for first: votes, users, an hour without a crash, how far it was played', () => {
+    const list = [p('none'), p('far', { community: { far: 'turn 100' } }), p('voted', { votes: { up: 3, down: 0 }, uses: 12 }), p('bad', { votes: { up: 0, down: 2 } })]
+    expect(rankPlaysets(list).map((x) => x.id)).toEqual(['voted', 'far', 'none', 'bad'])
+    expect(playsetScore(p('ran'), 8)).toBeGreaterThan(playsetScore(p('far', { community: { far: 'turn 100' } })))
   })
 })

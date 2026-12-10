@@ -193,6 +193,12 @@
   "{n} broken": [
    "ModDetail.tsx"
   ],
+  "{n} broken download": [
+   "Stats.tsx"
+  ],
+  "{n} broken downloads": [
+   "Stats.tsx"
+  ],
   "{n} bugfix": [
    "Changelog.tsx"
   ],
@@ -478,6 +484,7 @@
    "shared/community.ts"
   ],
   "{n} player: 1 h+ without a crash": [
+   "CommunityView.tsx",
    "PlayView.tsx"
   ],
   "{n} players flagged this as wrong · a maintainer has not looked at it yet": [
@@ -499,6 +506,7 @@
    "shared/community.ts"
   ],
   "{n} players: 1 h+ without a crash": [
+   "CommunityView.tsx",
    "PlayView.tsx"
   ],
   "{n} players: 1 h+ without a crash (game {v})": [
@@ -562,6 +570,12 @@
   ],
   "{n} works": [
    "ModDetail.tsx"
+  ],
+  "{n} Workshop mod the catalog does not know": [
+   "Stats.tsx"
+  ],
+  "{n} Workshop mods the catalog does not know": [
+   "Stats.tsx"
   ],
   "{n} Workshop subscribers": [
    "shared/suggest.ts"
@@ -2711,7 +2725,7 @@
   "Links (LoversLab, Steam, Discord message, …), separated by spaces": [
    "ContributeDialog.tsx"
   ],
-  "Lists players shared that worked for them; the makers’ own first, then the best rated.": [
+  "Lists players shared that worked for them; the makers’ own first, then by votes, players and how far they were played.": [
    "CommunityView.tsx"
   ],
   "Lists you played for an hour or more without a crash: the catalog mods in them and the game version": [
@@ -3954,9 +3968,17 @@
   ],
   "played to {far}": [
    "Author.tsx",
-   "CommunityView.tsx",
    "PlayView.tsx",
    "Start.tsx"
+  ],
+  "Played to the end": [
+   "CommunityView.tsx"
+  ],
+  "Played to turn {n}": [
+   "CommunityView.tsx"
+  ],
+  "Played: {far}": [
+   "CommunityView.tsx"
   ],
   "Player numbers hidden – you don’t share statistics": [
    "Stats.tsx"

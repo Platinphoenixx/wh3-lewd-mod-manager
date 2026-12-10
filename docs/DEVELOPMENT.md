@@ -69,8 +69,10 @@ community contributions. App UI and catalog texts are English.
     reskins that share a unit model clash with the units named ("both replace the Jade Warrior … models"), a pack for a few units
     (one Sexiest Grand Cathay pack per unit) joins the army's choice and goes with the packs of other units, and two army packs
     whose models differ do not exclude each other.
-    Shared setups (`origin: "community"`) are listed under "Setups from the community", best rated first (Wilson lower
-    bound of the votes); one a mod author shared as theirs (ShareDialog "Share as … ✦": main sends their stored key along,
+    Shared setups (`origin: "community"`) are listed under "Setups from the community" by what speaks for them
+    (`rankPlaysets`/`playsetScore` in setups.ts, tested: the Wilson lower bound of the votes, players using it, players who
+    ran it an hour without a crash, how far the sharer played – `turnsPlayed` reads "turn 100" from their words; more "didn't"
+    than "worked" pulls it down), shown on the cards as "⚔ Played to turn N" and "N players: 1 h+ without a crash"; one a mod author shared as theirs (ShareDialog "Share as … ✦": main sends their stored key along,
     the relay checks it and keeps only their id, `community.author`; authors_layer sets `managedBy` while the key stands,
     `byMaker`) stands first, whatever its votes – a gold box on the character's page and the first row of "From the
     community" on the start page (mocks/f1, f2) – and is theirs to edit like their other playsets; `setupEdits` `author`
@@ -125,7 +127,7 @@ community contributions. App UI and catalog texts are English.
   - Community, the scene's showcase (0.6, `renderer/src/CommunityView.tsx`, `renderer/src/Scene.tsx`, `src/shared/feed.ts` tested,
     `curator/scene.py`; mocks/cn1–cn3, mocks/community-konzept.md): full width, tabs For you · Featured · New · Updated ·
     Favourites · Playsets · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
-    per week from `Catalog.stats.daily`); ★ Subscriptions and Suggest a mod. In the Parchment look ♥ is a wax seal with the Empire's
+    per week from `Catalog.stats.daily`; the maintainers' lists folded under one line); ★ Subscriptions and Suggest a mod. In the Parchment look ♥ is a wax seal with the Empire's
     mark. The start page's right column holds Continue with four lines that are always filled (installed, new versions and makers'
     changes, a game update since the last start, the last start: `lastStart:<profile>` in localStorage, written by ▶ Play and when
     the game closes, `dbstopStore.ts`). ▶ Play outside the editor goes through `playnow.ts` (sessionStorage `playNow` plus an event,

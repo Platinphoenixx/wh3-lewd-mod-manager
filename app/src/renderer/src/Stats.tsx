@@ -223,8 +223,12 @@ export function StatsNumbers() {
           </div>
         ))}
       </div>
-      {data.maintainer && <>
-        <div className="forme">{t('Only for maintainers')}</div>
+      {/* For maintainers only, folded: the lists can be long. */}
+      {data.maintainer && <details className="maint-fold">
+        <summary>
+          <span className="forme">{t('Only for maintainers')}</span>
+          <span className="small muted">{tn(s.broken.length, '{n} broken download', '{n} broken downloads')} · {tn(s.gaps.length, '{n} Workshop mod the catalog does not know', '{n} Workshop mods the catalog does not know')}</span>
+        </summary>
         <h3>{t('Broken downloads')}</h3>
         {s.broken.length ? (
           <table className="tbl"><tbody>{s.broken.map((b) => (
@@ -241,7 +245,7 @@ export function StatsNumbers() {
             )
           })}</tbody></table>
         ) : <p className="small muted">{t('None.')}</p>}
-      </>}
+      </details>}
     </div>
   )
 }

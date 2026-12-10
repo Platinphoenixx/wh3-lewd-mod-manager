@@ -847,6 +847,8 @@ code { background: var(--panel-2); border-radius: 4px; }
 .feed-card small { display: block; color: var(--muted); margin-top: 3px; }
 .feed-card small.why { color: var(--text-2); }
 .feed-card .foot { display: flex; justify-content: space-between; padding: 6px 12px 10px; color: var(--muted); font-size: 12px; }
+.feed-card .proof { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent-2); }
+.feed-card .proof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .feed-card .foot { align-items: center; }
 .heart-mini { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: 0; padding: 0 9px; min-height: 0; font-size: 13px; line-height: 1; border-radius: 6px; color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
 .heart-mini:hover { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -973,3 +975,10 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .comm2-body .contrib-sec { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
 .comm2-body .shared-by-you { margin-bottom: 26px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
 .comm2-body .shared-by-you .issue { max-width: 900px; }
+/* Statistics: the maintainers' lists folded under one line */
+.maint-fold { margin-top: 18px; }
+.maint-fold > summary { display: flex; align-items: baseline; gap: 12px; cursor: pointer; padding: 8px 0; list-style: none; }
+.maint-fold > summary::-webkit-details-marker { display: none; }
+.maint-fold > summary::before { content: '▸'; color: var(--muted); }
+.maint-fold[open] > summary::before { content: '▾'; }
+.maint-fold > summary .forme { margin: 0; }

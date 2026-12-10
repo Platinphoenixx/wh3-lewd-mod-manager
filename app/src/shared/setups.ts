@@ -431,10 +431,44 @@ export function favouriteOf(shared: Preset[]): Preset | undefined {
 /** A setup a mod author shared from their app with their key (the build makes it theirs while the key stands). */
 export const byMaker = (p: Preset): boolean => p.origin === 'community' && !!p.managedBy?.length
 
-/** The setups players shared for a subject: the ones mod authors shared first, then best rated first. */
-export function communityOf(subject: Subject): Preset[] {
-  return subject.presets.filter((p) => p.origin === 'community')
-    .sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || voteScore(b.votes) - voteScore(a.votes) || (b.source.date ?? '').localeCompare(a.source.date ?? ''))
+/**
+ * How far the sharer played, in turns, from their own words: "turn 100 corruption stage 3", "160 turns", "Runde 80";
+ * a finished campaign counts as 200. Null when the words name no turn.
+ */
+export function turnsPlayed(far?: string): number | null {
+  if (!far) return null
+  if (/\b(finish(ed)?|complete[d]?|won|victory|end ?game|beat (it|the campaign))\b/i.test(far)) return 200
+  const m = /(?:turn|round|runde|ход)\s*#?\s*(\d{1,4})|(\d{1,4})\s*\+?\s*(?:turns|rounds|runden)/i.exec(far)
+  const n = m ? Number(m[1] ?? m[2]) : NaN
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+/**
+ * How much speaks for a shared playset: "It worked" votes (lower bound, so a few votes count for less), how many players
+ * use it, how many had it running an hour without a crash (`ran`, from the statistics), and how far its sharer played.
+ * More "didn't work" than "worked" pulls it down.
+ */
+export function playsetScore(p: Preset, ran = 0): number {
+  const turns = turnsPlayed(p.community?.far)
+  return voteScore(p.votes) * 4
+    + Math.log2(1 + (p.uses ?? 0))
+    + Math.log2(1 + ran) * 1.5
+    + (turns ? Math.min(turns, 200) / 50 : 0)
+    - (p.votes && p.votes.down > p.votes.up ? 2 : 0)
+}
+
+/** Shared playsets in order: a maker's own first, then by `playsetScore`, the newest first among equals. */
+export function rankPlaysets(list: Preset[], ran: (p: Preset) => number = () => 0): Preset[] {
+  const score = new Map(list.map((p) => [p.id, playsetScore(p, ran(p))]))
+  return [...list].sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || score.get(b.id)! - score.get(a.id)! || (b.source.date ?? '').localeCompare(a.source.date ?? ''))
+}
+
+/** Players who had a shared playset running an hour or more without a crash (every game version). */
+export const ranOf = (catalog: Catalog) => (p: Preset): number => Object.values(catalog.stats?.played.setups?.[p.id] ?? {}).reduce((a, n) => a + n, 0)
+
+/** The setups players shared for a subject: the ones mod authors shared first, then what speaks most for them. */
+export function communityOf(subject: Subject, ran?: (p: Preset) => number): Preset[] {
+  return rankPlaysets(subject.presets.filter((p) => p.origin === 'community'), ran)
 }
 
 /** What a shared setup adds to and leaves out of the template it was built on. */

@@ -7,7 +7,7 @@ import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
-  byMaker, communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
+  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
@@ -120,7 +120,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
     return { ti: { ...ti, extras, size: r.entries.length }, has: false, conflicts }
   }), [data.catalog, data.index, subject, pin])
   const tiers = sized.filter((x) => !x.conflicts.length).map((x) => x.ti)
-  const shared = communityOf(subject)
+  const shared = communityOf(subject, ranOf(data.catalog))
   const favourite = pin ? undefined : favouriteOf(shared)
   // The community favourite stands next to the sizes and is chosen like one; Begin takes it as it was shared.
   const favTier = useMemo<Tier | undefined>(() => (favourite ? { ...setupTier(favourite), id: 'community' } : undefined), [favourite])
@@ -242,9 +242,10 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   )
 }
 
-/** "Setups from the community": every list players shared for this subject, best rated first. */
+/** "Setups from the community": every list players shared for this subject, what speaks most for it first. */
 function CommunitySetups({ subject, onBack, onOpenSetup }: { subject: Subject; onBack(): void; onOpenSetup(p: Preset): void }) {
-  const shared = communityOf(subject)
+  const data = useData()
+  const shared = communityOf(subject, ranOf(data.catalog))
   const [sharing, setSharing] = useState(false)
   return (
     <div className="content play">

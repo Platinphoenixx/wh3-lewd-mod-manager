@@ -3,7 +3,7 @@ import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import { byMaker, communityOf, sharedBy, voteScore, type Subject } from '@shared/setups'
+import { byMaker, communityOf, rankPlaysets, ranOf, sharedBy, type Subject } from '@shared/setups'
 import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
@@ -160,9 +160,11 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const hit = (s: Subject) => !q || s.name.toLowerCase().includes(q) || s.characters.some((c) => c.toLowerCase().includes(q)) || (s.alsoAs ?? []).some((c) => c.toLowerCase().includes(q))
   const of = (d: Subject['depth']) => subjects.filter((s) => s.depth === d)
   const found = q ? subjects.filter((s) => ['faction', 'looks', 'none'].includes(s.depth) && hit(s)) : []
-  // What mod authors shared first (mocks/f2), then the best rated.
-  const community = useMemo(() => subjects.flatMap((s) => communityOf(s).slice(0, 3)).filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i)
-    .sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || voteScore(b.votes) - voteScore(a.votes)).slice(0, 4), [subjects])
+  // What mod authors shared first (mocks/f2), then what speaks most for it (votes, players, how far it was played).
+  const community = useMemo(() => {
+    const ran = ranOf(data.catalog)
+    return rankPlaysets(subjects.flatMap((s) => communityOf(s, ran).slice(0, 3)).filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i), ran).slice(0, 4)
+  }, [subjects, data.catalog])
   const subjectOf = (p: Preset) => subjects.find((s) => s.presets.includes(p))
   // Every tile its own picture: one an earlier tile shows (Lin's Ascension and Miao Ying share her mod's) gives way.
   const pics = useMemo(() => {

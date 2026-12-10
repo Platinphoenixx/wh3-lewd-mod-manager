@@ -8,7 +8,7 @@ import { CatalogNumbers, CommunityNumbers, HistoryNumbers, StatsNumbers } from '
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 import { favourites, featured, forYou, fromSubscriptions, newMods, subKey, subName, updatedMods, type Why } from '@shared/feed'
-import { byMaker, sharedBy, subjectsOf, voteScore } from '@shared/setups'
+import { byMaker, rankPlaysets, ranOf, sharedBy, subjectsOf, turnsPlayed } from '@shared/setups'
 import { CardRow, FeaturedMagazine, FeedCard, SubscriptionsDialog, useFeedContext, useNotForMe, useSubscriptions } from './Scene'
 import { Pic, subjectPictures } from './Start'
 import { openPlace, useNavState } from './nav'
@@ -47,7 +47,7 @@ export function CommunityView() {
     favourites: favourites(data.catalog, ctx.statsOn),
     forYou: forYou(data.catalog, ctx),
     fromSubs: fromSubscriptions(data.catalog, subs, day),
-    playsets: data.catalog.presets.filter((p) => p.origin === 'community').sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || voteScore(b.votes) - voteScore(a.votes))
+    playsets: rankPlaysets(data.catalog.presets.filter((p) => p.origin === 'community'), ranOf(data.catalog))
   }), [data.catalog, day, ctx, subs])
   const featuredIds = new Set(lists.featured.map((m) => m.id))
   // What fits the player first (a reason of their own), then the rest of the feed, so the row is never empty.
@@ -141,10 +141,12 @@ function Playsets({ presets }: { presets: Preset[] }) {
   return (
     <>
       <h2 className="fd feed-title">{t('Playsets from the community')}</h2>
-      <p className="muted feed-lead">{t('Lists players shared that worked for them; the makers’ own first, then the best rated.')} <a onClick={() => data.goTab('profiles')}>{t('Share one of yours from its playset')} ›</a></p>
+      <p className="muted feed-lead">{t('Lists players shared that worked for them; the makers’ own first, then by votes, players and how far they were played.')} <a onClick={() => data.goTab('profiles')}>{t('Share one of yours from its playset')} ›</a></p>
       <div className="feed-grid playsets">
         {presets.map((p) => {
           const s = subjects.find((x) => x.presets.includes(p))
+          const turns = turnsPlayed(p.community?.far)
+          const ran = statsOn(data.settings) ? ranOf(data.catalog)(p) : 0
           return (
             // A setup without a character or theme of the start page (a list of its own nobody plays as) opens as a
             // playset in Playsets; the rest on Play's page for the setup.
@@ -153,7 +155,14 @@ function Playsets({ presets }: { presets: Preset[] }) {
               <div className="tx">
                 <div className="kicker">{byMaker(p) ? t('By its maker ✦') : s?.name ?? ''}</div>
                 <b>{p.name}</b>
-                <small>{[sharedBy(data.catalog, p) ? t('by {name}', { name: sharedBy(data.catalog, p)! }) : '', tn(p.entries.length, '{n} mod', '{n} mods'), p.community?.far ? t('played to {far}', { far: p.community.far }) : ''].filter(Boolean).join(' · ')}</small>
+                <small>{[sharedBy(data.catalog, p) ? t('by {name}', { name: sharedBy(data.catalog, p)! }) : '', tn(p.entries.length, '{n} mod', '{n} mods')].filter(Boolean).join(' · ')}</small>
+                {/* What speaks for it, where the eye goes: how far its sharer played, players who ran it an hour without a crash. */}
+                {(p.community?.far || ran > 0) && (
+                  <div className="proof">
+                    {p.community?.far && <span title={p.community.far}>⚔ {turns ? (turns >= 200 && !/\d/.test(p.community.far) ? t('Played to the end') : t('Played to turn {n}', { n: turns })) : t('Played: {far}', { far: p.community.far })}</span>}
+                    {ran > 0 && <span>✓ {tn(ran, '{n} player: 1 h+ without a crash', '{n} players: 1 h+ without a crash')}</span>}
+                  </div>
+                )}
               </div>
               <div className="foot"><span>{p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : t('new')}</span><span>{p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''}</span></div>
             </div>
