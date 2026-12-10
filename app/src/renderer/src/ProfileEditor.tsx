@@ -394,6 +394,31 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // recommended order" drop those places again. An own mod's earlier pin ("auto") stays its own thing.
   const [dragging, setDragging] = useState<string | null>(null)
   const [dropAt, setDropAt] = useState<{ key: string; after: boolean } | null>(null)
+  // Dragging follows the pointer itself (no HTML drag and drop: in a table that starts selecting text instead): the grip
+  // captures the pointer, the row under it shows where the mod lands, the list scrolls near its edges.
+  const dropRef = useRef<{ key: string; after: boolean } | null>(null)
+  const dragMove = (ev: React.PointerEvent<HTMLElement>) => {
+    if (!dragging) return
+    const row = (document.elementFromPoint(ev.clientX, ev.clientY) as HTMLElement | null)?.closest<HTMLElement>('tr[data-key]')
+    let box: HTMLElement | null = ev.currentTarget.parentElement
+    while (box && !(box.scrollHeight > box.clientHeight && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement
+    if (box) {
+      const r = box.getBoundingClientRect()
+      if (ev.clientY < r.top + 50) box.scrollTop -= 14
+      else if (ev.clientY > r.bottom - 50) box.scrollTop += 14
+    }
+    if (!row?.dataset.key) return
+    const r = row.getBoundingClientRect()
+    const at = { key: row.dataset.key, after: ev.clientY > r.top + r.height / 2 }
+    if (dropRef.current?.key !== at.key || dropRef.current.after !== at.after) { dropRef.current = at; setDropAt(at) }
+  }
+  const dragEnd = (drop: boolean) => {
+    const at = dropRef.current
+    if (drop && dragging && at && at.key !== dragging) dropTo(dragging, orderAll.findIndex((x) => x.key === at.key) + (at.after ? 1 : 0))
+    dropRef.current = null
+    setDragging(null)
+    setDropAt(null)
+  }
   // After each change every moved mod keeps the place it has on screen (freezeMoves), and a mod that now stands where the
   // app would put it anyway is no move to remember.
   const settleMoves = (list: string[], keys: string[]) => {
@@ -951,7 +976,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             )}
           </p>
           <div className="order-layout">
-          <table className="entries">
+          <table className={`entries${dragging ? ' is-dragging' : ''}`}>
             <tbody>
               {orderAll.filter((o) => hit(o.key, o.name)).map((o) => {
                 const on = isOn(o.key)
@@ -961,30 +986,23 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 const drop = dropAt?.key === o.key && dragging && dragging !== o.key ? (dropAt.after ? ' drop-after' : ' drop-before') : ''
                 return (
                   <tr key={o.key} className={`${!on ? 'off' : isInstalled ? 'state-installed' : 'state-missing'}${ask ? ' ask' : ''}${on && stopOn && dbStop?.key === o.key ? ' stopped' : ''}${picked === o.key ? ' picked' : ''}${dragging === o.key ? ' dragging' : ''}${drop}`}
-                    onDragOver={(ev) => {
-                      if (!dragging) return
-                      ev.preventDefault()
-                      const r = ev.currentTarget.getBoundingClientRect()
-                      const after = ev.clientY > r.top + r.height / 2
-                      if (dropAt?.key !== o.key || dropAt.after !== after) setDropAt({ key: o.key, after })
-                    }}
-                    onDrop={(ev) => {
-                      ev.preventDefault()
-                      if (dragging && dropAt && dragging !== dropAt.key) dropTo(dragging, orderAll.findIndex((x) => x.key === dropAt.key) + (dropAt.after ? 1 : 0))
-                      setDragging(null); setDropAt(null)
-                    }}
+                    data-key={o.key}
                     onClick={(ev) => { if (!(ev.target as HTMLElement).closest('button, a, select')) setPicked(o.key) }}>
                     <td className="sw">
-                      <span className="grip" title={tr('Drag to move')} draggable
-                        onDragStart={(ev) => {
-                          const row = (ev.currentTarget as HTMLElement).closest('tr')
-                          if (row) ev.dataTransfer.setDragImage(row, 30, row.offsetHeight / 2)
-                          ev.dataTransfer.effectAllowed = 'move'
-                          ev.dataTransfer.setData('text/plain', o.key)
+                      <span className="grip" title={tr('Drag to move')}
+                        onPointerDown={(ev) => {
+                          if (ev.button !== 0) return
+                          ev.preventDefault() // no text selection
+                          window.getSelection()?.removeAllRanges()
+                          ev.currentTarget.setPointerCapture(ev.pointerId)
+                          dropRef.current = null
                           setDragging(o.key)
                           setPicked(o.key)
                         }}
-                        onDragEnd={() => { setDragging(null); setDropAt(null) }}>⠿</span>
+                        onPointerMove={dragMove}
+                        onPointerUp={() => dragEnd(true)}
+                        onPointerCancel={() => dragEnd(false)}
+                        onLostPointerCapture={() => dragging && dragEnd(true)}>⠿</span>
                       <button className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on}
                         title={on ? tr('Loaded. Switch off to leave it out of the game.') : e?.origin === 'dependency' ? tr('Comes with {name} and is switched on with it', { name: e.requiredBy ?? '' }) : tr('Switched off, not loaded')}
                         onClick={() => switchOne(o.key)} />

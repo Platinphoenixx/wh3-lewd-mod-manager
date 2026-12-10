@@ -234,6 +234,8 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
       </div>
       {slaanesh && <LookBanner />}
       <aside className="start-side">
+        {/* Continue stands level with the featured banner; the author's own banner (Exalted) follows below it. */}
+        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
         {data.exalted && (
           <div className="start-exalted">
             <ExaltedBanner author={data.exalted} width={72} />
@@ -244,7 +246,6 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
             </div>
           </div>
         )}
-        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
         {mine.length > 1 && (
           <section>
             <h3 className="fd">{t('Your playsets')}</h3>

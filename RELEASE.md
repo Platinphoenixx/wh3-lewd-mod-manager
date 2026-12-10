@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.6.1
+
+**WH3 Lewd Mod Manager 0.6.1 – moving mods works. 18+ only.**
+
+Bugfixes:
+- *Load order*: dragging a mod by its grip moves it (in 0.6.0 it only selected the text of the rows); the list scrolls
+  when you drag near its top or bottom.
+- *Exalted* look: Continue on the start page stands level with the featured banner again, your banner below it.
+
 ## Notes for 0.6.0
 
 **WH3 Lewd Mod Manager 0.6.0 – the Community: what is new in the scene. 18+ only.**

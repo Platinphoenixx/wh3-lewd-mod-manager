@@ -281,6 +281,8 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 /* drag and drop: a grip per row, the dragged row fades, a line shows where it lands */
 .order-layout .grip { display: inline-block; width: 14px; margin-right: 6px; color: var(--muted); opacity: .5; cursor: grab; font-size: 16px; line-height: 1; vertical-align: middle; user-select: none; }
 .order-layout tr:hover .grip { opacity: 1; color: var(--text); }
+.order-layout .grip { touch-action: none; }
+.order-layout table.is-dragging, .order-layout table.is-dragging * { user-select: none; cursor: grabbing !important; }
 .order-layout tr.dragging { opacity: .35; }
 .order-layout tr.drop-before td { box-shadow: inset 0 3px 0 var(--prim); }
 .order-layout tr.drop-after td { box-shadow: inset 0 -3px 0 var(--prim); }
@@ -690,7 +692,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 :root[data-theme="exalted"] .who:hover .pic { box-shadow: 0 0 0 2px var(--accent), 0 8px 26px rgba(226, 189, 98, .25); }
 :root[data-theme="exalted"] .wall-mid i { background: linear-gradient(180deg, #fbe7a8, #e2bd62 50%, #a77d2c); }
 /* their war banner on the start page, over their playsets */
-.start-exalted { display: flex; align-items: flex-start; gap: 12px; margin: -14px 0 -12px; }
+.start-exalted { display: flex; align-items: flex-start; gap: 12px; margin: -4px 0 -12px; }
 :root[data-theme="exalted"] .start-side { gap: 12px; }
 .start-exalted .ex-banner { flex: none; }
 .start-exalted .tx { display: flex; flex-direction: column; gap: 1px; padding-top: 12px; min-width: 0; }
