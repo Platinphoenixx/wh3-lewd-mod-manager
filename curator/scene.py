@@ -54,6 +54,14 @@ def is_stub(m: dict) -> bool:
     return any("Known only from references" in q for q in (m.get("curation") or {}).get("openQuestions") or [])
 
 
+def lewd_known(m: dict) -> bool:
+    """A lewd mod the catalog knows well enough to count for the scene: no stub, no general (non-lewd) mod, nothing
+    replaced, and no unchecked automatic entry (a Workshop item that only came in through a shared setup, without tags
+    yet: Unlock All Skills made its author a big name)."""
+    return not (is_stub(m) or "general" in (m.get("tags") or []) or m.get("status") == "superseded"
+                or (m.get("curation") or {}).get("confidence") == "low")
+
+
 def track(mods: dict, seen: dict, today: str) -> bool:
     """Adds new mods and changed versions to `seen`; True when something changed."""
     changed = False
@@ -95,7 +103,7 @@ def scene(mods: dict, authors: list) -> list:
     exalted = {norm(n): a for a in authors for n in a.get("names", [a["name"]])}
     by = {}
     for m in mods.values():
-        if is_stub(m) or "general" in (m.get("tags") or []) or m.get("status") == "superseded":
+        if not lewd_known(m):
             continue
         for name in m.get("authors") or []:
             key = norm(name)
@@ -139,7 +147,7 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
             m["newVersion"] = {"date": e["versionSeen"], **({"version": e["version"]} if e.get("version") and e.get("versions") else {})}
         if (n := hearts.get(mid)):
             m["hearts"] = n
-        if is_stub(m) or "general" in (m.get("tags") or []) or m.get("status") in ("superseded", "abandoned") or not any(norm(a) in big for a in m.get("authors") or []):
+        if not lewd_known(m) or m.get("status") == "abandoned" or not any(norm(a) in big for a in m.get("authors") or []):
             continue
         # A big name's new mod (in the catalog lately and changed lately itself: an old mod the catalog only now
         # learned of is no news) or new version.

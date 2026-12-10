@@ -25,6 +25,34 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.6.0
+
+**WH3 Lewd Mod Manager 0.6.0 – the Community: what is new in the scene. 18+ only.**
+
+- **Community** is now the scene's showcase: *For you*, *Featured*, *New*, *Updated*, *Favourites* and *Playsets*.
+  Featured shows new mods and new versions from the scene's best-known modders, and a pick now and then.
+- **Featured on the start page:** a banner above "Who will you play?" changes every few seconds; ‹ › and the dots pick one.
+- **♥ Recommend** a mod you like (one heart per mod); *Favourites* ranks mods by them.
+- **★ Subscribe** to authors, factions, characters and themes: their new mods and versions come first in *For you*,
+  and a card tells you about each one once. Your subscriptions stay on your PC.
+- **For you** picks mods by your playsets and subscriptions and says why; *Not for me* hides one.
+- **Statistics** has a tab of its own: what players play most, the catalog and the community in numbers, and how both
+  grow over time.
+- **Your contributions** lists what you sent, the rules you flagged and your own rules on one page; the playsets you
+  shared stand on top of *Playsets*.
+- **Sharing a playset** asks for your name (shown as "by …", or leave it empty), and what it is based on: its template,
+  another one, or nothing – a list of its own.
+- **Load order:** drag any mod by its grip to another place, also the template's mods. *Put back* or *Back to the
+  recommended order* undoes it, *Share this order…* suggests the place to the catalog.
+- **Continue** on the start page says before you play whether everything is installed, which mods have a new version,
+  whether the game had a big update and how your last start went. ▶ Play is in the bottom bar on every page.
+
+Bugfixes:
+- Dialogs darken the whole window again.
+- A playset's name reads as a heading, without a box around it.
+- Sharing a playset no longer sends mods you switched off.
+- A creator with several spellings of their name has one page (Kerberos, Less Is Good, Endo and others).
+
 ## Notes for 0.5.4
 
 **WH3 Lewd Mod Manager 0.5.4 – a page for every creator. 18+ only.**
