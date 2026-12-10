@@ -1,7 +1,8 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { isOwnKey } from './own'
-import { baseKeys, candidates, conflictsIn, resolveProfile, type Profile } from './profile'
+import { applyMoves } from './moves'
+import { activeProfile, baseKeys, candidates, conflictsIn, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
 import { say, sayN } from './text'
 
@@ -449,7 +450,8 @@ export interface SharedSetup {
   shownAs?: string
   far?: string
   notes?: string
-  base: string
+  /** The template it builds on; none for a list of its own. */
+  base?: string
   playAs: string[]
   theme?: string
   game?: string
@@ -461,15 +463,19 @@ export interface SharedSetup {
 }
 
 export function setupFromProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'playAs'>,
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'off' | 'playAs' | 'moved'>,
   words: Pick<SharedSetup, 'name' | 'shownAs' | 'far' | 'notes' | 'game' | 'catalog'>
 ): SharedSetup {
   const entries: SharedSetup['entries'] = []
   const own: string[] = []
   // Own mods (packs the catalog does not know) are placed by the editor, not by resolveProfile: taken from the extras.
   const ownName = (key: string) => (key.startsWith('steamId:') ? `Workshop item ${key.slice(8)}` : key.slice(key.indexOf(':') + 1))
-  for (const k of profile.extras.filter(isOwnKey)) own.push(ownName(k))
-  for (const e of resolveProfile(catalog, index, preset, profile).entries) {
+  // Only what is switched on is shared, as it is played: mods the player dragged elsewhere stand where they put them (a
+  // switched-off mod they were placed above counts by its place in the whole list, as in the editor).
+  const played = activeProfile(profile)
+  for (const k of played.extras.filter(isOwnKey)) own.push(ownName(k))
+  const whole = resolveProfile(catalog, index, preset, { ...profile, removed: [] }).entries.map((e) => e.key)
+  for (const e of applyMoves(resolveProfile(catalog, index, preset, played).entries, profile.moved, whole)) {
     const [kind, id] = [e.key.slice(0, e.key.indexOf(':')), e.key.slice(e.key.indexOf(':') + 1)]
     if (kind !== 'mod' && kind !== 'external') {
       if (!own.includes(ownName(e.key))) own.push(ownName(e.key))
@@ -482,4 +488,14 @@ export function setupFromProfile(
     }
   }
   return { ...words, base: preset.id, playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own }
+}
+
+/** Who shared a community playset: its maker (an Exalted author who manages it) or the name the player gave when sharing;
+ * null when shared anonymously. */
+export function sharedBy(catalog: Catalog, p: Preset): string | null {
+  if (p.origin !== 'community') return null
+  const a = p.managedBy?.length ? catalog.authors?.find((x) => x.id === p.managedBy![0]) : undefined
+  if (a) return a.name
+  const n = p.source.author?.trim()
+  return n && n.toLowerCase() !== 'anonymous' ? n : null
 }

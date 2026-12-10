@@ -55,6 +55,7 @@ assert.equal((await call('GET', '/stats')).status, 401)
 const s = await exported()
 const t = new Date().toISOString().slice(0, 10)
 assert.deepEqual(s.active, { day: t, today: 0, yesterday: 3, week: 3, month: 3 })
+assert.deepEqual(s.daily, [{ day: y, players: 3 }])
 assert.deepEqual(s.os, { win: 2, linux: 1 })
 assert.deepEqual(s.lang, { en: 2, de: 1 })
 assert.deepEqual(s.app, { '0.5.0': 2, '0.4.2': 1 })
@@ -71,6 +72,7 @@ const pub = await (await call('GET', '/stats/public')).json()
 assert.equal(pub.ok, true)
 assert.deepEqual(pub.stats.active, { today: 0, yesterday: 3 * ACTIVE_FACTOR, week: 3 * ACTIVE_FACTOR, month: 3 * ACTIVE_FACTOR })
 assert.deepEqual(pub.stats.played.mods, {}) // 2 players are not enough
+assert.deepEqual(pub.stats.daily, []) // 3 players on the day are not enough
 assert.deepEqual(pub.stats.os, {})
 assert.equal(pub.stats.broken.length, 0) // 2 < 3
 assert.ok(!JSON.stringify(pub).includes('install-'))

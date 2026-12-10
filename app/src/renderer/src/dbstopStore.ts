@@ -26,6 +26,24 @@ function write(key: string, value: unknown): void {
   window.dispatchEvent(new Event(DBSTOP_EVENT))
 }
 
+/** The profile's last start from the app (its time; `menu`: it got to the main menu, unknown until the game closed). */
+export interface LastStart { at: number; menu?: boolean }
+const LAST = (profileId: string) => `lastStart:${profileId}`
+export const lastStart = (profileId: string) => read<LastStart>(LAST(profileId))
+export const saveLastStart = (profileId: string, s: LastStart) => write(LAST(profileId), s)
+
+/** The last start of this profile, kept current. */
+export function useLastStart(profileId: string): LastStart | undefined {
+  const [s, setS] = useState(() => lastStart(profileId))
+  useEffect(() => {
+    setS(lastStart(profileId))
+    const on = () => setS(lastStart(profileId))
+    window.addEventListener(DBSTOP_EVENT, on)
+    return () => window.removeEventListener(DBSTOP_EVENT, on)
+  }, [profileId])
+  return s
+}
+
 export const lastGoodStart = (profileId: string) => read<string[]>(GOOD(profileId))
 export const saveGoodStart = (profileId: string, keys: string[]) => write(GOOD(profileId), keys)
 export const readDbStop = (profileId: string) => read<DbStopMark>(STOP(profileId))

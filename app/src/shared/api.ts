@@ -418,6 +418,8 @@ export interface Api {
   saveNewsSeen(seen: NewsSeen): Promise<void>
   /** "It worked" / "it didn't" for the template or setup a played profile is based on (one vote per install and setup). */
   sendVote(v: { setup: string; worked: boolean; reason?: 'start' | 'campaign' | 'content' | 'other' }): Promise<RelayResult>
+  /** ♥ Recommend a catalog mod, or take it back (relay /mod/vote): one per install and mod. */
+  modVote(v: { mod: string; on: boolean }): Promise<RelayResult>
   /** The game's numeric settings (preferences.script.txt), or null with the reason. */
   gameSettings(): Promise<{ values: Record<string, number> | null; error?: string }>
   /** Raises settings the profile needs in the game's file (only while the game is closed, never lowers one). */

@@ -122,3 +122,20 @@
 .look-preview.parchment .lp-cards i { border: 0; border-radius: 1px; background: linear-gradient(#cdb98d 66%, #f7eed6 66%); box-shadow: 0 0 0 2px #fbf4e2, 0 0 0 3px #b59b68; }
 .look-preview.parchment .lp-cards i:nth-child(odd) { transform: rotate(-2deg); }
 .look-preview.parchment .lp-cards i.hot { box-shadow: 0 0 0 2px #fbf4e2, 0 0 0 3px #8a1c1c; }
+
+/* Parchment: the wax seal is for the big Continue card; in the start page's side card Play stays a plain button. The
+   bottom bar is dark, so the playset's name there is light. */
+:root[data-theme="parchment"] .cont-card.side-cont .btn.primary { width: auto; height: 42px; border-radius: 2px; flex-direction: row; font-size: 15px; }
+:root[data-theme="parchment"] .menu .cont b { color: #f0e4c6; }
+:root[data-theme="parchment"] .menu .cont small { color: #b9a37a; }
+
+/* Parchment: ♥ Recommend is a wax seal – pale and pressed when not given, red wax when the player recommends the mod. */
+:root[data-theme="parchment"] .hg { position: relative; display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 50%; font-size: 0;
+  background: radial-gradient(circle at 38% 32%, #f3e6c6, #d8c49a 60%, #b9a170); box-shadow: inset 0 0 0 2px rgba(122, 102, 73, .55); }
+:root[data-theme="parchment"] .on .hg { background: radial-gradient(circle at 38% 32%, #d0503f, #8a1c1c 55%, #5a0f0c);
+  box-shadow: inset 0 0 0 2px rgba(90, 15, 12, .6), inset 0 0 0 3px rgba(240, 170, 150, .25), 1px 1px 3px rgba(60, 20, 10, .4); }
+/* The seal is pressed with the Empire's arms from the player's ui.pack (the look's mark), once the game was found. */
+:root[data-theme="parchment"][data-skin-icon="game"] .hg::after { content: ''; position: absolute; inset: 3px; background: rgba(110, 80, 45, .6);
+  -webkit-mask: var(--skin-icon) center / contain no-repeat; mask: var(--skin-icon) center / contain no-repeat; }
+:root[data-theme="parchment"][data-skin-icon="game"] .on .hg::after { background: rgba(55, 8, 6, .8); filter: drop-shadow(0 1px 0 rgba(255, 190, 170, .35)); }
+:root[data-theme="parchment"] .heart-mini { height: 30px; padding: 0 8px; }

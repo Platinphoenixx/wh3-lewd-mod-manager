@@ -3,8 +3,13 @@ import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import { byMaker, communityOf, voteScore, type Subject } from '@shared/setups'
+import { byMaker, communityOf, sharedBy, voteScore, type Subject } from '@shared/setups'
 import { useData } from './data'
+import { presetForProfile } from '@shared/authors'
+import type { LaunchSnapshot } from '@shared/report'
+import { useDbStop, useLastStart } from './dbstopStore'
+import { featured } from '@shared/feed'
+import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
@@ -12,6 +17,8 @@ import { OtherApps } from './OtherApps'
 import { LookBanner, useLook } from './look'
 import { ExaltedBanner, FeaturedSetup } from './Author'
 import { t, tn } from './i18n'
+import { playNow } from './playnow'
+import { openPlace } from './nav'
 
 /**
  * The picture of every start-page subject, picked by the maintainer (2026-12-09) from all pictures of its mods: the
@@ -143,6 +150,8 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   useEffect(() => { void window.api.listProfiles().then(setProfiles) }, [])
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
+  // Featured mods of the scene (mocks/cn2), shown between Continue and "Who will you play?".
+  const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 5), [data.catalog])
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
   // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with); the two
@@ -212,7 +221,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   return (
     <div className="start">
       <div className="start-main">
-        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
+        {!q && feat.length > 0 && <FeaturedBanner mods={feat} />}
         <div className="start-head">
           <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
           <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
@@ -235,10 +244,11 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
             </div>
           </div>
         )}
-        {mine.length > 0 && (
+        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
+        {mine.length > 1 && (
           <section>
             <h3 className="fd">{t('Your playsets')}</h3>
-            {mine.slice(0, 4).map((p) => {
+            {mine.filter((p) => p.id !== last?.id).slice(0, 3).map((p) => {
               const s = subjects.find((x) => x.presets.some((y) => y.id === p.presetId))
               return (
                 <div key={p.id} className="start-row" onClick={() => data.openProfile({ profile: p.id }, 'order')}>
@@ -255,13 +265,15 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           <h3 className="fd">{t('From the community')}</h3>
           {community.length ? community.map((p) => {
             const s = subjectOf(p)
-            if (byMaker(p)) return <FeaturedSetup key={p.id} p={p} row onOpen={() => s && onSelect(s.key)} />
+            // A list of its own that no start-page character or theme plays opens as a playset.
+            const open = () => (s ? onSelect(s.key) : openPlace({ tab: 'profiles', 'profiles.selected': { kind: 'preset', id: p.id } }))
+            if (byMaker(p)) return <FeaturedSetup key={p.id} p={p} row onOpen={open} />
             return (
-              <div key={p.id} className="start-row" onClick={() => s && onSelect(s.key)}>
+              <div key={p.id} className="start-row" onClick={open}>
                 <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
                 <div className="tx">
                   <b>{p.name}</b>
-                  <small>{tn(p.entries.length, '{n} mod', '{n} mods')}{p.uses && statsOn(data.settings) ? ' · ' + tn(p.uses, '{n} player uses it', '{n} players use it') : ''}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}{p.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}</small>
+                  <small>{sharedBy(data.catalog, p) ? t('by {name}', { name: sharedBy(data.catalog, p)! }) + ' · ' : ''}{tn(p.entries.length, '{n} mod', '{n} mods')}{p.uses && statsOn(data.settings) ? ' · ' + tn(p.uses, '{n} player uses it', '{n} players use it') : ''}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}{p.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}</small>
                 </div>
                 <span className="v">{p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : t('new')}</span>
               </div>
@@ -283,46 +295,92 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   )
 }
 
-/** The playset played last: what it is, whether everything is installed, ▶ PLAY (it opens the playset and starts). */
+/**
+ * The playset played last, with what one wants to know before playing: whether everything is installed, mods that got
+ * a new version and the makers' changes since it was last played, how its last start went and whether the game had a
+ * big update since. A line shows only when it has something to say; ▶ PLAY opens the playset and starts.
+ */
 function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects: Subject[]; used?: string }) {
   const data = useData()
-  const preset = data.catalog.presets.find((p) => p.id === profile.presetId)
+  const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+  const preset = base && presetForProfile(base, profile).preset
+  const pending = base ? presetForProfile(base, profile).pending : []
   const s = subjects.find((x) => x.presets.some((y) => y.id === profile.presetId))
+  const stop = useDbStop(profile.id)
+  // This playset's own last start (kept per playset when it starts and when the game closes); before 0.6 only the app's
+  // very last start was kept, which counts when it was this playset's.
+  const own = useLastStart(profile.id)
+  const [older, setOlder] = useState<LaunchSnapshot | null>(null)
+  useEffect(() => { void window.api.lastLaunch().then((l) => setOlder(l?.profile.id === profile.id ? l : null), () => {}) }, [profile.id])
+  const last = own ?? (older ? { at: older.at } : undefined)
   const status = useMemo(() => {
     if (!preset) return null
     const r = resolveProfile(data.catalog, data.index, preset, profile)
     const known = data.scan ? matchInstalled(data.index, data.scan.packs).known : null
     const missing = known ? r.entries.filter((e) => !known.has(e.key) && !e.key.startsWith('own:')).length : null
-    return { n: r.entries.length, missing }
-  }, [data.catalog, data.index, data.scan, preset, profile])
+    // New versions (on the mod's page or from its maker) since the playset was last started (else last opened).
+    const since = (last ? new Date(last.at).toISOString() : used ?? profile.updatedAt).slice(0, 10)
+    const fresh = r.entries.flatMap((e) => {
+      const m = e.key.startsWith('mod:') ? data.index.mods.get(e.key.slice(4)) : undefined
+      const day = [m?.newVersion?.date ?? '', m?.authorUpdate?.date ?? ''].sort().pop()
+      return m && day && day > since ? [m] : []
+    })
+    return { n: r.entries.length, missing, fresh }
+  }, [data.catalog, data.index, data.scan, preset, profile, used, last])
+  const gameUpdate = (data.catalog.gameUpdates ?? []).find((u) => last && u.date > new Date(last.at).toISOString().slice(0, 10))
   const play = () => {
-    sessionStorage.setItem('playNow', profile.id)
+    playNow(profile.id)
     data.openProfile({ profile: profile.id }, 'order')
   }
+  // Always the same four lines, each in its good or its warning state, short enough for one line (no "…").
+  const day = (at: number | string) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+  const openIt = (step: 'order' | 'install') => () => data.openProfile({ profile: profile.id }, step)
+  const news = (status?.fresh.length ?? 0) + (pending.length ? 1 : 0)
+  const lines: { icon: string; text: string; tone?: 'ok' | 'warn'; go?: () => void; title?: string }[] = [
+    status?.missing
+      ? { icon: '!', text: tn(status.missing, '{n} mod to install', '{n} mods to install'), tone: 'warn', go: openIt('install') }
+      : { icon: '✓', text: t('Everything installed'), tone: 'ok' },
+    news
+      ? {
+          icon: '↻', go: openIt('order'),
+          text: status?.fresh.length && pending.length ? t('New versions and changes by its makers')
+            : status?.fresh.length ? tn(status.fresh.length, '{n} mod has a new version', '{n} mods have a new version')
+            : t('Changed by its makers on {date}', { date: day(pending[0].date) }),
+          title: (status?.fresh ?? []).map((m) => m.name).join(', ')
+        }
+      : { icon: '✓', text: last ? t('No new versions since your last start') : t('No new versions known'), tone: 'ok' },
+    !last ? { icon: '–', text: t('Game updates: checked at its first start') }
+      : gameUpdate ? { icon: '!', text: t('Big game update since your last start'), tone: 'warn', title: gameUpdate.title }
+      : { icon: '✓', text: t('No big game update since your last start'), tone: 'ok' },
+    stop ? { icon: '!', text: t('Last start stopped while loading'), tone: 'warn', go: openIt('order') }
+      : last ? { icon: '▸', text: last.menu ? t('Last start {date}: main menu reached', { date: day(last.at) }) : t('Last start {date}', { date: day(last.at) }) }
+      : { icon: '–', text: t('Not started from the app yet') }
+  ]
   return (
-    <>
-      <div className="cont-card">
-        <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
-        <div className="tx">
-          <div className="kicker">{t('Continue')}</div>
-          <h2 className="fd">{profile.name}</h2>
-          <div className="facts">
-            {status && <span>{tn(status.n, '{n} mod', '{n} mods')}</span>}
-            {status?.missing === 0 && <span className="ok-text">✓ {t('Everything installed')}</span>}
-            {!!status?.missing && <span className="warn-text">{tn(status.missing, '{n} to install', '{n} to install')}</span>}
-            {used && <span>{usedLabel(used)}</span>}
-          </div>
-        </div>
-        <div className="acts">
-          {status?.missing ? (
-            <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
-          ) : (
-            <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>
-          )}
-          <button className="btn" onClick={() => data.openProfile({ profile: profile.id }, 'order')}>{t('Open playset')}</button>
+    <div className="cont-card side-cont">
+      <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
+      <div className="tx">
+        <div className="kicker">{t('Continue')}</div>
+        <h2 className="fd">{profile.name}</h2>
+        <div className="facts">
+          {status && <span>{tn(status.n, '{n} mod', '{n} mods')}</span>}
+          {used && <span>{usedLabel(used)}</span>}
         </div>
       </div>
-    </>
+      <ul className="cont-lines">
+        {lines.map((l, i) => (
+          <li key={i} className={`${l.tone ?? ''}${l.go ? ' link' : ''}`} onClick={l.go} title={l.title || undefined}><span className="ic">{l.icon}</span><span>{l.text}</span></li>
+        ))}
+      </ul>
+      <div className="acts">
+        {status?.missing ? (
+          <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
+        ) : (
+          <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>
+        )}
+        <button className="btn" onClick={() => data.openProfile({ profile: profile.id }, 'order')}>{t('Open playset')}</button>
+      </div>
+    </div>
   )
 }
 

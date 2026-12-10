@@ -260,6 +260,8 @@ ipcMain.handle('author:playset', (_e, preset: string, ops: object[], note?: stri
 ipcMain.handle('author:waiting', () => authorWaiting())
 ipcMain.handle('author:decide', (_e, issue: number, action: string, answer?: string) => authorDecide(issue, action, answer))
 ipcMain.handle('relay:vote', async (_e, v: { setup: string; worked: boolean; reason?: string }) => relay('/vote', { ...v, installId: await installId() }))
+// ♥ Recommend a mod (one per install and mod; on: false takes it back).
+ipcMain.handle('relay:modVote', async (_e, v: { mod: string; on: boolean }) => relay('/mod/vote', { ...v, installId: await installId() }))
 // The player's own shared setups (edit their words, count a profile made from one) and what became of their contributions.
 // A mod author's key lets them change the words of a setup they shared as theirs from another PC too.
 ipcMain.handle('relay:setupEdit', async (_e, s: { id: string; name: string; shownAs?: string; far?: string; notes?: string }) => {

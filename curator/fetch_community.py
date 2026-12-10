@@ -1,5 +1,5 @@
 """Shared setups, "it worked / it didn't" votes, flagged rules, players' hints and the public statistics from the relay →
-curator/raw/community_setups.json, votes.json, uses.json, flags.json, hints.json, stats.json (+ author_pictures.json).
+curator/raw/community_setups.json, votes.json, uses.json, mod_votes.json, flags.json, hints.json, stats.json (+ author_pictures.json).
 The workflows commit the whole curator/raw folder (app/src/main/workflows.test.ts checks it).
 
 Players share their mod lists from the app and vote on the setups they played (relay/worker.js). This script reads
@@ -104,6 +104,7 @@ def public_stats(s: dict | None) -> dict | None:
     return {
         "day": a.get("day", ""),
         "active": {k: a.get(k, 0) * ACTIVE_FACTOR for k in ("today", "yesterday", "week", "month")},
+        "daily": [{"day": d["day"], "players": d["players"] * ACTIVE_FACTOR} for d in s.get("daily") or [] if d.get("players", 0) >= MIN_PLAYERS],
         **{k: shares(s.get(k) or {}) for k in ("app", "os", "lang", "game")},
         "played": {k: games((s.get("played") or {}).get(k) or {}) for k in ("mods", "tiers", "setups")},
         "broken": sorted((b for b in s.get("downloads") or [] if b.get("players", 0) >= MIN_BROKEN), key=lambda b: (-b["players"], b["mod"])),
@@ -150,6 +151,8 @@ def main_parts() -> None:
     write(RAW / "votes.json", votes)
     # Installs that made a profile from a setup (counts only).
     write(RAW / "uses.json", exported.get("uses", {}))
+    # ♥ Recommend: players per mod (scene.py → Mod.hearts).
+    write(RAW / "mod_votes.json", exported.get("hearts", {}))
     # Rules players flagged as wrong, as counts per rule (the texts are in the rule's GitHub issue).
     try:
         write(RAW / "flags.json", get(base, token, "/flags").get("flags", {}))

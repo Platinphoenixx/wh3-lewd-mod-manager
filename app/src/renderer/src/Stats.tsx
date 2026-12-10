@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Settings, StatsLogEntry } from '@shared/api'
 import { brokenDownloads, modPlayers, statsOn } from '@shared/stats'
-import { subjectsOf } from '@shared/setups'
+import { subjectsOf, voteScore } from '@shared/setups'
+import { catalogNames } from '@shared/authors'
+import { showable } from '@shared/feed'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
@@ -184,7 +186,14 @@ export function StatsNumbers() {
     const size = key.slice(at + 1)
     return `${sub?.name ?? key.slice(0, at)} – ${SIZE_NAME[size] ? t(SIZE_NAME[size]) : size}`
   }
-  const most = Object.entries(s.played.tiers).map(([k, g]) => [k, Math.max(...Object.values(g))] as const).sort((a, b) => b[1] - a[1]).slice(0, 6)
+  // Players who had it running an hour or more without a crash (the highest count of any game version), best first.
+  const top = (rec: Record<string, Record<string, number>>) => Object.entries(rec).map(([k, g]) => [k, Math.max(...Object.values(g))] as const).sort((a, b) => b[1] - a[1]).slice(0, 10)
+  const setupName = (id: string) => data.catalog.presets.find((p) => p.id === id)?.name ?? id
+  const columns: { title: string; rows: (readonly [string, number])[]; name(k: string): React.ReactNode }[] = [
+    { title: t('Mods'), rows: top(s.played.mods), name: (k) => <a onClick={() => data.openMod(k)}>{data.index.mods.get(k)?.name ?? k}</a> },
+    { title: t('Playset sizes'), rows: top(s.played.tiers), name: tierName },
+    { title: t('Shared setups'), rows: top(s.played.setups), name: setupName }
+  ]
   return (
     <div className="stats-numbers">
       <h2>{t('The app in numbers')}</h2>
@@ -202,10 +211,18 @@ export function StatsNumbers() {
         {bars(t('Game version'), s.game, (k) => (k === 'other' ? t('other') : k))}
         {bars(t('Language'), s.lang, (k) => { try { return k === 'other' ? t('other') : new Intl.DisplayNames(['en'], { type: 'language' }).of(k) ?? k } catch { return k } })}
       </div>
-      {most.length > 0 && <>
-        <h3>{t('Played most – 1 h+ without a crash')}</h3>
-        <table className="tbl"><tbody>{most.map(([k, n]) => <tr key={k}><td>{tierName(k)}</td><td className="n">{n}</td></tr>)}</tbody></table>
-      </>}
+      <h3 className="stats-sec">{t('Played most')}</h3>
+      <p className="small muted">{t('Players who had it running for an hour or more without a crash.')}</p>
+      <div className="stats-cols">
+        {columns.map((c) => (
+          <div key={c.title}>
+            <h4>{c.title}</h4>
+            {c.rows.length
+              ? <table className="tbl"><tbody>{c.rows.map(([k, n], i) => <tr key={k}><td><span className="rank">{i + 1}</span>{c.name(k)}</td><td className="n">{n}</td></tr>)}</tbody></table>
+              : <p className="small muted">{t('Shown once 5 players had one running for an hour.')}</p>}
+          </div>
+        ))}
+      </div>
       {data.maintainer && <>
         <div className="forme">{t('Only for maintainers')}</div>
         <h3>{t('Broken downloads')}</h3>
@@ -230,3 +247,167 @@ export function StatsNumbers() {
 }
 
 const SIZE_NAME: Record<string, string> = { essentials: 'Essentials', full: 'Full campaign', extended: 'Extended', everything: 'Everything', community: 'Community favourite' }
+
+const SOURCE_LABEL: Record<string, string> = { steam: 'Steam Workshop', loverslab: 'LoversLab', nexus: 'Nexus Mods', discord: 'Discord', downloads: 'Other downloads' }
+const KIND_LABEL: Record<string, string> = { reskin: 'Reskins', units: 'Units, lords and heroes', utility: 'Tools and UI', submod: 'Submods', translation: 'Translations', campaign: 'Campaigns', progression: 'Progressions', patch: 'Patches', assets: 'Asset packs', framework: 'Frameworks' }
+
+/** The catalog itself in numbers: what it holds, where from, by whom, and how many playsets. Not statistics of the
+ * players, so it shows with statistics off too. */
+export function CatalogNumbers() {
+  const data = useData()
+  const n = useMemo(() => {
+    const mods = data.catalog.mods.filter(showable)
+    const count = (f: (m: typeof mods[number]) => string[]) => {
+      const out: Record<string, number> = {}
+      for (const m of mods) for (const k of f(m)) out[k] = (out[k] ?? 0) + 1
+      return out
+    }
+    const day = Date.now() - 30 * 86400000
+    return {
+      mods: mods.length,
+      lewd: mods.filter((m) => !(m.tags ?? []).includes('general')).length,
+      fresh: mods.filter((m) => m.added && Date.parse(m.added) > day).length,
+      authors: catalogNames(data.catalog).length,
+      exalted: data.catalog.authors?.length ?? 0,
+      playsets: data.catalog.presets.length,
+      shared: data.catalog.presets.filter((p) => p.origin === 'community').length,
+      sources: count((m) => Object.keys(m.sources ?? {}).filter((k) => SOURCE_LABEL[k])),
+      kinds: count((m) => (KIND_LABEL[m.kind] ? [m.kind] : []))
+    }
+  }, [data.catalog])
+  const list = (title: string, rec: Record<string, number>, name: (k: string) => string) => {
+    const max = Math.max(1, ...Object.values(rec))
+    return (
+      <div>
+        <h4>{title}</h4>
+        {Object.entries(rec).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
+          <div key={k} className="bar"><span>{name(k)}</span><span><i style={{ width: `${Math.round((100 * v) / max)}%` }} /></span><span>{v}</span></div>
+        ))}
+      </div>
+    )
+  }
+  return (
+    <div className="stats-numbers">
+      <h3 className="stats-sec">{t('The catalog in numbers')}</h3>
+      <div className="kpis six">
+        <div className="kpi"><b>{n.mods}</b><small>{t('mods, {n} of them lewd', { n: n.lewd })}</small></div>
+        <div className="kpi"><b>{n.fresh}</b><small>{t('new in the last 30 days')}</small></div>
+        <div className="kpi"><b>{n.authors}</b><small>{tn(n.exalted, 'authors, {n} of them Exalted', 'authors, {n} of them Exalted')}</small></div>
+        <div className="kpi"><b>{n.playsets}</b><small>{tn(n.shared, 'playsets, {n} shared by players', 'playsets, {n} shared by players')}</small></div>
+      </div>
+      <div className="stats-cols two">
+        {list(t('Where they come from'), n.sources, (k) => t(SOURCE_LABEL[k]))}
+        {list(t('What they are'), n.kinds, (k) => t(KIND_LABEL[k]))}
+      </div>
+    </div>
+  )
+}
+
+/** What players add: shared setups, "it worked" votes, hints, hearts – and the best rated lists and most recommended
+ * mods. Public anyway (on every list and mod page), so it shows with statistics off too. */
+export function CommunityNumbers() {
+  const data = useData()
+  const n = useMemo(() => {
+    const voted = data.catalog.presets.filter((p) => p.votes && p.votes.up + p.votes.down > 0)
+    const mods = data.catalog.mods.filter(showable)
+    return {
+      shared: data.catalog.presets.filter((p) => p.origin === 'community').length,
+      up: voted.reduce((a, p) => a + p.votes!.up, 0),
+      down: voted.reduce((a, p) => a + p.votes!.down, 0),
+      lists: voted.length,
+      hints: mods.reduce((a, m) => a + (m.hints?.length ?? 0), 0),
+      hearts: mods.reduce((a, m) => a + (m.hearts ?? 0), 0),
+      best: [...voted].sort((a, b) => voteScore(b.votes) - voteScore(a.votes)).slice(0, 8),
+      loved: mods.filter((m) => m.hearts).sort((a, b) => (b.hearts ?? 0) - (a.hearts ?? 0)).slice(0, 8)
+    }
+  }, [data.catalog])
+  return (
+    <div className="stats-numbers">
+      <h3 className="stats-sec">{t('Community')}</h3>
+      <p className="small muted">{t('What players shared and said; nobody sees who.')}</p>
+      <div className="kpis">
+        <div className="kpi"><b>{n.shared}</b><small>{t('playsets shared by players')}</small></div>
+        <div className="kpi"><b>{n.up}</b><small>{tn(n.lists, '“It worked” for {n} list', '“It worked” for {n} lists')}{n.down ? ' · ' + t('{n} didn’t', { n: n.down }) : ''}</small></div>
+        <div className="kpi"><b>{n.hints || '–'}</b><small>{n.hints ? t('hints from players on mods') : t('hints from players: none yet')}</small></div>
+        <div className="kpi"><b>{n.hearts || '–'}</b><small>{n.hearts ? t('recommendations (♥) for mods') : t('recommendations (♥): none yet')}</small></div>
+      </div>
+      <div className="stats-cols two">
+        <div>
+          <h4>{t('Best rated playsets')}</h4>
+          <table className="tbl"><tbody>{n.best.map((p, i) => (
+            <tr key={p.id}><td><span className="rank">{i + 1}</span>{p.name}</td><td className="n">▲ {p.votes!.up} · ▼ {p.votes!.down}</td></tr>
+          ))}</tbody></table>
+        </div>
+        <div>
+          <h4>{t('Most recommended mods')}</h4>
+          {n.loved.length
+            ? <table className="tbl"><tbody>{n.loved.map((m, i) => <tr key={m.id}><td><span className="rank">{i + 1}</span><a onClick={() => data.openMod(m.id)}>{m.name}</a></td><td className="n">♥ {m.hearts}</td></tr>)}</tbody></table>
+            : <p className="small muted">{t('Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.')}</p>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A small bar chart of one series over time: thin bars with rounded tops on a baseline, the highest value and the
+ * first and last day as labels, every bar's value on hover. */
+function Bars({ points, label }: { points: { x: string; y: number }[]; label(p: { x: string; y: number }): string }) {
+  const [hover, setHover] = useState<number | null>(null)
+  const W = 600, H = 150, top = 14, bottom = 22
+  const max = Math.max(1, ...points.map((p) => p.y))
+  const step = W / points.length
+  const bw = Math.max(2, Math.min(22, step - 2))
+  const h = (y: number) => ((H - top - bottom) * y) / max
+  return (
+    <div className="ts-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" onMouseLeave={() => setHover(null)}>
+        <line x1={0} x2={W} y1={H - bottom} y2={H - bottom} className="ts-base" />
+        {points.map((p, i) => {
+          const x = i * step + (step - bw) / 2, bh = h(p.y), y = H - bottom - bh
+          return (
+            <g key={p.x} onMouseEnter={() => setHover(i)}>
+              <rect x={i * step} y={0} width={step} height={H} fill="transparent" />
+              {bh > 0 && <path className={`ts-bar${hover === i ? ' on' : ''}`} d={`M${x},${H - bottom} V${y + Math.min(4, bh)} Q${x},${y} ${x + Math.min(4, bw / 2)},${y} H${x + bw - Math.min(4, bw / 2)} Q${x + bw},${y} ${x + bw},${y + Math.min(4, bh)} V${H - bottom} Z`} />}
+            </g>
+          )
+        })}
+      </svg>
+      <div className="ts-axis"><span>{points[0]?.x}</span><span className="ts-max">{t('up to {n}', { n: max.toLocaleString() })}</span><span>{points[points.length - 1]?.x}</span></div>
+      <div className="ts-tip">{hover !== null ? label(points[hover]) : ' '}</div>
+    </div>
+  )
+}
+
+/** Over time: players per day (statistics, from 5 players a day on) and new catalog mods per week. */
+export function HistoryNumbers() {
+  const data = useData()
+  const s = data.catalog.stats
+  const today = new Date().toISOString().slice(0, 10)
+  const days = (s?.daily ?? []).filter((d) => d.day < today).map((d) => ({ x: d.day.slice(5), y: d.players }))
+  const weeks = useMemo(() => {
+    // Weeks (from Monday) since the catalog's first days, when it was built from all at once.
+    const start = '2026-11-03'
+    const monday = (iso: string) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10) }
+    const out = new Map<string, number>()
+    for (let d = new Date(monday(start) + 'T00:00:00Z'); d.toISOString().slice(0, 10) <= today; d.setUTCDate(d.getUTCDate() + 7)) out.set(d.toISOString().slice(0, 10), 0)
+    for (const m of data.catalog.mods) if (m.added && m.added >= start && showable(m)) { const w = monday(m.added); if (out.has(w)) out.set(w, out.get(w)! + 1) }
+    return [...out].map(([x, y]) => ({ x: x.slice(5), y }))
+  }, [data.catalog, today])
+  return (
+    <div className="stats-numbers">
+      <h3 className="stats-sec">{t('Over time')}</h3>
+      <div className="stats-cols two">
+        <div>
+          <h4>{t('Players per day')}</h4>
+          {!statsOn(data.settings) ? <p className="small muted"><Locked>{t('For the players who share statistics')}</Locked></p>
+            : days.length >= 2 ? <Bars points={days} label={(p) => t('{day}: {n} players', { day: p.x, n: p.y })} />
+            : <p className="small muted">{t('Shown once there are a few days with 5 players or more.')}</p>}
+        </div>
+        <div>
+          <h4>{t('New mods in the catalog per week')}</h4>
+          <Bars points={weeks} label={(p) => t('Week of {day}: {n} new mods', { day: p.x, n: p.y })} />
+        </div>
+      </div>
+    </div>
+  )
+}

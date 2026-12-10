@@ -9,7 +9,7 @@ import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
   byMaker, communityOf, favouriteOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
-import { containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
+import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
 import { ModCover } from './ModCover'
 import { DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
@@ -24,6 +24,8 @@ import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
 import { dlcLine, ModSearch, PlayWithPage, type Pin } from './PlayWith'
 import { useNavState } from './nav'
+import { SubscribeButton } from './Scene'
+import { characterSub, factionSub } from '@shared/feed'
 import { useLook } from './look'
 import { t, tn, mark } from './i18n'
 
@@ -62,7 +64,7 @@ export function PlayView() {
   const subject = subjects.find((s) => s.key === subjectKey)
   // The search's words go with the start page: an empty field after coming back shows every tile.
   const home = () => { setTier(null); setSetup(null); setSubjectKey(null); setPin(null); setWithMod(null); setCommunity(false); setGroup(null); setQuery('') }
-  const start = (key: string, p?: Pin) => { setPin(p ?? null); setSubjectKey(key); setWithMod(null); setCommunity(false); setQuery('') }
+  const start = (key: string, p?: Pin) => { setPin(p ?? null); setSubjectKey(key); setSetup(null); setWithMod(null); setCommunity(false); setQuery('') }
   const choose = (key: string) => { setSubjectKey(key); setSetup(null); setWithMod(null); setCommunity(false); setPin(null); setQuery('') }
   // A mod that belongs to one setup only (her campaign) goes straight to its sizes; otherwise its page asks.
   const openMod = (id: string) => {
@@ -141,6 +143,11 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   // Setups mod authors shared stand first, in a box of their own; the rest by votes below.
   const fromMakers = shared.filter(byMaker).slice(0, 2)
   const topShared = shared.filter((x) => x !== favourite && !byMaker(x)).slice(0, Math.max(2, 5 - 2 * fromMakers.length))
+  // ★ Subscribe: a character's page subscribes to the character; a theme to its one faction, else to the first character
+  // it plays (a theme's own name matches no mod, so it would never bring news).
+  const subjectSub = subject.kind === 'character' ? characterSub(subject.name)
+    : subject.factions?.length === 1 ? factionSub(Object.keys(FACTIONS).find((k) => FACTIONS[k] === subject.factions![0]) ?? subject.factions[0])
+    : subject.characters?.[0] ? characterSub(subject.characters[0]) : null
   return (
     <div className="cpage">
       <aside className="cpage-pics">
@@ -162,7 +169,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           </div>
         )}
         {kicker && <div className="kicker">{kicker}</div>}
-        <h1 className="fd">{subject.name}</h1>
+        <h1 className="fd">{subject.name} {subjectSub && <SubscribeButton sub={subjectSub} />}</h1>
         <div className="markdown lead"><Markdown>{more ? desc : first}</Markdown></div>
         {desc !== first && <a className="more" onClick={() => setMore(!more)}>{more ? t('Less') : t('More about this campaign')}</a>}
         <div className="line">
@@ -335,9 +342,11 @@ function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Su
       <SetupWarnings p={setup} />
       {setup.description && <p className="play-lead">“{setup.description}”</p>}
       <div className="play-diff">
-        <div><h4>{t('Added to {name}', { name: base?.name ?? t('the template') })} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>
+        {base
+          ? <div><h4>{t('Added to {name}', { name: base.name })} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>
+          : <div><h4>{t('Its mods – a list of its own')} · {d.added.length}</h4><div className="play-chips">{d.added.map(chip)}</div></div>}
         <div>
-          <h4>{t('Left out')} · {d.dropped.length}</h4><div className="play-chips">{d.dropped.map(chip)}</div>
+          {base && <><h4>{t('Left out')} · {d.dropped.length}</h4><div className="play-chips">{d.dropped.map(chip)}</div></>}
           <h4 style={{ marginTop: 14 }}>{t('Own mods, not in the catalog')} · {setup.community?.own?.length ?? 0}</h4>
           {setup.community?.own?.length
             ? <p className="small muted">{setup.community.own.join(', ')}. {setup.community.reviewed === false ? t('Not checked yet. You need these files yourself.') : t('Checked by a maintainer. You need these files yourself.')}</p>

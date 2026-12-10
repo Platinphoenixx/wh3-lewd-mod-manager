@@ -5,9 +5,11 @@ import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@share
 import { activeProfile, baseKeys, candidates, dependentsOf, everythingOn, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
+import { applyMoves, freezeMoves, movedKeys, moveTarget } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
 import { t as tr, tn } from './i18n'
+import { playNow, PLAY_NOW_EVENT } from './playnow'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
@@ -20,7 +22,7 @@ import { PlaysetChanged } from './Author'
 import { lastMajorUpdate, olderThanGame } from '@shared/health'
 import { buildReport, errorSignature, type LaunchSnapshot } from '@shared/report'
 import { dbStopLine, tableLabel } from '@shared/dbstop'
-import { clearDbStop, saveDbStop, useDbStop } from './dbstopStore'
+import { clearDbStop, saveDbStop, useDbStop, saveLastStart } from './dbstopStore'
 import { ideaGroups, isPickOne, suggestForProfile, type Suggestion } from '@shared/suggest'
 import { DecideChoices, SuggestedMods } from './Suggestions'
 import { ShareDialog } from './ShareDialog'
@@ -244,10 +246,17 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const ownOn = useMemo(() => ownAll.filter((o) => !profile.off?.includes(o.key)), [ownAll, profile.off])
   const orderOf = (r: typeof resolved, own: typeof ownAll): OrderedEntry[] => placeOwnMods(
     r.entries.map((e) => ({ key: e.key, name: e.name, paths: (installed.get(e.key) ?? []).map((p) => p.path) })), own, facts ?? NO_FACTS, profile.pins ?? {})
+  // The order the app recommends (everything on), and the order as the player has it: mods they dragged elsewhere
+  // stand where they put them (Profile.moved).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const order = useMemo(() => orderOf(resolved, ownOn), [resolved, ownOn, installed, facts, profile.pins])
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const orderAll = useMemo(() => orderOf(resolvedAll, ownAll), [resolvedAll, ownAll, installed, facts, profile.pins])
+  const recommendedAll = useMemo(() => orderOf(resolvedAll, ownAll), [resolvedAll, ownAll, installed, facts, profile.pins])
+  const orderAll = useMemo(() => applyMoves(recommendedAll, profile.moved), [recommendedAll, profile.moved])
+  const order = useMemo(
+    () => applyMoves(orderOf(resolved, ownOn), profile.moved, orderAll.map((o) => o.key)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [resolved, ownOn, installed, facts, profile.pins, profile.moved, orderAll]
+  )
+  const movedNow = useMemo(() => movedKeys(orderAll.map((o) => o.key), recommendedAll.map((o) => o.key), profile.moved), [orderAll, recommendedAll, profile.moved])
   const byKey = new Map(resolved.entries.map((e) => [e.key, e]))
   const byKeyAll = new Map(resolvedAll.entries.map((e) => [e.key, e]))
 
@@ -268,7 +277,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const doAction = (a: CheckAction) => {
     if (a.type === 'fix') return data.contribute({ type: 'fix', modId: a.key.replace(/^mod:/, '') })
     if (a.type === 'add') return addExtras([a.key])
-    if (a.type === 'move' && a.above && profile.imported) return onChange({ ...profile, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above) } })
+    if (a.type === 'move' && a.above && profile.imported) {
+      const moved = { ...profile.moved }
+      delete moved[a.key] // the list's own order decides again
+      return onChange({ ...profile, moved, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above) } })
+    }
     if (a.type === 'remove') {
       onChange({
         ...profile,
@@ -377,13 +390,53 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   const offCount = orderAll.filter((o) => !isOn(o.key)).length
 
-  // Moving an own mod pins it directly above its new lower neighbour; "auto" drops the pin again.
-  const move = (key: string, dir: -1 | 1) => {
-    const i = order.findIndex((e) => e.key === key)
-    if (dir < 0 && i <= 0) return
-    if (dir > 0 && i >= order.length - 1) return
-    const target = dir < 0 ? order[i - 1].key : order[i + 2]?.key ?? null
-    onChange({ ...profile, pins: { ...profile.pins, [key]: target } })
+  // Dragging a row keeps it directly above its new lower neighbour (Profile.moved); "Put back" and "Back to the
+  // recommended order" drop those places again. An own mod's earlier pin ("auto") stays its own thing.
+  const [dragging, setDragging] = useState<string | null>(null)
+  const [dropAt, setDropAt] = useState<{ key: string; after: boolean } | null>(null)
+  // After each change every moved mod keeps the place it has on screen (freezeMoves), and a mod that now stands where the
+  // app would put it anyway is no move to remember.
+  const settleMoves = (list: string[], keys: string[]) => {
+    const moved = freezeMoves(list, keys)
+    const still = movedKeys(applyMoves(recommendedAll, moved).map((o) => o.key), recommendedAll.map((o) => o.key), moved)
+    return Object.fromEntries(Object.entries(moved).filter(([k]) => still.includes(k)))
+  }
+  const dropTo = (key: string, to: number) => {
+    const keys = orderAll.map((o) => o.key)
+    const target = moveTarget(keys, key, to)
+    const list = keys.filter((k) => k !== key)
+    list.splice(target === null ? list.length : list.indexOf(target), 0, key)
+    onChange({ ...profile, moved: settleMoves(list, [...new Set([...movedNow, key])]) })
+  }
+  const putBack = (key: string) => {
+    const others = movedNow.filter((k) => k !== key)
+    // Its place in the recommended order, everyone else where they stand now.
+    const list = applyMoves(recommendedAll, freezeMoves(orderAll.map((o) => o.key).filter((k) => k !== key), others)).map((o) => o.key)
+    onChange({ ...profile, moved: settleMoves(list, others) })
+  }
+  const recommendedPlace = (key: string) => {
+    const i = recommendedAll.findIndex((o) => o.key === key)
+    return i < 0 ? null : { n: i + 1, above: recommendedAll[i - 1]?.name }
+  }
+  // "Share this order…": the place of a moved catalog mod as a load-order rule against the neighbour it passed.
+  const shareMove = (key: string) => {
+    const o = orderAll.find((x) => x.key === key)
+    if (!o) return
+    if (o.own) return share(o)
+    const a = orderAll.findIndex((x) => x.key === key)
+    const rec = recommendedPlace(key)
+    const up = !!rec && a + 1 < rec.n
+    const neighbour = (up ? orderAll.slice(a + 1) : [...orderAll.slice(0, a)].reverse()).find((x) => x.key.startsWith('mod:'))
+    data.contribute({
+      type: 'rule',
+      modId: key.replace(/^mod:/, ''),
+      applyLocally: false,
+      prefill: {
+        ruleKind: up ? 'loadAbove' : 'loadBelow',
+        other: neighbour?.key ?? '',
+        note: rec ? `In my load order (playset based on ${preset.name}) it stands at ${a + 1} instead of ${rec.n}.` : ''
+      }
+    })
   }
   const unpin = (key: string) => {
     const pins = { ...profile.pins }
@@ -524,7 +577,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const r = await window.api.backupPacks(paths)
     data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : tr('Nothing was moved.') })
     // The game's folder is read again; ▶ Play starts once it has been (the effect below).
-    if (andPlay && r.moved.length) { sessionStorage.setItem('playNow', profile.id); sessionStorage.setItem('playNowMoved', JSON.stringify(r.moved)) }
+    if (andPlay && r.moved.length) playNow(profile.id, r.moved)
     data.rescan()
   }
   const play = async (anyway = false) => {
@@ -567,9 +620,17 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       removed: profile.removed.map((k) => nameOf(data.catalog, data.index, k))
     }
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot)
+    if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.message })
   }
-  // ▶ Play on the start page opens this playset and starts it here, once, when the game's folder has been read.
+  // ▶ Play on the start page or in the bottom bar opens this playset and starts it here, once, when the game's folder has
+  // been read; the event reaches this editor when it is already open.
+  const [playAsked, setPlayAsked] = useState(0)
+  useEffect(() => {
+    const on = () => setPlayAsked((n) => n + 1)
+    window.addEventListener(PLAY_NOW_EVENT, on)
+    return () => window.removeEventListener(PLAY_NOW_EVENT, on)
+  }, [])
   useEffect(() => {
     if (sessionStorage.getItem('playNow') !== profile.id || !data.scan) return
     // After old copies were moved away, the start waits until the game's folder has been read again without them.
@@ -579,7 +640,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     sessionStorage.removeItem('playNow')
     void play()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile.id, data.scan])
+  }, [profile.id, data.scan, playAsked])
   // The last start of this profile stopped while the game loaded its database (App.tsx reads the game's report):
   // a banner over the load order and the mod's row marked while it is still on (mocks/e2_crash_list.png).
   const dbStop = useDbStop(profile.id)
@@ -881,6 +942,13 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
               <span className="muted">{tr('{n} switched off (not loaded or installed)', { n: offCount })}</span>
               <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [] })}>{tr('Switch all on')}</button>
             </>}
+            {movedNow.length > 0 && (
+              <span className="moved-bar">
+                <span className="moved-count">{tn(movedNow.length, '{n} mod moved by you', '{n} mods moved by you')}</span>
+                <button className="btn small" onClick={() => onChange({ ...profile, moved: {} })}>↺ {tr('Back to the recommended order')}</button>
+                <button className="btn small" onClick={() => shareMove(picked && movedNow.includes(picked) ? picked : movedNow[0])}>{tr('Share this order…')}</button>
+              </span>
+            )}
           </p>
           <div className="order-layout">
           <table className="entries">
@@ -890,10 +958,33 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 const e = byKeyAll.get(o.key)
                 const isInstalled = installed.has(o.key) && !incomplete.has(o.key)
                 const ask = asking?.key === o.key ? asking : null
+                const drop = dropAt?.key === o.key && dragging && dragging !== o.key ? (dropAt.after ? ' drop-after' : ' drop-before') : ''
                 return (
-                  <tr key={o.key} className={`${!on ? 'off' : isInstalled ? 'state-installed' : 'state-missing'}${ask ? ' ask' : ''}${on && stopOn && dbStop?.key === o.key ? ' stopped' : ''}${picked === o.key ? ' picked' : ''}`}
+                  <tr key={o.key} className={`${!on ? 'off' : isInstalled ? 'state-installed' : 'state-missing'}${ask ? ' ask' : ''}${on && stopOn && dbStop?.key === o.key ? ' stopped' : ''}${picked === o.key ? ' picked' : ''}${dragging === o.key ? ' dragging' : ''}${drop}`}
+                    onDragOver={(ev) => {
+                      if (!dragging) return
+                      ev.preventDefault()
+                      const r = ev.currentTarget.getBoundingClientRect()
+                      const after = ev.clientY > r.top + r.height / 2
+                      if (dropAt?.key !== o.key || dropAt.after !== after) setDropAt({ key: o.key, after })
+                    }}
+                    onDrop={(ev) => {
+                      ev.preventDefault()
+                      if (dragging && dropAt && dragging !== dropAt.key) dropTo(dragging, orderAll.findIndex((x) => x.key === dropAt.key) + (dropAt.after ? 1 : 0))
+                      setDragging(null); setDropAt(null)
+                    }}
                     onClick={(ev) => { if (!(ev.target as HTMLElement).closest('button, a, select')) setPicked(o.key) }}>
                     <td className="sw">
+                      <span className="grip" title={tr('Drag to move')} draggable
+                        onDragStart={(ev) => {
+                          const row = (ev.currentTarget as HTMLElement).closest('tr')
+                          if (row) ev.dataTransfer.setDragImage(row, 30, row.offsetHeight / 2)
+                          ev.dataTransfer.effectAllowed = 'move'
+                          ev.dataTransfer.setData('text/plain', o.key)
+                          setDragging(o.key)
+                          setPicked(o.key)
+                        }}
+                        onDragEnd={() => { setDragging(null); setDropAt(null) }}>⠿</span>
                       <button className={`switch${on ? ' on' : ''}`} role="switch" aria-checked={on}
                         title={on ? tr('Loaded. Switch off to leave it out of the game.') : e?.origin === 'dependency' ? tr('Comes with {name} and is switched on with it', { name: e.requiredBy ?? '' }) : tr('Switched off, not loaded')}
                         onClick={() => switchOne(o.key)} />
@@ -949,14 +1040,12 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                       )}
                     </td>
                     <td>
-                      <span className={`who${o.own || e?.origin === 'extra' ? ' you' : ''}`}>{o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
+                      <span className={`who${o.own || e?.origin === 'extra' || movedNow.includes(o.key) ? ' you' : ''}`}>{movedNow.includes(o.key) ? tr('Moved by you') : o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                     </td>
                     <td className="state">{!on ? tr('off, not loaded') : isInstalled ? tr('installed') : goneMod(o.key) ? tr('gone') : tr('not installed')}</td>
                     <td className="row-actions">
                       {o.own && (
                         <>
-                          <button className="link" title={tr('Move up (higher priority)')} onClick={() => move(o.key, -1)}>↑</button>
-                          <button className="link" title={tr('Move down (lower priority)')} onClick={() => move(o.key, 1)}>↓</button>
                           {o.own.pinned && <button className="link" title={tr('Let the app place it again')} onClick={() => unpin(o.key)}>{tr('auto')}</button>}
                           <button className="link" title={tr('Suggest this mod and its place to the catalog')} onClick={() => share(o)}>{tr('share')}</button>
                         </>
@@ -982,18 +1071,23 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 <div className="kicker">{tr('Selected')}</div>
                 <div className="pic"><BigArt mods={m ? withParents(data.index.mods, m) : []} /></div>
                 <h3 className="fd">{o.name}</h3>
-                <div className="by">{[m?.authors[0], m && KIND_LABEL[m.kind]].filter(Boolean).join(' · ')}</div>
+                <div className="by">
+                  {[m?.authors[0], m && tr(KIND_LABEL[m.kind])].filter(Boolean).join(' · ')}
+                  {m && <> · <a onClick={() => data.openMod(m.id)}>{tr('Mod page')} ›</a></>}
+                </div>
                 <div className="kv2">
-                  <span>{tr('Why here')}</span><span>{o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
+                  <span>{tr('Why here')}</span><span>{movedNow.includes(o.key) ? (() => {
+                    const rec = recommendedPlace(o.key)
+                    return !rec ? tr('Moved by you') : rec.above ? tr('Moved by you – recommended is {n}, below {name}', { n: rec.n, name: rec.above }) : tr('Moved by you – recommended is {n}, at the top', { n: rec.n })
+                  })() : o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                   {needs.length > 0 && <><span>{tr('Needed by')}</span><span>{needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</span></>}
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
                   <span>{tr('State')}</span><span className={!on ? '' : isInstalled ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
                 <div className="btns">
-                  {o.own && <><button className="btn" onClick={() => move(o.key, -1)}>↑ {tr('Up')}</button><button className="btn" onClick={() => move(o.key, 1)}>↓ {tr('Down')}</button></>}
+                  {movedNow.includes(o.key) && <button className="btn" title={tr('Back to the place the app recommends')} onClick={() => putBack(o.key)}>↺ {tr('Put back')}</button>}
                   <button className="btn" onClick={() => switchOne(o.key)}>{on ? tr('Switch off') : tr('Switch on')}</button>
                   {(e?.origin === 'extra' || o.own) && <button className="btn ghost" onClick={() => toggleExtra(o.key)}>{tr('Remove')}</button>}
-                  {m && <button className="btn ghost" onClick={() => data.openMod(m.id)}>{tr('Mod page')} ›</button>}
                 </div>
               </aside>
             )

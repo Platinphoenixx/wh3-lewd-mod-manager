@@ -28,6 +28,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import authors_layer
+import scene
 
 ROOT = Path(__file__).resolve().parent.parent
 CURATOR = ROOT / "curator"
@@ -1882,6 +1883,9 @@ def main():
         for r in m.get("relations", []):
             r["target"] = remap(r.get("target"))
 
+    # The scene (scene.py): when each mod came in and got a new version, the big names, what is featured, hearts.
+    scene_list = scene.apply(mods, author_list or [], man)
+
     catalog = {
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -1905,6 +1909,7 @@ def main():
         "gameUpdates": load(CURATOR / "raw" / "game_updates.json") if (CURATOR / "raw" / "game_updates.json").exists() else [],
         **({"ruleFlags": rule_flags} if rule_flags else {}),
         **({"authors": author_list} if author_list else {}),
+        **({"scene": scene_list} if scene_list else {}),
         # Anonymous statistics (fetch_community.py, numbers from 5 players on): shown to players who share them.
         **({"stats": load(CURATOR / "raw" / "stats.json")} if (CURATOR / "raw" / "stats.json").exists() else {}),
     }

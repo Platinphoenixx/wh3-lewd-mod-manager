@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
@@ -83,10 +83,22 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
 }
 
 /** "Add to profile ▾": the player's profiles, how the mod fits each, and a new profile around it. */
-function AddToProfile({ mod }: { mod: Mod }) {
+/** `float`: the list floats over the page at the button (a box that cuts off what sticks out, such as the featured
+ * banner, cannot hide it); `onOpen` says when it opens and closes. */
+export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primary?: boolean; float?: boolean; onOpen?(open: boolean): void }) {
   const data = useData()
   const key = `mod:${mod.id}`
-  const [open, setOpen] = useState(false)
+  const [open, setOpenState] = useState(false)
+  const [at, setAt] = useState<CSSProperties | undefined>(undefined)
+  const setOpen = (v: boolean, from?: HTMLElement) => {
+    if (v && float && from) {
+      const r = from.getBoundingClientRect()
+      const left = Math.max(8, Math.min(r.left, window.innerWidth - 396))
+      setAt(window.innerHeight - r.bottom > 320 ? { position: 'fixed', left, top: r.bottom + 6 } : { position: 'fixed', left, bottom: window.innerHeight - r.top + 6 })
+    }
+    setOpenState(v)
+    onOpen?.(v)
+  }
   const [profiles, setProfiles] = useState<Profile[] | null>(null)
   useEffect(() => {
     if (!open) return
@@ -113,9 +125,9 @@ function AddToProfile({ mod }: { mod: Mod }) {
 
   return (
     <span className={`add-profile ${open ? 'open' : ''}`}>
-      <button onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>{t('Add to playset')} ▾</button>
+      <button className={primary ? 'primary' : undefined} onClick={(e) => { e.stopPropagation(); setOpen(!open, e.currentTarget) }}>{t('Add to playset')} ▾</button>
       {open && (
-        <div className="add-profile-pop" onClick={(e) => e.stopPropagation()}>
+        <div className="add-profile-pop" style={float ? at : undefined} onClick={(e) => e.stopPropagation()}>
           <div className="small muted add-profile-head">{t('Add {mod} to', { mod: mod.name })}</div>
           {profiles === null && <div className="small muted add-profile-row">{t('Loading…')}</div>}
           {profiles?.length === 0 && <div className="small muted add-profile-row">{t('No playsets yet.')}</div>}

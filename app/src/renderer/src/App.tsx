@@ -3,6 +3,7 @@ import type { Catalog } from '@catalog/schema'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type UserRule } from '@shared/community'
 import { catalogNames, updateNews } from '@shared/authors'
+import { subscriptionNews, type SubNewsSeen, type Subscription } from '@shared/feed'
 import { buildIndex, staleDataPacks, type CatalogIndex } from '@shared/match'
 import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
@@ -21,12 +22,13 @@ import { NoticeStack, useNotices } from './Notices'
 import { ReportDialog } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
-import { useBackForwardKeys, useNavState } from './nav'
+import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
-import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart } from './dbstopStore'
+import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
+import { playNow } from './playnow'
 import { TitleBar } from './TitleBar'
 import { gapsFrom, playedFrom, PLAYED_MS, statsOn } from '@shared/stats'
 
@@ -80,10 +82,11 @@ function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
     return () => window.removeEventListener('focus', read)
   }, [])
   if (!last) return null
+  // The name opens the playset; ▶ Play opens it and starts the game (sessionStorage playNow, like the start page).
   return (
-    <div className="cont" title={t('Open this playset')} onClick={() => onOpen(last.id)}>
-      <div><small>{t('Continue')}</small><b>{last.name}</b></div>
-      <span className="btn primary play">▸ {t('Open')}</span>
+    <div className="cont">
+      <div className="cont-name" title={t('Open this playset')} onClick={() => onOpen(last.id)}><small>{t('Continue')}</small><b>{last.name}</b></div>
+      <button className="btn primary play" title={t('Start the game with this playset')} onClick={() => { playNow(last.id); onOpen(last.id) }}>▶ {t('Play')}</button>
     </div>
   )
 }
@@ -233,6 +236,17 @@ export function App() {
       for (const n of u.news.slice(0, 3)) {
         notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: t('See the mod'), run: () => setOpenModId(n.mod) }] })
       }
+      // New mods and versions from the player's subscriptions (Community → ★ Subscriptions): once each; the first run
+      // only remembers what there is.
+      let seenSubs: SubNewsSeen | null = null
+      try { const v = localStorage.getItem('subNewsSeen'); const p = v ? JSON.parse(v) : null; seenSubs = p?.mods ? p : null } catch { /* starts empty */ }
+      let subs: Subscription[] = []
+      try { const p = JSON.parse(localStorage.getItem('subscriptions') ?? '[]'); subs = Array.isArray(p) ? p : [] } catch { /* none */ }
+      const sn = subscriptionNews(catalog, subs, new Date().toISOString().slice(0, 10), seenSubs)
+      if (subs.length || seenSubs) localStorage.setItem('subNewsSeen', JSON.stringify(sn.seen))
+      for (const n of sn.news.slice(0, 3)) {
+        notify({ kind: 'news', timeout: 0, text: n.text, actions: [{ label: t('See the mod'), run: () => setOpenModId(n.mod) }] })
+      }
       await window.api.saveNewsSeen(r.seen)
       for (const n of r.news.slice(0, 3)) {
         notify({
@@ -240,8 +254,7 @@ export function App() {
           actions: [{
             label: n.to === 'setups' ? t('See your setups') : t('See your contributions'),
             run: () => {
-              setTab('community')
-              setTimeout(() => document.getElementById(n.to === 'setups' ? 'your-setups' : 'your-contributions')?.scrollIntoView({ block: 'start' }), 300)
+              openPlace({ tab: 'community', 'community.view': n.to === 'setups' ? 'playsets' : 'contributions' })
             }
           }]
         })
@@ -283,9 +296,12 @@ export function App() {
     if (!dbStop) {
       clearDbStop(profileId) // the game got past its database this time
       const s = await window.api.scriptReport().catch(() => null)
-      if (s?.written && s.written >= startedAt) saveGoodStart(profileId, snap.entries.map((e) => e.key))
+      const menu = !!s?.written && s.written >= startedAt
+      if (menu) saveGoodStart(profileId, snap.entries.map((e) => e.key))
+      saveLastStart(profileId, { at: startedAt, menu })
       return
     }
+    saveLastStart(profileId, { at: startedAt, menu: false })
     const mark = markFor(dbStop, profileId, snap.entries, lastGoodStart(profileId))
     saveDbStop(mark)
     const show = () => openProfile({ profile: profileId }, 'order')
@@ -313,8 +329,7 @@ export function App() {
             run: () => void window.api.backupPacks([old.pack.path]).then((r) => {
               if (!r.moved.length) { notify({ kind: 'error', text: t('Nothing was moved.') }); return }
               clearDbStop(profileId)
-              sessionStorage.setItem('playNow', profileId)
-              sessionStorage.setItem('playNowMoved', JSON.stringify(r.moved))
+              playNow(profileId, r.moved)
               rescan()
               show()
             })
@@ -429,7 +444,8 @@ export function App() {
     const timer = setInterval(get, 2 * 60 * 60 * 1000 + 60_000)
     return () => clearInterval(timer)
   }, [settingsRead, settings.stats])
-  const withStats = useMemo(() => (effective && liveStats ? { ...effective, stats: liveStats } : effective), [effective, liveStats])
+  // The relay's numbers are fresher; what it does not send (an older relay without the days) stays the catalog's.
+  const withStats = useMemo(() => (effective && liveStats ? { ...effective, stats: { ...effective.stats, ...liveStats } as Catalog['stats'] } : effective), [effective, liveStats])
 
   // Anonymous statistics (shared/stats.ts, mocks/stats1–7). A clean session of an hour or more – quit normally, got to
   // the main menu, no mod failed – notes what it played for the next daily send.
@@ -581,7 +597,7 @@ export function App() {
           ))}
           <div className="right">
             <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}><span className="heart">♥</span>{t('Support')}</a>
-            {tab !== 'play' && <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />}
+            <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />
           </div>
         </nav>
         {look === 'exalted' && exalted && <ExaltedGallery images={exalted.images ?? []} blur={blurImages} />}

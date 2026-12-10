@@ -121,6 +121,23 @@ const shared = (await (await call('GET', '/setups', null, { authorization: 'Bear
 assert.equal(shared.length, 4) // two from anyone, one by a mod author, one with a key nobody knows
 assert.ok([...store.keys()].every((k) => !k.includes('install-')))
 
+// ♥ Recommend: one heart per install and mod, taken back with on: false; the export has counts, no install ids.
+const hv = from('9.9.9.8')
+const hw = from('9.9.9.7')
+await hv('POST', '/mod/vote', { installId: 'install-a', mod: 'll-42028', on: true })
+await hv('POST', '/mod/vote', { installId: 'install-a', mod: 'll-42028', on: true })
+await hv('POST', '/mod/vote', { installId: 'install-b', mod: 'll-42028', on: true })
+await hv('POST', '/mod/vote', { installId: 'install-c', mod: 'steam-3841499543', on: true })
+await hv('POST', '/mod/vote', { installId: 'install-c', mod: 'steam-3841499543', on: false })
+assert.equal((await hw('POST', '/mod/vote', { installId: 'install-c', mod: 'Bad Mod!', on: true })).status, 400)
+assert.equal((await hw('POST', '/mod/vote', { installId: 'install-c', mod: 'll-1', on: 'yes' })).status, 400)
+const hearts = (await (await call('GET', '/votes', null, { authorization: 'Bearer export' })).json()).hearts
+assert.deepEqual(hearts, { 'll-42028': 2 })
+assert.ok([...store.keys()].every((k) => !k.includes('install-')))
+// "Delete my data" takes this install's hearts away too.
+assert.equal((await hw('POST', '/stats/delete', { installId: 'install-a' })).status, 200)
+assert.deepEqual((await (await call('GET', '/votes', null, { authorization: 'Bearer export' })).json()).hearts, { 'll-42028': 1 })
+
 // Only the install that shared a setup can change its words; links go as everywhere.
 const e = from('8.8.8.8')
 r = await e('POST', '/setup/edit', { id: auto.id, installId: 'install-b', name: 'Taken over' })

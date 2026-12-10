@@ -17,6 +17,9 @@ export interface Profile {
   off?: string[]
   /** Positions the user chose for own mods: own key → key of the entry it sits above (null = bottom). */
   pins?: Record<string, string | null>
+  /** Mods the player dragged to another place in the load order: key → key of the entry it sits above (null = bottom);
+   * applied on top of the recommended order, template entries included (`applyMoves` in moves.ts). */
+  moved?: Record<string, string | null>
   /** Pick-one pack variants the player chose: entry key → exclusiveGroup → pack file (default: first installed). */
   variants?: Record<string, Record<string, string>>
   /** Suggestions the player turned down ("None of these"); they are not offered again. */

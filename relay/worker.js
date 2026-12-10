@@ -55,6 +55,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/setup/edit') return await editSetup(request, env)
       if (request.method === 'POST' && url.pathname === '/use') return await use(request, env)
       if (request.method === 'POST' && url.pathname === '/vote') return await vote(request, env)
+      if (request.method === 'POST' && url.pathname === '/mod/vote') return await modVote(request, env)
       if (request.method === 'POST' && url.pathname === '/flag') return await flag(request, env)
       if (request.method === 'GET' && url.pathname === '/setups') return await exportSetups(request, env)
       if (request.method === 'GET' && url.pathname === '/votes') return await exportVotes(request, env)
@@ -253,7 +254,10 @@ async function statsPing(request, env) {
 async function statsDelete(request, env) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   const b = await request.json()
-  return json(await stats.forget(env, await hash(env, str(b.installId, 64, 'installId'))))
+  const who = await hash(env, str(b.installId, 64, 'installId'))
+  // The hearts this install gave go too (votes and uses count for others' setups and stay, as before).
+  for (const k of await listAll(env, `heart:${who}:`)) await env.REPORTS.delete(k.name)
+  return json(await stats.forget(env, who))
 }
 
 /** A player made a profile from a setup (Play): one count per install and setup, no matter how often. */
@@ -277,6 +281,22 @@ async function vote(request, env) {
   const key = `vote:${setupId}:${await hash(env, str(b.installId, 64, 'installId'))}`
   await env.REPORTS.put(key, '', { metadata: { w: b.worked ? 1 : 0, ...(reason ? { r: reason } : {}), d: new Date().toISOString().slice(0, 10) } })
   return json({ ok: true, message: 'Thank you – counted.' })
+}
+
+/** ♥ Recommend: one heart per install and mod, taken back with on: false; the export counts them, no install ids.
+ * Keyed by the install's hash first, so "Delete my data" can take them away; a heart that is already there costs no write
+ * (KV's free writes are shared with every other send). */
+async function modVote(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  const mod = str(b.mod, 80, 'mod')
+  if (!ID.test(mod)) throw new UserError('Unknown mod.')
+  if (typeof b.on !== 'boolean') throw new UserError('on is missing.')
+  const key = `heart:${await hash(env, str(b.installId, 64, 'installId'))}:${mod}`
+  const there = (await env.REPORTS.get(key)) !== null
+  if (b.on && !there) await env.REPORTS.put(key, '', { metadata: { d: new Date().toISOString().slice(0, 10) } })
+  else if (!b.on && there) await env.REPORTS.delete(key)
+  return json({ ok: true, message: b.on ? 'Thank you – counted.' : 'Taken back.' })
 }
 
 const RULE = /^(conflict|requires|load|outdated|stops|avoid|old|looks)\|[^\r\n]{1,280}$/
@@ -398,7 +418,13 @@ async function exportVotes(request, env) {
     const id = k.name.split(':')[1]
     uses[id] = (uses[id] ?? 0) + 1
   }
-  return json({ ok: true, votes, uses })
+  // Hearts per mod (♥ Recommend), counts only.
+  const hearts = {}
+  for (const k of await listAll(env, 'heart:')) {
+    const id = k.name.split(':')[2]
+    hearts[id] = (hearts[id] ?? 0) + 1
+  }
+  return json({ ok: true, votes, uses, hearts })
 }
 
 const HINT_KINDS = ['general', 'load', 'setting', 'with']

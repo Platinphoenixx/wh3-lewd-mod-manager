@@ -18,6 +18,8 @@ Steam Workshop, Nexus Mods and Discord.
   built from a mod's own requirements, setups players shared) in three steps: choices, install, load order & play.
   Dependencies are added automatically, conflicts and "pick one" alternatives are shown, the load order is computed.
   Your own mods (packs the catalog does not know) are read and placed in the load order with a reason.
+  Drag any mod by its grip to another place; *Back to the recommended order* undoes it, *Share this order…* suggests
+  the place to the catalog.
   *Fill this profile* suggests lewd and general mods that fit the character and that other players combine
   with it. When several versions of one mod are installed (for example with or without futa models, or another
   language), only the one you choose is loaded.
@@ -32,9 +34,13 @@ Steam Workshop, Nexus Mods and Discord.
   starts the game with exactly the profile's load order.
 - **Problems**: after the game closes, script errors from the game's log are shown per mod, with a report
   for the modder (game version, differences from the template, outdated mods, file overlaps).
-- **Community**: share a setup that works for you and say after a session whether it worked (the best rated
-  show up on the character's page); suggest mods, corrections and fixes; flag a rule you know to be wrong. Your
-  own rules apply locally at once.
+- **Community**: what is new in the scene – featured mods (also as a banner on the start page), new and updated
+  mods, the favourites players recommend (♥), the playsets players shared, and *For you*, ranked by what you play.
+  Subscribe to authors, factions, characters and themes to hear about their new mods and versions (kept on your PC).
+  Share a setup that works for you (with your name, or anonymously) and say after a session whether it worked (the
+  best rated show up on the character's page); suggest mods, corrections and fixes; flag a rule you know to be wrong.
+  Your own rules apply locally at once. *Statistics* shows what players play most, the catalog and the community in
+  numbers, and how both grow.
 
 ## Install
 
