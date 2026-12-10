@@ -126,7 +126,7 @@ community contributions. App UI and catalog texts are English.
     the script log written during it and no real script failure; after "It worked" when "Did it work?" is asked for that game.
   - Community, the scene's showcase (0.6, `renderer/src/CommunityView.tsx`, `renderer/src/Scene.tsx`, `src/shared/feed.ts` tested,
     `curator/scene.py`; mocks/cn1–cn3, mocks/community-konzept.md): full width, tabs For you · Featured · New · Updated ·
-    Favourites · Playsets · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
+    Favourites · Full Playsets · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
     per week from `Catalog.stats.daily`; the maintainers' lists folded under one line); ★ Subscriptions and Suggest a mod. In the Parchment look ♥ is a wax seal with the Empire's
     mark. The start page's right column holds Continue with four lines that are always filled (installed, new versions and makers'
     changes, a game update since the last start, the last start: `lastStart:<profile>` in localStorage, written by ▶ Play and when

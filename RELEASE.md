@@ -25,6 +25,11 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for the next version
+
+Bugfixes:
+- *Community*: the tab with the players' shared lists is called *Full Playsets*.
+
 ## Notes for 0.6.1
 
 **WH3 Lewd Mod Manager 0.6.1 – moving mods works, better playsets first. 18+ only.**

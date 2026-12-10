@@ -62,7 +62,7 @@ export function CommunityView() {
     { id: 'new', title: t('New'), n: lists.fresh.length },
     { id: 'updated', title: t('Updated'), n: lists.updated.length },
     { id: 'favourites', title: t('Favourites') },
-    { id: 'playsets', title: t('Playsets'), n: lists.playsets.length },
+    { id: 'playsets', title: t('Full Playsets'), n: lists.playsets.length },
     { id: 'contributions', title: t('Your contributions') },
     { id: 'numbers', title: t('Statistics') }
   ]
