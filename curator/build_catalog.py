@@ -446,6 +446,9 @@ def community_externals(external: dict, mods: dict) -> dict:
     return out
 
 
+PROBLEM_REPORTS = 3  # players' feedback "issues"/"broken" on a mod before it becomes a known issue
+
+
 def apply_community(mods: dict, steam: dict | None = None) -> None:
     """
     Apply accepted community contributions (curator/community.json, written by apply_contribution.py).
@@ -455,6 +458,7 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
     path = CURATOR / "community.json"
     if not path.exists():
         return
+    problems: dict[str, list] = {}  # players' problem reports per mod, turned into a warning below from 3 on
     for c in load(path).get("accepted", []):
         src = {"type": "community", "url": c.get("url")}
         m = mods.get(c.get("modId") or "")
@@ -470,9 +474,8 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
             rep = m.setdefault("communityReports", {"works": 0, "issues": 0, "broken": 0})
             rep[c.get("verdict", "works")] = rep.get(c.get("verdict", "works"), 0) + 1
             rep["lastReport"] = c.get("accepted")
-            if c.get("verdict") in ("issues", "broken") and c.get("comment"):
-                version = f" (game {c['gameVersion']})" if c.get("gameVersion") else ""
-                m.setdefault("knownIssues", []).append(f"Community report{version}: {c['comment']}")
+            if c.get("verdict") in ("issues", "broken"):
+                problems.setdefault(c["modId"], []).append(c)
         elif c["type"] == "fix" and m:
             # A fix a player shared for a mod that does not work as published: links (web pages only) and what to do.
             links = [u for u in c.get("links") or [] if re.match(r"https?://", u)]
@@ -513,6 +516,19 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
                 "curation": {"lastChecked": c.get("accepted"), "confidence": "low",
                              "openQuestions": [f"Community suggestion, not reviewed in detail: {c.get('url')}"]},
             })
+    # One player's report is no warning (it may be their setup); from 3 players who report problems since the mod's last
+    # update, the mod gets a known issue with what they wrote. An update of the mod starts the count again.
+    for mid, reps in problems.items():
+        m = mods.get(mid)
+        since = (m.get("updated") or "")[:10] if m else ""
+        recent = [c for c in reps if not since or (c.get("accepted") or "")[:10] >= since]
+        if not m or len(recent) < PROBLEM_REPORTS:
+            continue
+        games = sorted({c["gameVersion"] for c in recent if c.get("gameVersion")})
+        said = [t for t in (shown_text(c.get("comment") or "", 160) for c in recent[-3:]) if t]
+        m.setdefault("knownIssues", []).append(
+            f"Players report problems ({len(recent)} reports since its last update" + (f", game {', '.join(games)}" if games else "") + ")"
+            + (": " + " / ".join(f"\u201c{t}\u201d" for t in said) if said else "."))
 
 
 # A rule players flagged falls by itself when this many players flagged it and the lists that go against it played well:

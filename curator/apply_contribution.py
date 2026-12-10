@@ -10,7 +10,8 @@ or, for local use:
 
 Without a maintainer:
     --auto-ok        exit 0 when the issue may be accepted without review: a suggested mod whose links all point at
-                     Steam, LoversLab or Nexus Mods (the build reads the facts from there, marked as not reviewed)
+                     Steam, LoversLab or Nexus Mods (the build reads the facts from there, marked as not reviewed), or a
+                     player's feedback on a mod (only counted; a warning needs 3 players, see apply_community)
     --rejected       a shared setup or a hint a maintainer rejected (closed as not planned): it is no longer shown
     --refresh-steam  public Workshop data (title, picture, creator) for the Workshop items of suggested mods
 
@@ -35,7 +36,10 @@ TRUSTED_HOSTS = ("steamcommunity.com", "loverslab.com", "nexusmods.com")
 
 
 def auto_ok(data: dict) -> bool:
-    """A suggested mod that only links to Steam, LoversLab or Nexus Mods needs no maintainer."""
+    """A suggested mod that only links to Steam, LoversLab or Nexus Mods needs no maintainer; neither does a player's
+    feedback on a mod: one report changes nothing visible but its count, so nobody has to decide on it."""
+    if data.get("type") == "feedback":
+        return bool(data.get("modId")) and data.get("verdict") in ("works", "issues", "broken")
     links = [u for u in data.get("links") or [] if isinstance(u, str)]
     host = lambda u: (re.match(r"https?://([^/]+)", u) or [None, ""])[1].lower()
     return data.get("type") == "new-mod" and bool(links) and all(

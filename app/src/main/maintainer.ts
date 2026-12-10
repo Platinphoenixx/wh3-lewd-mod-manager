@@ -12,7 +12,8 @@ import type { AuthorKeyInfo, FlagDecision, MaintainerStatus, ReviewItem } from '
  * workflow does the rest) or rejects them (closed with a comment).
  */
 const FILE = () => join(app.getPath('userData'), 'maintainer.bin')
-const REVIEW_LABELS = ['flag', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'feedback', 'rule', 'correction']
+// Feedback on a mod is counted without a maintainer (apply-contribution.yml accepts it; a warning needs 3 players).
+const REVIEW_LABELS = ['flag', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
 // Tests point this at a local fake (WH3LMM_GITHUB_API=http://127.0.0.1:…); never set for players.
 const API = process.env.WH3LMM_GITHUB_API || 'https://api.github.com'
 

@@ -31,7 +31,7 @@ jobs:
   apply:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.action == 'labeled' && (github.event.label.name == 'accepted' || github.event.label.name == 'new-mod')) ||
+      (github.event.action == 'labeled' && (github.event.label.name == 'accepted' || github.event.label.name == 'new-mod' || github.event.label.name == 'feedback')) ||
       (github.event.action == 'opened' && (contains(github.event.issue.labels.*.name, 'author') || contains(github.event.issue.labels.*.name, 'author-key'))) ||
       (github.event.action == 'closed' && contains(github.event.issue.labels.*.name, 'author-key')) ||
       (github.event.action == 'closed' && github.event.issue.state_reason == 'not_planned' && (contains(github.event.issue.labels.*.name, 'setup') || contains(github.event.issue.labels.*.name, 'hint') || contains(github.event.issue.labels.*.name, 'author')))
@@ -54,10 +54,13 @@ jobs:
         run: |
           git config user.name "catalog-bot"
           git config user.email "catalog-bot@users.noreply.github.com"
-          # Suggested mods that only link to Steam, LoversLab or Nexus Mods need no maintainer.
+          # Suggested mods that only link to Steam, LoversLab or Nexus Mods need no maintainer, and neither does a player's
+          # feedback on a mod (counted; a warning only from 3 players, build_catalog.py apply_community).
           : > "$RUNNER_TEMP/auto.txt"
-          gh issue list --repo "$GITHUB_REPOSITORY" --label new-mod --state open --limit 100 --json number,labels \
-            --jq '.[] | select([.labels[].name] | index("accepted") | not) | .number' > "$RUNNER_TEMP/suggested.txt"
+          for label in new-mod feedback; do
+            gh issue list --repo "$GITHUB_REPOSITORY" --label "$label" --state open --limit 100 --json number,labels \
+              --jq '.[] | select([.labels[].name] | index("accepted") | not) | .number'
+          done | sort -un > "$RUNNER_TEMP/suggested.txt"
           while read -r n; do
             gh api "repos/$GITHUB_REPOSITORY/issues/$n" > "$RUNNER_TEMP/issue.json"
             if python curator/apply_contribution.py --auto-ok --issue-file "$RUNNER_TEMP/issue.json"; then
