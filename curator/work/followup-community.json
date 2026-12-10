@@ -128,6 +128,25 @@
         "confidence": "high",
         "openQuestions": []
       }
+    },
+    {
+      "id": "ll-33808",
+      "relations-": [
+        "ll-23966"
+      ],
+      "relations+": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3471237570"
+          },
+          "note": "The Katarin seduce pack needs Lazy's Katarin progression; the Steam item is enough (issue #35: a player plays it with the Steam version). The LoversLab Katarin mod brings this item along.",
+          "source": {
+            "type": "community",
+            "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/35"
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T14:22:51+00:00",
+  "generatedAt": "2026-12-10T14:23:29+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-10T14:22:11+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -17178,6 +17178,17 @@
           "source": {
             "type": "loverslab",
             "url": "https://www.loverslab.com/files/file/33808-corrupted-chars-can-seduce/"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3471237570"
+          },
+          "note": "The Katarin seduce pack needs Lazy's Katarin progression; the Steam item is enough (issue #35: a player plays it with the Steam version). The LoversLab Katarin mod brings this item along.",
+          "source": {
+            "type": "community",
+            "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/35"
           }
         }
       ],
@@ -95533,7 +95544,7 @@
     },
     {
       "id": "community-bea972bff5ce",
-      "name": "Imported: WH3 Mod Manager – preset “Alarielle”",
+      "name": "Alarielle (imported list)",
       "playAs": [
         "Alarielle"
       ],
@@ -95867,7 +95878,8 @@
           "Workshop item 3500073492",
           "Workshop item 3460878402",
           "Workshop item 3617600622"
-        ]
+        ],
+        "corrected": true
       }
     },
     {
