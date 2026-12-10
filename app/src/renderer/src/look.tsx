@@ -133,7 +133,7 @@ export const lookBanner = (data: Pick<AppData, 'index'>) => resolve(data, BANNER
 export const lookCorner = (data: Pick<AppData, 'index'>) => resolve(data, CORNERS[cornerPick]) ?? CORNERS.map((c) => resolve(data, c)).find(Boolean) ?? null
 export const lookPictures = (data: Pick<AppData, 'index'>) => [...BANNERS, ...CORNERS].map((p) => resolve(data, p)).filter((p): p is LookPicture => !!p)
 
-/** The faint picture in the bottom right corner (App.tsx); nothing in the Bronze look. */
+/** The faint picture in the bottom right corner (App.tsx); nothing in the Steel & Ember look. */
 export function LookCorner() {
   const data = useData()
   const look = useLook()
@@ -197,12 +197,12 @@ export function LookOffer({ onClose }: { onClose(): void }) {
         <h2>{t('New: a Slaanesh look')}</h2>
         <p className="look-offer-lead">{t("Rose and lilac, silk ornaments, pictures from Slaanesh mods and a few headings in the Dark Prince's voice. Everything works as before.")}</p>
         <div className="look-choices">
-          <div><LookPreview look="bronze" /><div className="small muted look-cap">{t('Bronze (as now)')}</div></div>
+          <div><LookPreview look="bronze" /><div className="small muted look-cap">{t('Steel & Ember (as now)')}</div></div>
           <div><LookPreview look="slaanesh" /><div className="small look-cap slaanesh">{t('Slaanesh')}</div></div>
         </div>
         <div className="look-offer-actions">
           <button className="primary look-try" onClick={() => done('slaanesh')}><SlaMark /> {t('Try the Slaanesh look')}</button>
-          <button onClick={() => done('bronze')}>{t('Keep Bronze')}</button>
+          <button onClick={() => done('bronze')}>{t('Keep Steel & Ember')}</button>
           <span className="small muted">{t('You can switch in Settings → Look of the app.')}</span>
         </div>
       </div>
