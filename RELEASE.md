@@ -25,7 +25,9 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
-## Notes for the next version
+## Notes for 0.6.2
+
+**WH3 Lewd Mod Manager 0.6.2 – exclusive looks. 18+ only.**
 
 - **Exclusive looks** in *Settings → Look*: *Astrolabe*, black and gold with small instrument details, for everyone who
   supported the app on Ko-fi (enter your code in *Settings → Supporter*), and *Exalted* for mod authors, now with
