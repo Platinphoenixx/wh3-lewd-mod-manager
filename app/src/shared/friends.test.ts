@@ -13,10 +13,10 @@ describe('Play with friends', () => {
 
   it('makes the host\'s list from the packs the game starts with', () => {
     const keys: Record<string, string> = { 'atb.pack': 'mod:atb', 'll.pack': 'mod:ll-mod', 'mine.pack': 'pack:mine.pack', 'odd.pack': 'steamId:123456' }
-    const list = friendList([ws('atb.pack', '111111'), data('ll.pack', 50), data('mine.pack', 7), ws('odd.pack', '123456'), data('ATB.pack')], (p) => keys[p.file], { '111111': { t: 5, m: '9' } })
+    const list = friendList([ws('atb.pack', '111111'), data('ll.pack', 50), data('mine.pack', 7), ws('odd.pack', '123456'), data('ATB.pack')], (p) => keys[p.file], { '111111': { t: 5, m: '9' } }, { 'd/ll.pack': 'f'.repeat(64) })
     expect(list).toEqual([
       { pack: 'atb.pack', size: 10, mod: 'atb', steamId: '111111', t: 5, m: '9' },
-      { pack: 'll.pack', mod: 'll-mod', size: 50 },
+      { pack: 'll.pack', mod: 'll-mod', size: 50, h: 'f'.repeat(64) },
       { pack: 'mine.pack', size: 7, own: true },
       { pack: 'odd.pack', size: 10, steamId: '123456' }
     ])
@@ -38,6 +38,16 @@ describe('Play with friends', () => {
     const v = { '100000': { t: 5, m: 'a' }, '200000': { t: 3, m: 'x' }, '300000': { t: 9, m: 'y' }, '400000': { t: 5, m: 'z' } }
     const checks = compareCopies(list, packs, v)
     expect(checks.map((c) => c.state)).toEqual(['ok', 'older', 'newer', 'differs', 'missing', 'ok', 'differs', 'missing'])
+    // With hashes on both sides they decide: the same file whatever the size or version says, another file even at the same
+    // Workshop version (changed or damaged on disk) – and of two copies with the name, the one with the host's hash counts.
+    const H = (c: string) => c.repeat(64)
+    const hashed = compareCopies(
+      [{ pack: 'a.pack', steamId: '800000', t: 5, m: 'k', h: H('1') }, { pack: 'b.pack', steamId: '900000', t: 5, m: 'k', h: H('2') }, { pack: 'c.pack', size: 10, h: H('3') }, { pack: 'd.pack', size: 10, h: H('4') }],
+      [ws('a.pack', '800000'), ws('b.pack', '900000'), data('c.pack', 10), data('d.pack', 10), ws('d.pack', '111111', 10)],
+      { '800000': { t: 1, m: 'old' }, '900000': { t: 5, m: 'k' } },
+      { 'w/800000/a.pack': H('1'), 'w/900000/b.pack': H('9'), 'd/c.pack': H('8'), 'w/111111/d.pack': H('4') })
+    expect(hashed.map((c) => c.state)).toEqual(['ok', 'differs', 'differs', 'ok'])
+    expect(hashed[3].have?.path).toBe('w/111111/d.pack')
     // A host's Workshop pack that the friend has from elsewhere (a LoversLab copy in data) is compared by its size.
     const elsewhere = compareCopies([{ pack: 'x.pack', steamId: '600000', size: 10 }, { pack: 'y.pack', steamId: '700000', size: 10 }], [data('x.pack', 10), data('y.pack', 11)], {})
     expect(elsewhere.map((c) => c.state)).toEqual(['ok', 'differs'])

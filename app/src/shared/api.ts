@@ -340,6 +340,8 @@ export interface Api {
   /** Subscribes to Workshop items via Steam and waits for their downloads. */
   subscribeWorkshop(ids: string[]): Promise<{ ok: boolean; message?: string; results: { id: string; status: string; error?: string }[] }>
   /** Unsubscribes from Workshop items and subscribes again, so Steam downloads them afresh (an old copy that stays). */
+  /** SHA-256 of installed packs (path → hash), kept between starts (Play with friends). */
+  hashPacks(paths: string[]): Promise<Record<string, string>>
   redownloadWorkshop(ids: string[]): Promise<{ ok: boolean; message?: string; results: { id: string; status: string; error?: string }[] }>
   /** Play with friends (relay/friends.js): create, update, renew, stop, get, status, leave; the install id is added by the app. */
   friends(action: 'create' | 'update' | 'renew' | 'stop' | 'get' | 'status' | 'leave', body: object): Promise<{ ok: boolean; message: string; [k: string]: unknown }>

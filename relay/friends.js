@@ -44,7 +44,8 @@ function newCode() {
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '')
 const int = (v) => (Number.isInteger(v) && v >= 0 && v < 1e13 ? v : undefined)
 
-/** The list as the host's app sends it: packs in load order (highest priority first) with what tells their versions apart. */
+/** The list as the host's app sends it: packs in load order (highest priority first) with what tells their versions apart
+ *  (Workshop version, size, SHA-256 of the file). */
 function cleanList(list) {
   if (!Array.isArray(list) || !list.length) throw new FriendsError('The playset is empty.')
   if (list.length > MAX_LIST) throw new FriendsError('The playset is too long.')
@@ -57,6 +58,7 @@ function cleanList(list) {
     if (int(e.t) !== undefined) out.t = e.t
     if (typeof e.m === 'string' && /^\d{1,24}$/.test(e.m)) out.m = e.m
     if (int(e.size) !== undefined) out.size = e.size
+    if (typeof e.h === 'string' && /^[0-9a-f]{64}$/.test(e.h)) out.h = e.h
     if (e.own === true) out.own = true
     return out
   })

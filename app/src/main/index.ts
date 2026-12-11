@@ -31,6 +31,7 @@ import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset,
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
 import { subscribeWorkshop, workshopDetails } from './steam'
+import { packHashes } from './packHash'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -180,6 +181,12 @@ ipcMain.handle('install:backup', async (_e, paths: string[]) => {
   return scan.dataPath ? backupPacks(paths.filter((p) => dataPacks.has(p)), scan.dataPath) : { moved: [], folder: '' }
 })
 ipcMain.handle('steam:subscribe', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender))
+// Play with friends: hashes of installed packs only (the last scan's), never of other files.
+ipcMain.handle('packs:hash', async (_e, paths: string[]) => {
+  const scan = lastScan ?? (await currentScan())
+  const ok = new Set(scan.packs.map((p) => p.path))
+  return packHashes(paths.filter((p) => ok.has(p)))
+})
 ipcMain.handle('steam:redownload', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender, true))
 // The snapshot of what was started is kept for problem reports; the renderer hears when the game closes.
 ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot) => {

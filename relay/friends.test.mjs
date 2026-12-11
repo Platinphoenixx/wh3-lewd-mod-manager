@@ -21,7 +21,7 @@ const call = (fn, body) => fn({ json: async () => body }, env, { hash, str })
 
 const list = [
   { pack: 'atb.pack', steamId: '2789845079', mod: 'atb', t: 1794611909, m: '5173487583817975048' },
-  { pack: 'my_unit_tweaks.pack', size: 1234, own: true }
+  { pack: 'my_unit_tweaks.pack', size: 1234, own: true, h: 'a'.repeat(64) }
 ]
 
 // Codes: read out loud, typed any way.

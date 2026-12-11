@@ -30,9 +30,9 @@ import { ProfileCheck, ProfileIdeas } from './ProfileCheck'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
-import { compareCopies, friendList, importedMods } from '@shared/friends'
+import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
-import { FriendNeeds, FriendPlay, HostDialog, useFriendStatus, useHostSync } from './Friends'
+import { FriendNeeds, FriendPlay, HostDialog, useFriendStatus, useHostSync, usePackHashes } from './Friends'
 
 const groupTitle = (g: CandidateGroup): string => ({
   recommended: tr('Recommended by mods in this playset'),
@@ -204,9 +204,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   // A friend's playset loads exactly its host's files (by name and Workshop item), whatever the catalog would match them to,
   // so both start the same packs; what is missing is what of those is not on this PC.
+  // Copies are compared by their hashes (read once per file, kept by the app).
+  const friendHashes = usePackHashes(profile.friend && data.scan ? friendCandidates(profile.friend.list, data.scan.packs) : [])
   const friendChecks = useMemo(
-    () => (profile.friend && data.scan ? compareCopies(profile.friend.list, data.scan.packs, data.scan.workshopVersions ?? {}) : null),
-    [profile.friend, data.scan]
+    () => (profile.friend && data.scan ? compareCopies(profile.friend.list, data.scan.packs, data.scan.workshopVersions ?? {}, friendHashes.hashes) : null),
+    [profile.friend, data.scan, friendHashes.hashes]
   )
   const friendMissing = useMemo(
     () => (friendChecks ? new Set(importedMods(friendChecks.filter((c) => c.state === 'missing').map((c) => c.entry)).map((m) => keyForImported(data.index, m))) : null),
@@ -603,9 +605,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   )
   // Play with friends: the packs this playset starts with, as friends get them (in load order, with their versions).
   const keyOfPath = useMemo(() => new Map([...installed].flatMap(([k, ps]) => ps.map((p) => [p.path, k] as const))), [installed])
+  // With each pack's hash, read once per file (the list waits for them, so friends compare whole files).
+  const hostHashes = usePackHashes(profile.hosting || hostOpen ? launch.packs : [])
   const hostList = useMemo(
-    () => (profile.hosting ? friendList(launch.packs, (p) => keyOfPath.get(p.path), data.scan?.workshopVersions ?? {}) : []),
-    [profile.hosting, launch, keyOfPath, data.scan]
+    () => (profile.hosting || hostOpen ? friendList(launch.packs, (p) => keyOfPath.get(p.path), data.scan?.workshopVersions ?? {}, hostHashes.hashes) : []),
+    [profile.hosting, hostOpen, launch, keyOfPath, data.scan, hostHashes.hashes]
   )
   // What ▶ Play warns about: mods without any installed pack and mods that miss a required one.
   const notReady = [...new Set([...missingEntries.map((e) => e.name), ...launch.missing, ...usedFixes.filter((u) => !u.installed).map((u) => tr('{name} (community fix)', { name: u.mod.name }))])]
@@ -782,8 +786,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
     return () => data.setTabCount('profiles', null)
   }, [missing, data.setTabCount])
   // Play with friends: a shared playset's changes go to its code; a friend's app tells the host whether it is ready.
-  useHostSync(profile, hostList, notReady.length, !!data.scan && facts !== null, () => latest.current, onChange)
-  useFriendStatus(profile)
+  useHostSync(profile, hostList, notReady.length, !!data.scan && facts !== null && !hostHashes.pending, () => latest.current, onChange)
+  useFriendStatus(profile, friendHashes.hashes, friendHashes.pending)
   // Leaving a friend's playset or deleting a shared one ends the link on the relay too.
   const remove = () => {
     if (!confirm(profile.friend ? tr('Leave {host}’s playset “{name}”? It is deleted here; {host} keeps it.', { host: profile.friend.host, name: profile.name }) : tr('Delete the playset “{name}”?', { name: profile.name }))) return
@@ -824,7 +828,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         </div>
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
-      {hostOpen && <HostDialog profile={profile} list={hostList.length ? hostList : friendList(launch.packs, (p) => keyOfPath.get(p.path), data.scan?.workshopVersions ?? {})} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
+      {hostOpen && <HostDialog profile={profile} list={hostList} reading={hostHashes.pending} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
       {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => setFriendPlaying(false)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
       {!locked && <PlaysetChanged profile={profile} onChange={onChange} />}

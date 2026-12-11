@@ -103,6 +103,7 @@ const api: Api = {
   },
   subscribeWorkshop: (ids) => ipcRenderer.invoke('steam:subscribe', ids),
   redownloadWorkshop: (ids) => ipcRenderer.invoke('steam:redownload', ids),
+  hashPacks: (paths) => ipcRenderer.invoke('packs:hash', paths),
   friends: (action, body) => ipcRenderer.invoke('friends:call', action, body),
   installFromFile: (modId, fix) => ipcRenderer.invoke('install:file', modId, fix),
   installFromLoversLab: (url, modId, hints) => ipcRenderer.invoke('install:loverslab', url, modId, hints),

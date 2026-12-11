@@ -96,7 +96,9 @@ community contributions. App UI and catalog texts are English.
     daily export deletes older codes); every action on an unknown code counts against the sender's limit. The host's app
     (`Profile.hosting`) sends the packs it starts the game with, in load order (`friendList`: Workshop packs with Steam's
     installed version from `steamapps/workshop/appworkshop_1142710.acf` → `GameScan.workshopVersions`, every pack with its
-    size, packs only the host has marked `own`), and sends it again a few seconds after each change (`useHostSync`; the relay
+    size and SHA-256 – `main/packHash.ts`, each file read once and kept in userData/pack-hashes.json by size and time,
+    `usePackHashes`; with a hash on both sides the hashes decide in `compareCopies`, so a Workshop file changed or damaged on
+    disk differs too –, packs only the host has marked `own`), and sends it again a few seconds after each change (`useHostSync`; the relay
     writes nothing when nothing changed). A friend joins on the start page (*Join with a code*, `JoinDialog`): the list becomes
     an imported profile (`friendProfile`, keys the host's app used: `ImportedMod.key`) with `Profile.friend`, locked (no
     switches, no dragging, no Choices/Check/Ideas; *Make a copy* for an own one, *Leave*). It loads exactly the host's files

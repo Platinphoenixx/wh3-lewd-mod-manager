@@ -20,8 +20,10 @@ export interface FriendEntry {
   /** Workshop: when the installed version was published (s) and its content manifest. */
   t?: number
   m?: string
-  /** The file's size (what packs outside the Workshop are compared by). */
+  /** The file's size (what packs are compared by when a hash is missing on one side). */
   size?: number
+  /** SHA-256 of the file: two copies are the same exactly when their hashes are. */
+  h?: string
   /** A pack only the host has: not in the catalog and not on the Workshop. */
   own?: boolean
 }
@@ -101,7 +103,7 @@ export function parseWorkshopState(acf: string): WorkshopVersions {
  * The host's list from the packs the game is started with (highest priority first). `keyOf` names the profile entry a pack
  * belongs to: a catalog mod ("mod:x"), or an own one ("steamId:…", "pack:…").
  */
-export function friendList(packs: InstalledPack[], keyOf: (p: InstalledPack) => string | undefined, versions: WorkshopVersions): FriendEntry[] {
+export function friendList(packs: InstalledPack[], keyOf: (p: InstalledPack) => string | undefined, versions: WorkshopVersions, hashes: Record<string, string> = {}): FriendEntry[] {
   const seen = new Set<string>()
   const out: FriendEntry[] = []
   for (const p of packs) {
@@ -110,7 +112,7 @@ export function friendList(packs: InstalledPack[], keyOf: (p: InstalledPack) => 
     seen.add(k)
     const key = keyOf(p) ?? ''
     // The size too for Workshop packs: a friend whose copy of the pack is not from the Workshop is compared by it.
-    const e: FriendEntry = { pack: p.file, size: p.size }
+    const e: FriendEntry = { pack: p.file, size: p.size, ...(hashes[p.path] ? { h: hashes[p.path] } : {}) }
     if (key.startsWith('mod:')) e.mod = key.slice(4)
     if (p.source === 'workshop' && p.steamId) {
       e.steamId = p.steamId
@@ -135,32 +137,46 @@ export interface CopyCheck {
   have?: InstalledPack
 }
 
+/** The friend's packs that could stand for the host's (same file name): the ones whose hashes are needed. */
+export function friendCandidates(list: FriendEntry[], packs: InstalledPack[]): InstalledPack[] {
+  const names = new Set(list.map((e) => e.pack.toLowerCase()))
+  return packs.filter((p) => names.has(p.file.toLowerCase()))
+}
+
 /**
- * The friend's copies against the host's: a Workshop item is compared by its installed version (older here: download it
- * again; newer here: the host's copy is likely outdated; another manifest at the same time: differs); any other pack by its
- * size. A host's Workshop pack the friend has outside the Workshop (or the other way round) is compared by size.
+ * The friend's copies against the host's. With a hash on both sides the hashes decide: the same hash is the same file; a
+ * different one is a different file – for a Workshop item older or newer by its installed version, else "differs" (also a
+ * Workshop copy that was changed or damaged on disk while Steam still names the same version). Without a hash on one side
+ * a Workshop item is compared by its installed version (another manifest at the same time: differs), any other pack by its
+ * size.
  */
-export function compareCopies(list: FriendEntry[], packs: InstalledPack[], versions: WorkshopVersions): CopyCheck[] {
+export function compareCopies(list: FriendEntry[], packs: InstalledPack[], versions: WorkshopVersions, hashes: Record<string, string> = {}): CopyCheck[] {
   const byFile = new Map<string, InstalledPack[]>()
   for (const p of packs) byFile.set(p.file.toLowerCase(), [...(byFile.get(p.file.toLowerCase()) ?? []), p])
   return list.map((entry) => {
     const all = byFile.get(entry.pack.toLowerCase()) ?? []
+    // Of several copies with the name, the one with the host's hash first.
+    const same = entry.h ? all.find((p) => hashes[p.path] === entry.h) : undefined
+    if (same) return { entry, have: same, state: 'ok' }
+    const bySize = (have: InstalledPack): CopyCheck => {
+      const mine = hashes[have.path]
+      if (entry.h && mine) return { entry, have, state: 'differs' }
+      return { entry, have, state: entry.size !== undefined && have.size !== entry.size ? 'differs' : 'ok' }
+    }
     if (entry.steamId) {
       const have = all.find((p) => p.source === 'workshop' && p.steamId === entry.steamId)
-      if (!have) {
-        const other = all[0]
-        return other ? { entry, have: other, state: entry.size !== undefined && entry.size !== other.size ? 'differs' : 'ok' } : { entry, state: 'missing' }
-      }
+      if (!have) return all[0] ? bySize(all[0]) : { entry, state: 'missing' }
       const mine = versions[entry.steamId]
-      if (!entry.t || !mine) return { entry, have, state: 'ok' } // nothing to compare with
-      if (mine.m === entry.m) return { entry, have, state: 'ok' }
+      const hashed = !!entry.h && !!hashes[have.path] // both known and (see above) not the same
+      if (!entry.t || !mine) return hashed ? { entry, have, state: 'differs' } : { entry, have, state: 'ok' } // no version to compare
       if (mine.t < entry.t) return { entry, have, state: 'older' }
       if (mine.t > entry.t) return { entry, have, state: 'newer' }
+      if (mine.m === entry.m && !hashed) return { entry, have, state: 'ok' }
       return { entry, have, state: 'differs' }
     }
     const have = all.find((p) => p.source === 'data') ?? all[0]
     if (!have) return { entry, state: 'missing' }
-    return { entry, have, state: entry.size !== undefined && have.size !== entry.size ? 'differs' : 'ok' }
+    return bySize(have)
   })
 }
 
@@ -204,7 +220,7 @@ export function listChanges(before: FriendEntry[], after: FriendEntry[]): ListCh
     if (!old.has(k(e))) return
     if (!stay.has(k(e))) out.push({ kind: 'moved', entry: e, above: after[i + 1] })
     const o = old.get(k(e))!
-    if ((o.m ?? '') !== (e.m ?? '') || (o.size ?? -1) !== (e.size ?? -1)) out.push({ kind: 'version', entry: e })
+    if ((o.m ?? '') !== (e.m ?? '') || (o.size ?? -1) !== (e.size ?? -1) || (o.h && e.h && o.h !== e.h)) out.push({ kind: 'version', entry: e })
   })
   return out
 }

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mod } from '@catalog/schema'
-import type { SteamProgress } from '@shared/api'
+import type { InstalledPack, SteamProgress } from '@shared/api'
 import {
-  compareCopies, friendProfile, friendStatus, listChanges, normFriendCode,
+  compareCopies, friendCandidates, friendProfile, friendStatus, listChanges, normFriendCode,
   type CopyCheck, type FriendEntry, type FriendMember, type FriendPlayset, type ListChange
 } from '@shared/friends'
 import type { Profile } from '@shared/profile'
@@ -44,10 +44,38 @@ function sourceOf(e: FriendEntry, mod: Mod | undefined): 'workshop' | 'loverslab
   return 'host'
 }
 
+/**
+ * SHA-256 of installed packs (path → hash), asked from the app's main process, which reads each file once and keeps the
+ * hash. `pending` while some are still being read. A file that changes (new size or time) is read again.
+ */
+const hashMemo = new Map<string, string>()
+const memoKey = (p: InstalledPack) => `${p.path}|${p.size}|${p.mtime}`
+export function usePackHashes(packs: InstalledPack[]): { hashes: Record<string, string>; pending: boolean } {
+  const [round, setRound] = useState(0)
+  const all = packs.map(memoKey).join('\n')
+  const want = packs.filter((p) => !hashMemo.has(memoKey(p)))
+  const wantKey = want.map(memoKey).join('\n')
+  useEffect(() => {
+    if (!want.length) return
+    let live = true
+    void window.api.hashPacks(want.map((p) => p.path)).then((r) => {
+      for (const p of want) hashMemo.set(memoKey(p), r[p.path] ?? '') // '' – unreadable: compared by size
+      if (live) setRound((n) => n + 1)
+    })
+    return () => { live = false }
+  }, [wantKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const hashes = useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const p of packs) { const h = hashMemo.get(memoKey(p)); if (h) out[p.path] = h }
+    return out
+  }, [all, round]) // eslint-disable-line react-hooks/exhaustive-deps
+  return { hashes, pending: want.length > 0 }
+}
+
 // ——— The host ———————————————————————————————————————————————————————————————————————————————————————
 
-export function HostDialog({ profile, list, missing, onChange, onClose }: {
-  profile: Profile; list: FriendEntry[]; missing: number; onChange(p: Profile): void; onClose(): void
+export function HostDialog({ profile, list, reading, missing, onChange, onClose }: {
+  profile: Profile; list: FriendEntry[]; reading: boolean; missing: number; onChange(p: Profile): void; onClose(): void
 }) {
   useEscape(onClose)
   const data = useData()
@@ -70,8 +98,13 @@ export function HostDialog({ profile, list, missing, onChange, onClose }: {
     if (!r.ok) return setError(r.message)
     onChange({ ...profile, hosting: { code: r.code as string, rev: r.rev as number, sent: JSON.stringify(body(host)) } })
   }
-  // With a name known from an earlier share, the code is there at once.
-  useEffect(() => { if (!code && myName() && list.length) void make(myName()) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // With a name known from an earlier share, the code is there as soon as the files were read (their hashes go along).
+  const auto = useRef(false)
+  useEffect(() => {
+    if (auto.current || code || !myName() || !list.length || reading) return
+    auto.current = true
+    void make(myName())
+  }, [reading, list.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Who has the code, read again every 30 s while the dialog is open.
   useEffect(() => {
@@ -139,7 +172,7 @@ export function HostDialog({ profile, list, missing, onChange, onClose }: {
               <span className="small muted">{t('Your name – your friends see it')}</span>
               <input value={name} maxLength={40} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && name.trim()) void make(name.trim()) }} />
             </label>
-            <button className="primary" disabled={busy || !name.trim() || !list.length} onClick={() => void make(name.trim())}>{busy ? t('Making the code…') : t('Make a code')}</button>
+            <button className="primary" disabled={busy || reading || !name.trim() || !list.length} onClick={() => void make(name.trim())}>{busy ? t('Making the code…') : reading ? t('Reading your files…') : t('Make a code')}</button>
             {!list.length && <p className="small muted">{t('Install the playset first: friends get the files you play with.')}</p>}
           </div>
         ) : (
@@ -353,15 +386,15 @@ export function JoinDialog({ onClose, onCreate }: { onClose(): void; onCreate(p:
   )
 }
 
-/** A friend's status for the host: sent a few seconds after what is installed settles (the relay keeps unchanged ones). */
-export function useFriendStatus(profile: Profile) {
+/** A friend's status for the host: sent a few seconds after what is installed settles and its files were read. */
+export function useFriendStatus(profile: Profile, hashes: Record<string, string>, reading: boolean) {
   const data = useData()
   const nameOf = useEntryName()
   const f = profile.friend
   const payload = useMemo(() => {
-    if (!f || !data.scan) return ''
-    return JSON.stringify({ code: f.code, name: f.me, ...friendStatus(compareCopies(f.list, data.scan.packs, data.scan.workshopVersions ?? {}), nameOf, f.rev) })
-  }, [f, data.scan]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!f || !data.scan || reading) return ''
+    return JSON.stringify({ code: f.code, name: f.me, ...friendStatus(compareCopies(f.list, data.scan.packs, data.scan.workshopVersions ?? {}, hashes), nameOf, f.rev) })
+  }, [f, data.scan, hashes, reading]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!payload) return
     const id = setTimeout(() => void window.api.friends('status', JSON.parse(payload)), 4000)
@@ -462,11 +495,12 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
     return () => { live = false }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const checks: CopyCheck[] = useMemo(() => (data.scan ? compareCopies(list, data.scan.packs, data.scan.workshopVersions ?? {}) : []), [list, data.scan])
+  const copies = usePackHashes(data.scan ? friendCandidates(list, data.scan.packs) : [])
+  const checks: CopyCheck[] = useMemo(() => (data.scan ? compareCopies(list, data.scan.packs, data.scan.workshopVersions ?? {}, copies.hashes) : []), [list, data.scan, copies.hashes])
 
-  // 2. What the Workshop can fix: missing items are subscribed, older ones downloaded again (once each).
+  // 2. What the Workshop can fix: missing items are subscribed, older ones downloaded again (once each). The files' hashes first.
   useEffect(() => {
-    if (phase !== 'fetch' || !data.scan) return
+    if (phase !== 'fetch' || !data.scan || copies.pending) return
     const subscribe = [...new Set(checks.filter((c) => c.state === 'missing' && c.entry.steamId).map((c) => c.entry.steamId!))]
     // An older copy here, or another one from the same day: Steam is asked for it again (a newer one here would not change).
     const again = [...new Set(checks.filter((c) => (c.state === 'older' || c.state === 'differs') && c.have?.source === 'workshop' && c.entry.steamId).map((c) => c.entry.steamId!))]
@@ -480,19 +514,19 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
       data.rescan()
       setPhase('check')
     })()
-  }, [phase, data.scan]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, data.scan, copies.pending]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 3. Once the folders were read again: start when everything is in place, else wait for the player.
   const waitingForScan = phase === 'check' && scanAt !== null && data.scan === scanAt
   const blocking = checks.filter((c) => c.state === 'missing')
   const differing = checks.filter((c) => c.state !== 'ok' && c.state !== 'missing')
   useEffect(() => {
-    if (phase !== 'check' || waitingForScan || !data.scan) return
+    if (phase !== 'check' || waitingForScan || !data.scan || copies.pending) return
     const s = friendStatus(checks, nameOf, profile.friend?.rev ?? f.rev)
     void window.api.friends('status', { code: f.code, name: f.me, ...s })
     if (!blocking.length && !differing.length) start()
     else setPhase('wait')
-  }, [phase, waitingForScan, data.scan]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, waitingForScan, data.scan, copies.pending]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const start = () => {
     if (started.current) return
