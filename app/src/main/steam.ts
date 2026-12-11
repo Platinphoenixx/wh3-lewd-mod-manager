@@ -12,7 +12,15 @@ export interface SubscribeResult {
  * Subscribes to Workshop items through the Steam worker process. Progress messages are forwarded
  * to the window as 'steam:progress' events.
  */
-export function subscribeWorkshop(ids: string[], sender: WebContents): Promise<SubscribeResult> {
+export function subscribeWorkshop(ids: string[], sender: WebContents, again = false): Promise<SubscribeResult> {
+  // WH3LMM_STEAM_FAKE=1 (tests): Steam is not asked; every item counts as downloaded, nothing changes in any account.
+  if (process.env.WH3LMM_STEAM_FAKE) {
+    for (const id of ids) {
+      if (again) sender.send('steam:progress', { id, status: 'removing' })
+      sender.send('steam:progress', { id, status: 'installed' })
+    }
+    return new Promise((r) => setTimeout(() => r({ ok: true, results: ids.map((id) => ({ id, status: 'installed' })) }), 1500))
+  }
   return new Promise((resolve) => {
     const worker = utilityProcess.fork(join(__dirname, 'steamWorker.js'), [], { serviceName: 'WH3 Steam worker' })
     let settled = false
@@ -28,7 +36,7 @@ export function subscribeWorkshop(ids: string[], sender: WebContents): Promise<S
         finish({ ok: false, message: `Steam: ${msg.message}. Is Steam running and does this account own the game?`, results: [] })
     })
     worker.on('exit', (code) => finish({ ok: false, message: `The Steam helper stopped unexpectedly (code ${code}).`, results: [] }))
-    worker.postMessage({ ids })
+    worker.postMessage({ ids, again })
   })
 }
 

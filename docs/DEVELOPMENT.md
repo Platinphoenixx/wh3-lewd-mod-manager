@@ -89,6 +89,22 @@ community contributions. App UI and catalog texts are English.
     rules, and the player's own rules. Sharing asks for "Your name" (shown as "by …", localStorage `shareName`; a maker's name comes
     by itself, `sharedBy`) and what it is "Based on": its template, another one, or nothing – a list of its own for a character or
     theme the player picks.
+    Play with friends (`renderer/src/Friends.tsx`, `src/shared/friends.ts` tested, `relay/friends.js` tested; mocks/mp1–mp3): a
+    playset shared by a code (8 characters without I/O/0/1), not published – no GitHub issue, nothing in the catalog or the
+    statistics; the relay keeps it in KV (`friends:<code>`) for 60 days after its last change or status. The host's app
+    (`Profile.hosting`) sends the packs it starts the game with, in load order (`friendList`: Workshop packs with Steam's
+    installed version from `steamapps/workshop/appworkshop_1142710.acf` → `GameScan.workshopVersions`, other packs with their
+    size, packs only the host has marked `own`), and sends it again a few seconds after each change (`useHostSync`; the relay
+    writes nothing when nothing changed). A friend joins on the start page (*Join with a code*, `JoinDialog`): the list becomes
+    an imported profile (`friendProfile`, keys the host's app used: `ImportedMod.key`) with `Profile.friend`, locked (no
+    switches, no dragging, no Choices/Check/Ideas; *Make a copy* for an own one, *Leave*). It loads exactly the host's files
+    (`compareCopies`, by name and Workshop item), not what the catalog would match. ▶ Play first runs `FriendPlay`: the
+    host's current list (changes since the last start, `listChanges`), Workshop items missing here subscribed, older or
+    differing ones downloaded again (`redownloadWorkshop`: the Steam worker unsubscribes, waits for the files to go, subscribes
+    again), then the game starts once everything is in place; what still differs is named, with *Play anyway*. Each friend's
+    app reports its name, readiness and differing copies (`/friends/status`, `useFriendStatus`); the host's dialog lists them,
+    and a copy that is newer at a friend's (or differs after their download) offers *Download it again here*, also as a card
+    when the playset is opened. `WH3LMM_STEAM_FAKE=1` (tests) answers Steam calls without asking Steam.
     At start `newsFor` (`shared/community.ts`, tested) turns what changed since last time (`userData/news-seen.json`) into a few
     "News" cards: a setup now in Play, more players saying it worked or using it, a contribution added or not, a flag decided.
     "Play with a mod…" (`PlayWith.tsx` + `src/shared/playwith.ts`, tested): a search by name or Steam/LoversLab/Nexus link;

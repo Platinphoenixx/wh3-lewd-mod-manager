@@ -13,6 +13,7 @@ import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
 import { bigImages } from './ModCover'
 import { ImportDialog } from './ImportDialog'
+import { JoinDialog } from './Friends'
 import { OtherApps } from './OtherApps'
 import { LookBanner, useLook } from './look'
 import { ExaltedBanner, FeaturedSetup } from './Author'
@@ -147,6 +148,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const slaanesh = useLook() === 'slaanesh'
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [importing, setImporting] = useState(false)
+  const [joining, setJoining] = useState(false)
   useEffect(() => { void window.api.listProfiles().then(setProfiles) }, [])
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
@@ -227,6 +229,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
         <div className="start-head">
           <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
           <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
+          <button className="btn import" title={t('Play with friends: enter the code a friend gave you')} onClick={() => setJoining(true)}><span className="ico">⚔</span>{t('Join with a code')}</button>
           <div className="start-search">{search}</div>
         </div>
         {tier('full')}
@@ -285,6 +288,16 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
         </section>
         <OtherApps />
       </aside>
+      {joining && (
+        <JoinDialog
+          onClose={() => setJoining(false)}
+          onCreate={(p, existing) => {
+            setJoining(false)
+            if (existing) return data.openProfile({ profile: p.id }, 'order')
+            void window.api.saveProfile(p).then(() => data.openProfile({ profile: p.id }, 'install'))
+          }}
+        />
+      )}
       {importing && (
         <ImportDialog
           onClose={() => setImporting(false)}

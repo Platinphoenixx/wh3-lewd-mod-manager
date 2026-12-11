@@ -3,6 +3,7 @@ import { parseTargetKey, targetKey, type CatalogIndex } from './match'
 import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
 import { say } from './text'
+import type { FriendLink, HostLink } from './friends'
 
 /** A user's profile: a community preset as base, plus switched-on extras and switched-off base entries. */
 export interface Profile {
@@ -46,6 +47,10 @@ export interface Profile {
   templateKept?: { date: string; entries: PresetEntry[] }
   /** Rule ids the player flagged as wrong → the day it was sent. */
   flagged?: Record<string, string>
+  /** Play with friends: a playset taken over from a friend's code; it follows theirs (its list is `imported`, kept locked). */
+  friend?: FriendLink
+  /** Play with friends: this playset is shared by a code; every change goes to it. */
+  hosting?: HostLink
   createdAt: string
   updatedAt: string
 }

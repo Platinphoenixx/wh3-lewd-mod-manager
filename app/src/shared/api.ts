@@ -38,6 +38,8 @@ export interface GameScan {
   /** Version of Warhammer3.exe ("9.0.4") and Steam's build number. */
   gameVersion?: string
   gameBuild?: string
+  /** Installed version of each Workshop item (Steam's appworkshop_1142710.acf): Play with friends compares them. */
+  workshopVersions?: Record<string, { t: number; m: string }>
 }
 
 /** lua_mod_log.txt of the last game start, with the installed packs each failing script comes from. */
@@ -56,7 +58,7 @@ export interface InstallResult {
 
 export interface SteamProgress {
   id: string
-  status: 'subscribed' | 'downloading' | 'installed' | 'failed'
+  status: 'removing' | 'subscribed' | 'downloading' | 'installed' | 'failed'
   current?: number
   total?: number
 }
@@ -337,6 +339,10 @@ export interface Api {
   backupPacks(paths: string[]): Promise<{ moved: string[]; folder: string }>
   /** Subscribes to Workshop items via Steam and waits for their downloads. */
   subscribeWorkshop(ids: string[]): Promise<{ ok: boolean; message?: string; results: { id: string; status: string; error?: string }[] }>
+  /** Unsubscribes from Workshop items and subscribes again, so Steam downloads them afresh (an old copy that stays). */
+  redownloadWorkshop(ids: string[]): Promise<{ ok: boolean; message?: string; results: { id: string; status: string; error?: string }[] }>
+  /** Play with friends (relay/friends.js): create, update, renew, stop, get, status, leave; the install id is added by the app. */
+  friends(action: 'create' | 'update' | 'renew' | 'stop' | 'get' | 'status' | 'leave', body: object): Promise<{ ok: boolean; message: string; [k: string]: unknown }>
   /** Progress of running subscriptions; returns a function that stops listening. */
   onSteamProgress(cb: (p: SteamProgress) => void): () => void
   /** Writes the mod list for these installed packs (load order) and starts the game; the snapshot is kept for problem reports. */

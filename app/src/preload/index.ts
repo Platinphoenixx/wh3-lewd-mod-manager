@@ -102,6 +102,8 @@ const api: Api = {
     return () => { ipcRenderer.removeListener('update:ready', f) }
   },
   subscribeWorkshop: (ids) => ipcRenderer.invoke('steam:subscribe', ids),
+  redownloadWorkshop: (ids) => ipcRenderer.invoke('steam:redownload', ids),
+  friends: (action, body) => ipcRenderer.invoke('friends:call', action, body),
   installFromFile: (modId, fix) => ipcRenderer.invoke('install:file', modId, fix),
   installFromLoversLab: (url, modId, hints) => ipcRenderer.invoke('install:loverslab', url, modId, hints),
   installFromNexus: (url, modId, hints) => ipcRenderer.invoke('install:nexus', url, modId, hints),

@@ -28,6 +28,8 @@
  *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
  *                       waiting, decide – all but the claim need the author's key
+ *   POST /friends/…     Play with friends (friends.js): a playset shared by a code only – create, update, renew, stop, get,
+ *                       status, leave; kept in KV, never published
  *   POST /ping, /stats/delete; GET /stats, /stats/public   anonymous statistics in D1 (stats.js): once a day unless the player turned
  *                       it off; deleting everything of an install; counts for the daily job
  *
@@ -40,6 +42,7 @@
  */
 
 import * as authors from './authors.js'
+import * as friends from './friends.js'
 import * as stats from './stats.js'
 import * as supporter from './supporter.js'
 
@@ -71,13 +74,14 @@ export default {
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
       if (request.method === 'POST' && url.pathname === '/supporter/check') return await supporterCall(request, env, supporter.check)
+      if (request.method === 'POST' && url.pathname.startsWith('/friends/')) return await friendsCall(request, env, url.pathname.slice(9))
       if (request.method === 'POST' && url.pathname === '/ping') return await statsPing(request, env)
       if (request.method === 'POST' && url.pathname === '/stats/delete') return await statsDelete(request, env)
       if (request.method === 'GET' && url.pathname === '/stats/public') return await stats.publicStats(env, request)
       if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await stats.exportStats(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError
+      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError
       if (!user) console.error(e)
       return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
@@ -597,6 +601,16 @@ async function exportTranslation(request, env, url) {
 async function supporterCall(request, env, run) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
   return json(await run(request, env, { github, hash, str }))
+}
+
+/** Play with friends (friends.js): making codes and asking for a code nobody has count against the sender's limit. */
+async function friendsCall(request, env, action) {
+  const run = { create: friends.create, update: friends.update, renew: friends.renew, stop: friends.stop, get: friends.get, status: friends.status, leave: friends.leave }[action]
+  if (!run) return json({ ok: false, message: 'Not found' }, 404)
+  if (['create', 'renew'].includes(action) && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  const r = await run(request, env, { hash, str })
+  if (r.found === false && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  return json(r)
 }
 
 /** The author endpoints (authors.js). A wrong key counts against the sender's limit; a right one does not. */

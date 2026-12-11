@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import type { GameScan, InstalledPack } from '@shared/api'
 import { gameBuildFromManifest, gameUpdatedFromManifest } from '@shared/health'
 import { peProductVersion } from '@shared/pe'
+import { parseWorkshopState } from '@shared/friends'
 
 export const WH3_APP_ID = '1142710'
 const GAME_DIR = 'Total War WARHAMMER III'
@@ -99,6 +100,11 @@ export async function scanGame(gamePathOverride?: string, installed: { pack: str
     if (!scan.gamePath && existsSync(join(game, 'Warhammer3.exe'))) scan.gamePath = game
     const workshop = join(lib, 'steamapps', 'workshop', 'content', WH3_APP_ID)
     if (existsSync(workshop)) scan.workshopPaths.push(workshop)
+    // Which version of each item Steam installed (Play with friends compares them between PCs).
+    const state = join(lib, 'steamapps', 'workshop', `appworkshop_${WH3_APP_ID}.acf`)
+    if (existsSync(state)) {
+      try { scan.workshopVersions = { ...scan.workshopVersions, ...parseWorkshopState(await readFile(state, 'utf8')) } } catch { /* unreadable: nothing to compare */ }
+    }
   }
 
   if (scan.gamePath) {

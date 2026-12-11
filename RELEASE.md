@@ -4,7 +4,7 @@ The app checks GitHub's *latest release* once a day and shows a card when a newe
 release is all it takes for players to hear about it.
 
 1. Raise `version` in `app/package.json` (e.g. `0.1.0` → `0.2.0`).
-2. Check: `cd app && npm run typecheck && npm test && node ../relay/worker.test.mjs && node ../relay/authors.test.mjs`.
+2. Check: `cd app && npm run typecheck && npm test && node ../relay/worker.test.mjs && node ../relay/authors.test.mjs && node ../relay/friends.test.mjs`.
 3. Build: `npm run dist` → `app/release/WH3-Lewd-Mod-Manager-Setup-<version>.exe` and
    `WH3-Lewd-Mod-Manager-<version>-portable.exe`. Start the portable one once to check it opens.
 4. Commit and push the version bump.
@@ -24,6 +24,19 @@ release is all it takes for players to hear about it.
    a few minutes later; AppImages of 0.5.0 on update themselves from it. Check that the run went through. Run by hand with
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
+
+## Notes for the next version
+
+**WH3 Lewd Mod Manager – play with friends. 18+ only.**
+
+- *Play with friends*: a playset gets a code (⚔ Play with friends in the playset's bar). Friends enter it on the start page
+  under *Join with a code* and get exactly that playset – the same mods, files and load order – without it being
+  published. When you change the playset, their app takes the change over before they start the game.
+- Before a friend starts, their app compares their copies with yours: Workshop mods they have in an older version are
+  downloaded again (unsubscribed and subscribed), missing Workshop mods are subscribed. When a copy still differs, you
+  see it in your dialog with *Download it again here*, since yours may be the outdated one.
+- You see who joined and whether they are ready; mods only you have (not in the catalog) are named, so you can send them
+  the files.
 
 ## Notes for 0.6.4
 

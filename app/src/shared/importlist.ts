@@ -12,6 +12,8 @@ import { characterNames } from './setups'
 export interface ImportedMod {
   pack: string
   steamId?: string
+  /** The catalog entry the list's own app loads it for (Play with friends: the host's), when that is known. */
+  key?: string
 }
 
 export interface ImportSource {
@@ -101,6 +103,8 @@ export function withWorkshopIds(sources: ImportSource[], installed: { file: stri
 
 /** Profile key for an imported mod: its catalog mod when known, else an own-mod key. */
 export function keyForImported(index: CatalogIndex, m: ImportedMod): string {
+  // A pack several entries name (a mod and the bundle that carries it) stays with the entry the other app loads it for.
+  if (m.key?.startsWith('mod:') && index.mods.has(m.key.slice(4))) return m.key
   const t = targetFor(index, { file: m.pack, source: m.steamId ? 'workshop' : 'data', steamId: m.steamId, path: '', size: 0, mtime: 0 })
   return t ? targetKey(t) : m.steamId ? `steamId:${m.steamId}` : `pack:${m.pack}`
 }

@@ -180,6 +180,7 @@ ipcMain.handle('install:backup', async (_e, paths: string[]) => {
   return scan.dataPath ? backupPacks(paths.filter((p) => dataPacks.has(p)), scan.dataPath) : { moved: [], folder: '' }
 })
 ipcMain.handle('steam:subscribe', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender))
+ipcMain.handle('steam:redownload', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender, true))
 // The snapshot of what was started is kept for problem reports; the renderer hears when the game closes.
 ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot) => {
   const startedAt = Date.now()
@@ -299,6 +300,16 @@ ipcMain.handle('relay:setupEdit', async (_e, s: { id: string; name: string; show
   return relay('/setup/edit', { ...s, installId: await installId(), ...(key ? { key } : {}) })
 })
 // Counting a setup's players is part of the statistics: not sent when the player turned them off.
+// Play with friends: a playset shared by a code only (relay/friends.js); sent with the install id, nothing else of the player.
+const FRIEND_ACTIONS = ['create', 'update', 'renew', 'stop', 'get', 'status', 'leave']
+ipcMain.handle('friends:call', async (_e, action: string, body: object) => {
+  if (!FRIEND_ACTIONS.includes(action)) return { ok: false, message: 'Unknown action.' }
+  try {
+    return await relayJson(`/friends/${action}`, { ...body, installId: await installId() })
+  } catch (e) {
+    return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
+  }
+})
 ipcMain.handle('relay:use', async (_e, setup: string) => (statsOn(await getSettings()) ? relay('/use', { setup, installId: await installId() }) : { ok: true, message: '' }))
 ipcMain.handle('stats:note', (_e, n: StatsNote) => noteStats(n))
 ipcMain.handle('stats:daily', async (_e, i: Pick<StatsPing, 'game' | 'lang' | 'gaps'>) => sendDailyStats(await installId(), i))

@@ -6,6 +6,8 @@
  * Messages: in  { ids: string[] }
  *           out { type: 'progress', id, status, current?, total? } … { type: 'done', results } | { type: 'error', message }
  *           in  { details: string[] } → out { type: 'details', items: { id, title, updated, preview? }[] }
+ *           in  { ids, again: true } → like { ids }, but each item is unsubscribed first (its files go) and then subscribed
+ *               and downloaded again: what helps when Steam keeps an old copy (Play with friends)
  */
 import * as steamworks from 'steamworks.js'
 
@@ -23,12 +25,19 @@ interface Result { id: string; status: Status; folder?: string; error?: string }
 const post = (msg: unknown) => process.parentPort.postMessage(msg)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function run(ids: string[]): Promise<Result[]> {
+async function run(ids: string[], again = false): Promise<Result[]> {
   const client = steamworks.init(APP_ID)
   const results: Result[] = []
   for (const id of ids) {
     const item = BigInt(id)
     try {
+      if (again) {
+        await client.workshop.unsubscribe(item)
+        post({ type: 'progress', id, status: 'removing' })
+        // Steam removes the files in its own time; give it a moment before subscribing again.
+        const since = Date.now()
+        while (client.workshop.state(item) & STATE_INSTALLED && Date.now() - since < 20_000) await sleep(POLL_MS)
+      }
       await client.workshop.subscribe(item)
       post({ type: 'progress', id, status: 'subscribed' })
       client.workshop.download(item, true)
@@ -72,7 +81,7 @@ process.parentPort.once('message', async (e) => {
   const valid = (list: unknown) => ((list ?? []) as unknown[]).filter((x): x is string => typeof x === 'string' && /^\d{6,12}$/.test(x))
   try {
     if (e.data?.details) post({ type: 'details', items: await details(valid(e.data.details)) })
-    else post({ type: 'done', results: await run(valid(e.data?.ids)) })
+    else post({ type: 'done', results: await run(valid(e.data?.ids), e.data?.again === true) })
   } catch (err) {
     // Typical causes: Steam not running, or the account does not own the game.
     post({ type: 'error', message: (err as Error).message })
