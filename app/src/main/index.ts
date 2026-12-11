@@ -31,7 +31,7 @@ import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset,
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
 import { subscribeWorkshop, workshopDetails } from './steam'
-import { packHashes } from './packHash'
+import { markCopies, packHashes } from './packHash'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -106,8 +106,11 @@ ipcMain.handle('contributions:list', () => listContributions())
 ipcMain.handle('contributions:add', (_e, c: Contribution) => addContribution(c))
 // Every scan knows which data packs this app installed and for which mod (installed.json).
 let lastScan: GameScan | null = null
-const currentScan = async () =>
-  (lastScan = await scanGame((await getSettings()).gamePath, await readJson<InstalledRecord[]>('installed.json', [])))
+const currentScan = async () => {
+  const scan = await scanGame((await getSettings()).gamePath, await readJson<InstalledRecord[]>('installed.json', []))
+  await markCopies(scan.packs).catch(() => {}) // "x - Kopie.pack" next to x.pack: the hashes say whether it is the same file
+  return (lastScan = scan)
+}
 ipcMain.handle('install:file', async (e, modId?: string, fix?: string) => {
   const scan = await currentScan()
   if (!scan.dataPath) return { ok: false, message: 'The game folder was not found.', packs: [] }

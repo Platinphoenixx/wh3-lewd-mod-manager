@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T22:22:33+00:00",
+  "generatedAt": "2026-12-11T22:38:48+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-11T22:21:55+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -98712,6 +98712,13 @@
       "description": "So far major gameplay changes only include the Morathi campaign overhal and a few lewd events that complement the new seduction and vassallisation feature (nsfw). Also lewdifying the main units that u can encounter and or play against. 1 CTD because my PC is dogshite but everything should work. The Morathi campaign still could have some problems so contact the Mod auther when you get error notifications or notice bugs or balancing problems. Enjoy!!!",
       "entries": [
         {
+          "pack": "@n_SlaaneshVictories.pack",
+          "target": {
+            "mod": "ll-36630"
+          },
+          "from": "download"
+        },
+        {
           "pack": "@endo_hellstrider.pack",
           "from": "steam",
           "steamId": "3688586949",
@@ -98972,8 +98979,7 @@
           "Warrior of Nehekhara.pack",
           "Warrior of Cursed Blood.pack",
           "D's is Masque_Alternative.pack",
-          "D's is Dechala_Alternative.pack",
-          "@n_SlaaneshVictories(1).pack"
+          "D's is Dechala_Alternative.pack"
         ],
         "reviewed": false
       }

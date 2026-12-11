@@ -315,15 +315,18 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 entries.append({"pack": pack, "from": src, **({"steamId": sid} if sid else {}), **({"target": t} if t else {})})
         # Workshop items and packs the app did not know when the list was shared, which the catalog knows now, become
         # entries (on top, where the app puts what a player adds); the others stay own mods.
+        # A pack named like a copy ("x - Kopie.pack", "x (1).pack") counts as the original's mod and loads under its name.
         own, top = [], 0
         for o in s.get("own") or []:
             sid = (re.fullmatch(r"Workshop item (\d+)", o) or [None, None])[1]
-            t = (steam_owner or {}).get(sid) if sid else pack_owner.get(o.lower()) if o.lower().endswith(".pack") else None
+            name = o if sid or o.lower() in pack_owner else copy_origin(o) or o
+            t = (steam_owner or {}).get(sid) if sid else pack_owner.get(name.lower()) if name.lower().endswith(".pack") else None
             m = mods.get(t["mod"]) if t and "mod" in t else None
             if not m:
                 own.append(o)
                 continue
-            for pack in [o] if not sid else [x["file"] for x in m.get("packs", []) if not x.get("optional") and not x.get("exclusiveGroup")] or [m["name"]]:
+            name = next((x["file"] for x in m.get("packs", []) if x["file"].lower() == name.lower()), name)
+            for pack in [name] if not sid else [x["file"] for x in m.get("packs", []) if not x.get("optional") and not x.get("exclusiveGroup")] or [m["name"]]:
                 if not any(x["pack"].lower() == pack.lower() for x in entries):
                     entries.insert(top, {"pack": pack, "target": t, **({"from": "steam", "steamId": sid} if sid else {"from": "download"})})
                     top += 1
@@ -348,6 +351,17 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         if not reviewed and own:
             unresolved.append(f"shared setup {s['id']}: shown, not reviewed yet (packs the catalog does not know)")
     return out
+
+
+COPY = re.compile(r"^(.+?)(?:\s*-\s*(?:kopie|copy|copie|copia|kopia|kopio|kópia|kopya|cópia)(?:\s*\(\d+\))?|\s*\(\d{1,2}\))\.pack$", re.I)
+
+
+def copy_origin(file):
+    """The original name of a pack named like a copy ("x - Kopie.pack", "x (1).pack" → "x.pack"), as the app's copyOrigin; else None."""
+    name = file
+    while (m := COPY.match(name)):
+        name = m[1] + ".pack"
+    return None if name == file else name
 
 
 def shown_text(text: str, limit: int) -> str:

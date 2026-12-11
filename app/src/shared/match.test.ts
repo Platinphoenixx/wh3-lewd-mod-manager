@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import type { InstalledPack } from './api'
-import { buildIndex, matchInstalled, presetStatus, staleDataPacks, staleFor } from './match'
+import { buildIndex, copyOrigin, matchInstalled, presetStatus, staleDataPacks, staleFor, targetFor } from './match'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -141,6 +141,34 @@ describe('match', () => {
     const cat: Catalog = { ...catalog, presets: [], mods: [mod('dc-orc', { packs: [{ file: 'OrcMatched_mod02.pack', from: 'download' }] })] }
     const { known } = matchInstalled(buildIndex(cat), [pack('!!!OrcMatched_mod02.pack', 'data')])
     expect([...known.keys()]).toEqual(['mod:dc-orc'])
+  })
+
+  it('reads the original name out of a copy\'s name', () => {
+    expect(copyOrigin('endo_wok_dark_elf_reskin_merged - Kopie.pack')).toBe('endo_wok_dark_elf_reskin_merged.pack')
+    expect(copyOrigin('x - Copy (2).pack')).toBe('x.pack')
+    expect(copyOrigin('x - Kopie - Kopie.pack')).toBe('x.pack')
+    expect(copyOrigin('@n_SlaaneshVictories(1).pack')).toBe('@n_SlaaneshVictories.pack')
+    expect(copyOrigin('endo_def_lords_heroes_reskin (2).pack')).toBe('endo_def_lords_heroes_reskin.pack')
+    expect(copyOrigin('[LIG]Hellebron(19).pack')).toBe('[LIG]Hellebron.pack')
+    expect(copyOrigin('Warrior of Nehekhara.pack')).toBeUndefined()
+    expect(copyOrigin('soil_v2(2024).pack')).toBeUndefined()
+  })
+
+  it('knows a copy as the original\'s mod, unless the hashes said it is another file', () => {
+    const cat: Catalog = {
+      ...catalog, presets: [], mods: [
+        mod('ll-36630', { packs: [{ file: '@n_SlaaneshVictories.pack', from: 'download' }] }),
+        mod('nx-339', { packs: [{ file: '[LIG]Hellebron(19).pack', from: 'download' }] }),
+        mod('nx-1', { packs: [{ file: '[LIG]Hellebron.pack', from: 'download' }] })
+      ]
+    }
+    const ix = buildIndex(cat)
+    expect(targetFor(ix, pack('@n_SlaaneshVictories(1).pack', 'data'))).toEqual({ mod: 'll-36630' })
+    expect(targetFor(ix, pack('n_SlaaneshVictories - Kopie.pack', 'data'))).toEqual({ mod: 'll-36630' })
+    expect(targetFor(ix, { ...pack('@n_SlaaneshVictories(1).pack', 'data'), copyOf: '@n_SlaaneshVictories.pack' })).toEqual({ mod: 'll-36630' })
+    expect(targetFor(ix, { ...pack('@n_SlaaneshVictories(1).pack', 'data'), notCopy: true })).toBeUndefined()
+    // The exact name wins over the copy rule.
+    expect(targetFor(ix, pack('[LIG]Hellebron(19).pack', 'data'))).toEqual({ mod: 'nx-339' })
   })
 
   it('does not warn about a working re-upload the app installed over a Workshop item with the same file name', () => {

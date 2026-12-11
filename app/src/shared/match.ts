@@ -91,10 +91,28 @@ export function targetFor(index: CatalogIndex, pack: InstalledPack): ModTarget |
   }
   // Packs this app installed itself carry the mod they were downloaded for.
   if (pack.modId && index.mods.has(pack.modId)) return { mod: pack.modId }
-  return index.byPack.get(pack.file.toLowerCase()) ?? index.byBarePack?.get(bareName(pack.file))
+  const byName = (file: string) => index.byPack.get(file.toLowerCase()) ?? index.byBarePack?.get(bareName(file))
+  const t = byName(pack.file)
+  if (t || pack.notCopy) return t
+  // A copy Windows or a browser made ("x - Kopie.pack", "x (1).pack") is the mod of the original, unless the scan found the
+  // original here and its hash differs (`notCopy`). The exact name wins: "[LIG]Hellebron(19).pack" is a catalog pack.
+  const original = copyOrigin(pack.file)
+  return original ? byName(original) : undefined
 }
 
-const bareName = (file: string) => file.toLowerCase().replace(/^[@!]+/, '')
+export const bareName = (file: string) => file.toLowerCase().replace(/^[@!]+/, '')
+
+const COPY = /^(.+?)(?:\s*-\s*(?:kopie|copy|copie|copia|kopia|kopio|kópia|kopya|cópia)(?:\s*\(\d+\))?|\s*\(\d{1,2}\))\.pack$/i
+
+/**
+ * The original name of a pack named like a copy: "x - Kopie.pack", "x - Copy (2).pack" (Windows in any language),
+ * "x (1).pack", "x(1).pack" (a browser's second download) → "x.pack", also when copied twice; else undefined.
+ */
+export function copyOrigin(file: string): string | undefined {
+  let name = file
+  for (let m = COPY.exec(name); m; m = COPY.exec(name)) name = `${m[1]}.pack`
+  return name === file ? undefined : name
+}
 
 /** Installed packs grouped by catalog target, plus the ones the catalog does not know. */
 export function matchInstalled(index: CatalogIndex, packs: InstalledPack[]) {

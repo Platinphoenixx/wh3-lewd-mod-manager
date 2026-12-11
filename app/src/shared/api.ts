@@ -20,6 +20,12 @@ export interface InstalledPack {
   modId?: string
   /** Installed from a community fix (its id): it is meant to stand in for the Workshop copy of the same name. */
   fix?: string
+  /**
+   * A copy's name ("x - Kopie.pack", "x (1).pack") whose original is on this PC too: the original's file name when both
+   * have the same SHA-256 (the same file). `notCopy` when they differ: then the name says nothing about which mod it is.
+   */
+  copyOf?: string
+  notCopy?: boolean
   path: string
   size: number
   mtime: number
