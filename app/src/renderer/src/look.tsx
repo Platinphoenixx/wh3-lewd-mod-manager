@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useData, type AppData } from './data'
 import { authorByName, catalogNames } from '@shared/authors'
 import { useExaltedPreview } from './Author'
@@ -13,8 +13,10 @@ import { t, tn } from './i18n'
  */
 export const SKINS = ['avelorn', 'cathay', 'parchment'] as const
 export type Skin = (typeof SKINS)[number]
-export type Look = 'bronze' | 'slaanesh' | 'exalted' | Skin
-const LOOKS: readonly Look[] = ['bronze', 'slaanesh', 'exalted', ...SKINS]
+/** Looks not everyone has: Astrolabe for those who supported the app on Ko-fi (a code), Exalted for mod authors (a key). */
+export const EXCLUSIVE = ['astrolabe', 'exalted'] as const
+export type Look = 'bronze' | 'slaanesh' | Skin | (typeof EXCLUSIVE)[number]
+const LOOKS: readonly Look[] = ['bronze', 'slaanesh', ...EXCLUSIVE, ...SKINS]
 const KEY = 'look'
 const OFFERED = 'lookOffered'
 const EVENT = 'wh3lmm-look'
@@ -236,22 +238,71 @@ function ExaltedPreviewPicker() {
   )
 }
 
+/**
+ * The small field in the corner of Exclusive looks: a supporter's code unlocks Astrolabe here. A code works on one PC at a
+ * time, so one that is active elsewhere asks first.
+ */
+function RedeemCode() {
+  const data = useData()
+  const [code, setCode] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ text: string; ok?: boolean; since?: string } | null>(null)
+  const send = async (takeOver = false) => {
+    setBusy(true)
+    const r = await window.api.redeemSupporter(code, takeOver).catch((e: Error) => ({ ok: false, message: e.message }) as { ok: boolean; message: string; elsewhere?: boolean; since?: string })
+    setBusy(false)
+    if (r.ok) { setMsg({ text: t('Unlocked. Thank you!'), ok: true }); setCode(''); data.refreshSupporter(); setLook('astrolabe'); return }
+    setMsg(r.elsewhere ? { text: r.since ? t('This code is active on another PC since {date}.', { date: r.since }) : t('This code is active on another PC.'), since: r.since ?? '' } : { text: r.message })
+  }
+  if (data.supporter && !msg) return null
+  return (
+    <div className="redeem">
+      {msg?.since !== undefined ? (
+        <span className="small">{msg.text} <a onClick={() => void send(true)}>{t('Use it here')}</a> · <a onClick={() => setMsg(null)}>{t('Keep it there')}</a></span>
+      ) : msg ? (
+        <span className={`small ${msg.ok ? 'ok-text' : 'warn-text'}`}>{msg.text}</span>
+      ) : null}
+      {!msg?.ok && msg?.since === undefined && (
+        <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) void send() }}>
+          <input value={code} placeholder={t('Redeem code')} spellCheck={false} onChange={(e) => { setCode(e.target.value); setMsg(null) }} disabled={busy} />
+        </form>
+      )}
+    </div>
+  )
+}
+
 /** Settings → Look of the app. */
 export function LookSetting() {
   const data = useData()
   const look = useLook()
   const pics = lookPictures(data)
+  // An exclusive look is open to whoever has its code or key, and to a maintainer (to try it); the others see it locked.
+  const open = (l: (typeof EXCLUSIVE)[number]) => data.maintainer || (l === 'astrolabe' ? !!data.supporter : !!data.author?.ok) || look === l
+  const choice = (l: Look, name: ReactNode, locked = false, tip?: string) => (
+    <label key={l} className={`look-choice${look === l ? ' on' : ''}${locked ? ' locked' : ''}`}>
+      <input type="radio" name="look" checked={look === l} disabled={locked} onChange={() => setLook(l)} />
+      <LookPreview look={l} />
+      {locked && <span className="lock" aria-hidden="true">🔒</span>}
+      <span>{name}</span>
+      {locked && tip && <span className="look-tip">{tip}</span>}
+    </label>
+  )
   return (
     <section>
       <h2>{t('Look of the app')}</h2>
       <div className="look-choices settings">
-        {([...(data.author?.ok || data.maintainer || look === 'exalted' ? (['bronze', 'slaanesh', 'exalted'] as const) : (['bronze', 'slaanesh'] as const)), ...SKINS] as Look[]).map((l) => (
-          <label key={l} className={`look-choice${look === l ? ' on' : ''}`}>
-            <input type="radio" name="look" checked={look === l} onChange={() => setLook(l)} />
-            <LookPreview look={l} />
-            <span>{l === 'bronze' ? <>{t('Steel & Ember')} <span className="muted small">{t('(default)')}</span></> : l === 'slaanesh' ? t('Slaanesh') : l !== 'exalted' ? <>{t(SKIN_LABEL[l][0])} <span className="muted small">{t(SKIN_LABEL[l][1])}</span></> : <>{t('Exalted')} <span className="muted small">{!data.author?.ok && data.maintainer ? t('(for mod authors: your banner, picture and works; as a maintainer you can try it as any author)') : t('(for mod authors: your banner, picture and works)')}</span></>}</span>
-          </label>
-        ))}
+        {([...(['bronze', 'slaanesh'] as const), ...SKINS] as Look[]).map((l) => choice(l,
+          l === 'bronze' ? <>{t('Steel & Ember')} <span className="muted small">{t('(default)')}</span></> : l === 'slaanesh' ? t('Slaanesh') : <>{t(SKIN_LABEL[l as Skin][0])} <span className="muted small">{t(SKIN_LABEL[l as Skin][1])}</span></>))}
+      </div>
+      <div className="excl-head">
+        <h3 className="fd">{t('Exclusive looks')}</h3>
+        <RedeemCode />
+      </div>
+      <div className="look-choices settings">
+        {choice('astrolabe', <>{t('Astrolabe')} <span className="muted small">{t('(Ko-fi supporters)')}</span></>, !open('astrolabe'),
+          t('For everyone who supported the app on Ko-fi: I send you a code, enter it above. It works on one PC at a time.'))}
+        {choice('exalted', <>{t('Exalted')} <span className="muted small">{!data.author?.ok && data.maintainer ? t('(mod authors; as a maintainer you can try it as any author)') : t('(mod authors)')}</span></>, !open('exalted'),
+          t('For mod authors with an author key: Settings → Mod author.'))}
       </div>
       {look === 'exalted' && !data.author?.ok && data.maintainer && <ExaltedPreviewPicker />}
       <label className="toggle" style={{ marginTop: 10 }}>

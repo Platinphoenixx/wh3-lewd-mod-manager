@@ -213,6 +213,15 @@ community contributions. App UI and catalog texts are English.
     game's own Slaanesh icon, read at runtime from the player's `data/ui.pack` (`readPackFile` in `main/pack.ts`, zstd;
     served as `wh3lmm://game/slaanesh-icon` with CORS for the CSS mask; `<html data-sla-icon="game">` once it loaded);
     without the game a drawn rosette. `LookOffer` asks once (localStorage `lookOffered`).
+    Exclusive looks (Settings → Look, mocks/cel1–cel9, ex1–ex2): **Astrolabe** for people who supported the app on Ko-fi and
+    **Exalted** for mod authors; everyone sees both, locked with a short hint on hover, a maintainer may use both. Astrolabe
+    (`skins.css`): black and gold, instrument dials before the headings, viewfinder corners on tiles, a knurled Play; it moves
+    only under the pointer, every effect fades in and out, and hearts rise from Support. Its code (`wh3lmm-supporter-…`) comes
+    from Settings → Maintainer → Supporter codes (`makeSupporterCode`: an issue labelled `supporter-code` holds only its
+    hash; closing it revokes the code) and is entered in the "Redeem code" field in the corner of Exclusive looks
+    (`main/supporter.ts`, userData/supporter.json; relay `/supporter/redeem`, `/supporter/check`, `relay/supporter.js`,
+    tested): one install at a time – a code active elsewhere asks "Use it here" first, and the other PC goes back to Steel &
+    Ember at its next check (every six hours; offline the look stays).
   - "Also by the same maker" (`renderer/src/OtherApps.tsx`, list `OTHER_APPS` in `src/shared/api.ts`, icon in
     `renderer/src/assets/`): a small card on Play below the Continue cards for the maintainer's other apps (the Stellaris Lewd
     Playset Builder, its LoversLab page); × hides it for good (localStorage `otherAppsHidden`), a new app in the list shows again.

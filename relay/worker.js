@@ -25,6 +25,7 @@
  *                       its id, which only its public issue names; it becomes public once accepted anyway)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
+ *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
  *                       waiting, decide – all but the claim need the author's key
  *   POST /ping, /stats/delete; GET /stats, /stats/public   anonymous statistics in D1 (stats.js): once a day unless the player turned
@@ -40,6 +41,7 @@
 
 import * as authors from './authors.js'
 import * as stats from './stats.js'
+import * as supporter from './supporter.js'
 
 const MAX_TEXT = 30000
 const TYPES = ['new-mod', 'feedback', 'rule', 'correction', 'fix']
@@ -67,13 +69,15 @@ export default {
       if (request.method === 'POST' && url.pathname === '/translation') return await translation(request, env)
       if (request.method === 'GET' && url.pathname === '/translation') return await exportTranslation(request, env, url)
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
+      if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
+      if (request.method === 'POST' && url.pathname === '/supporter/check') return await supporterCall(request, env, supporter.check)
       if (request.method === 'POST' && url.pathname === '/ping') return await statsPing(request, env)
       if (request.method === 'POST' && url.pathname === '/stats/delete') return await statsDelete(request, env)
       if (request.method === 'GET' && url.pathname === '/stats/public') return await stats.publicStats(env, request)
       if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await stats.exportStats(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError
+      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError
       if (!user) console.error(e)
       return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
@@ -587,6 +591,12 @@ async function exportTranslation(request, env, url) {
   if (!raw) return json({ ok: false, message: 'Not found' }, 404)
   const { by, ...t } = JSON.parse(raw)
   return json({ ok: true, translation: t })
+}
+
+/** The supporter look (supporter.js): redeeming counts against the sender's limit (codes cannot be guessed in a row). */
+async function supporterCall(request, env, run) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  return json(await run(request, env, { github, hash, str }))
 }
 
 /** The author endpoints (authors.js). A wrong key counts against the sender's limit; a right one does not. */

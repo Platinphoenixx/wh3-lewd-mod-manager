@@ -350,6 +350,38 @@ function MissingNames({ issue, names, onAdded }: { issue: number; names: string[
   )
 }
 
+/**
+ * Settings → Maintainer: codes for the supporter look (Astrolabe), for people who supported the app on Ko-fi. A code is
+ * shown once to send it on Ko-fi; its issue (label supporter-code) holds only the hash, closing it revokes the code.
+ */
+export function SupporterCodes() {
+  const [made, setMade] = useState<string | null>(null)
+  const [codes, setCodes] = useState<{ issue: number; since: string; open: boolean; url: string }[] | null>(null)
+  const [error, setError] = useState('')
+  const load = () => window.api.supporterCodes().then(setCodes, (e) => setError((e as Error).message))
+  useEffect(() => { void load() }, [])
+  const open = (codes ?? []).filter((c) => c.open).length
+  return (
+    <div className="invite-authors">
+      <h3 className="sub">{t('Supporter codes')}</h3>
+      <div className="row">
+        <button onClick={async () => {
+          setError('')
+          try { setMade((await window.api.makeSupporterCode()).code); void load() } catch (e) { setError((e as Error).message) }
+        }}>{t('New supporter code')}</button>
+        {codes && <span className="small muted">{tn(open, '{n} code handed out', '{n} codes handed out')}</span>}
+      </div>
+      {made && (
+        <p className="small">
+          {t('Code, shown only once:')} <code>{made}</code> <button onClick={() => navigator.clipboard.writeText(made)}>{t('Copy')}</button>
+          <br /><span className="muted">{t('Send it on Ko-fi. It unlocks Astrolabe on one PC at a time; close its issue on GitHub to revoke it.')}</span>
+        </p>
+      )}
+      {error && <p className="small warn-text">{error}</p>}
+    </div>
+  )
+}
+
 export function InviteAuthors() {
   const data = useData()
   const all = useMemo(() => catalogNames(data.catalog), [data.catalog])

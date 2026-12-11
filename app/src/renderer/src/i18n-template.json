@@ -28,12 +28,6 @@
   "(default)": [
    "look.tsx"
   ],
-  "(for mod authors: your banner, picture and works; as a maintainer you can try it as any author)": [
-   "look.tsx"
-  ],
-  "(for mod authors: your banner, picture and works)": [
-   "look.tsx"
-  ],
   "(for screenshots and streams)": [
    "look.tsx"
   ],
@@ -45,6 +39,15 @@
   ],
   "(its template)": [
    "ShareDialog.tsx"
+  ],
+  "(Ko-fi supporters)": [
+   "look.tsx"
+  ],
+  "(mod authors; as a maintainer you can try it as any author)": [
+   "look.tsx"
+  ],
+  "(mod authors)": [
+   "look.tsx"
   ],
   "(red lacquer, gold frames, jade)": [
    "look.tsx"
@@ -215,6 +218,12 @@
    "Author.tsx"
   ],
   "{n} changes not saved yet": [
+   "Author.tsx"
+  ],
+  "{n} code handed out": [
+   "Author.tsx"
+  ],
+  "{n} codes handed out": [
    "Author.tsx"
   ],
   "{n} creator made these mods.": [
@@ -1034,6 +1043,9 @@
    "ModDetail.tsx",
    "ProfileEditor.tsx"
   ],
+  "Astrolabe": [
+   "look.tsx"
+  ],
   "at least {level}": [
    "Author.tsx"
   ],
@@ -1377,6 +1389,9 @@
   ],
   "Code, e.g. de or pt-BR": [
    "Translate.tsx"
+  ],
+  "Code, shown only once:": [
+   "Author.tsx"
   ],
   "collection": [
    "Scene.tsx"
@@ -1784,6 +1799,9 @@
   "Excess in all things": [
    "TitleBar.tsx"
   ],
+  "Exclusive looks": [
+   "look.tsx"
+  ],
   "Existing profiles are asked before they take your changes. New profiles get them right away.": [
    "Author.tsx"
   ],
@@ -1937,8 +1955,14 @@
   "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
    "SettingsView.tsx"
   ],
+  "For everyone who supported the app on Ko-fi: I send you a code, enter it above. It works on one PC at a time.": [
+   "look.tsx"
+  ],
   "For mod authors": [
    "SettingsView.tsx"
+  ],
+  "For mod authors with an author key: Settings → Mod author.": [
+   "look.tsx"
   ],
   "For the players who share statistics": [
    "Stats.tsx"
@@ -2572,6 +2596,9 @@
   "Keep it on": [
    "ProfileEditor.tsx"
   ],
+  "Keep it there": [
+   "look.tsx"
+  ],
   "Keep my list": [
    "Author.tsx"
   ],
@@ -3186,6 +3213,9 @@
   ],
   "New playset with this mod…": [
    "ModActions.tsx"
+  ],
+  "New supporter code": [
+   "Author.tsx"
   ],
   "New version": [
    "Scene.tsx",
@@ -4168,6 +4198,9 @@
   "Recommends & avoid": [
    "Author.tsx"
   ],
+  "Redeem code": [
+   "look.tsx"
+  ],
   "Refresh": [
    "ReviewView.tsx"
   ],
@@ -4465,6 +4498,9 @@
   ],
   "Send hint": [
    "Hints.tsx"
+  ],
+  "Send it on Ko-fi. It unlocks Astrolabe on one PC at a time; close its issue on GitHub to revoke it.": [
+   "Author.tsx"
   ],
   "Send it to them yourself, e.g. on Discord. It covers every mod under these names and mods they add later.": [
    "Author.tsx"
@@ -4881,6 +4917,9 @@
   "Support this app on Ko-fi": [
    "App.tsx"
   ],
+  "Supporter codes": [
+   "Author.tsx"
+  ],
   "Switch all off": [
    "ProfileEditor.tsx"
   ],
@@ -5009,6 +5048,9 @@
   ],
   "The app starts the game with the Proton Steam uses for it. Choose another Proton folder only if the game does not start.": [
    "SettingsView.tsx"
+  ],
+  "The Astrolabe look is now active on another PC; this one is back to Steel & Ember.": [
+   "App.tsx"
   ],
   "The campaign's own looks": [
    "PlayView.tsx"
@@ -5186,6 +5228,12 @@
    "FlagDialog.tsx",
    "Hints.tsx"
   ],
+  "This code is active on another PC since {date}.": [
+   "look.tsx"
+  ],
+  "This code is active on another PC.": [
+   "look.tsx"
+  ],
   "This is the Linux version. If something does not work, please tell us.": [
    "SettingsView.tsx"
   ],
@@ -5302,6 +5350,9 @@
   "unlisted": [
    "ModDetail.tsx"
   ],
+  "Unlocked. Thank you!": [
+   "look.tsx"
+  ],
   "Unsubscribe": [
    "Scene.tsx"
   ],
@@ -5349,6 +5400,9 @@
   ],
   "Use auto-detection": [
    "SettingsView.tsx"
+  ],
+  "Use it here": [
+   "look.tsx"
   ],
   "Use its current files everywhere": [
    "Author.tsx"

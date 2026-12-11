@@ -24,7 +24,8 @@ import { launchGame } from './launch'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate, installUpdateNow, startAutoUpdate } from './appUpdate'
-import { accept, addAuthorNames, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
+import { accept, addAuthorNames, clearToken, decideFlag, inviteAuthor, listAuthorKeys, listReview, listSupporterCodes, makeSupporterCode, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
+import { redeemSupporter, supporterStatus } from './supporter'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
@@ -222,6 +223,14 @@ async function relay(path: string, body: object): Promise<RelayResult> {
     return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
   }
 }
+// The same, with everything the relay answered (the supporter look reads `active`, `elsewhere`, `since`).
+async function relayJson(path: string, body: object): Promise<{ ok: boolean; message: string; [k: string]: unknown }> {
+  const base = ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, '')
+  if (!base) return { ok: false, message: 'Sending is not set up yet.' }
+  const res = await net.fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const r = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string }
+  return { ...r, ok: res.ok && !!r.ok, message: r.message ?? `The relay answered ${res.status}.` }
+}
 async function installId(): Promise<string> {
   const saved = await readJson<{ id?: string }>('install-id.json', {})
   if (saved.id) return saved.id
@@ -245,6 +254,13 @@ ipcMain.handle('maint:accept', async (_e, n: number) => accept(await repo(), n))
 ipcMain.handle('maint:reject', async (_e, n: number, reason: string) => reject(await repo(), n, reason))
 ipcMain.handle('maint:flag', async (_e, n: number, decision: FlagDecision, answer?: string) => decideFlag(await repo(), n, decision, answer))
 ipcMain.handle('maint:inviteAuthor', async (_e, names: string[]) => inviteAuthor(await repo(), names))
+ipcMain.handle('maint:supporterCode', async () => makeSupporterCode(await repo()))
+ipcMain.handle('maint:supporterCodes', async () => listSupporterCodes(await repo()))
+// The supporter look (supporter.ts): one app at a time, checked now and then; offline it stays as it was.
+ipcMain.handle('supporter:status', async () => supporterStatus(relayJson, await installId()))
+ipcMain.handle('supporter:redeem', async (_e, code: string, takeOver?: boolean) => {
+  try { return await redeemSupporter(relayJson, await installId(), code, takeOver) } catch (e) { return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` } }
+})
 ipcMain.handle('maint:authorKeys', async () => listAuthorKeys(await repo()))
 ipcMain.handle('maint:revokeAuthor', async (_e, n: number) => revokeAuthor(await repo(), n))
 ipcMain.handle('maint:addAuthorNames', async (_e, n: number, names: string[]) => addAuthorNames(await repo(), n, names))

@@ -373,6 +373,12 @@ export interface Api {
   reviewFlag(issue: number, decision: FlagDecision, answer?: string): Promise<void>
   /** Mod authors: invite one (the key is returned once), list the keys, revoke one (maintainer token needed). */
   inviteAuthor(names: string[]): Promise<{ key: string; id: string }>
+  /** Maintainers: a new code for the supporter look (shown once; its issue holds only the hash), and the codes so far. */
+  makeSupporterCode(): Promise<{ code: string; issue: number }>
+  supporterCodes(): Promise<{ issue: number; since: string; open: boolean; url: string }[]>
+  /** The supporter look on this PC: active, since when, and whether another PC took it over. */
+  supporterStatus(): Promise<{ active: boolean; since?: string; movedAway?: boolean }>
+  redeemSupporter(code: string, takeOver?: boolean): Promise<{ ok: boolean; message: string; elsewhere?: boolean; since?: string }>
   listAuthorKeys(): Promise<AuthorKeyInfo[]>
   revokeAuthor(issue: number): Promise<void>
   /** Adds another spelling to an author's key (same key). */

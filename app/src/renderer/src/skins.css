@@ -139,3 +139,163 @@
   -webkit-mask: var(--skin-icon) center / contain no-repeat; mask: var(--skin-icon) center / contain no-repeat; }
 :root[data-theme="parchment"][data-skin-icon="game"] .on .hg::after { background: rgba(55, 8, 6, .8); filter: drop-shadow(0 1px 0 rgba(255, 190, 170, .35)); }
 :root[data-theme="parchment"] .heart-mini { height: 30px; padding: 0 8px; }
+
+/* ───────────── ASTROLABE (supporters): black and gold, instrument dials, viewfinder corners; it moves only under the pointer ───────────── */
+@keyframes m-sheen { 0%, 70% { background-position: -150% 0, 0 0; } 100% { background-position: 250% 0, 0 0; } }
+/* ═════════════ C: CELESTIAL – night sky, gold constellations, a turning orrery ═════════════ */
+:root[data-theme="astrolabe"] { --bg: #05070c; --panel: rgba(16,18,26,.82); --panel-2: rgba(24,26,36,.9); --hover: rgba(40,40,52,.9); --line: #3d3a32; --line-soft: #15161c; --edge: rgba(232,196,110,.22);
+  --text: #f6f2ea; --text-2: #dcd6ca; --muted: #a39d92; --accent: #e8c46e; --accent-2: #f8e2a6; --link: #f3d58c; --prim: #e8c46e; --prim-2: #f8e2a6; --on-prim: #15110a; --glow: rgba(232,196,110,.4); --sel: rgba(232,196,110,.12); }
+@keyframes m-twinkle { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes m-turn { to { transform: rotate(360deg); } }
+:root[data-theme="astrolabe"] body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='420' viewBox='0 0 520 420'%3E%3Cg stroke='%23e8c46e' stroke-opacity='.22' stroke-width='.8' fill='none'%3E%3Cpath d='M40 60 L120 40 L190 90 L170 170 L90 150 Z'/%3E%3Cpath d='M330 70 L400 120 L470 100 L450 190'/%3E%3Cpath d='M260 300 L320 260 L390 300 L360 370 L280 360'/%3E%3C/g%3E%3Cg fill='%23f8e2a6' fill-opacity='.7'%3E%3Ccircle cx='40' cy='60' r='2'/%3E%3Ccircle cx='120' cy='40' r='2.5'/%3E%3Ccircle cx='190' cy='90' r='2'/%3E%3Ccircle cx='170' cy='170' r='3'/%3E%3Ccircle cx='90' cy='150' r='2'/%3E%3Ccircle cx='330' cy='70' r='2'/%3E%3Ccircle cx='400' cy='120' r='3'/%3E%3Ccircle cx='470' cy='100' r='2'/%3E%3Ccircle cx='450' cy='190' r='2.5'/%3E%3Ccircle cx='260' cy='300' r='2'/%3E%3Ccircle cx='320' cy='260' r='2.5'/%3E%3Ccircle cx='390' cy='300' r='2'/%3E%3Ccircle cx='360' cy='370' r='3'/%3E%3Ccircle cx='280' cy='360' r='2'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 520px 420px,
+  radial-gradient(circle, rgba(255,255,255,.8) 0 1px, transparent 1.6px) 0 0 / 97px 83px, radial-gradient(circle, rgba(255,240,200,.55) 0 .8px, transparent 1.4px) 30px 40px / 61px 57px,
+  radial-gradient(1000px 600px at 80% -10%, rgba(232,196,110,.13), transparent 70%), radial-gradient(900px 700px at 0% 110%, rgba(60,80,140,.18), transparent 70%), #05070c; }
+:root[data-theme="astrolabe"] body::before { content: ''; position: fixed; width: 900px; height: 900px; right: -260px; top: -300px; pointer-events: none; z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='%23e8c46e'%3E%3Ccircle cx='450' cy='450' r='430' stroke-opacity='.10' stroke-width='1.5'/%3E%3Ccircle cx='450' cy='450' r='330' stroke-opacity='.12' stroke-dasharray='2 10'/%3E%3Ccircle cx='450' cy='450' r='230' stroke-opacity='.10' stroke-width='1.5'/%3E%3Cellipse cx='450' cy='450' rx='430' ry='140' stroke-opacity='.09' transform='rotate(-24 450 450)'/%3E%3C/g%3E%3Cg fill='%23f8e2a6' fill-opacity='.5'%3E%3Ccircle cx='880' cy='450' r='6'/%3E%3Ccircle cx='450' cy='120' r='4'/%3E%3Ccircle cx='220' cy='450' r='5'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; animation: m-turn 240s linear infinite; }
+:root[data-theme="astrolabe"] body::after { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(circle, rgba(255,250,230,.95) 0 1.3px, transparent 2px) 13px 7px / 173px 151px; animation: m-twinkle 3.5s ease-in-out infinite; }
+:root[data-theme="astrolabe"] .titlebar, :root[data-theme="astrolabe"] .menu { background: rgba(6,8,12,.92); }
+:root[data-theme="astrolabe"] .titlebar { box-shadow: 0 1px 0 #e8c46e99; }
+:root[data-theme="astrolabe"] .menu { box-shadow: 0 -1px 0 #e8c46e99; }
+:root[data-theme="astrolabe"] .titlebar .tb-name { color: #f8e2a6; letter-spacing: .22em; text-transform: uppercase; font-weight: 300; }
+:root[data-theme="astrolabe"] .titlebar .tb-name::before { content: '✶ '; color: #e8c46e; text-shadow: 0 0 10px #e8c46e; }
+:root[data-theme="astrolabe"] .menu > button.m { color: #dcd6ca; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; }
+:root[data-theme="astrolabe"] .menu > button.m.on { color: #f8e2a6; }
+:root[data-theme="astrolabe"] .menu > button.m.on::before { height: 6px; width: 6px; border-radius: 50%; left: calc(50% - 3px); background: #f8e2a6; box-shadow: 0 0 10px #e8c46e, 0 0 20px #e8c46e; }
+/* headings: thin gold type with a star and a line of dots like a constellation */
+:root[data-theme="astrolabe"] .tier-head, :root[data-theme="astrolabe"] .start-side h3, :root[data-theme="astrolabe"] .start-head h2 { color: #f8e2a6; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; font-size: 17px; display: flex; align-items: center; gap: 12px; text-shadow: 0 0 14px rgba(232,196,110,.45); }
+:root[data-theme="astrolabe"] .tier-head::before, :root[data-theme="astrolabe"] .start-side h3::before, :root[data-theme="astrolabe"] .start-head h2::before { content: '✶'; color: #e8c46e; font-size: 14px; }
+:root[data-theme="astrolabe"] .tier-head::after, :root[data-theme="astrolabe"] .start-side h3::after { content: ''; flex: 1; max-width: 380px; height: 8px;
+  background: radial-gradient(circle, #f8e2a6 0 2px, transparent 2.5px) 0 50% / 8px 8px no-repeat, radial-gradient(circle, #f8e2a6 0 1.5px, transparent 2px) 38% 50% / 8px 8px no-repeat, radial-gradient(circle, #f8e2a6 0 2.5px, transparent 3px) 72% 50% / 8px 8px no-repeat,
+    linear-gradient(90deg, #e8c46e88, #e8c46e22) 0 50% / 90% 1px no-repeat; }
+/* tiles: round-cornered, a gold hairline and a halo on hover */
+:root[data-theme="astrolabe"] .who .pic { border-radius: 10px; box-shadow: 0 0 0 1px #e8c46eaa, 0 0 0 5px rgba(232,196,110,.07), 0 14px 30px rgba(0,0,0,.7); }
+:root[data-theme="astrolabe"] .who:hover .pic { box-shadow: 0 0 0 1px #f8e2a6, 0 0 0 6px rgba(232,196,110,.15), 0 0 40px rgba(232,196,110,.45); }
+:root[data-theme="astrolabe"] .cont-card, :root[data-theme="astrolabe"] .start-row, :root[data-theme="astrolabe"] .feed-card { background: linear-gradient(180deg, rgba(22,22,30,.88), rgba(10,11,16,.9)); backdrop-filter: blur(4px); border-radius: 12px; box-shadow: inset 0 0 0 1px #e8c46e55, inset 0 1px 0 rgba(255,240,200,.2), 0 10px 26px rgba(0,0,0,.6); }
+:root[data-theme="astrolabe"] .start-side .cont-card.side-cont { background: radial-gradient(300px 160px at 100% 0, rgba(232,196,110,.16), transparent 70%), linear-gradient(180deg, rgba(22,22,30,.9), rgba(10,11,16,.92)); }
+:root[data-theme="astrolabe"] .btn.primary { color: #15110a; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 999px;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.7) 50%, transparent 65%) -150% 0 / 60% 100% no-repeat, radial-gradient(circle at 50% 0, #fff6d8, #e8c46e 60%, #b98d3a);
+  animation: m-sheen 6s ease-in-out infinite; box-shadow: 0 0 0 1px #fff6d8, 0 0 24px rgba(232,196,110,.5); }
+@keyframes m-sheen { 0%, 70% { background-position: -150% 0, 0 0; } 100% { background-position: 250% 0, 0 0; } }
+:root[data-theme="astrolabe"] .btn:not(.primary) { border-radius: 999px; background: rgba(16,18,26,.9); color: #f8e2a6; box-shadow: inset 0 0 0 1px #e8c46e88; }
+:root[data-theme="astrolabe"] .wall-mid i { background: linear-gradient(180deg, #fff6d8, #e8c46e); box-shadow: 0 0 24px #e8c46e; }
+:root[data-theme="astrolabe"] .feat-banner { border-radius: 14px; box-shadow: 0 0 0 1px #e8c46eaa, 0 0 0 6px rgba(232,196,110,.06), 0 0 40px rgba(232,196,110,.12); }
+:root[data-theme="astrolabe"] .start, :root[data-theme="astrolabe"] .titlebar, :root[data-theme="astrolabe"] .menu { position: relative; z-index: 1; }
+
+/* ═════ both: little hearts rise out of the Support button now and then ═════ */
+@keyframes m-heart-a { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(-10px, -46px) scale(1.1) rotate(-14deg); opacity: 0; } }
+@keyframes m-heart-b { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(12px, -40px) scale(.95) rotate(12deg); opacity: 0; } }
+:root[data-theme="astrolabe"] .support .heart { position: relative; display: inline-block; color: #f8e2a6; text-shadow: 0 0 8px #e8c46e; }
+:root[data-theme="astrolabe"] .support .heart::before, :root[data-theme="astrolabe"] .support .heart::after {
+  content: '♥'; position: absolute; left: 0; top: 0; color: #f8e2a6; text-shadow: 0 0 6px #e8c46e; pointer-events: none; font-size: .8em; }
+:root[data-theme="astrolabe"] .support .heart::before { animation: m-heart-a 2.6s ease-out infinite; }
+:root[data-theme="astrolabe"] .support .heart::after { animation: m-heart-b 2.6s ease-out 1.3s infinite; }
+
+/* ═════ calm backgrounds: black with a soft gold light from above, nothing drawn ═════ */
+:root[data-theme="astrolabe"] body { background: radial-gradient(1300px 650px at 50% -12%, rgba(232,196,110,.13), transparent 70%), radial-gradient(1400px 900px at 50% 60%, transparent 60%, rgba(0,0,0,.55)), #0a0908 !important; animation: none !important; }
+:root[data-theme="astrolabe"] body::before, :root[data-theme="astrolabe"] body::after { display: none !important; }
+/* ════════ A: ASTROLABE – engraved scales, instrument corners, a brass knob ════════ */
+:root[data-theme="astrolabe"] .start-side .cont-card.side-cont { position: relative; }
+:root[data-theme="astrolabe"] .tier-head::before, :root[data-theme="astrolabe"] .start-side h3::before, :root[data-theme="astrolabe"] .start-head h2::before {
+  content: ''; width: 16px; height: 16px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle, #f8e2a6 0 2px, transparent 2.5px), conic-gradient(from 0deg, #e8c46e 0 2deg, transparent 2deg 88deg, #e8c46e 88deg 92deg, transparent 92deg 178deg, #e8c46e 178deg 182deg, transparent 182deg 268deg, #e8c46e 268deg 272deg, transparent 272deg);
+  box-shadow: inset 0 0 0 1px #e8c46e, 0 0 8px rgba(232,196,110,.5); }
+:root[data-theme="astrolabe"] .tier-head::after, :root[data-theme="astrolabe"] .start-side h3::after {
+  background: repeating-linear-gradient(90deg, #e8c46e99 0 1px, transparent 1px 32px) 0 0 / 90% 8px no-repeat, repeating-linear-gradient(90deg, #e8c46e55 0 1px, transparent 1px 8px) 0 100% / 90% 4px no-repeat, linear-gradient(90deg, #e8c46e88, #e8c46e22) 0 100% / 90% 1px no-repeat; }
+/* tiles: viewfinder corners in gold */
+:root[data-theme="astrolabe"] .who .pic { position: relative; border-radius: 6px; box-shadow: 0 0 0 1px #e8c46e55, 0 14px 30px rgba(0,0,0,.7); }
+:root[data-theme="astrolabe"] .who .pic::after { content: ''; position: absolute; inset: 5px; pointer-events: none; z-index: 2;
+  background: linear-gradient(#f8e2a6, #f8e2a6) 0 0 / 14px 1.5px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 0 0 / 1.5px 14px no-repeat,
+    linear-gradient(#f8e2a6, #f8e2a6) 100% 0 / 14px 1.5px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 100% 0 / 1.5px 14px no-repeat,
+    linear-gradient(#f8e2a6, #f8e2a6) 0 100% / 14px 1.5px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 0 100% / 1.5px 14px no-repeat,
+    linear-gradient(#f8e2a6, #f8e2a6) 100% 100% / 14px 1.5px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 100% 100% / 1.5px 14px no-repeat; opacity: .85; transition: inset .2s; }
+:root[data-theme="astrolabe"] .who:hover .pic::after { inset: 9px; opacity: 1; }
+/* the brass knob: knurled gold with engraved rings */
+:root[data-theme="astrolabe"] .btn.primary { border-radius: 999px; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.7) 50%, transparent 65%) -150% 0 / 60% 100% no-repeat,
+    repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 1px, transparent 1px 4px), radial-gradient(circle at 50% 0, #fff6d8, #e8c46e 60%, #a87e32);
+  box-shadow: 0 0 0 1px #fff6d8, 0 0 0 4px #0a0908, 0 0 0 5px #e8c46e88, 0 0 24px rgba(232,196,110,.45); }
+
+
+/* ════════ ASTROLABE: movement only as an answer to the pointer ════════ */
+/* nothing moves by itself (the base's foil and sheen loops are off) */
+:root[data-theme="astrolabe"] .titlebar .tb-name, :root[data-theme="astrolabe"] .btn.primary { animation: none; }
+@keyframes h-spin { to { transform: rotate(360deg); } }
+@keyframes h-glint { from { transform: translateX(-120%) skewX(-18deg); opacity: 1; } to { transform: translateX(260%) skewX(-18deg); opacity: 0; } }
+@keyframes h-knurl { to { background-position: -150% 0, 40px 0, 0 0; } }
+@keyframes h-sheen { from { background-position: -150% 0, 0 0, 0 0; } to { background-position: 250% 0, 0 0, 0 0; } }
+@keyframes h-twinkle { 0% { opacity: 0; transform: translate(-50%, 4px) scale(.4) rotate(-30deg); } 60% { opacity: 1; transform: translate(-50%, -2px) scale(1.15) rotate(10deg); } 100% { opacity: .9; transform: translate(-50%, 0) scale(1) rotate(0); } }
+/* tiles: corners close in, the tile lifts, one glint */
+:root[data-theme="astrolabe"] .who .pic { overflow: hidden; transition: transform .25s ease, box-shadow .25s ease; }
+:root[data-theme="astrolabe"] .who:hover .pic { transform: translateY(-3px); box-shadow: 0 0 0 1px #e8c46e, 0 0 22px rgba(232,196,110,.35), 0 18px 34px rgba(0,0,0,.75); }
+:root[data-theme="astrolabe"] .who .pic::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: 2; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,246,216,.35), transparent); }
+:root[data-theme="astrolabe"] .who:hover .pic::before { animation: h-glint .8s ease-out 1 forwards; }
+/* headings: the dial turns once */
+:root[data-theme="astrolabe"] .tier-head:hover::before, :root[data-theme="astrolabe"] .start-side h3:hover::before, :root[data-theme="astrolabe"] .start-head h2:hover::before { animation: h-spin .9s cubic-bezier(.3,.7,.3,1) 1; }
+/* Play: the knurling turns while the pointer is on it, a sheen passes once; other buttons shimmer */
+:root[data-theme="astrolabe"] .btn.primary:hover { animation: h-knurl 1.6s linear infinite; filter: brightness(1.06); }
+:root[data-theme="astrolabe"] .btn:not(.primary) { transition: box-shadow .2s, color .2s; }
+:root[data-theme="astrolabe"] .btn:not(.primary):hover { color: #fff6d8; box-shadow: inset 0 0 0 1px #f8e2a6, 0 0 14px rgba(232,196,110,.3); }
+/* menu: a star twinkles over the item under the pointer */
+:root[data-theme="astrolabe"] .menu > button.m { position: relative; }
+:root[data-theme="astrolabe"] .menu > button.m::after { content: '✦'; position: absolute; left: 50%; top: -2px; font-size: 10px; color: #f8e2a6; text-shadow: 0 0 8px #e8c46e; opacity: 0; pointer-events: none; transform: translate(-50%, 0); }
+:root[data-theme="astrolabe"] .menu > button.m:hover::after { animation: h-twinkle .5s ease-out 1 forwards; }
+/* banner dots: small spheres, the active one a ringed planet (no movement) */
+:root[data-theme="astrolabe"] .feat-dots { align-items: center; }
+:root[data-theme="astrolabe"] .feat-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,246,216,.35); transition: transform .2s; }
+:root[data-theme="astrolabe"] .feat-dots i:hover { transform: scale(1.4); }
+:root[data-theme="astrolabe"] .feat-dots i.on { width: 10px; height: 10px; background: radial-gradient(circle at 35% 30%, #fff6d8, #e8c46e); box-shadow: 0 0 0 3px #0a0908, 0 0 0 4px #e8c46eaa, 0 0 10px #e8c46e; }
+/* the active menu item: the same small star, still and a little brighter (no glowing dot) */
+:root[data-theme="astrolabe"] .menu > button.m.on::before { content: '✦'; width: auto; height: auto; left: 50%; top: -3px; transform: translateX(-50%); border-radius: 0; background: none; box-shadow: none;
+  font-size: 11px; line-height: 1; color: #fff6d8; text-shadow: 0 0 6px #e8c46e; animation: none; }
+:root[data-theme="astrolabe"] .menu > button.m.on:hover::after { display: none; }
+
+/* ════════ ASTROLABE: every hover effect comes and goes softly ════════ */
+:root[data-theme="astrolabe"] { --ease: cubic-bezier(.22,.8,.3,1); --ease-back: cubic-bezier(.34,1.56,.64,1); }
+/* menu star: springs in, shrinks away (transitions, no one-way keyframes) */
+:root[data-theme="astrolabe"] .menu > button.m::after { animation: none !important; opacity: 0; transform: translate(-50%, 5px) scale(.3) rotate(-40deg);
+  transition: opacity .35s var(--ease), transform .45s var(--ease-back); }
+:root[data-theme="astrolabe"] .menu > button.m:hover::after { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(0deg); }
+:root[data-theme="astrolabe"] .menu > button.m { transition: color .3s var(--ease); }
+:root[data-theme="astrolabe"] .menu > button.m:hover { color: #f8e2a6; }
+/* dials: turn a bit on hover, turn back on leave */
+:root[data-theme="astrolabe"] .tier-head::before, :root[data-theme="astrolabe"] .start-side h3::before, :root[data-theme="astrolabe"] .start-head h2::before { animation: none !important; transition: transform .9s var(--ease), box-shadow .4s var(--ease); }
+:root[data-theme="astrolabe"] .tier-head:hover::before, :root[data-theme="astrolabe"] .start-side h3:hover::before, :root[data-theme="astrolabe"] .start-head h2:hover::before { transform: rotate(135deg); box-shadow: inset 0 0 0 1px #f8e2a6, 0 0 14px rgba(232,196,110,.8); }
+/* Play: the knurling turns on, and back */
+:root[data-theme="astrolabe"] .btn.primary { animation: none !important; transition: background-position .9s var(--ease), filter .3s var(--ease), box-shadow .3s var(--ease); background-position: -150% 0, 0 0, 0 0; }
+:root[data-theme="astrolabe"] .btn.primary:hover { animation: none !important; background-position: -150% 0, 24px 0, 0 0; filter: brightness(1.07); box-shadow: 0 0 0 1px #fff6d8, 0 0 0 4px #0a0908, 0 0 0 5px #f8e2a6, 0 0 30px rgba(232,196,110,.6); }
+:root[data-theme="astrolabe"] .btn:not(.primary) { transition: box-shadow .35s var(--ease), color .35s var(--ease), background-color .35s var(--ease); }
+/* tiles: lift and glow fade both ways; the name turns gold */
+:root[data-theme="astrolabe"] .who .pic { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+:root[data-theme="astrolabe"] .who .pic::after { transition: inset .35s var(--ease), opacity .35s var(--ease); }
+:root[data-theme="astrolabe"] .who b, :root[data-theme="astrolabe"] .who .name { transition: color .3s var(--ease); }
+:root[data-theme="astrolabe"] .who:hover b, :root[data-theme="astrolabe"] .who:hover .name { color: #f8e2a6; }
+/* cards: the community rows and Continue brighten softly */
+:root[data-theme="astrolabe"] .start-row, :root[data-theme="astrolabe"] .cont-card { transition: box-shadow .35s var(--ease), transform .35s var(--ease), background-color .35s var(--ease); }
+:root[data-theme="astrolabe"] .start-row:hover { transform: translateX(3px); box-shadow: inset 0 0 0 1px #e8c46eaa, inset 0 1px 0 rgba(255,240,200,.25), 0 10px 26px rgba(0,0,0,.6), 0 0 18px rgba(232,196,110,.12); }
+:root[data-theme="astrolabe"] .start-side .cont-card.side-cont:hover { box-shadow: inset 0 0 0 1px #e8c46eaa, inset 0 1px 0 rgba(255,240,200,.25), 0 10px 26px rgba(0,0,0,.6), 0 0 24px rgba(232,196,110,.14); }
+/* banner arrows and dots */
+:root[data-theme="astrolabe"] .feat-arrow { transition: opacity .3s var(--ease), box-shadow .3s var(--ease), transform .3s var(--ease); }
+:root[data-theme="astrolabe"] .feat-arrow:hover { opacity: 1; box-shadow: inset 0 0 0 1px #f8e2a6, 0 0 14px rgba(232,196,110,.35); }
+:root[data-theme="astrolabe"] .feat-arrow.prev:hover { transform: translate(-2px, -50%); }
+:root[data-theme="astrolabe"] .feat-arrow.next:hover { transform: translate(2px, -50%); }
+:root[data-theme="astrolabe"] .feat-dots i { transition: transform .3s var(--ease-back), background-color .3s var(--ease); }
+/* fields: a gold shimmer while typing */
+:root[data-theme="astrolabe"] input { transition: box-shadow .35s var(--ease), border-color .35s var(--ease); }
+:root[data-theme="astrolabe"] input:focus { box-shadow: 0 0 0 1px #e8c46e, 0 0 16px rgba(232,196,110,.25); }
+/* the Support hearts fade softly too, and the heart glows on hover */
+:root[data-theme="astrolabe"] .support { transition: box-shadow .35s var(--ease), color .35s var(--ease); }
+:root[data-theme="astrolabe"] .support:hover { color: #f8e2a6; box-shadow: inset 0 0 0 1px #e8c46eaa, 0 0 16px rgba(232,196,110,.25); }
+
+/* its preview in Settings */
+.look-preview.astrolabe { background: #0a0908; border-color: #3d3a32; }
+.look-preview.astrolabe .lp-bar { background: #0d0b09; box-shadow: 0 1px 0 #e8c46e99; }
+.look-preview.astrolabe .lp-name { color: #f8e2a6; letter-spacing: .18em; text-transform: uppercase; font: 600 9px 'Barlow', 'Segoe UI', sans-serif; }
+.look-preview.astrolabe .lp-name::before { content: '✶ '; color: #e8c46e; }
+.look-preview.astrolabe .lp-play { background: radial-gradient(circle at 50% 0, #fff6d8, #e8c46e 60%, #a87e32); color: #15110a; border-radius: 999px; box-shadow: 0 0 0 1px #fff6d8, 0 0 0 3px #0a0908, 0 0 0 4px #e8c46e88; }
+.look-preview.astrolabe .lp-head { color: #f8e2a6; letter-spacing: .14em; text-transform: uppercase; font: 600 9px 'Barlow', 'Segoe UI', sans-serif; }
+.look-preview.astrolabe .lp-head::before { content: '◎ '; color: #e8c46e; }
+.look-preview.astrolabe .lp-line { background: linear-gradient(90deg, #e8c46e88, transparent); }
+.look-preview.astrolabe .lp-cards i { position: relative; border-radius: 4px; border-color: #e8c46e55; background: #1a1713; }
+.look-preview.astrolabe .lp-cards i::after { content: ''; position: absolute; inset: 3px;
+  background: linear-gradient(#f8e2a6, #f8e2a6) 0 0 / 5px 1px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 0 0 / 1px 5px no-repeat,
+    linear-gradient(#f8e2a6, #f8e2a6) 100% 100% / 5px 1px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 100% 100% / 1px 5px no-repeat; }
+.look-preview.astrolabe .lp-cards i.hot { border-color: #e8c46e; }

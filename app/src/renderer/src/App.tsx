@@ -25,7 +25,7 @@ import { harmlessNote } from '@shared/health'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
-import { LookCorner, LookOffer, lookOffered, setLook, useLook } from './look'
+import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
 import { playNow } from './playnow'
@@ -159,6 +159,23 @@ export function App() {
     window.addEventListener('maintainer-changed', check)
     return () => window.removeEventListener('maintainer-changed', check)
   }, [setTabCount])
+  // The supporter look: unlocked by a code (Settings → Look → Redeem a code), checked at start and every six hours. When
+  // the code moved to another PC, the look goes back to the default here and says why.
+  const [supporter, setSupporter] = useState<boolean | null>(null)
+  const refreshSupporter = useCallback(() => {
+    window.api.supporterStatus().then((s) => {
+      setSupporter(s.active)
+      if (s.movedAway && readLook() === 'astrolabe') notify({ id: 'supporter-moved', kind: 'info', text: t('The Astrolabe look is now active on another PC; this one is back to Steel & Ember.') })
+    }, () => setSupporter(false))
+  }, [notify])
+  useEffect(() => {
+    refreshSupporter()
+    const timer = setInterval(refreshSupporter, 6 * 3600 * 1000)
+    return () => clearInterval(timer)
+  }, [refreshSupporter])
+  useEffect(() => {
+    if (look === 'astrolabe' && supporter === false && maintainer === false) setLook('bronze')
+  }, [look, supporter, maintainer])
   useEffect(() => {
     // Without an author key, the look stays only for a maintainer (as a preview); wait until both are known.
     if (look === 'exalted' && author && !author.ok && !author.hasKey && maintainer === false) setLook('bronze')
@@ -556,7 +573,7 @@ export function App() {
   const data: AppData = {
     catalog: withStats ?? effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, maintainerUser, openAuthor: setOpenAuthorId,
+    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, supporter, refreshSupporter, maintainerUser, openAuthor: setOpenAuthorId,
     exalted: look === 'exalted' ? exalted : null
   }
 

@@ -45,6 +45,10 @@ export interface AppData {
   author: AuthorStatus | null
   /** A working maintainer token on this PC (Settings → Maintainer): Review tab, and the Exalted look as a preview. */
   maintainer: boolean
+  /** The supporter look (Astrolabe) is unlocked on this PC by a code (supporter.ts); null while unknown. */
+  supporter: boolean | null
+  /** Asks main again (after redeeming a code). */
+  refreshSupporter(): void
   /** The maintainer's GitHub name and picture (null without a working token). */
   maintainerUser: { login: string; avatar?: string } | null
   /** The mod author whose Exalted look is on (their own, or the one a maintainer previews); null in other looks. */

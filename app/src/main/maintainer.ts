@@ -161,6 +161,27 @@ export async function inviteAuthor(repo: string, names: string[]): Promise<{ key
   return { key, id }
 }
 
+/**
+ * A code for the supporter look (Astrolabe), for someone who supported the app on Ko-fi: an issue labelled `supporter-code`
+ * holds only its hash (no name); the relay unlocks the look with it, in one app at a time. Closing the issue revokes it.
+ */
+export function newSupporterCode(): string {
+  const chars = [...randomBytes(12)].map((b) => KEY_ALPHABET[b % KEY_ALPHABET.length]).join('')
+  return `wh3lmm-supporter-${chars.match(/.{4}/g)!.join('-')}`
+}
+export async function makeSupporterCode(repo: string): Promise<{ code: string; issue: number }> {
+  const code = newSupporterCode()
+  const codeHash = createHash('sha256').update(code).digest('hex')
+  const body = ['A code for the supporter look (as a hash). Close this issue to revoke it.', '',
+    '```json', JSON.stringify({ type: 'supporter-code', codeHash }), '```'].join('\n')
+  const r = (await github(repo, '/issues', { method: 'POST', body: { title: 'Supporter code', body, labels: ['supporter-code'] } })) as { number: number }
+  return { code, issue: r.number }
+}
+export async function listSupporterCodes(repo: string): Promise<{ issue: number; since: string; open: boolean; url: string }[]> {
+  const issues = (await github(repo, '/issues?labels=supporter-code&state=all&per_page=100')) as { number: number; state: string; created_at: string; html_url: string }[]
+  return issues.map((i) => ({ issue: i.number, since: i.created_at.slice(0, 10), open: i.state === 'open', url: i.html_url }))
+}
+
 export async function listAuthorKeys(repo: string): Promise<AuthorKeyInfo[]> {
   const issues = (await github(repo, '/issues?labels=author-key&state=all&per_page=100')) as
     { number: number; state: string; created_at: string; body: string | null; html_url: string }[]

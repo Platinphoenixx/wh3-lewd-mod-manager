@@ -27,6 +27,9 @@ release is all it takes for players to hear about it.
 
 ## Notes for the next version
 
+- **Exclusive looks** in *Settings → Look*: *Astrolabe*, black and gold with small instrument details, for everyone who
+  supported the app on Ko-fi (enter your code in the corner), and *Exalted* for mod authors.
+
 Bugfixes:
 - *Community*: the tab with the players' shared lists is called *Full Playsets*.
 - A download posted on Discord says that Discord shows the post only to members of its server, with a link to join it.

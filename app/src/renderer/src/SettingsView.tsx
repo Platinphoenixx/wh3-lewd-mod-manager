@@ -6,7 +6,7 @@ import { useData } from './data'
 import { StatsSetting } from './Stats'
 import { statsOn } from '@shared/stats'
 import { LookSetting } from './look'
-import { AuthorSettings, InviteAuthors } from './Author'
+import { AuthorSettings, InviteAuthors, SupporterCodes } from './Author'
 import { languageName, t, tn } from './i18n'
 import { LanguageSetting } from './Translate'
 
@@ -249,6 +249,7 @@ function Maintainer({ repo }: { repo: string }) {
         </p>
       ) : null}
       {status?.ok && <InviteAuthors />}
+      {status?.ok && <SupporterCodes />}
       {status?.hasToken ? null : (
         <>
           <input className="wide" type="password" placeholder="github_pat_…" value={token} onChange={(e) => setToken(e.target.value)} />{' '}
