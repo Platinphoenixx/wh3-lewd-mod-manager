@@ -77,6 +77,23 @@ button, .btn { font-family: var(--fb); }
 .menu .cont .play { margin: 0; }
 .menu .cont small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.2; }
 .menu .cont b { color: var(--text); font-weight: 600; font-size: 13.5px; }
+/* the playset's name stays on one line: a long one is cut with … (full name on hover), so the bar never grows */
+.menu .cont b { display: block; max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the window itself never scrolls (its columns do): nothing taller than the bar can push it */
+html, body { overflow: hidden; }
+/* A narrow window: the bar gives way step by step instead of growing or spilling over – first the playset's name gets
+   shorter, then it goes (▶ Play stays), then the menu shows its icons only (the name on hover) and Support its heart.
+   The exclusive looks set the menu in wide capitals, so their steps come a little earlier. */
+.menu { overflow-x: clip; }
+.menu > button.m, .menu .support { white-space: nowrap; flex: none; }
+.menu .right { min-width: 0; }
+@media (max-width: 1500px) { .menu .cont b { max-width: 170px; } .menu > button.m { padding: 0 13px; } }
+@media (max-width: 1280px) { .menu .cont .cont-name { display: none; } }
+@media (max-width: 1080px) { .menu > button.m .lbl, .menu .support .lbl { display: none; } .menu > button.m { padding: 0 14px; } .menu > button.m i { font-size: 17px; } }
+@media (max-width: 1700px) { :root[data-theme="astrolabe"] .menu .cont b, :root[data-theme="exalted"] .menu .cont b { max-width: 170px; } }
+@media (max-width: 1500px) { :root[data-theme="astrolabe"] .menu .cont .cont-name, :root[data-theme="exalted"] .menu .cont .cont-name { display: none; } }
+@media (max-width: 1300px) { :root[data-theme="astrolabe"] .menu > button.m .lbl, :root[data-theme="exalted"] .menu > button.m .lbl,
+  :root[data-theme="astrolabe"] .menu .support .lbl, :root[data-theme="exalted"] .menu .support .lbl { display: none; } }
 main { flex: 1; min-height: 0; overflow: hidden; }
 .support-bubble-arrow { top: auto; bottom: -7px; transform: rotate(225deg); }
 

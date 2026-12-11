@@ -85,7 +85,7 @@ function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
   // The name opens the playset; ▶ Play opens it and starts the game (sessionStorage playNow, like the start page).
   return (
     <div className="cont">
-      <div className="cont-name" title={t('Open this playset')} onClick={() => onOpen(last.id)}><small>{t('Continue')}</small><b>{last.name}</b></div>
+      <div className="cont-name" title={`${last.name} – ${t('Open this playset')}`} onClick={() => onOpen(last.id)}><small>{t('Continue')}</small><b>{last.name}</b></div>
       <button className="btn primary play" title={t('Start the game with this playset')} onClick={() => { playNow(last.id); onOpen(last.id) }}>▶ {t('Play')}</button>
     </div>
   )
@@ -607,13 +607,13 @@ export function App() {
         </main>
         <nav className="menu">
           {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok)).map((k) => (
-            <button key={k} className={`m${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>
-              <i aria-hidden="true">{TAB_ICON[k]}</i>{t(TAB_LABEL[k])}
+            <button key={k} className={`m${tab === k ? ' on' : ''}`} title={t(TAB_LABEL[k])} onClick={() => setTab(k)}>
+              <i aria-hidden="true">{TAB_ICON[k]}</i><span className="lbl">{t(TAB_LABEL[k])}</span>
               {tabCounts[k] && <span className={`count${tabCounts[k].error ? ' error' : ''}`} title={tabCounts[k].title}>{tabCounts[k].n}</span>}
             </button>
           ))}
           <div className="right">
-            <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}><span className="heart">♥</span>{t('Support')}</a>
+            <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}><span className="heart">♥</span><span className="lbl">{t('Support')}</span></a>
             <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />
           </div>
         </nav>
