@@ -6,9 +6,35 @@
   },
   "up": 0
  },
+ "community-3a14ce2d7cb3": {
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
+  "up": 0
+ },
+ "community-3c37ba9fa8ea": {
+  "down": 0,
+  "up": 1
+ },
+ "community-619729e3558f": {
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
+  "up": 0
+ },
+ "community-6d5644280430": {
+  "down": 0,
+  "up": 1
+ },
  "community-897a7c67bcd2": {
   "down": 0,
   "up": 2
+ },
+ "community-8e3847828de8": {
+  "down": 0,
+  "up": 1
  },
  "community-9a9859b8e5b4": {
   "down": 0,
@@ -37,6 +63,13 @@
   "down": 0,
   "up": 4
  },
+ "community-f2517f09072e": {
+  "down": 1,
+  "reasons": {
+   "content": 1
+  },
+  "up": 0
+ },
  "community-f5823ff9e329": {
   "down": 0,
   "up": 2
@@ -54,7 +87,7 @@
   "reasons": {
    "content": 3
   },
-  "up": 16
+  "up": 17
  },
  "derived-ll-27663": {
   "down": 0,
@@ -66,7 +99,7 @@
  },
  "derived-ll-52142": {
   "down": 0,
-  "up": 11
+  "up": 12
  },
  "kpw-alarielle": {
   "down": 0,
@@ -98,7 +131,7 @@
    "content": 1,
    "other": 1
   },
-  "up": 100
+  "up": 104
  },
  "readman-alarielle-late": {
   "down": 0,
@@ -109,27 +142,26 @@
   "reasons": {
    "content": 1
   },
-  "up": 27
+  "up": 28
  },
  "readman-miao-early": {
   "down": 2,
   "reasons": {
    "start": 2
   },
-  "up": 81
+  "up": 85
  },
  "readman-miao-late": {
   "down": 0,
   "up": 7
  },
  "readman-morathi": {
-  "down": 3,
+  "down": 2,
   "reasons": {
-   "campaign": 1,
    "content": 1,
    "start": 1
   },
-  "up": 31
+  "up": 32
  },
  "readman-sigvald-early": {
   "down": 3,
@@ -143,7 +175,7 @@
   "reasons": {
    "content": 1
   },
-  "up": 7
+  "up": 8
  },
  "readman-woc-early": {
   "down": 12,
@@ -151,19 +183,19 @@
    "campaign": 11,
    "content": 1
   },
-  "up": 26
+  "up": 28
  },
  "setup-beastmen": {
   "down": 0,
-  "up": 31
+  "up": 33
  },
  "setup-corrupted-ascension": {
   "down": 0,
-  "up": 7
+  "up": 8
  },
  "setup-greenskins": {
   "down": 0,
-  "up": 9
+  "up": 11
  },
  "setup-imrik": {
   "down": 1,
@@ -177,7 +209,7 @@
   "reasons": {
    "content": 1
   },
-  "up": 1
+  "up": 2
  },
  "vanilla-karl-franz": {
   "down": 0,
