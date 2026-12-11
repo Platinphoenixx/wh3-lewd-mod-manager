@@ -218,7 +218,7 @@ community contributions. App UI and catalog texts are English.
     (`skins.css`): black and gold, instrument dials before the headings, viewfinder corners on tiles, a knurled Play; it moves
     only under the pointer, every effect fades in and out, and hearts rise from Support. Its code (`wh3lmm-supporter-…`) comes
     from Settings → Maintainer → Supporter codes (`makeSupporterCode`: an issue labelled `supporter-code` holds only its
-    hash; closing it revokes the code) and is entered in the "Redeem code" field in the corner of Exclusive looks
+    hash; closing it revokes the code) and is entered in Settings → Supporter (built like Mod author)
     (`main/supporter.ts`, userData/supporter.json; relay `/supporter/redeem`, `/supporter/check`, `relay/supporter.js`,
     tested): one install at a time – a code active elsewhere asks "Use it here" first, and the other PC goes back to Steel &
     Ember at its next check (every six hours; offline the look stays).

@@ -704,6 +704,9 @@
   "✓ Added": [
    "ProfileCheck.tsx"
   ],
+  "✓ Astrolabe is unlocked on this PC.": [
+   "look.tsx"
+  ],
   "✓ You are {names} ({n} mod).": [
    "Author.tsx"
   ],
@@ -1045,6 +1048,9 @@
   ],
   "Astrolabe": [
    "look.tsx"
+  ],
+  "Astrolabe unlocked": [
+   "SettingsView.tsx"
   ],
   "at least {level}": [
    "Author.tsx"
@@ -1774,6 +1780,9 @@
   "every size from Essentials": [
    "PlayWith.tsx"
   ],
+  "Everyone who supported the app on Ko-fi gets a code from me for the Astrolabe look. It works on one PC at a time.": [
+   "look.tsx"
+  ],
   "Everything": [
    "PlayWith.tsx",
    "Stats.tsx",
@@ -1955,8 +1964,11 @@
   "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
    "SettingsView.tsx"
   ],
-  "For everyone who supported the app on Ko-fi: I send you a code, enter it above. It works on one PC at a time.": [
+  "For everyone who supported the app on Ko-fi: Settings → Supporter.": [
    "look.tsx"
+  ],
+  "For Ko-fi supporters": [
+   "SettingsView.tsx"
   ],
   "For mod authors": [
    "SettingsView.tsx"
@@ -2328,6 +2340,9 @@
   "I don't know": [
    "Author.tsx"
   ],
+  "I have a supporter code": [
+   "look.tsx"
+  ],
   "I have an author key": [
    "Author.tsx"
   ],
@@ -2650,6 +2665,9 @@
   ],
   "Known issues players should know (one per line)": [
    "Author.tsx"
+  ],
+  "Ko-fi": [
+   "look.tsx"
   ],
   "Language": [
    "SettingsView.tsx",
@@ -4198,7 +4216,7 @@
   "Recommends & avoid": [
    "Author.tsx"
   ],
-  "Redeem code": [
+  "Redeem": [
    "look.tsx"
   ],
   "Refresh": [
@@ -4917,6 +4935,10 @@
   "Support this app on Ko-fi": [
    "App.tsx"
   ],
+  "Supporter": [
+   "SettingsView.tsx",
+   "look.tsx"
+  ],
   "Supporter codes": [
    "Author.tsx"
   ],
@@ -5350,9 +5372,6 @@
   "unlisted": [
    "ModDetail.tsx"
   ],
-  "Unlocked. Thank you!": [
-   "look.tsx"
-  ],
   "Unsubscribe": [
    "Scene.tsx"
   ],
@@ -5402,6 +5421,9 @@
    "SettingsView.tsx"
   ],
   "Use it here": [
+   "look.tsx"
+  ],
+  "Use it now": [
    "look.tsx"
   ],
   "Use its current files everywhere": [

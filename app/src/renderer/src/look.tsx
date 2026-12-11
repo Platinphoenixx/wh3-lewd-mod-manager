@@ -3,6 +3,7 @@ import { useData, type AppData } from './data'
 import { authorByName, catalogNames } from '@shared/authors'
 import { useExaltedPreview } from './Author'
 import { t, tn } from './i18n'
+import { SUPPORT_URL } from '@shared/api'
 
 /**
  * The app's look (mocks/g1–g8, sk1–sk8, bold1–bold7): Steel & Ember, the default ("bronze" in storage), Slaanesh – rose
@@ -239,35 +240,46 @@ function ExaltedPreviewPicker() {
 }
 
 /**
- * The small field in the corner of Exclusive looks: a supporter's code unlocks Astrolabe here. A code works on one PC at a
- * time, so one that is active elsewhere asks first.
+ * Settings → Supporter: the code someone gets from the app's maker after supporting it on Ko-fi unlocks Astrolabe. A code
+ * works on one PC at a time, so one that is active elsewhere asks first.
  */
-function RedeemCode() {
+export function SupporterSettings() {
   const data = useData()
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<{ text: string; ok?: boolean; since?: string } | null>(null)
+  const [msg, setMsg] = useState<{ text: string; elsewhere?: boolean } | null>(null)
   const send = async (takeOver = false) => {
     setBusy(true)
     const r = await window.api.redeemSupporter(code, takeOver).catch((e: Error) => ({ ok: false, message: e.message }) as { ok: boolean; message: string; elsewhere?: boolean; since?: string })
     setBusy(false)
-    if (r.ok) { setMsg({ text: t('Unlocked. Thank you!'), ok: true }); setCode(''); data.refreshSupporter(); setLook('astrolabe'); return }
-    setMsg(r.elsewhere ? { text: r.since ? t('This code is active on another PC since {date}.', { date: r.since }) : t('This code is active on another PC.'), since: r.since ?? '' } : { text: r.message })
+    if (r.ok) { setMsg(null); setCode(''); data.refreshSupporter(); setLook('astrolabe'); return }
+    setMsg(r.elsewhere ? { text: r.since ? t('This code is active on another PC since {date}.', { date: r.since }) : t('This code is active on another PC.'), elsewhere: true } : { text: r.message })
   }
-  if (data.supporter && !msg) return null
   return (
-    <div className="redeem">
-      {msg?.since !== undefined ? (
-        <span className="small">{msg.text} <a onClick={() => void send(true)}>{t('Use it here')}</a> · <a onClick={() => setMsg(null)}>{t('Keep it there')}</a></span>
-      ) : msg ? (
-        <span className={`small ${msg.ok ? 'ok-text' : 'warn-text'}`}>{msg.text}</span>
-      ) : null}
-      {!msg?.ok && msg?.since === undefined && (
-        <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) void send() }}>
-          <input value={code} placeholder={t('Redeem code')} spellCheck={false} onChange={(e) => { setCode(e.target.value); setMsg(null) }} disabled={busy} />
-        </form>
+    <section>
+      <h2>{t('Supporter')}</h2>
+      <p className="small muted">
+        {t('Everyone who supported the app on Ko-fi gets a code from me for the Astrolabe look. It works on one PC at a time.')}{' '}
+        <a onClick={() => window.api.openExternal(SUPPORT_URL)}>{t('Ko-fi')} ›</a>
+      </p>
+      {data.supporter ? (
+        <p className="small">
+          <span className="ok-text">{t('✓ Astrolabe is unlocked on this PC.')}</span>{' '}
+          <a onClick={() => setLook('astrolabe')}>{t('Use it now')}</a>
+        </p>
+      ) : (
+        <>
+          <h3 className="sub">{t('I have a supporter code')}</h3>
+          <form className="row" onSubmit={(e) => { e.preventDefault(); if (code.trim()) void send() }}>
+            <input value={code} placeholder="wh3lmm-supporter-…" spellCheck={false} onChange={(e) => { setCode(e.target.value); setMsg(null) }} style={{ width: 340 }} />
+            <button type="submit" disabled={busy || !code.trim()}>{t('Redeem')}</button>
+          </form>
+          {msg && (msg.elsewhere
+            ? <p className="small">{msg.text} <a onClick={() => void send(true)}>{t('Use it here')}</a> · <a onClick={() => setMsg(null)}>{t('Keep it there')}</a></p>
+            : <p className="small warn-text">{msg.text}</p>)}
+        </>
       )}
-    </div>
+    </section>
   )
 }
 
@@ -294,13 +306,10 @@ export function LookSetting() {
         {([...(['bronze', 'slaanesh'] as const), ...SKINS] as Look[]).map((l) => choice(l,
           l === 'bronze' ? <>{t('Steel & Ember')} <span className="muted small">{t('(default)')}</span></> : l === 'slaanesh' ? t('Slaanesh') : <>{t(SKIN_LABEL[l as Skin][0])} <span className="muted small">{t(SKIN_LABEL[l as Skin][1])}</span></>))}
       </div>
-      <div className="excl-head">
-        <h3 className="fd">{t('Exclusive looks')}</h3>
-        <RedeemCode />
-      </div>
+      <h3 className="fd excl-head">{t('Exclusive looks')}</h3>
       <div className="look-choices settings">
         {choice('astrolabe', <>{t('Astrolabe')} <span className="muted small">{t('(Ko-fi supporters)')}</span></>, !open('astrolabe'),
-          t('For everyone who supported the app on Ko-fi: I send you a code, enter it above. It works on one PC at a time.'))}
+          t('For everyone who supported the app on Ko-fi: Settings → Supporter.'))}
         {choice('exalted', <>{t('Exalted')} <span className="muted small">{!data.author?.ok && data.maintainer ? t('(mod authors; as a maintainer you can try it as any author)') : t('(mod authors)')}</span></>, !open('exalted'),
           t('For mod authors with an author key: Settings → Mod author.'))}
       </div>
