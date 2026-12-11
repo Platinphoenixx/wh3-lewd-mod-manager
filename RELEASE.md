@@ -25,7 +25,9 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
-## Notes for the next version
+## Notes for 0.6.3
+
+**WH3 Lewd Mod Manager 0.6.3 – a bar that fits. 18+ only.**
 
 Bugfixes:
 - The bottom bar fits narrow windows: a long playset name is cut short, then hidden, and the menu shows only its icons;
