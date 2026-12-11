@@ -358,7 +358,10 @@ export function SupporterCodes() {
   const [made, setMade] = useState<string | null>(null)
   const [codes, setCodes] = useState<{ issue: number; since: string; open: boolean; url: string }[] | null>(null)
   const [error, setError] = useState('')
-  const load = () => window.api.supporterCodes().then(setCodes, (e) => setError((e as Error).message))
+  // GitHub lists a new issue under its label only a few seconds later: codes made here count at once, and the list is
+  // read again a little later (what it does not show yet stays).
+  const load = () => window.api.supporterCodes().then((list) => setCodes((prev) => [...list, ...(prev ?? []).filter((c) => !list.some((x) => x.issue === c.issue))]),
+    (e) => setError((e as Error).message))
   useEffect(() => { void load() }, [])
   const open = (codes ?? []).filter((c) => c.open).length
   return (
@@ -367,7 +370,12 @@ export function SupporterCodes() {
       <div className="row">
         <button onClick={async () => {
           setError('')
-          try { setMade((await window.api.makeSupporterCode()).code); void load() } catch (e) { setError((e as Error).message) }
+          try {
+            const r = await window.api.makeSupporterCode()
+            setMade(r.code)
+            setCodes((prev) => [{ issue: r.issue, since: new Date().toISOString().slice(0, 10), open: true, url: '' }, ...(prev ?? [])])
+            setTimeout(() => void load(), 8000)
+          } catch (e) { setError((e as Error).message) }
         }}>{t('New supporter code')}</button>
         {codes && <span className="small muted">{tn(open, '{n} code handed out', '{n} codes handed out')}</span>}
       </div>

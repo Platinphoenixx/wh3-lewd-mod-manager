@@ -30,6 +30,7 @@ release is all it takes for players to hear about it.
 Bugfixes:
 - The bottom bar fits narrow windows: a long playset name is cut short, then hidden, and the menu shows only its icons;
   the window no longer gets a scrollbar of its own (it did in the exclusive looks with a long name).
+- *Settings → Maintainer*: a supporter code just made counts at once (GitHub lists it a few seconds later).
 
 ## Notes for 0.6.2
 
