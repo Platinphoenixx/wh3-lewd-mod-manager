@@ -154,6 +154,9 @@
   "{host} is still installing": [
    "Friends.tsx"
   ],
+  "{host} loads it here": [
+   "ProfileEditor.tsx"
+  ],
   "{host} stopped sharing this playset; it stays as it was.": [
    "Friends.tsx"
   ],
@@ -2185,6 +2188,9 @@
   ],
   "from {date} · the mod’s page has one from {newer}": [
    "InstallPanel.tsx"
+  ],
+  "From {host}": [
+   "ProfileEditor.tsx"
   ],
   "From {host}'s list": [
    "Friends.tsx"

@@ -811,7 +811,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             <span>{tn(order.length, '{n} mod', '{n} mods')}</span>
             {notReady.length ? <span className="warn-text">{tn(notReady.length, '{n} not installed', '{n} not installed')}</span> : <span className="ok-text">{tr('All installed')}</span>}
             <span>{tr('Built on {name}', { name: preset.name })}</span>
-            {active.extras.length > 0 && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
+            {active.extras.length > 0 && !locked && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
             {offCount > 0 && <span>{tn(offCount, '{n} switched off', '{n} switched off')}</span>}
           </div>
         </div>
@@ -1019,7 +1019,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             </p>
           )}
           <p className="small order-summary">
-            <span><b>{order.length}</b> {tr('of {n} mods on', { n: orderAll.length })} · <span className="muted">{tr('Higher in the list wins')}</span></span>
+            <span>{locked ? tn(order.length, '{n} mod', '{n} mods') : <><b>{order.length}</b> {tr('of {n} mods on', { n: orderAll.length })}</>} · <span className="muted">{tr('Higher in the list wins')}</span></span>
             {offCount > 0 && !locked && <>
               <span className="muted">{tr('{n} switched off (not loaded or installed)', { n: offCount })}</span>
               <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [] })}>{tr('Switch all on')}</button>
@@ -1115,7 +1115,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                       )}
                     </td>
                     <td>
-                      <span className={`who${o.own || e?.origin === 'extra' || movedNow.includes(o.key) ? ' you' : ''}`}>{movedNow.includes(o.key) ? tr('Moved by you') : o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
+                      {locked ? <span className="who">{tr('From {host}', { host: profile.friend!.host })}</span> : <span className={`who${o.own || e?.origin === 'extra' || movedNow.includes(o.key) ? ' you' : ''}`}>{movedNow.includes(o.key) ? tr('Moved by you') : o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>}
                     </td>
                     <td className="state">{!on ? tr('off, not loaded') : isInstalled ? tr('installed') : goneMod(o.key) ? tr('gone') : tr('not installed')}</td>
                     <td className="row-actions">
@@ -1125,7 +1125,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                           <button className="link" title={tr('Suggest this mod and its place to the catalog')} onClick={() => share(o)}>{tr('share')}</button>
                         </>
                       )}
-                      {(e?.origin === 'extra' || o.own) && <button className="link" title={tr('Take it out of this playset')} onClick={() => toggleExtra(o.key)}>{tr('remove')}</button>}
+                      {!locked && (e?.origin === 'extra' || o.own) && <button className="link" title={tr('Take it out of this playset')} onClick={() => toggleExtra(o.key)}>{tr('remove')}</button>}
                     </td>
                   </tr>
                 )
@@ -1151,7 +1151,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   {m && <> · <a onClick={() => data.openMod(m.id)}>{tr('Mod page')} ›</a></>}
                 </div>
                 <div className="kv2">
-                  <span>{tr('Why here')}</span><span>{movedNow.includes(o.key) ? (() => {
+                  <span>{tr('Why here')}</span><span>{locked ? tr('{host} loads it here', { host: profile.friend!.host }) : movedNow.includes(o.key) ? (() => {
                     const rec = recommendedPlace(o.key)
                     return !rec ? tr('Moved by you') : rec.above ? tr('Moved by you – recommended is {n}, below {name}', { n: rec.n, name: rec.above }) : tr('Moved by you – recommended is {n}, at the top', { n: rec.n })
                   })() : o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>

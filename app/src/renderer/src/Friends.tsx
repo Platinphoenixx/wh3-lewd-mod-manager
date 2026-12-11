@@ -549,7 +549,7 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
       : c.state === 'newer' ? t("Your copy is newer than {host}'s. {host}'s copy may be outdated – {host}'s app now suggests downloading it again.", { host })
       : retried ? t("Still differs after downloading it again. {host}'s copy may be outdated – {host}'s app now suggests downloading it again.", { host })
       : t("Your file is not the same as {host}'s.", { host })
-    rows.push({ key: `c${e.pack}`, sym: c.state === 'missing' ? '+' : c.state === 'newer' || c.state === 'differs' ? '!' : '⟳', name: nameOf(e), note, ...stateOf(e) })
+    rows.push({ key: `c${e.pack}`, sym: c.state === 'missing' || (c.state === 'ok' && subscribed) ? '+' : c.state === 'newer' || c.state === 'differs' ? '!' : '⟳', name: nameOf(e), note, ...stateOf(e) })
   }
   const tried = [...fetched, ...again]
   const total = Math.max(1, tried.length)
