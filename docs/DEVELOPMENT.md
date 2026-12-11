@@ -12,7 +12,7 @@ community contributions. App UI and catalog texts are English.
     check every two hours, also while the app stays open (`catalog.ts`, `catalog:refresh`; a newer catalog replaces the shown one quietly), JSON storage of profiles/settings/rules/contributions in the app's userData (`store.ts`)
   - Look (2026-12, mocks/st1_home.png, st2_character.png): `design.css` over `styles.css` – Steel & Ember with Barlow
     (headings at 90 %) + Inter (Slaanesh and Exalted are palettes of it with their own ornaments in `design.css`, mocks/sk1–sk8: Slaanesh with silk, the game's Slaanesh mark and the motto in the title bar, the Daemonettes banner over the start page and rosette headings; Exalted in steel and gold with gold headings, steel cards with rivets and the author's war banner over their playsets – its works gallery is fixed, so `main` has its own layer above it), the menu at the bottom, the app's own title bar
-    (`TitleBar.tsx`, frameless window; the app's version next to its name opens Settings → Updates, and reads "0.5.0 → 0.5.1 ·
+    (`TitleBar.tsx`, frameless window, opening where and how big it was last time – `main/windowState.ts`, userData/window.json; the first start opens it big enough for the start page, or maximized on a small screen; the app's version next to its name opens Settings → Updates, and reads "0.5.0 → 0.5.1 ·
     Restart" once an update is downloaded, mocks/ver1–3), most views in three columns (list · the picked item · details).
     Pictures go through `Pic` (`renderer/src/Start.tsx`): never larger than they are – of a subject's pictures the first
     that fills the frame, else the biggest at its own size on a blur of itself; `PORTRAITS` names a hand-picked one per
@@ -212,7 +212,7 @@ community contributions. App UI and catalog texts are English.
     address, resolved through the catalog, credited on Play and in Settings, blurred with "Blur images"). Its mark is the
     game's own Slaanesh icon, read at runtime from the player's `data/ui.pack` (`readPackFile` in `main/pack.ts`, zstd;
     served as `wh3lmm://game/slaanesh-icon` with CORS for the CSS mask; `<html data-sla-icon="game">` once it loaded);
-    without the game a drawn rosette. `LookOffer` asks once (localStorage `lookOffered`).
+    without the game a drawn rosette. `LookOffer` ("Pick a look") shows the five looks anyone can pick once at a player's first start, a click tries one on the whole window (localStorage `lookOffered`).
     Exclusive looks (Settings → Look, mocks/cel1–cel9, ex1–ex2): **Astrolabe** for people who supported the app on Ko-fi and
     **Exalted** for mod authors; everyone sees both, locked with a short hint on hover, a maintainer may use both. Astrolabe
     (`skins.css`): black and gold, instrument dials before the headings, viewfinder corners on tiles, a knurled Play; it moves

@@ -184,9 +184,9 @@ const SKIN_LABEL: Record<Skin, [string, string]> = {
 
 /** Asked once at the first start of 0.2.0 (and at a fresh install): try the new look? */
 export function LookOffer({ onClose }: { onClose(): void }) {
-  const done = (look?: Look) => {
+  const look = useLook()
+  const done = () => {
     markLookOffered()
-    if (look) setLook(look)
     onClose()
   }
   useEffect(() => {
@@ -194,19 +194,23 @@ export function LookOffer({ onClose }: { onClose(): void }) {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [])
+  // Every look anyone can pick; a click puts it on the whole window at once, so the player sees it before deciding.
+  const name = (l: Look) => l === 'bronze' ? t('Steel & Ember') : l === 'slaanesh' ? t('Slaanesh') : t(SKIN_LABEL[l as Skin][0])
   return (
     <div className="modal-backdrop">
-      <div className="modal look-offer" role="dialog" aria-label={t('A new look')}>
-        <h2>{t('New: a Slaanesh look')}</h2>
-        <p className="look-offer-lead">{t("Rose and lilac, silk ornaments, pictures from Slaanesh mods and a few headings in the Dark Prince's voice. Everything works as before.")}</p>
-        <div className="look-choices">
-          <div><LookPreview look="bronze" /><div className="small muted look-cap">{t('Steel & Ember (as now)')}</div></div>
-          <div><LookPreview look="slaanesh" /><div className="small look-cap slaanesh">{t('Slaanesh')}</div></div>
+      <div className="modal look-offer" role="dialog" aria-label={t('Pick a look')}>
+        <h2>{t('Pick a look')}</h2>
+        <div className="look-choices offer">
+          {([...(['bronze', 'slaanesh'] as const), ...SKINS] as Look[]).map((l) => (
+            <button key={l} className={`look-choice${look === l ? ' on' : ''}`} onClick={() => setLook(l)}>
+              <LookPreview look={l} />
+              <span>{name(l)}</span>
+            </button>
+          ))}
         </div>
         <div className="look-offer-actions">
-          <button className="primary look-try" onClick={() => done('slaanesh')}><SlaMark /> {t('Try the Slaanesh look')}</button>
-          <button onClick={() => done('bronze')}>{t('Keep Steel & Ember')}</button>
-          <span className="small muted">{t('You can switch in Settings → Look of the app.')}</span>
+          <button className="primary" onClick={done}>{t('Keep {look}', { look: name(look) })}</button>
+          <span className="small muted">{t('You can change it later in Settings → Look.')}</span>
         </div>
       </div>
     </div>

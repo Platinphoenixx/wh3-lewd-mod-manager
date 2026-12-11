@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.6.4
+
+**WH3 Lewd Mod Manager 0.6.4 – the window remembers. 18+ only.**
+
+- The window opens where and how big you left it. The first start opens it big enough for the start page (maximized on
+  a small screen).
+- *Pick a look*: the first start shows all five looks to choose from, a click tries one.
+
 ## Notes for 0.6.3
 
 **WH3 Lewd Mod Manager 0.6.3 – a bar that fits. 18+ only.**

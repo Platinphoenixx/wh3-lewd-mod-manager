@@ -746,9 +746,6 @@
   "a maintainer corrected its name or character": [
    "CommunityView.tsx"
   ],
-  "A new look": [
-   "look.tsx"
-  ],
   "A new version downloads in the background and installs when you close the app – or right away with “Restart now”. Off: a card tells you about it and links the download page. The portable version cannot update itself.": [
    "SettingsView.tsx"
   ],
@@ -2605,6 +2602,9 @@
   "Keep": [
    "Author.tsx"
   ],
+  "Keep {look}": [
+   "look.tsx"
+  ],
   "Keep as it is": [
    "ProfileCheck.tsx"
   ],
@@ -2619,9 +2619,6 @@
   ],
   "Keep sharing": [
    "Stats.tsx"
-  ],
-  "Keep Steel & Ember": [
-   "look.tsx"
   ],
   "Keep the campaign's looks": [
    "Suggestions.tsx"
@@ -3268,9 +3265,6 @@
   ],
   "New wording of the rule:": [
    "Author.tsx"
-  ],
-  "New: a Slaanesh look": [
-   "look.tsx"
   ],
   "Newest": [
    "CatalogView.tsx"
@@ -3942,6 +3936,9 @@
   "Patches": [
    "Stats.tsx"
   ],
+  "Pick a look": [
+   "look.tsx"
+  ],
   "Pick a mod from the list.": [
    "Hints.tsx"
   ],
@@ -4377,9 +4374,6 @@
   ],
   "revoked": [
    "Author.tsx"
-  ],
-  "Rose and lilac, silk ornaments, pictures from Slaanesh mods and a few headings in the Dark Prince's voice. Everything works as before.": [
-   "look.tsx"
   ],
   "Rule": [
    "CommunityView.tsx",
@@ -4831,9 +4825,6 @@
    "OwnMods.tsx"
   ],
   "Steel & Ember": [
-   "look.tsx"
-  ],
-  "Steel & Ember (as now)": [
    "look.tsx"
   ],
   "Stellaris Lewd Playset Builder": [
@@ -5320,9 +5311,6 @@
    "Stats.tsx",
    "shared/feed.ts"
   ],
-  "Try the Slaanesh look": [
-   "look.tsx"
-  ],
   "Turn off": [
    "Stats.tsx"
   ],
@@ -5794,11 +5782,11 @@
   "You can change everything in these lists. Players see your name on them and are asked before their profiles take your changes.": [
    "Author.tsx"
   ],
+  "You can change it later in Settings → Look.": [
+   "look.tsx"
+  ],
   "you can change only your own mods": [
    "Author.tsx"
-  ],
-  "You can switch in Settings → Look of the app.": [
-   "look.tsx"
   ],
   "You find it under Community → Your shared setups.": [
    "ShareDialog.tsx"

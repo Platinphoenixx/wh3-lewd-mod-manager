@@ -16,6 +16,7 @@ import type { Profile } from '@shared/profile'
 import type { LaunchSnapshot } from '@shared/report'
 import type { SharedSetup } from '@shared/setups'
 import { catalogCheckDue, loadCatalog } from './catalog'
+import { initialWindow, keepWindowState, MIN } from './windowState'
 import { scanSourceFolders } from './localfiles'
 import type { LocalMatch, LocalScan } from '@shared/localfiles'
 import { scanGame } from './game'
@@ -41,17 +42,30 @@ import {
 if (process.env.WH3LMM_USER_DATA) app.setPath('userData', process.env.WH3LMM_USER_DATA)
 
 function createWindow(): void {
+  const place = initialWindow()
   const win = new BrowserWindow({
-    width: 1400,
-    height: 900,
-    minWidth: 1100,
-    minHeight: 680,
+    ...(place.x !== undefined ? { x: place.x, y: place.y } : {}),
+    width: place.width,
+    height: place.height,
+    useContentSize: true,
+    minWidth: MIN.width,
+    minHeight: MIN.height,
+    show: false,
     title: 'WH3 Lewd Mod Manager',
     backgroundColor: '#0b0d10',
     // No system frame: the app draws its own title bar with its own buttons (renderer/src/TitleBar.tsx).
     frame: false,
     webPreferences: { preload: join(__dirname, '../preload/index.js'), sandbox: false }
   })
+  if (place.maximized) win.maximize()
+  // Windows adds a few pixels when it makes a frameless window on a scaled screen; set the size once more so a saved
+  // size comes back exactly (else the window grows a little at every start).
+  if (!place.maximized) {
+    const c = win.getContentBounds()
+    if (c.width !== place.width || c.height !== place.height) win.setContentSize(place.width, place.height)
+  }
+  win.once('ready-to-show', () => win.show())
+  keepWindowState(win, place)
   const sendMax = () => win.webContents.send('win:max', win.isMaximized())
   win.on('maximize', sendMax)
   win.on('unmaximize', sendMax)

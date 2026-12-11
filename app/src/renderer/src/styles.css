@@ -645,7 +645,10 @@ table.entries tr.ask td { background: var(--panel-2); }
 .look-choice input { display: none; }
 .look-cap { margin-top: 6px; text-align: center; }
 .look-cap.slaanesh { color: #e46aae; }
-.modal.look-offer { width: min(640px, 94vw); }
+.modal.look-offer { width: min(860px, 94vw); }
+.look-choices.offer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.look-choices.offer .look-choice { display: flex; flex-direction: column; gap: 8px; padding: 8px; text-align: left; font: inherit; color: var(--text); background: none; cursor: pointer; }
+.look-choices.offer .look-choice > span { font-weight: 600; padding: 0 4px 2px; }
 .look-offer h2 { margin-bottom: 4px; }
 .look-offer-lead { margin: 0 0 14px; color: var(--text-2); }
 .look-offer-actions { display: flex; gap: 8px; margin-top: 18px; align-items: center; flex-wrap: wrap; }
