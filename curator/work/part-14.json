@@ -1,0 +1,40 @@
+{
+  "_comment": "Workshop items from a shared setup (issue #59, 2026-12-11): subscribed and their packs read 2026-12-11; overlaps from comparing their model definitions with every pack in the archive and the Workshop folder.",
+  "mods": [
+    {
+      "id": "steam-3835434743",
+      "name": "Warrior of Nehekhara",
+      "authors": ["DOVAKIN"],
+      "kind": "reskin",
+      "summary": "A reskin of the Tomb Kings' Skeleton Warriors, Skeleton Archers, chariot crews and Tomb Guard with new models. No stat or gameplay changes.",
+      "tags": ["general", "beautification", "reskin", "tomb kings", "dovakin"],
+      "sources": {"steam": [{"id": "3835434743", "title": "Warrior of Nehekhara"}]},
+      "packs": [{"file": "Warrior of Nehekhara.pack", "from": "steam", "steamId": "3835434743"}],
+      "factionLook": ["tomb kings"],
+      "knownIssues": [
+        "Total Warmaidens III and Ancient Warmaidens (also its repack) replace some of the same Skeleton Warrior and Tomb Guard model definitions (read from the packs): whichever loads later decides those units' look."
+      ],
+      "status": "stable",
+      "_note": "Pack read 2026-12-11 (Workshop download): 16 model definitions of Tomb Kings skeletons and Tomb Guard, a variants table, no scripts.",
+      "curation": {"lastChecked": "2026-12-11", "confidence": "high", "openQuestions": ["Not launch-tested."]}
+    },
+    {
+      "id": "steam-3831514487",
+      "name": "Warrior of Cursed Blood",
+      "authors": ["DOVAKIN"],
+      "kind": "reskin",
+      "summary": "A reskin of the Vampire Counts' Skeletons, Zombies, Grave Guard, Black Knights and Blood Knights; the knights also get new mounts, animations and voices. Ghost units are left for a separate mod.",
+      "tags": ["general", "beautification", "reskin", "vampire counts", "dovakin"],
+      "sources": {"steam": [{"id": "3831514487", "title": "Warrior of Cursed Blood"}]},
+      "packs": [{"file": "Warrior of Cursed Blood.pack", "from": "steam", "steamId": "3831514487"}],
+      "factionLook": ["vampire counts"],
+      "knownIssues": [
+        "Total Warmaidens III, Vampire Girls and Vampire Counts Reskin (with Endo's models) replace some of the same Black Knight, Blood Knight and Grave Guard model definitions (read from the packs): whichever loads later decides those units' look.",
+        "It rewrites the Black Knights' and Blood Knights' unit entries (mounts, animations, voices; read from the pack), so another mod that changes those units' entries undoes it or is undone by it."
+      ],
+      "status": "stable",
+      "_note": "Pack read 2026-12-11 (Workshop download): 16 model definitions, land_units/main_units rows for Black and Blood Knights, an animation pack, no scripts. Radious WH3 Part 2 also carries three of the knight definitions.",
+      "curation": {"lastChecked": "2026-12-11", "confidence": "high", "openQuestions": ["Not launch-tested.", "Whether its unit entries also change stats was not compared with the game's own rows."]}
+    }
+  ]
+}
