@@ -1,6 +1,7 @@
 /**
  * Play with friends: a playset shared by a code, without publishing it. Nothing goes to GitHub, the catalog or the statistics;
- * the list lives in KV under its code only, for 60 days after its last change or status.
+ * the list lives in D1 under its code only (tables `friends`, `friend_members` in schema.sql), for 60 days after its last
+ * change or status.
  *
  *   POST /friends/create   the host's app: a new code for a playset (its packs in load order with their versions)
  *   POST /friends/update   the host's app, whenever the playset or an installed version changes (no write when nothing did)
@@ -10,16 +11,23 @@
  *   POST /friends/status   a friend's app: their name, whether everything is in place, which copies differ (no write when unchanged)
  *   POST /friends/leave    a friend's app: they no longer use the code
  *
+ * D1, not KV: KV allows 1,000 writes a day on the free plan (shared with reports, votes and hints), sees a change at other
+ * places only after up to a minute, and two friends' status written at once would overwrite each other in one KV value.
  * The host is known by the salted hash of their app's install id only; so is each friend. A code cannot be guessed (32^8).
  */
 
 export class FriendsError extends Error {}
+/** A code nobody has (or one that expired): the worker counts these against the sender's limit, so codes cannot be tried out. */
+export class UnknownCode extends FriendsError {
+  constructor() { super('This code does not work any more.') }
+}
 
-const TTL = 60 * 86400
+export const TTL_MS = 60 * 86400 * 1000
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no I, O, 0, 1: read out over voice chat
 const CODE = /^[A-HJ-NP-Z2-9]{8}$/
 const MAX_LIST = 800
-const STATUS_AGAIN_MS = 6 * 3600 * 1000 // an unchanged status is written again after this long (keeps the code alive)
+const MAX_MEMBERS = 30
+const AGAIN_MS = 6 * 3600 * 1000 // an unchanged status or list is noted again after this long (keeps the code alive)
 
 /** "k7pq m2xd", "K7PQ-M2XD" → "K7PQM2XD"; null when it cannot be a code. */
 export function normCode(v) {
@@ -58,36 +66,52 @@ function cleanPlayset(b) {
   return {
     host: text(b.host, 40),
     name: text(b.name, 120) || 'Playset',
-    template: typeof b.template === 'string' && /^[a-z0-9][a-z0-9-]{1,119}$/.test(b.template) ? b.template : undefined,
+    template: typeof b.template === 'string' && /^[a-z0-9][a-z0-9-]{1,119}$/.test(b.template) ? b.template : null,
     missing: int(b.missing) ?? 0,
-    list: cleanList(b.list)
+    list: JSON.stringify(cleanList(b.list))
   }
 }
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
-
-async function load(env, code) {
-  const raw = await env.REPORTS.get(`friends:${code}`)
-  return raw ? JSON.parse(raw) : null
+function db(env) {
+  if (!env.STATS) throw new FriendsError('Play with friends is not available right now.')
+  return env.STATS
 }
-const save = (env, code, s) => env.REPORTS.put(`friends:${code}`, JSON.stringify(s), { expirationTtl: TTL })
+
+const forget = (env, code) => env.STATS.batch([
+  env.STATS.prepare('DELETE FROM friends WHERE code = ?').bind(code),
+  env.STATS.prepare('DELETE FROM friend_members WHERE code = ?').bind(code)
+])
+
+/** The playset of a code, unless it was left unused for 60 days (then it is gone, like a code that never was). */
+async function load(env, code) {
+  const s = await db(env).prepare('SELECT * FROM friends WHERE code = ?').bind(code).first()
+  if (!s) return null
+  if (Date.now() - s.seen > TTL_MS) { await forget(env, code); return null }
+  return s
+}
 
 async function owned(env, b, hash) {
   const code = normCode(b.code)
   const s = code && (await load(env, code))
-  if (!s) throw new FriendsError('This code does not work any more.')
+  if (!s) throw new UnknownCode()
   if (s.owner !== (await hash(env, b.installId))) throw new FriendsError('Only the app that made this code can change it.')
   return { code, s }
+}
+
+async function freshCode(env) {
+  let code = newCode()
+  for (let i = 0; i < 5 && (await env.STATS.prepare('SELECT 1 FROM friends WHERE code = ?').bind(code).first()); i++) code = newCode()
+  return code
 }
 
 export async function create(request, env, { hash, str }) {
   const b = await request.json()
   const owner = await hash(env, str(b.installId, 64, 'installId'))
   const p = cleanPlayset(b)
-  let code = newCode()
-  for (let i = 0; i < 5 && (await env.REPORTS.get(`friends:${code}`)); i++) code = newCode()
+  const code = await freshCode({ STATS: db(env) })
   const now = new Date().toISOString()
-  await save(env, code, { owner, ...p, rev: 1, at: now, created: now, members: {} })
+  await env.STATS.prepare('INSERT INTO friends (code, owner, host, name, template, missing, list, rev, at, created, seen) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)')
+    .bind(code, owner, p.host, p.name, p.template, p.missing, p.list, now, now, Date.now()).run()
   return { ok: true, code: showCode(code), rev: 1 }
 }
 
@@ -96,21 +120,26 @@ export async function update(request, env, { hash, str }) {
   str(b.installId, 64, 'installId')
   const { code, s } = await owned(env, b, hash)
   const p = cleanPlayset(b)
-  const listChanged = !same(p.list, s.list) || p.name !== s.name
-  if (!listChanged && p.host === s.host && p.missing === s.missing && p.template === s.template) return { ok: true, rev: s.rev, changed: false }
-  const next = { ...s, ...p, rev: listChanged ? s.rev + 1 : s.rev, at: listChanged ? new Date().toISOString() : s.at }
-  await save(env, code, next)
-  return { ok: true, rev: next.rev, changed: listChanged }
+  const listChanged = p.list !== s.list || p.name !== s.name
+  if (!listChanged && p.host === s.host && p.missing === s.missing && p.template === s.template) {
+    if (Date.now() - s.seen > AGAIN_MS) await env.STATS.prepare('UPDATE friends SET seen = ? WHERE code = ?').bind(Date.now(), code).run()
+    return { ok: true, rev: s.rev, changed: false }
+  }
+  const rev = listChanged ? s.rev + 1 : s.rev
+  await env.STATS.prepare('UPDATE friends SET host = ?, name = ?, template = ?, missing = ?, list = ?, rev = ?, at = ?, seen = ? WHERE code = ?')
+    .bind(p.host, p.name, p.template, p.missing, p.list, rev, listChanged ? new Date().toISOString() : s.at, Date.now(), code).run()
+  return { ok: true, rev, changed: listChanged }
 }
 
 export async function renew(request, env, { hash, str }) {
   const b = await request.json()
   str(b.installId, 64, 'installId')
   const { code, s } = await owned(env, b, hash)
-  let fresh = newCode()
-  for (let i = 0; i < 5 && (await env.REPORTS.get(`friends:${fresh}`)); i++) fresh = newCode()
-  await save(env, fresh, { ...s, members: {}, created: new Date().toISOString() })
-  await env.REPORTS.delete(`friends:${code}`)
+  const fresh = await freshCode(env)
+  await env.STATS.batch([
+    env.STATS.prepare('UPDATE friends SET code = ?, created = ?, seen = ? WHERE code = ?').bind(fresh, new Date().toISOString(), Date.now(), code),
+    env.STATS.prepare('DELETE FROM friend_members WHERE code = ?').bind(code)
+  ])
   return { ok: true, code: showCode(fresh), rev: s.rev }
 }
 
@@ -118,9 +147,11 @@ export async function stop(request, env, { hash, str }) {
   const b = await request.json()
   str(b.installId, 64, 'installId')
   const { code } = await owned(env, b, hash)
-  await env.REPORTS.delete(`friends:${code}`)
+  await forget(env, code)
   return { ok: true }
 }
+
+const member = (m) => ({ name: m.name, ready: !!m.ready, missing: m.missing, rev: m.rev, differs: JSON.parse(m.differs || '[]'), ...(m.activity ? { activity: m.activity } : {}), at: m.at })
 
 /** The list for a code. Unknown codes answer `found: false` (the caller counts those against the sender's limit). */
 export async function get(request, env, { hash, str }) {
@@ -130,10 +161,11 @@ export async function get(request, env, { hash, str }) {
   if (!s) return { ok: false, found: false, message: 'No playset has this code. Check it with your friend – a code stops working when its host makes a new one.' }
   const me = await hash(env, str(b.installId, 64, 'installId'))
   const host = s.owner === me
-  const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template, rev: s.rev, at: s.at, missing: s.missing, list: s.list, isHost: host }
+  const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template ?? undefined, rev: s.rev, at: s.at, missing: s.missing, list: JSON.parse(s.list), isHost: host }
   if (host) {
-    out.members = Object.values(s.members ?? {}).sort((x, y) => x.name.localeCompare(y.name))
-  } else if (s.members?.[me]) out.joined = true
+    const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ?').bind(code).all()
+    out.members = results.map(member).sort((x, y) => x.name.localeCompare(y.name))
+  } else if (await env.STATS.prepare('SELECT 1 FROM friend_members WHERE code = ? AND who = ?').bind(code, me).first()) out.joined = true
   return out
 }
 
@@ -148,34 +180,46 @@ export async function status(request, env, { hash, str }) {
   const b = await request.json()
   const code = normCode(b.code)
   const s = code && (await load(env, code))
-  if (!s) throw new FriendsError('This code does not work any more.')
+  if (!s) throw new UnknownCode()
   const me = await hash(env, str(b.installId, 64, 'installId'))
   if (s.owner === me) return { ok: true }
   const entry = {
     name: text(b.name, 40) || 'A friend',
-    ready: b.ready === true,
+    ready: b.ready === true ? 1 : 0,
     missing: int(b.missing) ?? 0,
     rev: int(b.rev) ?? 0,
-    differs: cleanDiffers(b.differs),
-    activity: text(b.activity, 120) || undefined
+    differs: JSON.stringify(cleanDiffers(b.differs)),
+    activity: text(b.activity, 120) || null
   }
-  const old = s.members?.[me]
-  const { at: oldAt, ...oldRest } = old ?? {}
-  if (old && same(JSON.parse(JSON.stringify(entry)), oldRest) && Date.now() - Date.parse(oldAt) < STATUS_AGAIN_MS) return { ok: true }
-  if (!old && Object.keys(s.members ?? {}).length >= 30) throw new FriendsError('This code already has 30 friends.')
-  s.members = { ...s.members, [me]: { ...entry, at: new Date().toISOString() } }
-  await save(env, code, s)
+  const old = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ? AND who = ?').bind(code, me).first()
+  const unchanged = old && Object.entries(entry).every(([k, v]) => old[k] === v)
+  if (unchanged && Date.now() - Date.parse(old.at) < AGAIN_MS) return { ok: true }
+  if (!old) {
+    const n = (await env.STATS.prepare('SELECT COUNT(*) AS n FROM friend_members WHERE code = ?').bind(code).first())?.n ?? 0
+    if (n >= MAX_MEMBERS) throw new FriendsError(`This code already has ${MAX_MEMBERS} friends.`)
+  }
+  await env.STATS.batch([
+    env.STATS.prepare('INSERT OR REPLACE INTO friend_members (code, who, name, ready, missing, rev, differs, activity, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(code, me, entry.name, entry.ready, entry.missing, entry.rev, entry.differs, entry.activity, new Date().toISOString()),
+    env.STATS.prepare('UPDATE friends SET seen = ? WHERE code = ?').bind(Date.now(), code)
+  ])
   return { ok: true }
 }
 
 export async function leave(request, env, { hash, str }) {
   const b = await request.json()
   const code = normCode(b.code)
-  const s = code && (await load(env, code))
-  if (!s) return { ok: true }
+  if (!code || !env.STATS) return { ok: true }
   const me = await hash(env, str(b.installId, 64, 'installId'))
-  if (!s.members?.[me]) return { ok: true }
-  delete s.members[me]
-  await save(env, code, s)
+  await env.STATS.prepare('DELETE FROM friend_members WHERE code = ? AND who = ?').bind(code, me).run()
   return { ok: true }
+}
+
+/** Codes nobody used for 60 days and their friends' status (the daily export runs it). */
+export async function cleanup(env) {
+  if (!env.STATS) return
+  await env.STATS.batch([
+    env.STATS.prepare('DELETE FROM friends WHERE seen < ?').bind(Date.now() - TTL_MS),
+    env.STATS.prepare('DELETE FROM friend_members WHERE code NOT IN (SELECT code FROM friends)')
+  ])
 }

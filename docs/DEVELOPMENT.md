@@ -91,9 +91,11 @@ community contributions. App UI and catalog texts are English.
     theme the player picks.
     Play with friends (`renderer/src/Friends.tsx`, `src/shared/friends.ts` tested, `relay/friends.js` tested; mocks/mp1–mp3): a
     playset shared by a code (8 characters without I/O/0/1), not published – no GitHub issue, nothing in the catalog or the
-    statistics; the relay keeps it in KV (`friends:<code>`) for 60 days after its last change or status. The host's app
+    statistics; the relay keeps it in D1 (tables `friends`, `friend_members` in `relay/schema.sql`; KV's 1,000 writes a day would
+    not do, and friends' status written at once must not overwrite each other) for 60 days after its last change or status (the
+    daily export deletes older codes); every action on an unknown code counts against the sender's limit. The host's app
     (`Profile.hosting`) sends the packs it starts the game with, in load order (`friendList`: Workshop packs with Steam's
-    installed version from `steamapps/workshop/appworkshop_1142710.acf` → `GameScan.workshopVersions`, other packs with their
+    installed version from `steamapps/workshop/appworkshop_1142710.acf` → `GameScan.workshopVersions`, every pack with its
     size, packs only the host has marked `own`), and sends it again a few seconds after each change (`useHostSync`; the relay
     writes nothing when nothing changed). A friend joins on the start page (*Join with a code*, `JoinDialog`): the list becomes
     an imported profile (`friendProfile`, keys the host's app used: `ImportedMod.key`) with `Profile.friend`, locked (no
@@ -101,7 +103,7 @@ community contributions. App UI and catalog texts are English.
     (`compareCopies`, by name and Workshop item), not what the catalog would match. ▶ Play first runs `FriendPlay`: the
     host's current list (changes since the last start, `listChanges`), Workshop items missing here subscribed, older or
     differing ones downloaded again (`redownloadWorkshop`: the Steam worker unsubscribes, waits for the files to go, subscribes
-    again), then the game starts once everything is in place; what still differs is named, with *Play anyway*. Each friend's
+    again – only items Steam still shows as public or unlisted, so a removed or hidden mod is never lost), then the game starts once everything is in place; what still differs is named, with *Play anyway*. Each friend's
     app reports its name, readiness and differing copies (`/friends/status`, `useFriendStatus`); the host's dialog lists them,
     and a copy that is newer at a friend's (or differs after their download) offers *Download it again here*, also as a card
     when the playset is opened. `WH3LMM_STEAM_FAKE=1` (tests) answers Steam calls without asking Steam.

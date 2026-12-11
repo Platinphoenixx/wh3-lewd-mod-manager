@@ -4,7 +4,7 @@ The app checks GitHub's *latest release* once a day and shows a card when a newe
 release is all it takes for players to hear about it.
 
 1. Raise `version` in `app/package.json` (e.g. `0.1.0` → `0.2.0`).
-2. Check: `cd app && npm run typecheck && npm test && node ../relay/worker.test.mjs && node ../relay/authors.test.mjs && node ../relay/friends.test.mjs`.
+2. Check: `cd app && npm run typecheck && npm test && node ../relay/worker.test.mjs && node ../relay/authors.test.mjs && node ../relay/friends.test.mjs`. When `relay/schema.sql` changed: `npx wrangler d1 execute wh3lmm-stats --remote --file=schema.sql` (in `relay/`) before deploying the relay.
 3. Build: `npm run dist` → `app/release/WH3-Lewd-Mod-Manager-Setup-<version>.exe` and
    `WH3-Lewd-Mod-Manager-<version>-portable.exe`. Start the portable one once to check it opens.
 4. Commit and push the version bump.

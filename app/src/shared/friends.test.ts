@@ -15,10 +15,10 @@ describe('Play with friends', () => {
     const keys: Record<string, string> = { 'atb.pack': 'mod:atb', 'll.pack': 'mod:ll-mod', 'mine.pack': 'pack:mine.pack', 'odd.pack': 'steamId:123456' }
     const list = friendList([ws('atb.pack', '111111'), data('ll.pack', 50), data('mine.pack', 7), ws('odd.pack', '123456'), data('ATB.pack')], (p) => keys[p.file], { '111111': { t: 5, m: '9' } })
     expect(list).toEqual([
-      { pack: 'atb.pack', mod: 'atb', steamId: '111111', t: 5, m: '9' },
+      { pack: 'atb.pack', size: 10, mod: 'atb', steamId: '111111', t: 5, m: '9' },
       { pack: 'll.pack', mod: 'll-mod', size: 50 },
       { pack: 'mine.pack', size: 7, own: true },
-      { pack: 'odd.pack', steamId: '123456' }
+      { pack: 'odd.pack', size: 10, steamId: '123456' }
     ])
     expect(importedMods(list)).toEqual([{ pack: 'atb.pack', steamId: '111111', key: 'mod:atb' }, { pack: 'll.pack', key: 'mod:ll-mod' }, { pack: 'mine.pack' }, { pack: 'odd.pack', steamId: '123456' }])
   })
@@ -38,6 +38,9 @@ describe('Play with friends', () => {
     const v = { '100000': { t: 5, m: 'a' }, '200000': { t: 3, m: 'x' }, '300000': { t: 9, m: 'y' }, '400000': { t: 5, m: 'z' } }
     const checks = compareCopies(list, packs, v)
     expect(checks.map((c) => c.state)).toEqual(['ok', 'older', 'newer', 'differs', 'missing', 'ok', 'differs', 'missing'])
+    // A host's Workshop pack that the friend has from elsewhere (a LoversLab copy in data) is compared by its size.
+    const elsewhere = compareCopies([{ pack: 'x.pack', steamId: '600000', size: 10 }, { pack: 'y.pack', steamId: '700000', size: 10 }], [data('x.pack', 10), data('y.pack', 11)], {})
+    expect(elsewhere.map((c) => c.state)).toEqual(['ok', 'differs'])
     const s = friendStatus(checks, (e) => e.pack.replace('.pack', ''), 3)
     expect(s.ready).toBe(false)
     expect(s.missing).toBe(2)

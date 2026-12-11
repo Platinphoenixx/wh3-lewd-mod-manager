@@ -827,7 +827,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       {hostOpen && <HostDialog profile={profile} list={hostList.length ? hostList : friendList(launch.packs, (p) => keyOfPath.get(p.path), data.scan?.workshopVersions ?? {})} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
       {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => setFriendPlaying(false)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
-      <PlaysetChanged profile={profile} onChange={onChange} />
+      {!locked && <PlaysetChanged profile={profile} onChange={onChange} />}
       {profile.imported && !locked && <p className="small muted">{tr('Imported from {source} on {date}, with its load order and packs.', { source: profile.imported.source, date: profile.imported.at.slice(0, 10) })}</p>}
       <nav className="ps-tabs">
         {!locked && <button className={view === 'choices' ? 'on' : ''} onClick={() => goTo('choices')}>
@@ -994,7 +994,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
               </p>
               <div className="stop-actions">
                 {stopStale && <button className="primary" onClick={() => { clearDbStop(profile.id); void moveStale([stopStale.pack.path], true) }}>{tr('Move it to a backup folder and play')}</button>}
-                {!stopStale && dbStop.key && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
+                {!stopStale && dbStop.key && !locked && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
                 <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? tr('Reported. Thank you!') : tr('Report it to the catalog')}</button>
                 <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? tr('Keep it on') : tr('Hide this')}</button>
               </div>
@@ -1069,7 +1069,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                     <td>
                       {'mod' in parseTargetKey(o.key) ? <a onClick={() => data.openMod((parseTargetKey(o.key) as { mod: string }).mod)}>{o.name}</a> : o.name}
                       {e?.pack && <div className="small muted">{e.pack}</div>}
-                      {!e?.pack && variantChoices(o.key).map((v) => (
+                      {!e?.pack && !locked && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">
                           {v.caption}{' '}
                           <select value={v.loaded} onChange={(ev) => chooseVariant(o.key, v.group, ev.target.value)} title={tr('Several versions are installed. Only the chosen one is loaded.')}>

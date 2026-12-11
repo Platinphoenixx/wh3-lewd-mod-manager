@@ -3887,7 +3887,7 @@
   "Nothing odd.": [
    "ReviewView.tsx"
   ],
-  "Nothing of yours is shared except your name and whether you're ready.": [
+  "Nothing of yours is shared except your name and which of the playset's files you have.": [
    "Friends.tsx"
   ],
   "Nothing sent yet – the first send comes with the next start of the app.": [
@@ -5135,6 +5135,9 @@
   "Still older": [
    "Friends.tsx"
   ],
+  "Still older than {host}'s after downloading it again. Steam may not have the new version yet – try again in a few minutes.": [
+   "Friends.tsx"
+  ],
   "Stop sharing": [
    "Friends.tsx"
   ],
@@ -5171,6 +5174,9 @@
   ],
   "Subscribe to authors, factions, characters or themes: their new mods and versions come first here.": [
    "CommunityView.tsx"
+  ],
+  "subscribed": [
+   "Friends.tsx"
   ],
   "Subscribed": [
    "Friends.tsx",
@@ -5853,6 +5859,9 @@
   "warnings when a download is broken for other players": [
    "Stats.tsx"
   ],
+  "was not on this PC": [
+   "Friends.tsx"
+  ],
   "Week of {day}: {n} new mods": [
    "Stats.tsx"
   ],
@@ -6203,6 +6212,9 @@
    "CommunityView.tsx"
   ],
   "Your copy is newer than {host}'s. {host}'s copy may be outdated – {host}'s app now suggests downloading it again.": [
+   "Friends.tsx"
+  ],
+  "Your copy is older than {host}'s.": [
    "Friends.tsx"
   ],
   "your copy was older than {host}'s – downloaded again": [

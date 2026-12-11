@@ -29,7 +29,7 @@
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
  *                       waiting, decide – all but the claim need the author's key
  *   POST /friends/…     Play with friends (friends.js): a playset shared by a code only – create, update, renew, stop, get,
- *                       status, leave; kept in KV, never published
+ *                       status, leave; kept in D1 (schema.sql), never published
  *   POST /ping, /stats/delete; GET /stats, /stats/public   anonymous statistics in D1 (stats.js): once a day unless the player turned
  *                       it off; deleting everything of an install; counts for the daily job
  *
@@ -78,7 +78,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/ping') return await statsPing(request, env)
       if (request.method === 'POST' && url.pathname === '/stats/delete') return await statsDelete(request, env)
       if (request.method === 'GET' && url.pathname === '/stats/public') return await stats.publicStats(env, request)
-      if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await stats.exportStats(env)) : json({ ok: false, message: 'Not allowed' }, 401)
+      if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await dailyExport(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
       const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError
@@ -603,13 +603,27 @@ async function supporterCall(request, env, run) {
   return json(await run(request, env, { github, hash, str }))
 }
 
-/** Play with friends (friends.js): making codes and asking for a code nobody has count against the sender's limit. */
+/** The daily job's export: the statistics' counts; codes of Play with friends unused for 60 days go on the way (a failure there
+ *  must not cost the statistics). */
+async function dailyExport(env) {
+  try { await friends.cleanup(env) } catch (e) { console.error(e) }
+  return stats.exportStats(env)
+}
+
+/** Play with friends (friends.js): making codes and using a code nobody has (any action) count against the sender's limit. */
 async function friendsCall(request, env, action) {
   const run = { create: friends.create, update: friends.update, renew: friends.renew, stop: friends.stop, get: friends.get, status: friends.status, leave: friends.leave }[action]
   if (!run) return json({ ok: false, message: 'Not found' }, 404)
   if (['create', 'renew'].includes(action) && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
-  const r = await run(request, env, { hash, str })
-  if (r.found === false && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  const tooMany = () => json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  let r
+  try {
+    r = await run(request, env, { hash, str })
+  } catch (e) {
+    if (e instanceof friends.UnknownCode && (await limited(request, env))) return tooMany()
+    throw e
+  }
+  if (r.found === false && (await limited(request, env))) return tooMany()
   return json(r)
 }
 

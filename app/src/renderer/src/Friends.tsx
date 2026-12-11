@@ -344,7 +344,7 @@ export function JoinDialog({ onClose, onCreate }: { onClose(): void; onCreate(p:
             <p className="small muted friends-follows">{t("This playset follows {host}'s: when {host} changes it, your app takes the change over before you start the game. Load order and switches stay as {host} set them – to change them, make a copy.", { host })}</p>
             <div className="form-actions friends-foot">
               <button className="primary" disabled={!me.trim()} onClick={join}>{existing ? t('Open it') : t('Join and install')}</button>
-              <span className="small muted">{existing ? t('You joined this playset before.') : t("Nothing of yours is shared except your name and whether you're ready.")}</span>
+              <span className="small muted">{existing ? t('You joined this playset before.') : t("Nothing of yours is shared except your name and which of the playset's files you have.")}</span>
             </div>
           </>
         )}
@@ -431,7 +431,9 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
   const [changes, setChanges] = useState<ListChange[]>([])
   const [gone, setGone] = useState('')
   const [progress, setProgress] = useState<Record<string, SteamProgress>>({})
-  const [tried, setTried] = useState<Set<string>>(new Set())
+  // Workshop items subscribed because they were missing, and items downloaded again because they were older or differed.
+  const [fetched, setFetched] = useState<Set<string>>(new Set())
+  const [again, setAgain] = useState<Set<string>>(new Set())
   const [scanAt, setScanAt] = useState<unknown>(null)
   const started = useRef(false)
   const host = f.host
@@ -469,7 +471,8 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
     // An older copy here, or another one from the same day: Steam is asked for it again (a newer one here would not change).
     const again = [...new Set(checks.filter((c) => (c.state === 'older' || c.state === 'differs') && c.have?.source === 'workshop' && c.entry.steamId).map((c) => c.entry.steamId!))]
     if (!subscribe.length && !again.length) { setPhase('check'); return }
-    setTried(new Set([...subscribe, ...again]))
+    setFetched(new Set(subscribe))
+    setAgain(new Set(again))
     void (async () => {
       if (subscribe.length) await window.api.subscribeWorkshop(subscribe)
       if (again.length) await window.api.redownloadWorkshop(again)
@@ -510,7 +513,7 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
       if (p.status === 'subscribed') return { state: t('Subscribed'), cls: 'run' }
       if (p.status === 'failed') return { state: t('Failed'), cls: 'warn', problem: true }
     }
-    if (!c || c.state === 'ok') return { state: e.steamId && tried.has(e.steamId) ? t("Same as {host}'s", { host }) : t('Done'), cls: 'ok' }
+    if (!c || c.state === 'ok') return { state: e.steamId && again.has(e.steamId) ? t("Same as {host}'s", { host }) : t('Done'), cls: 'ok' }
     if (c.state === 'missing') {
       const src = sourceOf(e, e.mod ? data.index.mods.get(e.mod) : undefined)
       return { state: src === 'host' ? t('Only {host} has it', { host }) : src === 'workshop' ? (phase === 'fetch' ? t('Waiting') : t('Not downloaded')) : t('Needs a download'), cls: 'warn', problem: true }
@@ -533,18 +536,24 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
     if (c.kind === 'version') rows.push({ key: `v${e.pack}`, sym: '⟳', name: nameOf(e), note: t('{host} has a new version', { host }), ...stateOf(e) })
   }
   for (const c of checks) {
-    if (c.state === 'ok' && !(c.entry.steamId && tried.has(c.entry.steamId))) continue
+    const retried = !!c.entry.steamId && again.has(c.entry.steamId)
+    const subscribed = !!c.entry.steamId && fetched.has(c.entry.steamId)
+    if (c.state === 'ok' && !retried && !subscribed) continue
     if (named.has(c.entry.pack.toLowerCase())) continue
     const e = c.entry
     const note = c.state === 'missing' ? `${t('not on this PC')} · ${src(e)}`
-      : c.state === 'older' || (c.state === 'ok' && e.steamId && tried.has(e.steamId)) ? t("your copy was older than {host}'s – downloaded again", { host })
+      : c.state === 'ok' && subscribed ? `${t('was not on this PC')} · ${t('subscribed')}`
+      : c.state === 'ok' ? t("your copy was older than {host}'s – downloaded again", { host })
+      : c.state === 'older' && retried ? t("Still older than {host}'s after downloading it again. Steam may not have the new version yet – try again in a few minutes.", { host })
+      : c.state === 'older' ? t("Your copy is older than {host}'s.", { host })
       : c.state === 'newer' ? t("Your copy is newer than {host}'s. {host}'s copy may be outdated – {host}'s app now suggests downloading it again.", { host })
-      : e.steamId && tried.has(e.steamId) ? t("Still differs after downloading it again. {host}'s copy may be outdated – {host}'s app now suggests downloading it again.", { host })
+      : retried ? t("Still differs after downloading it again. {host}'s copy may be outdated – {host}'s app now suggests downloading it again.", { host })
       : t("Your file is not the same as {host}'s.", { host })
     rows.push({ key: `c${e.pack}`, sym: c.state === 'missing' ? '+' : c.state === 'newer' || c.state === 'differs' ? '!' : '⟳', name: nameOf(e), note, ...stateOf(e) })
   }
-  const total = Math.max(1, tried.size)
-  const doneCount = [...tried].filter((id) => progress[id]?.status === 'installed').length
+  const tried = [...fetched, ...again]
+  const total = Math.max(1, tried.length)
+  const doneCount = tried.filter((id) => progress[id]?.status === 'installed').length
   const pct = phase === 'sync' ? 5 : phase === 'fetch' ? 10 + (80 * doneCount) / total : phase === 'start' ? 100 : 90
   const title = changes.length ? t('{host} changed the playset', { host }) : t('Getting ready to play with {host}', { host })
 

@@ -7,7 +7,8 @@
  *           out { type: 'progress', id, status, current?, total? } … { type: 'done', results } | { type: 'error', message }
  *           in  { details: string[] } → out { type: 'details', items: { id, title, updated, preview? }[] }
  *           in  { ids, again: true } → like { ids }, but each item is unsubscribed first (its files go) and then subscribed
- *               and downloaded again: what helps when Steam keeps an old copy (Play with friends)
+ *               and downloaded again: what helps when Steam keeps an old copy (Play with friends). Only items Steam still
+ *               shows on the Workshop: a removed or hidden one could not be subscribed again and is left alone.
  */
 import * as steamworks from 'steamworks.js'
 
@@ -32,6 +33,14 @@ async function run(ids: string[], again = false): Promise<Result[]> {
     const item = BigInt(id)
     try {
       if (again) {
+        // Only an item Steam still shows can be subscribed again: a removed or hidden one would be lost for good, so it stays.
+        const found = await client.workshop.getItems([item]).then((r) => r.items[0], () => undefined)
+        // Public (0) or unlisted (3), not banned: anyone can subscribe to it again. Friends-only or private ones stay too.
+        if (!found || !found.timeUpdated || found.banned || ![0, 3].includes(found.visibility)) {
+          results.push({ id, status: 'failed', error: 'kept as it is: Steam does not show the item on the Workshop (removed, hidden, or Steam is offline)' })
+          post({ type: 'progress', id, status: 'failed' })
+          continue
+        }
         await client.workshop.unsubscribe(item)
         post({ type: 'progress', id, status: 'removing' })
         // Steam removes the files in its own time; give it a moment before subscribing again.

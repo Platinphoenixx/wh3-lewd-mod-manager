@@ -20,7 +20,7 @@ export interface FriendEntry {
   /** Workshop: when the installed version was published (s) and its content manifest. */
   t?: number
   m?: string
-  /** Packs outside the Workshop: the file's size. */
+  /** The file's size (what packs outside the Workshop are compared by). */
   size?: number
   /** A pack only the host has: not in the catalog and not on the Workshop. */
   own?: boolean
@@ -109,16 +109,14 @@ export function friendList(packs: InstalledPack[], keyOf: (p: InstalledPack) => 
     if (seen.has(k)) continue
     seen.add(k)
     const key = keyOf(p) ?? ''
-    const e: FriendEntry = { pack: p.file }
+    // The size too for Workshop packs: a friend whose copy of the pack is not from the Workshop is compared by it.
+    const e: FriendEntry = { pack: p.file, size: p.size }
     if (key.startsWith('mod:')) e.mod = key.slice(4)
     if (p.source === 'workshop' && p.steamId) {
       e.steamId = p.steamId
       const v = versions[p.steamId]
       if (v) { e.t = v.t; e.m = v.m }
-    } else {
-      e.size = p.size
-      if (!e.mod) e.own = true
-    }
+    } else if (!e.mod) e.own = true
     out.push(e)
   }
   return out

@@ -1,11 +1,19 @@
-// node relay/friends.test.mjs – Play with friends: codes only the host changes, friends' status, no ids in the clear.
+// node relay/friends.test.mjs – Play with friends: codes only the host changes, friends' status, no ids in the clear (SQLite in place of D1).
 import assert from 'node:assert/strict'
-import { create, FriendsError, get, leave, normCode, renew, status, stop, update } from './friends.js'
+import { readFileSync } from 'node:fs'
+import { DatabaseSync } from 'node:sqlite'
+import { cleanup, create, FriendsError, get, leave, normCode, renew, status, stop, TTL_MS, UnknownCode, update } from './friends.js'
 
-const store = new Map()
+const sqlite = new DatabaseSync(':memory:')
+sqlite.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
 let writes = 0
-const env = { SALT: 's', REPORTS: {
-  get: async (k) => store.get(k) ?? null, put: async (k, v) => { writes++; store.set(k, v) }, delete: async (k) => { store.delete(k) } } }
+const stmt = (sql, args = []) => ({
+  bind: (...a) => stmt(sql, a),
+  first: async () => sqlite.prepare(sql).get(...args) ?? null,
+  all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
+  run: async () => { const r = sqlite.prepare(sql).run(...args); writes += Number(r.changes); return r }
+})
+const env = { SALT: 's', STATS: { prepare: (sql) => stmt(sql), batch: async (list) => { for (const s of list) await s.run() } } }
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, '0')).join('')
 const hash = async (e, s) => sha(e.SALT + s)
 const str = (v, max, name) => { if (typeof v !== 'string' || !v) throw new Error(`${name} is missing.`); return v }
@@ -75,7 +83,29 @@ await assert.rejects(call(stop, { code: renewed.code, installId: 'friend-2' }), 
 assert.deepEqual(await call(stop, { code: renewed.code, installId: 'host-pc' }), { ok: true })
 assert.equal((await call(get, { code: renewed.code, installId: 'host-pc' })).found, false)
 
+// Every action on a code nobody has says the same (the worker counts it against the sender's limit): no way to tell codes apart.
+await assert.rejects(call(status, { code: 'AAAA-AAAA', installId: 'friend-1', name: 'x' }), UnknownCode)
+await assert.rejects(call(update, { code: 'AAAA-AAAA', installId: 'friend-1', host: 'A', name: 'B', list }), UnknownCode)
+
+// Two friends' status at the same moment: both are kept (one row each, not one value).
+const both = await call(create, { installId: 'host-pc', host: 'Kai', name: 'Lobby', list })
+await Promise.all([
+  call(status, { code: both.code, installId: 'friend-a', name: 'A', ready: true, rev: 1, differs: [] }),
+  call(status, { code: both.code, installId: 'friend-b', name: 'B', ready: true, rev: 1, differs: [] })
+])
+assert.deepEqual((await call(get, { code: both.code, installId: 'host-pc' })).members.map((m) => m.name), ['A', 'B'])
+
+// A code nobody used for 60 days is gone; the daily cleanup takes its friends along.
+sqlite.prepare('UPDATE friends SET seen = ? WHERE code = ?').run(Date.now() - TTL_MS - 1000, both.code.replace('-', ''))
+assert.equal((await call(get, { code: both.code, installId: 'friend-a' })).found, false)
+await cleanup(env)
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM friend_members').get().n, 0)
+
+// Without the database nothing breaks: the app hears that it is not available.
+await assert.rejects(create({ json: async () => ({ installId: 'x', host: 'A', name: 'B', list }) }, { SALT: 's' }, { hash, str }), FriendsError)
+
 // No install id is kept in the clear.
 await call(create, { installId: 'host-pc', host: 'Kai', name: 'x', list })
-assert.ok([...store.values()].every((v) => !v.includes('host-pc') && !v.includes('friend-')))
+const all = JSON.stringify([...sqlite.prepare('SELECT * FROM friends').all(), ...sqlite.prepare('SELECT * FROM friend_members').all()])
+assert.ok(!all.includes('host-pc') && !all.includes('friend-'))
 console.log('friends: all tests passed')
