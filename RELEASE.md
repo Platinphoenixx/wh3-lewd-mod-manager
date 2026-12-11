@@ -25,9 +25,9 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
-## Notes for the next version
+## Notes for 0.7.0
 
-**WH3 Lewd Mod Manager – play with friends. 18+ only.**
+**WH3 Lewd Mod Manager 0.7.0 – play with friends. 18+ only.**
 
 - *Play with friends*: a playset gets a code (⚔ Play with friends in the playset's bar). Friends enter it on the start page
   under *Join with a code* and get exactly that playset – the same mods, files and load order – without it being
