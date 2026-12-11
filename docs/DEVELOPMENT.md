@@ -298,7 +298,10 @@ community contributions. App UI and catalog texts are English.
     counts for every catalog entry that names it (`steamOwners`: a mod and a placeholder for the same tool). A pack name several mods
     list (fixed re-upload, translation, a bundle carrying another mod's pack) means the mod it is a current main pack of;
     a data pack the app installed for a current mod that lists it as a download is no stale copy of a Workshop item with
-    the same name (Community Beastmen light from the author vs. the older Workshop copy).
+    the same name (Community Beastmen light from the author vs. the older Workshop copy). A pack named like a copy ("x - Kopie.pack", "x - Copy (2).pack", "x (1).pack": `copyOrigin`) counts
+    as the original's mod when no catalog pack has its exact name; where the original is on the PC too, the scan reads both
+    (`markCopies` in `main/packHash.ts`): the same SHA-256 marks it `copyOf`, another file `notCopy` (then it stays an own mod).
+    The build reads a shared setup's own packs the same way (`copy_origin`) and loads them under the original's name.
   - Load order switches (`ProfileEditor.tsx`, step 3): every mod of a profile has an on/off switch and stays in its place when
     off (dimmed, not loaded, not installed). A template mod switched off goes to `Profile.removed`, an added or own mod to
     `Profile.off` (`activeProfile`/`everythingOn` in `profile.ts`); a requirement goes off and on with the mods that need it.
