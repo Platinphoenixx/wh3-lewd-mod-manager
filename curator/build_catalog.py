@@ -356,6 +356,27 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
 COPY = re.compile(r"^(.+?)(?:\s*-\s*(?:kopie|copy|copie|copia|kopia|kopio|kópia|kopya|cópia)(?:\s*\(\d+\))?|\s*\(\d{1,2}\))\.pack$", re.I)
 
 
+def old_tables(mods):
+    """Packs with a data table in the format from before game 9.0, each started once (raw/old_tables.json): the game stops
+    while loading them. Lifted by itself once the mod is newer than the pack that was tried."""
+    path = CURATOR / "raw" / "old_tables.json"
+    for r in load(path) if path.exists() else []:
+        m = mods.get(r["mod"])
+        p = next((p for p in (m or {}).get("packs") or [] if p["file"] == r["pack"]), None)
+        if not p or (m.get("updated") or "") > r["read"]:
+            continue
+        others = [q for q in m["packs"] if p.get("exclusiveGroup") and q.get("exclusiveGroup") == p["exclusiveGroup"] and q is not p]
+        part = p.get("optional") or others
+        why = f"The game stops while loading {p['file'] if part else 'this mod'}: one of its data tables ({r['table']}) still has the format from before game 9.0 (launch test {r['tested']}, game {r['game']}). It needs an update for 9.0."
+        if not any((r["table"] in k or p["file"] in k) and "stop" in k.lower() and "game" in k.lower() for k in m.get("knownIssues") or []):
+            m["knownIssues"] = [why] + (m.get("knownIssues") or [])
+        if not part:
+            m.setdefault("stopsGame", why)
+        elif others:  # the first of a pick-one group is the one the app takes
+            m["packs"].remove(p)
+            m["packs"].append({**p, "optional": True, "note": "Stops the game since 9.0. " + (p.get("note") or "")})
+
+
 def body_conflicts(mods):
     path = CURATOR / "raw" / "body_conflicts.json"
     pairs = {}
@@ -365,7 +386,7 @@ def body_conflicts(mods):
             pairs.setdefault((r["a"], r["b"]), []).append(r)
 
     def some_only(m, files):  # the mod can be loaded without any of these packs
-        packs = [p for p in m.get("packs") or [] if not p.get("broken")]
+        packs = m.get("packs") or []
         hit = [p for p in packs if p["file"] in files]
         groups = {p.get("exclusiveGroup") for p in hit}
         return not hit or all(p.get("optional") or any(q.get("exclusiveGroup") in groups - {None} and q["file"] not in files for q in packs) for p in hit)
@@ -1916,6 +1937,7 @@ def main():
     for mid, text in db_stops.items():
         if not mods[mid].get("confirmed"):
             mods[mid].setdefault("stopsGame", text)
+    old_tables(mods)
 
     # Lords in the game's own campaign, once every mod's dates and launch-test confirmations are known: a look the app
     # holds back (old and data-changing, not confirmed since the last big update) makes no lord appear.

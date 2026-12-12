@@ -1482,6 +1482,22 @@
       "knownIssues+": [
         "Kariastat.pack replaces the game's whole unit table with a copy from an older game version: 525 of today's units are missing in it and changes other mods make to units are lost. Use one of the other versions (read from the pack, 2026-12-12)."
       ]
+    },
+    {
+      "id": "dc-cult-of-pleasure-mechanics-morathi-9-0-patch",
+      "relations+": [
+        {
+          "kind": "supersedes",
+          "target": {
+            "mod": "steam-2867500791"
+          },
+          "note": "The same mod, patched for game 9.0; the original stops the game",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3240401070"
+          }
+        }
+      ]
     }
   ]
 }

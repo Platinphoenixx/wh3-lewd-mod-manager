@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T11:26:53+00:00",
+  "generatedAt": "2026-12-12T11:49:50+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -8881,6 +8881,7 @@
       ],
       "updated": "2026-09-27",
       "changesData": true,
+      "confirmed": "2026-12-12",
       "makers": [
         "mrdustv"
       ],
@@ -9383,6 +9384,7 @@
         ]
       },
       "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
         "Some clipping; high polygon models, so the author advises against armies made only of this unit."
       ],
       "support": [
@@ -9396,6 +9398,7 @@
       ],
       "updated": "2024-11-22",
       "changesData": true,
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -11607,6 +11610,10 @@
       ],
       "updated": "2026-02-20",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -11875,7 +11882,7 @@
       "recommendedFor": "For any profile that wants an additional revealing support hero for every faction. New game required.",
       "updated": "2026-11-09",
       "changesData": true,
-      "confirmed": "2026-11-15",
+      "confirmed": "2026-12-12",
       "added": "2026-10-31"
     },
     {
@@ -14660,13 +14667,6 @@
       },
       "packs": [
         {
-          "file": "@heroes_cathay_pack_ru.pack",
-          "from": "download",
-          "exclusiveGroup": "cathay-ru",
-          "note": "Standalone hero bundle with Russian text",
-          "archive": "@heroes_cathay_pack_ru"
-        },
-        {
           "file": "@heroes_cathay_pack_ru_translation only.pack",
           "from": "download",
           "exclusiveGroup": "cathay-ru",
@@ -14679,6 +14679,14 @@
           "optional": true,
           "note": "Presumably the Russian text for ll-49648's all-in-one; not described on the page",
           "archive": "(X)_Cathay_ALL_XXX ru"
+        },
+        {
+          "file": "@heroes_cathay_pack_ru.pack",
+          "from": "download",
+          "exclusiveGroup": "cathay-ru",
+          "note": "Stops the game since 9.0. Standalone hero bundle with Russian text",
+          "archive": "@heroes_cathay_pack_ru",
+          "optional": true
         }
       ],
       "relations": [
@@ -14726,6 +14734,9 @@
       "recommendedFor": "For Russian-speaking players who want to use the Cathay heroes collection in Russian; the original hero mods are not needed for this.",
       "updated": "2026-09-02",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading @heroes_cathay_pack_ru.pack: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
       "added": "2026-10-31"
     },
     {
@@ -15303,6 +15314,10 @@
       },
       "updated": "2023-08-08",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -16070,6 +16085,10 @@
       ],
       "updated": "2022-12-11",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "makers": [
         "passingbyposts"
       ],
@@ -18556,7 +18575,19 @@
           "steamId": "3240401070"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "supersedes",
+          "target": {
+            "mod": "steam-2867500791"
+          },
+          "note": "The same mod, patched for game 9.0; the original stops the game",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3240401070"
+          }
+        }
+      ],
       "curation": {
         "lastChecked": "2026-12-12",
         "confidence": "medium"
@@ -18667,6 +18698,10 @@
       ],
       "updated": "2023-04-15",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -27955,6 +27990,7 @@
       ],
       "relations": [],
       "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
         "Dragging a formation too wide makes soldiers form a circle; shorten the drag."
       ],
       "status": "stable",
@@ -27981,6 +28017,7 @@
       ],
       "updated": "2023-11-24",
       "changesData": true,
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -32049,6 +32086,10 @@
       ],
       "updated": "2024-12-13",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-02"
     },
     {
@@ -32927,6 +32968,10 @@
       ],
       "updated": "2024-08-26",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -39887,6 +39932,7 @@
       ],
       "status": "wip",
       "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
         "After patch 9.0 hotfix files (MEGA, 2026-10-21) must be copied over the workshop folders 3754310516 and 3754311622",
         "Startup crash even with patch files for some users",
         "Shang-Yang Deep portal spawns inside a mountain",
@@ -39906,6 +39952,7 @@
         }
       ],
       "changesData": true,
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-10-31"
     },
     {
@@ -42341,6 +42388,7 @@
       ],
       "tier": "translation",
       "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
         "T-pose model at sea."
       ],
       "installNotes": [
@@ -42398,6 +42446,7 @@
       "recommendedFor": "For Chinese-speaking players who want to use Morathi: Corruption of a Handmaiden. Do not load in addition to the English original, but instead of it.",
       "updated": "2023-05-17",
       "changesData": true,
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-10-31"
     },
     {
@@ -43026,6 +43075,10 @@
       ],
       "updated": "2025-12-05",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-02"
     },
     {
@@ -50313,6 +50366,10 @@
       ],
       "updated": "2025-09-09",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -51380,6 +51437,7 @@
       ],
       "relations": [],
       "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
         "Clipping.",
         "Custom trait and skill tree unfinished."
       ],
@@ -51407,6 +51465,7 @@
       ],
       "updated": "2023-12-18",
       "changesData": true,
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-01"
     },
     {
@@ -54568,6 +54627,10 @@
       },
       "updated": "2026-04-09",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-02"
     },
     {
@@ -59198,6 +59261,10 @@
         ]
       },
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
+      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
       "added": "2026-11-02"
     },
     {
@@ -63870,6 +63937,9 @@
       "recommendedFor": "Only for profiles that use SFO and at the same time use Soil's Corrupted Units, the Corrupted Compendium, SEU's First Daughter/Last Shugengan or Corrupted Ascension. Not useful without SFO. Note: Corrupted Ascension is incompatible with Lazy's framework.",
       "updated": "2023-10-08",
       "changesData": true,
+      "knownIssues": [
+        "The game stops while loading soil_corrupted_units_0903_hotfixSFO.pack: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
+      ],
       "added": "2026-10-31"
     },
     {

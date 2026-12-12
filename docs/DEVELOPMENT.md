@@ -621,6 +621,9 @@ over all layers – fix texts there.
   content); `body_conflicts` in the build makes them `incompatible`, or a `loadOrder` rule when one order is fine, unless a curated
   relation names the two, and drops a pair once one of its mods is newer than the pack that was read. An `incompatible` with
   `whenPack` always gets a `condition`: without one the app takes it as holding for every pack of the mod.
+- `raw/old_tables.json`: packs whose table `land_units_to_unit_abilites_junctions` still has version 0 (from before game 9.0). Every
+  start with one stopped the game, no list that started had one (launch tests 2026-11 and 2026-12-12); `old_tables` in the build sets
+  `Mod.stopsGame` (or a known issue when only one of the mod's packs is affected) until the mod is newer than the tried pack.
 - A requirement that holds only for one of a mod's own packs ("Alarielle version") gets `Relation.whenPack`, derived from
   the condition text; the profile adds it only when that pack is loaded. `Relation.pack` names the pack a requirement
   needs of a mod with versions.
