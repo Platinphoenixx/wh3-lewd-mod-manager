@@ -1,14 +1,14 @@
 {
  "active": {
-  "month": 1278,
-  "today": 576,
-  "week": 1278,
+  "month": 1284,
+  "today": 591,
+  "week": 1284,
   "yesterday": 630
  },
  "app": {
-  "0.5.0": 128,
+  "0.5.0": 129,
   "0.5.4": 75,
-  "0.6.1": 56,
+  "0.6.1": 57,
   "0.6.4": 90,
   "0.7.1": 44,
   "0.8.0": 14,
@@ -39,13 +39,13 @@
   },
   {
    "day": "2026-12-12",
-   "players": 576
+   "players": 591
   }
  ],
  "day": "2026-12-12",
  "game": {
-  "9.0.5": 14,
-  "9.0.6": 319
+  "9.0.5": 13,
+  "9.0.6": 321
  },
  "gaps": [
   {
@@ -74,7 +74,7 @@
    "steamId": "2969242283"
   },
   {
-   "players": 57,
+   "players": 58,
    "presets": {
     "readman-miao-early": 2
    },
@@ -111,7 +111,7 @@
    "steamId": "2899955636"
   },
   {
-   "players": 45,
+   "players": 46,
    "presets": {},
    "steamId": "2845454582"
   },
@@ -144,15 +144,20 @@
   },
   {
    "players": 41,
+   "presets": {
+    "readman-alarielle-early": 2
+   },
+   "steamId": "2796990765"
+  },
+  {
+   "players": 41,
    "presets": {},
    "steamId": "3293001739"
   },
   {
    "players": 40,
-   "presets": {
-    "readman-alarielle-early": 2
-   },
-   "steamId": "2796990765"
+   "presets": {},
+   "steamId": "2987536840"
   },
   {
    "players": 40,
@@ -168,19 +173,14 @@
    "steamId": "2789844959"
   },
   {
-   "players": 39,
+   "players": 38,
    "presets": {},
-   "steamId": "2987536840"
+   "steamId": "3617889521"
   },
   {
    "players": 37,
    "presets": {},
    "steamId": "3174823302"
-  },
-  {
-   "players": 37,
-   "presets": {},
-   "steamId": "3617889521"
   },
   {
    "players": 36,
@@ -2226,6 +2226,11 @@
   {
    "players": 8,
    "presets": {},
+   "steamId": "3669850980"
+  },
+  {
+   "players": 8,
+   "presets": {},
    "steamId": "3702607541"
   },
   {
@@ -2634,11 +2639,6 @@
    "players": 7,
    "presets": {},
    "steamId": "3626461859"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "3669850980"
   },
   {
    "players": 7,
@@ -3442,6 +3442,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "2855397256"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "2855555529"
   },
   {
@@ -3683,6 +3688,11 @@
    "players": 5,
    "presets": {},
    "steamId": "3064276076"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3102981575"
   },
   {
    "players": 5,
@@ -4225,11 +4235,11 @@
   }
  ],
  "lang": {
-  "en": 425
+  "en": 427
  },
  "os": {
   "linux": 7,
-  "win": 419
+  "win": 421
  },
  "played": {
   "mods": {
