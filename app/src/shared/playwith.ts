@@ -92,8 +92,9 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
   ])].filter(Boolean)
   const about = (s: Subject) => s.characters.some((c) => characters.some((x) => sameCharacter(c, x)))
   // It does not start when it or something it needs stops the game.
-  const blockedBy = mod.stopsGame ? mod : [...missingDependencies(index, [key], new Set()).keys()]
-    .map((k) => (k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined)).find((m) => m?.stopsGame)
+  // A mod the app can repair for 9.0 is offered like any other: ▶ Play repairs it.
+  const blockedBy = mod.stopsGame && !mod.repair ? mod : [...missingDependencies(index, [key], new Set()).keys()]
+    .map((k) => (k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined)).find((m) => m?.stopsGame && !m.repair)
   const gone = unobtainable(mod) ? [mod] : goneNeeds(index, mod)
   const blocked = blockedBy ? 'stops-game' as const : gone.length ? 'gone' as const : ['superseded', 'abandoned'].includes(mod.status ?? '') ? 'outdated' as const : undefined
 

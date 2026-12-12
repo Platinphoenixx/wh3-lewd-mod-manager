@@ -401,6 +401,9 @@
   "{n} mod only you have.": [
    "Friends.tsx"
   ],
+  "{n} mod stops the game since 9.0": [
+   "Repair.tsx"
+  ],
   "{n} mod to get": [
    "InstallPanel.tsx"
   ],
@@ -456,6 +459,9 @@
   ],
   "{n} mods only you have.": [
    "Friends.tsx"
+  ],
+  "{n} mods stop the game since 9.0": [
+   "Repair.tsx"
   ],
   "{n} mods that fit {name}.": [
    "Suggestions.tsx"
@@ -1328,12 +1334,16 @@
    "Stats.tsx",
    "shared/feed.ts"
   ],
+  "can be repaired": [
+   "Repair.tsx"
+  ],
   "Cancel": [
    "Author.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
    "FlagDialog.tsx",
    "Hints.tsx",
+   "Repair.tsx",
    "ReviewView.tsx",
    "ShareDialog.tsx"
   ],
@@ -2417,6 +2427,12 @@
   "Has": [
    "ProfileEditor.tsx"
   ],
+  "has more faults": [
+   "Repair.tsx"
+  ],
+  "has more faults: will be switched off": [
+   "Repair.tsx"
+  ],
   "Has not taken your last change over yet": [
    "Friends.tsx"
   ],
@@ -2695,6 +2711,12 @@
   ],
   "Installed packs: {list}": [
    "ModDetail.tsx"
+  ],
+  "Installed, does not start since 9.0": [
+   "ProfileEditor.tsx"
+  ],
+  "Installed, repaired for 9.0": [
+   "ProfileEditor.tsx"
   ],
   "Installing…": [
    "App.tsx"
@@ -3822,6 +3844,9 @@
   "Not translated": [
    "Translate.tsx"
   ],
+  "Not tried with this mod yet.": [
+   "PlayWith.tsx"
+  ],
   "Not visible with {mod}": [
    "PlayView.tsx"
   ],
@@ -3953,6 +3978,16 @@
    "Hints.tsx"
   ],
   "one of its {n} packs": [
+   "ProfileEditor.tsx"
+  ],
+  "One of its data tables has the old format, and more is wrong with it. It needs an update by its author.": [
+   "ProfileEditor.tsx"
+  ],
+  "One of its data tables has the old format. Once it is installed, ▶ Play repairs it from your own copy.": [
+   "PlayWith.tsx"
+  ],
+  "One of its data tables has the old format. The app can write it again from your own copy.": [
+   "PlayWith.tsx",
    "ProfileEditor.tsx"
   ],
   "One window works through the list with your LoversLab account. Off: one window per mod, you click the download.": [
@@ -4270,7 +4305,8 @@
   ],
   "Play anyway": [
    "Friends.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Repair.tsx"
   ],
   "Play as": [
    "ModDetail.tsx"
@@ -4564,6 +4600,26 @@
   ],
   "Renamed or added pack files? Change them under Edit → Packs.": [
    "Author.tsx"
+  ],
+  "Repair and play": [
+   "Repair.tsx"
+  ],
+  "Repair for 9.0": [
+   "PlayWith.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Repair it": [
+   "PlayWith.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Repair it and play": [
+   "ProfileEditor.tsx"
+  ],
+  "repaired for 9.0": [
+   "ProfileEditor.tsx"
+  ],
+  "Repaired for 9.0": [
+   "PlayWith.tsx"
   ],
   "replaced by another": [
    "Author.tsx"
@@ -5258,6 +5314,9 @@
   "Switch all off": [
    "ProfileEditor.tsx"
   ],
+  "Switch all off and play": [
+   "Repair.tsx"
+  ],
   "Switch all on": [
    "ProfileEditor.tsx"
   ],
@@ -5268,7 +5327,8 @@
    "ProfileEditor.tsx"
   ],
   "Switch it off and play": [
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Repair.tsx"
   ],
   "Switch it off and play again": [
    "App.tsx"
@@ -5363,8 +5423,15 @@
   "the {army} army's look": [
    "shared/playwith.ts"
   ],
+  "The app can repair it: ▶ Play asks before the game starts.": [
+   "shared/check.ts"
+  ],
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": [
    "Author.tsx"
+  ],
+  "The app had repaired it for 9.0, but it has more faults.": [
+   "App.tsx",
+   "ProfileEditor.tsx"
   ],
   "The app has {n} text.": [
    "Translate.tsx"
@@ -5429,8 +5496,17 @@
   "the community favourite": [
    "PlayWith.tsx"
   ],
+  "The data still has the old format.": [
+   "Repair.tsx"
+  ],
   "the game does not start with it": [
    "shared/fit.ts"
+  ],
+  "The game does not start with it since 9.0.": [
+   "ProfileEditor.tsx"
+  ],
+  "The game does not start with it since 9.0. The app can repair it.": [
+   "PlayWith.tsx"
   ],
   "The game does not start with it since the last big game update.": [
    "PlayWith.tsx"
@@ -5492,6 +5568,10 @@
   ],
   "The relay does not have this translation (any more).": [
    "ReviewView.tsx"
+  ],
+  "The repair goes away by itself once its author updates the mod.": [
+   "PlayWith.tsx",
+   "ProfileEditor.tsx"
   ],
   "The rule stays, with a new reason.": [
    "ReviewView.tsx"
@@ -5676,6 +5756,9 @@
    "Author.tsx",
    "Hints.tsx",
    "shared/gamesettings.ts"
+  ],
+  "Undo the repair": [
+   "ProfileEditor.tsx"
   ],
   "Unit Detail": [
    "Author.tsx",

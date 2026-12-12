@@ -31,7 +31,7 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
     return on ? { state: 'in', text: say('already in this profile'), canAdd: false, adds: [] }
       : { state: 'off', text: say('in this profile, switched off'), canAdd: true, adds: [] }
   }
-  if (mod?.stopsGame) return { state: 'stops', text: say('the game does not start with it'), canAdd: false, adds: [] }
+  if (mod?.stopsGame && !mod.repair) return { state: 'stops', text: say('the game does not start with it'), canAdd: false, adds: [] }
   if (mod && unobtainable(mod)) return { state: 'gone', text: say('nobody can get it any more ({why})', { why: goneWhy(mod) }), canAdd: false, adds: [] }
   const gone = mod ? goneNeeds(index, mod) : []
   if (gone.length) return { state: 'gone', text: say('needs {mods}, which nobody can get any more ({why})', { mods: goneNames(gone), why: goneWhy(gone[0]) }), canAdd: false, adds: [] }

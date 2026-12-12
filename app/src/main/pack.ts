@@ -178,6 +178,33 @@ export async function readPackFile(packPath: string, filePath: string): Promise<
   }
 }
 
+/** The files of a pack `want` picks, unpacked (data null when it is compressed in a way this reader does not know). */
+export async function readPackFiles(packPath: string, want: (path: string) => boolean): Promise<{ path: string; data: Buffer | null }[]> {
+  const fh = await open(packPath, 'r')
+  try {
+    const head = Buffer.alloc(48)
+    await fh.read(head, 0, 48, 0)
+    const flags = head.readUInt32LE(4)
+    const total = 28 + (flags & HAS_EXTENDED_HEADER ? 20 : 0) + head.readUInt32LE(12) + head.readUInt32LE(20)
+    const buf = Buffer.alloc(total)
+    await fh.read(buf, 0, total, 0)
+    const { index, dataStart } = parsePackIndex(buf)
+    const out: { path: string; data: Buffer | null }[] = []
+    let offset = dataStart
+    for (const f of index.files) {
+      if (want(f.path)) {
+        const data = Buffer.alloc(f.size)
+        await fh.read(data, 0, f.size, offset)
+        out.push({ path: f.path, data: !f.compressed ? data : data.readUInt32BE(4) === 0x28b52ffd ? zstdDecompressSync(data.subarray(4)) : null })
+      }
+      offset += f.size
+    }
+    return out
+  } finally {
+    await fh.close()
+  }
+}
+
 export async function readPackIndex(path: string): Promise<PackIndex> {
   const fh = await open(path, 'r')
   try {

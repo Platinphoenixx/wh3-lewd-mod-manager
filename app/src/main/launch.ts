@@ -7,6 +7,7 @@ import { buildModList, MOD_LIST_FILE } from '@shared/launch'
 import { wineDrivePath } from '@shared/proton'
 import { WH3_APP_ID } from './game'
 import { protonFor } from './proton'
+import { withRepairs } from './repair'
 
 export interface LaunchResult {
   ok: boolean
@@ -27,7 +28,13 @@ async function logLaunch(text: string): Promise<void> {
 export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, onExit?: (ranMs: number, code: number | null) => void): Promise<LaunchResult> {
   if (!scan.gamePath) return { ok: false, message: 'The game folder was not found. Choose it in Settings.' }
   const byPath = new Map(scan.packs.map((p) => [p.path, p]))
-  const packs = packPaths.map((p) => byPath.get(p)).filter((p) => !!p)
+  let packs = packPaths.map((p) => byPath.get(p)).filter((p) => !!p)
+  const mods = packs.length
+  try {
+    packs = await withRepairs(packs, scan.gamePath) // mods from before 9.0 the player had repaired
+  } catch (e) {
+    return { ok: false, message: `A repair could not be written: ${(e as Error).message}` }
+  }
   const linux = process.platform !== 'win32'
   const modListPath = join(scan.gamePath, MOD_LIST_FILE)
   try {
@@ -57,7 +64,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     if (process.env.APPDIR && env.LD_LIBRARY_PATH?.includes(process.env.APPDIR)) delete env.LD_LIBRARY_PATH
     via = ` with ${p.proton}`
   }
-  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${packs.length} mods)`)
+  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${mods} mods${packs.length > mods ? `, ${packs.length - mods} repaired` : ''})`)
   const child = spawn(command, commandArgs, { cwd: scan.gamePath, detached: true, stdio: 'ignore', env })
   const started = await new Promise<string | null>((resolve) => {
     child.once('error', (e) => resolve(e.message))
@@ -75,5 +82,5 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     onExit?.(Date.now() - t0, code)
   })
   child.unref()
-  return { ok: true, message: `Started with ${packs.length} mods${via}.`, modListPath }
+  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath }
 }

@@ -5,6 +5,8 @@
  * (mocks/e1_crash_card.png, e2_crash_list.png).
  */
 
+import { repairedName } from './repair'
+
 export interface DbStop {
   /** When the game wrote its report (ms). */
   at: number
@@ -35,11 +37,12 @@ export function parseBadModsReport(text: string, at: number): DbStop | null {
 /** The table's name as the game's tools show it (without "_tables"). */
 export const tableLabel = (table?: string): string | undefined => table?.replace(/_tables$/i, '')
 
+// A stop on the app's own repair of a pack is a stop on that pack.
 const fileName = (p: string) => p.replace(/^.*[\\/]/, '').toLowerCase()
 
 /** The started entry a stop belongs to: the one that started the pack the game named (else one it listed as bad). */
 export function culpritOf<E extends { key: string; paths: string[] }>(stop: DbStop, entries: E[]): E | undefined {
-  for (const name of [stop.pack, ...stop.badMods].filter((n): n is string => !!n).map((n) => n.toLowerCase())) {
+  for (const name of [stop.pack, ...stop.badMods].filter((n): n is string => !!n).map((n) => repairedName(n).toLowerCase())) {
     const e = entries.find((x) => x.paths.some((p) => fileName(p) === name))
     if (e) return e
   }
@@ -55,6 +58,8 @@ export interface DbStopMark extends DbStop {
   key?: string
   name?: string
   added?: boolean
+  /** The app had repaired the pack (main/repair.ts), and the game still stopped on it. */
+  repaired?: boolean
   /** Set by the message card's "Switch it off and play again": the profile does it once it is open. */
   act?: 'off-play'
 }

@@ -364,6 +364,8 @@ export interface Mod {
   suggestOnly?: string;
   /** The game does not start with it (the catalog's own launch test, manual.json "noTemplate"); it is never suggested. */
   stopsGame?: string;
+  /** It stops the game only for a table in the format from before game 9.0, and it started in the launch test once the app had written that table again (raw/old_tables.json). */
+  repair?: boolean;
   /** Newest date any of its sources gives (YYYY-MM-DD; a Discord post by its message id). Set by the build. */
   updated?: string;
   /** It changes game data (database tables or scripts), from the pack analyses or its kind. Set by the build. */

@@ -139,6 +139,7 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
           </div>
           {creator && <div className="play-by">{t('by')} <CreatorLink name={creator.name} /> <SupportButton c={creator} /></div>}
           <p className="play-lead">{mod.summary}</p>
+          {!pw.blocked && mod.stopsGame && mod.repair && <RepairBox mod={mod} tested />}
           {answer && <div className={`play-answer${usable.length ? ' ok' : ' warn'}`}>{answer}</div>}
           {!pw.blocked && pw.options.some((o) => o.how === 'add' && !o.conflicts.length) && !subjectsBy('in') && (
             <div className="small muted">{t("It loads above the setup's mods of the same kind, so it shows in the game.")}</div>
@@ -177,6 +178,36 @@ export function PlayWithPage({ modId, facts, onBack, onStart, onOpen }: {
   )
 }
 
+/**
+ * A mod from before game 9.0 whose old table the app can write again (mocks/r1_mod_page.png): the launch test says it helps
+ * (`tested`), or the player's own copy has that table and nothing else the app knows to stop the game.
+ */
+function RepairBox({ mod, tested }: { mod: Mod; tested?: boolean }) {
+  const data = useData()
+  const names = new Set(mod.packs.map((p) => p.file.toLowerCase()))
+  const here = (data.scan?.packs ?? []).filter((p) => p.old && names.has(p.file.toLowerCase()) && (p.source === 'data' || mod.packs.some((x) => x.steamId === p.steamId)))
+  const open = here.filter((p) => !p.repaired && p.old === 'repairable')
+  const done = here.length > 0 && here.every((p) => p.repaired)
+  if (!tested && !open.length && !done) return null
+  if (here.some((p) => p.old === 'broken')) return null
+  return (
+    <>
+      {tested && !done && <div className="play-answer warn">{t('The game does not start with it since 9.0. The app can repair it.')}</div>}
+      <div className={`play-fix repair${done ? ' found' : ''}`}>
+        {done ? <><b>{t('Repaired for 9.0')}</b> {t('The repair goes away by itself once its author updates the mod.')}</> : (
+          <>
+            <b>{t('Repair for 9.0')}</b>
+            <span>{open.length
+              ? `${t('One of its data tables has the old format. The app can write it again from your own copy.')}${tested ? '' : ` ${t('Not tried with this mod yet.')}`}`
+              : t('One of its data tables has the old format. Once it is installed, ▶ Play repairs it from your own copy.')}</span>
+            {open.length > 0 && <button className="primary" onClick={() => void window.api.repairPacks(open.map((p) => p.path), true).then(() => data.rescan())}>{t('Repair it')}</button>}
+          </>
+        )}
+      </div>
+    </>
+  )
+}
+
 /** The game does not start with the mod as published: why, the fixes players shared, and a way to share one. */
 function Blocked({ mod, onUseFix, withFixFor }: { mod: Mod; onUseFix(f: CommunityFix): void; withFixFor?: string }) {
   const data = useData()
@@ -185,6 +216,7 @@ function Blocked({ mod, onUseFix, withFixFor }: { mod: Mod; onUseFix(f: Communit
     <>
       <div className="play-answer warn">{fixes.length ? t('The published version does not start since the last big game update. Players found a fix.') : t('The game does not start with it since the last big game update.')}</div>
       <p className="small muted">{mod.stopsGame}</p>
+      <RepairBox mod={mod} />
       {fixes.map((f) => (
         <div key={f.id} className="play-fix found">
           <b>{t('Fix from the community')}</b> · {t('shared {date}', { date: f.date })}{f.far ? ` · ${f.far.toLowerCase()}` : ''}{f.game ? ' · ' + t('game {v}', { v: f.game }) : ''} · {t('checked by a maintainer')}

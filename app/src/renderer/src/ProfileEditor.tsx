@@ -13,6 +13,8 @@ import { playNow, PLAY_NOW_EVENT } from './playnow'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
+import { RepairDialog } from './Repair'
+import { oldMods } from '@shared/repair'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
@@ -634,6 +636,33 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     () => (data.scan ? staleFor(data.index, data.scan.packs, order.map((o) => o.key), launch.packs.map((p) => p.file)) : []),
     [data.scan, data.index, order, launch]
   )
+  // Mods from before game 9.0 the game stops on (main/repair.ts): ▶ Play asks, the load order shows and repairs them.
+  const keyOfLoaded = useMemo(() => new Map(order.flatMap((o) => o.paths.map((p) => [p, o.key] as const))), [order])
+  const oldHere = useMemo(
+    () => oldMods(launch.packs, (p) => keyOfLoaded.get(p.path), (k) => order.find((o) => o.key === k)?.name ?? nameOf(data.catalog, data.index, k)),
+    [launch, keyOfLoaded, order, data.catalog, data.index]
+  )
+  const oldOf = (key: string) => oldHere.find((m) => m.key === key)
+  const repairedOf = (key: string) => launch.packs.filter((p) => p.repaired && keyOfLoaded.get(p.path) === key)
+  const [askOld, setAskOld] = useState(false)
+  const skipOld = useRef(false) // this start was asked about already
+  const repair = async (packs: InstalledPack[], on: boolean) => {
+    await window.api.repairPacks(packs.map((p) => p.path), on)
+    data.rescan()
+  }
+  const repairAndPlay = async () => {
+    setAskOld(false)
+    await repair(oldHere.filter((m) => m.state === 'repairable').flatMap((m) => m.packs), true)
+    offAndStart(oldHere.filter((m) => m.state === 'broken').map((m) => m.key))
+  }
+  // Switches these off (with what needs them) and starts once the list is without them.
+  const offAndStart = (keys: string[]) => {
+    setAskOld(false)
+    skipOld.current = true
+    if (!keys.length) { void play(); return }
+    switchKeys([...new Set(keys.flatMap((k) => [k, ...dependentsOf(data.index, loadedKeys, k)]))], false)
+    setPlayAfterOff(keys)
+  }
   const moveStale = async (paths: string[], andPlay: boolean) => {
     const r = await window.api.backupPacks(paths)
     data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : tr('Nothing was moved.') })
@@ -656,6 +685,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       })
       return
     }
+    if (oldHere.length && !skipOld.current) {
+      // A friend plays exactly the host's list, so there is nothing to ask: what can be repaired is.
+      if (!friendReady) { setAskOld(true); return }
+      await window.api.repairPacks(oldHere.filter((m) => m.state === 'repairable').flatMap((m) => m.packs.map((p) => p.path)), true)
+    }
+    skipOld.current = false
     if (notReady.length && !friendReady) {
       const list = notReady.slice(0, 15).join('\n')
       const more = notReady.length > 15 ? `\n${tr('…and {n} more', { n: notReady.length - 15 })}` : ''
@@ -708,15 +743,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // a banner over the load order and the mod's row marked while it is still on (mocks/e2_crash_list.png).
   const dbStop = useDbStop(profile.id)
   const stopOn = !!dbStop && (!dbStop.key || isOn(dbStop.key))
-  const [playAfterOff, setPlayAfterOff] = useState<string | null>(null)
+  const stopOld = dbStop?.key ? oldOf(dbStop.key) : undefined
+  const [playAfterOff, setPlayAfterOff] = useState<string[] | null>(null)
   const [stopReported, setStopReported] = useState(false)
   const offAndPlay = (key: string) => {
     switchKeys([key, ...dependentsOf(data.index, loadedKeys, key)], false)
-    setPlayAfterOff(key)
+    setPlayAfterOff([key])
   }
   // Plays once the profile without it is in place.
   useEffect(() => {
-    if (playAfterOff && !loadedKeys.includes(playAfterOff)) {
+    if (playAfterOff && !playAfterOff.some((k) => loadedKeys.includes(k))) {
       setPlayAfterOff(null)
       void play()
     }
@@ -829,6 +865,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
       {hostOpen && <HostDialog profile={profile} list={hostList} reading={hostHashes.pending} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
+      {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
       {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => setFriendPlaying(false)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
       {!locked && <PlaysetChanged profile={profile} onChange={onChange} />}
@@ -990,7 +1027,9 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 <p>
                   {tr('The game named')} <b>{dbStop.pack}</b>{dbStop.name ? <> {tr('from “{name}”', { name: dbStop.name })}</> : <> ({tr('not a mod of this playset')})</>}.
                   {dbStop.added ? ` ${tr('You switched it on after the last start that worked.')}` : ''}{' '}
-                  {tr('Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.')}
+                  {dbStop.repaired ? tr('The app had repaired it for 9.0, but it has more faults.')
+                    : stopOld?.state === 'repairable' ? tr('One of its data tables has the old format. The app can write it again from your own copy.')
+                    : tr('Often the pack is broken for this game version, or it needs a mod that is missing or in the wrong place.')}
                 </p>
               )}
               <p className="small muted">
@@ -998,7 +1037,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
               </p>
               <div className="stop-actions">
                 {stopStale && <button className="primary" onClick={() => { clearDbStop(profile.id); void moveStale([stopStale.pack.path], true) }}>{tr('Move it to a backup folder and play')}</button>}
-                {!stopStale && dbStop.key && !locked && <button className="primary" onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
+                {!stopStale && stopOld?.state === 'repairable' && !locked && <button className="primary" onClick={() => void repair(stopOld.packs, true).then(() => { skipOld.current = true; void play() })}>{tr('Repair it and play')}</button>}
+                {!stopStale && dbStop.key && !locked && <button className={stopOld?.state === 'repairable' ? undefined : 'primary'} onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
                 <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? tr('Reported. Thank you!') : tr('Report it to the catalog')}</button>
                 <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? tr('Keep it on') : tr('Hide this')}</button>
               </div>
@@ -1084,7 +1124,16 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                       {on && stopOn && dbStop?.key === o.key && (
                         <div className="small stop-line">✕ {tr('The game stopped on {pack} at your last start ({when})', { pack: dbStop.pack ?? '', when: stopWhen })}</div>
                       )}
-                      {stale.has(o.key) && (
+                      {on && oldOf(o.key) && (
+                        <div className="small warn-text">
+                          {tr('The game does not start with it since 9.0.')}{' '}
+                          {oldOf(o.key)!.state === 'repairable'
+                            ? !locked && <button className="link" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{tr('Repair it')}</button>
+                            : !locked && <button className="link" onClick={() => switchOne(o.key)}>{tr('Switch it off')}</button>}
+                        </div>
+                      )}
+                      {on && repairedOf(o.key).length > 0 && <div className="small muted">{repairedOf(o.key).map((p) => p.file).join(', ')} · {tr('repaired for 9.0')}</div>}
+                      {stale.has(o.key) && !oldOf(o.key) && !repairedOf(o.key).length && (
                         <div className="small warn-text">
                           {tr('Changes game data and is older than the last major game update.')}{' '}
                           {major && o.key.startsWith('mod:') && (() => {
@@ -1161,8 +1210,22 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   })() : o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                   {needs.length > 0 && <><span>{tr('Needed by')}</span><span>{needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</span></>}
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
-                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
+                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
+                {on && !locked && oldOf(o.key) && (
+                  <div className="side-repair">
+                    <p className="small muted">{oldOf(o.key)!.state === 'repairable'
+                      ? tr('One of its data tables has the old format. The app can write it again from your own copy.')
+                      : tr('One of its data tables has the old format, and more is wrong with it. It needs an update by its author.')}</p>
+                    {oldOf(o.key)!.state === 'repairable' && <button className="primary" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{tr('Repair for 9.0')}</button>}
+                  </div>
+                )}
+                {on && !locked && repairedOf(o.key).length > 0 && (
+                  <div className="side-repair">
+                    <p className="small muted">{tr('The repair goes away by itself once its author updates the mod.')}</p>
+                    <button className="btn" onClick={() => void repair(repairedOf(o.key), false)}>{tr('Undo the repair')}</button>
+                  </div>
+                )}
                 <div className="btns">
                   {movedNow.includes(o.key) && <button className="btn" title={tr('Back to the place the app recommends')} onClick={() => putBack(o.key)}>↺ {tr('Put back')}</button>}
                   {!locked && <button className="btn" onClick={() => switchOne(o.key)}>{on ? tr('Switch off') : tr('Switch on')}</button>}

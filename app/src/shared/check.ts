@@ -186,7 +186,7 @@ export function checkProfile(
     if (m.stopsGame && !profile.fixes?.[m.id]) {
       points.push(point({
         rule: `stops|${key}`, kind: 'stops', title: plain(m.name),
-        why: joined(plain(sentence(m.stopsGame)), said(mark('If yours runs, you may have a fix; sharing it helps everyone.'))),
+        why: joined(plain(sentence(m.stopsGame)), m.repair ? said(mark('The app can repair it: ▶ Play asks before the game starts.')) : said(mark('If yours runs, you may have a fix; sharing it helps everyone.'))),
         source: said(mark('The catalog’s launch test')), keys: [key],
         actions: [{ type: 'fix', key, label: say('Share the fix you use…') }]
       }))

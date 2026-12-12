@@ -32,6 +32,7 @@ import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
 import { subscribeWorkshop, workshopDetails } from './steam'
 import { markCopies, packHashes } from './packHash'
+import { markOldPacks, repairFailed, setRepair } from './repair'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -109,6 +110,7 @@ let lastScan: GameScan | null = null
 const currentScan = async () => {
   const scan = await scanGame((await getSettings()).gamePath, await readJson<InstalledRecord[]>('installed.json', []))
   await markCopies(scan.packs).catch(() => {}) // "x - Kopie.pack" next to x.pack: the hashes say whether it is the same file
+  await markOldPacks(scan.packs, scan.dataPath).catch(() => {}) // mods from before 9.0 the game stops on
   return (lastScan = scan)
 }
 ipcMain.handle('install:file', async (e, modId?: string, fix?: string) => {
@@ -183,6 +185,9 @@ ipcMain.handle('install:backup', async (_e, paths: string[]) => {
   const dataPacks = new Set(scan.packs.filter((p) => p.source === 'data').map((p) => p.path))
   return scan.dataPath ? backupPacks(paths.filter((p) => dataPacks.has(p)), scan.dataPath) : { moved: [], folder: '' }
 })
+const scanned = async (paths: string[]) => (lastScan ?? (await currentScan())).packs.filter((p) => paths.includes(p.path))
+ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean) => setRepair((await scanned(paths)).filter((p) => p.old), on))
+ipcMain.handle('repair:failed', async (_e, paths: string[]) => repairFailed((await scanned(paths)).filter((p) => p.repaired)))
 ipcMain.handle('steam:subscribe', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender))
 // Play with friends: hashes of installed packs only (the last scan's), never of other files.
 ipcMain.handle('packs:hash', async (_e, paths: string[]) => {

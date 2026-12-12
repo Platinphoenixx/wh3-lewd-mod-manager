@@ -25,6 +25,23 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.8.0
+
+**WH3 Lewd Mod Manager 0.8.0 – old mods start again. 18+ only.**
+
+- *Repair for 9.0*: many mods from before game 9.0 stop the game while it loads, because one of their data tables still has
+  the old format. The app now finds them, writes that table again from your own copy and loads it above the mod. The mod's
+  file stays as it is, and the repair goes away by itself once its author updates the mod. It helped 13 of the 20 mods tried
+  (they reach the main menu again, for example Formations 3); try a repaired mod in a new campaign first.
+- ▶ Play asks before the game starts when such a mod is in your list: repair it, switch it off, or play anyway. If a repair
+  was not enough, the app says so and offers to switch the mod off.
+- The load order names mods the game does not start with, also ones the catalog does not know.
+- The catalog now knows 98 pairs of mods whose units break together (bodies from one mod, animations from the other), for
+  example minotaurs with Community Beastmen and Total Warmaidens III.
+
+Bugfixes:
+- A pack named like a copy ("x - Copy.pack", "x (1).pack") counts as the mod it is a copy of.
+
 ## Notes for 0.7.1
 
 **WH3 Lewd Mod Manager 0.7.1 – a friend's playset stays theirs. 18+ only.**

@@ -372,6 +372,8 @@ def old_tables(mods):
             m["knownIssues"] = [why] + (m.get("knownIssues") or [])
         if not part:
             m.setdefault("stopsGame", why)
+            if r.get("repaired"):  # it started once the app had written the table again (app: main/repair.ts)
+                m["repair"] = True
         elif others:  # the first of a pick-one group is the one the app takes
             m["packs"].remove(p)
             m["packs"].append({**p, "optional": True, "note": "Stops the game since 9.0. " + (p.get("note") or "")})
@@ -815,6 +817,7 @@ def apply_rule_flags(mods: dict, presets: list) -> dict:
                     order_rule[side] = [t for t in order_rule.get(side) or [] if key_of(t) != other]
         elif kind == "stops" and (m := mod_of(keys[0])):
             m.pop("stopsGame", None)
+            m.pop("repair", None)
         elif kind == "looks" and len(keys) == 2 and (m := mod_of(keys[0])):
             m["stageLooks"] = [x for x in m.get("stageLooks") or [] if x["character"] != keys[1]]
         elif kind == "avoid" and len(keys) == 2:

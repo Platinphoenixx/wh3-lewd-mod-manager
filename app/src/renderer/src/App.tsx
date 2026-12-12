@@ -24,6 +24,7 @@ import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { markFor } from '@shared/dbstop'
+import { repairedName } from '@shared/repair'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
@@ -319,7 +320,10 @@ export function App() {
       return
     }
     saveLastStart(profileId, { at: startedAt, menu: false })
-    const mark = markFor(dbStop, profileId, snap.entries, lastGoodStart(profileId))
+    // A pack the app had repaired and the game still stopped on has more faults: no more repair for this version of it.
+    const repaired = gameRef.current.scan?.packs.filter((p) => p.repaired && dbStop.pack && p.file.toLowerCase() === repairedName(dbStop.pack).toLowerCase()) ?? []
+    if (repaired.length) void window.api.repairFailed(repaired.map((p) => p.path)).then(rescan)
+    const mark = { ...markFor(dbStop, profileId, snap.entries, lastGoodStart(profileId)), ...(repaired.length ? { repaired: true } : {}) }
     saveDbStop(mark)
     const show = () => openProfile({ profile: profileId }, 'order')
     // The pack the game named is an old copy in the data folder (Gorak: the LoversLab Compendium next to the Workshop
@@ -366,7 +370,7 @@ export function App() {
           {mark.name
             ? t('Its database check failed on {pack} (“{mod}”) in {playset}.', { pack: dbStop.pack ?? '', mod: mark.name, playset: snap.profile.name })
             : t('Its database check failed on {pack}, a pack that is not in “{playset}”.', { pack: dbStop.pack ?? '', playset: snap.profile.name })}
-          {mark.added ? ` ${t('You switched it on after the last start that worked.')}` : ''}
+          {mark.repaired ? ` ${t('The app had repaired it for 9.0, but it has more faults.')}` : mark.added ? ` ${t('You switched it on after the last start that worked.')}` : ''}
         </>
       ),
       actions: mark.key

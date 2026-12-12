@@ -26,6 +26,12 @@ export interface InstalledPack {
    */
   copyOf?: string
   notCopy?: boolean
+  /**
+   * Stops the game since 9.0 with a data table in the old format (main/repair.ts): "repairable", or "broken" when more is
+   * wrong with it. `repaired`: the player had it repaired, the app loads the new table right above it.
+   */
+  old?: 'repairable' | 'broken'
+  repaired?: boolean
   path: string
   size: number
   mtime: number
@@ -343,6 +349,10 @@ export interface Api {
   installFromNexus(url: string, modId?: string, hints?: FileHint[]): Promise<InstallResult>
   /** Moves data-folder packs into a dated backup folder. */
   backupPacks(paths: string[]): Promise<{ moved: string[]; folder: string }>
+  /** Repairs these packs' old table at every start from now on (`on`), or loads them as they are again; the app scans again after it. */
+  repairPacks(paths: string[], on: boolean): Promise<void>
+  /** The game stopped on these packs although they were repaired: no more repair for this version of them. */
+  repairFailed(paths: string[]): Promise<void>
   /** Subscribes to Workshop items via Steam and waits for their downloads. */
   subscribeWorkshop(ids: string[]): Promise<{ ok: boolean; message?: string; results: { id: string; status: string; error?: string }[] }>
   /** Unsubscribes from Workshop items and subscribes again, so Steam downloads them afresh (an old copy that stays). */

@@ -186,6 +186,17 @@ community contributions. App UI and catalog texts are English.
     page and size cards), broken downloads (mod page), Community → The app in numbers (and, for maintainers, broken downloads
     and missing Workshop items). Fair share: with statistics off nothing is sent (not even `/use`) and these numbers, "N
     players use it" included, show a lock with "Turn on"; turning off asks first and says so.
+  - Repair for 9.0 (`src/main/repair.ts`, `src/shared/repair.ts`, `renderer/src/Repair.tsx`, tested; mocks/r1–r4): game 9.0 gave the
+    table `land_units_to_unit_abilites_junctions` a third column; a mod that still has version 0 stops every start. Each scan marks such
+    packs (`InstalledPack.old`, looked at once per file, userData/old-tables.json; only when the installed game's own table is
+    version 1) – any installed pack, known to the catalog or not. The player has them repaired (`repairs.json`, for exactly that
+    file: an update of the mod ends it): before each start `withRepairs` writes the same rows as version 1 (culture `*`) from the
+    player's own file into `<game>/wh3lmm_repairs/wh3lmm_repair_<pack>`, loaded right above the mod under the same table file names;
+    the same tables give the same bytes, so friends have the same pack. A pack that also has
+    `cdir_military_generator_unit_qualities` version 1 counts as "broken" (no repaired one started). ▶ Play asks first (`RepairDialog`;
+    a friend's locked playset repairs without asking); a stop on a repaired pack (`DbStopMark.repaired`) marks it failed, so the repair
+    is not offered again. `Mod.repair` (the launch test says it helps) lets Play with a mod and "Add to playset" offer the mod;
+    suggestions and Play's sizes still leave it out.
   - Database stops (`src/shared/dbstop.ts`, tested; mocks/e1_crash_card.png, e2_crash_list.png): when a game the app started stops
     while loading its database, the game writes `crash_report/bad_mods_report.txt` (pack, table, entry); main reads it with
     `game:exited` when it was written during this start (`WH3LMM_CRASH_DIR` for tests). App.tsx names the profile's mod that
@@ -623,7 +634,8 @@ over all layers – fix texts there.
   `whenPack` always gets a `condition`: without one the app takes it as holding for every pack of the mod.
 - `raw/old_tables.json`: packs whose table `land_units_to_unit_abilites_junctions` still has version 0 (from before game 9.0). Every
   start with one stopped the game, no list that started had one (launch tests 2026-11 and 2026-12-12); `old_tables` in the build sets
-  `Mod.stopsGame` (or a known issue when only one of the mod's packs is affected) until the mod is newer than the tried pack.
+  `Mod.stopsGame` (or a known issue when only one of the mod's packs is affected) until the mod is newer than the tried pack;
+  `repaired` there (it started once the app had written the table again) sets `Mod.repair`.
 - A requirement that holds only for one of a mod's own packs ("Alarielle version") gets `Relation.whenPack`, derived from
   the condition text; the profile adds it only when that pack is loaded. `Relation.pack` names the pack a requirement
   needs of a mod with versions.

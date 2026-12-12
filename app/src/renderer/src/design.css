@@ -1058,3 +1058,19 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 :root[data-theme="exalted"] .feat-arrow { transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
 :root[data-theme="exalted"] .feat-arrow.prev:hover { transform: translate(-2px, -50%); box-shadow: inset 0 0 0 1px rgba(226, 189, 98, .7); }
 :root[data-theme="exalted"] .feat-arrow.next:hover { transform: translate(2px, -50%); box-shadow: inset 0 0 0 1px rgba(226, 189, 98, .7); }
+
+/* Mods from before game 9.0 (mocks/r1–r4): the question before ▶ Play and the repair in the load order's side column. */
+.modal.repair-dialog { width: min(640px, 94vw); }
+.modal.repair-dialog .lead { margin: 0 0 14px; color: var(--muted); }
+.repair-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+.repair-list li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 12px; background: var(--panel-2); border-radius: 6px; }
+.repair-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; }
+.repair-foot button { margin: 0; }
+.repair-foot .spacer { flex: 1; }
+.side-repair { margin: 10px 0 8px; }
+.side-repair p { margin: 0 0 8px; }
+.side-repair button { width: 100%; margin: 0; }
+.play-fix.repair { flex-wrap: nowrap; }
+.play-fix.repair span { flex: 1; }
+.play-fix.repair button { margin: 0; flex: none; }
+table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit; }
