@@ -36,7 +36,7 @@ release is all it takes for players to hear about it.
 - ▶ Play asks before the game starts when such a mod is in your list: repair it, switch it off, or play anyway. If a repair
   was not enough, the app says so and offers to switch the mod off.
 - The load order names mods the game does not start with, also ones the catalog does not know.
-- The catalog now knows 98 pairs of mods whose units break together (bodies from one mod, animations from the other), for
+- The catalog now knows more than 80 pairs of mods whose units break together (bodies from one mod, animations from the other), for
   example minotaurs with Community Beastmen and Total Warmaidens III.
 
 Bugfixes:
