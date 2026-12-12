@@ -22,7 +22,7 @@ interface FlagReport { why: string; text: string; link?: string; far?: string; g
 const FLAG_WHY: Record<string, string> = { works: 'They work together', outdated: 'It is out of date', reason: 'The reason or source is wrong', other: 'Something else' }
 
 /** The ```json block the app puts into every issue it creates (type, ids, and for a setup the whole list). */
-function block(body: string): { translationId?: string; setup?: SharedList; title?: string; says?: string; source?: string; reports?: FlagReport[] } | null {
+function block(body: string): { type?: string; credit?: string; language?: string; translationId?: string; setup?: SharedList; title?: string; says?: string; source?: string; reports?: FlagReport[] } | null {
   const m = /```json\s*(\{[\s\S]*?\})\s*```/.exec(body)
   try { return m ? JSON.parse(m[1]) : null } catch { return null }
 }
@@ -106,7 +106,8 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
             <h2>{item.title.replace(/^(Setup|Flag|Hint): /, '')}</h2>
             {item.kind === 'flag' && <FlagDetails item={block(item.body)} />}
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
-            {item.kind === 'translation' && <TranslationDetails id={block(item.body)?.translationId} />}
+            {item.kind === 'translation' && block(item.body)?.credit && <p>{t('To be credited as: {name}', { name: block(item.body)!.credit! })}</p>}
+            {item.kind === 'translation' && block(item.body)?.type !== 'translation-credit' && <TranslationDetails id={block(item.body)?.translationId} />}
             {item.kind !== 'flag' && item.kind !== 'translation' && !(item.kind === 'setup' && block(item.body)?.setup) && (
               <div className="markdown"><Markdown>{item.body.replace(/```json[\s\S]*?```/, '')}</Markdown></div>
             )}

@@ -76,7 +76,7 @@ export interface SteamProgress {
 }
 
 /** A language players translated the app into (translations/index.json). */
-export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string }
+export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string; /** Who translated, by the names they gave. */ credits?: string[] }
 /** One language's texts, English → translated (translations/<language>.json). */
 export interface TranslationFile { language: string; name: string; strings: Record<string, string>; updated?: string }
 
@@ -329,7 +329,9 @@ export interface Api {
   translationDraft(language: string): Promise<Record<string, string>>
   saveTranslationDraft(language: string, strings: Record<string, string>): Promise<void>
   /** Sends a translation (all or part of the texts) to the maintainers through the relay. */
-  sendTranslation(t: { language: string; name: string; strings: Record<string, string> }): Promise<RelayResult>
+  sendTranslation(t: { language: string; name: string; strings: Record<string, string>; credit?: string }): Promise<RelayResult>
+  /** The name this install's translations into a language are credited by, also after sending; empty takes it away. */
+  creditTranslation(t: { language: string; credit: string }): Promise<RelayResult>
   /** A sent translation as the relay keeps it (for the Review tab); null when it cannot be read. */
   sentTranslation(id: string): Promise<TranslationFile | null>
   /** Opens a folder picker; returns the chosen path or null. */

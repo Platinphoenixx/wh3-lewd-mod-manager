@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.8.1
+
+**WH3 Lewd Mod Manager 0.8.1 – credit for translators. 18+ only.**
+
+- *Credit for translators*: whoever translates the app can be named. Give your name when you send a translation, or add,
+  change or remove it later in Settings → Language, from the PC you sent it from. Players see "Translated by …" below the
+  language.
+- The app now speaks Korean (한국어), translated by a player. Pick it in Settings → Language.
+
 ## Notes for 0.8.0
 
 **WH3 Lewd Mod Manager 0.8.0 – old mods start again. 18+ only.**

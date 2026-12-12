@@ -7,11 +7,71 @@ import { setTranslation, t, tn } from './i18n'
  * Settings → Language: the app's language (English, or one players translated it into) and "Help translate": every
  * English text of the app with a field for the translation. What a player types is kept on this PC as a draft; Send
  * gives the new and changed texts to the maintainers (relay → GitHub issue); once accepted, every player can pick it.
+ * Who translated is named under the language when they give a name – with the texts or any time later, from the PC that
+ * sent them (the relay knows its install); localStorage trSent:<language> (texts sent), trCredit:<language> (the name).
  */
 const KEYS = Object.keys((template as { strings: Record<string, string[]> }).strings)
 const WHERE = (template as { strings: Record<string, string[]> }).strings
 const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',')
+
+/** The languages this PC sent texts for. */
+function sentLanguages(): string[] {
+  return Object.keys(localStorage).filter((k) => k.startsWith('trSent:') && (localStorage.getItem(k) ?? '{}') !== '{}').map((k) => k.slice(7)).sort()
+}
+
+/** A language this PC helped translate that is in the app by now, without a name so far: asked about once. */
+export async function uncredited(): Promise<TranslationInfo | undefined> {
+  const open = sentLanguages().filter((l) => localStorage.getItem(`trCredit:${l}`) === null && !localStorage.getItem(`trCreditAsked:${l}`))
+  if (!open.length) return undefined
+  const found = (await window.api.translations()).find((l) => open.includes(l.language))
+  if (found) localStorage.setItem(`trCreditAsked:${found.language}`, '1')
+  return found
+}
+
+const CREDIT_INFO = () => t('Optional. Players see it in Settings → Language as “Translated by …”. You can add, change or remove it later from this PC; a maintainer checks new names first.')
+
+/** The translator's name for a language: saved on its own once texts were sent, else it goes along with them. */
+function CreditField({ language, label, value, onChange, sent }: { language: string; label: string; value: string; onChange(v: string): void; sent: boolean }) {
+  const key = `trCredit:${language}`
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
+  const save = async () => {
+    setBusy(true)
+    const credit = value.trim()
+    const r = await window.api.creditTranslation({ language, credit })
+    setBusy(false)
+    setResult(r)
+    if (!r.ok) return
+    localStorage.setItem(key, credit)
+    if (credit) localStorage.setItem('shareName', credit)
+  }
+  const saved = localStorage.getItem(key) ?? ''
+  return (
+    <>
+      <div className="tr-credit">
+        <label>{label}<input value={value} maxLength={40} placeholder={t('e.g. your Discord or LoversLab name')} onChange={(e) => { onChange(e.target.value); setResult(null) }} /></label>
+        {sent && <button disabled={value.trim() === saved || busy} onClick={() => void save()}>{busy ? t('Sending…') : !value.trim() && saved ? t('Remove name') : t('Save name')}</button>}
+      </div>
+      {result && <p className={`small ${result.ok ? 'ok-text' : 'warn-text'}`}>{result.message}</p>}
+    </>
+  )
+}
+
+/** Settings → Language, for who sent a translation from this PC: their name on each language. */
+function YourCredits({ list }: { list: TranslationInfo[] }) {
+  const [names, setNames] = useState<Record<string, string>>(() => Object.fromEntries(sentLanguages().map((l) => [l, localStorage.getItem(`trCredit:${l}`) ?? ''])))
+  if (!Object.keys(names).length) return null
+  return (
+    <section>
+      <h2>{t('Your name on your translation')}</h2>
+      <p className="small muted">{CREDIT_INFO()}</p>
+      {Object.keys(names).map((l) => (
+        <CreditField key={l} language={l} label={list.find((x) => x.language === l)?.name ?? l} value={names[l]} sent onChange={(v) => setNames({ ...names, [l]: v })} />
+      ))}
+    </section>
+  )
+}
 
 export function LanguageSetting({ settings, save }: { settings: Settings; save(next: Settings): Promise<void> }) {
   const [list, setList] = useState<TranslationInfo[] | null>(null)
@@ -54,8 +114,12 @@ export function LanguageSetting({ settings, save }: { settings: Settings; save(n
         {busy && <span className="small muted"> {t('Downloading…')}</span>}
         {error && <p className="small warn-text">{error}</p>}
         {list && !list.length && <p className="small muted">{t('No translations yet. You can start one below.')}</p>}
+        {!!list?.find((l) => l.language === current)?.credits?.length && (
+          <p className="tr-by">{t('Translated by {names}', { names: list.find((l) => l.language === current)!.credits!.join(', ') })}</p>
+        )}
         <p className="small muted">{t('Texts a translation lacks stay English.')}</p>
       </section>
+      <YourCredits list={list ?? []} />
       <section>
         <h2>{t('Help translate')}</h2>
         <p className="small muted">{tn(KEYS.length, 'The app has {n} text.', 'The app has {n} texts.')} {t('Translate as many as you like; a maintainer checks them before they reach other players.')}</p>
@@ -95,6 +159,7 @@ function TranslateEditor({ language, name, onClose }: { language: string; name: 
     try { return JSON.parse(localStorage.getItem(sentKey) ?? '{}') } catch { return {} }
   })
   const timer = useRef<number | undefined>(undefined)
+  const [credit, setCredit] = useState(() => localStorage.getItem(`trCredit:${language}`) ?? (Object.keys(sent).length ? '' : localStorage.getItem('shareName') ?? ''))
 
   useEffect(() => {
     void window.api.translation(language, true).then((f) => setAccepted(f?.strings ?? {}))
@@ -125,10 +190,14 @@ function TranslateEditor({ language, name, onClose }: { language: string; name: 
 
   const send = async () => {
     setSending(true)
-    const r = await window.api.sendTranslation({ language, name, strings: toSend })
+    const r = await window.api.sendTranslation({ language, name, strings: toSend, ...(credit.trim() ? { credit: credit.trim() } : {}) })
     setSending(false)
     setResult(r)
     if (r.ok) {
+      if (credit.trim()) {
+        localStorage.setItem(`trCredit:${language}`, credit.trim())
+        localStorage.setItem('shareName', credit.trim())
+      }
       const next = { ...sent, ...toSend }
       setSent(next)
       localStorage.setItem(sentKey, JSON.stringify(next))
@@ -159,6 +228,8 @@ function TranslateEditor({ language, name, onClose }: { language: string; name: 
           {result.message} {result.url && <a onClick={() => window.api.openExternal(result.url!)}>{t('Open on GitHub')}</a>}
         </p>
       )}
+      <CreditField language={language} label={t('Your name')} value={credit} onChange={setCredit} sent={!!Object.keys(sent).length} />
+      <p className="small muted">{CREDIT_INFO()}</p>
       <p className="small muted">{t('Keep words in curly braces as they are: the app fills them in. Your work is saved on this PC as you type.')}</p>
       {draft === null ? <p className="muted">{t('Loading…')}</p> : (
         <div className="tr-rows">

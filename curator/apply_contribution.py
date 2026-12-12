@@ -1,7 +1,8 @@
 """Record an accepted community contribution (a GitHub issue created by the app) in curator/community.json.
 
 The app puts a ```json block into every issue: {"type": "rule"|"feedback"|"correction"|"new-mod"|"fix"|"flag", "modId": ..., ...}.
-A translation ({"type": "translation", "translationId": ...}) is merged into translations/<language>.json (translations.py).
+A translation ({"type": "translation", "translationId": ...}) is merged into translations/<language>.json (translations.py);
+a translator's name sent later ("translation-credit") goes there too.
 A maintainer reviews the issue and adds the label "accepted"; the GitHub Action then runs:
 
     python curator/apply_contribution.py --issue-file event_issue.json
@@ -30,7 +31,7 @@ COMMUNITY = Path(__file__).resolve().parent / "community.json"
 # Mod authors (issues the relay or the maintainer's app opened): their keys, pages and changes, applied without review.
 AUTHORS = Path(__file__).resolve().parent / "authors.json"
 AUTHOR_TYPES = {"author", "author-key", "author-profile"}
-TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint", "translation"} | AUTHOR_TYPES
+TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint", "translation", "translation-credit"} | AUTHOR_TYPES
 # Hosts a suggested mod may link to and still be taken without review: the build reads its facts from them.
 TRUSTED_HOSTS = ("steamcommunity.com", "loverslab.com", "nexusmods.com")
 
@@ -60,6 +61,8 @@ def parse_block(body: str) -> dict:
         raise ValueError("hintId is missing")
     if data["type"] == "translation" and (not data.get("translationId") or not data.get("language")):
         raise ValueError("translationId or language is missing")
+    if data["type"] == "translation-credit" and (not data.get("translations") or not data.get("language")):
+        raise ValueError("translations or language is missing")
     if data["type"] == "flag":
         # A flagged rule: the app wrote the maintainer's decision into the block before labelling the issue.
         if not data.get("rule") or data.get("decision") not in DECISIONS:
@@ -73,7 +76,7 @@ def parse_block(body: str) -> dict:
             raise ValueError("an author's change needs its mod or playset and what changes")
         if data["type"] == "author-key" and (not data.get("names") or not data.get("keyHash")):
             raise ValueError("an author key needs the author's names and the key's hash")
-    elif data["type"] not in ("new-mod", "setup", "translation") and not data.get("modId"):
+    elif data["type"] not in ("new-mod", "setup", "translation", "translation-credit") and not data.get("modId"):
         raise ValueError("modId is missing")
     return data
 
@@ -111,8 +114,13 @@ def main() -> int:
     if data["type"] == "translation":
         # The texts are on the relay (an issue would be too small for them); they go into translations/<language>.json.
         import translations
-        merged = translations.merge(translations.fetch(data["translationId"]), url, number)
+        merged = translations.merge(translations.fetch(data["translationId"]), url, number, credit=data)
         print(f"merged translation {data['translationId']} into {merged['language']} ({len(merged['strings'])} texts)")
+        return 0
+    if data["type"] == "translation-credit":
+        import translations
+        translations.set_credit(data, number)
+        print(f"credit for {data['language']}: {data.get('credit') or '(taken away)'}")
         return 0
     entry = data | {"url": url, "issue": number, "accepted": date.today().isoformat()}
     entry.pop("setup", None)  # a shared setup's list stays with the relay (fetch_community.py); only its id is recorded

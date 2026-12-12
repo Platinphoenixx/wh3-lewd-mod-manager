@@ -956,6 +956,9 @@
   "Add more": [
    "Suggestions.tsx"
   ],
+  "Add my name": [
+   "App.tsx"
+  ],
   "Add the {n} suggested": [
    "Suggestions.tsx"
   ],
@@ -1898,7 +1901,8 @@
   ],
   "e.g. your Discord or LoversLab name": [
    "CommunityView.tsx",
-   "ShareDialog.tsx"
+   "ShareDialog.tsx",
+   "Translate.tsx"
   ],
   "Each add-on checked against the list · not played together yet": [
    "shared/setups.ts"
@@ -4104,6 +4108,9 @@
   "Optional. Each changes how one character looks.": [
    "PlayView.tsx"
   ],
+  "Optional. Players see it in Settings → Language as “Translated by …”. You can add, change or remove it later from this PC; a maintainer checks new names first.": [
+   "Translate.tsx"
+  ],
   "Optional. Where most players take one option, it is ticked.": [
    "Suggestions.tsx"
   ],
@@ -4582,6 +4589,9 @@
   "Remove key from this PC": [
    "Author.tsx"
   ],
+  "Remove name": [
+   "Translate.tsx"
+  ],
   "Remove token": [
    "SettingsView.tsx"
   ],
@@ -4784,6 +4794,9 @@
   ],
   "Save key": [
    "Author.tsx"
+  ],
+  "Save name": [
+   "Translate.tsx"
   ],
   "Save the decision": [
    "ReviewView.tsx"
@@ -5706,6 +5719,9 @@
   "tips": [
    "Author.tsx"
   ],
+  "To be credited as: {name}": [
+   "ReviewView.tsx"
+  ],
   "To lock a field against an author's changes, add it to authorLocks in curator/manual.json. To undo a change, close its issue as not planned.": [
    "Author.tsx"
   ],
@@ -5719,6 +5735,9 @@
    "Author.tsx"
   ],
   "Translate as many as you like; a maintainer checks them before they reach other players.": [
+   "Translate.tsx"
+  ],
+  "Translated by {names}": [
    "Translate.tsx"
   ],
   "translation": [
@@ -6378,7 +6397,8 @@
   ],
   "Your name": [
    "CommunityView.tsx",
-   "ShareDialog.tsx"
+   "ShareDialog.tsx",
+   "Translate.tsx"
   ],
   "Your name – {host} sees it in the list of friends": [
    "Friends.tsx"
@@ -6388,6 +6408,9 @@
   ],
   "Your name in the catalog…": [
    "Author.tsx"
+  ],
+  "Your name on your translation": [
+   "Translate.tsx"
   ],
   "Your name, Steam account or any login": [
    "Stats.tsx"
@@ -6440,6 +6463,9 @@
   ],
   "Your subscriptions": [
    "Scene.tsx"
+  ],
+  "Your translation into {language} is in the app – thank you! If you like, players see your name with it.": [
+   "App.tsx"
   ],
   "your version {version}": [
    "Author.tsx"

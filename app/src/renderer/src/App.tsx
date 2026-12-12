@@ -19,6 +19,7 @@ import { ModDetail } from './ModDetail'
 import { ContributeDialog, type ContributeRequest } from './ContributeDialog'
 import { announceInstalled } from './OwnMods'
 import { NoticeStack, useNotices } from './Notices'
+import { uncredited } from './Translate'
 import { ReportDialog } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
@@ -280,6 +281,14 @@ export function App() {
     })().catch(() => {})
     return () => { stop = true }
   }, [catalog, notify])
+  // Who helped translate the app and gave no name: told once, when their language is in the app, that they can.
+  useEffect(() => {
+    void uncredited().then((l) => l && notify({
+      kind: 'news', timeout: 0, text: t('Your translation into {language} is in the app – thank you! If you like, players see your name with it.', { language: l.name }),
+      actions: [{ label: t('Add my name'), run: () => { sessionStorage.setItem('settingsAt', 'language'); setTab('settings') } }]
+    })).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // App updates. The installed app (and the AppImage) downloads a new version by itself and installs it when it closes;
   // a card offers to restart now. Where it cannot (portable exe) or the player turned it off: a card with the download
   // page (asked at most daily).

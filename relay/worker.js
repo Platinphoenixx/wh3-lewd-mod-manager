@@ -23,6 +23,8 @@
  *                       issue (label translation); a maintainer's accept merges it into translations/<language>.json
  *   GET  /translation?id=…  one sent translation: for the maintainers' Review tab and the run that applies it (public by
  *                       its id, which only its public issue names; it becomes public once accepted anyway)
+ *   POST /translation/credit   the install that sent translations into a language says under which name they are credited, later
+ *                       too: an issue (label translation) for a maintainer; taking the name away needs nobody's yes
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
@@ -33,7 +35,7 @@
  *   POST /ping, /stats/delete; GET /stats, /stats/public   anonymous statistics in D1 (stats.js): once a day unless the player turned
  *                       it off; deleting everything of an install; counts for the daily job
  *
- * Nothing about the sender is stored: no IP address, no name; votes and setups keep only a salted hash of the
+ * Nothing about the sender is stored: no IP address, no name but one they ask to be shown (a setup's, a translation's); votes and setups keep only a salted hash of the
  * app's random install id (so one install has one vote per setup). Cloudflare's rate limiter counts
  * requests per minute under a salted hash of the IP (kept in memory only, not in KV).
  *
@@ -70,6 +72,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/hint/edit') return await editHint(request, env)
       if (request.method === 'GET' && url.pathname === '/hints') return await exportHints(request, env)
       if (request.method === 'POST' && url.pathname === '/translation') return await translation(request, env)
+      if (request.method === 'POST' && url.pathname === '/translation/credit') return await translationCredit(request, env)
       if (request.method === 'GET' && url.pathname === '/translation') return await exportTranslation(request, env, url)
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
@@ -542,6 +545,45 @@ const TR_MAX = 6000
 const TR_ID = /^[a-f0-9]{12}$/
 const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',')
 
+/** The name a translator wants to be credited by: one line, no links. */
+const creditName = (v) => plain(v, 60).replace(/\s+/g, ' ').slice(0, 40).trim()
+
+/** The ids of the translations an install sent into a language (those from before 2026-12 have no metadata yet). */
+async function translationsBy(env, by, language) {
+  const ids = []
+  for (const k of await listAll(env, 'translation:')) {
+    const t = k.metadata?.by ? k.metadata : JSON.parse((await env.REPORTS.get(k.name)) ?? '{}')
+    if (t.by === by && t.language === language) ids.push(k.name.slice('translation:'.length))
+  }
+  return ids
+}
+
+/**
+ * Under which name an install's translations into a language are credited, set, changed or taken away after sending. The
+ * name goes to a maintainer like the texts did; an empty one takes it away without anybody's yes (the issue is accepted
+ * as it is filed). The issue names the translations, so the language file knows whose earlier name it replaces.
+ */
+async function translationCredit(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  const language = str(b.language, 20, 'language')
+  if (!LANG.test(language)) throw new UserError('Unknown language code.')
+  const credit = creditName(b.credit)
+  if (!credit && typeof b.credit === 'string' && b.credit.trim()) throw new UserError('Please use a short name without links.')
+  const translations = await translationsBy(env, await hash(env, str(b.installId, 64, 'installId')), language)
+  if (!translations.length) throw new UserError('This PC has not sent a translation into this language.')
+  const body = [
+    credit ? `**Credit** for the translation into \`${language}\`: ${safe(credit)}` : `The translator into \`${language}\` no longer wants to be named.`, '',
+    credit ? 'Sent by the install that sent the translation. Label this issue `accepted` to show the name in the app; close it as not planned to leave it out.' : 'Applied without a maintainer.', '',
+    '```json', JSON.stringify({ type: 'translation-credit', language, credit: credit.replace(/`/g, "'"), translations }), '```',
+    '', '---', '*Sent from the app without a GitHub account.*'
+  ].join('\n')
+  const title = credit ? `Translation credit: ${language} – ${safe(credit)}` : `Translation credit: ${language}, name taken away`
+  const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title, body, labels: credit ? ['translation'] : ['translation', 'accepted'] }) })
+  if (!res.ok) return json({ ok: false, message: 'The catalog repository did not accept it; please try again later.' }, 502)
+  return json({ ok: true, url: (await res.json()).html_url, message: credit ? 'Thank you – a maintainer looks at the name, then every player sees it.' : 'Your name goes from the app with the next update of the catalog.' })
+}
+
 /**
  * A translation of the app's words. Only texts whose {placeholders} match the English are kept; markup is not
  * needed (the app shows them as plain text). The issue shows a sample; the whole list stays in KV for the apply run.
@@ -554,6 +596,7 @@ async function translation(request, env) {
   const name = plain(str(b.name, 40, 'name'), 40)
   if (!name) throw new UserError('name is missing.')
   if (!b.strings || typeof b.strings !== 'object' || Array.isArray(b.strings)) throw new UserError('Nothing to send.')
+  const credit = creditName(b.credit)
   const strings = {}
   let skipped = 0
   for (const [en, tr] of Object.entries(b.strings)) {
@@ -571,20 +614,22 @@ async function translation(request, env) {
     by: await hash(env, str(b.installId, 64, 'installId')),
     language, name, strings, count, app: optStr(b.app, 20)
   }
+  // With a name, what this install sent into the language before is credited by it too.
+  const credited = credit ? { credit: credit.replace(/`/g, "'"), translations: [...await translationsBy(env, entry.by, language), entry.id] } : {}
   const cell = (s, max) => safe(s).replace(/\|/g, '\\|').replace(/\n/g, ' ').slice(0, max)
   const sample = Object.entries(strings).slice(0, 25).map(([en, tr]) => `| ${cell(en, 120)} | ${cell(tr, 160)} |`)
   const body = [
-    `**Translation** into ${safe(name)} (\`${language}\`): ${count} texts${skipped ? ` (${skipped} left out: empty, too long or with other {placeholders})` : ''}.`, '',
+    `**Translation** into ${safe(name)} (\`${language}\`): ${count} texts${skipped ? ` (${skipped} left out: empty, too long or with other {placeholders})` : ''}.`, ...(credit ? ['', `**Credit**: ${safe(credit)} (shown in the app once accepted)`] : []), '',
     '| English | Translation |', '|---|---|', ...sample, count > 25 ? `| … | ${count - 25} more |` : '', '',
     'Label this issue `accepted` to merge it into the language file (texts already there are replaced); close it as not planned to drop it.', '',
-    '```json', JSON.stringify({ type: 'translation', translationId: entry.id, language, name, count }), '```',
+    '```json', JSON.stringify({ type: 'translation', translationId: entry.id, language, name, count, ...credited }), '```',
     '', '---', '*Sent from the app without a GitHub account.*'
   ].join('\n')
   const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Translation: ${name} (${count} texts)`, body, labels: ['translation'] }) })
   if (!res.ok) return json({ ok: false, message: 'The catalog repository did not accept it; please try again later.' }, 502)
   const issue = await res.json()
   entry.issue = issue.number
-  await env.REPORTS.put(`translation:${entry.id}`, JSON.stringify(entry), { expirationTtl: 365 * 86400 })
+  await env.REPORTS.put(`translation:${entry.id}`, JSON.stringify(entry), { expirationTtl: 365 * 86400, metadata: { by: entry.by, language } })
   return json({ ok: true, id: entry.id, url: issue.html_url, message: 'Thank you – a maintainer looks at it, then every player can pick it.' })
 }
 

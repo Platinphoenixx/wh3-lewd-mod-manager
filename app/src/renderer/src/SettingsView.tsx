@@ -24,7 +24,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const [at, setAt] = useState<'look' | 'language' | 'game' | 'downloads' | 'catalog' | 'stats' | 'supporter' | 'author' | 'maintainer'>(() => {
     const want = sessionStorage.getItem('settingsAt')
     sessionStorage.removeItem('settingsAt')
-    return want === 'stats' || want === 'catalog' || want === 'supporter' ? want : 'look'
+    return want === 'stats' || want === 'catalog' || want === 'supporter' || want === 'language' ? want : 'look'
   })
 
   useEffect(() => {

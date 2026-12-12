@@ -441,8 +441,10 @@ ipcMain.handle('relay:getTranslation', async (_e, id: string) => {
     return null
   }
 })
-ipcMain.handle('relay:translation', async (_e, t: { language: string; name: string; strings: Record<string, string> }) =>
+ipcMain.handle('relay:translation', async (_e, t: { language: string; name: string; strings: Record<string, string>; credit?: string }) =>
   relay('/translation', { ...t, app: app.getVersion(), installId: await installId() }))
+ipcMain.handle('relay:translationCredit', async (_e, t: { language: string; credit: string }) =>
+  relay('/translation/credit', { language: t.language, credit: t.credit, installId: await installId() }))
 ipcMain.handle('dialog:pickFolder', async (_e, title?: string) => {
   const r = await dialog.showOpenDialog({ properties: ['openDirectory'], title: typeof title === 'string' ? title : 'Choose the Total War WARHAMMER III folder' })
   return r.canceled ? null : r.filePaths[0]

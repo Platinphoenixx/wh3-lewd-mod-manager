@@ -7,6 +7,9 @@ and the file of the language a player picks; texts a file lacks stay English.
 
 translations/template.json lists every English text of the app (written by app/scripts/i18n-template.mjs); the index
 says how much of it each language covers.
+
+Who translated: "credits" in the language's file, a name with the translations it stands for and the issue it came
+from; a later issue of the same sender replaces it (an empty name takes it away). The index lists the names.
 """
 
 import json
@@ -41,13 +44,43 @@ def write(path: Path, data) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8", newline="\n")
 
 
-def merge(sent: dict, url: str = "", number=None, today: str | None = None) -> dict:
-    """Merges a sent translation into its language's file and refreshes the index. Returns the language's file."""
+def load(language: str) -> dict:
+    path = DIR / f"{language}.json"
+    return json.loads(path.read_text("utf-8")) if path.exists() else {"language": language, "strings": {}, "from": []}
+
+
+def with_credit(current: dict, name: str, translations: list, number=None) -> None:
+    """Puts a translator's name (checked by the maintainer who accepted its issue) on their translations."""
+    ids = [x for x in translations or [] if isinstance(x, str) and re.fullmatch(r"[a-f0-9]{12}", x)]
+    credits = current.get("credits") or []
+    mine = [c for c in credits if set(c["translations"]) & set(ids)]
+    if not ids or any((c.get("issue") or 0) > (number or 0) for c in mine):
+        return  # an older issue accepted after a newer one
+    ids = sorted(set(ids).union(*(c["translations"] for c in mine)))
+    name = re.sub(r"\s+", " ", name or "").strip()[:40]
+    current["credits"] = [c for c in credits if c not in mine] + [{"name": name, "translations": ids, "issue": number or 0}]
+
+
+def set_credit(data: dict, number=None) -> dict:
+    """A translator's name sent after the translation (type translation-credit)."""
+    language = data.get("language") or ""
+    if not LANG.match(language):
+        raise ValueError(f"unknown language code {language!r}")
+    current = load(language)
+    with_credit(current, data.get("credit") or "", data.get("translations"), number)
+    write(DIR / f"{language}.json", current)
+    write_index()
+    return current
+
+
+def merge(sent: dict, url: str = "", number=None, today: str | None = None, credit: dict | None = None) -> dict:
+    """Merges a sent translation into its language's file and refreshes the index. Returns the language's file.
+    credit: the issue's own data, whose credit (if any) the maintainer saw when accepting."""
     language = sent.get("language") or ""
     if not LANG.match(language):
         raise ValueError(f"unknown language code {language!r}")
     path = DIR / f"{language}.json"
-    current = json.loads(path.read_text("utf-8")) if path.exists() else {"language": language, "strings": {}, "from": []}
+    current = load(language)
     strings = dict(current.get("strings") or {})
     for en, tr in (sent.get("strings") or {}).items():
         if isinstance(en, str) and isinstance(tr, str) and tr.strip() and placeholders(en) == placeholders(tr):
@@ -60,6 +93,8 @@ def merge(sent: dict, url: str = "", number=None, today: str | None = None) -> d
     })
     if url and url not in (current.get("from") or []):
         current["from"] = [*(current.get("from") or []), url]
+    if credit and credit.get("credit"):
+        with_credit(current, credit["credit"], credit.get("translations"), number)
     write(path, current)
     write_index(today)
     return current
@@ -74,11 +109,15 @@ def write_index(today: str | None = None) -> None:
             continue
         d = json.loads(p.read_text("utf-8"))
         have = set(d.get("strings") or {})
+        if not have:
+            continue  # only a credit so far: its texts are not accepted yet
+        names = list(dict.fromkeys(c["name"] for c in d.get("credits") or [] if c.get("name")))
         languages.append({
             "language": d.get("language") or p.stem,
             "name": d.get("name") or p.stem,
             "count": len(have),
             **({"coverage": round(100 * len(have & template) / len(template))} if template else {}),
+            **({"credits": names} if names else {}),
             "updated": d.get("updated") or today or date.today().isoformat(),
         })
     write(DIR / "index.json", {"languages": languages})

@@ -536,6 +536,10 @@ code { background: var(--panel-2); border-radius: 4px; }
 /* Settings → Language: the translation editor */
 .tr-langs, .tr-new { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .tr-new input { flex: 1 1 180px; }
+.tr-by { margin: 8px 0; }
+.tr-credit { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 10px 0; }
+.tr-credit label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.tr-credit input { width: 320px; max-width: 100%; }
 .tr-editor .tr-head { display: flex; align-items: baseline; gap: 14px; }
 .tr-editor .tr-head h2 { margin: 0; }
 .tr-tools { display: flex; align-items: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }

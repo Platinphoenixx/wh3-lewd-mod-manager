@@ -230,7 +230,10 @@ community contributions. App UI and catalog texts are English.
     app starts in it offline, `Settings.language`); what a file lacks stays English. "Help translate" lists every text with
     a field (draft in userData/translations/draft-<lang>.json); Send goes to the relay (`/translation`, texts whose
     {placeholders} differ are dropped) → issue labelled `translation`; a maintainer's `accepted` makes
-    apply-contribution.yml merge it into `translations/<lang>.json` (`curator/translations.py`, later sends replace texts).
+    apply-contribution.yml merge it into `translations/<lang>.json` (`curator/translations.py`, later sends replace texts). A translator can give a name ("Translated by …" under the language,
+    `TranslationInfo.credits`) with the texts or any time later from the PC that sent them (relay `/translation/credit`, known by its
+    install; block type `translation-credit`, accepted like a translation; taking the name away is applied without a maintainer);
+    a translation sent without one is asked about once, when its language is in the app (`uncredited`, localStorage `trCredit:<lang>`).
   - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default, now Steel & Ember), Slaanesh, Exalted (authors) or a faction look
     (`skins.css`, mocks/bold1–bold7: Avelorn – elven arches; Grand Cathay – red lacquer, gold frames, a jade Play; Parchment – a light book
     page with framed pictures and a wax-seal Play; Khorne and Kislev were tried and dropped), each
