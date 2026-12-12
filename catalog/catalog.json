@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T02:16:13+00:00",
+  "generatedAt": "2026-12-12T11:26:53+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -9454,6 +9454,56 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/57"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Legion of Chaqua (Saurus Spears), Red Crested Skinks, Cohort of Sotek (Red Crested Skinks), Star Chamber Guardians (Temple Guard) and 11 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: Pok-Hopak Cohort (Cold One Spear-Riders), Razordon Hunting Pack, Amaxon Barbs (Razordon Hunting Pack), Blessed Razordon Hunting Pack and 1 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2940793412"
+          },
+          "note": "These units look broken, in any load order: Kroq-Gar, Nakai the Wanderer, Skink Cohort (Javelins), Razordon Hunting Pack and 6 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Saurus Warriors, Saurus Warriors (Shields), Blessed Saurus Warriors (Shields), Saurus Spears and 51 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Cold One Spear-Riders, Blessed Cold One Spear-Riders, Cold One Riders, Horned Ones and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -10407,7 +10457,18 @@
           "steamId": "2996698889"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3206075023"
+          },
+          "note": "These units look broken, in any load order: Minotaurs, Ungor Spearmen Herd, Ungor Raiders, Gor Herd and 8 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
       "curation": {
         "lastChecked": "2026-11-01",
         "confidence": "medium",
@@ -12413,6 +12474,46 @@
             "type": "steam",
             "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons), Butchers of Kalkengard (Minotaurs – Shields) and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Taurox the Brass Bull, Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons) and 10 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Gorebull, Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons) and 7 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3698534641"
+          },
+          "note": "These units look broken, in any load order: Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons), Chaos Spawn and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -12556,7 +12657,28 @@
           "steamId": "3206075023"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Tzaangors, Pestigors, Khorngors, Slaangors and 8 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3698534641"
+          },
+          "note": "These units look broken, in any load order: Bestigor Herd, Gor Herd, Gor Herd (Shields), Ungor Raiders and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
       "status": "stable",
       "curation": {
         "lastChecked": "2026-11-01",
@@ -13833,6 +13955,26 @@
       ],
       "updated": "2026-09-27",
       "changesData": true,
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "nx-154"
+          },
+          {
+            "mod": "nx-22"
+          },
+          {
+            "mod": "nx-41"
+          },
+          {
+            "mod": "nx-45"
+          },
+          {
+            "mod": "steam-2927397735"
+          }
+        ],
+        "note": "Above the mods that change the same units: the other way round their bodies and animations do not fit (N'Kari)."
+      },
       "confirmed": "2026-11-14",
       "added": "2026-11-01"
     },
@@ -15851,7 +15993,28 @@
           "archive": "community_beastmen"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "nx-53"
+          },
+          "note": "These units look broken, in any load order: Doombull, Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons) and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3206075023"
+          },
+          "note": "These units look broken, in any load order: Bestigor Herd, Gor Herd, Gor Herd (Shields), Ungor Raiders and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
       "curation": {
         "lastChecked": "2026-10-31",
         "confidence": "medium",
@@ -16298,6 +16461,18 @@
             "type": "discord",
             "url": "https://github.com/RealDeHess/CommunityBeastmen"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3206075023"
+          },
+          "note": "These units look broken, in any load order: Bestigor Herd, Gor Herd, Gor Herd (Shields), Ungor Raiders and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "new_community_beastmen.pack",
+          "condition": "with new_community_beastmen.pack"
         }
       ],
       "loadOrder": {
@@ -19649,6 +19824,26 @@
       },
       "updated": "2026-09-18",
       "changesData": true,
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "nx-154"
+          },
+          {
+            "mod": "nx-22"
+          },
+          {
+            "mod": "nx-41"
+          },
+          {
+            "mod": "nx-45"
+          },
+          {
+            "mod": "steam-2927397735"
+          }
+        ],
+        "note": "Above the mods that change the same units: the other way round their bodies and animations do not fit (N'Kari)."
+      },
       "confirmed": "2026-11-14",
       "added": "2026-11-01"
     },
@@ -19861,6 +20056,46 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/40"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Malevolent Dryads, Dryads. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: Great Eagle, Firebark Elders (Tree Kin), Drycha, Malevolent Branchwraith (Beasts) and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Great Eagle, Malevolent Dryads, Wraiths of the Frozen Heart (Dryads), Dryads and 8 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Great Eagle, Firebark Elders (Tree Kin), Malevolent Tree Kin, Drycha and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],
@@ -21578,6 +21813,26 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/30"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Onyx Crowmen, Empress Crowmen (Onyx Crowmen), Tiger Warrior Sawai, Bhashiva, the White Tiger and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Onyx Crowmen, Empress Crowmen (Onyx Crowmen), Iron Claw Tiger Warriors, {{tr:land_units_onscreen_name_wh3_cp1_cth_inf_iron_claw_guandao}} and 6 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -21588,7 +21843,12 @@
         ]
       },
       "loadOrder": {
-        "note": "The author: put the Warmaidens packs at the top of the load order (highest priority)."
+        "note": "The author: put the Warmaidens packs at the top of the load order (highest priority).",
+        "above": [
+          {
+            "mod": "ll-26591"
+          }
+        ]
       },
       "support": [
         {
@@ -21727,6 +21987,26 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/37"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Snow Leopard, Incarnate Elemental of Beasts, The Things in the Woods, The Mordheim Balewolves (The Things in the Woods) and 1 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Snow Leopard, Incarnate Elemental of Beasts, The Things in the Woods, The Mordheim Balewolves (The Things in the Woods) and 1 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],
@@ -27561,6 +27841,36 @@
             "type": "loverslab",
             "url": "https://www.loverslab.com/files/file/40998-forest-of-debauchery-updated/"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Dryads, Malevolent Dryads. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Malevolent Dryads, Wraiths of the Frozen Heart (Dryads), Dryads, Malevolent Branchwraith (Beasts) and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Malevolent Branchwraith (Beasts), Malevolent Branchwraith (Life), Malevolent Branchwraith (Shadows), Malevolent Dryads. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "tier": "reskin",
@@ -28085,6 +28395,10 @@
           "Campaigns (IE/IEE/RoC) not stated"
         ]
       },
+      "suggestOnly": true,
+      "knownIssues": [
+        "Its pack carries a table file with the game's own name (land_units_to_unit_abilites_junctions/data__): its 34 lines take the place of the game's 9,709, so the abilities of every other unit in the game should be missing while it is on (read from the pack, 2026-12-12; not tried in a battle)."
+      ],
       "authorPages": [
         {
           "site": "loverslab",
@@ -30440,6 +30754,56 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/38"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789865816"
+          },
+          "note": "These units look broken, in any load order: Ancestor Spirit, Hans Valhirsson, Dramar Hammerfist, Throni Ironbrow and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Belegar Ironhammer, Bugman's Rangers, Dragonback Slayers (Slayers), Ekrund Miners (Miners – Blasting Charges) and 29 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: Ancestor Spirit, Hans Valhirsson, Dramar Hammerfist, Throni Ironbrow and 5 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Dwarf Warriors, Dwarf Warriors (Great Weapons), Warriors of Dragonfire Pass (Dwarf Warriors), Miners and 61 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Peak Gate Guard (Hammerers), Thorek Ironbrow, Cannons, Flame Cannons and 10 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -30493,7 +30857,18 @@
           "steamId": "2789978667"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3206075023"
+          },
+          "note": "These units look broken, in any load order: Bestigor Herd, Gor Herd, Gor Herd (Shields), Ungor Raiders and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
       "curation": {
         "lastChecked": "2026-12-12",
         "confidence": "low",
@@ -31386,6 +31761,26 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/77"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Chaos Dwarf Warriors, Chaos Dwarf Warriors (Great Weapons), The Blazing Beards of Bazherak (Chaos Dwarf Warriors), Chaos Dwarf Blunderbusses and 22 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Bull Centaur Renders, Bull Centaur Renders (Dual Axes), Hashut's Dark Ravagers (Bull Centaur Renders – Dual Axes), Bull Centaur Renders (Great Weapons) and 21 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],
@@ -35474,6 +35869,138 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/45"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: Blue Horrors of Tzeentch, Pink Horrors of Tzeentch, Exalted Lord of Change (Metal), Exalted Lord of Change (Tzeentch) and 14 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Magical Succubus_Tze.pack",
+          "condition": "with @Magical Succubus_Tze.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Spawn of Nurgle, Plaguebearers of Nurgle, Exalted Plaguebearers of Nurgle, Festering Stooges (Exalted Plaguebearers of Nurgle) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Chaos Warmaidens_undivided.pack",
+          "condition": "with @Chaos Warmaidens_undivided.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Spawn of Nurgle, Plaguebearers of Nurgle, Exalted Plaguebearers of Nurgle, Festering Stooges (Exalted Plaguebearers of Nurgle) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Magical Succubus_Tze.pack",
+          "condition": "with @Magical Succubus_Tze.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Spawn of Nurgle, Plaguebearers of Nurgle, Exalted Plaguebearers of Nurgle, Festering Stooges (Exalted Plaguebearers of Nurgle) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Nasty Succubus_Nur.pack",
+          "condition": "with @Nasty Succubus_Nur.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Spawn of Nurgle, Plaguebearers of Nurgle, Exalted Plaguebearers of Nurgle, Festering Stooges (Exalted Plaguebearers of Nurgle) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Scarlet Succubus_kho.pack",
+          "condition": "with @Scarlet Succubus_kho.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Spawn of Nurgle, Plaguebearers of Nurgle, Exalted Plaguebearers of Nurgle, Festering Stooges (Exalted Plaguebearers of Nurgle) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Slaanesh Legion (no futa).pack",
+          "condition": "with @Slaanesh Legion (no futa).pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Spawn of Nurgle, Plaguebearers of Nurgle, Exalted Plaguebearers of Nurgle, Festering Stooges (Exalted Plaguebearers of Nurgle) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Slaanesh Legion.pack",
+          "condition": "with @Slaanesh Legion.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Beast of Nurgle, Exalted Great Unclean One (Death), Exalted Great Unclean One (Nurgle), Herald of Nurgle (Death) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Chaos Warmaidens_undivided.pack",
+          "condition": "with @Chaos Warmaidens_undivided.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Beast of Nurgle, Exalted Great Unclean One (Death), Exalted Great Unclean One (Nurgle), Herald of Nurgle (Death) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Magical Succubus_Tze.pack",
+          "condition": "with @Magical Succubus_Tze.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Beast of Nurgle, Exalted Great Unclean One (Death), Exalted Great Unclean One (Nurgle), Herald of Nurgle (Death) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Nasty Succubus_Nur.pack",
+          "condition": "with @Nasty Succubus_Nur.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Beast of Nurgle, Exalted Great Unclean One (Death), Exalted Great Unclean One (Nurgle), Herald of Nurgle (Death) and 15 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Scarlet Succubus_kho.pack",
+          "condition": "with @Scarlet Succubus_kho.pack"
         }
       ],
       "curation": {
@@ -37185,7 +37712,52 @@
           "note": "Full version (lords and units)"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Legion of Chaqua (Saurus Spears), Saurus Spears, Saurus Spears (Shields), Saurus Warriors and 12 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Lizardwomen_Anthro_v1.2.2.pack",
+          "condition": "with @Lizardwomen_Anthro_v1.2.2.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2940793412"
+          },
+          "note": "These units look broken, in any load order: Red Crested Skink Chief, Skink Cohort (Javelins), Pahaux Sentinels (Terradon Riders), Colossadon Hunters (Ripperdactyl Riders) and 7 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Saurus Warriors, Saurus Warriors (Shields), Blessed Saurus Warriors (Shields), Saurus Spears and 45 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Saurus Spears, Saurus Spears (Shields), Blessed Saurus Spears (Shields), Saurus Warriors and 31 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Lizardwomen_Anthro_v1.2.2.pack",
+          "condition": "with @Lizardwomen_Anthro_v1.2.2.pack"
+        }
+      ],
       "status": "stable",
       "knownIssues": [
         "Changes the main_units and land_units tables: incompatible with any mod that changes Kroxigor, Saurus or Skink stats."
@@ -37294,6 +37866,20 @@
       "recommendedFor": "For Lizardmen profiles interested in an anthro/scalie look. Do not combine with other Lizardmen unit mods; choose only one file from the download.",
       "updated": "2026-10-05",
       "changesData": true,
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "nx-22"
+          },
+          {
+            "mod": "nx-240"
+          },
+          {
+            "mod": "nx-57"
+          }
+        ],
+        "note": "Above the mods that change the same units: the other way round their bodies and animations do not fit (Kroxigor Ancient, Skink Priest (Beasts), Skink Priest (Heavens), Skink Chief and 1 more)."
+      },
       "added": "2026-10-31"
     },
     {
@@ -43620,6 +44206,9 @@
       "installNotes": [
         "Several independent versions; pick one."
       ],
+      "knownIssues": [
+        "Kariastat.pack replaces the game's whole unit table with a copy from an older game version: 525 of today's units are missing in it and changes other mods make to units are lost. Use one of the other versions (read from the pack, 2026-12-12)."
+      ],
       "updated": "2023-12-12",
       "changesData": true,
       "confirmed": "2026-11-15",
@@ -43755,6 +44344,26 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/106"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Norscan Trolls, Norscan Ice Trolls, Skin Wolves, Skin Wolves (Armoured) and 12 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Curs'd Ettin, Curs'd Ettin (Runecaller), Norscan Trolls, Norscan Ice Trolls and 3 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],
@@ -45710,6 +46319,26 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/42"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Great Eagle, Flamespyre Phoenix, Frostheart Phoenix, Arcane Phoenix and 5 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Oceanids, Sea Elemental, Great Eagle, Flamespyre Phoenix and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -45792,6 +46421,16 @@
           "note": "Listed as a required item on the Workshop page",
           "source": {
             "type": "steam"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3206075023"
+          },
+          "note": "These units look broken, in any load order: Tzaangors, Pestigors, Khorngors, Bestigor Herd and 8 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],
@@ -49440,7 +50079,30 @@
         ]
       },
       "loadOrder": {
-        "note": "Load above the author's faction pack to replace the default Repanse."
+        "note": "Load above the author's faction pack to replace the default Repanse.",
+        "above": [
+          {
+            "mod": "nx-191"
+          },
+          {
+            "mod": "nx-29"
+          },
+          {
+            "mod": "nx-347"
+          },
+          {
+            "mod": "nx-43"
+          },
+          {
+            "mod": "nx-97"
+          },
+          {
+            "mod": "nx-98"
+          },
+          {
+            "mod": "nx-99"
+          }
+        ]
       },
       "support": [
         {
@@ -53528,6 +54190,36 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/47"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Black Orcs (Great Weapons), Orc Arrer Boyz, Savage Orc Arrer Boyz. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Grimgor Ironhide, Black Orcs (Great Weapons), Krimson Killerz (Black Orcs), Orc Boyz and 52 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: River Trolls, Da Swamp Fings (River Trolls), Broken Tusks Mob (Orc Boar Boy Big 'Uns), Moon-howlers (Goblin Wolf Riders) and 38 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -53588,7 +54280,48 @@
           "from": "download"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2791750313"
+          },
+          "note": "These units look broken, in any load order: Chill of Sontar (War Hydra), Kharibdyss, The Beast of Raema, Feral Hydra and 1 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: The Beast of Raema, Kharibdyss, Chill of Sontar (War Hydra). One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Kharibdyss, Feral Hydra, War Hydra, The Beast of Raema and 1 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3062374987"
+          },
+          "note": "These units look broken, in any load order: War Hydra, Chill of Sontar (War Hydra), Kharibdyss. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
       "curation": {
         "lastChecked": "2026-11-01",
         "confidence": "medium",
@@ -53607,6 +54340,14 @@
       ],
       "updated": "2023-06-09",
       "changesData": true,
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "nx-22"
+          }
+        ],
+        "note": "Above the mods that change the same units: the other way round their bodies and animations do not fit (The Beast of Raema, Feral Hydra, War Hydra, Kharibdyss and 1 more)."
+      },
       "confirmed": "2026-11-15",
       "added": "2026-11-01"
     },
@@ -54892,6 +55633,16 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/56"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Queek Headtaker, Deathmaster Snikch (Tz'arkan), Deathmaster Snikch, Stormvermin (Halberds) and 33 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],
@@ -58517,6 +59268,16 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/41"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Fiends of Slaanesh, Spawn of Slaanesh, Daemon Prince of Slaanesh. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -60892,6 +61653,90 @@
             "type": "steam",
             "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841497344"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-24466"
+          },
+          "note": "These units look broken, in any load order: Doombull, Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons) and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789865816"
+          },
+          "note": "These units look broken, in any load order: Ancestor Spirit, Hans Valhirsson, Dramar Hammerfist, Throni Ironbrow and 2 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2789978667"
+          },
+          "note": "These units look broken, in any load order: Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons), Butchers of Kalkengard (Minotaurs – Shields) and 55 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2940793412"
+          },
+          "note": "These units look broken, in any load order: Kroq-Gar, Nakai the Wanderer, Skink Cohort (Javelins), Razordon Hunting Pack and 6 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Grail Reliquae, Taurox the Brass Bull, Minotaurs, Minotaurs (Shields) and 390 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Snow Leopard, Beast of Nurgle, Hellcannon, Be'lakor and 224 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3698534641"
+          },
+          "note": "These units look broken, in any load order: Minotaurs, Minotaurs (Shields), Minotaurs (Great Weapons), Chaos Spawn and 4 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with @Total Warmaidens III.pack"
         }
       ],
       "curation": {
@@ -64031,6 +64876,38 @@
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/31"
           }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: Morghast Archai, Morghast Harbingers, The Silent Legion (Morghast Archai). One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Vampire Girls.pack",
+          "condition": "with @Vampire Girls.pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Fell Bats, Crypt Ghouls, The Feasters in the Dusk (Crypt Ghouls), Crypt Horrors and 7 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Mourngul Haunter, Animated Hulks, Mournguls, Night Terrors (Mournguls). One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
         }
       ],
       "curation": {
@@ -65056,6 +65933,36 @@
           "source": {
             "type": "nexus",
             "url": "https://www.nexusmods.com/totalwarwarhammer3/mods/55"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2792731173"
+          },
+          "note": "These units look broken, in any load order: Butcher (Beasts), Butcher (Great Maw), Firebelly, Tyrant. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Gorgers, Gnoblars, Gnoblar Trappers, Gnoblar Flingers and 6 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3224728562"
+          },
+          "note": "These units look broken, in any load order: Butcher (Beasts), Butcher (Great Maw), Firebelly, Tyrant and 9 more. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
           }
         }
       ],

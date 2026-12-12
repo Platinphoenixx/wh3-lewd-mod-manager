@@ -1469,6 +1469,19 @@
           }
         }
       ]
+    },
+    {
+      "id": "ll-42706",
+      "suggestOnly": true,
+      "knownIssues+": [
+        "Its pack carries a table file with the game's own name (land_units_to_unit_abilites_junctions/data__): its 34 lines take the place of the game's 9,709, so the abilities of every other unit in the game should be missing while it is on (read from the pack, 2026-12-12; not tried in a battle)."
+      ]
+    },
+    {
+      "id": "nx-154",
+      "knownIssues+": [
+        "Kariastat.pack replaces the game's whole unit table with a copy from an older game version: 525 of today's units are missing in it and changes other mods make to units are lost. Use one of the other versions (read from the pack, 2026-12-12)."
+      ]
     }
   ]
 }

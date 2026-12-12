@@ -356,6 +356,50 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
 COPY = re.compile(r"^(.+?)(?:\s*-\s*(?:kopie|copy|copie|copia|kopia|kopio|kópia|kopya|cópia)(?:\s*\(\d+\))?|\s*\(\d{1,2}\))\.pack$", re.I)
 
 
+def body_conflicts(mods):
+    path = CURATOR / "raw" / "body_conflicts.json"
+    pairs = {}
+    for r in load(path) if path.exists() else []:
+        a, b = mods.get(r["a"]), mods.get(r["b"])
+        if a and b and (a.get("updated") or "") <= r["readA"] and (b.get("updated") or "") <= r["readB"]:
+            pairs.setdefault((r["a"], r["b"]), []).append(r)
+
+    def some_only(m, files):  # the mod can be loaded without any of these packs
+        packs = [p for p in m.get("packs") or [] if not p.get("broken")]
+        hit = [p for p in packs if p["file"] in files]
+        groups = {p.get("exclusiveGroup") for p in hit}
+        return not hit or all(p.get("optional") or any(q.get("exclusiveGroup") in groups - {None} and q["file"] not in files for q in packs) for p in hit)
+
+    for (ia, ib), rs in pairs.items():
+        a, b = mods[ia], mods[ib]
+        # what a person wrote about the two stands
+        if any(r["kind"] in ("incompatible", "supersedes") and r["target"].get("mod") == y["id"] for x, y in ((a, b), (b, a)) for r in x.get("relations") or []):
+            continue
+        worst = max(rs, key=lambda r: r["count"])
+        names = ", ".join(worst["units"][:4]) + (f" and {worst['count'] - 4} more" if worst["count"] > 4 else "")
+        if all(r.get("top") for r in rs) and len({r["top"] for r in rs}) == 1:
+            top, low = (a, b) if rs[0]["top"] == ia else (b, a)
+            lo, lo2 = top.get("loadOrder") or {}, low.get("loadOrder") or {}
+            if some_only(top, {r["packA"] if top is a else r["packB"] for r in rs}) or any(t.get("mod") == low["id"] for t in (lo.get("below") or []) + (lo.get("above") or [])) or any(t.get("mod") == top["id"] for t in (lo2.get("above") or []) + (lo2.get("below") or [])):
+                continue
+            lo = top.setdefault("loadOrder", {})
+            lo.setdefault("above", []).append({"mod": low["id"]})
+            lo.setdefault("note", f"Above the mods that change the same units: the other way round their bodies and animations do not fit ({names}).")
+            continue
+        both = [r for r in rs if not r.get("top")]
+        if not both:
+            continue
+        fa, fb = {r["packA"] for r in both}, {r["packB"] for r in both}
+        src, dst, files = (b, a, fb) if some_only(b, fb) and not some_only(a, fa) else (a, b, fa)
+        note = f"These units look broken, in any load order: {names}. One mod sets their bodies, the other animations made for other bodies (read from the packs)"
+        rel = {"kind": "incompatible", "target": {"mod": dst["id"]}, "note": note, "source": {"type": "inferred"}}
+        if some_only(src, files):
+            for f in sorted(files):
+                src.setdefault("relations", []).append({**rel, "whenPack": f, "condition": f"with {f}"})
+        else:
+            src.setdefault("relations", []).append(rel)
+
+
 def copy_origin(file):
     """The original name of a pack named like a copy ("x - Kopie.pack", "x (1).pack" → "x.pack"), as the app's copyOrigin; else None."""
     name = file
@@ -1831,6 +1875,10 @@ def main():
                 r["whenPack"] = hits[0][0]
             elif len(set(named)) == 1:
                 r["whenPack"] = named[0]
+
+    # Two mods of which one gives a unit its body and the other its animations, made for another body: read from the packs
+    # (raw/body_conflicts.json). It holds until one of the two is updated.
+    body_conflicts(mods)
 
     # Load order the tested lists imply for mods that change the same files (raw/tested_order.json, curator/derive_order.py);
     # a curated rule for the same pair wins.

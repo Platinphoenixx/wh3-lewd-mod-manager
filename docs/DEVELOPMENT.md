@@ -615,6 +615,12 @@ over all layers – fix texts there.
 - `curator/derive_order.py <archive analysis>` → `raw/tested_order.json`: two mods that overwrite the same files and stand
   in the same order in every tested list that has both keep that order (a `loadOrder` rule, unless a curated rule says
   otherwise) – the case of Readman's TTT below CCC.
+- `raw/body_conflicts.json`: pairs of mods of which one gives a unit its body and the other its animations, made for another
+  body (the minotaurs of Community Beastmen with Total Warmaidens III's all-in-one pack). Read from the packs with a local tool
+  (a database of every table, file and script of the downloaded packs against the game's, not in the repository: other people's
+  content); `body_conflicts` in the build makes them `incompatible`, or a `loadOrder` rule when one order is fine, unless a curated
+  relation names the two, and drops a pair once one of its mods is newer than the pack that was read. An `incompatible` with
+  `whenPack` always gets a `condition`: without one the app takes it as holding for every pack of the mod.
 - A requirement that holds only for one of a mod's own packs ("Alarielle version") gets `Relation.whenPack`, derived from
   the condition text; the profile adds it only when that pack is loaded. `Relation.pack` names the pack a requirement
   needs of a mod with versions.
