@@ -140,12 +140,11 @@
           "target": {
             "mod": "nx-53"
           },
-          "note": "A Warmaidens reskin of the Beastmen themselves; use the separate Warmaidens packs of other factions only",
+          "note": "Minotaurs and centigors break, in any load order and with the Light version too: Community Beastmen gives them its own models, Beauty and Beasts gives them animations (and the centigors a horse) made for other bodies. Use the separate Warmaidens packs of other factions only",
           "source": {
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1025523634745385014"
-          },
-          "condition": "with the full version"
+          }
         }
       ],
       "installNotes+": [

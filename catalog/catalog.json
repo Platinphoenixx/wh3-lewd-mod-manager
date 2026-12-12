@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T23:00:29+00:00",
+  "generatedAt": "2026-12-12T02:16:13+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -6278,7 +6278,8 @@
           "source": {
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1259903817751990303"
-          }
+          },
+          "condition": "with tdw_corrupted_buildings_add_endos_kislev.pack"
         },
         {
           "kind": "requires",
@@ -12406,6 +12407,7 @@
             "mod": "steam-3841497344"
           },
           "whenPack": "@matched_combat_community_beastmen.pack",
+          "condition": "with @matched_combat_community_beastmen.pack",
           "note": "This pack and Northern Execution replace the same 188 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
           "source": {
             "type": "steam",
@@ -12430,7 +12432,7 @@
         }
       ],
       "knownIssues": [
-        "Not really compatible with the merged Community Beastmen mod: both change the Minotaur skin, and Community Beastmen wins regardless of load order (statement of its author, 2026-08)."
+        "Not compatible with Community Beastmen (full and Light version): its minotaur and centigor models win regardless of load order (statement of its author, 2026-08) but get this pack's animations, which are made for other bodies, so both units look broken (read from the packs, 2026-12-12)."
       ],
       "updated": "2025-06-12",
       "changesData": true,
@@ -16254,13 +16256,11 @@
           "target": {
             "mod": "nx-53"
           },
-          "note": "A Warmaidens reskin of the Beastmen themselves; use the separate Warmaidens packs of other factions only",
+          "note": "Minotaurs and centigors break, in any load order and with the Light version too: Community Beastmen gives them its own models, Beauty and Beasts gives them animations (and the centigors a horse) made for other bodies. Use the separate Warmaidens packs of other factions only",
           "source": {
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1025523634745385014"
-          },
-          "condition": "with the full version",
-          "whenPack": "new_community_beastmen.pack"
+          }
         },
         {
           "kind": "incompatible",
@@ -16312,7 +16312,7 @@
         "Since the game update of 2026-10-26: startup crash reported for some players on the Steam copy (one fix that worked: unsubscribe, delete the mod's pack from the Steam workshop/data folder, subscribe again), Ruination tier 1 building missing (db fix: change ruination 1 to 2), ritual of ruination not usable.",
         "Hellebron capture quest battle (off-map location): the update of 2026-11-08 gives it new coordinates; the author played the hero and the lord version without a crash but is not sure it is fixed. If it still crashes, spawn her with the console command from the GitHub guide (this does not complete the quest).",
         "Steam copy can stay on an outdated version (it may even show an old date), then new content is missing or the game crashes; the full pack is roughly 1.6 GB. Unsubscribe, wait a couple of minutes, resubscribe and check that Steam really downloads the update.",
-        "Total Warmaidens reskins clash with units shared with this mod (Centigors of Tzeentch, Minotaurs, Chaos Spawn): both replace the same models, so some conflict cannot be avoided. Zeta's beastmen reskin (Beauty and Beasts) is not really compatible: both change the Minotaur skin and Community Beastmen wins regardless of load order. Zeta's faction-specific packs are fine.",
+        "Minotaurs and centigors break with Total Warmaidens III's all-in-one pack and with Beauty and Beasts, whatever the load order, the Unit Detail setting or the LOD fix (reported by two players, cause read from the packs, 2026-12-12): those packs give the minotaurs Gor animations and put the centigors on a horse, while this mod keeps the original body shapes. Total Warmaidens III (Original Females Edition) and the faction packs of other races do not touch these units.",
         "Mods that add items or ancillaries (for example 'New Legendary Lord and Hero Artefacts', 'Just More Items') conflict with this mod's own auxiliary and item changes.",
         "Under Tabletop Caps the units added by this mod (mercenaries, corrupted elves) count as basic units without a cap; no compatibility submod existed as of 2026-01-24.",
         "Since the 9.0.x game updates several capture quest battles fail, according to its author (2026-11-07 and 11-11): Elspeth's quest battle was removed (she now joins when Nuln is captured), and Bhashiva's quest battle may skip its cutscene and never complete. Spawn such a lord with the console commands from the pinned guide.",
@@ -60870,9 +60870,23 @@
         {
           "kind": "incompatible",
           "target": {
+            "mod": "ll-46165"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "Minotaurs and centigors break, in any load order: Community Beastmen gives them its own models, the all-in-one pack gives them animations (and the centigors a horse) made for other bodies. The Original Females Edition and the packs of other factions are fine",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1025523634745385014"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
             "mod": "steam-3841497344"
           },
           "whenPack": "@sexfight_animations.pack",
+          "condition": "with @sexfight_animations.pack",
           "note": "This pack and Northern Execution replace the same 205 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
           "source": {
             "type": "steam",
@@ -60895,7 +60909,7 @@
         "Set Unit Detail to Ultra in the graphics settings; lower settings can stretch limbs or lose textures.",
         "Most models missing: the resource pack is not active. With a DLC unlocker, turn off the blood packs.",
         "The all-in-one pack (@Total Warmaidens III.pack) also replaces Azazel: a female model, new portraits and Dechala's voice lines. The resource packs (@reskin1/@reskin2) do not.",
-        "The merged Community Beastmen mod is not compatible with the Warmaidens beastmen faction pack or the complete conversion (elf-based units such as Elf Breakers become invisible, minotaurs and skeletons break). Use only the individual race packs plus the resource pack, with Community Beastmen high in the load order.",
+        "The merged Community Beastmen mod is not compatible with the Warmaidens beastmen faction pack or the complete conversion, in any load order (elf-based units such as Elf Breakers become invisible, minotaurs, centigors and skeletons break). Use the individual race packs plus the resource pack, with Community Beastmen high in the load order, or the Original Females Edition.",
         "Conflicts with Lazy's Miao Ying reskins (bugged or invisible bodies), because Warmaidens changes an emission toggle that Lazy's Miao uses. Load Lazy's zli_ reskin packs above the Warmaidens packs, whatever the generic top-of-the-list advice says.",
         "With the resource pack (@reskin1/@reskin2) active, Miao Ying's face can be bugged in Azazel's Realm and Miao corruption. Fix: open zli_miaoying_reskins in the Asset Editor and set the face shader of each model from Emissive to Default.",
         "Stopped the game while it loaded its database for 4 players (reported through the app, game 9.0.5): database table land_units_to_unit_abilites_junctions, entry wh3_main_tze_cha_herald_of_tzeentch_metal_2awh3_main_character_abilities_locus_of_conjuration (@total warmaidens iii.pack)"

@@ -1427,9 +1427,23 @@
         {
           "kind": "incompatible",
           "target": {
+            "mod": "ll-46165"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "Minotaurs and centigors break, in any load order: Community Beastmen gives them its own models, the all-in-one pack gives them animations (and the centigors a horse) made for other bodies. The Original Females Edition and the packs of other factions are fine",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1025523634745385014"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
             "mod": "steam-3841497344"
           },
           "whenPack": "@sexfight_animations.pack",
+          "condition": "with @sexfight_animations.pack",
           "note": "This pack and Northern Execution replace the same 205 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
           "source": {
             "type": "steam",
@@ -1447,6 +1461,7 @@
             "mod": "steam-3841497344"
           },
           "whenPack": "@matched_combat_community_beastmen.pack",
+          "condition": "with @matched_combat_community_beastmen.pack",
           "note": "This pack and Northern Execution replace the same 188 battle animation tables (read from the packs); whichever loads later decides them. Use one.",
           "source": {
             "type": "steam",

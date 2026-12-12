@@ -1820,6 +1820,8 @@ def main():
     for m in mods.values():
         stems = [(p["file"], norm_pack(p["file"])) for p in m.get("packs") or []]
         for r in m.get("relations") or []:
+            if r["kind"] == "incompatible" and r.get("whenPack") and not r.get("condition"):
+                r["condition"] = f"with {r['whenPack']}"  # without a condition the app takes a conflict as holding always
             if r["kind"] not in ("requires", "incompatible", "recommends", "optional") or not r.get("condition") or r.get("whenPack"):
                 continue
             cond = re.sub(r"[^a-z0-9]", "", r["condition"].lower())
