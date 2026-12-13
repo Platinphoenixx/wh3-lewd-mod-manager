@@ -7,7 +7,7 @@ import { app, BrowserWindow, session, shell, type DownloadItem } from 'electron'
 import { createExtractorFromFile } from 'node-unrar-js'
 import { readJson, writeJson } from './store'
 import { sevenZip } from './sevenzip'
-import { catalogPackName, pickDownloads, type DownloadRow, type FileHint, hintsLeft } from '@shared/install'
+import { catalogPackName, missingOnPage, pickDownloads, type DownloadRow, type FileHint, hintsLeft } from '@shared/install'
 import type { PackRef } from '@catalog/schema'
 import type { LoversLabJob, LoversLabProgress } from '@shared/api'
 import { progressText } from '@shared/progress'
@@ -457,7 +457,8 @@ const ROWS_JS = `[...document.querySelectorAll('li.ipsDataItem, .ipsDataItem')].
   const a = row.querySelector('a[href*="do=download"][href*="r="]')
   const t = (row.querySelector('.ipsType_break, h4, .ipsDataItem_title') || row).cloneNode(true)
   t.querySelectorAll('[data-wh3lmm-note]').forEach((n) => n.remove()) // the window's own notes are not part of the name
-  return a ? { href: a.href, name: t.textContent.trim().split(/\\s*\\n/)[0].trim() } : null
+  const date = row.querySelector('time[datetime]')?.getAttribute('datetime') || undefined
+  return a ? { href: a.href, name: t.textContent.trim().split(/\\s*\\n/)[0].trim(), date } : null
 }).filter(Boolean)`
 
 const FILE_LIMIT_MS = 15 * 60 * 1000
@@ -613,7 +614,7 @@ export async function downloadQueueFromLoversLab(
         qlog(`file list: ${rows.map((r) => r.name).join(', ')}`)
         const picks = pickDownloads(rows, job.archives)
         // The catalog names the file, the page lists files, but not that one: the catalog's source is out of date.
-        if (!picks && job.archives?.length) void noteDownload(job.modId, 'loverslab', 'not-on-page')
+        if (missingOnPage(rows, job.archives)) void noteDownload(job.modId, 'loverslab', 'not-on-page')
         if (!picks) {
           const which = wanted.length
             ? `click “Download” at ${wanted.join(' and ')} (marked below)`

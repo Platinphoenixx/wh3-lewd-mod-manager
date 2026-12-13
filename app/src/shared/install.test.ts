@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf } from './install'
+import { archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, missingOnPage, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf } from './install'
 
 function mod(id: string, sources: Mod['sources']): Mod {
   return { id, name: id, authors: [], kind: 'units', summary: '', tags: [], sources, packs: [], relations: [], curation: { lastChecked: '', confidence: 'high' } }
@@ -93,6 +93,26 @@ describe('LoversLab file choice', () => {
     expect(pickDownloads(rows, undefined)).toBeNull()
     expect(pickDownloads(rows, ['other'])).toBeNull()
     expect(pickDownloads([rows[0]], undefined)).toEqual([rows[0]]) // a single file needs no choice
+  })
+
+  it('takes the newest of several uploads of the same file', () => {
+    const at = (r: string, date?: string, name = 'khalida_corruption.zip') => ({ name, href: `https://www.loverslab.com/files/file/52142-x/?do=download&r=${r}&confirm=1`, date })
+    const old = at('2000010', '2026-10-12T08:00:00Z')
+    const fresh = at('2000007', '2026-10-16T07:52:26Z')
+    const other = at('2000099', '2026-11-01T00:00:00Z', 'readme.zip')
+    expect(pickDownloads([old, fresh, other], ['khalida_corruption'])).toEqual([fresh]) // by date
+    const [a, b] = [at('999'), at('1000')]
+    expect(pickDownloads([b, a], ['khalida_corruption'])).toEqual([b]) // no dates: by the file's number, not as text
+    expect(pickDownloads([old, at('2000011')], ['khalida_corruption'])).toMatchObject([{ href: expect.stringContaining('r=2000011&') }]) // one date only
+    expect(pickDownloads([a, a], ['khalida_corruption'])).toBeNull()
+    expect(pickDownloads([a, at('1001', undefined, 'khalida_corruption.pack')], ['khalida_corruption'])).toBeNull()
+  })
+
+  it('says a file is missing on the page only when it is', () => {
+    const twice = [{ name: 'x.zip', href: 'a' }, { name: 'x.zip', href: 'b' }]
+    expect(missingOnPage(twice, ['x'])).toBe(false)
+    expect(missingOnPage(twice, ['x', 'y'])).toBe(true)
+    expect(missingOnPage(twice, undefined)).toBe(false)
   })
 
   const vassals = {

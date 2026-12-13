@@ -112,6 +112,8 @@ export function catalogPackName(file: string, packs: { file: string }[]): string
 export interface DownloadRow {
   name: string
   href: string
+  /** When it was uploaded (ISO), where the page says so. */
+  date?: string
 }
 
 const stem = (name: string) => name.replace(/\.(7z|zip|rar|pack)$/i, '').toLowerCase()
@@ -250,17 +252,37 @@ export function packHints(mod: Mod, wanted?: string[]): FileHint[] {
 }
 
 /**
+ * Of files with the very same name the newest: an author uploaded it again and left the old one on the page
+ * (Khalida's Corruption: khalida_corruption.zip twice). By the date the page gives, else by the file's number in its
+ * link (r=…), which counts up with every upload. Null when neither tells them apart.
+ */
+function newestOf(hits: DownloadRow[]): DownloadRow | null {
+  if (hits.length < 2) return hits[0] ?? null
+  if (new Set(hits.map((r) => r.name.toLowerCase())).size > 1) return null // "x.zip" and "x.pack" are no two uploads of one file
+  for (const of of [(r: DownloadRow) => Date.parse(r.date ?? ''), (r: DownloadRow) => Number(/[?&]r=(\d+)/.exec(r.href)?.[1])]) {
+    const [first, second] = [...hits].sort((a, b) => of(b) - of(a))
+    if (hits.every((r) => !Number.isNaN(of(r))) && of(first) > of(second)) return first
+  }
+  return null
+}
+
+const rowsOf = (rows: DownloadRow[], archive: string) => rows.filter((r) => stem(r.name) === stem(archive))
+
+/**
  * Which rows of a download page to fetch. A page with one file needs no choice; with several, every
- * wanted archive has to match exactly one row, otherwise null (the player picks).
+ * wanted archive has to match one row (of several uploads of one file the newest), otherwise null (the player picks).
  */
 export function pickDownloads(rows: DownloadRow[], archives?: string[]): DownloadRow[] | null {
   if (rows.length === 1) return rows
   if (!archives?.length) return null
   const picked: DownloadRow[] = []
   for (const a of archives) {
-    const hits = rows.filter((r) => stem(r.name) === stem(a))
-    if (hits.length !== 1) return null
-    picked.push(hits[0])
+    const hit = newestOf(rowsOf(rows, a))
+    if (!hit) return null
+    picked.push(hit)
   }
   return picked
 }
+
+/** Whether a file the catalog names is not on the page at all: then the catalog's source is out of date. */
+export const missingOnPage = (rows: DownloadRow[], archives?: string[]): boolean => !!archives?.some((a) => !rowsOf(rows, a).length)

@@ -382,7 +382,7 @@ community contributions. App UI and catalog texts are English.
     sign-in box shows only while signed out; a window closes after the files the profile needs. Unless
     the setting `autoLoversLab` is false, one window
     downloads all missing LL mods of a profile in a row (`downloadQueueFromLoversLab`; file choice via
-    `PackRef.archive` + `pickDownloads` in `src/shared/install.ts`, else the player picks; any wait is
+    `PackRef.archive` + `pickDownloads` in `src/shared/install.ts`, of several uploads of the same file the newest, else the player picks; any wait is
     LoversLab's own in that window, the app adds none and never gets around it); every download window shows the running download on top of
     its page, in its title and taskbar button (`trackDownload`, texts from `src/shared/progress.ts`, tested: percent, size, speed, time left,
     after a minute without data what to do), a page that does not load gets *Reload* / *Open in your browser* (`watchWindow`), the queue
