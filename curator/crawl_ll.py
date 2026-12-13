@@ -10,6 +10,9 @@ Usage:
     curator/.venv/Scripts/python curator/crawl_ll.py            # only new/updated files
     curator/.venv/Scripts/python curator/crawl_ll.py --force    # refetch everything
     curator/.venv/Scripts/python curator/crawl_ll.py --only 43293,24077   # just these ids (index is kept)
+
+When LoversLab does not answer or refuses (HTTP 403), nothing known is lost: without a listing the script ends with an
+error before it writes anything, and after FAILS_IN_A_ROW pages without an answer it leaves the rest as it was.
 """
 
 import argparse
@@ -32,6 +35,8 @@ CATEGORIES = {
 }
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
 DELAY_S = 1.5
+FAILS_IN_A_ROW = 5  # LoversLab stopped answering: ask for no further page in this run
+GONE_AT_ONCE = 0.2  # a listing that lacks more than this share of the known files is a broken listing, not removed mods
 OUT = Path(__file__).parent / "raw" / "ll"
 EXTRA = Path(__file__).parent / "extra_ll.json"
 
@@ -262,8 +267,17 @@ def main():
         if wanted:
             entries = [e for e in entries if e["id"] in wanted]
 
-    index, changed = {}, []
+    missing = set(old_index) - {e["id"] for e in entries}
+    if not wanted and len(missing) > GONE_AT_ONCE * len(old_index):
+        raise RuntimeError(f"{len(missing)} of {len(old_index)} known files are not in the listing (blocked or layout changed?)")
+
+    index, changed, failed = {}, [], []
+    in_a_row, stopped = 0, False
     for i, e in enumerate(entries, 1):
+        if stopped:
+            if e["id"] in old_index:
+                index[e["id"]] = old_index[e["id"]]
+            continue
         path = OUT / f"{e['id']}.json"
         print(f"[{i}/{len(entries)}] {e['url']}", file=sys.stderr)
         try:
@@ -276,7 +290,13 @@ def main():
         except Exception as ex:  # keep going, report at the end
             print(f"  FAILED: {ex}", file=sys.stderr)
             index[e["id"]] = old_index.get(e["id"], {}) | {"error": str(ex)}
+            failed.append(e["id"])
+            in_a_row += 1
+            if in_a_row >= FAILS_IN_A_ROW:
+                print(f"{in_a_row} pages in a row failed: the other {len(entries) - i} stay as they were", file=sys.stderr)
+                stopped = True
             continue
+        in_a_row = 0
         data["id"] = e["id"]
         data["category"] = e["category"]
         data["fetched"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -291,7 +311,7 @@ def main():
         index = old_index | index
     removed = sorted(set(old_index) - set(index))
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2), "utf-8")
-    summary = {"total": len(index), "changed": changed, "removed": removed}
+    summary = {"total": len(index), "changed": changed, "removed": removed, "failed": failed, "stopped": stopped}
     (OUT / "_last_run.json").write_text(json.dumps(summary, indent=2), "utf-8")
     print(json.dumps(summary))
 

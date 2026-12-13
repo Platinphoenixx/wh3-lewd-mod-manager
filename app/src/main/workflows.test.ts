@@ -25,9 +25,15 @@ describe('catalog workflows', () => {
     for (const name of written) expect(build.includes(`"${name}"`), `build_catalog.py never reads raw/${name}`).toBe(true)
   })
 
-  it('the daily job fails when a part could not be fetched, after committing the rest', () => {
-    const daily = read('.github/workflows/community-daily.yml')
-    expect(daily).toMatch(/FETCH_PROBLEMS:/)
-    expect(daily.indexOf('name: Fail when a part could not be fetched')).toBeGreaterThan(daily.indexOf('git push'))
+  it('the daily and the weekly job fail when a part could not be fetched, after committing the rest', () => {
+    for (const f of ['community-daily.yml', 'update-catalog.yml']) {
+      const flow = read(`.github/workflows/${f}`)
+      expect(flow, f).toMatch(/FETCH_PROBLEMS:/)
+      expect(flow.indexOf('name: Fail when a part could not be fetched'), f).toBeGreaterThan(flow.indexOf('git push'))
+    }
+  })
+
+  it('LoversLab refusing the crawl does not stop the weekly update', () => {
+    expect(read('curator/update.py')).not.toMatch(/crawl_ll\.py"\)\], check=True/)
   })
 })

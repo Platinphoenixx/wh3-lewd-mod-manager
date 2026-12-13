@@ -547,8 +547,12 @@ The project keeps itself current without anyone's manual work or paid service.
   to every template. Players' hints on mods come along the same way (`raw/hints.json`, see Game settings and players' hints).
   Commits only when something changed. Every job that commits takes the whole `curator/raw` folder, not a list of files
   (a list without `stats.json` kept the statistics out of the catalog once); a part the fetch could not get (missing
-  secrets in CI, the relay answering an error) is a warning and a line in `FETCH_PROBLEMS`, and the daily job's last step
-  fails after committing the rest, so GitHub mails the maintainer. `app/src/main/workflows.test.ts` checks both.
+  secrets in CI, the relay answering an error) is a warning and a line in `FETCH_PROBLEMS`, and the last step of the daily
+  and the weekly job fails after committing the rest, so GitHub mails the maintainer. `app/src/main/workflows.test.ts` checks both.
+- LoversLab can refuse automatic visitors (a Cloudflare check, HTTP 403; seen 2026-12-13) – it is never got around. The weekly
+  job then keeps LoversLab's data as they were, refreshes Steam and the rest, commits, and fails at the end. The crawl
+  writes nothing without a listing, stops after 5 pages in a row without an answer, and takes a listing that lacks more
+  than a fifth of the known files for a broken one, so no outage marks mods as removed.
 - Apps download only `catalog.json` (asked every two hours, downloaded only when it changed: ETag); they never query LoversLab/Steam/Discord
   except for showing images. Sending (reports, contributions, setups, votes) goes to the relay only when the player does it.
 

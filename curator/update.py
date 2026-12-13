@@ -1,7 +1,8 @@
 """Unattended catalog update: no AI, no logins. Meant for a scheduled GitHub Action (or any PC).
 
 Steps:
-  1. crawl_ll.py         – re-read the LoversLab club (only changed pages are rewritten)
+  1. crawl_ll.py         – re-read the LoversLab club (only changed pages are rewritten); when LoversLab refuses or is
+                           down, its data stay as they were and everything else is refreshed all the same
   2. Steam refresh       – public Workshop details for every known item (titles, dates, previews, packs,
                            subscriber counts)
                            and the dates of major game updates from the game's Steam announcements
@@ -14,11 +15,13 @@ Steps:
 
 Usage:
     python curator/update.py            (from the repository root, with the curator venv / requirements)
-Exit code 0 also when nothing changed; CHANGES.md then says so.
+Exit code 0 also when nothing changed; CHANGES.md then says so. What could not be read goes into the file named in
+FETCH_PROBLEMS (like fetch_community.py), so the workflow can commit the rest first and then fail.
 """
 
 import glob
 import json
+import os
 import re
 import subprocess
 import sys
@@ -199,16 +202,28 @@ def auto_entries() -> list:
     return out
 
 
+def crawl_loverslab(py: str) -> tuple[dict, str | None]:
+    """The crawl's summary and, when LoversLab could not be read (it refuses automatic visitors at times), a line for the
+    maintainer. A failed crawl wrote nothing: its data stay as they were, and nothing counts as removed."""
+    nothing = {"changed": [], "removed": []}
+    kept = "its mods keep the versions and dates of the last run that worked"
+    if subprocess.run([py, str(CURATOR / "crawl_ll.py")]).returncode:
+        return nothing, f"LoversLab could not be read; {kept}."
+    run = nothing | load(CURATOR / "raw" / "ll" / "_last_run.json", {})
+    if run.get("stopped"):
+        return run, f"LoversLab stopped answering during the crawl; the mods not read yet: {kept}."
+    return run, None
+
+
 def main() -> int:
     py = sys.executable
     before = load(ROOT / "catalog" / "catalog.json", {"mods": []})
     before_ll = {m["id"]: (m["sources"].get("loverslab") or {}).get("version") for m in before.get("mods", [])}
 
-    subprocess.run([py, str(CURATOR / "crawl_ll.py")], check=True)
+    run, problem = crawl_loverslab(py)
     # Problem reports players sent from the app (counts only; skipped without the relay secrets).
     subprocess.run([py, str(CURATOR / "fetch_reports.py")], check=False)
     subprocess.run([py, str(CURATOR / "fetch_community.py")], check=False)
-    run = load(CURATOR / "raw" / "ll" / "_last_run.json", {"changed": [], "removed": []})
 
     linked = set()
     for f in glob.glob(str(CURATOR / "raw" / "ll" / "[0-9]*.json")):
@@ -229,6 +244,8 @@ def main() -> int:
     bumped = [m["id"] for m in after["mods"]
               if m["id"] in before_ll and (m["sources"].get("loverslab") or {}).get("version") != before_ll[m["id"]]]
     lines = [f"# Catalog update {TODAY}", ""]
+    if problem:
+        lines += [problem, ""]
     if not (new or bumped or run["removed"] or st["changed"]):
         lines.append("No changes.")
     if new:
@@ -241,6 +258,11 @@ def main() -> int:
         lines += ["## Removed from LoversLab", *[f"- `ll-{i}`" for i in run["removed"]], ""]
     (ROOT / "CHANGES.md").write_text("\n".join(lines) + "\n", "utf-8")
     print("\n".join(lines))
+    if problem:
+        print(f"::warning::{problem}")
+        if out := os.environ.get("FETCH_PROBLEMS"):
+            with open(out, "a", encoding="utf-8") as f:  # fetch_community.py may have written its own lines
+                f.write(problem + "\n")
     return 0
 
 

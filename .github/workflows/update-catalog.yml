@@ -29,6 +29,7 @@ jobs:
           # Problem reports from the relay (relay/README.md); without these secrets that step is skipped.
           RELAY_URL: ${{ secrets.RELAY_URL }}
           RELAY_EXPORT_TOKEN: ${{ secrets.RELAY_EXPORT_TOKEN }}
+          FETCH_PROBLEMS: ${{ runner.temp }}/fetch-problems.txt
         run: python curator/update.py
       - name: Commit if anything changed
         run: |
@@ -38,3 +39,9 @@ jobs:
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Catalog update $(date -u +%Y-%m-%d)" -m "$(head -c 3000 CHANGES.md)"
           git push
+      - name: Fail when a part could not be fetched
+        # After the commit: LoversLab refusing the crawl must not keep the Steam data out of the catalog, and a failed
+        # run is what GitHub mails the maintainer about.
+        run: |
+          f="$RUNNER_TEMP/fetch-problems.txt"
+          if [ -s "$f" ]; then echo "Not fetched:"; cat "$f"; exit 1; fi
