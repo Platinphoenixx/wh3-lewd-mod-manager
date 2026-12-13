@@ -1,0 +1,43 @@
+{
+  "_comment": "English versions of two Chinese hero mods, suggested by a player (issues #66, #67, 2026-12-13): subscribed and their packs read 2026-12-13. They are whole copies of their originals with English texts, not text patches, so they are no `translation` that loads next to the original.",
+  "mods": [
+    {
+      "id": "steam-3820288896",
+      "name": "Ice Witch (English)",
+      "kind": "units",
+      "summary": "The High elf ice witch plus mod with English texts: a High Elf ice mage with the Blizzard spell, her own skill lines, mounts and a recruitable hero version.",
+      "description": "A complete copy of High elf ice witch plus with all of its texts in English. It works on its own: use it instead of the original, not together with it.\n\nIt is the original as it was before its update of 2026-11-08, which changed the witch's armour, charge and weapon values; otherwise only the texts differ.",
+      "features": ["English texts", "Works on its own, without the original"],
+      "recommendedFor": "Players who want the ice witch with English texts.",
+      "tags": ["general", "units", "high elves", "heroes", "magic", "english"],
+      "sources": {"steam": [{"id": "3820288896", "title": "Ice Witch (English)"}]},
+      "packs": [{"file": "Ice Witch (English).pack", "from": "steam", "steamId": "3820288896"}],
+      "relations": [
+        {"kind": "incompatible", "target": {"mod": "steam-3804202775"}, "note": "The same mod with its original texts: use only one of the two.", "source": {"type": "steam", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3820288896"}},
+        {"kind": "incompatible", "target": {"mod": "steam-3608958073"}, "note": "The older version of the same ice witch (same files and entries, read from the packs): use only one.", "source": {"type": "inferred"}},
+        {"kind": "optional", "target": {"mod": "steam-3608958660"}, "note": "Full faction patch: two ice witches at the start", "source": {"type": "steam", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3804202775"}}
+      ],
+      "status": "stable",
+      "_note": "Pack read 2026-12-13: 144 of 145 files identical to the original's version of 2026-11-02, only the text file differs; against the version of 2026-11-08 also three tables (battle_entities, land_units, melee_weapons).",
+      "curation": {"lastChecked": "2026-12-13", "confidence": "high", "openQuestions": ["Not launch-tested; the original with the same tables reached the main menu."]}
+    },
+    {
+      "id": "steam-3820285833",
+      "name": "Dragon Witch (English)",
+      "kind": "units",
+      "summary": "The Dragon Priestess mod with English texts: a Cathayan legendary heroine with her own skill tree, spells and abilities.",
+      "description": "A complete copy of the Chinese legendary hero mod Dragon Priestess with its texts in English, where she is called Dragon Witch. It works on its own: use it instead of the original, not together with it.\n\nIt only adds data and changes no base game tables.",
+      "features": ["English texts", "Works on its own, without the original", "Only adds data"],
+      "recommendedFor": "Players who want this heroine with English texts.",
+      "tags": ["general", "hero", "cathay", "all factions", "english"],
+      "sources": {"steam": [{"id": "3820285833", "title": "Dragon Witch (English)"}]},
+      "packs": [{"file": "Dragon Witch (English).pack", "from": "steam", "steamId": "3820285833"}],
+      "relations": [
+        {"kind": "incompatible", "target": {"mod": "steam-2899849873"}, "note": "The same mod with its original Chinese texts: use only one of the two.", "source": {"type": "steam", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3820285833"}}
+      ],
+      "status": "stable",
+      "_note": "Pack read 2026-12-13: 255 files, only new rows, all 117 texts in English. The original's pack was not read; its size differs by 5 KB.",
+      "curation": {"lastChecked": "2026-12-13", "confidence": "high", "openQuestions": ["Not launch-tested."]}
+    }
+  ]
+}
