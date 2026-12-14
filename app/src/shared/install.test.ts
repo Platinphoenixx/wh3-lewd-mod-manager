@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, missingOnPage, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf } from './install'
+import { rowFile, archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, missingOnPage, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf } from './install'
 
 function mod(id: string, sources: Mod['sources']): Mod {
   return { id, name: id, authors: [], kind: 'units', summary: '', tags: [], sources, packs: [], relations: [], curation: { lastChecked: '', confidence: 'high' } }
@@ -106,6 +106,13 @@ describe('LoversLab file choice', () => {
     expect(pickDownloads([old, at('2000011')], ['khalida_corruption'])).toMatchObject([{ href: expect.stringContaining('r=2000011&') }]) // one date only
     expect(pickDownloads([a, a], ['khalida_corruption'])).toBeNull()
     expect(pickDownloads([a, at('1001', undefined, 'khalida_corruption.pack')], ['khalida_corruption'])).toBeNull()
+    // LoversLab's list with size and date in the same line as the name (seen 2026-12-14)
+    const withSize = (r: string, day: string) => at(r, undefined, `khalida_corruption.zip 72.68 MB / October ${day}`)
+    expect(pickDownloads([withSize('1001', '12'), withSize('1002', '16')], ['khalida_corruption'])).toMatchObject([{ href: expect.stringContaining('r=1002') }])
+    expect(missingOnPage([withSize('1001', '12'), withSize('1002', '16')], ['khalida_corruption'])).toBe(false)
+    expect(rowFile('Lewd Pack v1.2.7z 3 MB')).toBe('Lewd Pack v1.2.7z')
+    expect(rowFile('some_mod.pack')).toBe('some_mod.pack')
+    expect(rowFile('  Main file  ')).toBe('Main file')
   })
 
   it('says a file is missing on the page only when it is', () => {

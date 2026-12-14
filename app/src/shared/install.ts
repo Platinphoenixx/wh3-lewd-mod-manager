@@ -258,7 +258,7 @@ export function packHints(mod: Mod, wanted?: string[]): FileHint[] {
  */
 function newestOf(hits: DownloadRow[]): DownloadRow | null {
   if (hits.length < 2) return hits[0] ?? null
-  if (new Set(hits.map((r) => r.name.toLowerCase())).size > 1) return null // "x.zip" and "x.pack" are no two uploads of one file
+  if (new Set(hits.map((r) => rowFile(r.name).toLowerCase())).size > 1) return null // "x.zip" and "x.pack" are no two uploads of one file
   for (const of of [(r: DownloadRow) => Date.parse(r.date ?? ''), (r: DownloadRow) => Number(/[?&]r=(\d+)/.exec(r.href)?.[1])]) {
     const [first, second] = [...hits].sort((a, b) => of(b) - of(a))
     if (hits.every((r) => !Number.isNaN(of(r))) && of(first) > of(second)) return first
@@ -266,7 +266,13 @@ function newestOf(hits: DownloadRow[]): DownloadRow | null {
   return null
 }
 
-const rowsOf = (rows: DownloadRow[], archive: string) => rows.filter((r) => stem(r.name) === stem(archive))
+/**
+ * The file name in a row's text: LoversLab's download list can put the size and date next to it in one line
+ * ("khalida_corruption.zip 72.68 MB / October 12"), which then is no name the catalog knows.
+ */
+export const rowFile = (text: string): string => /^.*?\.(?:7z|zip|rar|pack)(?![\w.])/i.exec(text.trim())?.[0] ?? text.trim()
+
+const rowsOf = (rows: DownloadRow[], archive: string) => rows.filter((r) => stem(rowFile(r.name)) === stem(archive))
 
 /**
  * Which rows of a download page to fetch. A page with one file needs no choice; with several, every
