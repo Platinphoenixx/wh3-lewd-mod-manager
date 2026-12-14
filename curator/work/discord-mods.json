@@ -1126,7 +1126,7 @@
    "knownIssues": [
     "3.0 needs a new save",
     "Crash 'first invalid database record is a high elf unit': force Corrupted Landmarks to update (delete local file, resubscribe)",
-    "Great Ritual of Nagash end mission cannot be completed with stage 7 Alarielle (2026-10-31)",
+    "A campaign that reached stage 7 before the 2026-12-07 ATB update cannot complete the Great Ritual of Nagash end mission, because the corrupted Alarielle is not the faction leader there; load a save from before stage 7.",
     "A crash around turn 9 in campaigns as another lord (the AI Morathi confederating the Masque) was fixed by an update of Lazy's Morathi progression reported 2026-10-28; a turn-28 crash reported in October 2026 has no known cause yet.",
     "Vaeri skill tree rework can break old saves"
    ],
