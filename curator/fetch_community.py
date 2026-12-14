@@ -80,7 +80,7 @@ def author_pictures() -> None:
 
 MIN_PLAYERS = 5    # a number about players is published from this many installs on
 MIN_BROKEN = 3     # a download counts as broken from this many installs on
-ACTIVE_FACTOR = 3  # as in relay/stats.js publicCounts: players before app 0.5.0 are not counted; remove later with it
+ACTIVE_FACTOR = 2  # as in relay/stats.js publicCounts: players before app 0.5.0 are not counted; remove later with it
 
 
 def public_stats(s: dict | None) -> dict | None:

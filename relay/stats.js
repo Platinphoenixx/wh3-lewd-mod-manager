@@ -94,7 +94,7 @@ export const MIN_BROKEN = 3 // a download counts as broken from this many instal
 // Players of app versions before 0.5.0 are not counted; until most have updated, the public player numbers are the
 // counted ones times this (only the active players; the shares, mods and downloads stay as counted). Remove later
 // together with ACTIVE_FACTOR in curator/fetch_community.py.
-export const ACTIVE_FACTOR = 3
+export const ACTIVE_FACTOR = 2
 
 export function publicCounts(s) {
   if (!s) return null
