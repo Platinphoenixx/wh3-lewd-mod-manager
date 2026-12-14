@@ -1,11 +1,9 @@
-# Catalog update 2026-12-07
+# Catalog update 2026-12-14
 
-## New versions on LoversLab
-- Hef Unit Upgrades ATB Patch: None → 1.1
+LoversLab could not be read; its mods keep the versions and dates of the last run that worked.
 
 ## Updated on Steam
-- Legendary Characters - 9.0
-- Campaign AI Tweaks
+- Radious Total War Mod - Part 3
 - Wyccc's English Patch Collection
-- Toggleable UI Components (可隐藏的UI组件)
+- Morathi Faction Overhaul: Seduction, Intrigue & Dark Magic
 

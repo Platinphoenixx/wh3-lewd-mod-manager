@@ -135,7 +135,7 @@
    "content": 1,
    "other": 1
   },
-  "up": 110
+  "up": 117
  },
  "readman-alarielle-late": {
   "down": 0,
@@ -153,10 +153,13 @@
   "reasons": {
    "start": 2
   },
-  "up": 88
+  "up": 91
  },
  "readman-miao-late": {
-  "down": 0,
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
   "up": 7
  },
  "readman-morathi": {
@@ -180,7 +183,7 @@
   "reasons": {
    "content": 1
   },
-  "up": 11
+  "up": 12
  },
  "readman-woc-early": {
   "down": 12,
@@ -192,7 +195,7 @@
  },
  "setup-beastmen": {
   "down": 0,
-  "up": 34
+  "up": 35
  },
  "setup-corrupted-ascension": {
   "down": 0,
@@ -226,7 +229,7 @@
  },
  "vanilla-nagash": {
   "down": 0,
-  "up": 2
+  "up": 3
  },
  "vanilla-neferata": {
   "down": 0,

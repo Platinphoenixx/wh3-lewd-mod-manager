@@ -3,25 +3,40 @@
   "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry hero__emissaryemm_arrogance_unbound_daemon_form (miaoyingcorrupted_compendium.pack)",
   "modId": null,
   "modName": "MiaoYingCorrupted_Compendium.pack",
-  "players": 26,
-  "reports": 29,
+  "players": 32,
+  "reports": 38,
   "games": [
-   "9.0.5"
+   "9.0.5",
+   "9.0.6"
   ],
   "first": "2026-11-21T00:04:02.547Z",
-  "last": "2026-12-07T11:10:17.500Z"
+  "last": "2026-12-12T11:25:44.723Z"
  },
  {
   "signature": "mod:ll-24004 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry misao_heroes_issathwh3_main_lord_passive_soul_siphon (corrupted_valkia_compiled.pack)",
   "modId": "ll-24004",
   "modName": "Passing's Corrupted Valkia",
-  "players": 6,
-  "reports": 6,
+  "players": 7,
+  "reports": 7,
   "games": [
-   "9.0.5"
+   "9.0.5",
+   "9.0.6"
   ],
   "first": "2026-11-21T01:59:32.724Z",
-  "last": "2026-12-02T18:39:09.193Z"
+  "last": "2026-12-10T03:01:22.850Z"
+ },
+ {
+  "signature": "mod:steam-3079915520 | script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'",
+  "modId": "steam-3079915520",
+  "modName": "Landmarks of Eternity-Immortal Empire Expanded edition (28 new landmarks)",
+  "players": 6,
+  "reports": 7,
+  "games": [
+   "9.0.5",
+   "9.0.6"
+  ],
+  "first": "2026-11-24T18:00:22.085Z",
+  "last": "2026-12-12T15:25:53.460Z"
  },
  {
   "signature": "mod:steam-3140200173 | failed to load mod: [script\\_lib\\mod\\vco.lua]",
@@ -40,12 +55,13 @@
   "modId": "nx-22",
   "modName": "Total Warmaidens III (Resource Pack and Total Conversion)",
   "players": 4,
-  "reports": 4,
+  "reports": 5,
   "games": [
-   "9.0.5"
+   "9.0.5",
+   "9.0.6"
   ],
   "first": "2026-11-21T10:30:09.758Z",
-  "last": "2026-12-05T21:07:28.997Z"
+  "last": "2026-12-10T08:17:02.491Z"
  },
  {
   "signature": "mod:steam-2865263701 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry ty_hef_cha_tdq_1wh3_main_unit_passive_single_entity (ty_tdqueen3.pack)",
@@ -60,16 +76,16 @@
   "last": "2026-11-28T05:24:26.705Z"
  },
  {
-  "signature": "mod:steam-3079915520 | script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'",
-  "modId": "steam-3079915520",
-  "modName": "Landmarks of Eternity-Immortal Empire Expanded edition (28 new landmarks)",
+  "signature": "mod:ll-32374 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_fiends_of_slaanesh_0wh3_main_unit_passive_daemonic_instability_slaanesh (@soil_miaoying_corrupted_units.pack)",
+  "modId": "ll-32374",
+  "modName": "Soil's Corrupted Units",
   "players": 2,
   "reports": 2,
   "games": [
-   "9.0.5"
+   "9.0.6"
   ],
-  "first": "2026-11-24T18:00:22.085Z",
-  "last": "2026-11-27T13:27:23.550Z"
+  "first": "2026-12-11T17:12:49.759Z",
+  "last": "2026-12-14T19:08:39.583Z"
  },
  {
   "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_cth_cha_ensign_loi_1wh2_dlc11_hero_abilities_more_powder (miaoyingcorrupted_compendium.pack)",
@@ -96,6 +112,30 @@
   "last": "2026-11-28T22:51:44.804Z"
  },
  {
+  "signature": "mod:dc-soil-merged-pack-azazel-miao-elf-corrupted-units | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_fiends_of_slaanesh_0wh3_main_unit_passive_daemonic_instability_slaanesh (@soil_miaoying_corrupted_units.pack)",
+  "modId": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+  "modName": "Soil Merged Pack (Azazel + Miao + Elf corrupted units)",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-11T06:16:22.118Z",
+  "last": "2026-12-11T06:16:22.118Z"
+ },
+ {
+  "signature": "mod:ll-40114 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry krakback_kill_squadwh2_main_unit_passive_strength_in_numbers (miao-assets.pack)",
+  "modId": "ll-40114",
+  "modName": "Miao Ying's Corrupting Alchemy",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-09T08:19:14.320Z",
+  "last": "2026-12-09T08:19:14.320Z"
+ },
+ {
   "signature": "mod:nx-414 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_daemonette_1wh3_main_unit_passive_daemonic_instability_slaanesh_ii (@soil_miaoying_corrupted_units.pack)",
   "modId": "nx-414",
   "modName": "Nips out for Khaine",
@@ -106,6 +146,66 @@
   ],
   "first": "2026-11-23T16:00:41.847Z",
   "last": "2026-11-23T16:00:41.847Z"
+ },
+ {
+  "signature": "mod:steam-3272229259 | game stopped at loading: database table character_skill_nodes, entry wh2_dlc09_skill_tmb_khatep_lore_dummy (!!!!!!!!_chopchop_skill_trees.pack)",
+  "modId": "steam-3272229259",
+  "modName": "CHOPPER: Skill Tree Sorter",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-10T11:58:58.533Z",
+  "last": "2026-12-10T11:58:58.533Z"
+ },
+ {
+  "signature": "pack:unknown | drunkflamingo: [string \"script\\_lib\\mod\\tabletopcaps.lua\"]:903: attempt to concatenate local 'detailcontextid' (a nil value) (tabletopcaps)",
+  "modId": null,
+  "modName": "unknown source",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-08T12:56:41.732Z",
+  "last": "2026-12-08T12:56:41.732Z"
+ },
+ {
+  "signature": "pack:unknown | drunkflamingo: creating a unit [wh2_dlc11_cst_mon_terrorgheist] in group [rare2], special rule: true (tabletopcaps)",
+  "modId": null,
+  "modName": "unknown source",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-08T12:56:30.638Z",
+  "last": "2026-12-08T12:56:30.638Z"
+ },
+ {
+  "signature": "pack:unknown | drunkflamingo: error reading a queued unit card (tabletopcaps)",
+  "modId": null,
+  "modName": "unknown source",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-08T12:56:48.656Z",
+  "last": "2026-12-08T12:56:48.656Z"
+ },
+ {
+  "signature": "pack:unknown | drunkflamingo: group meter not created - cannot be populated. was this event fired before the panel was open? (tabletopcaps)",
+  "modId": null,
+  "modName": "unknown source",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-08T12:56:55.574Z",
+  "last": "2026-12-08T12:56:55.574Z"
  },
  {
   "signature": "steamid:2789871708 | game stopped at loading: database table character_skill_node_set_items, entry wh_dlc03_skill_node_set_emp_boris_todbringerwh3_main_skill_dump_emp_toddy_the_body (@com_4sp_dump.pack)",
