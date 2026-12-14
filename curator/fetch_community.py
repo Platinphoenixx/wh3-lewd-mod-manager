@@ -17,6 +17,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from datetime import date, timedelta
 from pathlib import Path
 
 RAW = Path(__file__).resolve().parent / "raw"
@@ -80,7 +81,20 @@ def author_pictures() -> None:
 
 MIN_PLAYERS = 5    # a number about players is published from this many installs on
 MIN_BROKEN = 3     # a download counts as broken from this many installs on
-ACTIVE_FACTOR = 2  # as in relay/stats.js publicCounts: players before app 0.5.0 are not counted; remove later with it
+
+
+def active_factor(day: str) -> int:
+    """As activeFactor in relay/stats.js: players before app 0.5.0 are not counted; remove later with it. A change holds
+    from its day on, earlier days keep theirs."""
+    return 3 if day < "2026-12-14" else 2
+
+
+def range_factor(daily: list[dict], last: str, days: int) -> float:
+    """The factor for the players of the `days` days up to `last`: the days' factors, weighted by their players."""
+    first = (date.fromisoformat(last) - timedelta(days=days - 1)).isoformat()
+    inside = [d for d in daily if first <= d["day"] <= last]
+    total = sum(d["players"] for d in inside)
+    return sum(d["players"] * active_factor(d["day"]) for d in inside) / total if total else active_factor(last)
 
 
 def public_stats(s: dict | None) -> dict | None:
@@ -100,11 +114,14 @@ def public_stats(s: dict | None) -> dict | None:
     def games(d: dict) -> dict:
         return {k: {g: n for g, n in v.items() if n >= MIN_PLAYERS} for k, v in sorted(d.items())
                 if any(n >= MIN_PLAYERS for n in v.values())}
-    a = s.get("active") or {}
+    a, daily = s.get("active") or {}, s.get("daily") or []
+    last = a.get("day") or date.today().isoformat()
+    factor = {"today": active_factor(last), "yesterday": active_factor((date.fromisoformat(last) - timedelta(days=1)).isoformat()),
+              "week": range_factor(daily, last, 7), "month": range_factor(daily, last, 30)}
     return {
         "day": a.get("day", ""),
-        "active": {k: a.get(k, 0) * ACTIVE_FACTOR for k in ("today", "yesterday", "week", "month")},
-        "daily": [{"day": d["day"], "players": d["players"] * ACTIVE_FACTOR} for d in s.get("daily") or [] if d.get("players", 0) >= MIN_PLAYERS],
+        "active": {k: int(a.get(k, 0) * f + 0.5) for k, f in factor.items()},
+        "daily": [{"day": d["day"], "players": d["players"] * active_factor(d["day"])} for d in daily if d.get("players", 0) >= MIN_PLAYERS],
         **{k: shares(s.get(k) or {}) for k in ("app", "os", "lang", "game")},
         "played": {k: games((s.get("played") or {}).get(k) or {}) for k in ("mods", "tiers", "setups")},
         "broken": sorted((b for b in s.get("downloads") or [] if b.get("players", 0) >= MIN_BROKEN), key=lambda b: (-b["players"], b["mod"])),

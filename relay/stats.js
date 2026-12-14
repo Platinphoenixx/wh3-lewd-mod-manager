@@ -93,8 +93,16 @@ export const MIN_BROKEN = 3 // a download counts as broken from this many instal
 /** What of the counts may be public (also curator/fetch_community.py public_stats): smaller groups go, or into "other". */
 // Players of app versions before 0.5.0 are not counted; until most have updated, the public player numbers are the
 // counted ones times this (only the active players; the shares, mods and downloads stay as counted). Remove later
-// together with ACTIVE_FACTOR in curator/fetch_community.py.
-export const ACTIVE_FACTOR = 2
+// together with active_factor in curator/fetch_community.py. A change holds from its day on, earlier days keep theirs.
+export const activeFactor = (day) => (day < '2026-12-14' ? 3 : 2)
+
+/** The factor for the players of the `days` days up to `last`: the days' factors, weighted by their players. */
+export function rangeFactor(daily, last, days) {
+  const from = new Date(Date.parse(last) - (days - 1) * 86400000).toISOString().slice(0, 10)
+  let sum = 0, scaled = 0
+  for (const d of daily) if (d.day >= from && d.day <= last) { sum += d.players; scaled += d.players * activeFactor(d.day) }
+  return sum ? scaled / sum : activeFactor(last)
+}
 
 export function publicCounts(s) {
   if (!s) return null
@@ -106,10 +114,12 @@ export function publicCounts(s) {
   }
   const games = (d) => Object.fromEntries(Object.entries(d ?? {}).map(([k, v]) => [k, Object.fromEntries(Object.entries(v).filter(([, n]) => n >= MIN_PLAYERS))])
     .filter(([, v]) => Object.keys(v).length))
+  const last = s.active?.day || day(), yesterday = new Date(Date.parse(last) - 86400000).toISOString().slice(0, 10)
+  const factor = { today: activeFactor(last), yesterday: activeFactor(yesterday), week: rangeFactor(s.daily ?? [], last, 7), month: rangeFactor(s.daily ?? [], last, 30) }
   return {
     day: s.active?.day ?? '',
-    active: Object.fromEntries(['today', 'yesterday', 'week', 'month'].map((k) => [k, (s.active?.[k] ?? 0) * ACTIVE_FACTOR])),
-    daily: (s.daily ?? []).filter((d) => d.players >= MIN_PLAYERS).map((d) => ({ day: d.day, players: d.players * ACTIVE_FACTOR })),
+    active: Object.fromEntries(Object.entries(factor).map(([k, f]) => [k, Math.round((s.active?.[k] ?? 0) * f)])),
+    daily: (s.daily ?? []).filter((d) => d.players >= MIN_PLAYERS).map((d) => ({ day: d.day, players: d.players * activeFactor(d.day) })),
     app: shares(s.app), os: shares(s.os), lang: shares(s.lang), game: shares(s.game),
     played: { mods: games(s.played?.mods), tiers: games(s.played?.tiers), setups: games(s.played?.setups) },
     broken: (s.downloads ?? []).filter((b) => b.players >= MIN_BROKEN).sort((a, b) => b.players - a.players || a.mod.localeCompare(b.mod)),

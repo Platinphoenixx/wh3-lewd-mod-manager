@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import worker from './worker.js'
-import { ACTIVE_FACTOR, cleanPing } from './stats.js'
+import { activeFactor, cleanPing, publicCounts } from './stats.js'
 
 const sqlite = new DatabaseSync(':memory:')
 sqlite.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
@@ -70,7 +70,17 @@ assert.ok(sqlite.prepare("SELECT who FROM active").all().every((r) => !r.who.inc
 // The public numbers (no token): only from 5 players on, cached; counts for today so far.
 const pub = await (await call('GET', '/stats/public')).json()
 assert.equal(pub.ok, true)
-assert.deepEqual(pub.stats.active, { today: 0, yesterday: 3 * ACTIVE_FACTOR, week: 3 * ACTIVE_FACTOR, month: 3 * ACTIVE_FACTOR })
+assert.deepEqual(pub.stats.active, { today: 0, yesterday: 3 * activeFactor(y), week: 3 * activeFactor(y), month: 3 * activeFactor(y) })
+// Days before the factor changed keep theirs; the week and the month go over to the new one day by day.
+const at = (day, week, month, daily) => publicCounts({ active: { day, today: 18, yesterday: 220, week, month }, daily })
+const old = [{ day: '2026-12-12', players: 211 }, { day: '2026-12-13', players: 220 }, { day: '2026-12-14', players: 18 }]
+const first = at('2026-12-14', 532, 532, old)
+assert.deepEqual(first.daily, [{ day: '2026-12-12', players: 633 }, { day: '2026-12-13', players: 660 }, { day: '2026-12-14', players: 36 }])
+assert.deepEqual(first.active, { today: 36, yesterday: 660, week: 1575, month: 1575 })
+const later = at('2026-12-25', 400, 600, [...old, { day: '2026-12-24', players: 200 }])
+assert.equal(later.active.yesterday, 440)
+assert.equal(later.active.week, 800) // only days with the new factor
+assert.ok(later.active.month > 1200 && later.active.month < 1800)
 assert.deepEqual(pub.stats.played.mods, {}) // 2 players are not enough
 assert.deepEqual(pub.stats.daily, []) // 3 players on the day are not enough
 assert.deepEqual(pub.stats.os, {})
