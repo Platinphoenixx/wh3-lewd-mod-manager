@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.8.3
+
+**WH3 Lewd Mod Manager 0.8.3 – LoversLab's new download list. 18+ only.**
+
+Bugfixes:
+- LoversLab's download list shows each file's size and date next to its name; the app now finds the right file in it
+  again and downloads it by itself (Khalida's Corruption) instead of asking you to pick one.
+
 ## Notes for 0.8.2
 
 **WH3 Lewd Mod Manager 0.8.2 – downloads with two uploads of one file. 18+ only.**
