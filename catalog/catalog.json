@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T12:21:58+00:00",
+  "generatedAt": "2026-12-15T12:22:33+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-15T12:21:37+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -13881,6 +13881,72 @@
       "changesData": false,
       "confirmed": "2026-11-14",
       "added": "2026-11-01"
+    },
+    {
+      "id": "steam-3763664264",
+      "name": "Calm's Masque Reskin",
+      "authors": [
+        "Calm"
+      ],
+      "kind": "reskin",
+      "summary": "A new look for the Masque of Slaanesh, by the author of Calm's N'Kari Reskin. No nudity.",
+      "description": "Changes the appearance of the Masque of Slaanesh and nothing else. According to its author it should be compatible with everything.\n\nAnother reskin of the Masque replaces the same character, so only one of them shows.",
+      "features": [
+        "New look for the Masque",
+        "Changes only her appearance, according to the author"
+      ],
+      "recommendedFor": "Slaanesh players who want a new look for the Masque without nudity.",
+      "tags": [
+        "general",
+        "beautification",
+        "reskin",
+        "masque",
+        "slaanesh"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3763664264",
+            "title": "Calm's Masque Reskin",
+            "updated": "2026-09-27",
+            "subscribers": 8762
+          }
+        ]
+      },
+      "relations": [],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-15",
+        "confidence": "medium",
+        "openQuestions": [
+          "The pack was not read: its file name and what it replaces are unknown.",
+          "Not launch-tested."
+        ]
+      },
+      "packs": [],
+      "support": [
+        {
+          "platform": "Ko-fi",
+          "url": "https://ko-fi.com/calmnormaltime"
+        }
+      ],
+      "authorPages": [
+        {
+          "site": "steam",
+          "name": "Calm&NormalTime",
+          "url": "https://steamcommunity.com/profiles/76561198073295299/myworkshopfiles/?appid=1142710"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/9949173761139035037/4E77D841DA13A00D54973C53AAC0F08AAC597266/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ],
+      "updated": "2026-09-27",
+      "changesData": false,
+      "added": "2026-12-15"
     },
     {
       "id": "steam-3632214035",
