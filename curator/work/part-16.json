@@ -1,21 +1,27 @@
 {
-  "_comment": "A reskin a player suggested on Discord (2026-12-15), written from its Workshop page; the pack was not read.",
+  "_comment": "A reskin a player suggested on Discord (2026-12-15): subscribed and its pack read the same day, subscription cancelled afterwards.",
   "mods": [
     {
       "id": "steam-3763664264",
       "name": "Calm's Masque Reskin",
       "authors": ["Calm"],
       "kind": "reskin",
-      "summary": "A new look for the Masque of Slaanesh, by the author of Calm's N'Kari Reskin. No nudity.",
-      "description": "Changes the appearance of the Masque of Slaanesh and nothing else. According to its author it should be compatible with everything.\n\nAnother reskin of the Masque replaces the same character, so only one of them shows.",
-      "features": ["New look for the Masque", "Changes only her appearance, according to the author"],
-      "recommendedFor": "Slaanesh players who want a new look for the Masque without nudity.",
+      "summary": "A new model for the Masque of Slaanesh with matching portraits, by the author of Calm's N'Kari Reskin. Beautification, not a lewd mod.",
+      "description": "Replaces the model of the Masque of Slaanesh and her portraits, and nothing else: no database tables and no scripts.\n\nOther packs that give the Masque a new look replace the same model definition, so only the one higher in the load order shows.",
+      "features": ["New model and textures for the Masque", "New portraits", "No tables or scripts"],
+      "recommendedFor": "Slaanesh players who want a new, non-lewd look for the Masque.",
       "tags": ["general", "beautification", "reskin", "masque", "slaanesh"],
       "sources": {"steam": [{"id": "3763664264", "title": "Calm's Masque Reskin"}]},
-      "relations": [],
+      "packs": [{"file": "!!!calm_masque_reskin.pack", "from": "steam", "steamId": "3763664264"}],
+      "relations": [
+        {"kind": "incompatible", "target": {"mod": "nx-395"}, "note": "Both replace the Masque's model and portraits (read from the packs): use only one.", "source": {"type": "inferred"}}
+      ],
+      "knownIssues": [
+        "Total Warmaidens III and the Slaanesh Legion and Succubus packs also replace the Masque's model and portraits (read from the packs): load this reskin above them, or their look shows."
+      ],
       "status": "stable",
-      "_note": "Workshop page read 2026-12-15: updated 2026-09-27, after game 9.0.",
-      "curation": {"lastChecked": "2026-12-15", "confidence": "medium", "openQuestions": ["The pack was not read: its file name and what it replaces are unknown.", "Not launch-tested."]}
+      "_note": "Pack read 2026-12-15 (Workshop version of 2026-09-27): the Masque's variantmeshdefinition, one model, its textures and materials, three portraits; no tables, no scripts.",
+      "curation": {"lastChecked": "2026-12-15", "confidence": "high", "openQuestions": ["Not launch-tested."]}
     }
   ]
 }
