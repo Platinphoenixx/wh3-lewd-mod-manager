@@ -92,18 +92,6 @@
     },
     {
       "type": "flag",
-      "rule": "conflict|mod:ll-34542|mod:ll-46165",
-      "title": "Community Beastmen ALL versions and Slaanesh Expanded - Vassal Dilemmas are both in the list",
-      "says": "Named on the maintainer's list; it can stop the third capture mission from firing.",
-      "source": "Discord post",
-      "decision": "keep",
-      "answer": "The rule comes from a post on the Community Beastmen maintainer's list: with Vassal Dilemmas the third capture mission can fail to fire, so the Community Beastmen setup leaves it out. A game that stops while loading is a separate problem – from app 0.2.0 on the app names the mod after such a stop, and you can report it from there.",
-      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/11",
-      "issue": 11,
-      "accepted": "2026-11-23"
-    },
-    {
-      "type": "flag",
       "rule": "old|mod:ll-26591|2026-09-24",
       "title": "Slaanesh Corrupted Cathay Roster (updated 2023-11-29, last big game update 2026-09-24)",
       "says": "It changes game data and was not updated since “Lords of the End Times”. Such mods can stop the game after a patch; many still work.",
@@ -428,6 +416,18 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/68",
       "issue": 68,
       "accepted": "2026-12-14"
+    },
+    {
+      "type": "flag",
+      "rule": "conflict|mod:ll-34542|mod:ll-46165",
+      "title": "Community Beastmen ALL versions and Slaanesh Expanded - Vassal Dilemmas are both in the list",
+      "says": "Named on the maintainer's list; it can stop the third capture mission from firing.",
+      "source": "Discord post",
+      "decision": "keep",
+      "answer": "The rule stays: the Community Beastmen maintainer lists Vassal Dilemmas as a mod that can stop the third capture mission from firing with the full version. Whether it also causes a crash while a campaign loads is not known. If yours crashes there, switch Vassal Dilemmas off and try a new campaign. If it still crashes, Steam may have kept an old copy of Community Beastmen: unsubscribe, wait a few minutes, subscribe again and check that Steam really downloads it. If you keep Vassal Dilemmas in another list, use the fixed pack (the Dechala fix in the catalog), because the LoversLab one is out of date.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/71",
+      "issue": 71,
+      "accepted": "2026-12-15"
     }
   ],
   "setupEdits": [
