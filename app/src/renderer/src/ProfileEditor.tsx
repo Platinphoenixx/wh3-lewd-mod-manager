@@ -51,7 +51,7 @@ function OptionCard({ c, on, toggle }: { c: Candidate; on: boolean; toggle(): vo
   return (
     <article className={`option ${on ? 'on' : ''} ${c.conflicts.length ? 'has-conflict' : ''}`}>
       <div className="thumb" onClick={() => c.mod && data.openMod(c.mod.id)}>
-        <ModCover mods={c.mod ? withParents(data.index.mods, c.mod) : []} placeholder={c.mod ? KIND_LABEL[c.mod.kind] : tr('External')} />
+        <ModCover mods={c.mod ? withParents(data.index.mods, c.mod) : []} placeholder={c.mod ? tr(KIND_LABEL[c.mod.kind]) : tr('External')} />
       </div>
       <div className="body">
         <label className="option-head">
@@ -59,7 +59,7 @@ function OptionCard({ c, on, toggle }: { c: Candidate; on: boolean; toggle(): vo
           <strong>{c.name}</strong>
         </label>
         <div className="badges">
-          {c.mod && <span className="badge">{KIND_LABEL[c.mod.kind]}</span>}
+          {c.mod && <span className="badge">{tr(KIND_LABEL[c.mod.kind])}</span>}
           {c.superseded && <span className="badge status-superseded">{tr('outdated')}</span>}
           {c.mod?.curation.confidence === 'low' && <span className="badge warn">{tr('unverified')}</span>}
         </div>
@@ -548,7 +548,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     }))
     const cat: Found[] = options.filter((c) => !extras.has(c.key) && !inProfile.has(c.key)).map((c) => ({
       key: c.key, name: c.name, packs: (c.mod?.packs ?? []).map((p) => p.file), cover: coverOf(c.key), open: openOf(c.key), text: [c.mod?.summary],
-      status: [c.mod ? KIND_LABEL[c.mod.kind] : '', c.conflicts.length ? tr('conflicts with {names}', { names: c.conflicts.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }) : '',
+      status: [c.mod ? tr(KIND_LABEL[c.mod.kind]) : '', c.conflicts.length ? tr('conflicts with {names}', { names: c.conflicts.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }) : '',
         c.addsDependencies.length ? tr('also adds {names}', { names: c.addsDependencies.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }) : ''].filter(Boolean).join(' · '),
       action: { label: tr('Add'), run: () => addExtras([c.key]) }
     }))

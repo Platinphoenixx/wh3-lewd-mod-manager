@@ -90,7 +90,7 @@ export function ProfileIdeas({ entries, declined, onAdd }: { entries: Suggestion
           <div className="ideas">
             {(open.has(g.id) ? g.ideas : g.ideas.slice(0, SHOWN)).map(({ s, pickOf, note }) => (
               <article key={s.key} className={`idea ${picked.has(s.key) ? 'on' : ''}`}>
-                <div className="idea-cover" onClick={() => data.openMod(s.mod.id)}><ModCover mods={withParents(data.index.mods, s.mod)} placeholder={KIND_LABEL[s.mod.kind]} /></div>
+                <div className="idea-cover" onClick={() => data.openMod(s.mod.id)}><ModCover mods={withParents(data.index.mods, s.mod)} placeholder={tr(KIND_LABEL[s.mod.kind])} /></div>
                 <div className="idea-body">
                   <strong><a className="plain" onClick={() => data.openMod(s.mod.id)}>{s.mod.name}</a></strong>
                   {s.until && <div className="small warn-text">{untilLabel(s.until)}</div>}

@@ -47,7 +47,7 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
         <ul className="import-sources">
           {sources?.map((s) => (
             <li key={s.id} className={chosen?.id === s.id ? 'active' : ''} onClick={() => setChosen(s)}>
-              <strong>{s.label}</strong> <span className="muted small">{tn(s.mods.length, '{n} mod', '{n} mods')}</span>
+              <strong>{t(s.label)}</strong> <span className="muted small">{tn(s.mods.length, '{n} mod', '{n} mods')}</span>
             </li>
           ))}
         </ul>

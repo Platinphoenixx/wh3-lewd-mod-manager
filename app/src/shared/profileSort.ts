@@ -1,3 +1,4 @@
+import { say } from './text'
 /**
  * The order of the player's own profiles in the Profiles tab: last used first (the default), by name, or the player's
  * own order (dragged). "Used" means opened in the editor; a profile never opened counts from its last change.
@@ -36,9 +37,9 @@ export function usedLabel(iso: string | undefined, now = new Date()): string {
   const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())
   const days = Math.round((day(now) - day(new Date(iso))) / 86_400_000)
   if (Number.isNaN(days)) return ''
-  if (days <= 0) return 'used today'
-  if (days === 1) return 'used yesterday'
-  if (days < 14) return `used ${days} days ago`
-  if (days < 60) return `used ${Math.floor(days / 7)} weeks ago`
-  return `used ${Math.floor(days / 30)} months ago`
+  if (days <= 0) return say('used today')
+  if (days === 1) return say('used yesterday')
+  if (days < 14) return say('used {n} days ago', { n: days })
+  if (days < 60) return say('used {n} weeks ago', { n: Math.floor(days / 7) })
+  return say('used {n} months ago', { n: Math.floor(days / 30) })
 }

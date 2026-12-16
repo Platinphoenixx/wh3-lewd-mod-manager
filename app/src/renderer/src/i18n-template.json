@@ -1155,6 +1155,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Astrolabe": [
@@ -1328,6 +1329,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "campaigns": [
@@ -1537,6 +1539,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Colours and pictures": [
@@ -1805,6 +1808,7 @@
   ],
   "Download": [
    "Hints.tsx",
+   "ImportDialog.tsx",
    "InstallPanel.tsx",
    "ModActions.tsx",
    "ProfilesView.tsx"
@@ -2180,6 +2184,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Frameworks": [
@@ -2731,7 +2736,8 @@
   "is incompatible with": [
    "CommunityView.tsx",
    "ContributeDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "is not in the catalog, so the app cannot fetch it for them.": [
    "Friends.tsx"
@@ -2792,7 +2798,8 @@
   ],
   "It was true once but is out of date": [
    "FlagDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "It worked": [
    "App.tsx"
@@ -3375,11 +3382,13 @@
   ],
   "must load above": [
    "ContributeDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "must load below": [
    "ContributeDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "Name": [
    "CatalogView.tsx",
@@ -4063,6 +4072,7 @@
   ],
   "Open post": [
    "Hints.tsx",
+   "ImportDialog.tsx",
    "ModActions.tsx"
   ],
   "Open questions": [
@@ -4248,6 +4258,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Patches": [
@@ -4446,6 +4457,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Progressions": [
@@ -4638,7 +4650,8 @@
    "Author.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "Replaces": [
    "ModDetail.tsx"
@@ -4680,7 +4693,8 @@
   "requires": [
    "CommunityView.tsx",
    "ContributeDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "Requires": [
    "ModDetail.tsx"
@@ -4695,6 +4709,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "reskins": [
@@ -5114,6 +5129,7 @@
   "Something else": [
    "FlagDialog.tsx",
    "Hints.tsx",
+   "ImportDialog.tsx",
    "ReviewView.tsx"
   ],
   "Sort your playsets": [
@@ -5232,6 +5248,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Submods": [
@@ -5240,6 +5257,7 @@
   "Subscribe": [
    "Friends.tsx",
    "Hints.tsx",
+   "ImportDialog.tsx",
    "ModActions.tsx",
    "OwnMods.tsx",
    "Scene.tsx"
@@ -5419,6 +5437,7 @@
   "Texture Quality": [
    "Author.tsx",
    "Hints.tsx",
+   "ImportDialog.tsx",
    "shared/gamesettings.ts"
   ],
   "textures": [
@@ -5574,7 +5593,8 @@
   ],
   "The reason or the source is wrong": [
    "FlagDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "The relay could not be reached; the playset is checked as it was last taken over.": [
    "Friends.tsx"
@@ -5675,7 +5695,8 @@
   ],
   "They work together, I play them that way": [
    "FlagDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "This code does not work any more. Make a new one.": [
    "Friends.tsx"
@@ -5747,6 +5768,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx",
    "ReviewView.tsx"
   ],
@@ -5782,11 +5804,13 @@
   "Unit Detail": [
    "Author.tsx",
    "Hints.tsx",
+   "ImportDialog.tsx",
    "shared/gamesettings.ts"
   ],
   "Unit Size": [
    "Author.tsx",
    "Hints.tsx",
+   "ImportDialog.tsx",
    "shared/gamesettings.ts"
   ],
   "units": [
@@ -5796,6 +5820,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Units, lords and heroes": [
@@ -5895,6 +5920,21 @@
   "Use this setup": [
    "PlayView.tsx"
   ],
+  "used {n} days ago": [
+   "shared/profileSort.ts"
+  ],
+  "used {n} months ago": [
+   "shared/profileSort.ts"
+  ],
+  "used {n} weeks ago": [
+   "shared/profileSort.ts"
+  ],
+  "used today": [
+   "shared/profileSort.ts"
+  ],
+  "used yesterday": [
+   "shared/profileSort.ts"
+  ],
   "User names and folders are removed. Nothing is sent unless you send it.": [
    "ReportDialog.tsx"
   ],
@@ -5905,6 +5945,7 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ProfileCheck.tsx",
    "ProfileEditor.tsx"
   ],
   "Version": [
@@ -5977,7 +6018,8 @@
    "Stats.tsx"
   ],
   "WH3 Mod Manager – current mod list": [
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "What changed (optional, players see it)": [
    "Author.tsx"
@@ -6185,7 +6227,8 @@
   ],
   "works well with (recommends)": [
    "ContributeDialog.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "ImportDialog.tsx"
   ],
   "Works with every faction": [
    "shared/suggest.ts"
