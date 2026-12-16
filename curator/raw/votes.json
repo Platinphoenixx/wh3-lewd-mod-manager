@@ -80,7 +80,7 @@
  },
  "community-fbe77e3ff203": {
   "down": 0,
-  "up": 1
+  "up": 2
  },
  "derived-dc-shenzoo-faction-mod-passingbyposts": {
   "down": 0,
@@ -107,7 +107,7 @@
  },
  "kpw-alarielle": {
   "down": 0,
-  "up": 2
+  "up": 3
  },
  "kpw-azazel-archaon-belakor-sigvald-daemon-pr": {
   "down": 1,
@@ -132,13 +132,13 @@
   "up": 1
  },
  "readman-alarielle-early": {
-  "down": 4,
+  "down": 5,
   "reasons": {
-   "campaign": 2,
+   "campaign": 3,
    "content": 1,
    "other": 1
   },
-  "up": 121
+  "up": 124
  },
  "readman-alarielle-late": {
   "down": 0,
@@ -149,7 +149,7 @@
   "reasons": {
    "content": 2
   },
-  "up": 33
+  "up": 34
  },
  "readman-miao-early": {
   "down": 3,
@@ -157,7 +157,7 @@
    "campaign": 1,
    "start": 2
   },
-  "up": 96
+  "up": 97
  },
  "readman-miao-late": {
   "down": 1,
@@ -187,13 +187,14 @@
   "reasons": {
    "content": 1
   },
-  "up": 12
+  "up": 13
  },
  "readman-woc-early": {
-  "down": 12,
+  "down": 13,
   "reasons": {
    "campaign": 11,
-   "content": 1
+   "content": 1,
+   "start": 1
   },
   "up": 30
  },
@@ -207,7 +208,7 @@
  },
  "setup-greenskins": {
   "down": 0,
-  "up": 14
+  "up": 15
  },
  "setup-imrik": {
   "down": 1,

@@ -1,20 +1,20 @@
 {
  "active": {
-  "month": 1844,
-  "today": 40,
-  "week": 1727,
+  "month": 1873,
+  "today": 252,
+  "week": 1756,
   "yesterday": 532
  },
  "app": {
-  "0.5.0": 211,
+  "0.5.0": 207,
   "0.5.4": 52,
-  "0.6.1": 33,
-  "0.6.4": 52,
-  "0.7.1": 48,
-  "0.8.0": 19,
-  "0.8.1": 53,
-  "0.8.2": 175,
-  "0.8.3": 42,
+  "0.6.1": 31,
+  "0.6.4": 51,
+  "0.7.1": 44,
+  "0.8.0": 17,
+  "0.8.1": 52,
+  "0.8.2": 152,
+  "0.8.3": 102,
   "other": 13
  },
  "broken": [
@@ -57,36 +57,29 @@
   },
   {
    "day": "2026-12-16",
-   "players": 40
+   "players": 252
   }
  ],
  "day": "2026-12-16",
  "game": {
   "9.0.5": 10,
-  "9.0.6": 549,
+  "9.0.6": 572,
   "other": 5
  },
  "gaps": [
   {
-   "players": 123,
+   "players": 125,
    "presets": {
-    "readman-alarielle-early": 3,
+    "readman-alarielle-early": 2,
     "readman-miao-early": 2,
     "readman-miao-late": 4,
+    "readman-morathi": 2,
     "readman-woc-early": 2
    },
    "steamId": "2789863945"
   },
   {
-   "players": 115,
-   "presets": {
-    "community-f2517f09072e": 2,
-    "readman-alarielle-early": 3
-   },
-   "steamId": "2790007728"
-  },
-  {
-   "players": 113,
+   "players": 120,
    "presets": {
     "readman-alarielle-early": 3,
     "readman-miao-early": 4,
@@ -95,7 +88,15 @@
    "steamId": "3811098873"
   },
   {
-   "players": 111,
+   "players": 117,
+   "presets": {
+    "community-f2517f09072e": 2,
+    "readman-alarielle-early": 3
+   },
+   "steamId": "2790007728"
+  },
+  {
+   "players": 112,
    "presets": {
     "community-f2517f09072e": 2,
     "readman-miao-early": 3
@@ -103,31 +104,31 @@
    "steamId": "2969242283"
   },
   {
-   "players": 103,
+   "players": 107,
    "presets": {
-    "community-f2517f09072e": 2,
-    "readman-miao-early": 2,
+    "community-f2517f09072e": 3,
+    "readman-miao-early": 3,
     "readman-woc-early": 2,
     "setup-imrik": 2
    },
    "steamId": "2790444477"
   },
   {
-   "players": 93,
+   "players": 96,
    "presets": {
     "readman-alarielle-early": 4
    },
    "steamId": "2789857945"
   },
   {
-   "players": 86,
+   "players": 89,
    "presets": {
     "community-f2517f09072e": 2
    },
    "steamId": "3134922105"
   },
   {
-   "players": 83,
+   "players": 86,
    "presets": {
     "community-f2517f09072e": 2,
     "readman-alarielle-early": 3
@@ -135,14 +136,14 @@
    "steamId": "2856936614"
   },
   {
-   "players": 81,
+   "players": 83,
    "presets": {
     "community-f2517f09072e": 2
    },
    "steamId": "2873961274"
   },
   {
-   "players": 80,
+   "players": 82,
    "presets": {
     "community-f2517f09072e": 2,
     "readman-alarielle-early": 4,
@@ -151,19 +152,28 @@
    "steamId": "2789903475"
   },
   {
-   "players": 78,
+   "players": 79,
+   "presets": {},
+   "steamId": "2845454582"
+  },
+  {
+   "players": 79,
    "presets": {},
    "steamId": "2899955636"
   },
   {
    "players": 78,
-   "presets": {},
-   "steamId": "3293001739"
+   "presets": {
+    "community-f2517f09072e": 3,
+    "readman-alarielle-early": 2,
+    "readman-miao-early": 2
+   },
+   "steamId": "3287245285"
   },
   {
-   "players": 76,
+   "players": 78,
    "presets": {},
-   "steamId": "2845454582"
+   "steamId": "3293001739"
   },
   {
    "players": 76,
@@ -173,21 +183,12 @@
    "steamId": "3016830682"
   },
   {
-   "players": 73,
-   "presets": {
-    "community-f2517f09072e": 2,
-    "readman-alarielle-early": 2,
-    "readman-miao-early": 2
-   },
-   "steamId": "3287245285"
-  },
-  {
-   "players": 68,
+   "players": 70,
    "presets": {},
    "steamId": "2950121489"
   },
   {
-   "players": 67,
+   "players": 69,
    "presets": {
     "readman-miao-early": 2
    },
@@ -205,14 +206,21 @@
    "presets": {
     "community-f2517f09072e": 2
    },
-   "steamId": "3212062676"
+   "steamId": "3174823302"
   },
   {
-   "players": 66,
+   "players": 67,
    "presets": {
     "community-f2517f09072e": 2
    },
-   "steamId": "3174823302"
+   "steamId": "3212062676"
+  },
+  {
+   "players": 64,
+   "presets": {
+    "readman-alarielle-early": 3
+   },
+   "steamId": "2796990765"
   },
   {
    "players": 64,
@@ -222,27 +230,21 @@
    "steamId": "3236567583"
   },
   {
-   "players": 63,
-   "presets": {
-    "readman-alarielle-early": 3
-   },
-   "steamId": "2796990765"
-  },
-  {
    "players": 62,
    "presets": {
-    "readman-alarielle-early": 5,
-    "readman-miao-late": 2
+    "readman-alarielle-early": 4,
+    "readman-miao-late": 2,
+    "readman-morathi": 2
    },
    "steamId": "2789844959"
   },
   {
-   "players": 60,
+   "players": 61,
    "presets": {},
    "steamId": "3502673197"
   },
   {
-   "players": 59,
+   "players": 60,
    "presets": {
     "kpw-morathi": 2,
     "readman-miao-early": 2
@@ -250,16 +252,28 @@
    "steamId": "2789896451"
   },
   {
-   "players": 57,
+   "players": 59,
    "presets": {
     "readman-alarielle-early": 5
    },
    "steamId": "3360555384"
   },
   {
-   "players": 57,
+   "players": 59,
    "presets": {},
    "steamId": "3617889521"
+  },
+  {
+   "players": 56,
+   "presets": {},
+   "steamId": "3384239916"
+  },
+  {
+   "players": 55,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2985441419"
   },
   {
    "players": 55,
@@ -275,20 +289,22 @@
   },
   {
    "players": 53,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2985441419"
+   "presets": {},
+   "steamId": "3290280611"
   },
   {
    "players": 53,
-   "presets": {},
-   "steamId": "3384239916"
+   "presets": {
+    "readman-alarielle-early": 3,
+    "readman-miao-early": 2
+   },
+   "steamId": "3674295514"
   },
   {
    "players": 52,
    "presets": {
-    "community-f2517f09072e": 2
+    "community-f2517f09072e": 2,
+    "readman-miao-early": 2
    },
    "steamId": "2978043725"
   },
@@ -300,11 +316,6 @@
    "steamId": "2855837519"
   },
   {
-   "players": 51,
-   "presets": {},
-   "steamId": "3290280611"
-  },
-  {
    "players": 50,
    "presets": {
     "community-f2517f09072e": 2
@@ -312,18 +323,18 @@
    "steamId": "2984641517"
   },
   {
-   "players": 49,
+   "players": 50,
    "presets": {
     "community-f2517f09072e": 2
    },
    "steamId": "3314618468"
   },
   {
-   "players": 49,
+   "players": 48,
    "presets": {
-    "readman-alarielle-early": 3
+    "community-f2517f09072e": 2
    },
-   "steamId": "3674295514"
+   "steamId": "2795421325"
   },
   {
    "players": 47,
@@ -333,9 +344,10 @@
   {
    "players": 46,
    "presets": {
-    "community-f2517f09072e": 2
+    "community-f2517f09072e": 3,
+    "readman-katarin-early": 2
    },
-   "steamId": "2795421325"
+   "steamId": "2943940309"
   },
   {
    "players": 45,
@@ -343,7 +355,7 @@
    "steamId": "2952448898"
   },
   {
-   "players": 44,
+   "players": 45,
    "presets": {
     "readman-miao-early": 2
    },
@@ -352,17 +364,14 @@
   {
    "players": 43,
    "presets": {
-    "community-f2517f09072e": 2,
-    "readman-katarin-early": 2
-   },
-   "steamId": "2943940309"
-  },
-  {
-   "players": 42,
-   "presets": {
     "community-f2517f09072e": 2
    },
    "steamId": "3278112051"
+  },
+  {
+   "players": 42,
+   "presets": {},
+   "steamId": "2855155169"
   },
   {
    "players": 41,
@@ -375,12 +384,22 @@
   {
    "players": 41,
    "presets": {},
-   "steamId": "2855155169"
+   "steamId": "2865989899"
   },
   {
    "players": 40,
-   "presets": {},
-   "steamId": "2865989899"
+   "presets": {
+    "community-f2517f09072e": 3
+   },
+   "steamId": "2994624609"
+  },
+  {
+   "players": 39,
+   "presets": {
+    "readman-alarielle-early": 3,
+    "readman-miao-late": 2
+   },
+   "steamId": "3253398688"
   },
   {
    "players": 38,
@@ -391,20 +410,30 @@
   },
   {
    "players": 38,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2994624609"
-  },
-  {
-   "players": 38,
    "presets": {},
    "steamId": "3250912061"
   },
   {
    "players": 37,
    "presets": {},
+   "steamId": "2817008702"
+  },
+  {
+   "players": 37,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2858792073"
+  },
+  {
+   "players": 37,
+   "presets": {},
    "steamId": "2861432598"
+  },
+  {
+   "players": 37,
+   "presets": {},
+   "steamId": "2946827866"
   },
   {
    "players": 37,
@@ -423,16 +452,44 @@
   },
   {
    "players": 37,
+   "presets": {},
+   "steamId": "3546045960"
+  },
+  {
+   "players": 37,
    "presets": {
-    "readman-alarielle-early": 3,
-    "readman-miao-late": 2
+    "readman-alarielle-early": 2
    },
-   "steamId": "3253398688"
+   "steamId": "3628832922"
+  },
+  {
+   "players": 37,
+   "presets": {
+    "readman-morathi": 2
+   },
+   "steamId": "3822187184"
   },
   {
    "players": 36,
-   "presets": {},
-   "steamId": "2817008702"
+   "presets": {
+    "derived-ll-24004": 2,
+    "readman-miao-early": 3
+   },
+   "steamId": "2790060570"
+  },
+  {
+   "players": 36,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2922534576"
+  },
+  {
+   "players": 36,
+   "presets": {
+    "readman-woc-early": 2
+   },
+   "steamId": "3237104792"
   },
   {
    "players": 35,
@@ -443,22 +500,13 @@
   },
   {
    "players": 35,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2858792073"
-  },
-  {
-   "players": 35,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2922534576"
+   "presets": {},
+   "steamId": "2790754811"
   },
   {
    "players": 35,
    "presets": {},
-   "steamId": "2946827866"
+   "steamId": "2937108156"
   },
   {
    "players": 35,
@@ -473,20 +521,12 @@
   {
    "players": 35,
    "presets": {},
-   "steamId": "3546045960"
+   "steamId": "3626991681"
   },
   {
-   "players": 34,
-   "presets": {
-    "derived-ll-24004": 2,
-    "readman-miao-early": 3
-   },
-   "steamId": "2790060570"
-  },
-  {
-   "players": 34,
+   "players": 35,
    "presets": {},
-   "steamId": "2790754811"
+   "steamId": "3660806424"
   },
   {
    "players": 34,
@@ -503,7 +543,20 @@
   {
    "players": 34,
    "presets": {},
-   "steamId": "3237104792"
+   "steamId": "2917016624"
+  },
+  {
+   "players": 34,
+   "presets": {
+    "community-f2517f09072e": 3,
+    "readman-katarin-early": 2
+   },
+   "steamId": "2973135570"
+  },
+  {
+   "players": 34,
+   "presets": {},
+   "steamId": "2996040002"
   },
   {
    "players": 34,
@@ -520,24 +573,7 @@
   {
    "players": 34,
    "presets": {},
-   "steamId": "3626991681"
-  },
-  {
-   "players": 34,
-   "presets": {
-    "readman-alarielle-early": 2
-   },
-   "steamId": "3628832922"
-  },
-  {
-   "players": 34,
-   "presets": {},
-   "steamId": "3660806424"
-  },
-  {
-   "players": 34,
-   "presets": {},
-   "steamId": "3822187184"
+   "steamId": "3816496233"
   },
   {
    "players": 33,
@@ -548,23 +584,50 @@
   },
   {
    "players": 33,
+   "presets": {
+    "readman-alarielle-early": 2,
+    "readman-miao-early": 2
+   },
+   "steamId": "2790584452"
+  },
+  {
+   "players": 33,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2854768607"
+  },
+  {
+   "players": 33,
+   "presets": {},
+   "steamId": "2860177033"
+  },
+  {
+   "players": 33,
+   "presets": {},
+   "steamId": "2873817066"
+  },
+  {
+   "players": 33,
    "presets": {},
    "steamId": "2890463744"
   },
   {
    "players": 33,
    "presets": {},
-   "steamId": "2917016624"
+   "steamId": "3561358754"
   },
   {
    "players": 33,
    "presets": {},
-   "steamId": "2937108156"
+   "steamId": "3562868157"
   },
   {
    "players": 33,
-   "presets": {},
-   "steamId": "3816496233"
+   "presets": {
+    "setup-beastmen": 2
+   },
+   "steamId": "3787823404"
   },
   {
    "players": 32,
@@ -573,15 +636,8 @@
   },
   {
    "players": 32,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2854768607"
-  },
-  {
-   "players": 32,
    "presets": {},
-   "steamId": "2860177033"
+   "steamId": "2834881458"
   },
   {
    "players": 32,
@@ -590,16 +646,8 @@
   },
   {
    "players": 32,
-   "presets": {
-    "community-f2517f09072e": 2,
-    "readman-katarin-early": 2
-   },
-   "steamId": "2973135570"
-  },
-  {
-   "players": 32,
    "presets": {},
-   "steamId": "2996040002"
+   "steamId": "2962593994"
   },
   {
    "players": 32,
@@ -634,14 +682,6 @@
   {
    "players": 31,
    "presets": {
-    "readman-alarielle-early": 2,
-    "readman-miao-early": 2
-   },
-   "steamId": "2790584452"
-  },
-  {
-   "players": 31,
-   "presets": {
     "readman-alarielle-early": 2
    },
    "steamId": "2793720664"
@@ -649,12 +689,17 @@
   {
    "players": 31,
    "presets": {},
-   "steamId": "2834881458"
+   "steamId": "2855364225"
   },
   {
    "players": 31,
    "presets": {},
-   "steamId": "2873817066"
+   "steamId": "2858037598"
+  },
+  {
+   "players": 31,
+   "presets": {},
+   "steamId": "2871094825"
   },
   {
    "players": 31,
@@ -668,28 +713,20 @@
   },
   {
    "players": 31,
-   "presets": {},
-   "steamId": "3561358754"
+   "presets": {
+    "derived-ll-24004": 2
+   },
+   "steamId": "3820906068"
   },
   {
    "players": 31,
    "presets": {},
-   "steamId": "3562868157"
-  },
-  {
-   "players": 31,
-   "presets": {},
-   "steamId": "3787823404"
+   "steamId": "3837212899"
   },
   {
    "players": 30,
    "presets": {},
-   "steamId": "2855364225"
-  },
-  {
-   "players": 30,
-   "presets": {},
-   "steamId": "2858037598"
+   "steamId": "2789898215"
   },
   {
    "players": 30,
@@ -698,20 +735,18 @@
   },
   {
    "players": 30,
-   "presets": {
-    "derived-ll-24004": 2
-   },
-   "steamId": "3820906068"
+   "presets": {},
+   "steamId": "3679643805"
   },
   {
    "players": 30,
    "presets": {},
-   "steamId": "3837212899"
+   "steamId": "3684420320"
   },
   {
-   "players": 29,
+   "players": 30,
    "presets": {},
-   "steamId": "2789898215"
+   "steamId": "3815556346"
   },
   {
    "players": 29,
@@ -728,22 +763,17 @@
   {
    "players": 29,
    "presets": {},
-   "steamId": "2871094825"
-  },
-  {
-   "players": 29,
-   "presets": {},
-   "steamId": "2962593994"
-  },
-  {
-   "players": 29,
-   "presets": {},
    "steamId": "3322619240"
   },
   {
    "players": 29,
    "presets": {},
    "steamId": "3502513595"
+  },
+  {
+   "players": 29,
+   "presets": {},
+   "steamId": "3566493524"
   },
   {
    "players": 29,
@@ -754,13 +784,15 @@
   },
   {
    "players": 29,
-   "presets": {},
-   "steamId": "3679643805"
+   "presets": {
+    "readman-miao-early": 3
+   },
+   "steamId": "3794710035"
   },
   {
    "players": 29,
    "presets": {},
-   "steamId": "3684420320"
+   "steamId": "3820224735"
   },
   {
    "players": 28,
@@ -788,12 +820,22 @@
   {
    "players": 28,
    "presets": {},
+   "steamId": "2884276140"
+  },
+  {
+   "players": 28,
+   "presets": {},
    "steamId": "2986804665"
   },
   {
    "players": 28,
    "presets": {},
    "steamId": "2990520226"
+  },
+  {
+   "players": 28,
+   "presets": {},
+   "steamId": "2999414952"
   },
   {
    "players": 28,
@@ -806,6 +848,13 @@
    "players": 28,
    "presets": {},
    "steamId": "3121694491"
+  },
+  {
+   "players": 28,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3170836889"
   },
   {
    "players": 28,
@@ -826,25 +875,22 @@
   },
   {
    "players": 28,
-   "presets": {},
-   "steamId": "3566493524"
-  },
-  {
-   "players": 28,
    "presets": {
-    "readman-miao-early": 3
+    "readman-alarielle-late": 2
    },
-   "steamId": "3794710035"
-  },
-  {
-   "players": 28,
-   "presets": {},
-   "steamId": "3815556346"
+   "steamId": "3825883617"
   },
   {
    "players": 27,
    "presets": {},
-   "steamId": "2884276140"
+   "steamId": "2857959660"
+  },
+  {
+   "players": 27,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2863475012"
   },
   {
    "players": 27,
@@ -859,14 +905,7 @@
   {
    "players": 27,
    "presets": {},
-   "steamId": "2999414952"
-  },
-  {
-   "players": 27,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "3170836889"
+   "steamId": "3440283762"
   },
   {
    "players": 27,
@@ -879,21 +918,14 @@
    "steamId": "3645840131"
   },
   {
-   "players": 27,
+   "players": 26,
    "presets": {},
-   "steamId": "3820224735"
-  },
-  {
-   "players": 27,
-   "presets": {
-    "readman-alarielle-late": 2
-   },
-   "steamId": "3825883617"
+   "steamId": "2789884957"
   },
   {
    "players": 26,
    "presets": {},
-   "steamId": "2789884957"
+   "steamId": "2810496470"
   },
   {
    "players": 26,
@@ -908,12 +940,12 @@
   {
    "players": 26,
    "presets": {},
-   "steamId": "2857959660"
+   "steamId": "2986543735"
   },
   {
    "players": 26,
    "presets": {},
-   "steamId": "2986543735"
+   "steamId": "3304559565"
   },
   {
    "players": 26,
@@ -925,12 +957,29 @@
   {
    "players": 26,
    "presets": {},
-   "steamId": "3440283762"
+   "steamId": "3425174065"
+  },
+  {
+   "players": 26,
+   "presets": {},
+   "steamId": "3500073492"
+  },
+  {
+   "players": 26,
+   "presets": {},
+   "steamId": "3807282424"
   },
   {
    "players": 25,
    "presets": {},
-   "steamId": "2810496470"
+   "steamId": "2790733660"
+  },
+  {
+   "players": 25,
+   "presets": {
+    "readman-alarielle-early": 2
+   },
+   "steamId": "2792284475"
   },
   {
    "players": 25,
@@ -947,12 +996,12 @@
   {
    "players": 25,
    "presets": {},
-   "steamId": "2863475012"
+   "steamId": "2867589926"
   },
   {
    "players": 25,
    "presets": {},
-   "steamId": "2867589926"
+   "steamId": "2984034634"
   },
   {
    "players": 25,
@@ -962,27 +1011,17 @@
   {
    "players": 25,
    "presets": {},
-   "steamId": "3304559565"
-  },
-  {
-   "players": 25,
-   "presets": {},
    "steamId": "3333224420"
   },
   {
    "players": 25,
    "presets": {},
-   "steamId": "3425174065"
+   "steamId": "3790908242"
   },
   {
-   "players": 25,
+   "players": 24,
    "presets": {},
-   "steamId": "3500073492"
-  },
-  {
-   "players": 25,
-   "presets": {},
-   "steamId": "3807282424"
+   "steamId": "2789872729"
   },
   {
    "players": 24,
@@ -991,10 +1030,8 @@
   },
   {
    "players": 24,
-   "presets": {
-    "readman-alarielle-early": 2
-   },
-   "steamId": "2792284475"
+   "presets": {},
+   "steamId": "2800411017"
   },
   {
    "players": 24,
@@ -1004,7 +1041,22 @@
   {
    "players": 24,
    "presets": {},
+   "steamId": "2854249783"
+  },
+  {
+   "players": 24,
+   "presets": {},
+   "steamId": "2866673136"
+  },
+  {
+   "players": 24,
+   "presets": {},
    "steamId": "3237873696"
+  },
+  {
+   "players": 24,
+   "presets": {},
+   "steamId": "3281249977"
   },
   {
    "players": 24,
@@ -1014,32 +1066,24 @@
   {
    "players": 24,
    "presets": {},
-   "steamId": "3790908242"
+   "steamId": "3556592618"
   },
   {
    "players": 24,
    "presets": {},
+   "steamId": "3790908523"
+  },
+  {
+   "players": 24,
+   "presets": {
+    "derived-ll-24004": 2
+   },
    "steamId": "3841038911"
   },
   {
    "players": 23,
    "presets": {},
-   "steamId": "2789872729"
-  },
-  {
-   "players": 23,
-   "presets": {},
-   "steamId": "2790733660"
-  },
-  {
-   "players": 23,
-   "presets": {},
    "steamId": "2796226041"
-  },
-  {
-   "players": 23,
-   "presets": {},
-   "steamId": "2800411017"
   },
   {
    "players": 23,
@@ -1053,23 +1097,15 @@
   },
   {
    "players": 23,
-   "presets": {},
-   "steamId": "2866673136"
-  },
-  {
-   "players": 23,
-   "presets": {},
-   "steamId": "2984034634"
+   "presets": {
+    "community-f2517f09072e": 3
+   },
+   "steamId": "2857518205"
   },
   {
    "players": 23,
    "presets": {},
    "steamId": "3256221896"
-  },
-  {
-   "players": 23,
-   "presets": {},
-   "steamId": "3281249977"
   },
   {
    "players": 23,
@@ -1083,13 +1119,15 @@
   },
   {
    "players": 23,
-   "presets": {},
-   "steamId": "3556592618"
+   "presets": {
+    "readman-miao-early": 2
+   },
+   "steamId": "3617600622"
   },
   {
    "players": 23,
    "presets": {},
-   "steamId": "3790908523"
+   "steamId": "3795916051"
   },
   {
    "players": 22,
@@ -1099,7 +1137,37 @@
   {
    "players": 22,
    "presets": {},
+   "steamId": "2856619530"
+  },
+  {
+   "players": 22,
+   "presets": {},
+   "steamId": "2860643235"
+  },
+  {
+   "players": 22,
+   "presets": {},
    "steamId": "2865854966"
+  },
+  {
+   "players": 22,
+   "presets": {},
+   "steamId": "2882587644"
+  },
+  {
+   "players": 22,
+   "presets": {},
+   "steamId": "2968114154"
+  },
+  {
+   "players": 22,
+   "presets": {},
+   "steamId": "2968822024"
+  },
+  {
+   "players": 22,
+   "presets": {},
+   "steamId": "3027582343"
   },
   {
    "players": 22,
@@ -1123,15 +1191,13 @@
   },
   {
    "players": 22,
-   "presets": {
-    "readman-miao-early": 2
-   },
-   "steamId": "3617600622"
+   "presets": {},
+   "steamId": "3623012205"
   },
   {
    "players": 22,
    "presets": {},
-   "steamId": "3623012205"
+   "steamId": "3643418772"
   },
   {
    "players": 22,
@@ -1141,7 +1207,12 @@
   {
    "players": 22,
    "presets": {},
-   "steamId": "3795916051"
+   "steamId": "3815800532"
+  },
+  {
+   "players": 21,
+   "presets": {},
+   "steamId": "2790061057"
   },
   {
    "players": 21,
@@ -1151,7 +1222,7 @@
   {
    "players": 21,
    "presets": {},
-   "steamId": "2854249783"
+   "steamId": "2807293664"
   },
   {
    "players": 21,
@@ -1161,19 +1232,7 @@
   {
    "players": 21,
    "presets": {},
-   "steamId": "2856619530"
-  },
-  {
-   "players": 21,
-   "presets": {
-    "community-f2517f09072e": 3
-   },
-   "steamId": "2857518205"
-  },
-  {
-   "players": 21,
-   "presets": {},
-   "steamId": "2860643235"
+   "steamId": "2863634361"
   },
   {
    "players": 21,
@@ -1188,22 +1247,24 @@
   {
    "players": 21,
    "presets": {},
-   "steamId": "2882587644"
-  },
-  {
-   "players": 21,
-   "presets": {},
    "steamId": "2889271044"
   },
   {
    "players": 21,
    "presets": {},
-   "steamId": "2968114154"
+   "steamId": "2897800168"
+  },
+  {
+   "players": 21,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2959375442"
   },
   {
    "players": 21,
    "presets": {},
-   "steamId": "2968822024"
+   "steamId": "3236154174"
   },
   {
    "players": 21,
@@ -1223,11 +1284,6 @@
   {
    "players": 21,
    "presets": {},
-   "steamId": "3643418772"
-  },
-  {
-   "players": 21,
-   "presets": {},
    "steamId": "3706608550"
   },
   {
@@ -1241,6 +1297,23 @@
    "steamId": "3774456100"
   },
   {
+   "players": 21,
+   "presets": {
+    "readman-alarielle-early": 2
+   },
+   "steamId": "3809219851"
+  },
+  {
+   "players": 21,
+   "presets": {},
+   "steamId": "3846214452"
+  },
+  {
+   "players": 21,
+   "presets": {},
+   "steamId": "3846412996"
+  },
+  {
    "players": 20,
    "presets": {},
    "steamId": "2789898126"
@@ -1248,29 +1321,17 @@
   {
    "players": 20,
    "presets": {},
-   "steamId": "2790061057"
+   "steamId": "2798605673"
   },
   {
    "players": 20,
    "presets": {},
-   "steamId": "2807293664"
+   "steamId": "2810045666"
   },
   {
    "players": 20,
    "presets": {},
-   "steamId": "2863634361"
-  },
-  {
-   "players": 20,
-   "presets": {},
-   "steamId": "2897800168"
-  },
-  {
-   "players": 20,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2959375442"
+   "steamId": "2862340751"
   },
   {
    "players": 20,
@@ -1285,7 +1346,19 @@
   {
    "players": 20,
    "presets": {},
-   "steamId": "3236154174"
+   "steamId": "3231024410"
+  },
+  {
+   "players": 20,
+   "presets": {},
+   "steamId": "3236574420"
+  },
+  {
+   "players": 20,
+   "presets": {
+    "readman-alarielle-early": 3
+   },
+   "steamId": "3237668233"
   },
   {
    "players": 20,
@@ -1294,25 +1367,15 @@
   },
   {
    "players": 20,
+   "presets": {},
+   "steamId": "3620718085"
+  },
+  {
+   "players": 20,
    "presets": {
     "readman-alarielle-late": 2
    },
    "steamId": "3731710251"
-  },
-  {
-   "players": 20,
-   "presets": {},
-   "steamId": "3815800532"
-  },
-  {
-   "players": 20,
-   "presets": {},
-   "steamId": "3846214452"
-  },
-  {
-   "players": 20,
-   "presets": {},
-   "steamId": "3846412996"
   },
   {
    "players": 19,
@@ -1329,12 +1392,7 @@
   {
    "players": 19,
    "presets": {},
-   "steamId": "2798605673"
-  },
-  {
-   "players": 19,
-   "presets": {},
-   "steamId": "2810045666"
+   "steamId": "2817246498"
   },
   {
    "players": 19,
@@ -1344,7 +1402,7 @@
   {
    "players": 19,
    "presets": {},
-   "steamId": "2862340751"
+   "steamId": "2861146358"
   },
   {
    "players": 19,
@@ -1368,19 +1426,24 @@
   {
    "players": 19,
    "presets": {},
-   "steamId": "3027582343"
+   "steamId": "3035064153"
   },
   {
    "players": 19,
    "presets": {
-    "readman-alarielle-early": 3
+    "community-f2517f09072e": 2
    },
-   "steamId": "3237668233"
+   "steamId": "3193130332"
   },
   {
    "players": 19,
    "presets": {},
    "steamId": "3386152259"
+  },
+  {
+   "players": 19,
+   "presets": {},
+   "steamId": "3440143038"
   },
   {
    "players": 19,
@@ -1394,20 +1457,20 @@
   },
   {
    "players": 19,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3573533329"
+  },
+  {
+   "players": 19,
    "presets": {},
-   "steamId": "3620718085"
+   "steamId": "3588380343"
   },
   {
    "players": 19,
    "presets": {},
    "steamId": "3732079545"
-  },
-  {
-   "players": 19,
-   "presets": {
-    "readman-alarielle-early": 2
-   },
-   "steamId": "3809219851"
   },
   {
    "players": 19,
@@ -1433,13 +1496,20 @@
   },
   {
    "players": 18,
-   "presets": {},
-   "steamId": "2817246498"
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2834975276"
   },
   {
    "players": 18,
    "presets": {},
-   "steamId": "2861146358"
+   "steamId": "2853210761"
+  },
+  {
+   "players": 18,
+   "presets": {},
+   "steamId": "2948255016"
   },
   {
    "players": 18,
@@ -1449,7 +1519,7 @@
   {
    "players": 18,
    "presets": {},
-   "steamId": "3035064153"
+   "steamId": "3065428472"
   },
   {
    "players": 18,
@@ -1459,12 +1529,7 @@
   {
    "players": 18,
    "presets": {},
-   "steamId": "3231024410"
-  },
-  {
-   "players": 18,
-   "presets": {},
-   "steamId": "3236574420"
+   "steamId": "3166616184"
   },
   {
    "players": 18,
@@ -1476,12 +1541,22 @@
   {
    "players": 18,
    "presets": {},
-   "steamId": "3440143038"
+   "steamId": "3410228257"
   },
   {
    "players": 18,
    "presets": {},
    "steamId": "3499900952"
+  },
+  {
+   "players": 18,
+   "presets": {},
+   "steamId": "3631768220"
+  },
+  {
+   "players": 18,
+   "presets": {},
+   "steamId": "3661910317"
   },
   {
    "players": 17,
@@ -1494,11 +1569,6 @@
     "community-f2517f09072e": 2
    },
    "steamId": "2790095641"
-  },
-  {
-   "players": 17,
-   "presets": {},
-   "steamId": "2834975276"
   },
   {
    "players": 17,
@@ -1525,11 +1595,6 @@
   {
    "players": 17,
    "presets": {},
-   "steamId": "2948255016"
-  },
-  {
-   "players": 17,
-   "presets": {},
    "steamId": "3026331073"
   },
   {
@@ -1540,22 +1605,12 @@
   {
    "players": 17,
    "presets": {},
-   "steamId": "3065428472"
-  },
-  {
-   "players": 17,
-   "presets": {},
    "steamId": "3082390624"
   },
   {
    "players": 17,
    "presets": {},
-   "steamId": "3166616184"
-  },
-  {
-   "players": 17,
-   "presets": {},
-   "steamId": "3193130332"
+   "steamId": "3215474218"
   },
   {
    "players": 17,
@@ -1569,38 +1624,27 @@
   },
   {
    "players": 17,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3257109494"
+  },
+  {
+   "players": 17,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3358540637"
+  },
+  {
+   "players": 17,
    "presets": {},
    "steamId": "3386462023"
   },
   {
    "players": 17,
    "presets": {},
-   "steamId": "3410228257"
-  },
-  {
-   "players": 17,
-   "presets": {},
    "steamId": "3473110084"
-  },
-  {
-   "players": 17,
-   "presets": {},
-   "steamId": "3573533329"
-  },
-  {
-   "players": 17,
-   "presets": {},
-   "steamId": "3588380343"
-  },
-  {
-   "players": 17,
-   "presets": {},
-   "steamId": "3631768220"
-  },
-  {
-   "players": 17,
-   "presets": {},
-   "steamId": "3661910317"
   },
   {
    "players": 17,
@@ -1645,9 +1689,19 @@
    "steamId": "3813271876"
   },
   {
+   "players": 17,
+   "presets": {},
+   "steamId": "3814465106"
+  },
+  {
    "players": 16,
    "presets": {},
    "steamId": "2789868216"
+  },
+  {
+   "players": 16,
+   "presets": {},
+   "steamId": "2789872785"
   },
   {
    "players": 16,
@@ -1663,13 +1717,25 @@
   },
   {
    "players": 16,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2805826969"
+  },
+  {
+   "players": 16,
    "presets": {},
-   "steamId": "2853210761"
+   "steamId": "2836349002"
   },
   {
    "players": 16,
    "presets": {},
    "steamId": "2854736437"
+  },
+  {
+   "players": 16,
+   "presets": {},
+   "steamId": "2869080193"
   },
   {
    "players": 16,
@@ -1694,7 +1760,17 @@
   {
    "players": 16,
    "presets": {},
+   "steamId": "2978535578"
+  },
+  {
+   "players": 16,
+   "presets": {},
    "steamId": "3012547051"
+  },
+  {
+   "players": 16,
+   "presets": {},
+   "steamId": "3101278800"
   },
   {
    "players": 16,
@@ -1704,12 +1780,12 @@
   {
    "players": 16,
    "presets": {},
-   "steamId": "3215474218"
+   "steamId": "3242826478"
   },
   {
    "players": 16,
    "presets": {},
-   "steamId": "3242826478"
+   "steamId": "3287429250"
   },
   {
    "players": 16,
@@ -1720,11 +1796,6 @@
    "players": 16,
    "presets": {},
    "steamId": "3357886915"
-  },
-  {
-   "players": 16,
-   "presets": {},
-   "steamId": "3358540637"
   },
   {
    "players": 16,
@@ -1768,14 +1839,26 @@
    "steamId": "3727513610"
   },
   {
+   "players": 16,
+   "presets": {},
+   "steamId": "3732615813"
+  },
+  {
+   "players": 16,
+   "presets": {},
+   "steamId": "3831075966"
+  },
+  {
    "players": 15,
    "presets": {},
    "steamId": "2789857593"
   },
   {
    "players": 15,
-   "presets": {},
-   "steamId": "2789872785"
+   "presets": {
+    "readman-miao-early": 2
+   },
+   "steamId": "2790621216"
   },
   {
    "players": 15,
@@ -1786,11 +1869,6 @@
    "players": 15,
    "presets": {},
    "steamId": "2827883046"
-  },
-  {
-   "players": 15,
-   "presets": {},
-   "steamId": "2836349002"
   },
   {
    "players": 15,
@@ -1815,11 +1893,6 @@
   {
    "players": 15,
    "presets": {},
-   "steamId": "2869080193"
-  },
-  {
-   "players": 15,
-   "presets": {},
    "steamId": "2874672190"
   },
   {
@@ -1837,12 +1910,41 @@
   {
    "players": 15,
    "presets": {},
+   "steamId": "2906943067"
+  },
+  {
+   "players": 15,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2964040779"
+  },
+  {
+   "players": 15,
+   "presets": {},
    "steamId": "2978714379"
   },
   {
    "players": 15,
    "presets": {},
    "steamId": "3020556632"
+  },
+  {
+   "players": 15,
+   "presets": {},
+   "steamId": "3039371595"
+  },
+  {
+   "players": 15,
+   "presets": {},
+   "steamId": "3044691047"
+  },
+  {
+   "players": 15,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3071058075"
   },
   {
    "players": 15,
@@ -1858,11 +1960,6 @@
    "players": 15,
    "presets": {},
    "steamId": "3273914812"
-  },
-  {
-   "players": 15,
-   "presets": {},
-   "steamId": "3287429250"
   },
   {
    "players": 15,
@@ -1892,17 +1989,14 @@
   {
    "players": 15,
    "presets": {},
-   "steamId": "3732615813"
-  },
-  {
-   "players": 15,
-   "presets": {},
    "steamId": "3737338293"
   },
   {
    "players": 15,
-   "presets": {},
-   "steamId": "3763664264"
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3785784804"
   },
   {
    "players": 15,
@@ -1926,12 +2020,7 @@
   {
    "players": 15,
    "presets": {},
-   "steamId": "3814465106"
-  },
-  {
-   "players": 15,
-   "presets": {},
-   "steamId": "3831075966"
+   "steamId": "3814613831"
   },
   {
    "players": 15,
@@ -1940,10 +2029,8 @@
   },
   {
    "players": 14,
-   "presets": {
-    "readman-miao-early": 2
-   },
-   "steamId": "2790621216"
+   "presets": {},
+   "steamId": "2789865576"
   },
   {
    "players": 14,
@@ -1952,10 +2039,13 @@
   },
   {
    "players": 14,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2805826969"
+   "presets": {},
+   "steamId": "2798367988"
+  },
+  {
+   "players": 14,
+   "presets": {},
+   "steamId": "2799253769"
   },
   {
    "players": 14,
@@ -1979,6 +2069,11 @@
   },
   {
    "players": 14,
+   "presets": {},
+   "steamId": "2872374503"
+  },
+  {
+   "players": 14,
    "presets": {
     "community-f2517f09072e": 2
    },
@@ -1987,7 +2082,7 @@
   {
    "players": 14,
    "presets": {},
-   "steamId": "2906943067"
+   "steamId": "2905096541"
   },
   {
    "players": 14,
@@ -2002,27 +2097,7 @@
   {
    "players": 14,
    "presets": {},
-   "steamId": "2978535578"
-  },
-  {
-   "players": 14,
-   "presets": {},
-   "steamId": "3039371595"
-  },
-  {
-   "players": 14,
-   "presets": {},
-   "steamId": "3044691047"
-  },
-  {
-   "players": 14,
-   "presets": {},
    "steamId": "3098324741"
-  },
-  {
-   "players": 14,
-   "presets": {},
-   "steamId": "3101278800"
   },
   {
    "players": 14,
@@ -2032,17 +2107,22 @@
   {
    "players": 14,
    "presets": {},
-   "steamId": "3257109494"
-  },
-  {
-   "players": 14,
-   "presets": {},
    "steamId": "3278673153"
   },
   {
    "players": 14,
    "presets": {},
+   "steamId": "3366465793"
+  },
+  {
+   "players": 14,
+   "presets": {},
    "steamId": "3386267467"
+  },
+  {
+   "players": 14,
+   "presets": {},
+   "steamId": "3428315981"
   },
   {
    "players": 14,
@@ -2067,7 +2147,17 @@
   {
    "players": 14,
    "presets": {},
+   "steamId": "3704422029"
+  },
+  {
+   "players": 14,
+   "presets": {},
    "steamId": "3721896645"
+  },
+  {
+   "players": 14,
+   "presets": {},
+   "steamId": "3763664264"
   },
   {
    "players": 14,
@@ -2077,7 +2167,17 @@
   {
    "players": 14,
    "presets": {},
-   "steamId": "3814613831"
+   "steamId": "3807336031"
+  },
+  {
+   "players": 14,
+   "presets": {},
+   "steamId": "3814470251"
+  },
+  {
+   "players": 14,
+   "presets": {},
+   "steamId": "3814640445"
   },
   {
    "players": 14,
@@ -2102,17 +2202,7 @@
   {
    "players": 13,
    "presets": {},
-   "steamId": "2789865576"
-  },
-  {
-   "players": 13,
-   "presets": {},
-   "steamId": "2798367988"
-  },
-  {
-   "players": 13,
-   "presets": {},
-   "steamId": "2799253769"
+   "steamId": "2790344227"
   },
   {
    "players": 13,
@@ -2135,17 +2225,17 @@
   {
    "players": 13,
    "presets": {},
-   "steamId": "2872374503"
-  },
-  {
-   "players": 13,
-   "presets": {},
    "steamId": "2877071147"
   },
   {
    "players": 13,
    "presets": {},
    "steamId": "2878654975"
+  },
+  {
+   "players": 13,
+   "presets": {},
+   "steamId": "2881121327"
   },
   {
    "players": 13,
@@ -2161,11 +2251,6 @@
    "players": 13,
    "presets": {},
    "steamId": "2936246003"
-  },
-  {
-   "players": 13,
-   "presets": {},
-   "steamId": "2964040779"
   },
   {
    "players": 13,
@@ -2191,11 +2276,6 @@
    "players": 13,
    "presets": {},
    "steamId": "3049921061"
-  },
-  {
-   "players": 13,
-   "presets": {},
-   "steamId": "3071058075"
   },
   {
    "players": 13,
@@ -2227,12 +2307,12 @@
   {
    "players": 13,
    "presets": {},
-   "steamId": "3366465793"
+   "steamId": "3389759945"
   },
   {
    "players": 13,
    "presets": {},
-   "steamId": "3389759945"
+   "steamId": "3390949038"
   },
   {
    "players": 13,
@@ -2243,11 +2323,6 @@
    "players": 13,
    "presets": {},
    "steamId": "3419889793"
-  },
-  {
-   "players": 13,
-   "presets": {},
-   "steamId": "3428315981"
   },
   {
    "players": 13,
@@ -2277,7 +2352,12 @@
   {
    "players": 13,
    "presets": {},
-   "steamId": "3704422029"
+   "steamId": "3742805602"
+  },
+  {
+   "players": 13,
+   "presets": {},
+   "steamId": "3742809144"
   },
   {
    "players": 13,
@@ -2287,17 +2367,12 @@
   {
    "players": 13,
    "presets": {},
-   "steamId": "3807336031"
+   "steamId": "3810991369"
   },
   {
    "players": 13,
    "presets": {},
-   "steamId": "3814470251"
-  },
-  {
-   "players": 13,
-   "presets": {},
-   "steamId": "3814640445"
+   "steamId": "3819497630"
   },
   {
    "players": 13,
@@ -2319,17 +2394,17 @@
   {
    "players": 12,
    "presets": {},
+   "steamId": "2789921931"
+  },
+  {
+   "players": 12,
+   "presets": {},
    "steamId": "2789971041"
   },
   {
    "players": 12,
    "presets": {},
    "steamId": "2790047987"
-  },
-  {
-   "players": 12,
-   "presets": {},
-   "steamId": "2790344227"
   },
   {
    "players": 12,
@@ -2344,6 +2419,11 @@
   {
    "players": 12,
    "presets": {},
+   "steamId": "2814604509"
+  },
+  {
+   "players": 12,
+   "presets": {},
    "steamId": "2838885287"
   },
   {
@@ -2354,7 +2434,22 @@
   {
    "players": 12,
    "presets": {},
+   "steamId": "2853070631"
+  },
+  {
+   "players": 12,
+   "presets": {},
    "steamId": "2859443374"
+  },
+  {
+   "players": 12,
+   "presets": {},
+   "steamId": "2865767736"
+  },
+  {
+   "players": 12,
+   "presets": {},
+   "steamId": "2870677964"
   },
   {
    "players": 12,
@@ -2369,16 +2464,6 @@
     "community-f2517f09072e": 2
    },
    "steamId": "2879881164"
-  },
-  {
-   "players": 12,
-   "presets": {},
-   "steamId": "2881121327"
-  },
-  {
-   "players": 12,
-   "presets": {},
-   "steamId": "2905096541"
   },
   {
    "players": 12,
@@ -2458,11 +2543,6 @@
   {
    "players": 12,
    "presets": {},
-   "steamId": "3390949038"
-  },
-  {
-   "players": 12,
-   "presets": {},
    "steamId": "3432966208"
   },
   {
@@ -2474,6 +2554,11 @@
    "players": 12,
    "presets": {},
    "steamId": "3456228487"
+  },
+  {
+   "players": 12,
+   "presets": {},
+   "steamId": "3476640067"
   },
   {
    "players": 12,
@@ -2503,7 +2588,17 @@
   {
    "players": 12,
    "presets": {},
+   "steamId": "3627184337"
+  },
+  {
+   "players": 12,
+   "presets": {},
    "steamId": "3628755546"
+  },
+  {
+   "players": 12,
+   "presets": {},
+   "steamId": "3641917122"
   },
   {
    "players": 12,
@@ -2529,11 +2624,6 @@
   },
   {
    "players": 12,
-   "presets": {},
-   "steamId": "3742809144"
-  },
-  {
-   "players": 12,
    "presets": {
     "readman-katarin-early": 2,
     "readman-miao-early": 3
@@ -2548,11 +2638,6 @@
   {
    "players": 12,
    "presets": {},
-   "steamId": "3785784804"
-  },
-  {
-   "players": 12,
-   "presets": {},
    "steamId": "3796641950"
   },
   {
@@ -2563,7 +2648,12 @@
   {
    "players": 12,
    "presets": {},
-   "steamId": "3810991369"
+   "steamId": "3807929920"
+  },
+  {
+   "players": 12,
+   "presets": {},
+   "steamId": "3821755595"
   },
   {
    "players": 12,
@@ -2573,12 +2663,17 @@
   {
    "players": 11,
    "presets": {},
+   "steamId": "2789850920"
+  },
+  {
+   "players": 11,
+   "presets": {},
    "steamId": "2789873475"
   },
   {
    "players": 11,
    "presets": {},
-   "steamId": "2789921931"
+   "steamId": "2790412326"
   },
   {
    "players": 11,
@@ -2588,7 +2683,7 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "2814604509"
+   "steamId": "2803760086"
   },
   {
    "players": 11,
@@ -2603,17 +2698,17 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "2853070631"
-  },
-  {
-   "players": 11,
-   "presets": {},
    "steamId": "2853742721"
   },
   {
    "players": 11,
    "presets": {},
    "steamId": "2855048831"
+  },
+  {
+   "players": 11,
+   "presets": {},
+   "steamId": "2855268026"
   },
   {
    "players": 11,
@@ -2643,17 +2738,12 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "2865767736"
-  },
-  {
-   "players": 11,
-   "presets": {},
    "steamId": "2869716515"
   },
   {
    "players": 11,
    "presets": {},
-   "steamId": "2870677964"
+   "steamId": "2877653751"
   },
   {
    "players": 11,
@@ -2702,6 +2792,11 @@
   {
    "players": 11,
    "presets": {},
+   "steamId": "2982284795"
+  },
+  {
+   "players": 11,
+   "presets": {},
    "steamId": "2986537339"
   },
   {
@@ -2718,6 +2813,11 @@
    "players": 11,
    "presets": {},
    "steamId": "3156893047"
+  },
+  {
+   "players": 11,
+   "presets": {},
+   "steamId": "3246720718"
   },
   {
    "players": 11,
@@ -2757,11 +2857,6 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "3476640067"
-  },
-  {
-   "players": 11,
-   "presets": {},
    "steamId": "3487518455"
   },
   {
@@ -2779,12 +2874,17 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "3627184337"
+   "steamId": "3627338761"
   },
   {
    "players": 11,
    "presets": {},
-   "steamId": "3641917122"
+   "steamId": "3669850980"
+  },
+  {
+   "players": 11,
+   "presets": {},
+   "steamId": "3708006013"
   },
   {
    "players": 11,
@@ -2794,12 +2894,17 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "3732676716"
+   "steamId": "3728577520"
   },
   {
    "players": 11,
    "presets": {},
-   "steamId": "3742805602"
+   "steamId": "3728579634"
+  },
+  {
+   "players": 11,
+   "presets": {},
+   "steamId": "3732676716"
   },
   {
    "players": 11,
@@ -2813,8 +2918,20 @@
   },
   {
    "players": 11,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3779786952"
+  },
+  {
+   "players": 11,
    "presets": {},
    "steamId": "3807602578"
+  },
+  {
+   "players": 11,
+   "presets": {},
+   "steamId": "3817220736"
   },
   {
    "players": 11,
@@ -2824,12 +2941,7 @@
   {
    "players": 11,
    "presets": {},
-   "steamId": "3819497630"
-  },
-  {
-   "players": 11,
-   "presets": {},
-   "steamId": "3821755595"
+   "steamId": "3819213748"
   },
   {
    "players": 11,
@@ -2852,19 +2964,19 @@
    "steamId": "3831412976"
   },
   {
-   "players": 10,
+   "players": 11,
    "presets": {},
-   "steamId": "2789850920"
+   "steamId": "3846682169"
+  },
+  {
+   "players": 11,
+   "presets": {},
+   "steamId": "3850629308"
   },
   {
    "players": 10,
    "presets": {},
    "steamId": "2789915966"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "2790412326"
   },
   {
    "players": 10,
@@ -2880,11 +2992,6 @@
    "players": 10,
    "presets": {},
    "steamId": "2794839533"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "2803760086"
   },
   {
    "players": 10,
@@ -2909,6 +3016,11 @@
   {
    "players": 10,
    "presets": {},
+   "steamId": "2853838600"
+  },
+  {
+   "players": 10,
+   "presets": {},
    "steamId": "2854556411"
   },
   {
@@ -2920,11 +3032,6 @@
    "players": 10,
    "presets": {},
    "steamId": "2855224971"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "2855268026"
   },
   {
    "players": 10,
@@ -2959,7 +3066,7 @@
   {
    "players": 10,
    "presets": {},
-   "steamId": "2877653751"
+   "steamId": "2880608593"
   },
   {
    "players": 10,
@@ -2985,11 +3092,6 @@
    "players": 10,
    "presets": {},
    "steamId": "2968330247"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "2982284795"
   },
   {
    "players": 10,
@@ -3021,7 +3123,22 @@
   {
    "players": 10,
    "presets": {},
+   "steamId": "3019056952"
+  },
+  {
+   "players": 10,
+   "presets": {},
+   "steamId": "3028635818"
+  },
+  {
+   "players": 10,
+   "presets": {},
    "steamId": "3032163150"
+  },
+  {
+   "players": 10,
+   "presets": {},
+   "steamId": "3054236428"
   },
   {
    "players": 10,
@@ -3071,12 +3188,12 @@
   {
    "players": 10,
    "presets": {},
-   "steamId": "3246720718"
+   "steamId": "3250960887"
   },
   {
    "players": 10,
    "presets": {},
-   "steamId": "3250960887"
+   "steamId": "3258795671"
   },
   {
    "players": 10,
@@ -3092,6 +3209,11 @@
    "players": 10,
    "presets": {},
    "steamId": "3276065270"
+  },
+  {
+   "players": 10,
+   "presets": {},
+   "steamId": "3297467336"
   },
   {
    "players": 10,
@@ -3156,6 +3278,11 @@
   {
    "players": 10,
    "presets": {},
+   "steamId": "3513364573"
+  },
+  {
+   "players": 10,
+   "presets": {},
    "steamId": "3556476926"
   },
   {
@@ -3180,6 +3307,13 @@
   },
   {
    "players": 10,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3618166843"
+  },
+  {
+   "players": 10,
    "presets": {},
    "steamId": "3619124752"
   },
@@ -3191,17 +3325,7 @@
   {
    "players": 10,
    "presets": {},
-   "steamId": "3627338761"
-  },
-  {
-   "players": 10,
-   "presets": {},
    "steamId": "3629615076"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "3669850980"
   },
   {
    "players": 10,
@@ -3211,17 +3335,12 @@
   {
    "players": 10,
    "presets": {},
-   "steamId": "3708006013"
-  },
-  {
-   "players": 10,
-   "presets": {},
    "steamId": "3720243387"
   },
   {
    "players": 10,
    "presets": {},
-   "steamId": "3728577520"
+   "steamId": "3742649793"
   },
   {
    "players": 10,
@@ -3252,6 +3371,11 @@
   },
   {
    "players": 10,
+   "presets": {},
+   "steamId": "3773387384"
+  },
+  {
+   "players": 10,
    "presets": {
     "readman-miao-early": 3
    },
@@ -3260,22 +3384,7 @@
   {
    "players": 10,
    "presets": {},
-   "steamId": "3807929920"
-  },
-  {
-   "players": 10,
-   "presets": {},
    "steamId": "3810012610"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "3817220736"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "3819213748"
   },
   {
    "players": 10,
@@ -3290,17 +3399,17 @@
   {
    "players": 10,
    "presets": {},
+   "steamId": "3836811650"
+  },
+  {
+   "players": 10,
+   "presets": {},
    "steamId": "3840944265"
   },
   {
    "players": 10,
    "presets": {},
-   "steamId": "3846682169"
-  },
-  {
-   "players": 10,
-   "presets": {},
-   "steamId": "3852432857"
+   "steamId": "3846682207"
   },
   {
    "players": 9,
@@ -3367,11 +3476,6 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "2853838600"
-  },
-  {
-   "players": 9,
-   "presets": {},
    "steamId": "2858955442"
   },
   {
@@ -3407,11 +3511,6 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "2880608593"
-  },
-  {
-   "players": 9,
-   "presets": {},
    "steamId": "2881998935"
   },
   {
@@ -3432,6 +3531,16 @@
   {
    "players": 9,
    "presets": {},
+   "steamId": "2910100372"
+  },
+  {
+   "players": 9,
+   "presets": {},
+   "steamId": "2916656438"
+  },
+  {
+   "players": 9,
+   "presets": {},
    "steamId": "2923584440"
   },
   {
@@ -3444,7 +3553,17 @@
   {
    "players": 9,
    "presets": {},
+   "steamId": "2940168584"
+  },
+  {
+   "players": 9,
+   "presets": {},
    "steamId": "2946386412"
+  },
+  {
+   "players": 9,
+   "presets": {},
+   "steamId": "2965051230"
   },
   {
    "players": 9,
@@ -3464,17 +3583,7 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "3019056952"
-  },
-  {
-   "players": 9,
-   "presets": {},
    "steamId": "3021458110"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3028635818"
   },
   {
    "players": 9,
@@ -3485,11 +3594,6 @@
    "players": 9,
    "presets": {},
    "steamId": "3047060320"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3054236428"
   },
   {
    "players": 9,
@@ -3505,6 +3609,11 @@
    "players": 9,
    "presets": {},
    "steamId": "3161710859"
+  },
+  {
+   "players": 9,
+   "presets": {},
+   "steamId": "3163958081"
   },
   {
    "players": 9,
@@ -3549,17 +3658,12 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "3258795671"
+   "steamId": "3266715727"
   },
   {
    "players": 9,
    "presets": {},
    "steamId": "3280440492"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3297467336"
   },
   {
    "players": 9,
@@ -3616,6 +3720,11 @@
   {
    "players": 9,
    "presets": {},
+   "steamId": "3430887175"
+  },
+  {
+   "players": 9,
+   "presets": {},
    "steamId": "3458000192"
   },
   {
@@ -3641,11 +3750,6 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "3513364573"
-  },
-  {
-   "players": 9,
-   "presets": {},
    "steamId": "3547832406"
   },
   {
@@ -3666,12 +3770,22 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "3618166843"
+   "steamId": "3617993696"
   },
   {
    "players": 9,
    "presets": {},
    "steamId": "3621892266"
+  },
+  {
+   "players": 9,
+   "presets": {},
+   "steamId": "3622747690"
+  },
+  {
+   "players": 9,
+   "presets": {},
+   "steamId": "3623131352"
   },
   {
    "players": 9,
@@ -3685,15 +3799,15 @@
   },
   {
    "players": 9,
+   "presets": {},
+   "steamId": "3726564851"
+  },
+  {
+   "players": 9,
    "presets": {
     "readman-katarin-early": 2
    },
    "steamId": "3727176994"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3728579634"
   },
   {
    "players": 9,
@@ -3703,22 +3817,12 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "3742649793"
+   "steamId": "3759964253"
   },
   {
    "players": 9,
    "presets": {},
    "steamId": "3761090501"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3773387384"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3779786952"
   },
   {
    "players": 9,
@@ -3753,17 +3857,17 @@
   {
    "players": 9,
    "presets": {},
+   "steamId": "3830590894"
+  },
+  {
+   "players": 9,
+   "presets": {},
    "steamId": "3832472197"
   },
   {
    "players": 9,
    "presets": {},
    "steamId": "3833299348"
-  },
-  {
-   "players": 9,
-   "presets": {},
-   "steamId": "3846682207"
   },
   {
    "players": 9,
@@ -3778,12 +3882,17 @@
   {
    "players": 9,
    "presets": {},
-   "steamId": "3850629308"
+   "steamId": "3852432857"
   },
   {
    "players": 8,
    "presets": {},
    "steamId": "2789845128"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "2790049227"
   },
   {
    "players": 8,
@@ -3794,6 +3903,16 @@
    "players": 8,
    "presets": {},
    "steamId": "2790063206"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "2790221255"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "2790255480"
   },
   {
    "players": 8,
@@ -3814,6 +3933,13 @@
    "players": 8,
    "presets": {},
    "steamId": "2794276791"
+  },
+  {
+   "players": 8,
+   "presets": {
+    "readman-katarin-early": 2
+   },
+   "steamId": "2801863017"
   },
   {
    "players": 8,
@@ -3893,6 +4019,11 @@
   {
    "players": 8,
    "presets": {},
+   "steamId": "2890058455"
+  },
+  {
+   "players": 8,
+   "presets": {},
    "steamId": "2893400779"
   },
   {
@@ -3913,17 +4044,7 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "2910100372"
-  },
-  {
-   "players": 8,
-   "presets": {},
    "steamId": "2913446485"
-  },
-  {
-   "players": 8,
-   "presets": {},
-   "steamId": "2916656438"
   },
   {
    "players": 8,
@@ -3948,7 +4069,12 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "2965051230"
+   "steamId": "2964614476"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "2965033674"
   },
   {
    "players": 8,
@@ -4005,6 +4131,11 @@
   {
    "players": 8,
    "presets": {},
+   "steamId": "3035064046"
+  },
+  {
+   "players": 8,
+   "presets": {},
    "steamId": "3066871883"
   },
   {
@@ -4030,11 +4161,6 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "3163958081"
-  },
-  {
-   "players": 8,
-   "presets": {},
    "steamId": "3167655704"
   },
   {
@@ -4051,6 +4177,11 @@
    "players": 8,
    "presets": {},
    "steamId": "3227088267"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3235785428"
   },
   {
    "players": 8,
@@ -4130,6 +4261,11 @@
   {
    "players": 8,
    "presets": {},
+   "steamId": "3399275388"
+  },
+  {
+   "players": 8,
+   "presets": {},
    "steamId": "3399583166"
   },
   {
@@ -4160,11 +4296,6 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "3430887175"
-  },
-  {
-   "players": 8,
-   "presets": {},
    "steamId": "3445040920"
   },
   {
@@ -4176,6 +4307,11 @@
    "players": 8,
    "presets": {},
    "steamId": "3501906896"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3532864014"
   },
   {
    "players": 8,
@@ -4205,22 +4341,22 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "3617993696"
+   "steamId": "3617777367"
   },
   {
    "players": 8,
    "presets": {},
-   "steamId": "3622747690"
-  },
-  {
-   "players": 8,
-   "presets": {},
-   "steamId": "3623131352"
+   "steamId": "3620673720"
   },
   {
    "players": 8,
    "presets": {},
    "steamId": "3637763937"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3642551250"
   },
   {
    "players": 8,
@@ -4251,6 +4387,11 @@
    "players": 8,
    "presets": {},
    "steamId": "3685323667"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3685534033"
   },
   {
    "players": 8,
@@ -4290,7 +4431,7 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "3726564851"
+   "steamId": "3732331072"
   },
   {
    "players": 8,
@@ -4300,17 +4441,22 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "3759964253"
-  },
-  {
-   "players": 8,
-   "presets": {},
    "steamId": "3770186754"
   },
   {
    "players": 8,
    "presets": {},
+   "steamId": "3786242363"
+  },
+  {
+   "players": 8,
+   "presets": {},
    "steamId": "3791479740"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3802781345"
   },
   {
    "players": 8,
@@ -4321,6 +4467,11 @@
    "players": 8,
    "presets": {},
    "steamId": "3807322994"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3810978274"
   },
   {
    "players": 8,
@@ -4360,17 +4511,12 @@
   {
    "players": 8,
    "presets": {},
-   "steamId": "3830590894"
-  },
-  {
-   "players": 8,
-   "presets": {},
    "steamId": "3836277814"
   },
   {
    "players": 8,
    "presets": {},
-   "steamId": "3836811650"
+   "steamId": "3837986325"
   },
   {
    "players": 8,
@@ -4388,6 +4534,16 @@
    "steamId": "3845826227"
   },
   {
+   "players": 8,
+   "presets": {},
+   "steamId": "3845856113"
+  },
+  {
+   "players": 8,
+   "presets": {},
+   "steamId": "3848561779"
+  },
+  {
    "players": 7,
    "presets": {},
    "steamId": "2789850100"
@@ -4396,11 +4552,6 @@
    "players": 7,
    "presets": {},
    "steamId": "2789878278"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "2790049227"
   },
   {
    "players": 7,
@@ -4414,13 +4565,15 @@
   },
   {
    "players": 7,
-   "presets": {},
-   "steamId": "2790221255"
+   "presets": {
+    "readman-miao-early": 2
+   },
+   "steamId": "2790255468"
   },
   {
    "players": 7,
    "presets": {},
-   "steamId": "2790255480"
+   "steamId": "2790255520"
   },
   {
    "players": 7,
@@ -4440,19 +4593,17 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "2794192760"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "2797285526"
   },
   {
    "players": 7,
    "presets": {},
    "steamId": "2798625567"
-  },
-  {
-   "players": 7,
-   "presets": {
-    "readman-katarin-early": 2
-   },
-   "steamId": "2801863017"
   },
   {
    "players": 7,
@@ -4502,6 +4653,16 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "2854510809"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "2854587865"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "2854667379"
   },
   {
@@ -4537,6 +4698,11 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "2866600381"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "2872642385"
   },
   {
@@ -4567,7 +4733,12 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "2890058455"
+   "steamId": "2884330155"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "2887441253"
   },
   {
    "players": 7,
@@ -4617,6 +4788,11 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "2926591990"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "2933179244"
   },
   {
@@ -4632,22 +4808,7 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "2940168584"
-  },
-  {
-   "players": 7,
-   "presets": {},
    "steamId": "2945490071"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "2964614476"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "2965033674"
   },
   {
    "players": 7,
@@ -4689,6 +4850,11 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "2995938982"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "2997741021"
   },
   {
@@ -4707,11 +4873,6 @@
    "players": 7,
    "presets": {},
    "steamId": "3008719674"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "3035064046"
   },
   {
    "players": 7,
@@ -4751,6 +4912,11 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "3170892762"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "3206552743"
   },
   {
@@ -4766,17 +4932,17 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3235785428"
-  },
-  {
-   "players": 7,
-   "presets": {},
    "steamId": "3236497408"
   },
   {
    "players": 7,
    "presets": {},
    "steamId": "3238874638"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "3239683073"
   },
   {
    "players": 7,
@@ -4797,6 +4963,11 @@
    "players": 7,
    "presets": {},
    "steamId": "3249822509"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "3250730783"
   },
   {
    "players": 7,
@@ -4906,7 +5077,7 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3399275388"
+   "steamId": "3397634593"
   },
   {
    "players": 7,
@@ -4946,7 +5117,7 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3532864014"
+   "steamId": "3509896192"
   },
   {
    "players": 7,
@@ -4981,12 +5152,7 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3617777367"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "3620673720"
+   "steamId": "3601972743"
   },
   {
    "players": 7,
@@ -4996,12 +5162,17 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3642551250"
+   "steamId": "3659239637"
   },
   {
    "players": 7,
    "presets": {},
    "steamId": "3665621105"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "3672395644"
   },
   {
    "players": 7,
@@ -5036,11 +5207,6 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3732331072"
-  },
-  {
-   "players": 7,
-   "presets": {},
    "steamId": "3732842827"
   },
   {
@@ -5056,22 +5222,12 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3786242363"
-  },
-  {
-   "players": 7,
-   "presets": {},
    "steamId": "3801641704"
   },
   {
    "players": 7,
    "presets": {},
-   "steamId": "3802781345"
-  },
-  {
-   "players": 7,
-   "presets": {},
-   "steamId": "3810978274"
+   "steamId": "3810404161"
   },
   {
    "players": 7,
@@ -5081,7 +5237,17 @@
   {
    "players": 7,
    "presets": {},
+   "steamId": "3814701718"
+  },
+  {
+   "players": 7,
+   "presets": {},
    "steamId": "3817152928"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "3820148347"
   },
   {
    "players": 7,
@@ -5113,11 +5279,6 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3837986325"
-  },
-  {
-   "players": 7,
-   "presets": {},
    "steamId": "3839282994"
   },
   {
@@ -5138,7 +5299,7 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3845856113"
+   "steamId": "3847971568"
   },
   {
    "players": 7,
@@ -5148,7 +5309,12 @@
   {
    "players": 7,
    "presets": {},
-   "steamId": "3848561779"
+   "steamId": "3848561796"
+  },
+  {
+   "players": 7,
+   "presets": {},
+   "steamId": "3850075467"
   },
   {
    "players": 6,
@@ -5186,23 +5352,6 @@
     "readman-alarielle-early": 2
    },
    "steamId": "2790255313"
-  },
-  {
-   "players": 6,
-   "presets": {
-    "readman-miao-early": 2
-   },
-   "steamId": "2790255468"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "2790255520"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "2794192760"
   },
   {
    "players": 6,
@@ -5256,6 +5405,13 @@
   },
   {
    "players": 6,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "2817939972"
+  },
+  {
+   "players": 6,
    "presets": {},
    "steamId": "2818655310"
   },
@@ -5268,6 +5424,11 @@
    "players": 6,
    "presets": {},
    "steamId": "2826711095"
+  },
+  {
+   "players": 6,
+   "presets": {},
+   "steamId": "2837648907"
   },
   {
    "players": 6,
@@ -5297,12 +5458,7 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "2854510809"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "2854587865"
+   "steamId": "2854889880"
   },
   {
    "players": 6,
@@ -5362,7 +5518,7 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "2866600381"
+   "steamId": "2865089051"
   },
   {
    "players": 6,
@@ -5377,12 +5533,7 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "2884330155"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "2887441253"
+   "steamId": "2885908553"
   },
   {
    "players": 6,
@@ -5427,6 +5578,11 @@
   {
    "players": 6,
    "presets": {},
+   "steamId": "2910198982"
+  },
+  {
+   "players": 6,
+   "presets": {},
    "steamId": "2917130264"
   },
   {
@@ -5458,11 +5614,6 @@
    "players": 6,
    "presets": {},
    "steamId": "2925701904"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "2926591990"
   },
   {
    "players": 6,
@@ -5508,11 +5659,6 @@
    "players": 6,
    "presets": {},
    "steamId": "2995300058"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "2995938982"
   },
   {
    "players": 6,
@@ -5597,11 +5743,6 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3170892762"
-  },
-  {
-   "players": 6,
-   "presets": {},
    "steamId": "3190211324"
   },
   {
@@ -5664,17 +5805,12 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3250730783"
-  },
-  {
-   "players": 6,
-   "presets": {},
    "steamId": "3253230952"
   },
   {
    "players": 6,
    "presets": {},
-   "steamId": "3266715727"
+   "steamId": "3269321586"
   },
   {
    "players": 6,
@@ -5769,11 +5905,6 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3397634593"
-  },
-  {
-   "players": 6,
-   "presets": {},
    "steamId": "3400016304"
   },
   {
@@ -5795,11 +5926,6 @@
    "players": 6,
    "presets": {},
    "steamId": "3509420334"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3509896192"
   },
   {
    "players": 6,
@@ -5864,7 +5990,7 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3601972743"
+   "steamId": "3617833432"
   },
   {
    "players": 6,
@@ -5894,17 +6020,17 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3659239637"
+   "steamId": "3663101254"
+  },
+  {
+   "players": 6,
+   "presets": {},
+   "steamId": "3670988733"
   },
   {
    "players": 6,
    "presets": {},
    "steamId": "3672225225"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3672395644"
   },
   {
    "players": 6,
@@ -5915,11 +6041,6 @@
    "players": 6,
    "presets": {},
    "steamId": "3684756983"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3685534033"
   },
   {
    "players": 6,
@@ -5969,6 +6090,11 @@
   {
    "players": 6,
    "presets": {},
+   "steamId": "3743482152"
+  },
+  {
+   "players": 6,
+   "presets": {},
    "steamId": "3749675183"
   },
   {
@@ -5984,7 +6110,22 @@
   {
    "players": 6,
    "presets": {},
+   "steamId": "3789570678"
+  },
+  {
+   "players": 6,
+   "presets": {},
    "steamId": "3792695478"
+  },
+  {
+   "players": 6,
+   "presets": {},
+   "steamId": "3807282704"
+  },
+  {
+   "players": 6,
+   "presets": {},
+   "steamId": "3807681054"
   },
   {
    "players": 6,
@@ -6004,12 +6145,7 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3810404161"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3814701718"
+   "steamId": "3814615131"
   },
   {
    "players": 6,
@@ -6069,27 +6205,12 @@
   {
    "players": 6,
    "presets": {},
-   "steamId": "3847971568"
+   "steamId": "3845366502"
   },
   {
    "players": 6,
    "presets": {},
-   "steamId": "3848561796"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3850075467"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3853320280"
-  },
-  {
-   "players": 6,
-   "presets": {},
-   "steamId": "3853327553"
+   "steamId": "3847971601"
   },
   {
    "players": 5,
@@ -6135,6 +6256,16 @@
    "players": 5,
    "presets": {},
    "steamId": "2789970003"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "2790255496"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "2790255541"
   },
   {
    "players": 5,
@@ -6186,6 +6317,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "2797704357"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "2798635540"
   },
   {
@@ -6225,13 +6361,6 @@
   },
   {
    "players": 5,
-   "presets": {
-    "community-f2517f09072e": 2
-   },
-   "steamId": "2817939972"
-  },
-  {
-   "players": 5,
    "presets": {},
    "steamId": "2824164139"
   },
@@ -6243,7 +6372,7 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "2837648907"
+   "steamId": "2842802843"
   },
   {
    "players": 5,
@@ -6288,6 +6417,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "2853511381"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "2853567922"
   },
   {
@@ -6318,6 +6452,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "2856628979"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "2859809362"
   },
   {
@@ -6338,7 +6477,7 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "2865089051"
+   "steamId": "2863023553"
   },
   {
    "players": 5,
@@ -6359,6 +6498,11 @@
    "players": 5,
    "presets": {},
    "steamId": "2869502954"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "2870849228"
   },
   {
    "players": 5,
@@ -6423,11 +6567,6 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "2885908553"
-  },
-  {
-   "players": 5,
-   "presets": {},
    "steamId": "2891117968"
   },
   {
@@ -6443,12 +6582,22 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "2910198982"
+   "steamId": "2903685295"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "2913496361"
   },
   {
    "players": 5,
    "presets": {},
    "steamId": "2918387153"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "2925985818"
   },
   {
    "players": 5,
@@ -6592,6 +6741,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "2977597395"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "2981713232"
   },
   {
@@ -6638,6 +6792,11 @@
    "players": 5,
    "presets": {},
    "steamId": "3025917877"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3030013389"
   },
   {
    "players": 5,
@@ -6722,6 +6881,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3157620741"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3166089077"
   },
   {
@@ -6782,11 +6946,6 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "3239683073"
-  },
-  {
-   "players": 5,
-   "presets": {},
    "steamId": "3240048723"
   },
   {
@@ -6827,6 +6986,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3263653432"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3266940769"
   },
   {
@@ -6838,11 +7002,6 @@
    "players": 5,
    "presets": {},
    "steamId": "3267840313"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3269321586"
   },
   {
    "players": 5,
@@ -6957,7 +7116,17 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3373071082"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3385583181"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3389974313"
   },
   {
    "players": 5,
@@ -6968,6 +7137,13 @@
    "players": 5,
    "presets": {},
    "steamId": "3398185245"
+  },
+  {
+   "players": 5,
+   "presets": {
+    "community-f2517f09072e": 2
+   },
+   "steamId": "3411784937"
   },
   {
    "players": 5,
@@ -7047,6 +7223,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3485282424"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3505874903"
   },
   {
@@ -7072,12 +7253,12 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "3583988202"
+   "steamId": "3566504002"
   },
   {
    "players": 5,
    "presets": {},
-   "steamId": "3617833432"
+   "steamId": "3583988202"
   },
   {
    "players": 5,
@@ -7129,17 +7310,7 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "3663101254"
-  },
-  {
-   "players": 5,
-   "presets": {},
    "steamId": "3663273850"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3670988733"
   },
   {
    "players": 5,
@@ -7160,6 +7331,11 @@
    "players": 5,
    "presets": {},
    "steamId": "3703012212"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3709728717"
   },
   {
    "players": 5,
@@ -7194,6 +7370,11 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3736605081"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3738349237"
   },
   {
@@ -7210,11 +7391,6 @@
    "players": 5,
    "presets": {},
    "steamId": "3741811181"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3743482152"
   },
   {
    "players": 5,
@@ -7279,11 +7455,6 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "3789570678"
-  },
-  {
-   "players": 5,
-   "presets": {},
    "steamId": "3794348858"
   },
   {
@@ -7306,16 +7477,6 @@
   {
    "players": 5,
    "presets": {},
-   "steamId": "3807282704"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3807681054"
-  },
-  {
-   "players": 5,
-   "presets": {},
    "steamId": "3808547073"
   },
   {
@@ -7327,11 +7488,6 @@
    "players": 5,
    "presets": {},
    "steamId": "3814192343"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3814615131"
   },
   {
    "players": 5,
@@ -7354,11 +7510,6 @@
    "players": 5,
    "presets": {},
    "steamId": "3820100070"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3820148347"
   },
   {
    "players": 5,
@@ -7393,17 +7544,17 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3841558938"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3844313507"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3845358843"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3845366502"
-  },
-  {
-   "players": 5,
-   "presets": {},
-   "steamId": "3847971601"
   },
   {
    "players": 5,
@@ -7413,42 +7564,57 @@
   {
    "players": 5,
    "presets": {},
+   "steamId": "3850075735"
+  },
+  {
+   "players": 5,
+   "presets": {},
    "steamId": "3850509851"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3853320280"
+  },
+  {
+   "players": 5,
+   "presets": {},
+   "steamId": "3853327553"
   }
  ],
  "lang": {
-  "en": 692,
-  "ko": 5
+  "en": 714,
+  "ko": 6
  },
  "os": {
-  "linux": 8,
-  "win": 690
+  "linux": 10,
+  "win": 711
  },
  "played": {
   "mods": {
    "dc-alarielle-morathi-expansion": {
-    "9.0.6": 26
+    "9.0.6": 28
    },
    "dc-ancient-warmaidens-repack": {
     "9.0.6": 7
    },
    "dc-archaon-chan-slaanesh-cultist-voiceovers": {
-    "9.0.6": 14
+    "9.0.6": 17
    },
    "dc-cult-of-pleasure-mechanics-morathi-9-0-patch": {
-    "9.0.6": 77
+    "9.0.6": 85
    },
    "dc-dd-bst-community-beastmen-slaves-for-marks-of-the-wild": {
     "9.0.6": 8
    },
    "dc-dust-atb-play-as-miao-override": {
-    "9.0.6": 19
+    "9.0.6": 20
    },
    "dc-dust-s-corrupted-heroes-dch": {
-    "9.0.6": 79
+    "9.0.6": 86
    },
    "dc-katarin-optional-crown-removal": {
-    "9.0.6": 69
+    "9.0.6": 78
    },
    "dc-katarin-optional-pubes-instead-of-tattoo": {
     "9.0.6": 5
@@ -7457,217 +7623,217 @@
     "9.0.6": 7
    },
    "dc-lin-allinone-en-translation-lin-allinone-en-pack": {
-    "9.0.6": 107
+    "9.0.6": 115
    },
    "dc-miao-ying-vs-slaanesh-campaign-balance-ie-and-roc": {
-    "9.0.6": 60
+    "9.0.6": 66
    },
    "dc-miao-ying-vs-slaanesh-start-positions-ie": {
-    "9.0.6": 60
+    "9.0.6": 67
    },
    "dc-morathi-ascension-lazy-stages-optional-original-hair": {
-    "9.0.6": 6
+    "9.0.6": 7
    },
    "dc-more-lustful-daemonettes-varieties-standalone": {
-    "9.0.6": 50
+    "9.0.6": 54
    },
    "dc-n-slaaneshvassals-dechala-fix": {
-    "9.0.6": 71
+    "9.0.6": 78
    },
    "dc-orcmatched-greenskin-animations": {
     "9.0.6": 7
    },
    "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension": {
-    "9.0.6": 91
+    "9.0.6": 99
    },
    "dc-soil-merged-pack-azazel-miao-elf-corrupted-units": {
-    "9.0.6": 97
+    "9.0.6": 103
    },
    "dc-tdw-corrupted-buildings-merged": {
-    "9.0.6": 76
+    "9.0.6": 82
    },
    "ll-23876": {
-    "9.0.6": 137
+    "9.0.6": 145
    },
    "ll-23878": {
-    "9.0.6": 140
+    "9.0.6": 149
    },
    "ll-23925": {
-    "9.0.6": 24
+    "9.0.6": 25
    },
    "ll-23966": {
     "9.0.6": 6
    },
    "ll-24004": {
-    "9.0.6": 98
+    "9.0.6": 108
    },
    "ll-24568": {
-    "9.0.6": 61
+    "9.0.6": 67
    },
    "ll-24571": {
     "9.0.6": 5
    },
    "ll-24600": {
-    "9.0.6": 58
+    "9.0.6": 63
    },
    "ll-24875": {
     "9.0.6": 7
    },
    "ll-24914": {
-    "9.0.6": 28
+    "9.0.6": 30
    },
    "ll-26542": {
-    "9.0.6": 24
+    "9.0.6": 28
    },
    "ll-26591": {
-    "9.0.6": 84
+    "9.0.6": 89
    },
    "ll-27230": {
-    "9.0.6": 91
+    "9.0.6": 99
    },
    "ll-27663": {
-    "9.0.6": 109
+    "9.0.6": 117
    },
    "ll-27930": {
-    "9.0.6": 134
+    "9.0.6": 142
    },
    "ll-28994": {
-    "9.0.6": 23
+    "9.0.6": 24
    },
    "ll-30462": {
-    "9.0.6": 140
+    "9.0.6": 149
    },
    "ll-32374": {
-    "9.0.6": 38
+    "9.0.6": 41
    },
    "ll-32460": {
-    "9.0.6": 67
+    "9.0.6": 75
    },
    "ll-32476": {
-    "9.0.6": 21
+    "9.0.6": 22
    },
    "ll-33808": {
-    "9.0.6": 82
+    "9.0.6": 88
    },
    "ll-34242": {
-    "9.0.6": 64
+    "9.0.6": 70
    },
    "ll-34542": {
-    "9.0.6": 114
+    "9.0.6": 123
    },
    "ll-35682": {
-    "9.0.6": 11
+    "9.0.6": 12
    },
    "ll-36630": {
-    "9.0.6": 120
+    "9.0.6": 130
    },
    "ll-37353": {
-    "9.0.6": 49
+    "9.0.6": 53
    },
    "ll-39349": {
-    "9.0.6": 69
+    "9.0.6": 76
    },
    "ll-40998": {
-    "9.0.6": 7
+    "9.0.6": 9
    },
    "ll-41124": {
-    "9.0.6": 116
+    "9.0.6": 125
    },
    "ll-42028": {
-    "9.0.6": 134
+    "9.0.6": 142
    },
    "ll-43852": {
-    "9.0.6": 31
+    "9.0.6": 33
    },
    "ll-43977": {
-    "9.0.6": 136
+    "9.0.6": 145
    },
    "ll-46165": {
-    "9.0.6": 26
+    "9.0.6": 31
    },
    "ll-46549": {
-    "9.0.6": 21
+    "9.0.6": 24
    },
    "ll-46561": {
     "9.0.6": 9
    },
    "ll-47812": {
-    "9.0.6": 46
+    "9.0.6": 50
    },
    "ll-48415": {
-    "9.0.6": 130
+    "9.0.6": 139
    },
    "ll-49568": {
-    "9.0.6": 25
+    "9.0.6": 27
    },
    "ll-49648": {
-    "9.0.6": 38
+    "9.0.6": 41
    },
    "ll-49991": {
-    "9.0.6": 26
+    "9.0.6": 28
    },
    "ll-52091": {
-    "9.0.6": 60
+    "9.0.6": 66
    },
    "ll-52134": {
-    "9.0.6": 52
+    "9.0.6": 57
    },
    "ll-52142": {
-    "9.0.6": 29
+    "9.0.6": 32
    },
    "ll-52195": {
     "9.0.6": 5
    },
    "ll-52245": {
-    "9.0.6": 29
+    "9.0.6": 31
    },
    "nx-104": {
-    "9.0.6": 26
+    "9.0.6": 29
    },
    "nx-106": {
-    "9.0.6": 14
+    "9.0.6": 15
    },
    "nx-111": {
-    "9.0.6": 54
+    "9.0.6": 58
    },
    "nx-117": {
-    "9.0.6": 27
+    "9.0.6": 29
    },
    "nx-129": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "nx-138": {
-    "9.0.6": 6
+    "9.0.6": 7
    },
    "nx-15": {
-    "9.0.6": 14
+    "9.0.6": 15
    },
    "nx-152": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-153": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-154": {
     "9.0.6": 8
    },
    "nx-156": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "nx-16": {
     "9.0.6": 7
    },
    "nx-160": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "nx-163": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "nx-166": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-167": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-18": {
     "9.0.6": 5
@@ -7676,52 +7842,52 @@
     "9.0.6": 15
    },
    "nx-195": {
-    "9.0.6": 58
+    "9.0.6": 64
    },
    "nx-196": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-197": {
     "9.0.6": 17
    },
    "nx-210": {
-    "9.0.6": 21
+    "9.0.6": 24
    },
    "nx-218": {
-    "9.0.6": 12
+    "9.0.6": 14
    },
    "nx-219": {
     "9.0.6": 9
    },
    "nx-22": {
-    "9.0.6": 75
+    "9.0.6": 83
    },
    "nx-236": {
-    "9.0.6": 20
+    "9.0.6": 23
    },
    "nx-239": {
-    "9.0.6": 21
-   },
-   "nx-243": {
-    "9.0.6": 7
-   },
-   "nx-249": {
-    "9.0.6": 26
-   },
-   "nx-250": {
-    "9.0.6": 59
-   },
-   "nx-266": {
     "9.0.6": 24
    },
+   "nx-243": {
+    "9.0.6": 8
+   },
+   "nx-249": {
+    "9.0.6": 27
+   },
+   "nx-250": {
+    "9.0.6": 65
+   },
+   "nx-266": {
+    "9.0.6": 25
+   },
    "nx-267": {
-    "9.0.6": 44
+    "9.0.6": 48
    },
    "nx-276": {
-    "9.0.6": 46
+    "9.0.6": 50
    },
    "nx-277": {
-    "9.0.6": 47
+    "9.0.6": 51
    },
    "nx-28": {
     "9.0.6": 11
@@ -7730,22 +7896,22 @@
     "9.0.6": 5
    },
    "nx-297": {
-    "9.0.6": 12
+    "9.0.6": 15
    },
    "nx-299": {
-    "9.0.6": 24
+    "9.0.6": 25
    },
    "nx-30": {
     "9.0.6": 8
    },
    "nx-300": {
-    "9.0.6": 13
+    "9.0.6": 15
    },
    "nx-308": {
-    "9.0.6": 16
+    "9.0.6": 17
    },
    "nx-31": {
-    "9.0.6": 15
+    "9.0.6": 16
    },
    "nx-333": {
     "9.0.6": 13
@@ -7754,172 +7920,172 @@
     "9.0.6": 5
    },
    "nx-336": {
-    "9.0.6": 9
-   },
-   "nx-339": {
     "9.0.6": 10
    },
-   "nx-346": {
+   "nx-339": {
     "9.0.6": 13
    },
+   "nx-346": {
+    "9.0.6": 15
+   },
    "nx-348": {
-    "9.0.6": 27
+    "9.0.6": 29
    },
    "nx-349": {
     "9.0.6": 5
    },
    "nx-352": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-357": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "nx-359": {
-    "9.0.6": 24
+    "9.0.6": 27
    },
    "nx-365": {
-    "9.0.6": 14
+    "9.0.6": 16
    },
    "nx-38": {
-    "9.0.6": 13
+    "9.0.6": 14
    },
    "nx-395": {
-    "9.0.6": 49
+    "9.0.6": 53
    },
    "nx-396": {
-    "9.0.6": 23
+    "9.0.6": 25
    },
    "nx-4": {
-    "9.0.6": 21
+    "9.0.6": 24
    },
    "nx-40": {
-    "9.0.6": 19
+    "9.0.6": 20
    },
    "nx-401": {
-    "9.0.6": 39
+    "9.0.6": 43
    },
    "nx-406": {
     "9.0.6": 5
    },
    "nx-41": {
-    "9.0.6": 56
+    "9.0.6": 61
    },
    "nx-414": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "nx-42": {
-    "9.0.6": 24
+    "9.0.6": 27
    },
    "nx-45": {
-    "9.0.6": 14
+    "9.0.6": 15
    },
    "nx-47": {
-    "9.0.6": 8
+    "9.0.6": 9
    },
    "nx-5": {
-    "9.0.6": 21
+    "9.0.6": 24
    },
    "nx-51": {
     "9.0.6": 7
    },
    "nx-55": {
-    "9.0.6": 12
-   },
-   "nx-56": {
-    "9.0.6": 14
-   },
-   "nx-57": {
-    "9.0.6": 12
-   },
-   "nx-61": {
-    "9.0.6": 24
-   },
-   "nx-62": {
-    "9.0.6": 16
-   },
-   "nx-7": {
-    "9.0.6": 26
-   },
-   "nx-77": {
     "9.0.6": 13
    },
+   "nx-56": {
+    "9.0.6": 15
+   },
+   "nx-57": {
+    "9.0.6": 13
+   },
+   "nx-61": {
+    "9.0.6": 28
+   },
+   "nx-62": {
+    "9.0.6": 17
+   },
+   "nx-7": {
+    "9.0.6": 29
+   },
+   "nx-77": {
+    "9.0.6": 14
+   },
    "steam-2789845079": {
-    "9.0.6": 69
+    "9.0.6": 77
    },
    "steam-2789854789": {
-    "9.0.6": 137
+    "9.0.6": 146
    },
    "steam-2789858755": {
-    "9.0.6": 139
+    "9.0.6": 148
    },
    "steam-2789862740": {
-    "9.0.6": 131
+    "9.0.6": 140
    },
    "steam-2790566124": {
-    "9.0.6": 130
+    "9.0.6": 139
    },
    "steam-2790617009": {
     "9.0.6": 6
    },
    "steam-2790774407": {
-    "9.0.6": 133
+    "9.0.6": 142
    },
    "steam-2790949528": {
-    "9.0.6": 23
+    "9.0.6": 26
    },
    "steam-2791323616": {
-    "9.0.6": 39
+    "9.0.6": 44
    },
    "steam-2792727547": {
-    "9.0.6": 136
+    "9.0.6": 145
    },
    "steam-2793127003": {
-    "9.0.6": 139
+    "9.0.6": 148
    },
    "steam-2794064207": {
-    "9.0.6": 124
+    "9.0.6": 132
    },
    "steam-2798690094": {
-    "9.0.6": 24
+    "9.0.6": 25
    },
    "steam-2799316652": {
-    "9.0.6": 124
+    "9.0.6": 132
    },
    "steam-2802810577": {
-    "9.0.6": 9
+    "9.0.6": 10
    },
    "steam-2802811244": {
-    "9.0.6": 9
+    "9.0.6": 10
    },
    "steam-2803915768": {
-    "9.0.6": 8
+    "9.0.6": 9
    },
    "steam-2821600897": {
-    "9.0.6": 72
+    "9.0.6": 80
    },
    "steam-2834367065": {
-    "9.0.6": 15
-   },
-   "steam-2845365747": {
-    "9.0.6": 27
-   },
-   "steam-2848577238": {
     "9.0.6": 16
    },
+   "steam-2845365747": {
+    "9.0.6": 29
+   },
+   "steam-2848577238": {
+    "9.0.6": 17
+   },
    "steam-2851864965": {
-    "9.0.6": 79
+    "9.0.6": 85
    },
    "steam-2853058175": {
-    "9.0.6": 17
+    "9.0.6": 19
    },
    "steam-2854346056": {
     "9.0.6": 7
    },
    "steam-2854699238": {
-    "9.0.6": 22
+    "9.0.6": 24
    },
    "steam-2856019044": {
-    "9.0.6": 70
+    "9.0.6": 78
    },
    "steam-2858045087": {
     "9.0.6": 6
@@ -7928,64 +8094,64 @@
     "9.0.6": 10
    },
    "steam-2860203054": {
-    "9.0.6": 39
+    "9.0.6": 44
    },
    "steam-2862579213": {
-    "9.0.6": 12
+    "9.0.6": 14
    },
    "steam-2866300430": {
     "9.0.6": 18
    },
    "steam-2866545631": {
-    "9.0.6": 9
+    "9.0.6": 10
    },
    "steam-2880984692": {
-    "9.0.6": 9
+    "9.0.6": 11
    },
    "steam-2881916371": {
-    "9.0.6": 32
+    "9.0.6": 36
    },
    "steam-2888171970": {
-    "9.0.6": 95
+    "9.0.6": 107
    },
    "steam-2896556707": {
     "9.0.6": 7
    },
    "steam-2899849873": {
-    "9.0.6": 12
+    "9.0.6": 14
    },
    "steam-2927397735": {
-    "9.0.6": 58
+    "9.0.6": 65
    },
    "steam-2931377022": {
-    "9.0.6": 40
+    "9.0.6": 47
    },
    "steam-2958844147": {
-    "9.0.6": 31
+    "9.0.6": 36
    },
    "steam-2963986848": {
-    "9.0.6": 126
+    "9.0.6": 136
    },
    "steam-2980444723": {
     "9.0.6": 5
    },
    "steam-2985506863": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "steam-2996269472": {
-    "9.0.6": 95
+    "9.0.6": 103
    },
    "steam-2996322070": {
     "9.0.6": 9
    },
    "steam-2998630271": {
-    "9.0.6": 133
+    "9.0.6": 142
    },
    "steam-3000867445": {
-    "9.0.6": 8
+    "9.0.6": 9
    },
    "steam-3004867930": {
-    "9.0.6": 15
+    "9.0.6": 16
    },
    "steam-3007996493": {
     "9.0.6": 7
@@ -7994,184 +8160,184 @@
     "9.0.6": 5
    },
    "steam-3027059730": {
-    "9.0.6": 14
+    "9.0.6": 15
    },
    "steam-3029800597": {
-    "9.0.6": 139
+    "9.0.6": 148
    },
    "steam-3032439976": {
-    "9.0.6": 21
+    "9.0.6": 22
    },
    "steam-3066410796": {
-    "9.0.6": 128
+    "9.0.6": 137
    },
    "steam-3149445431": {
-    "9.0.6": 29
+    "9.0.6": 33
    },
    "steam-3175283222": {
-    "9.0.6": 38
+    "9.0.6": 39
    },
    "steam-3210832217": {
-    "9.0.6": 39
+    "9.0.6": 42
    },
    "steam-3258529495": {
     "9.0.6": 16
    },
    "steam-3270368516": {
-    "9.0.6": 39
+    "9.0.6": 42
    },
    "steam-3270391569": {
     "9.0.6": 27
    },
    "steam-3271568934": {
-    "9.0.6": 39
+    "9.0.6": 42
    },
    "steam-3277998418": {
-    "9.0.6": 39
+    "9.0.6": 42
    },
    "steam-3301596500": {
-    "9.0.6": 13
+    "9.0.6": 15
    },
    "steam-3304325611": {
-    "9.0.6": 65
+    "9.0.6": 72
    },
    "steam-3317294488": {
-    "9.0.6": 39
+    "9.0.6": 42
    },
    "steam-3318713041": {
-    "9.0.6": 24
+    "9.0.6": 28
    },
    "steam-3318719948": {
-    "9.0.6": 24
+    "9.0.6": 28
    },
    "steam-3346259963": {
-    "9.0.6": 8
+    "9.0.6": 9
    },
    "steam-3368217482": {
-    "9.0.6": 130
+    "9.0.6": 139
    },
    "steam-3371888004": {
-    "9.0.6": 38
+    "9.0.6": 41
    },
    "steam-3376886102": {
-    "9.0.6": 119
+    "9.0.6": 128
    },
    "steam-3393253521": {
-    "9.0.6": 134
+    "9.0.6": 143
    },
    "steam-3430763383": {
-    "9.0.6": 12
+    "9.0.6": 13
    },
    "steam-3442905174": {
-    "9.0.6": 133
+    "9.0.6": 142
    },
    "steam-3465580284": {
     "9.0.6": 6
    },
    "steam-3467363192": {
-    "9.0.6": 56
+    "9.0.6": 61
    },
    "steam-3471237570": {
-    "9.0.6": 140
+    "9.0.6": 149
    },
    "steam-3471883632": {
-    "9.0.6": 139
+    "9.0.6": 148
    },
    "steam-3471883808": {
-    "9.0.6": 140
+    "9.0.6": 149
    },
    "steam-3471884231": {
-    "9.0.6": 24
+    "9.0.6": 25
    },
    "steam-3480317584": {
-    "9.0.6": 68
+    "9.0.6": 74
    },
    "steam-3485418515": {
-    "9.0.6": 78
+    "9.0.6": 85
    },
    "steam-3497444261": {
-    "9.0.6": 22
+    "9.0.6": 25
    },
    "steam-3497485581": {
-    "9.0.6": 138
+    "9.0.6": 147
    },
    "steam-3497485732": {
-    "9.0.6": 114
+    "9.0.6": 123
    },
    "steam-3501984780": {
-    "9.0.6": 131
+    "9.0.6": 140
    },
    "steam-3508604193": {
-    "9.0.6": 101
+    "9.0.6": 109
    },
    "steam-3509062568": {
-    "9.0.6": 57
+    "9.0.6": 63
    },
    "steam-3512295439": {
-    "9.0.6": 47
+    "9.0.6": 53
    },
    "steam-3513079088": {
-    "9.0.6": 65
+    "9.0.6": 71
    },
    "steam-3528693285": {
-    "9.0.6": 62
+    "9.0.6": 70
    },
    "steam-3534460647": {
-    "9.0.6": 102
+    "9.0.6": 109
    },
    "steam-3549231458": {
-    "9.0.6": 6
+    "9.0.6": 7
    },
    "steam-3556592733": {
-    "9.0.6": 30
+    "9.0.6": 34
    },
    "steam-3557775008": {
-    "9.0.6": 15
+    "9.0.6": 16
    },
    "steam-3558872079": {
     "9.0.6": 5
    },
    "steam-3559803702": {
-    "9.0.6": 134
+    "9.0.6": 143
    },
    "steam-3559919182": {
-    "9.0.6": 21
+    "9.0.6": 24
    },
    "steam-3566849815": {
-    "9.0.6": 119
+    "9.0.6": 128
    },
    "steam-3570980178": {
     "9.0.6": 7
    },
    "steam-3592882054": {
-    "9.0.6": 137
+    "9.0.6": 146
    },
    "steam-3596382314": {
     "9.0.6": 17
    },
    "steam-3602151164": {
-    "9.0.6": 8
+    "9.0.6": 10
    },
    "steam-3608958073": {
     "9.0.6": 22
    },
    "steam-3613426737": {
-    "9.0.6": 67
+    "9.0.6": 73
    },
    "steam-3616082403": {
-    "9.0.6": 50
+    "9.0.6": 53
    },
    "steam-3616234518": {
-    "9.0.6": 48
+    "9.0.6": 51
    },
    "steam-3617312541": {
-    "9.0.6": 117
+    "9.0.6": 126
    },
    "steam-3618278231": {
-    "9.0.6": 137
+    "9.0.6": 146
    },
    "steam-3620414599": {
-    "9.0.6": 135
+    "9.0.6": 144
    },
    "steam-3620891624": {
     "9.0.6": 14
@@ -8180,34 +8346,34 @@
     "9.0.6": 13
    },
    "steam-3621087383": {
-    "9.0.6": 102
+    "9.0.6": 110
    },
    "steam-3621449095": {
-    "9.0.6": 15
+    "9.0.6": 17
    },
    "steam-3622829128": {
-    "9.0.6": 20
+    "9.0.6": 22
    },
    "steam-3623496262": {
     "9.0.6": 12
    },
    "steam-3623616009": {
-    "9.0.6": 67
+    "9.0.6": 73
    },
    "steam-3624226937": {
-    "9.0.6": 12
+    "9.0.6": 13
    },
    "steam-3625969460": {
-    "9.0.6": 65
+    "9.0.6": 71
    },
    "steam-3632214035": {
-    "9.0.6": 53
+    "9.0.6": 59
    },
    "steam-3639948043": {
-    "9.0.6": 39
+    "9.0.6": 42
    },
    "steam-3640040123": {
-    "9.0.6": 24
+    "9.0.6": 25
    },
    "steam-3642222276": {
     "9.0.6": 15
@@ -8216,52 +8382,52 @@
     "9.0.6": 13
    },
    "steam-3647419004": {
-    "9.0.6": 12
+    "9.0.6": 15
    },
    "steam-3650679678": {
-    "9.0.6": 9
+    "9.0.6": 10
    },
    "steam-3672147464": {
-    "9.0.6": 5
+    "9.0.6": 6
    },
    "steam-3672168482": {
-    "9.0.6": 39
+    "9.0.6": 44
    },
    "steam-3672266382": {
-    "9.0.6": 37
+    "9.0.6": 40
    },
    "steam-3677448789": {
     "9.0.6": 20
    },
    "steam-3679399151": {
-    "9.0.6": 19
+    "9.0.6": 22
    },
    "steam-3683061804": {
     "9.0.6": 10
    },
    "steam-3687970360": {
-    "9.0.6": 50
+    "9.0.6": 54
    },
    "steam-3687970389": {
-    "9.0.6": 6
+    "9.0.6": 7
    },
    "steam-3688586949": {
-    "9.0.6": 54
+    "9.0.6": 58
    },
    "steam-3691478907": {
-    "9.0.6": 9
+    "9.0.6": 10
    },
    "steam-3693788049": {
-    "9.0.6": 90
+    "9.0.6": 95
    },
    "steam-3696036773": {
-    "9.0.6": 11
+    "9.0.6": 14
    },
    "steam-3697128442": {
-    "9.0.6": 54
+    "9.0.6": 58
    },
    "steam-3698854498": {
-    "9.0.6": 42
+    "9.0.6": 47
    },
    "steam-3700484699": {
     "9.0.6": 6
@@ -8270,149 +8436,152 @@
     "9.0.6": 6
    },
    "steam-3706296778": {
-    "9.0.6": 11
+    "9.0.6": 13
    },
    "steam-3707419547": {
-    "9.0.6": 27
+    "9.0.6": 30
    },
    "steam-3710146959": {
     "9.0.6": 6
    },
    "steam-3711058410": {
-    "9.0.6": 10
+    "9.0.6": 13
    },
    "steam-3714453899": {
-    "9.0.6": 16
+    "9.0.6": 18
    },
    "steam-3720584550": {
-    "9.0.6": 12
+    "9.0.6": 13
    },
    "steam-3728518383": {
-    "9.0.6": 12
+    "9.0.6": 13
    },
    "steam-3731098276": {
-    "9.0.6": 12
+    "9.0.6": 13
    },
    "steam-3746626798": {
     "9.0.6": 5
    },
    "steam-3756385010": {
-    "9.0.6": 63
+    "9.0.6": 69
    },
    "steam-3795473548": {
     "9.0.6": 12
    },
    "steam-3798367316": {
-    "9.0.6": 64
+    "9.0.6": 70
    },
    "steam-3800728255": {
-    "9.0.6": 67
+    "9.0.6": 73
    },
    "steam-3804202775": {
-    "9.0.6": 18
+    "9.0.6": 22
    },
    "steam-3809622795": {
-    "9.0.6": 13
+    "9.0.6": 14
    },
    "steam-3810498134": {
     "9.0.6": 5
    },
    "steam-3816183901": {
-    "9.0.6": 11
-   },
-   "steam-3816938215": {
-    "9.0.6": 15
-   },
-   "steam-3819138832": {
     "9.0.6": 12
    },
+   "steam-3816938215": {
+    "9.0.6": 16
+   },
+   "steam-3819138832": {
+    "9.0.6": 13
+   },
    "steam-3820276885": {
-    "9.0.6": 67
+    "9.0.6": 73
    },
    "steam-3820285833": {
-    "9.0.6": 14
+    "9.0.6": 16
+   },
+   "steam-3820288896": {
+    "9.0.6": 7
    },
    "steam-3822675029": {
-    "9.0.6": 56
+    "9.0.6": 59
    },
    "steam-3829276482": {
-    "9.0.6": 15
+    "9.0.6": 18
    },
    "steam-3830112095": {
     "9.0.6": 5
    },
    "steam-3835068153": {
-    "9.0.6": 29
+    "9.0.6": 35
    },
    "steam-3841499543": {
-    "9.0.6": 36
+    "9.0.6": 39
    },
    "steam-3841828348": {
-    "9.0.6": 12
+    "9.0.6": 14
    }
   },
   "setups": {
    "community-a244ba6bbb90": {
-    "9.0.6": 6
+    "9.0.6": 7
    }
   },
   "tiers": {
    "character:alarielle:essentials": {
-    "9.0.6": 81
+    "9.0.6": 88
    },
    "character:alarielle:everything": {
-    "9.0.6": 11
+    "9.0.6": 13
    },
    "character:alarielle:extended": {
-    "9.0.6": 11
+    "9.0.6": 12
    },
    "character:alarielle:full": {
-    "9.0.6": 49
+    "9.0.6": 54
    },
    "character:azazel:essentials": {
-    "9.0.6": 8
+    "9.0.6": 10
    },
    "character:azazel:full": {
-    "9.0.6": 14
+    "9.0.6": 16
    },
    "character:drycha:essentials": {
-    "9.0.6": 109
+    "9.0.6": 117
    },
    "character:drycha:extended": {
-    "9.0.6": 30
+    "9.0.6": 33
    },
    "character:fayenchantress:essentials": {
-    "9.0.6": 21
+    "9.0.6": 22
    },
    "character:katarin:essentials": {
-    "9.0.6": 8
+    "9.0.6": 9
    },
    "character:katarin:full": {
-    "9.0.6": 8
+    "9.0.6": 10
    },
    "character:miaoying:essentials": {
-    "9.0.6": 60
+    "9.0.6": 64
    },
    "character:miaoying:extended": {
     "9.0.6": 8
    },
    "character:miaoying:full": {
-    "9.0.6": 53
+    "9.0.6": 57
    },
    "character:morathi:essentials": {
-    "9.0.6": 13
+    "9.0.6": 14
    },
    "character:morathi:full": {
     "9.0.6": 7
    },
    "character:valkiathebloody:essentials": {
-    "9.0.6": 98
+    "9.0.6": 108
    },
    "character:valkiathebloody:extended": {
     "9.0.6": 7
    },
    "theme:beastmen:essentials": {
-    "9.0.6": 15
+    "9.0.6": 18
    },
    "theme:greenskins:essentials": {
     "9.0.6": 9
@@ -8421,10 +8590,10 @@
     "9.0.6": 6
    },
    "theme:khalidascorruption:essentials": {
-    "9.0.6": 29
+    "9.0.6": 32
    },
    "theme:khalidascorruption:extended": {
-    "9.0.6": 19
+    "9.0.6": 21
    }
   }
  }
