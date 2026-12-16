@@ -53,7 +53,10 @@
   "up": 0
  },
  "community-cb9c9ecf1f6c": {
-  "down": 0,
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
   "up": 1
  },
  "community-cc4f603034cf": {
@@ -73,7 +76,7 @@
  },
  "community-f5823ff9e329": {
   "down": 0,
-  "up": 2
+  "up": 3
  },
  "community-fbe77e3ff203": {
   "down": 0,
@@ -84,11 +87,11 @@
   "up": 13
  },
  "derived-ll-24004": {
-  "down": 3,
+  "down": 4,
   "reasons": {
-   "content": 3
+   "content": 4
   },
-  "up": 17
+  "up": 16
  },
  "derived-ll-27663": {
   "down": 0,
@@ -135,7 +138,7 @@
    "content": 1,
    "other": 1
   },
-  "up": 120
+  "up": 121
  },
  "readman-alarielle-late": {
   "down": 0,
@@ -146,7 +149,7 @@
   "reasons": {
    "content": 2
   },
-  "up": 31
+  "up": 33
  },
  "readman-miao-early": {
   "down": 3,
@@ -154,7 +157,7 @@
    "campaign": 1,
    "start": 2
   },
-  "up": 93
+  "up": 96
  },
  "readman-miao-late": {
   "down": 1,
@@ -170,7 +173,7 @@
    "content": 1,
    "start": 1
   },
-  "up": 36
+  "up": 37
  },
  "readman-sigvald-early": {
   "down": 3,
@@ -192,7 +195,7 @@
    "campaign": 11,
    "content": 1
   },
-  "up": 28
+  "up": 30
  },
  "setup-beastmen": {
   "down": 0,
@@ -200,7 +203,7 @@
  },
  "setup-corrupted-ascension": {
   "down": 0,
-  "up": 8
+  "up": 9
  },
  "setup-greenskins": {
   "down": 0,
@@ -238,7 +241,7 @@
  },
  "vanilla-repanse-de-lyonesse": {
   "down": 0,
-  "up": 2
+  "up": 3
  },
  "vanilla-sisters-of-twilight": {
   "down": 0,
