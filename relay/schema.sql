@@ -17,6 +17,9 @@ CREATE TABLE IF NOT EXISTS downloads (day TEXT NOT NULL, who TEXT NOT NULL, mod 
 -- with, or ""). One row per install, replaced when it changes.
 CREATE TABLE IF NOT EXISTS gaps (who TEXT PRIMARY KEY, ids TEXT NOT NULL, day TEXT NOT NULL);
 
+-- The public numbers (GET /stats/public) as last counted: one row for every data center, `at` (ms) when. Only counts.
+CREATE TABLE IF NOT EXISTS snapshot (id TEXT PRIMARY KEY, at INTEGER NOT NULL, json TEXT NOT NULL);
+
 -- Play with friends (relay/friends.js): a playset shared by a code. `owner` is the host's install hash, `list` the packs as
 -- JSON, `seen` (ms) the last change or status – a code unused for 60 days is deleted by the daily export.
 CREATE TABLE IF NOT EXISTS friends (code TEXT PRIMARY KEY, owner TEXT NOT NULL, host TEXT, name TEXT NOT NULL, template TEXT, missing INTEGER NOT NULL, list TEXT NOT NULL, rev INTEGER NOT NULL, at TEXT NOT NULL, created TEXT NOT NULL, seen INTEGER NOT NULL);

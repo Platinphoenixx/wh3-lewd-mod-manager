@@ -128,43 +128,73 @@ export function publicCounts(s) {
   }
 }
 
+const FRESH_MS = 3600000 // the public numbers are counted again after an hour
+const HEAVY_MS = 6 * 3600000 // the finished days and what players use (they read the most rows) after six
+
 /**
- * The public numbers for the apps (GET /stats/public, no token): what the catalog would show, but fresh – kept in
- * Cloudflare's cache for an hour, so many apps cost one database read an hour.
+ * The public numbers for the apps (GET /stats/public, no token): what the catalog would show, but fresh. Cloudflare's
+ * cache is one per data center, so behind it one row in D1 (table `snapshot`) holds the numbers for all of them: only
+ * the first request after an hour counts again, the others read that row. (Before, every data center counted every
+ * hour: 3 of the free plan's 5 million rows a day at 450 players, 2026-12-16.)
  */
 export async function publicStats(env, request) {
   const cache = typeof caches !== 'undefined' ? caches.default : null
   const key = new Request(new URL('/stats/public', request.url).toString())
   const hit = cache && (await cache.match(key))
   if (hit) return hit
-  const { stats } = await exportStats(env, { cleanup: false })
-  const res = new Response(JSON.stringify({ ok: true, stats: publicCounts(stats) }), {
-    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' }
+  const res = new Response(JSON.stringify({ ok: true, stats: await snapshot(env) }), {
+    headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=1800' }
   })
   if (cache) await cache.put(key, res.clone())
   return res
 }
 
+async function snapshot(env, now = Date.now()) {
+  const db = env.STATS
+  if (!db) return null
+  const row = await db.prepare("SELECT at, json FROM snapshot WHERE id = 'public'").first()
+  if (row && now - row.at < FRESH_MS) return JSON.parse(row.json).stats
+  const old = row ? JSON.parse(row.json) : null
+  // Of several requests at the same moment only the one that moves the time counts; the others give the old numbers.
+  if (row && !(await db.prepare("UPDATE snapshot SET at = ? WHERE id = 'public' AND at = ?").bind(now, row.at).run()).meta?.changes) return old.stats
+  try {
+    const { stats, heavy } = await countStats(db, old?.heavy, now)
+    const next = { stats: publicCounts(stats), heavy }
+    await db.prepare("INSERT OR REPLACE INTO snapshot (id, at, json) VALUES ('public', ?, ?)").bind(now, JSON.stringify(next)).run()
+    return next.stats
+  } catch (e) {
+    if (!old) throw e
+    console.error(e)
+    return old.stats // counted again in an hour
+  }
+}
+
 /** Counts for the daily job (raw/stats.json); old rows go first. No install hashes leave the relay. */
-export async function exportStats(env, { cleanup = true } = {}) {
+export async function exportStats(env) {
   const db = env.STATS
   if (!db) return { ok: true, stats: null }
-  if (cleanup) {
-    const old = day(KEEP_DAYS)
-    await db.batch(['active', 'played', 'downloads', 'gaps'].map((t) => db.prepare(`DELETE FROM ${t} WHERE day < ?`).bind(old)))
-  }
+  const old = day(KEEP_DAYS)
+  await db.batch(['active', 'played', 'downloads', 'gaps'].map((t) => db.prepare(`DELETE FROM ${t} WHERE day < ?`).bind(old)))
+  return { ok: true, stats: (await countStats(db)).stats }
+}
+
+/** All counts. `heavy` is what an earlier count today gave for the parts that read the most rows; used for six hours. */
+async function countStats(db, heavy = null, now = Date.now()) {
   const today = day(), yesterday = day(1)
   const count = async (from, to) => (await db.prepare('SELECT COUNT(DISTINCT who) AS n FROM active WHERE day >= ? AND day <= ?').bind(from, to).first())?.n ?? 0
   // Today so far, yesterday, and the 7 and 30 days up to today.
   const active = { day: today, today: await count(today, today), yesterday: await count(yesterday, yesterday), week: await count(day(6), today), month: await count(day(29), today) }
-  // Players per day for the last 90 days (the "over time" chart).
-  const daily = ((await db.prepare('SELECT day, COUNT(DISTINCT who) AS n FROM active WHERE day >= ? GROUP BY day ORDER BY day').bind(day(KEEP_DAYS)).all()).results ?? [])
-    .map((r) => ({ day: r.day, players: r.n }))
-  // What each install used last in the last 30 days.
-  const latest = (await db.prepare(`SELECT a.app, a.os, a.lang, a.game FROM active a JOIN (SELECT who, MAX(day) AS d FROM active WHERE day >= ? GROUP BY who) l
-    ON a.who = l.who AND a.day = l.d`).bind(day(30)).all()).results ?? []
-  const by = { app: {}, os: {}, lang: {}, game: {} }
-  for (const r of latest) for (const k of Object.keys(by)) if (r[k]) bump(by[k], r[k])
+  if (heavy?.day !== today || now - heavy.at >= HEAVY_MS) {
+    // Players per day for the last 90 days (the "over time" chart), without today and yesterday (counted above).
+    const daily = ((await db.prepare('SELECT day, COUNT(*) AS n FROM active WHERE day >= ? AND day < ? GROUP BY day ORDER BY day').bind(day(KEEP_DAYS), yesterday).all()).results ?? [])
+      .map((r) => ({ day: r.day, players: r.n }))
+    // What each install used last in the last 30 days (SQLite takes the other columns from the row with the MAX).
+    const latest = (await db.prepare('SELECT app, os, lang, game, MAX(day) AS d FROM active WHERE day >= ? GROUP BY who').bind(day(30)).all()).results ?? []
+    const by = { app: {}, os: {}, lang: {}, game: {} }
+    for (const r of latest) for (const k of Object.keys(by)) if (r[k]) bump(by[k], r[k])
+    heavy = { day: today, at: now, daily, by }
+  }
+  const daily = [...heavy.daily, { day: yesterday, players: active.yesterday }, { day: today, players: active.today }].filter((d) => d.players)
   const played = { mods: {}, tiers: {}, setups: {} }
   for (const r of (await db.prepare('SELECT game, mods, tiers, setups FROM played').all()).results ?? []) {
     const g = r.game || '?'
@@ -182,5 +212,5 @@ export async function exportStats(env, { cleanup = true } = {}) {
       if (preset) bump(g.presets, preset)
     }
   }
-  return { ok: true, stats: { active, daily, ...by, played, downloads, gaps } }
+  return { stats: { active, daily, ...heavy.by, played, downloads, gaps }, heavy }
 }

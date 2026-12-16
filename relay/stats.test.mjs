@@ -12,9 +12,10 @@ const stmt = (sql, args = []) => ({
   bind: (...a) => stmt(sql, a),
   first: async () => sqlite.prepare(sql).get(...args) ?? null,
   all: async () => ({ results: sqlite.prepare(sql).all(...args) }),
-  run: async () => { const r = sqlite.prepare(sql).run(...args); rowsWritten += Number(r.changes); return r }
+  run: async () => { const r = sqlite.prepare(sql).run(...args); rowsWritten += Number(r.changes); return { meta: { changes: Number(r.changes) } } }
 })
-const STATS = { prepare: (sql) => stmt(sql), batch: async (list) => { for (const s of list) await s.run() } }
+let counted = 0 // how often the players were counted
+const STATS = { prepare: (sql) => { if (sql.includes('COUNT(DISTINCT who) AS n FROM active')) counted++; return stmt(sql) }, batch: async (list) => { for (const s of list) await s.run() } }
 const store = new Map()
 const env = {
   SALT: 'salt', EXPORT_TOKEN: 'export', STATS,
@@ -86,6 +87,34 @@ assert.deepEqual(pub.stats.daily, []) // 3 players on the day are not enough
 assert.deepEqual(pub.stats.os, {})
 assert.equal(pub.stats.broken.length, 0) // 2 < 3
 assert.ok(!JSON.stringify(pub).includes('install-'))
+
+// One count an hour for every data center (no cache here, as if each request came from another one).
+const getPublic = async () => (await (await call('GET', '/stats/public')).json()).stats
+const again = counted
+assert.deepEqual(await getPublic(), pub.stats)
+assert.equal(counted, again)
+await ping({ ...base, installId: 'install-d' })
+assert.equal((await getPublic()).active.today, 0) // still the numbers of the last count
+const age = (ms) => sqlite.prepare('UPDATE snapshot SET at = at - ?').run(ms)
+age(3600001)
+const both = await Promise.all([getPublic(), getPublic(), getPublic()]) // at the same moment: one counts
+assert.equal(counted, again + 4)
+assert.ok(both.some((x) => x.active.today === activeFactor(t)))
+assert.equal((await getPublic()).active.today, activeFactor(t))
+// The finished days and the shares are kept for six hours, and are the same as counted anew.
+const heavy = () => JSON.parse(sqlite.prepare('SELECT json FROM snapshot').get().json).heavy
+const kept = heavy()
+age(3600001); await getPublic()
+assert.equal(heavy().at, kept.at)
+// A count that fails leaves the old numbers.
+age(3600001)
+const works = STATS.prepare
+STATS.prepare = (sql) => { if (sql.includes('FROM gaps')) throw new Error('D1: limit'); return works(sql) }
+const error = console.error; console.error = () => {}
+assert.equal((await getPublic()).active.today, activeFactor(t))
+console.error = error; STATS.prepare = works
+assert.ok(!sqlite.prepare('SELECT json FROM snapshot').get().json.includes('install-'))
+await call('POST', '/stats/delete', { installId: 'install-d' })
 
 // An install's data can be deleted; an empty gap list removes its row.
 await ping({ ...base, gaps: [] })
