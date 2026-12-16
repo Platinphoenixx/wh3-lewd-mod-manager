@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T01:32:04+00:00",
+  "generatedAt": "2026-12-16T12:09:32+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-16T01:31:29+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -23185,6 +23185,14 @@
           }
         ]
       },
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "steam-2899849873"
+          }
+        ],
+        "note": "Above the original, or its texts are the ones in the game: both packs hold the same files."
+      },
       "packs": [
         {
           "file": "Dragon Witch (English).pack",
@@ -31222,6 +31230,14 @@
             "subscribers": 243
           }
         ]
+      },
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "steam-3804202775"
+          }
+        ],
+        "note": "Above the original, or its texts are the ones in the game: both packs hold the same files."
       },
       "packs": [
         {

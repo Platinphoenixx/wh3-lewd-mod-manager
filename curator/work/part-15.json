@@ -11,6 +11,7 @@
       "recommendedFor": "Players who want the ice witch with English texts.",
       "tags": ["general", "units", "high elves", "heroes", "magic", "english"],
       "sources": {"steam": [{"id": "3820288896", "title": "Ice Witch (English)"}]},
+      "loadOrder": {"above": [{"mod": "steam-3804202775"}], "note": "Above the original, or its texts are the ones in the game: both packs hold the same files."},
       "packs": [{"file": "Ice Witch (English).pack", "from": "steam", "steamId": "3820288896"}],
       "relations": [
         {"kind": "extends", "target": {"mod": "steam-3804202775"}, "note": "English version of this mod: a complete copy with English texts. Load it above the original; then the original adds nothing, as every file is replaced. It has the values from before the original's update of 2026-11-08.", "source": {"type": "steam", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3820288896"}},
@@ -31,6 +32,7 @@
       "recommendedFor": "Players who want this heroine with English texts.",
       "tags": ["general", "hero", "cathay", "all factions", "english"],
       "sources": {"steam": [{"id": "3820285833", "title": "Dragon Witch (English)"}]},
+      "loadOrder": {"above": [{"mod": "steam-2899849873"}], "note": "Above the original, or its texts are the ones in the game: both packs hold the same files."},
       "packs": [{"file": "Dragon Witch (English).pack", "from": "steam", "steamId": "3820285833"}],
       "relations": [
         {"kind": "extends", "target": {"mod": "steam-2899849873"}, "note": "English version of this mod: a complete copy with English texts. Load it above the original; then the original adds nothing, as every file is replaced.", "source": {"type": "steam", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3820285833"}}
