@@ -1317,3 +1317,11 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .mdg-choose .list button { white-space: normal; margin: 0; padding: 8px 12px; text-align: left; background: var(--panel-2); }
 .mdg-choose .list b { display: block; font-size: 13.5px; overflow-wrap: anywhere; }
 .mdg-choose .list small { color: var(--muted); font-size: 12px; font-weight: 400; }
+
+/* A question before switching off what loaded mods need (load order, Add mods): three ways, the third for when the catalog is wrong. */
+.ask-box { margin: 10px 0 4px; padding: 12px 14px; border-radius: var(--radius); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.ask-box b { color: var(--text); }
+.ask-box .ask-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ask-box .ask-row button { margin: 0; padding: 6px 12px; font-size: 13px; }
+.ask-box .ask-why { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+.am-list > .ask-box { margin: 0 0 6px; }

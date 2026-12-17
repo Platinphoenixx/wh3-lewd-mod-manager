@@ -16,6 +16,12 @@ export interface Profile {
   removed: string[]
   /** Added mods (extras, own mods) the player switched off in the load order: kept in the profile, not loaded or installed. */
   off?: string[]
+  /**
+   * Mods the player switched off although a loaded mod needs them ("Switch off anyway": the catalog can be wrong – a
+   * translation, a patch, a mod that no longer needs it). They are not pulled back in as a requirement, not installed and
+   * not loaded; a template mod among them is in `removed` too, an added one in `off`.
+   */
+  forcedOff?: string[]
   /** Positions the user chose for own mods: own key → key of the entry it sits above (null = bottom). */
   pins?: Record<string, string | null>
   /** Mods the player dragged to another place in the load order: key → key of the entry it sits above (null = bottom);
@@ -186,14 +192,43 @@ export function missingDependencies(index: CatalogIndex, keys: string[], have: S
  * The profile as it is loaded: added mods switched off in the load order (`off`) left out. Template mods switched off
  * are in `removed` already.
  */
-export function activeProfile<P extends Pick<Profile, 'extras' | 'removed' | 'off'>>(profile: P): P {
+export function activeProfile<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>(profile: P): P {
   const off = new Set(profile.off ?? [])
   return off.size ? { ...profile, extras: profile.extras.filter((k) => !off.has(k)) } : profile
 }
 
 /** The profile with everything switched on: what the load order view lists, the switched-off mods in their places. */
-export function everythingOn<P extends Pick<Profile, 'extras' | 'removed' | 'off'>>(profile: P): P {
-  return { ...profile, removed: [], off: [] }
+export function everythingOn<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>(profile: P): P {
+  return { ...profile, removed: [], off: [], forcedOff: [] }
+}
+
+/** Switched off or on in the load order: a template mod goes to `removed`, an added one to `off`; `anyway` keeps a mod
+ * off that loaded mods need (`forcedOff`). Switching on undoes all three. */
+export function switched<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>(profile: P, base: Set<string>, keys: string[], on: boolean, anyway = false): P {
+  const put = (list: string[] | undefined, k: string, yes: boolean) => (yes ? (list ?? []).includes(k) ? list ?? [] : [...(list ?? []), k] : (list ?? []).filter((x) => x !== k))
+  let { removed, off, forcedOff } = profile
+  for (const k of keys) {
+    if (base.has(k)) removed = put(removed, k, !on)
+    else if (profile.extras.includes(k)) off = put(off, k, !on)
+    if (on || anyway) forcedOff = put(forcedOff, k, !on)
+  }
+  return { ...profile, removed, off, ...(forcedOff?.length || profile.forcedOff ? { forcedOff } : {}) }
+}
+
+/**
+ * The mods the player switched off anyway that a loaded mod still needs, each with the loaded mods that need it directly.
+ * A mod switched off anyway that nothing loaded needs any more is just off.
+ */
+export function neededButOff(index: CatalogIndex, loaded: string[], forcedOff: string[] | undefined, packsOf?: PacksOf): Map<string, string[]> {
+  const out = new Map<string, string[]>()
+  if (!forcedOff?.length) return out
+  const have = new Set(loaded)
+  for (const k of loaded) {
+    for (const d of missingDependencies(index, [k], have, packsOf).keys()) {
+      if (forcedOff.includes(d)) out.set(d, [...(out.get(d) ?? []), k])
+    }
+  }
+  return out
 }
 
 /**
@@ -415,7 +450,7 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[]): void {
  * Base entries keep the preset's tested order. Extras are placed by their load-order rules, otherwise
  * right above the profile mod they extend or relate to, otherwise reskins on top and the rest at the bottom.
  */
-export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants'>): ResolvedProfile {
+export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'forcedOff'>): ResolvedProfile {
   const removed = new Set(profile.removed)
   const entries: ResolvedEntry[] = []
   preset.entries.forEach((e, i) => {
@@ -445,7 +480,8 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     }
   }
   const extras = allExtras.filter((k) => !listed.has(k))
-  const deps = missingDependencies(index, extras, new Set([...entries.map((e) => e.key), ...extras]), defaultPacksOf(index, preset.playAs, new Map(entries.map((e) => [e.key, e.packs ?? []]))))
+  // What the player switched off anyway counts as there: it is not pulled back in, nor what only it needs.
+  const deps = missingDependencies(index, extras, new Set([...entries.map((e) => e.key), ...extras, ...(profile.forcedOff ?? [])]), defaultPacksOf(index, preset.playAs, new Map(entries.map((e) => [e.key, e.packs ?? []]))))
   const toPlace: ResolvedEntry[] = [
     ...extras.map((k) => ({ key: k, name: nameOf(catalog, index, k), origin: 'extra' as const })),
     ...[...deps].map(([k, by]) => ({ key: k, name: nameOf(catalog, index, k), origin: 'dependency' as const, requiredBy: nameOf(catalog, index, by) }))
@@ -548,6 +584,7 @@ export function withCollection(index: CatalogIndex, preset: Preset, profile: Pro
     extras: [...profile.extras, ...roots.filter((k) => !base.has(k) && !profile.extras.includes(k))],
     removed: profile.removed.filter((k) => !keys.includes(k)),
     ...(profile.off ? { off: profile.off.filter((k) => !keys.includes(k)) } : {}),
+    ...(profile.forcedOff ? { forcedOff: profile.forcedOff.filter((k) => !keys.includes(k)) } : {}),
     ...(Object.keys(variants).length ? { variants } : {}),
     updatedAt: new Date().toISOString()
   }

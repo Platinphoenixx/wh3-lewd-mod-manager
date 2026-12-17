@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import type { Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { cameAlong, lacksBase, linkIn, madeFor, madeForThese, modsOfLink, notUsable } from '@shared/addmods'
@@ -29,7 +29,7 @@ const MADE_FOR_SHOWN = 5
  * away; nothing moves there while adding. Right: what is in the playset with what came along, and the translations, patches
  * and add-ons made for exactly these mods; while it is empty, the import from the WH3 Mod Manager or the game's launcher.
  */
-export function AddMods({ profile, preset, entries, options, inList, own, catalog, installed, coverOf, onAdd, onRemove, onImport, onNext }: {
+export function AddMods({ profile, preset, entries, options, inList, own, catalog, installed, coverOf, onAdd, onRemove, neededBy, onImport, onNext }: {
   profile: Profile
   preset: Preset
   /** What the playset loads. */
@@ -42,7 +42,10 @@ export function AddMods({ profile, preset, entries, options, inList, own, catalo
   installed: ReadonlyMap<string, InstalledPack[]>
   coverOf(key: string): ReactNode
   onAdd(key: string): void
-  onRemove(key: string): void
+  /** 'with': also what needs it; 'anyway': only this one, and it stays out although others need it. */
+  onRemove(key: string, how?: 'with' | 'anyway'): void
+  /** The names of loaded mods that need it ('' when none). */
+  neededBy(key: string): string
   /** A list taken over from another launcher: it takes the empty playset's place. */
   onImport(p: Profile): void
   onNext?: () => void
@@ -50,6 +53,8 @@ export function AddMods({ profile, preset, entries, options, inList, own, catalo
   const data = useData()
   const [query, setQuery] = useState('')
   const [all, setAll] = useState(false)
+  // The mod whose Remove asks first: loaded mods need it.
+  const [asking, setAsking] = useState<string | null>(null)
   const [allMade, setAllMade] = useState(false)
   const [allHere, setAllHere] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -182,8 +187,22 @@ export function AddMods({ profile, preset, entries, options, inList, own, catalo
                 : deps.length ? <span title={deps.map((d) => d.name).join(', ')}>{t('Came along: {list}', { list: names(deps.map((d) => d.name), 3) })}</span>
                 : mod ? [t(KIND_LABEL[mod.kind]), forNames.length ? t('for {names}', { names: names(forNames) }) : ''].filter(Boolean).join(' · ')
                 : item?.status ?? ''
-              return row(k, item?.name ?? nameOf(data.catalog, data.index, k), item?.cover ?? coverOf(k), sub,
-                <button className="btn ghost" onClick={() => onRemove(k)}>{t('Remove')}</button>, item?.open)
+              const needers = asking === k ? neededBy(k) : ''
+              return <Fragment key={k}>
+                {row(k, item?.name ?? nameOf(data.catalog, data.index, k), item?.cover ?? coverOf(k), sub,
+                  <button className="btn ghost" onClick={() => (neededBy(k) ? setAsking(asking === k ? null : k) : onRemove(k))}>{t('Remove')}</button>, item?.open)}
+                {needers && (
+                  <div className="ask-box">
+                    {t('{names} needs it and would not work without it.', { names: needers })}
+                    <div className="ask-row">
+                      <button className="primary" onClick={() => { setAsking(null); onRemove(k, 'with') }}>{t('Remove both')}</button>
+                      <button onClick={() => { setAsking(null); onRemove(k, 'anyway') }}>{t('Remove anyway')}</button>
+                      <button onClick={() => setAsking(null)}>{t('Keep it')}</button>
+                    </div>
+                    <span className="ask-why">{t('“Anyway” is for when the catalog is wrong about it. The other mod may not work, or the game may stop while loading.')}</span>
+                  </div>
+                )}
+              </Fragment>
             })}
           </div>
         )}

@@ -10,6 +10,12 @@
   "…and shares files with {n} more mods": [
    "OwnMods.tsx"
   ],
+  "“Anyway” is for when the catalog is wrong about it: a translation, a patch, a mod that no longer needs it. The other mod may not work, or the game may stop while loading.": [
+   "ProfileEditor.tsx"
+  ],
+  "“Anyway” is for when the catalog is wrong about it. The other mod may not work, or the game may stop while loading.": [
+   "AddMods.tsx"
+  ],
   "“It worked” for {n} list": [
    "Stats.tsx"
   ],
@@ -181,6 +187,9 @@
   ],
   "{message} (moved from your folders)": [
    "InstallPanel.tsx"
+  ],
+  "{mod} ({by} needs it)": [
+   "ProfileEditor.tsx"
   ],
   "{mod} (last big game update {major})": [
    "shared/check.ts"
@@ -481,6 +490,9 @@
   "{n} mod is not installed yet.": [
    "ProfileEditor.tsx"
   ],
+  "{n} mod is off although another one needs it:": [
+   "ProfileEditor.tsx"
+  ],
   "{n} mod moved by you": [
    "ProfileEditor.tsx"
   ],
@@ -528,6 +540,9 @@
    "InstallPanel.tsx"
   ],
   "{n} mods are not installed yet.": [
+   "ProfileEditor.tsx"
+  ],
+  "{n} mods are off although others need them:": [
    "ProfileEditor.tsx"
   ],
   "{n} mods change game data and are older than the last major game update, {date}.": [
@@ -888,11 +903,8 @@
   "{names} and {n} more": [
    "AddMods.tsx"
   ],
-  "{names} need this mod and would not work without it.": [
-   "ProfileEditor.tsx"
-  ],
-  "{names} needs this mod and would not work without it.": [
-   "ProfileEditor.tsx"
+  "{names} needs it and would not work without it.": [
+   "AddMods.tsx"
   ],
   "{note}; some go together": [
    "Suggestions.tsx"
@@ -3331,6 +3343,7 @@
    "ProfileCheck.tsx"
   ],
   "Keep it": [
+   "AddMods.tsx",
    "EventEditor.tsx"
   ],
   "Keep it on": [
@@ -3937,13 +3950,13 @@
   "Named in the table": [
    "Modding.tsx"
   ],
+  "need this mod and would not work without it.": [
+   "ProfileEditor.tsx"
+  ],
   "Needed by": [
    "ProfileEditor.tsx"
   ],
   "Needed by {name}": [
-   "ProfileEditor.tsx"
-  ],
-  "Needed by {names}. Take that out too?": [
    "ProfileEditor.tsx"
   ],
   "needed by another mod": [
@@ -3971,6 +3984,9 @@
   "Needs {names}, which nobody can get any more ({why})": [
    "shared/playwith.ts"
   ],
+  "Needs {names}, which you switched off: it may not work.": [
+   "ProfileEditor.tsx"
+  ],
   "Needs {pack} (installed, not in this playset)": [
    "OwnMods.tsx"
   ],
@@ -3985,6 +4001,9 @@
   ],
   "Needs a download": [
    "Friends.tsx"
+  ],
+  "needs this mod and would not work without it.": [
+   "ProfileEditor.tsx"
   ],
   "Never sent": [
    "Stats.tsx"
@@ -4600,6 +4619,9 @@
   ],
   "Off": [
    "SettingsView.tsx"
+  ],
+  "Off although {names} needs it.": [
+   "ProfileEditor.tsx"
   ],
   "off, not loaded": [
    "ProfileEditor.tsx"
@@ -5317,6 +5339,12 @@
   "Remove {mod}": [
    "shared/check.ts"
   ],
+  "Remove anyway": [
+   "AddMods.tsx"
+  ],
+  "Remove both": [
+   "AddMods.tsx"
+  ],
   "Remove it": [
    "shared/check.ts"
   ],
@@ -5843,8 +5871,14 @@
    "Scene.tsx",
    "Suggestions.tsx"
   ],
+  "Show it": [
+   "ProfileEditor.tsx"
+  ],
   "Show it in the list": [
    "App.tsx"
+  ],
+  "Show the first": [
+   "ProfileEditor.tsx"
   ],
   "Show the list": [
    "App.tsx"
@@ -6170,11 +6204,23 @@
   "Switch it off and play again": [
    "App.tsx"
   ],
+  "Switch it on again": [
+   "ProfileEditor.tsx"
+  ],
   "Switch off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch off anyway": [
    "ProfileEditor.tsx"
   ],
   "Switch on": [
    "ModActions.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Switch on again": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch them on again": [
    "ProfileEditor.tsx"
   ],
   "switched off": [
@@ -6182,6 +6228,9 @@
    "ProfileEditor.tsx"
   ],
   "Switched off": [
+   "ProfileEditor.tsx"
+  ],
+  "Switched off by you": [
    "ProfileEditor.tsx"
   ],
   "Switched off, not loaded": [
@@ -6237,6 +6286,9 @@
   ],
   "Tell players: new version…": [
    "Versions.tsx"
+  ],
+  "Tell the catalog it is wrong…": [
+   "ProfileEditor.tsx"
   ],
   "Template": [
    "ProfileEditor.tsx"

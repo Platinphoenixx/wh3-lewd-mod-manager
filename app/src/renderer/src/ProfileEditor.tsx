@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
-import { activeProfile, baseKeys, candidates, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
-import { checkProfile, conflictPoint, moveAbove, oldPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
+import { activeProfile, baseKeys, candidates, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, resolveProfile, switched, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
+import { checkProfile, conflictPoint, moveAbove, oldPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
 import { applyMoves, freezeMoves, movedKeys, moveTarget } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
@@ -392,16 +392,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const loadedKeys = order.map((o) => o.key)
   const isOn = (key: string) => loadedKeys.includes(key)
   const [asking, setAsking] = useState<{ key: string; dependents: string[] } | null>(null)
-  const switchKeys = (keys: string[], on: boolean) => {
-    const base = new Set(baseKeys(preset))
-    let removed = profile.removed
-    let off = profile.off ?? []
-    for (const k of keys) {
-      if (base.has(k)) removed = on ? removed.filter((x) => x !== k) : removed.includes(k) ? removed : [...removed, k]
-      else if (profile.extras.includes(k)) off = on ? off.filter((x) => x !== k) : off.includes(k) ? off : [...off, k]
-    }
+  // "Switch off anyway" keeps a mod off that loaded mods need (Profile.forcedOff): the catalog can be wrong about it.
+  const switchKeys = (keys: string[], on: boolean, anyway = false) => {
     setAsking(null)
-    onChange({ ...profile, removed, off })
+    onChange(switched(profile, new Set(baseKeys(preset)), keys, on, anyway))
   }
   const switchOne = (key: string) => {
     if (isOn(key)) {
@@ -409,8 +403,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       if (dependents.length) return setAsking({ key, dependents })
       return switchKeys([key], false)
     }
-    // A requirement switched off together with what needs it comes back with that mod.
-    if (byKeyAll.get(key)?.origin === 'dependency') {
+    // A requirement switched off together with what needs it comes back with that mod (not one switched off anyway).
+    if (byKeyAll.get(key)?.origin === 'dependency' && !profile.forcedOff?.includes(key)) {
       const all = orderAll.map((o) => o.key)
       const needers = dependentsOf(data.index, all, key).filter((k) => !isOn(k))
       return switchKeys(needers.length ? needers : [key], true)
@@ -419,22 +413,32 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   // "Add mods": an added mod leaves the playset (what another mod still needs comes back as its requirement); a mod of the
   // collection it started from is switched off, with the mods that need it when the player agrees.
-  const takeOut = (key: string) => {
+  // Asked first when loaded mods need it: take them out too, or take it out anyway (Profile.forcedOff).
+  const takeOut = (key: string, how: 'with' | 'anyway' = 'with') => {
     const base = new Set(baseKeys(preset))
-    const needers = dependentsOf(data.index, loadedKeys, key).filter((k) => base.has(key) || base.has(k))
-    if (needers.length && !confirm(tr('Needed by {names}. Take that out too?', { names: needers.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }))) return
-    const gone = [key, ...needers]
+    const gone = how === 'with' ? [key, ...dependentsOf(data.index, loadedKeys, key)] : [key]
     const { [key]: _, ...variants } = profile.variants ?? {}
+    const forcedOff = how === 'anyway' ? [...new Set([...(profile.forcedOff ?? []), key])] : profile.forcedOff?.filter((k) => !gone.includes(k))
     onChange({
       ...profile,
       extras: profile.extras.filter((k) => !gone.includes(k)),
       removed: [...new Set([...profile.removed, ...gone.filter((k) => base.has(k))])],
       off: profile.off?.filter((k) => !gone.includes(k)),
+      ...(forcedOff ? { forcedOff } : {}),
       ...(profile.variants ? { variants } : {})
     })
   }
   // A friend's playset shows what its host loads; the template's other mods are no switches there.
   const offCount = locked ? 0 : orderAll.filter((o) => !isOn(o.key)).length
+  // Mods switched off anyway that loaded mods still need, and for each loaded mod what of that it needs.
+  const offNeeded = useMemo(() => locked ? new Map<string, string[]>() : neededButOff(data.index, loadedKeys, profile.forcedOff), [data.index, loadedKeys.join('|'), profile.forcedOff, locked])
+  const needsOff = new Map<string, string[]>()
+  for (const [k, by] of offNeeded) for (const b of by) needsOff.set(b, [...(needsOff.get(b) ?? []), k])
+  const names = (keys: string[]) => keys.map((k) => nameOf(data.catalog, data.index, k)).join(', ')
+  const flagRequires = (by: string, key: string) => {
+    const p = withFlag(requiresPoint(data.catalog, data.index, by, key), data.catalog.ruleFlags)
+    return p && flagLink(p)
+  }
 
   // Dragging a row keeps it directly above its new lower neighbour (Profile.moved); "Put back" and "Back to the
   // recommended order" drop those places again. An own mod's earlier pin ("auto") stays its own thing.
@@ -960,7 +964,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         return (
           <AddMods profile={profile} preset={preset} entries={resolved.entries} options={options} inList={inList} own={own} catalog={cat} installed={installed} coverOf={coverOf}
             onImport={(p) => { setView(null); onChange({ ...p, id: profile.id, createdAt: profile.createdAt }) }}
-            onAdd={(k) => addExtras([k])} onRemove={takeOut} onNext={missingEntries.length ? () => goTo('install') : undefined} />
+            onAdd={(k) => addExtras([k])} onRemove={takeOut} neededBy={(k) => names(dependentsOf(data.index, loadedKeys, k))} onNext={missingEntries.length ? () => goTo('install') : undefined} />
         )
       })()}
       {view === 'choices' && !loose && (
@@ -1104,11 +1108,19 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
               {tr('Many still work. If the game crashes, check these first (marked below).')}
             </p>
           )}
+          {offNeeded.size > 0 && (
+            <p className="callout warn small">
+              {tn(offNeeded.size, '{n} mod is off although another one needs it:', '{n} mods are off although others need them:')}{' '}
+              {[...offNeeded].map(([k, by]) => tr('{mod} ({by} needs it)', { mod: nameOf(data.catalog, data.index, k), by: names(by) })).join(', ')}.{' '}
+              <button className="link" onClick={() => { const k = [...offNeeded.keys()][0]; setPicked(k); document.querySelector(`tr[data-key="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}>{offNeeded.size === 1 ? tr('Show it') : tr('Show the first')}</button>
+              {' · '}<button className="link" onClick={() => switchKeys([...offNeeded.keys()], true)}>{offNeeded.size === 1 ? tr('Switch it on again') : tr('Switch them on again')}</button>
+            </p>
+          )}
           <p className="small order-summary">
             <span>{locked ? tn(order.length, '{n} mod', '{n} mods') : <><b>{order.length}</b> {tr('of {n} mods on', { n: orderAll.length })}</>} · <span className="muted">{tr('Higher in the list wins')}</span></span>
             {offCount > 0 && !locked && <>
               <span className="muted">{tr('{n} switched off (not loaded or installed)', { n: offCount })}</span>
-              <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [] })}>{tr('Switch all on')}</button>
+              <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [], forcedOff: [] })}>{tr('Switch all on')}</button>
             </>}
             {movedNow.length > 0 && !locked && (
               <span className="moved-bar">
@@ -1201,16 +1213,33 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                           {on && facts && <CheckLines check={checkOwnMod(order, o.key, facts, installedKeys)} onAdd={addExtra} />}
                         </>
                       )}
+                      {!on && offNeeded.has(o.key) && (
+                        <div className="small warn-text">
+                          {tr('Off although {names} needs it.', { names: names(offNeeded.get(o.key)!) })}{' '}
+                          <button className="link" onClick={() => switchKeys([o.key], true)}>{tr('Switch on again')}</button>
+                          {offNeeded.get(o.key)!.length === 1 && <> · {flagRequires(offNeeded.get(o.key)![0], o.key)}</>}
+                        </div>
+                      )}
+                      {on && needsOff.has(o.key) && (
+                        <div className="small warn-text">{tr('Needs {names}, which you switched off: it may not work.', { names: names(needsOff.get(o.key)!) })}</div>
+                      )}
                       {ask && (
-                        <div className="small ask-line">
-                          {tr(ask.dependents.length === 1 ? '{names} needs this mod and would not work without it.' : '{names} need this mod and would not work without it.', { names: ask.dependents.map((k) => nameOf(data.catalog, data.index, k)).join(', ') })}
-                          <button className="primary" onClick={() => switchKeys([ask.key, ...ask.dependents], false)}>{ask.dependents.length === 1 ? tr('Switch both off') : tr('Switch all off')}</button>
-                          <button onClick={() => setAsking(null)}>{tr('Keep it on')}</button>
+                        <div className="ask-box">
+                          <b>{names(ask.dependents)}</b> {ask.dependents.length === 1 ? tr('needs this mod and would not work without it.') : tr('need this mod and would not work without it.')}
+                          <div className="ask-row">
+                            <button className="primary" onClick={() => switchKeys([ask.key, ...ask.dependents], false)}>{ask.dependents.length === 1 ? tr('Switch both off') : tr('Switch all off')}</button>
+                            <button onClick={() => switchKeys([ask.key], false, true)}>{tr('Switch off anyway')}</button>
+                            <button onClick={() => setAsking(null)}>{tr('Keep it on')}</button>
+                          </div>
+                          <span className="ask-why">
+                            {tr('“Anyway” is for when the catalog is wrong about it: a translation, a patch, a mod that no longer needs it. The other mod may not work, or the game may stop while loading.')}
+                            {ask.dependents.length === 1 && <> <a onClick={() => { const p = withFlag(requiresPoint(data.catalog, data.index, ask.dependents[0], ask.key), data.catalog.ruleFlags); if (p) setFlagging(p) }}>{tr('Tell the catalog it is wrong…')}</a></>}
+                          </span>
                         </div>
                       )}
                     </td>
                     <td>
-                      {locked ? <span className="who">{tr('From {host}', { host: profile.friend!.host })}</span> : <span className={`who${o.own || e?.origin === 'extra' || movedNow.includes(o.key) ? ' you' : ''}`}>{movedNow.includes(o.key) ? tr('Moved by you') : o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>}
+                      {locked ? <span className="who">{tr('From {host}', { host: profile.friend!.host })}</span> : <span className={`who${o.own || e?.origin === 'extra' || movedNow.includes(o.key) ? ' you' : ''}`}>{!on && profile.forcedOff?.includes(o.key) ? tr('Switched off by you') : movedNow.includes(o.key) ? tr('Moved by you') : o.own ? (o.own.pinned ? tr('Your mod, placed by you') : tr('Your mod')) : e?.origin === 'base' ? tr('Template') : e?.origin === 'extra' ? tr('Added by you') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>}
                     </td>
                     <td className="state">{!on ? tr('off, not loaded') : isInstalled ? tr('installed') : goneMod(o.key) ? tr('gone') : tr('not installed')}</td>
                     <td className="row-actions">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { activeProfile, candidates, dependentsOf, everythingOn, resolveProfile } from './profile'
+import { activeProfile, candidates, dependentsOf, everythingOn, neededButOff, resolveProfile, switched, type Profile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -229,5 +229,44 @@ describe('switching mods off in the load order', () => {
     expect(dependentsOf(ix, loaded, 'mod:lyra-assets').sort()).toEqual(['mod:lyra', 'mod:lyra-patch'])
     expect(dependentsOf(ix, loaded, 'mod:lyra')).toEqual(['mod:lyra-patch'])
     expect(dependentsOf(ix, loaded, 'mod:framework')).toEqual([])
+  })
+
+  it('keeps a mod off that a loaded mod needs when the player says so, and what only it needed with it', () => {
+    const base = new Set(['mod:atb', 'mod:framework'])
+    // a requirement that came along: off anyway, it does not come back, nor does what only it would need
+    const c = { ...catalog, mods: [...catalog.mods.filter((m) => m.id !== 'lyra-assets'), mod('lyra-assets', { kind: 'assets', relations: [{ kind: 'requires', target: { mod: 'unrelated' }, source: src }] })] }
+    const ix = buildIndex(c)
+    const p0: Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'> = { extras: ['mod:lyra'], removed: [] }
+    expect(resolveProfile(c, ix, preset, p0).entries.map((e) => e.key).sort()).toEqual(['mod:atb', 'mod:framework', 'mod:lyra', 'mod:lyra-assets', 'mod:unrelated'])
+    const p1 = switched(p0, base, ['mod:lyra-assets'], false, true)
+    expect(p1.forcedOff).toEqual(['mod:lyra-assets'])
+    const loaded = resolveProfile(c, ix, preset, activeProfile(p1)).entries.map((e) => e.key)
+    expect([...loaded].sort()).toEqual(['mod:atb', 'mod:framework', 'mod:lyra'])
+    expect([...neededButOff(ix, loaded, p1.forcedOff)]).toEqual([['mod:lyra-assets', ['mod:lyra']]])
+    // the view still lists it in its place
+    expect(resolveProfile(c, ix, preset, everythingOn(p1)).entries.map((e) => e.key)).toContain('mod:lyra-assets')
+    // switched on again it is an ordinary requirement
+    const p2 = switched(p1, base, ['mod:lyra-assets'], true)
+    expect(p2.forcedOff).toEqual([])
+    expect(resolveProfile(c, ix, preset, activeProfile(p2)).entries.map((e) => e.key)).toContain('mod:lyra-assets')
+  })
+
+  it('switches a template mod and an added mod off anyway in their own lists', () => {
+    const base = new Set(['mod:atb', 'mod:framework'])
+    const c = { ...catalog, mods: [...catalog.mods, mod('fw-addon', { relations: [{ kind: 'requires', target: { mod: 'framework' }, source: src }] }),
+      mod('addon2', { relations: [{ kind: 'requires', target: { mod: 'lyra' }, source: src }] })] }
+    const ix = buildIndex(c)
+    // a template mod an added mod needs: without "anyway" it would come back as that mod's requirement
+    const plain = switched({ extras: ['mod:fw-addon'], removed: [] as string[] }, base, ['mod:framework'], false)
+    expect(resolveProfile(c, ix, preset, activeProfile(plain)).entries.map((e) => e.key)).toContain('mod:framework')
+    const anyway = switched<Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>({ extras: ['mod:fw-addon'], removed: [] }, base, ['mod:framework'], false, true)
+    expect(anyway.removed).toEqual(['mod:framework'])
+    expect(resolveProfile(c, ix, preset, activeProfile(anyway)).entries.map((e) => e.key)).not.toContain('mod:framework')
+    // an added mod another added mod needs
+    const added = switched<Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>({ extras: ['mod:lyra', 'mod:addon2'], removed: [] }, base, ['mod:lyra'], false, true)
+    expect(added.off).toEqual(['mod:lyra'])
+    const loaded = resolveProfile(c, ix, preset, activeProfile(added)).entries.map((e) => e.key)
+    expect(loaded).not.toContain('mod:lyra')
+    expect(neededButOff(ix, loaded, added.forcedOff).get('mod:lyra')).toEqual(['mod:addon2'])
   })
 })

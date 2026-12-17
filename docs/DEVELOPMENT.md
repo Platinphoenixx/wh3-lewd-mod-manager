@@ -361,7 +361,11 @@ community contributions. App UI and catalog texts are English.
   - Load order switches (`ProfileEditor.tsx`, step 3): every mod of a profile has an on/off switch and stays in its place when
     off (dimmed, not loaded, not installed). A template mod switched off goes to `Profile.removed`, an added or own mod to
     `Profile.off` (`activeProfile`/`everythingOn` in `profile.ts`); a requirement goes off and on with the mods that need it.
-    Switching off what loaded mods need asks first and names them (`dependentsOf`, tested): "Switch both off" / "Keep it on".
+    Switching off what loaded mods need asks first and names them (`dependentsOf`, tested): "Switch both off" / "Keep it on" /
+    "Switch off anyway" (mocks/fo1–fo3: for when the catalog is wrong; `Profile.forcedOff`, `switched`, `neededButOff`: such a mod is
+    not pulled back in as a requirement, nor what only it needs; its row says who needs it with "Switch on again" and "Flag as
+    wrong…" for the `requires` rule, the mod needing it says it may not work, a line above the list counts them). Add mods asks the
+    same when removing ("Remove both" / "Remove anyway" / "Keep it"); a shared setup has the list as played.
     Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png): `Profile.moved` keeps
     the key it now sits above (`applyMoves` in `src/shared/moves.ts`, tested; a switched-off target counts by its place in the full
     list), on top of the recommended order; the launch list, the Check tab and a shared setup use it. The row reads "Moved by you",

@@ -37,6 +37,8 @@ release is all it takes for players to hear about it.
 - *To check* lists missing titles, texts and pictures, placeholders and misspelled event names in scripts.
 - *Compare versions*: what is new, changed and gone between two versions of a pack, by the names in the game, with a draft
   of the changelog and what to try with running campaigns.
+- *Switch off anyway*: a mod another one needs can now be switched off anyway, for when the catalog is wrong about it
+  (a translation, a patch). The playset says what may not work, and you can tell the catalog.
 
 Bugfixes:
 - With many tabs the bottom menu no longer runs out of the window.

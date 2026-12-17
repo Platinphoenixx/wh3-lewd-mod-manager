@@ -132,6 +132,17 @@ export function conflictPoint(catalog: Catalog, index: CatalogIndex, c: { a: str
   })
 }
 
+/** "{mod} needs {other}" for a requirement the player switched off anyway: to flag the rule when the catalog is wrong. */
+export function requiresPoint(catalog: Catalog, index: CatalogIndex, key: string, other: string): CheckPoint {
+  const name = (k: string) => nameOf(catalog, index, k)
+  const r = modOf(index, key)?.relations.find((x) => x.kind === 'requires' && targetKey(x.target) === other)
+  return point({
+    rule: `requires|${key}|${other}`, kind: 'requires', title: said(mark('{mod} needs {other}'), { mod: name(key), other: name(other) }),
+    why: r?.note ? plain(sentence(r.note)) : said(mark('The catalog has {other} as a requirement of this mod, and it is not in the list.'), { other: name(other) }), ...sourceOf(r), keys: [key],
+    actions: [{ type: 'add', key: other, label: say('Add {mod}', { mod: name(other) }), primary: true }]
+  })
+}
+
 export function oldPoint(catalog: Catalog, index: CatalogIndex, key: string, updated: string | undefined, major: { date: string; title?: string }): CheckPoint {
   const vars = { mod: nameOf(catalog, index, key), updated: updated ?? '', major: major.date, update: major.title ?? '' }
   return point({
