@@ -35,13 +35,14 @@ release is all it takes for players to hear about it.
 - You have a list already? An empty playset takes it over from the WH3 Mod Manager or the game's launcher.
 - *Small collections*: share a few mods that belong together, for example a campaign with its translation and patches. Others
   find them under Community → Collections and add them to any playset in one go.
-- Corruption campaigns no longer come with Total Warmaidens III or the mods that need it: it overwrites textures of the game
-  that corruption mods use, so faces could look broken (Miao Ying's above all). Your own playsets stay as they are.
+- Corruption campaigns no longer come with Total Warmaidens III or the mods that need it: it changes some of
+  the same files, so faces could look broken (Miao Ying's above all). Your own playsets stay as they are.
 - The app speaks German now (Settings → Language), and the Chinese translation was reworked.
 
 Bugfixes:
-- Total Warmaidens III's all-in-one pack no longer loads by itself next to the single faction packs when it is installed;
-  that could stop the game while loading.
+- Total Warmaidens III's all-in-one pack no longer loads by itself when it is installed and another mod needs the resource
+  packs; players reported that the game stopped on it while loading.
+- A mod added from its page while its playset was open no longer gets lost with the next change to that playset.
 - Slaanesh Expanded's visuals now come with the resource packs they need.
 - Long mod names no longer run out of the box next to the load order.
 - Community: all tabs fit into a small window.

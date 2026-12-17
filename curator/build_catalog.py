@@ -691,22 +691,19 @@ def character_avoid(man: dict, mods: dict, presets: list) -> None:
 
 def mod_avoid(man: dict, mods: dict, presets: list) -> None:
     """manual.json `modAvoid`: a mod that runs against others (Total Warmaidens III overwrites textures corruption mods
-    use). Every list that loads one of `with` avoids it and what strictly needs it, so no size and no suggestion brings it
-    in; a list that has both already – players share what runs for them – keeps it and says so ("Good to know")."""
+    use). Every list that loads one of `with` avoids it; the app leaves out what needs it too, so no size and no suggestion
+    brings it in. A list that has both already – players share what runs for them – keeps it and says so ("Good to know")."""
     for rule in (man.get("modAvoid") or {}).get("rules", []):
         if rule["target"] not in mods:
             continue
-        needs = [rule["target"]] + [m["id"] for m in mods.values() if any(
-            r["kind"] == "requires" and not r.get("condition") and r["target"].get("mod") == rule["target"] for r in m.get("relations") or [])]
         for p in presets:
             has = {(e.get("target") or {}).get("mod") for e in p.get("entries") or []}
             if not has & set(rule["with"]):
                 continue
-            wanted = {x["target"].get("mod") for x in p.get("recommends") or []}
-            have = {x["target"].get("mod") for x in p.get("avoid") or []}
-            p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": i}, "note": rule["note"]} for i in needs if i not in have | has | wanted]
             if rule["target"] in has:
                 p["tips"] = (p.get("tips") or []) + [{"target": {"mod": rule["target"]}, "text": rule["tip"]}]
+            elif not any(x["target"].get("mod") == rule["target"] for x in p.get("avoid") or []):
+                p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": rule["target"]}, "note": rule["note"]}]
 
 
 def character_tips(man: dict, mods: dict, presets: list) -> None:

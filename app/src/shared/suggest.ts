@@ -188,7 +188,8 @@ export function suggestForProfile(
     // Next to a mod that holds all its files it adds nothing (Endo's Sisters pack beside [Endo] Wood Elves), and a look made of
     // the game's own model files does not show once another mod gives her its own models.
     if (containedIn(profileMods, m) || hiddenBy(profileMods, m)) continue
-    if (avoid.has(c.key)) continue // runs against the setup's point (its community says so)
+    // Runs against the setup's point (its community says so), itself or through what it would bring along.
+    if (avoid.has(c.key) || c.addsDependencies.some((k) => avoid.has(k))) continue
     // Nothing that would bring back what the player removed, or pull in a whole other campaign.
     if (c.addsDependencies.some((d) => removed.has(d))) continue
     // Nothing the game does not start with (the catalog's launch test), and nothing that pulls such a mod in.

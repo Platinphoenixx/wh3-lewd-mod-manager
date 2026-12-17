@@ -54,6 +54,8 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
   }
   const adds = names(c?.addsDependencies ?? [])
   const along = adds.length ? [sayN(adds.length, '+ {n} it needs comes along', '+ {n} it needs come along')] : []
+  const bad = (preset.avoid ?? []).find((a) => c?.addsDependencies.includes(targetKey(a.target)))
+  if (!avoid && bad) return { state: 'avoided', canAdd: true, adds, text: [say('needs {mod}, which the setup avoids: {why}', { mod: nameOf(catalog, index, targetKey(bad.target)), why: bad.note }), ...along].join(' · ') }
   if (avoid) return { state: 'avoided', canAdd: true, adds, text: [say('the setup avoids it: {why}', { why: avoid.note }), ...along].join(' · ') }
   return { state: 'fits', canAdd: true, adds, text: [say('fits'), ...along].join(' · ') }
 }

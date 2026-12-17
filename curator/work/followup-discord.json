@@ -503,9 +503,9 @@
       "id": "nx-22",
       "knownIssues+": [
         "The merged Community Beastmen mod is not compatible with the Warmaidens beastmen faction pack or the complete conversion, in any load order (elf-based units such as Elf Breakers become invisible, minotaurs, centigors and skeletons break). Use the individual race packs plus the resource pack, with Community Beastmen high in the load order, or the Original Females Edition.",
-        "The resource packs and Lazy's Miao Ying, Katarin and Morathi reskins bring different versions of the same material and texture files (read from the packs). Lazy's packs have to load above @reskin1/@reskin2, whatever the generic top-of-the-list advice says (the app puts the resource packs at the bottom when they only come along).",
-        "Better not together with the corruption campaigns (MrDustV, a modder, on Discord): @reskin1.pack overwrites textures of the game itself, among them Miao Ying's head, which the Corrupted Compendium, Soil's Corrupted Units and others use without bringing their own (read from the packs). No load order helps; her face can look broken.",
-        "Use the all-in-one pack (@Total Warmaidens III.pack) without the mod's single faction packs: more than 30 of them hold data tables of the same file names, so one set replaces the other and the game can stop while loading (read from the packs). The app loads it only when you choose it in the load order."
+        "The resource packs (@reskin1/@reskin2) and Lazy's Miao Ying, Katarin and Morathi reskins hold different versions of the same files, for Miao Ying those of her head (read from the packs); the higher pack decides. Load Lazy's packs above, whatever the generic top-of-the-list advice says (the app puts the resource packs at the bottom when they only come along).",
+        "Better not together with the corruption campaigns: Miao Ying's face can look broken, and modders on the Discord advise against the combination (MrDustV, 2026-12). The resource packs also overwrite game textures that a few models of the Corrupted Compendium (the female Zhao), Soil's Corrupted Units (Terracotta Sentinels) and Corrupted Landmarks use without copies of their own (read from the packs); no load order helps there.",
+        "The all-in-one pack (@Total Warmaidens III.pack) is meant instead of the mod's single faction packs, not next to them. Players reported that the game stopped on it while loading; whether it starts with the current game was not tested. The app loads it only when you choose it in the load order."
       ],
       "relations+": [
         {
@@ -515,7 +515,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -527,7 +527,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -539,7 +539,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -551,7 +551,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -563,7 +563,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -575,7 +575,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -587,7 +587,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -599,7 +599,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -611,7 +611,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -623,7 +623,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }
@@ -635,7 +635,7 @@
           },
           "whenPack": "@Total Warmaidens III.pack",
           "condition": "with the all-in-one pack @Total Warmaidens III.pack",
-          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "note": "The all-in-one pack replaces portraits, unit data and many models of nearly every faction, some of the corrupted lords' included (read from the packs); modders on the Discord advise against using it with the corruption mods",
           "source": {
             "type": "discord"
           }

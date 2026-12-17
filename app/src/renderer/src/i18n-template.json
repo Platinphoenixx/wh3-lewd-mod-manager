@@ -3534,6 +3534,9 @@
    "Author.tsx",
    "Hints.tsx"
   ],
+  "needs {mod}, which the setup avoids: {why}": [
+   "shared/fit.ts"
+  ],
   "needs {mods}, which nobody can get any more ({why})": [
    "shared/fit.ts"
   ],

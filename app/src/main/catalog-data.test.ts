@@ -91,6 +91,19 @@ describe('catalog', () => {
     }
     expect(bad).toEqual([])
   })
+  it('small collections stand apart from the playsets and name current mods', () => {
+    expect(catalog.presets.filter((p) => p.kind === 'collection').map((p) => p.id)).toEqual([])
+    const bad = (catalog.collections ?? []).flatMap((p) => p.entries.flatMap((e) => (e.target && 'mod' in e.target && !index.mods.has(e.target.mod) ? [`${p.id}: ${e.target.mod}`] : [])))
+    expect(bad).toEqual([])
+  })
+  it('no size of a list with a corruption mod brings Total Warmaidens III along', () => {
+    const bad: string[] = []
+    for (const s of subjectsOf(catalog, index)) for (const t of tiersFor(catalog, index, s)) {
+      if (!t.preset.avoid?.some((a) => 'mod' in a.target && a.target.mod === 'nx-22')) continue
+      if (resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries.some((e) => e.key === 'mod:nx-22')) bad.push(`${s.name}: ${t.id}`)
+    }
+    expect(bad).toEqual([])
+  })
   it('looks by stage name real mods and a character someone plays or meets', () => {
     const bad: string[] = []
     for (const m of catalog.mods) {

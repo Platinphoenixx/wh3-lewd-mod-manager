@@ -8,7 +8,7 @@ import { resolveTarget, useData } from './data'
 import { ModCover, playsetMods } from './ModCover'
 import { ProfileEditor } from './ProfileEditor'
 import { ImportDialog } from './ImportDialog'
-import { AddCollection } from './ModActions'
+import { AddCollection, PLAYSETS_CHANGED } from './ModActions'
 import { MadeBy, worksOf } from './Creators'
 import { ManagedBy } from './Author'
 import { presetForProfile } from '@shared/authors'
@@ -222,6 +222,13 @@ export function ProfilesView() {
     store('profileUsed', all)
   }, [selected])
   useEffect(() => { setUsed(readStored('profileUsed', {})) }, [profiles.length])
+
+  // "Add to playset" on a mod's page or a collection saves past this view.
+  useEffect(() => {
+    const read = () => void window.api.listProfiles().then(setProfiles)
+    window.addEventListener(PLAYSETS_CHANGED, read)
+    return () => window.removeEventListener(PLAYSETS_CHANGED, read)
+  }, [])
 
   // Saving on every change keeps profiles safe; the editor calls this per toggle.
   const save = useCallback((p: Profile) => {

@@ -11,6 +11,13 @@ import { openPlace } from './nav'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 
+/** A playset changed outside the Playsets tab: the tab reads the list again, or its next change would bring the old one back. */
+export const PLAYSETS_CHANGED = 'wh3lmm:playsets'
+async function saveOutside(p: Profile): Promise<void> {
+  await window.api.saveProfile(p)
+  window.dispatchEvent(new Event(PLAYSETS_CHANGED))
+}
+
 /** Where the mod itself comes from, as its button says it. */
 function sourceOf(mod: Mod): { label: string; where: string } {
   const s = mod.sources
@@ -115,7 +122,7 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
 
   const add = async (p: Profile) => {
     const next = withMod(p, key)
-    await window.api.saveProfile(next)
+    await saveOutside(next)
     setOpen(false)
     data.notify({
       kind: 'done', text: t('{mod} is in “{playset}”.', { mod: mod.name, playset: p.name }),
@@ -126,7 +133,7 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   // A playset of its own for this mod and what it needs: no character, nothing else in it.
   const inNew = async () => {
     const p = emptyProfile(mod.name.slice(0, 80), (profiles ?? []).map((x) => x.name))
-    await window.api.saveProfile({ ...p, extras: [key] })
+    await saveOutside({ ...p, extras: [key] })
     setOpen(false)
     data.openProfile({ profile: p.id }, 'choices')
   }
@@ -179,7 +186,7 @@ export function AddCollection({ collection }: { collection: Preset }) {
     return preset ? [{ p, preset, fit: collectionFit(data.catalog, data.index, preset, p, collection) }] : []
   }), [profiles, data.catalog, data.index, collection])
   const add = async (p: Profile, preset: Preset) => {
-    await window.api.saveProfile(withCollection(data.index, preset, p, collection))
+    await saveOutside(withCollection(data.index, preset, p, collection))
     void window.api.sendUse(collection.id)
     setOpen(false)
     data.notify({

@@ -674,8 +674,8 @@ over all layers – fix texts there.
   Slaanesh Legion packs of Succubus Legion and League of Evil Girls make Azazel a woman with Dechala's voice (read from the packs),
   so Azazel's lists avoid both mods (`character_avoid` in the build).
   `manual.json` `modAvoid` is the same for mods that run against other mods, whoever is played: every list that loads a corruption
-  mod avoids Total Warmaidens III and what needs it (its resource packs overwrite game textures those mods use – Miao Ying's
-  head –, read from the packs; modders on the Discord advise against the two together), and a shared list that has both says so
+  mod avoids Total Warmaidens III and what needs it (both hold versions of the same files – Miao Ying's head –, and it overwrites
+  game textures a few corrupted models use; modders on the Discord advise against the two together), and a shared list that has both says so
   under Good to know (`mod_avoid` in the build).
   `manual.json` `characterTips` adds a hint to every list that plays a character and has a mod (`Preset.tips`, "Good to know";
   a shorter name counts, "Miao" for "Miao Ying"): ATB in Miao Ying's lists can fire dilemmas for the AI Alarielle faction, its author

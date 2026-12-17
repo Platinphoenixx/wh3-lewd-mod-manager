@@ -6,6 +6,8 @@ import { cameAlong, lacksBase, linkIn, madeFor, madeForThese, modsOfLink } from 
 import { profileFromImport, importPlan } from './importlist'
 import { setupFromProfile, subjectsOf } from './setups'
 import { newsFor } from './community'
+import { suggestForProfile } from './suggest'
+import { fitInProfile } from './fit'
 
 const mod = (id: string, kind: Mod['kind'], x: Partial<Mod> = {}): Mod => ({
   id, name: id, kind, authors: [], tags: [], relations: [], sources: {}, packs: [{ file: `${id}.pack`, from: 'steam' }], ...x
@@ -91,6 +93,17 @@ describe('a playset that starts empty', () => {
 describe('a requirement that names an optional edition', () => {
   it('keeps the main packs the edition builds on', () => {
     expect(resolveProfile(catalog, index, EMPTY_PRESET, empty(['mod:visuals'])).entries.find((e) => e.key === 'mod:tw3')!.packs).toEqual(['res.pack', 'ofe.pack'])
+  })
+})
+
+describe('what a setup avoids', () => {
+  const preset: Preset = { ...catalog.presets[0], avoid: [{ target: { mod: 'tw3' }, note: 'they clash' }] }
+  it('counts for mods that would bring it along too', () => {
+    const p = { ...empty(), presetId: 'alarielle' }
+    const s = suggestForProfile(catalog, index, preset, p, candidates(catalog, index, preset, p))
+    expect(JSON.stringify(s)).not.toContain('mod:visuals')
+    expect(fitInProfile(catalog, index, preset, p, 'mod:visuals')).toMatchObject({ state: 'avoided', canAdd: true })
+    expect(fitInProfile(catalog, index, catalog.presets[0], p, 'mod:visuals').state).toBe('fits')
   })
 })
 
