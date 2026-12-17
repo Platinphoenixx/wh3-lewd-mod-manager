@@ -24,6 +24,7 @@ import { uncredited } from './Translate'
 import { ReportDialog } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
+import { ModdingView } from './Modding'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { BugDialog } from './BugDialog'
 import { noteError, OPEN_BUG_EVENT, reportBug } from './bugs'
@@ -66,12 +67,12 @@ function SupportBubble({ onClose }: { onClose(): void }) {
   )
 }
 
-const TABS = ['play', 'profiles', 'catalog', 'install', 'community', 'settings', 'yours', 'review'] as const
+const TABS = ['play', 'profiles', 'catalog', 'install', 'community', 'settings', 'yours', 'review', 'modding'] as const
 type Tab = (typeof TABS)[number]
 // The bottom menu: named by what you do there (the ids stay as they were: links and saved places use them).
-const TAB_LABEL: Record<Tab, string> = { play: 'Start', profiles: 'Playsets', catalog: 'Mods', install: 'Game check', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review' }
-const TAB_ICON: Record<Tab, string> = { play: '⌂', profiles: '❖', catalog: '▦', install: '⚑', community: '✶', settings: '⚙', yours: '✦', review: '⚖' }
-const MENU_ORDER: Tab[] = ['play', 'profiles', 'catalog', 'install', 'community', 'yours', 'review', 'settings']
+const TAB_LABEL: Record<Tab, string> = { play: 'Start', profiles: 'Playsets', catalog: 'Mods', install: 'Game check', community: 'Community', settings: 'Settings', yours: 'Your mods', review: 'Review', modding: 'Modding' }
+const TAB_ICON: Record<Tab, string> = { play: '⌂', profiles: '❖', catalog: '▦', install: '⚑', community: '✶', settings: '⚙', yours: '✦', review: '⚖', modding: '⚒' }
+const MENU_ORDER: Tab[] = ['play', 'profiles', 'catalog', 'install', 'community', 'yours', 'review', 'modding', 'settings']
 
 /** "Continue": the playset played or opened last (ProfilesView keeps it in localStorage). */
 function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
@@ -94,6 +95,27 @@ function ContinueButton({ onOpen }: { onOpen(id: string): void }) {
       <button className="btn primary play" title={t('Start the game with this playset')} onClick={() => { playNow(last.id); onOpen(last.id) }}>▶ {t('Play')}</button>
     </div>
   )
+}
+
+/**
+ * The menu bar's entries differ from player to player (Your mods, Review, Modding) and from look to look: what does not fit
+ * goes step by step (`data-fit`): the playset's name, the words of Bug and Support, the words of the tabs.
+ */
+function menuFit(nav: HTMLElement | null) {
+  if (!nav) return
+  const over = () => {
+    const right = nav.getBoundingClientRect().right + 1
+    return [...nav.querySelectorAll('.right > *, .right .play')].some((e) => e.getBoundingClientRect().right > right)
+  }
+  const fit = () => { for (let level = 0; level <= 3; level++) { nav.dataset.fit = String(level); if (!over()) return } }
+  const sizes = new ResizeObserver(fit)
+  sizes.observe(nav)
+  const entries = new MutationObserver(fit) // a tab or the playset's name came or went
+  entries.observe(nav, { childList: true, subtree: true, characterData: true })
+  const look = new MutationObserver(fit)
+  look.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  void document.fonts.ready.then(fit)
+  return () => { sizes.disconnect(); entries.disconnect(); look.disconnect() }
 }
 
 export function App() {
@@ -623,12 +645,13 @@ export function App() {
           {tab === 'install' && <InstallView />}
           {tab === 'community' && <CommunityView />}
           {tab === 'settings' && <SettingsView onSaved={(s) => setSettings(s)} />}
+          {tab === 'modding' && <ModdingView />}
           {tab === 'yours' && author?.ok && <AuthorView />}
           {tab === 'review' && maintainer && <ReviewView onCount={(n) => setTabCount('review', n ? { n, title: t('{n} waiting for review', { n }) } : null)} />}
           </PageGuard>
         </main>
-        <nav className="menu">
-          {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok)).map((k) => (
+        <nav className="menu" ref={menuFit}>
+          {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok) && (k !== 'modding' || (settings.modding ?? author?.ok))).map((k) => (
             <button key={k} className={`m${tab === k ? ' on' : ''}`} title={t(TAB_LABEL[k])} onClick={() => setTab(k)}>
               <i aria-hidden="true">{TAB_ICON[k]}</i><span className="lbl">{t(TAB_LABEL[k])}</span>
               {tabCounts[k] && <span className={`count${tabCounts[k].error ? ' error' : ''}`} title={tabCounts[k].title}>{tabCounts[k].n}</span>}

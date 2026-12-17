@@ -21,7 +21,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
   const [proton, setProton] = useState<{ proton?: string; error?: string } | null>(null)
   // The section shown (before any early return: hooks run in the same order every time).
   // "Learn more" on the statistics card opens its section (sessionStorage settingsAt).
-  const [at, setAt] = useState<'look' | 'language' | 'game' | 'downloads' | 'catalog' | 'stats' | 'supporter' | 'author' | 'maintainer'>(() => {
+  const [at, setAt] = useState<'look' | 'language' | 'game' | 'downloads' | 'catalog' | 'stats' | 'supporter' | 'author' | 'modding' | 'maintainer'>(() => {
     const want = sessionStorage.getItem('settingsAt')
     sessionStorage.removeItem('settingsAt')
     return want === 'stats' || want === 'catalog' || want === 'supporter' || want === 'language' ? want : 'look'
@@ -46,6 +46,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
     data.rescan()
   }
 
+  const modding = settings.modding ?? !!data.author?.ok
   const sections = [
     { id: 'look' as const, title: t('Look'), sub: t('Colours and pictures') },
     { id: 'language' as const, title: t('Language'), sub: languageName() },
@@ -55,6 +56,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
     { id: 'stats' as const, title: t('Statistics'), sub: statsOn(settings) ? t('On · anonymous') : t('Off') },
     { id: 'supporter' as const, title: t('Supporter'), sub: data.supporter ? t('Astrolabe unlocked') : t('For Ko-fi supporters') },
     { id: 'author' as const, title: t('Mod author'), sub: data.author?.ok ? t('Your key works') : t('For mod authors') },
+    { id: 'modding' as const, title: t('Modding'), sub: modding ? t('On') : t('Off') },
     { id: 'maintainer' as const, title: t('Maintainer'), sub: data.maintainer ? t('Token works') : t('Review contributions') }
   ]
   return (
@@ -201,6 +203,17 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         </>}
         {at === 'supporter' && <SupporterSettings />}
         {at === 'author' && <AuthorSettings />}
+        {at === 'modding' && (
+          <section>
+            <h2>{t('Modding')}</h2>
+            <label className="check">
+              <input type="checkbox" checked={modding} onChange={(e) => void save({ ...settings, modding: e.target.checked })} />
+              {t('Show the Modding tab')}
+            </label>
+            <p className="small muted">{t('Tools for people who make mods: see all events of a mod with their pictures, what starts them, what follows and what is missing. They only read packs and never change one.')}</p>
+            {modding && <button onClick={() => data.goTab('modding')}>{t('Open Modding')}</button>}
+          </section>
+        )}
         {at === 'stats' && <StatsSetting settings={settings} save={save} />}
         {at === 'maintainer' && <Maintainer repo={settings.contribRepo || DEFAULTS.contribRepo} />}
         {saved && <p className="small muted">{t('Saved. Catalog changes apply after restarting the app.')}</p>}

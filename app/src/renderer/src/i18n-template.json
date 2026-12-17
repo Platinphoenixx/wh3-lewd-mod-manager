@@ -266,6 +266,12 @@
   "{n} changes not saved yet": [
    "Author.tsx"
   ],
+  "{n} choice": [
+   "Modding.tsx"
+  ],
+  "{n} choices": [
+   "Modding.tsx"
+  ],
   "{n} code handed out": [
    "Author.tsx"
   ],
@@ -287,11 +293,23 @@
   "{n} didn’t": [
    "Stats.tsx"
   ],
+  "{n} dilemma": [
+   "Modding.tsx"
+  ],
+  "{n} dilemmas": [
+   "Modding.tsx"
+  ],
   "{n} entries": [
    "Author.tsx"
   ],
   "{n} entry": [
    "Author.tsx"
+  ],
+  "{n} event": [
+   "Modding.tsx"
+  ],
+  "{n} events": [
+   "Modding.tsx"
   ],
   "{n} extra": [
    "ProfilesView.tsx",
@@ -304,11 +322,17 @@
   "{n} file": [
    "SettingsView.tsx"
   ],
+  "{n} file has a format the app cannot read.": [
+   "Modding.tsx"
+  ],
   "{n} file missing": [
    "Friends.tsx"
   ],
   "{n} files": [
    "SettingsView.tsx"
+  ],
+  "{n} files have a format the app cannot read.": [
+   "Modding.tsx"
   ],
   "{n} files missing": [
    "Friends.tsx"
@@ -333,6 +357,12 @@
   ],
   "{n} in the last start": [
    "InstallView.tsx"
+  ],
+  "{n} incident": [
+   "Modding.tsx"
+  ],
+  "{n} incidents": [
+   "Modding.tsx"
   ],
   "{n} item · one click": [
    "InstallPanel.tsx"
@@ -489,6 +519,7 @@
    "ImportDialog.tsx"
   ],
   "{n} more": [
+   "Modding.tsx",
    "shared/setups.ts"
   ],
   "{n} more mod that fits {name}": [
@@ -668,6 +699,9 @@
   "{n} texts": [
    "ReviewView.tsx"
   ],
+  "{n} to check": [
+   "Modding.tsx"
+  ],
   "{n} waiting for review": [
    "App.tsx"
   ],
@@ -840,6 +874,11 @@
   "A changed hint counts as not checked until a maintainer looks again.": [
    "Hints.tsx"
   ],
+  "a choice without text": [
+   "Hints.tsx",
+   "ImportDialog.tsx",
+   "Modding.tsx"
+  ],
   "A community guide's list. The order follows the guide and is not tested as a whole.": [
    "ProfilesView.tsx"
   ],
@@ -882,6 +921,9 @@
   "a maintainer corrected its name or character": [
    "CommunityView.tsx"
   ],
+  "A misspelled key, or an event of another mod.": [
+   "Modding.tsx"
+  ],
   "A mod or the game": [
    "BugDialog.tsx"
   ],
@@ -911,6 +953,9 @@
   ],
   "A rule you flagged was checked and stays.": [
    "shared/community.ts"
+  ],
+  "A script puts names like this together": [
+   "Modding.tsx"
   ],
   "A small collection": [
    "ReviewView.tsx",
@@ -1069,6 +1114,7 @@
   ],
   "All": [
    "CommunityView.tsx",
+   "Modding.tsx",
    "Scene.tsx",
    "Translate.tsx"
   ],
@@ -1147,6 +1193,12 @@
   ],
   "an alternative to {mods}: use only one": [
    "shared/fit.ts"
+  ],
+  "an event of the game or another mod": [
+   "Modding.tsx"
+  ],
+  "an event of the game, changed": [
+   "Modding.tsx"
   ],
   "an old copy in the game’s data folder.": [
    "ProfileEditor.tsx"
@@ -1506,6 +1558,7 @@
    "PlayView.tsx"
   ],
   "Check": [
+   "Modding.tsx",
    "ProfileEditor.tsx"
   ],
   "Check again": [
@@ -1541,6 +1594,9 @@
   ],
   "Checking…": [
    "SettingsView.tsx"
+  ],
+  "choice “{choice}”": [
+   "Modding.tsx"
   ],
   "Choices": [
    "ProfileEditor.tsx"
@@ -1729,13 +1785,17 @@
   ],
   "Copied": [
    "BugDialog.tsx",
-   "Friends.tsx"
+   "Friends.tsx",
+   "Modding.tsx"
   ],
   "Copy": [
    "Author.tsx"
   ],
   "Copy code": [
    "Friends.tsx"
+  ],
+  "Copy for a Lua console mod": [
+   "Modding.tsx"
   ],
   "Copy for Discord": [
    "ReportDialog.tsx"
@@ -1863,6 +1923,9 @@
   ],
   "Differs": [
    "Friends.tsx"
+  ],
+  "Dilemma": [
+   "Modding.tsx"
   ],
   "Discard": [
    "Author.tsx"
@@ -2074,6 +2137,9 @@
    "Stats.tsx",
    "shared/setups.ts"
   ],
+  "Events": [
+   "Modding.tsx"
+  ],
   "Every lewd mod that works with it ({n})": [
    "shared/setups.ts"
   ],
@@ -2272,6 +2338,9 @@
   "Folders with mod downloads (packs or archives). Installing takes a file from here before downloading it.": [
    "SettingsView.tsx"
   ],
+  "Follows": [
+   "Modding.tsx"
+  ],
   "for": [
    "ReviewView.tsx"
   ],
@@ -2408,6 +2477,9 @@
   ],
   "From the mod’s own files": [
    "shared/check.ts"
+  ],
+  "from the mod’s tables": [
+   "Modding.tsx"
   ],
   "from the Steam Workshop": [
    "PlayView.tsx"
@@ -2628,6 +2700,7 @@
   ],
   "Hide": [
    "Author.tsx",
+   "Modding.tsx",
    "OtherApps.tsx"
   ],
   "Hide {name}": [
@@ -2831,6 +2904,9 @@
   ],
   "Inappropriate name or notes": [
    "ReviewView.tsx"
+  ],
+  "Incident": [
+   "Modding.tsx"
   ],
   "Include": [
    "ReportDialog.tsx"
@@ -3205,6 +3281,9 @@
    "PlayView.tsx",
    "Start.tsx"
   ],
+  "line {n}": [
+   "Modding.tsx"
+  ],
   "Link": [
    "Author.tsx"
   ],
@@ -3285,6 +3364,9 @@
   "Looking in your folders…": [
    "InstallPanel.tsx"
   ],
+  "Looking through your mods…": [
+   "Modding.tsx"
+  ],
   "Looking…": [
    "Author.tsx",
    "SettingsView.tsx"
@@ -3321,6 +3403,9 @@
   ],
   "looks for lords and units": [
    "shared/feed.ts"
+  ],
+  "Looks like a placeholder": [
+   "Modding.tsx"
   ],
   "Lord, theme or mod…": [
    "PlayWith.tsx"
@@ -3437,6 +3522,12 @@
   "Missing requirement": [
    "shared/check.ts"
   ],
+  "Missing: {what}": [
+   "Modding.tsx"
+  ],
+  "Mission": [
+   "Modding.tsx"
+  ],
   "Mod author": [
    "Author.tsx",
    "SettingsView.tsx"
@@ -3461,6 +3552,11 @@
   ],
   "Modders do not read the app's bug reports.": [
    "BugDialog.tsx"
+  ],
+  "Modding": [
+   "App.tsx",
+   "Modding.tsx",
+   "SettingsView.tsx"
   ],
   "models": [
    "ConflictList.tsx"
@@ -3590,8 +3686,17 @@
   "Name of a mod, or paste its Steam / LoversLab / Nexus link": [
    "PlayWith.tsx"
   ],
+  "Name or file…": [
+   "Modding.tsx"
+  ],
   "Name, author, character or pack file…": [
    "CatalogView.tsx"
+  ],
+  "Named in a script": [
+   "Modding.tsx"
+  ],
+  "Named in the table": [
+   "Modding.tsx"
   ],
   "Needed by": [
    "ProfileEditor.tsx"
@@ -3764,6 +3869,9 @@
   "News": [
    "Notices.tsx"
   ],
+  "next": [
+   "Modding.tsx"
+  ],
   "Next": [
    "PlayView.tsx",
    "Scene.tsx"
@@ -3817,6 +3925,9 @@
   "No catalog repository is set, so the text is on your clipboard. Post it where the catalog is kept.": [
    "ContributeDialog.tsx"
   ],
+  "No event found that follows.": [
+   "Modding.tsx"
+  ],
   "No folders to look in (Settings → Files you already have).": [
    "InstallPanel.tsx"
   ],
@@ -3863,6 +3974,9 @@
   "No overlap with this playset.": [
    "OwnMods.tsx"
   ],
+  "No picture": [
+   "Modding.tsx"
+  ],
   "No playsets yet.": [
    "ModActions.tsx"
   ],
@@ -3888,14 +4002,36 @@
    "PlayView.tsx",
    "Start.tsx"
   ],
+  "No start": [
+   "Modding.tsx"
+  ],
+  "no start found": [
+   "Modding.tsx"
+  ],
   "no status": [
    "Author.tsx"
   ],
   "no table named": [
    "ProfileEditor.tsx"
   ],
+  "no text": [
+   "Modding.tsx",
+   "Scene.tsx"
+  ],
+  "No text": [
+   "Modding.tsx"
+  ],
+  "No text for {choice}": [
+   "Modding.tsx"
+  ],
   "No thanks": [
    "App.tsx"
+  ],
+  "no title": [
+   "Modding.tsx"
+  ],
+  "No title": [
+   "Modding.tsx"
   ],
   "No translations yet. You can start one below.": [
    "Translate.tsx"
@@ -3947,6 +4083,9 @@
   "None of these": [
    "PlayView.tsx",
    "Suggestions.tsx"
+  ],
+  "None of your installed mods brings events.": [
+   "Modding.tsx"
   ],
   "none yet": [
    "Hints.tsx"
@@ -4136,7 +4275,11 @@
   "Nothing extra to download": [
    "PlayView.tsx"
   ],
+  "Nothing found in this mod. Another mod can start it, or a script that puts the name together.": [
+   "Modding.tsx"
+  ],
   "Nothing found.": [
+   "Modding.tsx",
    "Scene.tsx",
    "Translate.tsx"
   ],
@@ -4214,6 +4357,9 @@
   "Older than the last big update": [
    "shared/check.ts"
   ],
+  "On": [
+   "SettingsView.tsx"
+  ],
   "On · anonymous": [
    "SettingsView.tsx"
   ],
@@ -4278,6 +4424,9 @@
   "Open {site}": [
    "InstallPanel.tsx"
   ],
+  "Open a pack…": [
+   "Modding.tsx"
+  ],
   "Open as GitHub issue": [
    "ContributeDialog.tsx"
   ],
@@ -4299,6 +4448,9 @@
   ],
   "Open it": [
    "Friends.tsx"
+  ],
+  "Open Modding": [
+   "SettingsView.tsx"
   ],
   "open on GitHub": [
    "ReviewView.tsx"
@@ -4405,6 +4557,9 @@
   ],
   "Other mod": [
    "ContributeDialog.tsx"
+  ],
+  "Other mod…": [
+   "Modding.tsx"
   ],
   "Other players can install it from the app": [
    "ProfileEditor.tsx"
@@ -4514,6 +4669,9 @@
   "Pick a mod from the list.": [
    "Hints.tsx"
   ],
+  "Pick an installed mod, or open a pack you are working on. Packs are only read, never changed.": [
+   "Modding.tsx"
+  ],
   "Pick any": [
    "Suggestions.tsx"
   ],
@@ -4536,6 +4694,21 @@
   "Picked for you": [
    "CommunityView.tsx"
   ],
+  "Picture found": [
+   "Modding.tsx"
+  ],
+  "Picture found, {w} × {h}": [
+   "Modding.tsx"
+  ],
+  "picture not found": [
+   "Modding.tsx"
+  ],
+  "Picture not found": [
+   "Modding.tsx"
+  ],
+  "Picture not found in this mod, the game or your other mods": [
+   "Modding.tsx"
+  ],
   "Picture:": [
    "look.tsx"
   ],
@@ -4553,6 +4726,9 @@
   ],
   "Placed here by you.": [
    "shared/own.ts"
+  ],
+  "placeholder": [
+   "Modding.tsx"
   ],
   "Play": [
    "App.tsx",
@@ -4691,6 +4867,9 @@
   "Preview as": [
    "look.tsx"
   ],
+  "previous": [
+   "Modding.tsx"
+  ],
   "Previous": [
    "Scene.tsx"
   ],
@@ -4740,6 +4919,7 @@
    "ConflictList.tsx"
   ],
   "Reading the pack…": [
+   "Modding.tsx",
    "OwnMods.tsx"
   ],
   "Reading your files…": [
@@ -5100,6 +5280,9 @@
   "scripts": [
    "ConflictList.tsx"
   ],
+  "Scripts that react to it": [
+   "Modding.tsx"
+  ],
   "Search": [
    "Translate.tsx"
   ],
@@ -5314,7 +5497,8 @@
    "ProfileEditor.tsx"
   ],
   "Show": [
-   "CatalogView.tsx"
+   "CatalogView.tsx",
+   "Modding.tsx"
   ],
   "Show {n} more": [
    "InstallPanel.tsx",
@@ -5349,6 +5533,9 @@
   ],
   "Show the list": [
    "App.tsx"
+  ],
+  "Show the Modding tab": [
+   "SettingsView.tsx"
   ],
   "Show them": [
    "Suggestions.tsx"
@@ -5464,6 +5651,9 @@
   ],
   "Start typing a mod’s name": [
    "Hints.tsx"
+  ],
+  "Started by a script, but not in this mod or the game": [
+   "Modding.tsx"
   ],
   "starts like a pack of {mod}, maybe a new upload or version": [
    "ReviewView.tsx"
@@ -5763,6 +5953,9 @@
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": [
    "Author.tsx"
   ],
+  "The app found nothing in this mod that starts them.": [
+   "Modding.tsx"
+  ],
   "The app had repaired it for 9.0, but it has more faults.": [
    "App.tsx",
    "ProfileEditor.tsx"
@@ -5864,8 +6057,14 @@
   "The game is starting.": [
    "Friends.tsx"
   ],
+  "The game itself.": [
+   "Modding.tsx"
+  ],
   "The game named": [
    "ProfileEditor.tsx"
+  ],
+  "The game picks it by itself (“generate” is on).": [
+   "Modding.tsx"
   ],
   "The game starts once everything is in place.": [
    "Friends.tsx"
@@ -5902,6 +6101,9 @@
   ],
   "The others change more; see their pages.": [
    "PlayView.tsx"
+  ],
+  "The picture file names a folder on somebody’s PC: {folder}": [
+   "Modding.tsx"
   ],
   "The player sees the result and your words in their app. Until you decide, it stays open here.": [
    "ReviewView.tsx"
@@ -6049,6 +6251,9 @@
   "This mod is outdated. {mod} replaces it.": [
    "PlayWith.tsx"
   ],
+  "This pack could not be read: {message}": [
+   "Modding.tsx"
+  ],
   "This page is not in the catalog. Download its file and drop it here.": [
    "AddMods.tsx"
   ],
@@ -6070,8 +6275,20 @@
   "tips": [
    "Author.tsx"
   ],
+  "Title and text are there": [
+   "Modding.tsx"
+  ],
+  "Title, text and choices are there": [
+   "Modding.tsx"
+  ],
+  "Title, text or key…": [
+   "Modding.tsx"
+  ],
   "To be credited as: {name}": [
    "ReviewView.tsx"
+  ],
+  "To check": [
+   "Modding.tsx"
   ],
   "To lock a field against an author's changes, add it to authorLocks in curator/manual.json. To undo a change, close its issue as not planned.": [
    "Author.tsx"
@@ -6081,6 +6298,9 @@
   ],
   "Tools and UI": [
    "Stats.tsx"
+  ],
+  "Tools for people who make mods: see all events of a mod with their pictures, what starts them, what follows and what is missing. They only read packs and never change one.": [
+   "SettingsView.tsx"
   ],
   "Top = loaded last = its files win. Play builds its sizes and choices from this list and your recommendations.": [
    "Author.tsx"
@@ -6114,6 +6334,9 @@
   ],
   "translations, patches, add-ons": [
    "AddMods.tsx"
+  ],
+  "Try it in the game": [
+   "Modding.tsx"
   ],
   "Turn off": [
    "Stats.tsx"
@@ -6378,6 +6601,9 @@
   "What happens in your game, what you checked": [
    "FlagDialog.tsx"
   ],
+  "What happens next": [
+   "Modding.tsx"
+  ],
   "What is counted": [
    "Stats.tsx"
   ],
@@ -6418,6 +6644,9 @@
   ],
   "What should other players know? It shows here within a day, marked “not checked yet”.": [
    "Hints.tsx"
+  ],
+  "What starts it": [
+   "Modding.tsx"
   ],
   "What the app says:": [
    "FlagDialog.tsx"
@@ -6462,6 +6691,9 @@
   ],
   "What's new": [
    "Changelog.tsx"
+  ],
+  "Whatever is chosen": [
+   "Modding.tsx"
   ],
   "When you change the playset, their app takes the change over before they start the game.": [
    "Friends.tsx"
@@ -6517,6 +6749,9 @@
   ],
   "Whole edition": [
    "ProfileEditor.tsx"
+  ],
+  "Whose events do you want to see?": [
+   "Modding.tsx"
   ],
   "why": [
    "Author.tsx"
@@ -6894,7 +7129,8 @@
    "Stats.tsx"
   ],
   "yours": [
-   "Hints.tsx"
+   "Hints.tsx",
+   "Modding.tsx"
   ],
   "Yours": [
    "ProfilesView.tsx",

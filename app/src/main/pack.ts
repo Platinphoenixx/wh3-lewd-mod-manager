@@ -146,9 +146,95 @@ export async function packFacts(paths: string[]): Promise<FactsReport> {
   return report
 }
 
+/** An lz4 frame, as RPFM can store a mod's files (`size`: the unpacked size in front of it). */
+function unpackLz4(src: Buffer, size: number): Buffer {
+  const out = Buffer.allocUnsafe(size)
+  const flags = src[4]
+  let o = 0
+  let i = 7 + (flags & 8 ? 8 : 0) + (flags & 1 ? 4 : 0)
+  for (;;) {
+    let n = src.readUInt32LE(i)
+    i += 4
+    if (!n) break
+    const plain = n & 0x80000000
+    n &= 0x7fffffff
+    const end = i + n
+    if (plain) {
+      o += src.copy(out, o, i, end)
+    } else {
+      while (i < end) {
+        const token = src[i++]
+        let l = token >> 4
+        if (l === 15) for (let b = 255; b === 255; l += b) b = src[i++]
+        src.copy(out, o, i, i + l)
+        o += l
+        i += l
+        if (i >= end) break
+        const back = src.readUInt16LE(i)
+        i += 2
+        let m = token & 15
+        if (m === 15) for (let b = 255; b === 255; m += b) b = src[i++]
+        m += 4
+        if (!back || back > o || o + m > size) throw new Error('damaged lz4 data')
+        for (let k = 0; k < m; k++, o++) out[o] = out[o - back]
+      }
+    }
+    i = end + (flags & 16 ? 4 : 0)
+  }
+  return out.subarray(0, o)
+}
+
+/** A compressed file's content (zstd as the game's own packs, lz4 as some mods); null for anything else. */
+export function unpackData(data: Buffer): Buffer | null {
+  if (data.length < 8) return null
+  const magic = data.readUInt32LE(4)
+  if (magic === 0xfd2fb528) return zstdDecompressSync(data.subarray(4))
+  if (magic !== 0x184d2204) return null
+  try {
+    return unpackLz4(data.subarray(4), data.readUInt32LE(0))
+  } catch {
+    return null
+  }
+}
+
+export interface FileAt { offset: number; size: number; compressed: boolean }
+/** Where the files `want` picks lie in a pack, to read them one by one later (`readAt`). */
+export async function locateFiles(packPath: string, want: (path: string) => boolean): Promise<Map<string, FileAt>> {
+  const fh = await open(packPath, 'r')
+  try {
+    const head = Buffer.alloc(48)
+    await fh.read(head, 0, 48, 0)
+    const total = 28 + (head.readUInt32LE(4) & HAS_EXTENDED_HEADER ? 20 : 0) + head.readUInt32LE(12) + head.readUInt32LE(20)
+    const buf = Buffer.alloc(total)
+    await fh.read(buf, 0, total, 0)
+    const { index, dataStart } = parsePackIndex(buf)
+    const out = new Map<string, FileAt>()
+    let offset = dataStart
+    for (const f of index.files) {
+      if (want(f.path)) out.set(f.path, { offset, size: f.size, compressed: !!f.compressed })
+      offset += f.size
+    }
+    return out
+  } finally {
+    await fh.close()
+  }
+}
+/** One located file, unpacked; with `head`, only its first bytes when it is not compressed. */
+export async function readAt(packPath: string, at: FileAt, head?: number): Promise<Buffer | null> {
+  const fh = await open(packPath, 'r')
+  try {
+    const n = head && !at.compressed ? Math.min(head, at.size) : at.size
+    const data = Buffer.alloc(n)
+    await fh.read(data, 0, n, at.offset)
+    return at.compressed ? unpackData(data) : data
+  } finally {
+    await fh.close()
+  }
+}
+
 /**
  * One file of a pack (path as in the pack, any case and slash), unpacked; null when the pack does not have it or stores
- * it in a way this reader does not know (only zstd, which the game uses, is unpacked).
+ * it in a way this reader does not know (zstd, which the game uses, and lz4 are unpacked).
  */
 export async function readPackFile(packPath: string, filePath: string): Promise<Buffer | null> {
   const want = filePath.replace(/\\/g, '/').toLowerCase()
@@ -166,9 +252,7 @@ export async function readPackFile(packPath: string, filePath: string): Promise<
       if (f.path === want) {
         const data = Buffer.alloc(f.size)
         await fh.read(data, 0, f.size, offset)
-        if (!f.compressed) return data
-        if (data.readUInt32BE(4) !== 0x28b52ffd) return null // not zstd
-        return zstdDecompressSync(data.subarray(4))
+        return f.compressed ? unpackData(data) : data
       }
       offset += f.size
     }
@@ -195,7 +279,7 @@ export async function readPackFiles(packPath: string, want: (path: string) => bo
       if (want(f.path)) {
         const data = Buffer.alloc(f.size)
         await fh.read(data, 0, f.size, offset)
-        out.push({ path: f.path, data: !f.compressed ? data : data.readUInt32BE(4) === 0x28b52ffd ? zstdDecompressSync(data.subarray(4)) : null })
+        out.push({ path: f.path, data: f.compressed ? unpackData(data) : data })
       }
       offset += f.size
     }

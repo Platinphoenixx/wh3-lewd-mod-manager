@@ -3,7 +3,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises'
 import { homedir, release as osRelease } from 'node:os'
 import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
 import { statsOn } from '@shared/stats'
@@ -22,6 +22,7 @@ import type { LocalMatch, LocalScan } from '@shared/localfiles'
 import { scanGame } from './game'
 import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
+import { eventPacks, moddingPicture, readEvents } from './modding'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate, installUpdateNow, startAutoUpdate } from './appUpdate'
@@ -189,6 +190,34 @@ ipcMain.handle('install:backup', async (_e, paths: string[]) => {
 const scanned = async (paths: string[]) => (lastScan ?? (await currentScan())).packs.filter((p) => paths.includes(p.path))
 ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean) => setRepair((await scanned(paths)).filter((p) => p.old), on))
 ipcMain.handle('repair:failed', async (_e, paths: string[]) => repairFailed((await scanned(paths)).filter((p) => p.repaired)))
+// Modding (main/modding.ts): reads packs only – the installed ones and those the modder picked in the dialog.
+const PICKED = 'modding-packs.json' // the last packs opened from a folder
+const pickedPacks = async () => (await readJson<string[]>(PICKED, [])).filter((p) => existsSync(p))
+const readable = async (path: string) => (await pickedPacks()).includes(path) || (lastScan ?? (await currentScan())).packs.some((p) => p.path === path)
+ipcMain.handle('modding:packs', async () => eventPacks(lastScan ?? (await currentScan()), await pickedPacks()))
+ipcMain.handle('modding:pick', async (e) => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, { title: 'Open a pack', properties: ['openFile'], filters: [{ name: 'Packs', extensions: ['pack'] }] })
+  if (r.canceled) return null
+  const path = r.filePaths[0]
+  if (!(lastScan ?? (await currentScan())).packs.some((p) => p.path === path)) await writeJson(PICKED, [path, ...(await pickedPacks()).filter((p) => p !== path)].slice(0, 12))
+  return path
+})
+ipcMain.handle('modding:events', async (_e, path: string, also: string[]) => {
+  if (!(await readable(path))) return { error: 'This pack is not installed any more.' }
+  const scan = lastScan ?? (await currentScan())
+  const known = new Set(scan.packs.map((p) => p.path))
+  return readEvents(path, also.filter((p) => known.has(p)), scan).catch((err) => ({ error: String((err as Error).message ?? err) }))
+})
+ipcMain.handle('modding:stamp', async (_e, path: string) => ((await readable(path)) ? stat(path).then((s) => `${s.size}:${s.mtimeMs}`, () => null) : null))
+const shrink = (data: Buffer, width: number) => {
+  const img = nativeImage.createFromBuffer(data)
+  return img.isEmpty() || img.getSize().width <= width ? null : img.resize({ width, quality: 'good' }).toJPEG(82)
+}
+async function moddingImage(u: URL): Promise<Response> {
+  const width = Math.min(Number(u.searchParams.get('w')) || 0, 2000)
+  const r = await moddingPicture(decodeURIComponent(u.pathname.slice(1)), width, shrink).catch(() => null)
+  return r ? new Response(new Uint8Array(r.data), { headers: { 'content-type': r.type } }) : new Response(null, { status: 404 })
+}
 ipcMain.handle('steam:subscribe', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender))
 // Play with friends: hashes of installed packs only (the last scan's), never of other files.
 ipcMain.handle('packs:hash', async (_e, paths: string[]) => {
@@ -515,6 +544,7 @@ app.whenReady().then(() => {
   protocol.handle('wh3lmm', (req) => {
     const u = new URL(req.url)
     if (u.host === 'game') return gameIcon(u.pathname.slice(1))
+    if (u.host === 'modding') return moddingImage(u)
     return u.host === 'workshop' ? workshopPreview(u.pathname.slice(1)) : new Response(null, { status: 404 })
   })
   // No menu bar (File · Edit · View · Window): copy and paste in text fields work without it.

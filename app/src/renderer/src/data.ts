@@ -40,7 +40,7 @@ export interface AppData {
   /** What openProfile asked for last; the Profiles tab selects it. */
   focus: { profile?: string; preset?: string; at: number } | null
   /** Switches to another tab. */
-  goTab(tab: 'play' | 'profiles' | 'catalog' | 'install' | 'community' | 'settings' | 'review' | 'yours'): void
+  goTab(tab: 'play' | 'profiles' | 'catalog' | 'install' | 'community' | 'settings' | 'review' | 'yours' | 'modding'): void
   /** The mod-author key on this PC and whose it is (Settings → Mod author); null while unknown. */
   author: AuthorStatus | null
   /** A working maintainer token on this PC (Settings → Maintainer): Review tab, and the Exalted look as a preview. */

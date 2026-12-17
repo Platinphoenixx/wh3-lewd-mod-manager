@@ -1,3 +1,4 @@
+import type { EventReport } from './events'
 import type { LocalMatch, LocalScan } from './localfiles'
 import type { Catalog } from '@catalog/schema'
 import type { Contribution, ContributionStatus, NewsSeen, SharedRecord, UserRule } from './community'
@@ -35,6 +36,12 @@ export interface InstalledPack {
   path: string
   size: number
   mtime: number
+}
+
+/** An installed pack that brings dilemmas or incidents (Modding → Events). */
+export type EventPack = Pick<InstalledPack, 'path' | 'file' | 'source' | 'steamId' | 'modId' | 'mtime' | 'size'> & {
+  /** Opened from a folder by the modder, not installed. */
+  picked?: boolean
 }
 
 export interface GameScan {
@@ -106,6 +113,8 @@ export interface Settings {
   autoUpdate?: boolean
   /** Anonymous statistics (shared/stats.ts): on unless false; who turns them off no longer sees what they show. */
   stats?: boolean
+  /** The Modding tab (events of a mod, for modders): on when true; unset = on for authors with a key, off for everyone else. */
+  modding?: boolean
 }
 
 /** The day's anonymous statistics (relay /ping; shared/stats.ts, main/stats.ts). */
@@ -360,6 +369,12 @@ export interface Api {
   backupPacks(paths: string[]): Promise<{ moved: string[]; folder: string }>
   /** Repairs these packs' old table at every start from now on (`on`), or loads them as they are again; the app scans again after it. */
   repairPacks(paths: string[], on: boolean): Promise<void>
+  /** Modding: the installed packs with events; a pack picked from a folder; the events of one (`also`: the mod's other packs). */
+  eventPacks(): Promise<EventPack[]>
+  pickPack(): Promise<string | null>
+  readEvents(path: string, also: string[]): Promise<EventReport | { error: string }>
+  /** Size and date of an opened pack, to read it again once it was saved anew; null when it is gone. */
+  packStamp(path: string): Promise<string | null>
   /** The game stopped on these packs although they were repaired: no more repair for this version of them. */
   repairFailed(paths: string[]): Promise<void>
   /** Subscribes to Workshop items via Steam and waits for their downloads. */

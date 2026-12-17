@@ -233,6 +233,17 @@ community contributions. App UI and catalog texts are English.
     first: a maintainer's Accept (Review tab) marks one checked, Reject (closed as not planned) hides it, 5 reports hide an unchecked
     one, a hint changed after it was accepted is unchecked again, and a game setting hint a maintainer accepted or that 5+ players found
     helpful (80 %+, no report) becomes a `gameSettings` entry (`from: "players"`).
+  - Modding (`renderer/src/Modding.tsx`, `src/shared/events.ts` + `src/main/modding.ts`, tested; mocks/md1–md3): a tab for modders, on with
+    an author key or Settings → Modding (`Settings.modding`). *Events* reads a pack's dilemmas and incidents – the tables it knows
+    (`main/dbtable.ts`: every format mods use, from RPFM's schema), the .loc texts and the scripts – and puts them together
+    (`buildEvents`): texts, choices, what follows each (tables, or a script's answer to `context:dilemma() == "x"` with `choice == n`,
+    read by its indentation), what starts it (an event, a mission, a script with file and line, a list that names it, a name put
+    together with `..`, another table of the pack), what is missing (title, text, picture, placeholder) and keys in
+    `trigger_dilemma` nobody has. "No start" is a list of its own, not a fault: another mod can start an event. `scenes` groups events
+    of one story ("(2/7)" after "(1/7)", the same title, a key that goes on; an incident joins the dilemma that leads to it). Pictures
+    (`wh3lmm://modding/<path>?w=`) come from the mod's packs, packs next to an opened file, the game's ui packs, then any other
+    installed pack. A pack opened from a folder is remembered (userData/modding-packs.json) and read again when it was saved. Packs are never written.
+  - Menu bar (`menuFit` in `App.tsx`): what does not fit goes step by step (`data-fit`), measured, whatever tabs and look a player has.
   - Report a bug (`renderer/src/BugDialog.tsx`, `bugs.ts`, `src/shared/bugreport.ts` tested; mocks/bg1–bg3): *Bug* left of Support in the
     menu bar. The player's words, where to ask back (optional), and what the app adds (`bugDetails`: version and how it runs, system,
     game, language, look, window, where the player was – `placeValue` in `nav.ts` –, the open playset in numbers, the last errors of this

@@ -25,6 +25,19 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.10.0
+
+**WH3 Lewd Mod Manager 0.10.0 – a Modding tab. 18+ only.**
+
+- *Modding tab* for people who make mods (Settings → Modding; on by itself with an author key).
+- *Events*: every dilemma and incident of a mod the way the game shows it, with picture, text and choices, sorted by story.
+- For each event: what starts it, what follows each choice, with the script lines – and the command to try it in the game.
+- *To check* lists missing titles, texts and pictures, placeholders and misspelled event names in scripts.
+- Open a pack you are working on: the app reads it again every time you save it. Packs are only read, never changed.
+
+Bugfixes:
+- With many tabs the bottom menu no longer runs out of the window.
+
 ## Notes for 0.9.1
 
 **WH3 Lewd Mod Manager 0.9.1 – report a bug. 18+ only.**
