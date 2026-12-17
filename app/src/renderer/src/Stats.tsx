@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Settings, StatsLogEntry } from '@shared/api'
 import { brokenDownloads, modPlayers, statsOn } from '@shared/stats'
 import { subjectsOf, voteScore } from '@shared/setups'
+import { templateOf } from '@shared/profile'
 import { catalogNames } from '@shared/authors'
 import { showable } from '@shared/feed'
 import { useData } from './data'
@@ -188,7 +189,7 @@ export function StatsNumbers() {
   }
   // Players who had it running an hour or more without a crash (the highest count of any game version), best first.
   const top = (rec: Record<string, Record<string, number>>) => Object.entries(rec).map(([k, g]) => [k, Math.max(...Object.values(g))] as const).sort((a, b) => b[1] - a[1]).slice(0, 10)
-  const setupName = (id: string) => data.catalog.presets.find((p) => p.id === id)?.name ?? id
+  const setupName = (id: string) => templateOf(data.catalog, id)?.name ?? id
   const columns: { title: string; rows: (readonly [string, number])[]; name(k: string): React.ReactNode }[] = [
     { title: t('Mods'), rows: top(s.played.mods), name: (k) => <a onClick={() => data.openMod(k)}>{data.index.mods.get(k)?.name ?? k}</a> },
     { title: t('Playset sizes'), rows: top(s.played.tiers), name: tierName },

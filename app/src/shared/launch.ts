@@ -84,12 +84,21 @@ export function pickVariants(all: InstalledPack[], groups: Map<string, string[]>
 }
 
 /**
+ * Whole editions of a mod (optional packs of a pick-one group, such as Total Warmaidens III's all-in-one conversion next to
+ * its resource packs) that stay out when the mod is in the list only because others need it: they need its main packs, and
+ * the edition changes the whole game. The player can still choose one (`chosen`).
+ */
+export function editionsLeftOut(mod: Mod | undefined, chosen: Record<string, string> = {}): string[] {
+  return (mod?.packs ?? []).filter((p) => p.optional && p.exclusiveGroup && chosen[p.exclusiveGroup]?.toLowerCase() !== p.file.toLowerCase()).map((p) => p.file)
+}
+
+/**
  * Picks the installed packs for profile entries (already in load order). `packsFor` returns the
  * installed packs of one entry, best match first; entries without any are reported as missing.
  * Of a mod's pick-one variants only one is loaded (see `pickVariants`).
  */
 export function planLaunch(
-  entries: { key: string; name: string; pack?: string; packs?: string[]; exact?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string> }[],
+  entries: { key: string; name: string; pack?: string; packs?: string[]; exact?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string>; leaveOut?: string[] }[],
   packsFor: (key: string) => InstalledPack[]
 ): LaunchPlan {
   const packs: InstalledPack[] = []
@@ -102,7 +111,8 @@ export function planLaunch(
     const exact = named.length ? all.filter((p) => named.includes(p.file.toLowerCase())) : []
     // A pack a mod in the profile needs exactly has to be there itself; another version would stop the game.
     if (e.exact?.some((x) => !all.some((p) => p.file.toLowerCase() === x.toLowerCase()))) { missing.push(e.name); continue }
-    const found = exact.length ? exact : pickVariants(all, e.groups ?? new Map(), e.chosen)
+    const out = new Set(e.leaveOut?.map((p) => p.toLowerCase()))
+    const found = exact.length ? exact : pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), e.groups ?? new Map(), e.chosen)
     if (found.length) packs.push(...found)
     else missing.push(e.name)
   }

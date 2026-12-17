@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import type { CampaignGuide, Preset } from '@catalog/schema'
 import { presetStatus, type PresetEntryStatus } from '@shared/match'
-import type { Profile } from '@shared/profile'
+import { activeProfile, emptyProfile, isLoose, resolveProfile, templateOf, type Profile } from '@shared/profile'
+import { isOwnKey } from '@shared/own'
 import { resolveTarget, useData } from './data'
-import { ModCover } from './ModCover'
+import { ModCover, playsetMods } from './ModCover'
 import { ProfileEditor } from './ProfileEditor'
 import { ImportDialog } from './ImportDialog'
+import { AddCollection } from './ModActions'
 import { MadeBy, worksOf } from './Creators'
 import { ManagedBy } from './Author'
 import { presetForProfile } from '@shared/authors'
@@ -66,10 +68,10 @@ function PresetDetail({ preset }: { preset: Preset }) {
         {covers.map((m) => <ModCover key={m.id} mods={[m]} onClick={() => data.openMod(m.id)} />)}
       </div>
       <h2>{preset.name}</h2>
-      <p className="small muted">{originNote(preset.origin ?? 'tested')}</p>
+      <p className="small muted">{preset.kind === 'collection' ? t('A few mods that belong together, shared by a player. Add them to a playset, or start one with them.') : originNote(preset.origin ?? 'tested')}</p>
       <div className="badges">
-        <span className={`badge origin-${preset.origin}`}>{originTitle(preset.origin ?? 'tested')}</span>
-        <span className={`badge phase-${preset.phase}`}>{preset.phase === 'any' ? t('whole campaign') : preset.phase === 'early' ? t('early game') : t('late game')}</span>
+        <span className={`badge origin-${preset.origin}`}>{preset.kind === 'collection' ? t('Small collection') : originTitle(preset.origin ?? 'tested')}</span>
+        {preset.kind !== 'collection' && <span className={`badge phase-${preset.phase}`}>{preset.phase === 'any' ? t('whole campaign') : preset.phase === 'early' ? t('early game') : t('late game')}</span>}
         <span className="badge">{tn(preset.entries.length, '{n} mod', '{n} mods')}</span>
         {guide?.campaigns?.map((c) => <span key={c} className="badge">{c}</span>)}
       </div>
@@ -114,7 +116,7 @@ function PresetDetail({ preset }: { preset: Preset }) {
           </tbody>
         </table>
         <p className="small muted">
-          {t('Source: {author}, {file}', { author: preset.source.author ?? '', file: preset.source.file ?? '' })}
+          {t('Source: {name}', { name: [preset.source.author, preset.source.file].filter(Boolean).join(', ') })}
         </p>
         {preset.managedBy?.length ? <p><ManagedBy preset={preset} /></p> : null}
       </section>
@@ -138,11 +140,8 @@ const originNote = (o: Preset['origin']): string => ({
   vanilla: t('This lord needs no mod. The editor suggests looks and add-ons that fit.')
 })[o]
 
-function presetCover(data: ReturnType<typeof useData>, p: Preset) {
-  // Cover mods first, then the preset's own entries, so every template gets a picture.
-  const ids = [...(p.coverMods ?? []), ...p.entries.flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : []))]
-  return [...new Set(ids)].map((id) => data.index.mods.get(id)).filter((m) => !!m)
-}
+/** Cover mods first, then the preset's own entries, so every template gets a picture; a playset of no character shows its mods. */
+const presetCover = (data: ReturnType<typeof useData>, p: Preset, profile?: Profile) => playsetMods(data.index.mods, p, profile)
 
 /** The last openProfile request the Profiles tab followed (data.focus.at). */
 let focusSeen = 0
@@ -232,7 +231,14 @@ export function ProfilesView() {
 
   const create = (preset: Preset) => {
     const now = new Date().toISOString()
-    const p: Profile = { id: crypto.randomUUID(), name: `My ${preset.name}`, presetId: preset.id, extras: [], removed: [], createdAt: now, updatedAt: now }
+    const p: Profile = { id: crypto.randomUUID(), name: preset.kind === 'collection' ? preset.name : `My ${preset.name}`, presetId: preset.id, extras: [], removed: [], createdAt: now, updatedAt: now }
+    void window.api.saveProfile(p).then(setProfiles)
+    if (preset.kind === 'collection') void window.api.sendUse(preset.id)
+    setSelected({ kind: 'profile', id: p.id })
+  }
+
+  const createEmpty = () => {
+    const p = emptyProfile(t('New playset'), profiles.map((x) => x.name))
     void window.api.saveProfile(p).then(setProfiles)
     setSelected({ kind: 'profile', id: p.id })
   }
@@ -245,10 +251,10 @@ export function ProfilesView() {
   const profile = selected?.kind === 'profile' ? profiles.find((p) => p.id === selected.id) : undefined
   const preset =
     selected?.kind === 'preset'
-      ? data.catalog.presets.find((p) => p.id === selected.id)
+      ? templateOf(data.catalog, selected.id)
       : profile && (() => {
         // A profile plays its playset as it was before a change of its makers it has not taken over yet.
-        const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+        const base = templateOf(data.catalog, profile.presetId)
         return base && presetForProfile(base, profile).preset
       })()
 
@@ -265,6 +271,10 @@ export function ProfilesView() {
       <aside className="roster">
         <div className="roster-head">
           <h2>{t('Playsets')}</h2>
+          <div className="roster-new">
+            <button className="btn" title={t('A playset with nothing in it, for the mods you pick')} onClick={createEmpty}>+ {t('Empty playset')}</button>
+            <button className="btn ghost" title={t('Import a list from another launcher')} onClick={() => setImporting(true)}>{t('Import a list')}</button>
+          </div>
         </div>
         <div className="roster-list">
           <div className="roster-group kicker roster-group-row">
@@ -280,22 +290,30 @@ export function ProfilesView() {
           {sortBy === 'own' && profiles.length > 1 && <p className="roster-note">{t('Drag a playset to move it.')}</p>}
           {profiles.length === 0 && <p className="roster-note">{t('None yet. Start one on the start page, or take a ready-made one below.')}</p>}
           {sorted.map((pr) => {
-            const base = data.catalog.presets.find((x) => x.id === pr.presetId)
+            const base = templateOf(data.catalog, pr.presetId)
+            // A playset of no character has no "extras": all its mods are the player's.
+            const count = base && isLoose(base) ? resolveProfile(data.catalog, data.index, base, activeProfile(pr)).entries.length + activeProfile(pr).extras.filter(isOwnKey).length : null
             const when = sortBy === 'used' ? usedLabel(used[pr.id] ?? pr.updatedAt) : ''
-            return item(pr.id, selected?.kind === 'profile' && selected.id === pr.id, base ? presetCover(data, base) : [], pr.name,
-              [tn(pr.extras.length, '{n} extra', '{n} extras'), when].filter(Boolean).join(' · '), () => setSelected({ kind: 'profile', id: pr.id }), { id: pr.id })
+            return item(pr.id, selected?.kind === 'profile' && selected.id === pr.id, base ? presetCover(data, base, pr) : [], pr.name,
+              [count === null ? tn(pr.extras.length, '{n} extra', '{n} extras') : count ? tn(count, '{n} mod', '{n} mods') : t('empty'), when].filter(Boolean).join(' · '), () => setSelected({ kind: 'profile', id: pr.id }), { id: pr.id })
           })}
           {(['tested', 'guide', 'derived', 'community', 'vanilla'] as const).map((origin) => {
             const list = data.catalog.presets.filter((x) => (x.origin ?? 'tested') === origin)
             if (!list.length) return null
+            // The small collections stand above the long list of the game's own lords.
             return (
               <div key={origin}>
+                {origin === 'vanilla' && !!data.catalog.collections?.length && (
+                  <>
+                    <div className="roster-group kicker">{t('Small collections')}</div>
+                    {data.catalog.collections.map((x) => item(x.id, selected?.kind === 'preset' && selected.id === x.id, presetCover(data, x), x.name, [tn(x.entries.length, '{n} mod', '{n} mods'), sharedBy(data.catalog, x) ? t('by {name}', { name: sharedBy(data.catalog, x)! }) : ''].filter(Boolean).join(' · '), () => setSelected({ kind: 'preset', id: x.id })))}
+                  </>
+                )}
                 <div className="roster-group kicker">{originTitle(origin)}</div>
                 {list.map((x) => { const by = sharedBy(data.catalog, x); return item(x.id, selected?.kind === 'preset' && selected.id === x.id, presetCover(data, x), x.name, [tn(x.entries.length, '{n} mod', '{n} mods'), by ? t('by {name}', { name: by }) : ''].filter(Boolean).join(' · '), () => setSelected({ kind: 'preset', id: x.id })) })}
               </div>
             )
           })}
-          <div className="roster-foot"><a onClick={() => setImporting(true)}>{t('Import a list from another launcher')}</a></div>
         </div>
         {importing && (
           <ImportDialog
@@ -309,13 +327,22 @@ export function ProfilesView() {
         )}
       </aside>
       <div className="content playset-main">
-        {profile && preset && <ProfileEditor key={profile.id} profile={profile} preset={preset} cover={presetCover(data, preset)} onChange={save} onDelete={() => remove(profile.id)} />}
+        {profile && preset && <ProfileEditor key={profile.id} profile={profile} preset={preset} cover={presetCover(data, preset, profile)} onChange={save} onDelete={() => remove(profile.id)} />}
         {profile && !preset && <p className="callout warn">{t("This playset's template is no longer in the catalog.")}</p>}
         {selected?.kind === 'preset' && preset && (
           <>
             <div className="use-list">
-              <button className="primary" onClick={() => create(preset)}>{t('Use this list')}</button>
-              <span className="small muted">{t('Makes your own copy to change, install and play.')}</span>
+              {preset.kind === 'collection' ? (
+                <>
+                  <AddCollection key={preset.id} collection={preset} />
+                  <button onClick={() => create(preset)}>{t('New playset with it')}</button>
+                </>
+              ) : (
+                <>
+                  <button className="primary" onClick={() => create(preset)}>{t('Use this list')}</button>
+                  <span className="small muted">{t('Makes your own copy to change, install and play.')}</span>
+                </>
+              )}
             </div>
             <PresetDetail preset={preset} />
           </>

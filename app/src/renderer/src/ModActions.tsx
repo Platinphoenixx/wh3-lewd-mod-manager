@@ -3,13 +3,13 @@ import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
 import { installSourceFor } from '@shared/install'
-import { resolveProfile, type Profile, type ResolvedEntry } from '@shared/profile'
+import { collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
 import { presetForProfile } from '@shared/authors'
 import { useData } from './data'
 import { InstallPanel } from './InstallPanel'
 import { openPlace } from './nav'
 import { useEscape } from './escape'
-import { t } from './i18n'
+import { t, tn } from './i18n'
 
 /** Where the mod itself comes from, as its button says it. */
 function sourceOf(mod: Mod): { label: string; where: string } {
@@ -108,7 +108,7 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
     return () => window.removeEventListener('click', close)
   }, [open])
   const fits = useMemo(() => (profiles ?? []).flatMap((p) => {
-    const base = data.catalog.presets.find((x) => x.id === p.presetId)
+    const base = templateOf(data.catalog, p.presetId)
     const preset = base && presetForProfile(base, p).preset
     return preset ? [{ p, fit: fitInProfile(data.catalog, data.index, preset, p, key) }] : []
   }), [profiles, data.catalog, data.index, key])
@@ -121,6 +121,14 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
       kind: 'done', text: t('{mod} is in “{playset}”.', { mod: mod.name, playset: p.name }),
       actions: [{ label: t('Install what is missing'), run: () => data.openProfile({ profile: p.id }, 'install') }]
     })
+  }
+
+  // A playset of its own for this mod and what it needs: no character, nothing else in it.
+  const inNew = async () => {
+    const p = emptyProfile(mod.name.slice(0, 80), (profiles ?? []).map((x) => x.name))
+    await window.api.saveProfile({ ...p, extras: [key] })
+    setOpen(false)
+    data.openProfile({ profile: p.id }, 'choices')
   }
 
   return (
@@ -145,7 +153,61 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
           ))}
           <div className="add-profile-row">
             <a onClick={() => { setOpen(false); openPlace({ mod: null, tab: 'play', 'play.withMod': mod.id }) }}>{t('New playset with this mod…')}</a>
+            {(!mod.stopsGame || mod.repair) && <a onClick={() => void inNew()}>{t('New empty playset with it')}</a>}
           </div>
+        </div>
+      )}
+    </span>
+  )
+}
+
+/** "Add to playset ▾" for a small collection: the player's playsets with how many of its mods are new there and what it would clash with. */
+export function AddCollection({ collection }: { collection: Preset }) {
+  const data = useData()
+  const [open, setOpen] = useState(false)
+  const [profiles, setProfiles] = useState<Profile[] | null>(null)
+  useEffect(() => {
+    if (!open) return
+    window.api.listProfiles().then((l) => setProfiles(l.filter((p) => !p.friend).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))), () => setProfiles([]))
+    const close = () => setOpen(false)
+    window.addEventListener('click', close)
+    return () => window.removeEventListener('click', close)
+  }, [open])
+  const rows = useMemo(() => (profiles ?? []).flatMap((p) => {
+    const base = templateOf(data.catalog, p.presetId)
+    const preset = base && presetForProfile(base, p).preset
+    return preset ? [{ p, preset, fit: collectionFit(data.catalog, data.index, preset, p, collection) }] : []
+  }), [profiles, data.catalog, data.index, collection])
+  const add = async (p: Profile, preset: Preset) => {
+    await window.api.saveProfile(withCollection(data.index, preset, p, collection))
+    void window.api.sendUse(collection.id)
+    setOpen(false)
+    data.notify({
+      kind: 'done', text: t('{mod} is in “{playset}”.', { mod: collection.name, playset: p.name }),
+      actions: [{ label: t('Open playset'), run: () => data.openProfile({ profile: p.id }, 'install') }]
+    })
+  }
+  return (
+    <span className={`add-profile ${open ? 'open' : ''}`}>
+      <button className="primary" onClick={(e) => { e.stopPropagation(); setOpen(!open) }}>{t('Add to playset')} ▾</button>
+      {open && (
+        <div className="add-profile-pop" onClick={(e) => e.stopPropagation()}>
+          <div className="small muted add-profile-head">{t('Add {mod} to', { mod: collection.name })}</div>
+          {profiles === null && <div className="small muted add-profile-row">{t('Loading…')}</div>}
+          {profiles?.length === 0 && <div className="small muted add-profile-row">{t('No playsets yet.')}</div>}
+          {rows.map(({ p, preset, fit }) => (
+            <div key={p.id} className="add-profile-row">
+              <div className="add-profile-name">
+                <div>{p.name}</div>
+                <div className={`small ${fit.conflicts.length ? 'danger' : fit.adds ? 'muted' : 'ok-text'}`}>
+                  {fit.conflicts.length ? t('conflicts with {names}', { names: fit.conflicts.join(', ') })
+                    : !fit.adds ? `✓ ${t('has all of it')}`
+                    : fit.has ? t('{n} new, {m} already in it', { n: fit.adds, m: fit.has }) : tn(fit.adds, '{n} mod', '{n} mods')}
+                </div>
+              </div>
+              {fit.adds > 0 && <button onClick={() => void add(p, preset)}>{fit.conflicts.length ? t('Add anyway') : t('Add')}</button>}
+            </div>
+          ))}
         </div>
       )}
     </span>

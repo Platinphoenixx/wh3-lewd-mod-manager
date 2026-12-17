@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest'
 import type { InstalledPack } from './api'
 import type { Mod } from '@catalog/schema'
-import { buildModList, pickVariants, planLaunch, variantLabels } from './launch'
+import { buildModList, editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from './launch'
 
 const ws = (file: string, id: string): InstalledPack => ({ file, source: 'workshop', steamId: id, path: `E:\\Steam\\workshop\\content\\1142710\\${id}\\${file}`, size: 1, mtime: 0 })
 const data = (file: string): InstalledPack => ({ file, source: 'data', path: `E:\\Game\\data\\${file}`, size: 1, mtime: 0 })
+
+describe('whole editions of a mod', () => {
+  const mod = { id: 'tw3', packs: [
+    { file: '@reskin1.pack', from: 'download' }, { file: 'lod.pack', from: 'download', optional: true },
+    { file: '@all.pack', from: 'download', optional: true, exclusiveGroup: 'edition' }, { file: '@original.pack', from: 'download', optional: true, exclusiveGroup: 'edition' }
+  ] } as unknown as Mod
+  const have = mod.packs.map((p) => ({ file: p.file, source: 'data', path: `/data/${p.file}`, size: 1, mtime: 1 })) as InstalledPack[]
+  const plan = (chosen?: Record<string, string>, leave = true) => planLaunch([{ key: 'mod:tw3', name: 'TW3', groups: variantGroups(mod), chosen, leaveOut: leave ? editionsLeftOut(mod, chosen) : undefined }], () => have).packs.map((p) => p.file)
+  it('stay out when the mod only comes along, unless the player chose one', () => {
+    expect(plan()).toEqual(['@reskin1.pack', 'lod.pack'])
+    expect(plan({ edition: '@original.pack' })).toEqual(['@reskin1.pack', 'lod.pack', '@original.pack'])
+  })
+  it('load as before when the player added the mod itself', () => {
+    expect(plan(undefined, false)).toEqual(['@reskin1.pack', 'lod.pack', '@all.pack'])
+  })
+})
 
 describe('buildModList', () => {
   it('lists workshop folders, then packs in priority order', () => {

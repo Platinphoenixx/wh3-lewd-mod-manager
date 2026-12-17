@@ -2,7 +2,7 @@ import type { InstalledPack } from './api'
 import type { Catalog } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { importPlan, type ImportedMod } from './importlist'
-import type { Profile } from './profile'
+import { EMPTY_ID, type Profile } from './profile'
 import { say } from './text'
 
 /**
@@ -235,9 +235,9 @@ export function normFriendCode(v: string): string | null {
  * The profile for a friend's playset: their list as an imported one (its order and exact packs, nothing pulled in), linked to
  * the code. `keep` is the profile it replaces when the host changed the list: its id, its last start and the player's name stay.
  */
-export function friendProfile(catalog: Catalog, index: CatalogIndex, s: Pick<FriendPlayset, 'code' | 'host' | 'name' | 'rev' | 'list'>, me: string, id: string, keep?: Profile, at = new Date().toISOString()): Profile {
+export function friendProfile(catalog: Catalog, index: CatalogIndex, s: Pick<FriendPlayset, 'code' | 'host' | 'name' | 'rev' | 'list' | 'template'>, me: string, id: string, keep?: Profile, at = new Date().toISOString()): Profile {
   const host = s.host || say('your friend')
-  const plan = importPlan(catalog, index, { label: say("{host}'s playset", { host }), mods: importedMods(s.list) }, at)
+  const plan = importPlan(catalog, index, { label: say("{host}'s playset", { host }), mods: importedMods(s.list) }, at, s.template === EMPTY_ID)
   return {
     id,
     name: s.name,

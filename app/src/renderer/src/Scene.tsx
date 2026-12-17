@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import type { Mod } from '@catalog/schema'
-import type { Profile } from '@shared/profile'
+import { templateOf, type Profile } from '@shared/profile'
 import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
 import { catalogNames, normName } from '@shared/authors'
@@ -96,7 +96,7 @@ export function useFeedContext(): FeedContext {
     const characters = new Set<string>()
     const factions = new Set<string>()
     for (const p of profiles) {
-      const preset = data.catalog.presets.find((x) => x.id === p.presetId)
+      const preset = templateOf(data.catalog, p.presetId)
       const removed = new Set(p.removed)
       for (const e of preset?.entries ?? []) if (e.target && 'mod' in e.target && !removed.has(`mod:${e.target.mod}`)) playsetMods.add(e.target.mod)
       for (const k of p.extras) if (k.startsWith('mod:')) playsetMods.add(k.slice(4))

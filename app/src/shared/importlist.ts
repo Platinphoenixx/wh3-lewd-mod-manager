@@ -1,6 +1,6 @@
 import type { Catalog } from '@catalog/schema'
 import { targetFor, targetKey, type CatalogIndex } from './match'
-import { baseKeys } from './profile'
+import { baseKeys, EMPTY_ID, EMPTY_PRESET } from './profile'
 import { isOwnKey } from './own'
 import { characterNames } from './setups'
 
@@ -113,7 +113,7 @@ export function keyForImported(index: CatalogIndex, m: ImportedMod): string {
  * Everything of a profile that an imported list decides: the closest template with the list's mods, and the list as it was
  * played (its load order, its exact packs; own mods are pinned to their place in it).
  */
-export function importPlan(catalog: Catalog, index: CatalogIndex, source: { label: string; mods: ImportedMod[] }, at = new Date().toISOString()) {
+export function importPlan(catalog: Catalog, index: CatalogIndex, source: { label: string; mods: ImportedMod[] }, at = new Date().toISOString(), loose = false) {
   const order: string[] = []
   const packs: Record<string, string[]> = {}
   for (const m of source.mods) {
@@ -123,7 +123,9 @@ export function importPlan(catalog: Catalog, index: CatalogIndex, source: { labe
   }
   const pins: Record<string, string | null> = {}
   order.forEach((k, i) => { if (isOwnKey(k)) pins[k] = order[i + 1] ?? null })
-  return { ...profileFromImport(catalog, index, source.mods), pins, imported: { source: source.label, at, order, packs } }
+  // A list its owner started empty builds on nothing here either, rather than on the template it happens to be closest to.
+  const onto = loose ? { presetId: EMPTY_ID, extras: order, removed: [] } : profileFromImport(catalog, index, source.mods)
+  return { ...onto, pins, imported: { source: source.label, at, order, packs } }
 }
 
 /**
@@ -136,14 +138,16 @@ export function importPlan(catalog: Catalog, index: CatalogIndex, source: { labe
 export function profileFromImport(catalog: Catalog, index: CatalogIndex, mods: ImportedMod[]): { presetId: string; extras: string[]; removed: string[]; playAs?: string[] } {
   const keys = [...new Set(mods.map((m) => keyForImported(index, m)))]
   const wanted = new Set(keys)
-  let best = catalog.presets[0]
-  let bestScore = -1
+  let best = EMPTY_PRESET // a list that shares no mod with any template builds on nothing
+  let bestScore = 0
   for (const p of catalog.presets) {
     const base = new Set(baseKeys(p))
     const shared = [...base].filter((k) => wanted.has(k)).length
     const score = shared / (base.size + wanted.size - shared || 1)
     if (score > bestScore) [best, bestScore] = [p, score]
   }
+  // A handful of mods that are in many lists says nothing about whose campaign it is (a small list made by hand).
+  if (bestScore < 0.1) best = EMPTY_PRESET
   const base = baseKeys(best)
   const extras = keys.filter((k) => !base.includes(k))
   const canon = characterNames(catalog)

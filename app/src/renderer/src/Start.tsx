@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
-import { resolveProfile, type Profile } from '@shared/profile'
+import { resolveProfile, templateOf, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
 import { byMaker, communityOf, rankPlaysets, ranOf, sharedBy, type Subject } from '@shared/setups'
 import { useData } from './data'
@@ -11,7 +11,7 @@ import { useDbStop, useLastStart } from './dbstopStore'
 import { featured } from '@shared/feed'
 import { FeaturedBanner } from './Scene'
 import { statsOn } from '@shared/stats'
-import { bigImages } from './ModCover'
+import { bigImages, playsetMods } from './ModCover'
 import { ImportDialog } from './ImportDialog'
 import { JoinDialog } from './Friends'
 import { OtherApps } from './OtherApps'
@@ -258,7 +258,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
               const s = subjects.find((x) => x.presets.some((y) => y.id === p.presetId))
               return (
                 <div key={p.id} className="start-row" onClick={() => data.openProfile({ profile: p.id }, 'order')}>
-                  <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
+                  <Pic urls={s ? subjectPictures(data, s) : ownPictures(data, p)} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
                   <div className="tx"><b>{p.name}</b><small>{used[p.id] ? usedLabel(used[p.id]) : tn(p.extras.length, '{n} extra', '{n} extras')}</small></div>
                   <span className="go">›</span>
                 </div>
@@ -311,6 +311,12 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   )
 }
 
+/** A playset of no character shows its own mods' pictures. */
+function ownPictures(data: ReturnType<typeof useData>, profile: Profile): string[] {
+  const preset = templateOf(data.catalog, profile.presetId)
+  return preset ? bigImages(playsetMods(data.index.mods, preset, profile)) : []
+}
+
 /**
  * The playset played last, with what one wants to know before playing: whether everything is installed, mods that got
  * a new version and the makers' changes since it was last played, how its last start went and whether the game had a
@@ -318,7 +324,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
  */
 function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects: Subject[]; used?: string }) {
   const data = useData()
-  const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+  const base = templateOf(data.catalog, profile.presetId)
   const preset = base && presetForProfile(base, profile).preset
   const pending = base ? presetForProfile(base, profile).pending : []
   const s = subjects.find((x) => x.presets.some((y) => y.id === profile.presetId))
@@ -353,7 +359,8 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   const openIt = (step: 'order' | 'install') => () => data.openProfile({ profile: profile.id }, step)
   const news = (status?.fresh.length ?? 0) + (pending.length ? 1 : 0)
   const lines: { icon: string; text: string; tone?: 'ok' | 'warn'; go?: () => void; title?: string }[] = [
-    status?.missing
+    status?.n === 0 ? { icon: '–', text: t('Nothing in it yet') }
+      : status?.missing
       ? { icon: '!', text: tn(status.missing, '{n} mod to install', '{n} mods to install'), tone: 'warn', go: openIt('install') }
       : { icon: '✓', text: t('Everything installed'), tone: 'ok' },
     news
@@ -374,7 +381,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   ]
   return (
     <div className="cont-card side-cont">
-      <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
+      <Pic urls={s ? subjectPictures(data, s) : ownPictures(data, profile)} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
       <div className="tx">
         <div className="kicker">{t('Continue')}</div>
         <h2 className="fd">{profile.name}</h2>
@@ -389,7 +396,9 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
         ))}
       </ul>
       <div className="acts">
-        {status?.missing ? (
+        {status?.n === 0 ? (
+          <button className="btn primary big" onClick={() => data.openProfile({ profile: profile.id }, 'choices')}>{t('Add mods')}</button>
+        ) : status?.missing ? (
           <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
         ) : (
           <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>

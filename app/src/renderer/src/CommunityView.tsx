@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import { CONTRIBUTION_LABEL, type Contribution, type ContributionStatus, type SharedRecord } from '@shared/community'
-import { nameOf } from '@shared/profile'
+import { nameOf, templateOf } from '@shared/profile'
+import { bigImages, playsetMods } from './ModCover'
 import { useData } from './data'
 import { statsOn } from '@shared/stats'
 import { CatalogNumbers, CommunityNumbers, HistoryNumbers, StatsNumbers } from './Stats'
@@ -21,7 +22,7 @@ const RULE_TEXT: Record<string, string> = {
 const REASON: Record<string, string> = { start: 'it did not start', campaign: 'a crash in the campaign', content: 'content missing or broken', other: 'something else' }
 
 export type ActivityAt = 'setups' | 'sent' | 'rules' | 'numbers'
-type View = 'foryou' | 'featured' | 'new' | 'updated' | 'favourites' | 'playsets' | 'contributions' | ActivityAt
+type View = 'foryou' | 'featured' | 'new' | 'updated' | 'favourites' | 'playsets' | 'collections' | 'contributions' | ActivityAt
 
 /**
  * Community (mocks/cn1–cn3): the scene's showcase – featured mods, what is new and updated, what players recommend,
@@ -47,7 +48,8 @@ export function CommunityView() {
     favourites: favourites(data.catalog, ctx.statsOn),
     forYou: forYou(data.catalog, ctx),
     fromSubs: fromSubscriptions(data.catalog, subs, day),
-    playsets: rankPlaysets(data.catalog.presets.filter((p) => p.origin === 'community'), ranOf(data.catalog))
+    playsets: rankPlaysets(data.catalog.presets.filter((p) => p.origin === 'community'), ranOf(data.catalog)),
+    collections: rankPlaysets(data.catalog.collections ?? [], ranOf(data.catalog))
   }), [data.catalog, day, ctx, subs])
   const featuredIds = new Set(lists.featured.map((m) => m.id))
   // What fits the player first (a reason of their own), then the rest of the feed, so the row is never empty.
@@ -63,6 +65,7 @@ export function CommunityView() {
     { id: 'updated', title: t('Updated'), n: lists.updated.length },
     { id: 'favourites', title: t('Favourites') },
     { id: 'playsets', title: t('Full Playsets'), n: lists.playsets.length },
+    { id: 'collections', title: t('Collections'), n: lists.collections.length },
     { id: 'contributions', title: t('Your contributions') },
     { id: 'numbers', title: t('Statistics') }
   ]
@@ -126,6 +129,7 @@ export function CommunityView() {
         {view === 'updated' && <><h2 className="fd feed-title">{t('Updated')}</h2><p className="muted feed-lead">{t('Changed in the last 30 days, newest first.')}</p>{grid(lists.updated, 'updated')}</>}
         {view === 'favourites' && <><h2 className="fd feed-title">{t('Favourites')}</h2><p className="muted feed-lead">{t('What players recommend (♥), with what they had running for an hour or more when they share statistics.')}</p>{lists.favourites.length ? grid(lists.favourites) : <p className="muted">{t('Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.')}</p>}</>}
         {view === 'playsets' && <><Activity show={['setups']} /><Playsets presets={lists.playsets} /></>}
+        {view === 'collections' && <><Activity show={['setups']} collections /><Collections list={lists.collections} /></>}
         {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><HistoryNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
         {view === 'contributions' && <Activity show={['sent', 'rules']} />}
       </div>
@@ -173,7 +177,39 @@ function Playsets({ presets }: { presets: Preset[] }) {
   )
 }
 
-function Activity({ show }: { show: ActivityAt[] }) {
+/** Small collections players shared: a few mods that belong together, added to any playset in one go. A click shows the list. */
+function Collections({ list }: { list: Preset[] }) {
+  const data = useData()
+  const open = (p: Preset) => openPlace({ tab: 'profiles', 'profiles.selected': { kind: 'preset', id: p.id } })
+  return (
+    <>
+      <h2 className="fd feed-title">{t('Collections')}</h2>
+      <p className="muted feed-lead">{t('A few mods that belong together: a campaign with its translation and patches, looks that match. Add one to any playset.')} <a onClick={() => data.goTab('profiles')}>{t('Share one from a playset of yours')} ›</a></p>
+      {!list.length && <p className="muted">{t('None yet. Start an empty playset, add the mods that belong together and press Share.')}</p>}
+      <div className="feed-grid collections">
+        {list.map((p) => {
+          const by = sharedBy(data.catalog, p)
+          const names = [...new Set(p.entries.map((e) => (e.target && 'mod' in e.target ? data.index.mods.get(e.target.mod)?.name ?? e.pack : e.pack)))]
+          return (
+            <div key={p.id} className="feed-card" onClick={() => open(p)} title={names.join('\n')}>
+              <div className="pic"><Pic urls={bigImages(playsetMods(data.index.mods, p))} letter={p.name.slice(0, 1)} /></div>
+              <div className="tx">
+                {byMaker(p) && <div className="kicker">{t('By its maker ✦')}</div>}
+                <b>{p.name}</b>
+                <small>{[by ? t('by {name}', { name: by }) : '', tn(names.length, '{n} mod', '{n} mods')].filter(Boolean).join(' · ')}</small>
+                <p className="notes">{p.description ?? names.slice(0, 4).join(', ')}</p>
+              </div>
+              <div className="foot"><span>{p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : t('new')}</span><span>{p.community?.reviewed === false ? t('not reviewed yet') : p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''}</span></div>
+            </div>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+/** `collections`: of what the player shared, the small collections instead of the setups. */
+function Activity({ show, collections }: { show: ActivityAt[]; collections?: boolean }) {
   const data = useData()
   const [sent, setSent] = useState<Contribution[]>([])
   const [shared, setShared] = useState<SharedRecord[]>([])
@@ -194,6 +230,7 @@ function Activity({ show }: { show: ActivityAt[] }) {
       setFlagged([...all].map(([rule, at]) => ({ rule, at })))
     }, () => {})
   }, [])
+  const mineHere = (s: SharedRecord) => (s.kind === 'collection') === !!collections
   const statusText = (c: Contribution) => {
     const st = c.url ? statuses[c.url] : undefined
     if (!st) return c.sentAs === 'relay' ? t('sent') : c.sentAs === 'issue' ? t('GitHub issue') : t('copied')
@@ -212,13 +249,13 @@ function Activity({ show }: { show: ActivityAt[] }) {
 
   return (
     <div className="activity">
-        {show.includes('setups') && shared.length > 0 && (
+        {show.includes('setups') && shared.some(mineHere) && (
           <section id="your-setups" className="shared-by-you">
             <h2 className="fd feed-title">{t('Shared by you')}</h2>
             <p className="muted feed-lead">{t('What players say about the lists you shared. Nobody sees who voted.')}</p>
             {(
-              [...shared].reverse().map((sr) => {
-                const pr = data.catalog.presets.find((x) => x.id === `community-${sr.id}`)
+              shared.filter(mineHere).reverse().map((sr) => {
+                const pr = templateOf(data.catalog, `community-${sr.id}`)
                 const v = pr?.votes
                 return (
                   <div key={sr.id} className="issue">
@@ -287,7 +324,7 @@ function sharedState(s: SharedRecord, p?: Preset): string {
   const days = (Date.now() - Date.parse(s.at)) / 86400000
   return [
     t('Shared {date}', { date: s.at.slice(0, 10) }),
-    p ? t('shown on the start page') : days < 3 ? t('shows up on the start page within a day') : t('not shown (taken out by a maintainer, or the daily update has not run)'),
+    p ? (s.kind === 'collection' ? t('shown here') : t('shown on the start page')) : days < 3 ? (s.kind === 'collection' ? t('shows up here within a day') : t('shows up on the start page within a day')) : t('not shown (taken out by a maintainer, or the daily update has not run)'),
     p?.community?.reviewed === false ? t('not reviewed yet') : '',
     p?.community?.corrected ? t('a maintainer corrected its name or character') : ''
   ].filter(Boolean).join(' · ')
@@ -340,7 +377,7 @@ function EditSetupDialog({ setup, onClose, onSaved }: { setup: SharedRecord; onC
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal share" onClick={(e) => e.stopPropagation()}>
         <button className="close" onClick={onClose}>×</button>
-        <h2>{t('Edit your shared setup')}</h2>
+        <h2>{setup.kind === 'collection' ? t('Edit your collection') : t('Edit your shared setup')}</h2>
         {done ? (
           <>
             <p>{done}</p>
@@ -353,7 +390,7 @@ function EditSetupDialog({ setup, onClose, onSaved }: { setup: SharedRecord; onC
             <label>{t('Your name')}<input value={shownAs} maxLength={40} placeholder={t('e.g. your Discord or LoversLab name')} onChange={(e) => setShownAs(e.target.value)} />
               <span className="small muted">{t('Shown as “by …” with the playset. Leave it empty to share anonymously.')}</span>
             </label>
-            <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>
+            {setup.kind !== 'collection' && <label>{t('How far did you play?')}<input value={far} maxLength={120} placeholder={t('e.g. turn 160, corruption stage 7')} onChange={(e) => setFar(e.target.value)} /></label>}
             <label>{t('Notes for players')}<textarea rows={4} value={notes} maxLength={1000} placeholder={t('What it is good for, what you changed and why (no links)')} onChange={(e) => setNotes(e.target.value)} /></label>
             <div className="form-actions">
               <button className="primary" disabled={!name.trim() || busy} onClick={() => void save()}>{busy ? t('Saving…') : t('Save')}</button>

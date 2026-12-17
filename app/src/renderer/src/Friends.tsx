@@ -5,7 +5,7 @@ import {
   compareCopies, friendCandidates, friendProfile, friendStatus, listChanges, normFriendCode,
   type CopyCheck, type FriendEntry, type FriendMember, type FriendPlayset, type ListChange
 } from '@shared/friends'
-import type { Profile } from '@shared/profile'
+import { templateOf, type Profile } from '@shared/profile'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { BigArt } from './ModCover'
@@ -328,7 +328,7 @@ export function JoinDialog({ onClose, onCreate }: { onClose(): void; onCreate(p:
     }
     return n
   }, [checks, data.index])
-  const template = found?.template ? data.catalog.presets.find((p) => p.id === found.template) : undefined
+  const template = found?.template ? templateOf(data.catalog, found.template) : undefined
   const cover = template ? template.entries.slice(0, 8).flatMap((e) => (e.target && 'mod' in e.target ? [data.index.mods.get(e.target.mod)] : [])) : []
   const host = found?.host || t('your friend')
 

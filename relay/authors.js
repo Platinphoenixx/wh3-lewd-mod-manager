@@ -324,7 +324,7 @@ export async function playset(request, env, github) {
   const b = await request.json()
   const author = await keyed(env, github, b)
   const cat = await catalog(env)
-  const preset = (cat.presets ?? []).find((p) => p.id === b.preset)
+  const preset = [...(cat.presets ?? []), ...(cat.collections ?? [])].find((p) => p.id === b.preset)
   if (!preset) throw new AuthorError('Unknown playset.')
   const full = (preset.managedBy ?? []).includes(author.id)
   const ownIds = new Set(modsOf(cat, author).map((m) => m.id))

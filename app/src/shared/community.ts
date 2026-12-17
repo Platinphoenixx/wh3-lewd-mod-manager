@@ -1,5 +1,6 @@
 import type { Catalog, RelationKind } from '@catalog/schema'
 import { parseTargetKey } from './match'
+import { templateOf } from './profile'
 import { say } from './text'
 
 /** A rule the user added themselves; applied locally right away and optionally sent to the curators. */
@@ -38,6 +39,8 @@ export interface SharedRecord {
   shownAs?: string
   far?: string
   notes?: string
+  /** A small collection (Community → Collections), no character's setup. */
+  kind?: 'collection'
   at: string
 }
 
@@ -59,7 +62,7 @@ export interface NewsSeen {
 export interface News {
   text: string
   /** Where the card's button leads. */
-  to: 'setups' | 'contributions'
+  to: 'setups' | 'collections' | 'contributions'
 }
 
 /**
@@ -73,12 +76,16 @@ export function newsFor(
   const news: News[] = []
   const next: NewsSeen = { setups: { ...seen.setups }, contributions: { ...seen.contributions }, flags: { ...seen.flags } }
   for (const s of shared) {
-    const p = catalog.presets.find((x) => x.id === `community-${s.id}`)
+    const p = templateOf(catalog, `community-${s.id}`)
     if (!p) continue
     const now = { up: p.votes?.up ?? 0, down: p.votes?.down ?? 0, uses: p.uses ?? 0 }
     const was = seen.setups[s.id]
     next.setups[s.id] = now
-    if (!was) news.push({ text: say('Your setup “{name}” is in Play now. Other players can find it there.', { name: p.name }), to: 'setups' })
+    if (p.kind === 'collection') {
+      const more = now.up - (was?.up ?? 0) + now.uses - (was?.uses ?? 0)
+      if (!was) news.push({ text: say('Your collection “{name}” is in the app now, under Community → Collections.', { name: p.name }), to: 'collections' })
+      else if (more > 0 && now.uses > was.uses) news.push({ text: say(now.uses === 1 ? '{n} player uses your collection “{name}” now.' : '{n} players use your collection “{name}” now.', { n: now.uses, name: p.name }), to: 'collections' })
+    } else if (!was) news.push({ text: say('Your setup “{name}” is in Play now. Other players can find it there.', { name: p.name }), to: 'setups' })
     else if (now.up > was.up || now.uses > was.uses) {
       const more = now.up - was.up
       const parts = [

@@ -14,7 +14,7 @@ const REASONS = [
 ]
 
 interface SharedList {
-  base?: string; playAs?: string[]; shownAs?: string; far?: string; notes?: string; game?: string
+  kind?: 'collection'; base?: string; playAs?: string[]; shownAs?: string; far?: string; notes?: string; game?: string
   own?: string[]; entries?: { pack: string; mod?: string; steamId?: string }[]
 }
 
@@ -216,7 +216,7 @@ function SetupDetails({ list }: { list: SharedList }) {
     <>
       <p className="share-sum">
         {list.playAs?.length ? <>{t('for')} <b>{list.playAs.join(', ')}</b> · </> : null}
-        {t('based on')} <b>{base?.name ?? list.base ?? t('no base list')}</b> · <b>{entries.length}</b> {t('packs')}
+        {list.kind === 'collection' ? <b>{t('A small collection')}</b> : <>{t('based on')} <b>{base?.name ?? list.base ?? t('no base list')}</b></>} · <b>{entries.length}</b> {t('packs')}
         {list.far ? <> · {t('played to')} <b>{list.far}</b></> : null}{list.game ? <> · {t('game')} <b>{list.game}</b></> : null}
         {list.shownAs ? <> · {t('shown as')} <b>{list.shownAs}</b></> : null}
       </p>

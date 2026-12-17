@@ -18,6 +18,7 @@ import { CommunityView } from './CommunityView'
 import { ModDetail } from './ModDetail'
 import { ContributeDialog, type ContributeRequest } from './ContributeDialog'
 import { announceInstalled } from './OwnMods'
+import { EMPTY_ID, templateOf } from '@shared/profile'
 import { NoticeStack, useNotices } from './Notices'
 import { uncredited } from './Translate'
 import { ReportDialog } from './ReportDialog'
@@ -245,7 +246,7 @@ export function App() {
       if (stop) return
       // A new version an author entered for a mod in one of the player's profiles (Your mods → New version…).
       const inProfiles = new Set(profiles.flatMap((p) => [
-        ...(catalog.presets.find((x) => x.id === p.presetId)?.entries ?? []).flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : [])),
+        ...(templateOf(catalog, p.presetId)?.entries ?? []).flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : [])),
         ...p.extras.flatMap((k) => (k.startsWith('mod:') ? [k.slice(4)] : []))
       ]))
       let seenUpdates: Record<string, string> = {}
@@ -271,9 +272,9 @@ export function App() {
         notify({
           kind: 'news', timeout: 0, text: n.text,
           actions: [{
-            label: n.to === 'setups' ? t('See your setups') : t('See your contributions'),
+            label: n.to === 'setups' ? t('See your setups') : n.to === 'collections' ? t('See your collections') : t('See your contributions'),
             run: () => {
-              openPlace({ tab: 'community', 'community.view': n.to === 'setups' ? 'playsets' : 'contributions' })
+              openPlace({ tab: 'community', 'community.view': n.to === 'setups' ? 'playsets' : n.to === 'collections' ? 'collections' : 'contributions' })
             }
           }]
         })
@@ -424,7 +425,7 @@ export function App() {
     const clean = code === 0 && !!s?.written && s.written >= startedAt && !realFailures(s.failed).length
     const thanks = () => { if (clean) askSupportOnce() }
     const snap = await window.api.lastLaunch().catch(() => null)
-    if (!snap?.template?.id) return thanks()
+    if (!snap?.template?.id || snap.template.id === EMPTY_ID) return thanks() // a list of their own: nobody else plays it
     const asked = `asked:${snap.profile.id}:${new Date().toISOString().slice(0, 10)}`
     try {
       if (localStorage.getItem(asked)) return thanks()

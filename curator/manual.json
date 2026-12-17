@@ -14,6 +14,17 @@
       }
     ]
   },
+  "modAvoid": {
+    "_comment": "Mods that run against others: every list that loads one of `with` avoids `target` and what strictly needs it (never suggested, in no size), and one that has both gets `tip` as Good to know (build_catalog.py mod_avoid).",
+    "rules": [
+      {
+        "target": "nx-22",
+        "with": ["ll-42028", "ll-27930", "ll-23878", "steam-3471237570", "ll-23966", "ll-23925", "ll-23876", "ll-24467", "ll-24004", "ll-27171", "ll-27663", "ll-32476", "ll-40114", "ll-32374", "ll-26591", "ll-36002", "dc-dust-s-corrupted-heroes-dch", "steam-3471883632", "steam-3471883808", "steam-3471884231"],
+        "note": "Total Warmaidens III overwrites game textures the corruption mods use (Miao Ying's head); modders advise against the two together.",
+        "tip": "This list also loads Total Warmaidens III. Its resource packs overwrite textures of the game that corruption mods use, so faces can look broken, Miao Ying's above all. Modders advise against the combination: for clean looks, switch off Total Warmaidens III and the mods that need it."
+      }
+    ]
+  },
   "characterAvoid": {
     "_comment": "Mods that run against playing a character; every list that plays the character avoids them (build_catalog.py character_avoid).",
     "Azazel": [

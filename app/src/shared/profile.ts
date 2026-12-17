@@ -55,6 +55,25 @@ export interface Profile {
   updatedAt: string
 }
 
+/** The "template" of a playset that starts empty: nothing in it, for no character. Not in the catalog. */
+export const EMPTY_ID = 'empty'
+export const EMPTY_PRESET: Preset = { id: EMPTY_ID, name: 'Empty playset', playAs: [], phase: 'any', origin: 'guide', source: { type: 'derived' }, entries: [] }
+
+/** What a profile (or a vote) builds on: a template or shared setup, a small collection, or nothing. */
+export function templateOf(catalog: Catalog, id: string): Preset | undefined {
+  return id === EMPTY_ID ? EMPTY_PRESET : catalog.presets.find((p) => p.id === id) ?? catalog.collections?.find((p) => p.id === id)
+}
+
+/** A playset for no character – started empty or from a small collection: the player adds mods, nothing is suggested for a lord. */
+export const isLoose = (p: Pick<Preset, 'id' | 'kind'>): boolean => p.id === EMPTY_ID || p.kind === 'collection'
+
+/** A new empty playset; the name gets a number when the player has one called so already. */
+export function emptyProfile(name: string, taken: string[], at = new Date().toISOString()): Profile {
+  let n = name
+  for (let i = 2; taken.includes(n); i++) n = `${name} ${i}`
+  return { id: crypto.randomUUID(), name: n, presetId: EMPTY_ID, extras: [], removed: [], createdAt: at, updatedAt: at }
+}
+
 export type CandidateGroup = 'recommended' | 'character' | 'translation' | 'other' | 'general'
 const GROUP_RANK: Record<CandidateGroup, number> = { recommended: 0, character: 1, translation: 2, other: 3, general: 4 }
 
@@ -317,8 +336,9 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   }
   // 3. The rest of the catalog (no translations of things that are not in the profile, no collections);
   //    normal gameplay/UI mods (tag "general") in their own group.
+  //    A playset of no character is put together by hand: there a translation can be found before its mod is in it.
   for (const m of catalog.mods) {
-    if (m.kind === 'translation' || m.kind === 'collection') continue
+    if ((m.kind === 'translation' && !isLoose(preset)) || m.kind === 'collection') continue
     add(`mod:${m.id}`, m.tags.includes('general') ? 'general' : 'other', '')
   }
   const list = [...found.values()]
@@ -469,7 +489,15 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
       if (!dep.exact?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.exact = [...(dep.exact ?? []), r.pack]
       // A template entry keeps its packs and gets the needed one too; an added mod loads just that version.
       if (dep.origin === 'base') { if (!dep.packs?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.packs = [...(dep.packs ?? []), r.pack] }
-      else { dep.pack = r.pack; dep.packs = [r.pack] }
+      // With an optional edition, the mod's main packs stay (Slaanesh Expanded's visuals need Total Warmaidens' Original
+      // Females Edition, which takes its models from the resource packs).
+      else {
+        const t = parseTargetKey(dep.key)
+        const packs = 'mod' in t ? index.mods.get(t.mod)?.packs ?? [] : []
+        const main = packs.some((p) => p.optional && p.file.toLowerCase() === r.pack!.toLowerCase()) ? packs.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
+        dep.packs = [...main, r.pack]
+        dep.pack = dep.packs[0]
+      }
     }
   }
   // A version the player chose for an added mod (Community Beastmen's Light version) is the one it needs and loads, even
@@ -493,4 +521,49 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
   const testedTogether = preset.origin === 'tested' ? new Set(entries.filter((e) => e.origin === 'base').map((e) => e.key)) : new Set<string>()
   const together = (c: { a: string; b: string }) => testedTogether.has(c.a) && testedTogether.has(c.b)
   return { entries, conflicts: all.filter((c) => !together(c)), notes: all.filter(together) }
+}
+
+/**
+ * A small collection put into a playset: its mods as added ones – those another of its mods needs come along by
+ * themselves –, switched on, in the versions the collection names (a pick-one pack). Mods the playset has stay as they are.
+ */
+export function withCollection(index: CatalogIndex, preset: Preset, profile: Profile, collection: Preset): Profile {
+  const keys = [...new Set(baseKeys(collection))]
+  let roots = keys
+  for (const k of keys) {
+    const others = roots.filter((x) => x !== k)
+    if (missingDependencies(index, others, new Set(others)).has(k)) roots = others
+  }
+  const base = new Set(baseKeys(preset))
+  const had = new Set([...base].filter((k) => !profile.removed.includes(k)).concat(profile.extras))
+  const variants = { ...profile.variants }
+  collection.entries.forEach((e, i) => {
+    const key = baseKeys(collection)[i]
+    const mod = key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
+    const group = mod?.packs.find((p) => p.file.toLowerCase() === e.pack.toLowerCase())?.exclusiveGroup
+    if (group && !had.has(key) && !variants[key]?.[group]) variants[key] = { ...variants[key], [group]: e.pack }
+  })
+  return {
+    ...profile,
+    extras: [...profile.extras, ...roots.filter((k) => !base.has(k) && !profile.extras.includes(k))],
+    removed: profile.removed.filter((k) => !keys.includes(k)),
+    ...(profile.off ? { off: profile.off.filter((k) => !keys.includes(k)) } : {}),
+    ...(Object.keys(variants).length ? { variants } : {}),
+    updatedAt: new Date().toISOString()
+  }
+}
+
+/** What a collection would do to a playset: how many of its mods are new, how many it has, and conflicts it would bring. */
+export function collectionFit(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Profile, collection: Preset): { adds: number; has: number; conflicts: string[] } {
+  const before = resolveProfile(catalog, index, preset, activeProfile(profile))
+  const after = resolveProfile(catalog, index, preset, activeProfile(withCollection(index, preset, profile, collection)))
+  const now = new Set(before.entries.map((e) => e.key))
+  const pair = (c: { a: string; b: string }) => [c.a, c.b].sort().join('|')
+  const known = new Set([...before.conflicts, ...before.notes].map(pair))
+  const keys = new Set(baseKeys(collection))
+  return {
+    adds: after.entries.filter((e) => !now.has(e.key)).length,
+    has: [...keys].filter((k) => now.has(k)).length,
+    conflicts: [...new Set(after.conflicts.filter((c) => !known.has(pair(c))).map((c) => nameOf(catalog, index, now.has(c.a) ? c.a : c.b)))]
+  }
 }

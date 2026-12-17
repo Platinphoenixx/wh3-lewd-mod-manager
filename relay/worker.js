@@ -7,7 +7,8 @@
  *   POST /contribution  new mod / feedback / rule / correction / fix (links to a fix for a mod that does not work)
  *                       → becomes a GitHub issue in the project repo, like contributions made on GitHub
  *   GET  /reports       all stored reports, for the weekly catalog update (Authorization: Bearer EXPORT_TOKEN)
- *   POST /setup         a mod list a player shares (load order, the template it builds on, a few words)
+ *   POST /setup         a mod list a player shares (load order, the template it builds on, a few words); kind "collection":
+ *                       a few mods that belong together, for no character
  *                       → stored in KV; one with packs the catalog does not know also becomes a GitHub issue for review
  *   POST /vote          "this setup worked / did not work for me": one vote per install and setup (the last one counts)
  *   POST /flag          "this rule of the catalog is wrong": one flag per install and rule (the last one counts; `withdraw`
@@ -197,17 +198,19 @@ async function setup(request, env) {
   // Sent by a mod author's app with their key: the setup is theirs (featured in Play, theirs to edit). A key that no
   // longer stands shares it as anyone's.
   const by = typeof b.key === 'string' && b.key ? await authors.resolveKey(env, github, b.key) : null
+  const kind = b.kind === 'collection' ? 'collection' : undefined
   const entry = {
     id: crypto.randomUUID().replace(/-/g, '').slice(0, 12),
+    kind,
     at: new Date().toISOString(),
     by: await hash(env, str(b.installId, 64, 'installId')),
     name,
     shownAs: plain(b.shownAs, 40) || undefined,
     far: plain(b.far, 120) || undefined,
     notes: plain(b.notes, 1000) || undefined,
-    base: typeof b.base === 'string' && ID.test(b.base) ? b.base : undefined,
-    playAs: (Array.isArray(b.playAs) ? b.playAs : []).slice(0, 8).map((c) => plain(c, 60)).filter(Boolean),
-    theme: plain(b.theme, 60) || undefined,
+    base: !kind && typeof b.base === 'string' && ID.test(b.base) ? b.base : undefined,
+    playAs: (Array.isArray(b.playAs) && !kind ? b.playAs : []).slice(0, 8).map((c) => plain(c, 60)).filter(Boolean),
+    theme: (!kind && plain(b.theme, 60)) || undefined,
     game: optStr(b.game, 20), app: optStr(b.app, 20), catalog: optStr(b.catalog, 20),
     entries: clean, own,
     ...(by ? { author: by.id } : {}),
@@ -215,25 +218,25 @@ async function setup(request, env) {
     review: own.length > 0 || clean.some((e) => !e.mod)
   }
   await env.REPORTS.put(`setup:${entry.id}`, JSON.stringify(entry))
-  if (!entry.review) return json({ ok: true, id: entry.id, message: 'Thank you – your setup will appear in the app within a day.' })
+  if (!entry.review) return json({ ok: true, id: entry.id, message: `Thank you – your ${kind ?? 'setup'} will appear in the app within a day.` })
   const unknown = [...own, ...clean.filter((e) => !e.mod).map((e) => e.pack)]
   const body = [
-    `**Shared setup:** ${entry.name}`, ...(by ? [`**Shared by the mod author:** ${by.names[0]}`] : []), '', `Packs the catalog does not know (${unknown.length}):`, ...unknown.slice(0, 50).map((p) => `- \`${p}\``),
-    '', 'Label this issue `accepted` to show the setup in the app.', '',
+    `**Shared ${kind ?? 'setup'}:** ${entry.name}`, ...(by ? [`**Shared by the mod author:** ${by.names[0]}`] : []), '', `Packs the catalog does not know (${unknown.length}):`, ...unknown.slice(0, 50).map((p) => `- \`${p}\``),
+    '', `Label this issue \`accepted\` to mark the ${kind ?? 'setup'} as reviewed.`, '',
     // The whole list for the maintainer (the app's Review tab shows it against the catalog); public anyway once accepted.
     '```json', JSON.stringify({
       type: 'setup', setupId: entry.id, name: entry.name,
-      setup: { base: entry.base, playAs: entry.playAs, theme: entry.theme, shownAs: entry.shownAs, far: entry.far, notes: entry.notes, game: entry.game, own, entries: clean.slice(0, 400) }
+      setup: { kind, base: entry.base, playAs: entry.playAs, theme: entry.theme, shownAs: entry.shownAs, far: entry.far, notes: entry.notes, game: entry.game, own, entries: clean.slice(0, 400) }
     }), '```', '', '---', '*Sent from the app without a GitHub account.*'
   ].join('\n')
   const res = await fetch(`https://api.github.com/repos/${env.REPO}/issues`, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'wh3lmm-relay', 'content-type': 'application/json' },
-    body: JSON.stringify({ title: `Setup: ${entry.name}`, body, labels: ['setup'] })
+    body: JSON.stringify({ title: `${kind ? 'Collection' : 'Setup'}: ${entry.name}`, body, labels: ['setup'] })
   })
   return json({
     ok: true, id: entry.id, url: res.ok ? (await res.json()).html_url : undefined,
-    message: 'Thank you – your setup appears in the app within a day, marked as not reviewed until a maintainer has looked at the packs the catalog does not know.'
+    message: `Thank you – your ${kind ?? 'setup'} appears in the app within a day, marked as not reviewed until a maintainer has looked at the packs the catalog does not know.`
   })
 }
 

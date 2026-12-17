@@ -32,17 +32,11 @@ export function ownName(data: AppData, key: string, packs: InstalledPack[]): str
   return packs.length ? packs.map((p) => p.file.replace(/\.pack$/i, '')).join(' + ') : key.replace(/^(pack|steamId):/, '')
 }
 
-/**
- * "Add your own mod": file picker, Workshop link; dropping files anywhere works too. A name typed instead of a link
- * shows what `find` gives for it (the profile editor: the mod in the profile, among the player's mods, in the catalog).
- */
-export function AddOwnMod({ find }: { find?(text: string): ReactNode } = {}) {
+/** Installing a mod of the player's own: a file from this PC, or a Workshop item Steam subscribes to. */
+export function useOwnInstall() {
   const data = useData()
-  const [link, setLink] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
-  const id = workshopIdOf(link)
-
   const fromFile = async () => {
     setBusy(true)
     const r = await window.api.installFromFile()
@@ -53,30 +47,39 @@ export function AddOwnMod({ find }: { find?(text: string): ReactNode } = {}) {
       announceInstalled({ packs: r.packs })
     }
   }
-  const fromWorkshop = async () => {
-    if (!id) return
+  const fromWorkshop = async (id: string): Promise<boolean> => {
     setBusy(true)
     setMsg(tr('Subscribing in Steam…'))
     const r = await window.api.subscribeWorkshop([id])
     setBusy(false)
     const res = r.results[0]
     setMsg(r.ok ? (res?.error ?? (res?.status === 'installed' ? tr('Downloaded and switched on.') : tr('Steam: {status}', { status: res?.status ?? tr('no answer') }))) : r.message ?? tr('Steam failed.'))
-    if (r.ok && res?.status === 'installed') {
-      setLink('')
-      data.rescan()
-      announceInstalled({ steamIds: [id] })
-    }
+    if (!r.ok || res?.status !== 'installed') return false
+    data.rescan()
+    announceInstalled({ steamIds: [id] })
+    return true
   }
+  return { busy, msg, setMsg, fromFile, fromWorkshop }
+}
+
+/**
+ * "Add your own mod": file picker, Workshop link; dropping files anywhere works too. A name typed instead of a link
+ * shows what `find` gives for it (the profile editor: the mod in the profile, among the player's mods, in the catalog).
+ */
+export function AddOwnMod({ find }: { find?(text: string): ReactNode } = {}) {
+  const [link, setLink] = useState('')
+  const { busy, msg, setMsg, fromFile, fromWorkshop } = useOwnInstall()
+  const id = workshopIdOf(link)
 
   return (
     <div className="own-add callout">
       <strong>{tr('Add a mod of your own')}</strong>
       <span className="small muted"> {tr('Drop .pack, .7z, .zip or .rar files on this window, or:')}</span>
       <div className="own-add-row">
-        <button disabled={busy} onClick={fromFile}>{tr('Choose file…')}</button>
+        <button disabled={busy} onClick={() => void fromFile()}>{tr('Choose file…')}</button>
         <input placeholder={find ? tr('Paste a Workshop link or type a mod name') : tr('Paste a Steam Workshop link')} value={link}
           onChange={(e) => { setLink(e.target.value); setMsg(null) }} onKeyDown={(e) => e.key === 'Escape' && setLink('')} />
-        <button disabled={busy || !id} onClick={fromWorkshop}>{tr('Subscribe')}</button>
+        <button disabled={busy || !id} onClick={() => id && void fromWorkshop(id).then((ok) => ok && setLink(''))}>{tr('Subscribe')}</button>
       </div>
       {find && !id && link.trim().length >= 2 && find(link.trim())}
       {msg && <p className="small">{msg}</p>}

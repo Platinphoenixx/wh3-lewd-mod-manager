@@ -22,6 +22,11 @@ export interface Catalog {
   notes: Note[];
   /** Ready-made mod lists from the community, the starting point of the profile wizard. */
   presets: Preset[];
+  /**
+   * Small collections players shared (a few mods that belong together, for any playset): like a shared setup, but for no
+   * character. Kept apart from `presets`, where apps before 0.9 would look for the character they play.
+   */
+  collections?: Preset[];
   /** Per-character guides (KPW's link lists): required DLC, campaign type, what to get. */
   campaignGuides: CampaignGuide[];
   /** Major game updates, newest first (from the game's Steam announcements; hotfixes excluded). */
@@ -169,6 +174,8 @@ export interface Preset {
    * vanilla = a legendary lord played in the game's own campaign: no mod is needed, the list is what fits the lord.
    */
   origin: "tested" | "guide" | "derived" | "community" | "vanilla";
+  /** A small collection (Catalog.collections), not a character's playset. */
+  kind?: "collection";
   /** The factions (catalog tags, e.g. "wood elves") the lord leads; mods for them fit the list. */
   factions?: string[];
   /** The DLC the lord comes with, if any. */

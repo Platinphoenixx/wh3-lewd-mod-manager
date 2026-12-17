@@ -25,6 +25,27 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.9.0
+
+**WH3 Lewd Mod Manager 0.9.0 – empty playsets and small collections. 18+ only.**
+
+- *Empty playset*: start with nothing and add only the mods you want (Playsets → + Empty playset). Everything installed on
+  your PC is listed right there, one click each; or type a name, paste a Workshop link or drop a file. What a mod needs comes
+  along by itself, and the app shows the translations, patches and add-ons made for exactly your mods.
+- You have a list already? An empty playset takes it over from the WH3 Mod Manager or the game's launcher.
+- *Small collections*: share a few mods that belong together, for example a campaign with its translation and patches. Others
+  find them under Community → Collections and add them to any playset in one go.
+- Corruption campaigns no longer come with Total Warmaidens III or the mods that need it: it overwrites textures of the game
+  that corruption mods use, so faces could look broken (Miao Ying's above all). Your own playsets stay as they are.
+- The app speaks German now (Settings → Language), and the Chinese translation was reworked.
+
+Bugfixes:
+- Total Warmaidens III's all-in-one pack no longer loads by itself next to the single faction packs when it is installed;
+  that could stop the game while loading.
+- Slaanesh Expanded's visuals now come with the resource packs they need.
+- Long mod names no longer run out of the box next to the load order.
+- Community: all tabs fit into a small window.
+
 ## Notes for 0.8.3
 
 **WH3 Lewd Mod Manager 0.8.3 – LoversLab's new download list. 18+ only.**

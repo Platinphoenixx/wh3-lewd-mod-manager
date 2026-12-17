@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
-import { activeProfile, baseKeys, candidates, dependentsOf, everythingOn, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
+import { activeProfile, baseKeys, candidates, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, resolveProfile, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
 import { applyMoves, freezeMoves, movedKeys, moveTarget } from '@shared/moves'
@@ -16,7 +16,7 @@ import { GameSettingsBox } from './Hints'
 import { RepairDialog } from './Repair'
 import { oldMods } from '@shared/repair'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
-import { pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
+import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
 import { findMods, matchedPack, matchScore } from '@shared/findmod'
 import { MadeBy, worksOf } from './Creators'
@@ -26,6 +26,7 @@ import { buildReport, errorSignature, type LaunchSnapshot } from '@shared/report
 import { dbStopLine, tableLabel } from '@shared/dbstop'
 import { clearDbStop, saveDbStop, useDbStop, saveLastStart } from './dbstopStore'
 import { ideaGroups, isPickOne, suggestForProfile, type Suggestion } from '@shared/suggest'
+import { AddMods } from './AddMods'
 import { DecideChoices, SuggestedMods } from './Suggestions'
 import { ShareDialog } from './ShareDialog'
 import { ProfileCheck, ProfileIdeas } from './ProfileCheck'
@@ -164,6 +165,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const [hostOpen, setHostOpen] = useState(false)
   const [friendPlaying, setFriendPlaying] = useState(false)
   const locked = !!profile.friend
+  // A playset for no character (started empty or from a small collection): the first step adds mods instead of choosing looks.
+  const loose = isLoose(preset) && !locked
   const [flagging, setFlagging] = useState<CheckPoint | null>(null)
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState<Set<CandidateGroup>>(new Set())
@@ -298,6 +301,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     ? (missingEntries.length ? 'install' : 'order')
     : imported
     ? (openPoints.length ? 'check' : missingEntries.length ? 'install' : 'order')
+    : loose ? 'choices'
     : toDecide.length && fresh ? 'choices' : missingEntries.length ? 'install' : 'order')
   const doAction = (a: CheckAction) => {
     if (a.type === 'fix') return data.contribute({ type: 'fix', modId: a.key.replace(/^mod:/, '') })
@@ -413,6 +417,22 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     }
     switchKeys([key], true)
   }
+  // "Add mods": an added mod leaves the playset (what another mod still needs comes back as its requirement); a mod of the
+  // collection it started from is switched off, with the mods that need it when the player agrees.
+  const takeOut = (key: string) => {
+    const base = new Set(baseKeys(preset))
+    const needers = dependentsOf(data.index, loadedKeys, key).filter((k) => base.has(key) || base.has(k))
+    if (needers.length && !confirm(tr('Needed by {names}. Take that out too?', { names: needers.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }))) return
+    const gone = [key, ...needers]
+    const { [key]: _, ...variants } = profile.variants ?? {}
+    onChange({
+      ...profile,
+      extras: profile.extras.filter((k) => !gone.includes(k)),
+      removed: [...new Set([...profile.removed, ...gone.filter((k) => base.has(k))])],
+      off: profile.off?.filter((k) => !gone.includes(k)),
+      ...(profile.variants ? { variants } : {})
+    })
+  }
   // A friend's playset shows what its host loads; the template's other mods are no switches there.
   const offCount = locked ? 0 : orderAll.filter((o) => !isOn(o.key)).length
 
@@ -514,16 +534,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     })
   }
 
-  // A name typed into "Add a mod of your own": the mod in this profile (on or switched off), among the player's
-  // installed mods that are not in it, or in the catalog.
-  const findIn = (text: string) => {
+  // What a typed name can find: the mods of this profile (on or switched off), the player's installed mods that are not
+  // in it, and the catalog.
+  const coverOf = (k: string) => {
+    const t = parseTargetKey(k)
+    const mod = 'mod' in t ? data.index.mods.get(t.mod) : undefined
+    if (mod) return <ModCover mods={withParents(data.index.mods, mod)} placeholder={loose ? mod.name.slice(0, 1) : ''} />
+    return 'steamId' in t ? <img src={`wh3lmm://workshop/${t.steamId}`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /> : null
+  }
+  const findable = () => {
     const packsOf = (k: string) => [...new Set([...(installed.get(k) ?? []).map((p) => p.file), ...(byKeyAll.get(k)?.packs ?? [])])]
-    const coverOf = (k: string) => {
-      const t = parseTargetKey(k)
-      const mod = 'mod' in t ? data.index.mods.get(t.mod) : undefined
-      if (mod) return <ModCover mods={withParents(data.index.mods, mod)} placeholder="" />
-      return 'steamId' in t ? <img src={`wh3lmm://workshop/${t.steamId}`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /> : null
-    }
     const openOf = (k: string): (() => void) | undefined => {
       const t = parseTargetKey(k)
       if ('mod' in t && data.index.mods.has(t.mod)) return () => data.openMod(t.mod)
@@ -552,6 +572,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
         c.addsDependencies.length ? tr('also adds {names}', { names: c.addsDependencies.map((k) => nameOf(data.catalog, data.index, k)).join(', ') }) : ''].filter(Boolean).join(' · '),
       action: { label: tr('Add'), run: () => addExtras([c.key]) }
     }))
+    return { inList, own, cat }
+  }
+  // A name typed into "Add a mod of your own".
+  const findIn = (text: string) => {
+    const { inList, own, cat } = findable()
     return (
       <FindResults key={text} query={text} groups={[
         { title: tr('In this playset'), items: findMods(text, inList) },
@@ -593,13 +618,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const t = parseTargetKey(key)
     return variantGroups('mod' in t ? data.index.mods.get(t.mod) : undefined)
   }
+  // A mod that only comes along because others need it does not bring a whole edition of itself (an all-in-one conversion).
+  const modAt = (key: string) => { const t = parseTargetKey(key); return 'mod' in t ? data.index.mods.get(t.mod) : undefined }
+  const leftOut = (key: string) => (byKeyAll.get(key)?.origin === 'dependency' ? editionsLeftOut(modAt(key), profile.variants?.[key]) : [])
   const launch = useMemo(
     () => friendChecks ? {
       packs: friendChecks.flatMap((c) => (c.have ? [c.have] : [])),
       missing: friendChecks.filter((c) => !c.have).map((c) => c.entry.pack),
       text: ''
     } : planLaunch(
-      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, exact: byKey.get(o.key)?.exact, groups: groupsOf(o.key), chosen: profile.variants?.[o.key] })),
+      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, exact: byKey.get(o.key)?.exact, groups: groupsOf(o.key), chosen: profile.variants?.[o.key], leaveOut: leftOut(o.key) })),
       (k) => installed.get(k) ?? []
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -618,13 +646,18 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Installed pick-one variants of one entry (two or more of a group), for the version choice in the load order.
   const variantChoices = (key: string) => {
     const all = installed.get(key) ?? []
-    const loaded = new Set(pickVariants(all, groupsOf(key), profile.variants?.[key]).map((p) => p.file))
-    const mod = (() => { const t = parseTargetKey(key); return 'mod' in t ? data.index.mods.get(t.mod) : undefined })()
+    const out = new Set(leftOut(key).map((f) => f.toLowerCase()))
+    const loaded = new Set(pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), groupsOf(key), profile.variants?.[key]).map((p) => p.file))
+    const mod = modAt(key)
     return [...groupsOf(key)].flatMap(([group, files]) => {
       const present = files.filter((f) => all.some((p) => p.file.toLowerCase() === f.toLowerCase()))
-      if (present.length < 2) return []
+      // An edition of a mod that only comes along is the player's to switch on; nothing of it loads until then.
+      const edition = byKeyAll.get(key)?.origin === 'dependency' && files.every((f) => mod?.packs.some((p) => p.file === f && p.optional))
+      if (edition ? !present.length : present.length < 2) return []
       const { caption, label } = variantLabels(mod, files)
-      return [{ group, caption, options: present.map((f) => ({ file: f, label: label(f) })), loaded: present.find((f) => loaded.has(f)) ?? present[0] }]
+      const options = present.map((f) => ({ file: f, label: label(f) }))
+      if (edition) return [{ group, caption: tr('Whole edition'), options: [{ file: '', label: tr('none') }, ...options], loaded: present.find((f) => loaded.has(f)) ?? '' }]
+      return [{ group, caption, options, loaded: present.find((f) => loaded.has(f)) ?? present[0] }]
     })
   }
   const chooseVariant = (key: string, group: string, file: string) =>
@@ -736,7 +769,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (data.scan.packs.some((p) => p.source === 'data' && moved.includes(p.file))) return
     sessionStorage.removeItem('playNowMoved')
     sessionStorage.removeItem('playNow')
-    void play()
+    if (order.length) void play() // nothing in it yet: the start would be the game without mods
+    else goTo('choices')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.id, data.scan, playAsked])
   // The last start of this profile stopped while the game loaded its database (App.tsx reads the game's report):
@@ -849,18 +883,18 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           <ProfileName name={profile.name} onSave={(name) => onChange({ ...profile, name })} />
           <div className="ps-stats">
             <span>{tn(order.length, '{n} mod', '{n} mods')}</span>
-            {notReady.length ? <span className="warn-text">{tn(notReady.length, '{n} not installed', '{n} not installed')}</span> : <span className="ok-text">{tr('All installed')}</span>}
-            <span>{tr('Built on {name}', { name: preset.name })}</span>
-            {active.extras.length > 0 && !locked && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
+            {!order.length ? null : notReady.length ? <span className="warn-text">{tn(notReady.length, '{n} not installed', '{n} not installed')}</span> : <span className="ok-text">{tr('All installed')}</span>}
+            {preset.id !== EMPTY_ID && <span>{tr('Built on {name}', { name: preset.name })}</span>}
+            {active.extras.length > 0 && !locked && !loose && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
             {offCount > 0 && <span>{tn(offCount, '{n} switched off', '{n} switched off')}</span>}
           </div>
         </div>
         <div className="ps-actions">
-          {!profile.friend && <button className={`btn${profile.hosting ? ' on' : ''}`} title={tr('Give friends a code: they get exactly this playset, and your changes reach them')} onClick={() => setHostOpen(true)}>⚔ {tr('Play with friends')}</button>}
-          {!profile.friend && <button className="btn" title={tr('Other players can install it from Campaigns')} onClick={() => setSharing(true)}>{tr('Share')}</button>}
+          {!profile.friend && <button className={`btn${profile.hosting ? ' on' : ''}`} disabled={!order.length && !profile.hosting} title={tr('Give friends a code: they get exactly this playset, and your changes reach them')} onClick={() => setHostOpen(true)}>⚔ {tr('Play with friends')}</button>}
+          {!profile.friend && <button className="btn" disabled={!order.length} title={tr('Other players can install it from the app')} onClick={() => setSharing(true)}>{tr('Share')}</button>}
           {profile.friend && <button className="btn" title={tr('Your own copy to change; it no longer follows {host}', { host: profile.friend.host })} onClick={() => void copyOwn()}>{tr('Make a copy')}</button>}
           <button className="btn" onClick={remove}>{profile.friend ? tr('Leave') : tr('Delete')}</button>
-          <button className="btn primary big play" onClick={() => void play()} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
+          <button className="btn primary big play" onClick={() => void play()} disabled={!data.scan?.gamePath || !order.length}>▶ {tr('PLAY')}</button>
         </div>
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
@@ -872,18 +906,18 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       {profile.imported && !locked && <p className="small muted">{tr('Imported from {source} on {date}, with its load order and packs.', { source: profile.imported.source, date: profile.imported.at.slice(0, 10) })}</p>}
       <nav className="ps-tabs">
         {!locked && <button className={view === 'choices' ? 'on' : ''} onClick={() => goTo('choices')}>
-          {tr('Choices')}{!imported && toDecide.length > 0 && <small>{tr('{n} open', { n: toDecide.length })}</small>}
+          {loose ? tr('Add mods') : tr('Choices')}{!imported && !loose && toDecide.length > 0 && <small>{tr('{n} open', { n: toDecide.length })}</small>}
         </button>}
-        <button className={view === 'install' ? 'on' : ''} onClick={() => goTo('install')}>
-          {tr('Install')}<small>{incomplete.size > 0 ? tr('{n} missing', { n: incomplete.size }) : tr('done')}</small>
+        <button className={view === 'install' ? 'on' : ''} disabled={!order.length} onClick={() => goTo('install')}>
+          {tr('Install')}{order.length > 0 && <small>{incomplete.size > 0 ? tr('{n} missing', { n: incomplete.size }) : tr('done')}</small>}
         </button>
-        <button className={view === 'order' ? 'on' : ''} onClick={() => goTo('order')}>{tr('Load order')}</button>
+        <button className={view === 'order' ? 'on' : ''} disabled={!orderAll.length} onClick={() => goTo('order')}>{tr('Load order')}</button>
         {imported && <button className={view === 'check' ? 'on' : ''} onClick={() => goTo('check')}>{tr('Check')}<small>{openPoints.length}</small></button>}
         {imported && <button className={view === 'ideas' ? 'on' : ''} onClick={() => goTo('ideas')}>{tr('Ideas')}<small>{ideaCount}</small></button>}
         <span className="spacer" />
-        <button className={view === 'credits' ? 'on' : ''} onClick={() => goTo('credits')}>{tr('Made by')}</button>
+        <button className={view === 'credits' ? 'on' : ''} disabled={!order.length} onClick={() => goTo('credits')}>{tr('Made by')}</button>
       </nav>
-      {(view === 'choices' || view === 'install' || view === 'order') && (
+      {((view === 'choices' && !loose) || view === 'install' || view === 'order') && (
         <div className="profile-find">
           <input placeholder={tr('Find a mod or pack file in this playset')} value={query} onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setQuery('')} />
@@ -921,7 +955,15 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         />
       )}
       {view === 'ideas' && <ProfileIdeas entries={entries} declined={declined} onAdd={addExtras} />}
-      {view === 'choices' && (
+      {view === 'choices' && loose && (() => {
+        const { inList, own, cat } = findable()
+        return (
+          <AddMods profile={profile} preset={preset} entries={resolved.entries} options={options} inList={inList} own={own} catalog={cat} installed={installed} coverOf={coverOf}
+            onImport={(p) => { setView(null); onChange({ ...p, id: profile.id, createdAt: profile.createdAt }) }}
+            onAdd={(k) => addExtras([k])} onRemove={takeOut} onNext={missingEntries.length ? () => goTo('install') : undefined} />
+        )
+      })()}
+      {view === 'choices' && !loose && (
         <>
           {imported && <p className="small muted">{tr('Ideas for this list are under')} <a onClick={() => goTo('ideas')}>{tr('Ideas')}</a>.</p>}
           {!imported && <DecideChoices

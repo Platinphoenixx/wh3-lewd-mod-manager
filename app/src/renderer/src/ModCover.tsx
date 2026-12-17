@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { Mod } from '@catalog/schema'
+import type { Mod, Preset } from '@catalog/schema'
+import { isLoose, type Profile } from '@shared/profile'
 
 /** Candidate image URLs for a mod's cover: the cover first, then every other image. */
 export function coverCandidates(mod: Mod): string[] {
@@ -28,6 +29,20 @@ export function ModCover({ mods, placeholder, onClick }: { mods: (Mod | undefine
   const [i, setI] = useState(0)
   if (i >= urls.length) return <span className="placeholder" onClick={onClick}>{placeholder ?? ''}</span>
   return <img src={urls[i]} loading="lazy" referrerPolicy="no-referrer" onError={() => setI(i + 1)} onClick={onClick} />
+}
+
+/** The mods whose pictures stand for a playset: its template's cover mods and entries, or – for a playset of no character – its own mods. */
+export function playsetMods(mods: Map<string, Mod>, preset: Preset, profile?: Pick<Profile, 'extras' | 'removed'>): Mod[] {
+  const inBase = preset.entries.flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : []))
+  const ids = profile && isLoose(preset)
+    ? [...inBase.filter((id) => !profile.removed.includes(`mod:${id}`)), ...profile.extras.filter((k) => k.startsWith('mod:')).map((k) => k.slice(4))]
+    : [...(preset.coverMods ?? []), ...inBase]
+  const list = [...new Set(ids)].map((id) => mods.get(id)).filter((m): m is Mod => !!m)
+  if (!isLoose(preset)) return list
+  // Translations, patches and tools come last: their pictures say little about the list, when they have any.
+  const aside = (m: Mod) => ['translation', 'patch', 'utility', 'framework', 'assets'].includes(m.kind)
+  const first = [...list.filter((m) => !aside(m)), ...list.filter(aside).flatMap((m) => withParents(mods, m)).filter((m) => !aside(m)), ...list]
+  return [...new Set(first)]
 }
 
 /** The big pictures of some mods (a character's, a playset's): full images first, a thumbnail only as a fallback. */

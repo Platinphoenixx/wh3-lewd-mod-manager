@@ -120,6 +120,17 @@ community contributions. App UI and catalog texts are English.
     fix" (`Profile.fixes`; the install step asks for the fix's files, `installFromFile(modId, fixId)` records them, the
     launch list takes them before the Workshop copy, no stale warning) and "Share a fix…" (contribution type `fix`). The
     review page shows Made by with the creators' support links.
+  - Playsets for no character (`shared/profile.ts` `EMPTY_PRESET`, `templateOf`, `isLoose`; `shared/addmods.ts`, `renderer/src/AddMods.tsx`,
+    tested; mocks/ep1–ep3): *+ Empty playset* above the Playsets list makes a profile with `presetId: 'empty'` (a template that is
+    not in the catalog; always look a profile's template up with `templateOf`). Its first step is *Add mods* instead of Choices, two
+    columns: left one field (name, Steam/LoversLab/Nexus link, file) over everything installed on this PC (by name or newest), right
+    what is in it with what came along (`cameAlong`), the import from the WH3 Mod Manager or the game's launcher while it is empty,
+    and the translations, patches and add-ons made for exactly its mods (`madeForThese`). A translation can be found before its mod
+    is in the list and says what it lacks. An imported list that is like no template (below 10 % shared) builds on nothing either.
+    Small collections (`Catalog.collections`, `Preset.kind: "collection"`, relay `/setup` with `kind`): a few mods that belong
+    together (up to 40), for no character; the share dialog asks which of the two it is. They are kept apart from `presets`, where
+    apps before 0.9 would look for a character. Community → Collections lists them; a click opens the list in Playsets with *Add to
+    playset ▾* (`withCollection`, `collectionFit`: what is new, what it would conflict with) and *New playset with it*.
   - Back/forward (`renderer/src/nav.ts`): navigation state is `useNavState` (tab, open mod, Play's subject/size/setup/mod page/step,
     the selected profile and its step); each change the player makes records a snapshot of the mounted values, mouse buttons 4/5 and
     Alt+←/→ restore one (values of views not on screen wait in `pending` until they mount); a view's own default choice uses
@@ -146,7 +157,7 @@ community contributions. App UI and catalog texts are English.
     the script log written during it and no real script failure; after "It worked" when "Did it work?" is asked for that game.
   - Community, the scene's showcase (0.6, `renderer/src/CommunityView.tsx`, `renderer/src/Scene.tsx`, `src/shared/feed.ts` tested,
     `curator/scene.py`; mocks/cn1–cn3, mocks/community-konzept.md): full width, tabs For you · Featured · New · Updated ·
-    Favourites · Full Playsets · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
+    Favourites · Full Playsets · Collections · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
     per week from `Catalog.stats.daily`; the maintainers' lists folded under one line); ★ Subscriptions and Suggest a mod. In the Parchment look ♥ is a wax seal with the Empire's
     mark. The start page's right column holds Continue with four lines that are always filled (installed, new versions and makers'
     changes, a game update since the last start, the last start: `lastStart:<profile>` in localStorage, written by ▶ Play and when
@@ -402,6 +413,8 @@ community contributions. App UI and catalog texts are English.
     PowerShell. The npm package's 7-Zip for Linux has no "executable" mark and the AppImage is read-only, so
     `src/main/sevenzip.ts` runs a marked copy in userData/bin (and `build/after-pack.cjs` marks the packed one).
     Untested with the real game on Linux so far.
+    A mod that is in the list only because others need it loads without its whole editions (optional packs of a pick-one group:
+    Total Warmaidens III's all-in-one conversion, `editionsLeftOut`); the load order lets the player switch one on.
     Packs the app installed are matched to their mod via userData/installed.json.
   - Mods nobody can get any more (`src/shared/gone.ts`, tested; `unobtainable`/`goneNeeds`, the build's `gone_needs` mirrors it):
     every Workshop item removed, the LoversLab page removed, nothing else offering it. What strictly needs such a mod (also
@@ -660,6 +673,10 @@ over all layers – fix texts there.
   `manual.json` `characterAvoid` does the same for every list that plays a character (templates, guides, shared setups): the
   Slaanesh Legion packs of Succubus Legion and League of Evil Girls make Azazel a woman with Dechala's voice (read from the packs),
   so Azazel's lists avoid both mods (`character_avoid` in the build).
+  `manual.json` `modAvoid` is the same for mods that run against other mods, whoever is played: every list that loads a corruption
+  mod avoids Total Warmaidens III and what needs it (its resource packs overwrite game textures those mods use – Miao Ying's
+  head –, read from the packs; modders on the Discord advise against the two together), and a shared list that has both says so
+  under Good to know (`mod_avoid` in the build).
   `manual.json` `characterTips` adds a hint to every list that plays a character and has a mod (`Preset.tips`, "Good to know";
   a shorter name counts, "Miao" for "Miao Ying"): ATB in Miao Ying's lists can fire dilemmas for the AI Alarielle faction, its author
   points to MrDustV's unofficial patch (`character_tips` in the build).

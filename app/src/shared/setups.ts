@@ -2,7 +2,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { isOwnKey } from './own'
 import { applyMoves } from './moves'
-import { activeProfile, baseKeys, candidates, conflictsIn, resolveProfile, type Profile } from './profile'
+import { activeProfile, baseKeys, candidates, conflictsIn, isLoose, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
 import { say, sayN } from './text'
 
@@ -484,6 +484,8 @@ export interface SharedSetup {
   shownAs?: string
   far?: string
   notes?: string
+  /** "collection": a few mods that belong together, for no character (Community → Collections). */
+  kind?: 'collection'
   /** The template it builds on; none for a list of its own. */
   base?: string
   playAs: string[]
@@ -521,7 +523,8 @@ export function setupFromProfile(
       if (!entries.some((x) => x.pack.toLowerCase() === pack.toLowerCase())) entries.push({ pack, mod: id, ...(e.steamId ? { steamId: e.steamId } : {}) })
     }
   }
-  return { ...words, base: preset.id, playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own }
+  // A playset that started empty or from a small collection builds on no template.
+  return { ...words, ...(isLoose(preset) ? {} : { base: preset.id }), playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own }
 }
 
 /** Who shared a community playset: its maker (an Exalted author who manages it) or the name the player gave when sharing;

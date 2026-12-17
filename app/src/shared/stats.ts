@@ -33,6 +33,7 @@ export function playedFrom(catalog: Catalog, index: CatalogIndex, keys: string[]
     for (const ti of tiersFor(catalog, index, s)) if (all(ti.preset, ti.extras)) tiers.push(`${s.key}:${ti.id}`)
     for (const p of s.presets) if (p.origin === 'community' && all(p)) setups.push(p.id)
   }
+  for (const c of catalog.collections ?? []) if (all(c)) setups.push(c.id)
   return { mods, tiers: [...new Set(tiers)].sort(), setups: [...new Set(setups)].sort() }
 }
 

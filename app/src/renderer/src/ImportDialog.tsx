@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { importPlan, keyForImported, profileFromImport, type ImportSource } from '@shared/importlist'
-import type { Profile } from '@shared/profile'
+import { isLoose, templateOf, type Profile } from '@shared/profile'
 import { isOwnKey } from '@shared/own'
 import { useData } from './data'
 import { useEscape } from './escape'
@@ -28,7 +28,7 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
   const plan = chosen ? profileFromImport(data.catalog, data.index, chosen.mods) : null
   const keys = chosen ? chosen.mods.map((m) => keyForImported(data.index, m)) : []
   const own = keys.filter(isOwnKey).length
-  const template = plan && data.catalog.presets.find((p) => p.id === plan.presetId)
+  const template = plan && templateOf(data.catalog, plan.presetId)
 
   const create = () => {
     if (!chosen || !plan) return
@@ -56,8 +56,10 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
           <div className="callout small">
             <p>
               {t('{n} mods: {known} in the catalog, {own} of your own.', { n: chosen.mods.length, known: keys.length - own, own })}{' '}
-              {t('Closest list:')} <strong>{template?.name ?? plan.presetId}</strong>{' '}
-              {t('({off} of its mods off, {added} added)', { off: plan.removed.length, added: plan.extras.length })}
+              {template && isLoose(template) ? t('No list in the catalog is like it, so it stands on its own.') : <>
+                {t('Closest list:')} <strong>{template?.name ?? plan.presetId}</strong>{' '}
+                {t('({off} of its mods off, {added} added)', { off: plan.removed.length, added: plan.extras.length })}
+              </>}
             </p>
             <button className="primary" onClick={create}>{t('Create playset')}</button>
           </div>

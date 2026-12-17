@@ -5,7 +5,7 @@ import wh3lmmIcon from './assets/wh3lmm-icon.png'
 import stellarisIcon from './assets/stellaris-icon.png'
 import makerLogo from './assets/maker-logo.png' // the app's maker (the catalog repository's owner): their own logo
 import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, type ModForm } from '@shared/authors'
-import type { Profile } from '@shared/profile'
+import { templateOf, type Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
 import { SubscribeButton, authorSubOf } from './Scene'
@@ -199,7 +199,7 @@ export function AuthorPage({ id, onClose }: { id: string; onClose(): void }) {
   if (!a) return id.startsWith(CREATOR) ? <CreatorPage name={id.slice(CREATOR.length)} onClose={onClose} /> : null
   const mods = modsOfAuthor(data.catalog, a)
   const pages = pagesOf(mods, a.names)
-  const playsets = data.catalog.presets.filter((p) => p.managedBy?.includes(a.id))
+  const playsets = [...data.catalog.presets, ...(data.catalog.collections ?? [])].filter((p) => p.managedBy?.includes(a.id))
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer author-page" onClick={(e) => e.stopPropagation()}>
@@ -483,8 +483,9 @@ export function AuthorView() {
   const mods = modsOfAuthor(data.catalog, me.author).filter((m) => !me.mods || me.mods.includes(m.id) || m.makers?.includes(me.author!.id))
   const mine = new Set(mods.map((m) => m.id))
   const questions = mods.flatMap((m) => (m.questions ?? []).map((q) => ({ m, q }))).filter(({ q }) => !answered[q.id]).slice(0, 5)
-  const playsets = data.catalog.presets.filter((p) => p.managedBy?.includes(me.author!.id))
-  const others = data.catalog.presets.filter((p) => !p.managedBy?.includes(me.author!.id) && p.entries.some((e) => e.target && 'mod' in e.target && mine.has(e.target.mod)))
+  const lists = [...data.catalog.presets, ...(data.catalog.collections ?? [])]
+  const playsets = lists.filter((p) => p.managedBy?.includes(me.author!.id))
+  const others = lists.filter((p) => !p.managedBy?.includes(me.author!.id) && p.entries.some((e) => e.target && 'mod' in e.target && mine.has(e.target.mod)))
   const answer = async (m: Mod, q: AuthorQuestion, value: 'yes' | 'no' | 'unknown') => {
     const r = await window.api.authorEdit(m.id, [{ answer: { question: q.id, value } }])
     setMsg(r.message)
@@ -499,7 +500,7 @@ export function AuthorView() {
     if (m) return <ModEditor mod={m} onClose={() => setEditing(null)} />
   }
   if (editingPlayset) {
-    const p = data.catalog.presets.find((x) => x.id === editingPlayset)
+    const p = templateOf(data.catalog, editingPlayset)
     if (p) return <PlaysetEditor preset={p} onClose={() => setEditingPlayset(null)} />
   }
   if (othersOpen) return <OwnEntries presets={others} mine={mine} onClose={() => setOthersOpen(false)} />
@@ -1053,7 +1054,7 @@ export function ExaltedGallery({ images, blur }: { images: string[]; blur: boole
  */
 export function PlaysetChanged({ profile, onChange }: { profile: Profile; onChange(p: Profile): void }) {
   const data = useData()
-  const base = data.catalog.presets.find((p) => p.id === profile.presetId)
+  const base = templateOf(data.catalog, profile.presetId)
   if (!base) return null
   const { pending } = presetForProfile(base, profile)
   if (!pending.length) return null

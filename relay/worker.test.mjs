@@ -91,6 +91,17 @@ assert.match(issues.at(-1).body, new RegExp(`"setupId":"${held.id}"`))
 assert.match(issues.at(-1).body, /"base":"readman-alarielle-early"/) // the whole list for the review
 assert.equal((await s('POST', '/setup', { ...list, entries: [] })).status, 400)
 
+// A small collection is for no character and builds on no template.
+const col = await (await from('4.4.4.9')('POST', '/setup', { ...list, kind: 'collection', name: 'Compendium in Chinese', theme: 'x' })).json()
+const stCol = JSON.parse(store.get(`setup:${col.id}`))
+assert.equal(stCol.kind, 'collection')
+assert.deepEqual([stCol.base, stCol.playAs, stCol.theme], [undefined, [], undefined])
+assert.match(col.message, /your collection/)
+assert.equal(stored.kind, undefined)
+const odd = await (await from('4.4.4.9')('POST', '/setup', { ...list, kind: 'other' })).json()
+assert.equal(JSON.parse(store.get(`setup:${odd.id}`)).kind, undefined)
+for (const x of [col, odd]) store.delete(`setup:${x.id}`)
+
 // A mod author's app sends their key along: the setup is theirs (the relay keeps their id, never the key); a key that
 // is not known shares it as anyone's. Their key also lets them change its words from another PC.
 const ak = 'wh3lmm-author-ABCD-EFGH-IJKL-MNOP-QRST'

@@ -4,6 +4,7 @@ import { missingDependencies, resolveProfile } from './profile'
 import { goneNeeds, goneWhy, unobtainable } from './gone'
 import { suggestedFor, tiersFor, type Subject, type Tier, type TierId } from './setups'
 import { say } from './text'
+import { linkIn, modsOfLink } from './addmods'
 
 /**
  * "Play with a mod…": the setups a mod is in or fits, so a player can start from the mod they want instead of a
@@ -167,13 +168,8 @@ export function searchMods(catalog: Catalog, query: string, limit = 8): Mod[] {
   const q = query.trim()
   if (!q) return []
   const mods = catalog.mods.filter((m) => m.kind !== 'collection' && m.kind !== 'translation')
-  const steam = /steamcommunity\.com\/(?:sharedfiles|workshop)\/filedetails\/?\?(?:.*&)?id=(\d+)/i.exec(q)?.[1] ?? (/^\d{8,12}$/.test(q) ? q : undefined)
-  const ll = /loverslab\.com\/files\/file\/(\d+)/i.exec(q)?.[1]
-  const nexus = /nexusmods\.com\/[^/]+\/mods\/(\d+)/i.exec(q)?.[1]
-  if (steam || ll || nexus) {
-    return mods.filter((m) => (steam && (m.sources.steam?.some((s) => s.id === steam) || m.packs.some((p) => p.steamId === steam)))
-      || (ll && m.sources.loverslab?.fileId === ll) || (nexus && m.sources.nexus?.modId === nexus)).slice(0, limit)
-  }
+  const link = linkIn(q)
+  if (link) return modsOfLink(catalog, link).filter((m) => m.kind !== 'translation').slice(0, limit)
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const used = (m: Mod) => Math.max(0, ...(m.sources.steam ?? []).map((s) => s.subscribers ?? 0)) + (m.sources.loverslab?.downloads ?? 0) + (m.sources.nexus?.downloads ?? 0)
   const outdated = (m: Mod) => Number(['superseded', 'abandoned'].includes(m.status ?? ''))

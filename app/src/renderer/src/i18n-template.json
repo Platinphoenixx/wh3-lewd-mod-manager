@@ -233,6 +233,12 @@
   "{n} add-ons recommended for the game's own campaign: events and animations": [
    "shared/setups.ts"
   ],
+  "{n} added": [
+   "AddMods.tsx"
+  ],
+  "{n} added, {m} came along": [
+   "AddMods.tsx"
+  ],
   "{n} broken": [
    "ModDetail.tsx"
   ],
@@ -356,11 +362,13 @@
    "ProfileEditor.tsx"
   ],
   "{n} mod": [
+   "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
    "Friends.tsx",
    "ImportDialog.tsx",
    "InstallView.tsx",
+   "ModActions.tsx",
    "PlayView.tsx",
    "ProfileEditor.tsx",
    "ProfilesView.tsx",
@@ -411,11 +419,13 @@
    "Start.tsx"
   ],
   "{n} mods": [
+   "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
    "Friends.tsx",
    "ImportDialog.tsx",
    "InstallView.tsx",
+   "ModActions.tsx",
    "PlayView.tsx",
    "PlayWith.tsx",
    "ProfileEditor.tsx",
@@ -511,6 +521,9 @@
   "{n} new": [
    "Scene.tsx"
   ],
+  "{n} new, {m} already in it": [
+   "ModActions.tsx"
+  ],
   "{n} Nexus downloads": [
    "shared/suggest.ts"
   ],
@@ -579,6 +592,9 @@
   "{n} player uses it now.": [
    "shared/community.ts"
   ],
+  "{n} player uses your collection “{name}” now.": [
+   "shared/community.ts"
+  ],
   "{n} player: 1 h+ without a crash": [
    "CommunityView.tsx",
    "PlayView.tsx"
@@ -599,6 +615,9 @@
    "Start.tsx"
   ],
   "{n} players use it now.": [
+   "shared/community.ts"
+  ],
+  "{n} players use your collection “{name}” now.": [
    "shared/community.ts"
   ],
   "{n} players: 1 h+ without a crash": [
@@ -722,6 +741,9 @@
   "{name}'s look:": [
    "PlayView.tsx"
   ],
+  "{names} and {n} more": [
+   "AddMods.tsx"
+  ],
   "{names} need this mod and would not work without it.": [
    "ProfileEditor.tsx"
   ],
@@ -821,6 +843,15 @@
   "a crash in the campaign": [
    "CommunityView.tsx"
   ],
+  "A few mods that belong together, for any playset. Shown under Community → Collections.": [
+   "ShareDialog.tsx"
+  ],
+  "A few mods that belong together, shared by a player. Add them to a playset, or start one with them.": [
+   "ProfilesView.tsx"
+  ],
+  "A few mods that belong together: a campaign with its translation and patches, looks that match. Add one to any playset.": [
+   "CommunityView.tsx"
+  ],
   "A few turns": [
    "FlagDialog.tsx"
   ],
@@ -851,6 +882,12 @@
   "a player": [
    "Hints.tsx"
   ],
+  "A playset for a character": [
+   "ShareDialog.tsx"
+  ],
+  "A playset with nothing in it, for the mods you pick": [
+   "ProfilesView.tsx"
+  ],
   "A rule you flagged as wrong is out of the catalog now. Thank you!": [
    "shared/community.ts"
   ],
@@ -862,6 +899,10 @@
   ],
   "A rule you flagged was checked and stays.": [
    "shared/community.ts"
+  ],
+  "A small collection": [
+   "ReviewView.tsx",
+   "ShareDialog.tsx"
   ],
   "A yes or no changes the catalog right away. You are never asked twice.": [
    "Author.tsx"
@@ -918,6 +959,7 @@
    "shared/check.ts"
   ],
   "Add": [
+   "AddMods.tsx",
    "Author.tsx",
    "ModActions.tsx",
    "ProfileCheck.tsx",
@@ -951,7 +993,13 @@
    "SettingsView.tsx"
   ],
   "add it": [
+   "AddMods.tsx",
    "OwnMods.tsx"
+  ],
+  "Add mods": [
+   "AddMods.tsx",
+   "ProfileEditor.tsx",
+   "Start.tsx"
   ],
   "Add more": [
    "Suggestions.tsx"
@@ -970,6 +1018,9 @@
   ],
   "Add to playset": [
    "ModActions.tsx"
+  ],
+  "Add your first mod": [
+   "AddMods.tsx"
   ],
   "Add-ons for mods you have": [
    "shared/suggest.ts"
@@ -1152,6 +1203,7 @@
    "Scene.tsx"
   ],
   "Assets": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -1254,6 +1306,9 @@
   "Blur images": [
    "look.tsx"
   ],
+  "brings {n} more it needs": [
+   "AddMods.tsx"
+  ],
   "Broken": [
    "ContributeDialog.tsx"
   ],
@@ -1319,6 +1374,9 @@
   "CA launcher, WH3 Mod Manager, .twmods": [
    "Start.tsx"
   ],
+  "Came along: {list}": [
+   "AddMods.tsx"
+  ],
   "Camera, UI, sound …": [
    "shared/setups.ts"
   ],
@@ -1326,6 +1384,7 @@
    "Scene.tsx"
   ],
   "Campaign": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -1469,6 +1528,7 @@
    "SettingsView.tsx"
   ],
   "Choose file…": [
+   "AddMods.tsx",
    "OwnMods.tsx"
   ],
   "Choose folder…": [
@@ -1488,6 +1548,9 @@
   ],
   "choose…": [
    "ContributeDialog.tsx"
+  ],
+  "Choose…": [
+   "ShareDialog.tsx"
   ],
   "Claim your mods yourself": [
    "Author.tsx"
@@ -1536,11 +1599,15 @@
    "Scene.tsx"
   ],
   "Collection": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Collections": [
+   "CommunityView.tsx"
   ],
   "Colours and pictures": [
    "SettingsView.tsx"
@@ -1591,6 +1658,8 @@
    "shared/fit.ts"
   ],
   "conflicts with {names}": [
+   "AddMods.tsx",
+   "ModActions.tsx",
    "ProfileEditor.tsx"
   ],
   "Conflicts with: {names}": [
@@ -1917,6 +1986,9 @@
   "Edit": [
    "Author.tsx"
   ],
+  "Edit your collection": [
+   "CommunityView.tsx"
+  ],
   "Edit your notes": [
    "CommunityView.tsx"
   ],
@@ -1928,6 +2000,13 @@
   ],
   "editing as its author": [
    "Author.tsx"
+  ],
+  "empty": [
+   "ProfilesView.tsx"
+  ],
+  "Empty playset": [
+   "ProfilesView.tsx",
+   "ReportDialog.tsx"
   ],
   "English versions of other mods": [
    "shared/feed.ts"
@@ -2132,11 +2211,17 @@
    "shared/profile.ts",
    "shared/suggest.ts"
   ],
+  "For {name}, which is not in this playset:": [
+   "AddMods.tsx"
+  ],
   "For {name}, which you play": [
    "shared/feed.ts"
   ],
   "For {name}, whom you play": [
    "shared/feed.ts"
+  ],
+  "for {names}": [
+   "AddMods.tsx"
   ],
   "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
    "SettingsView.tsx"
@@ -2155,6 +2240,9 @@
   ],
   "For the players who share statistics": [
    "Stats.tsx"
+  ],
+  "For up to {n} mods; this playset has {m}.": [
+   "ShareDialog.tsx"
   ],
   "For you": [
    "CommunityView.tsx"
@@ -2181,6 +2269,7 @@
    "Scene.tsx"
   ],
   "Framework": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -2436,6 +2525,9 @@
   "Has": [
    "ProfileEditor.tsx"
   ],
+  "has all of it": [
+   "ModActions.tsx"
+  ],
   "has more faults": [
    "Repair.tsx"
   ],
@@ -2582,6 +2674,10 @@
   "images": [
    "ContributeDialog.tsx"
   ],
+  "Import a list": [
+   "AddMods.tsx",
+   "ProfilesView.tsx"
+  ],
   "Import a list from another launcher": [
    "ProfilesView.tsx"
   ],
@@ -2655,9 +2751,11 @@
    "PlayWith.tsx"
   ],
   "in this playset": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "In this playset": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "in this profile, switched off": [
@@ -2704,6 +2802,7 @@
    "ModDetail.tsx"
   ],
   "installed": [
+   "AddMods.tsx",
    "InstallPanel.tsx",
    "ModDetail.tsx",
    "ProfileEditor.tsx",
@@ -2714,6 +2813,9 @@
    "ModActions.tsx",
    "PlayView.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Installed on this PC": [
+   "AddMods.tsx"
   ],
   "Installed only": [
    "CatalogView.tsx"
@@ -3084,6 +3186,9 @@
    "InstallPanel.tsx",
    "SettingsView.tsx"
   ],
+  "Look around in Mods": [
+   "AddMods.tsx"
+  ],
   "Look inside": [
    "PlayView.tsx"
   ],
@@ -3186,6 +3291,9 @@
    "Creators.tsx",
    "ProfileEditor.tsx"
   ],
+  "Made for these mods": [
+   "AddMods.tsx"
+  ],
   "Made for what your list is about.": [
    "shared/suggest.ts"
   ],
@@ -3266,6 +3374,9 @@
   ],
   "mod name": [
    "Author.tsx"
+  ],
+  "Mod name, Workshop link or .pack file": [
+   "AddMods.tsx"
   ],
   "Mod page": [
    "ProfileEditor.tsx"
@@ -3391,6 +3502,7 @@
    "ImportDialog.tsx"
   ],
   "Name": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
@@ -3410,6 +3522,9 @@
    "ProfileEditor.tsx"
   ],
   "Needed by {name}": [
+   "ProfileEditor.tsx"
+  ],
+  "Needed by {names}. Take that out too?": [
    "ProfileEditor.tsx"
   ],
   "needed by another mod": [
@@ -3470,6 +3585,9 @@
    "Author.tsx",
    "Friends.tsx"
   ],
+  "New empty playset with it": [
+   "ModActions.tsx"
+  ],
   "New for {name}, you subscribed: {mod}": [
    "shared/feed.ts"
   ],
@@ -3508,6 +3626,12 @@
   ],
   "New mods in the catalog per week": [
    "Stats.tsx"
+  ],
+  "New playset": [
+   "ProfilesView.tsx"
+  ],
+  "New playset with it": [
+   "ProfilesView.tsx"
   ],
   "New playset with this mod…": [
    "ModActions.tsx"
@@ -3550,6 +3674,7 @@
    "Author.tsx"
   ],
   "Newest": [
+   "AddMods.tsx",
    "CatalogView.tsx"
   ],
   "Newest version": [
@@ -3569,6 +3694,7 @@
    "PlayView.tsx"
   ],
   "Next: Install": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "Next: Load order": [
@@ -3628,10 +3754,14 @@
   "No known conflicts · nobody has played all of it together": [
    "shared/setups.ts"
   ],
+  "No list in the catalog is like it, so it stands on its own.": [
+   "ImportDialog.tsx"
+  ],
   "no longer offered anywhere": [
    "shared/gone.ts"
   ],
   "No mod called “{query}” in this playset, your mods or the catalog.": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "No mod of that name in the catalog.": [
@@ -3701,6 +3831,9 @@
   "No votes yet": [
    "PlayView.tsx"
   ],
+  "nobody can get it any more": [
+   "AddMods.tsx"
+  ],
   "Nobody can get it any more": [
    "ProfileEditor.tsx"
   ],
@@ -3723,6 +3856,9 @@
    "CommunityView.tsx",
    "Stats.tsx"
   ],
+  "none": [
+   "ProfileEditor.tsx"
+  ],
   "None": [
    "InstallView.tsx",
    "PlayView.tsx"
@@ -3744,6 +3880,9 @@
    "CommunityView.tsx"
   ],
   "None yet. Open a mod for feedback, rules and corrections.": [
+   "CommunityView.tsx"
+  ],
+  "None yet. Start an empty playset, add the mods that belong together and press Share.": [
    "CommunityView.tsx"
   ],
   "None yet. Start one on the start page, or take a ready-made one below.": [
@@ -3801,6 +3940,9 @@
   ],
   "Not in the catalog": [
    "InstallView.tsx"
+  ],
+  "Not in the catalog. Steam downloads it, and the app reads its packs.": [
+   "AddMods.tsx"
   ],
   "not installed": [
    "ModDetail.tsx",
@@ -3912,6 +4054,12 @@
   "Nothing found.": [
    "Scene.tsx",
    "Translate.tsx"
+  ],
+  "Nothing in it yet": [
+   "Start.tsx"
+  ],
+  "Nothing in it yet. What a mod needs comes along by itself.": [
+   "AddMods.tsx"
   ],
   "Nothing is deleted.": [
    "InstallView.tsx"
@@ -4068,6 +4216,7 @@
    "Translate.tsx"
   ],
   "Open playset": [
+   "ModActions.tsx",
    "Start.tsx"
   ],
   "Open post": [
@@ -4163,7 +4312,7 @@
   "Other mod": [
    "ContributeDialog.tsx"
   ],
-  "Other players can install it from Campaigns": [
+  "Other players can install it from the app": [
    "ProfileEditor.tsx"
   ],
   "Other playsets with your mods": [
@@ -4255,6 +4404,7 @@
    "Scene.tsx"
   ],
   "Patch": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -4454,6 +4604,7 @@
    "Scene.tsx"
   ],
   "Progression": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -4586,6 +4737,7 @@
    "ProfileEditor.tsx"
   ],
   "Remove": [
+   "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
    "PlayView.tsx",
@@ -4706,6 +4858,7 @@
    "Scene.tsx"
   ],
   "Reskin": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -4853,6 +5006,7 @@
    "ContributeDialog.tsx"
   ],
   "Search the Steam Workshop for “{query}”": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "See it": [
@@ -4862,6 +5016,9 @@
    "OtherApps.tsx"
   ],
   "See the mod": [
+   "App.tsx"
+  ],
+  "See your collections": [
    "App.tsx"
   ],
   "See your contributions": [
@@ -4929,6 +5086,9 @@
   "Sent from this PC": [
    "Stats.tsx"
   ],
+  "Sent: the mod list in its load order, the game version and what you wrote here. Not sent: your Steam or PC name, folders, your other playsets.": [
+   "ShareDialog.tsx"
+  ],
   "Sent: the mod list in its load order, the list it is based on, the game version and what you wrote here. Not sent: your Steam or PC name, folders, your other playsets.": [
    "ShareDialog.tsx"
   ],
@@ -4973,6 +5133,12 @@
   "Share as {name} ✦ – shown first on the character's page, and yours to change later": [
    "ShareDialog.tsx"
   ],
+  "Share as {name} ✦ – shown first, and yours to change later": [
+   "ShareDialog.tsx"
+  ],
+  "Share one from a playset of yours": [
+   "CommunityView.tsx"
+  ],
   "Share one of yours from its playset": [
    "CommunityView.tsx"
   ],
@@ -4981,6 +5147,9 @@
   ],
   "Share the link to your fix or patched version. Once a maintainer checks it, everyone sees it here.": [
    "PlayWith.tsx"
+  ],
+  "Share this collection": [
+   "ShareDialog.tsx"
   ],
   "Share this order…": [
    "ProfileEditor.tsx"
@@ -5054,13 +5223,16 @@
    "Start.tsx"
   ],
   "Show all {n}": [
+   "AddMods.tsx",
    "Creators.tsx",
    "Scene.tsx"
   ],
   "Show all {n} matches": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "Show fewer": [
+   "AddMods.tsx",
    "Creators.tsx",
    "InstallPanel.tsx",
    "Scene.tsx",
@@ -5085,6 +5257,9 @@
   "Shown as “Good to know” on the playset’s page and before a profile with the mod is played.": [
    "Author.tsx"
   ],
+  "shown here": [
+   "CommunityView.tsx"
+  ],
   "shown on the start page": [
    "CommunityView.tsx"
   ],
@@ -5096,6 +5271,9 @@
   ],
   "shown to everyone from the next catalog update": [
    "Hints.tsx"
+  ],
+  "shows up here within a day": [
+   "CommunityView.tsx"
   ],
   "shows up on the start page within a day": [
    "CommunityView.tsx"
@@ -5113,6 +5291,12 @@
    "Author.tsx",
    "Hints.tsx",
    "shared/gamesettings.ts"
+  ],
+  "Small collection": [
+   "ProfilesView.tsx"
+  ],
+  "Small collections": [
+   "ProfilesView.tsx"
   ],
   "so everyone can see how many players had a list running for an hour without a crash, broken downloads get fixed faster and missing Workshop mods find their way into the catalog.": [
    "App.tsx"
@@ -5148,7 +5332,7 @@
   "Source (link)": [
    "ContributeDialog.tsx"
   ],
-  "Source: {author}, {file}": [
+  "Source: {name}": [
    "ProfilesView.tsx"
   ],
   "Sources": [
@@ -5245,6 +5429,7 @@
    "Scene.tsx"
   ],
   "Submod": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -5255,6 +5440,7 @@
    "Stats.tsx"
   ],
   "Subscribe": [
+   "AddMods.tsx",
    "Friends.tsx",
    "Hints.tsx",
    "ImportDialog.tsx",
@@ -5372,6 +5558,7 @@
    "ProfileEditor.tsx"
   ],
   "switched off": [
+   "AddMods.tsx",
    "ProfileEditor.tsx"
   ],
   "Switched off": [
@@ -5403,6 +5590,9 @@
   ],
   "Take it out of this playset": [
    "ProfileEditor.tsx"
+  ],
+  "Take it over from the WH3 Mod Manager or the game’s launcher.": [
+   "AddMods.tsx"
   ],
   "Take out": [
    "Author.tsx"
@@ -5532,6 +5722,7 @@
    "Repair.tsx"
   ],
   "the game does not start with it": [
+   "AddMods.tsx",
    "shared/fit.ts"
   ],
   "The game does not start with it since 9.0.": [
@@ -5716,11 +5907,17 @@
   "This lord needs no mod. The editor suggests looks and add-ons that fit.": [
    "ProfilesView.tsx"
   ],
+  "This mod is outdated: the catalog has a newer one in its place.": [
+   "AddMods.tsx"
+  ],
   "This mod is outdated.": [
    "PlayWith.tsx"
   ],
   "This mod is outdated. {mod} replaces it.": [
    "PlayWith.tsx"
+  ],
+  "This page is not in the catalog. Download its file and drop it here.": [
+   "AddMods.tsx"
   ],
   "This page ran into a problem": [
    "PageGuard.tsx"
@@ -5765,6 +5962,7 @@
    "Scene.tsx"
   ],
   "Translation": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -5780,6 +5978,9 @@
    "ProfileEditor.tsx",
    "Stats.tsx",
    "shared/feed.ts"
+  ],
+  "translations, patches, add-ons": [
+   "AddMods.tsx"
   ],
   "Turn off": [
    "Stats.tsx"
@@ -5817,6 +6018,7 @@
    "Scene.tsx"
   ],
   "Units": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -5942,6 +6144,7 @@
    "Scene.tsx"
   ],
   "Utility": [
+   "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
@@ -6041,6 +6244,9 @@
   ],
   "What is it about?": [
    "Hints.tsx"
+  ],
+  "What is it?": [
+   "ShareDialog.tsx"
   ],
   "What is wrong about it?": [
    "FlagDialog.tsx"
@@ -6162,6 +6368,9 @@
   "whole campaign": [
    "ProfilesView.tsx"
   ],
+  "Whole edition": [
+   "ProfileEditor.tsx"
+  ],
   "why": [
    "Author.tsx"
   ],
@@ -6255,6 +6464,9 @@
   "Workshop {ids}": [
    "Stats.tsx"
   ],
+  "Workshop item {id}": [
+   "AddMods.tsx"
+  ],
   "Workshop mods the catalog does not know": [
    "Stats.tsx"
   ],
@@ -6286,6 +6498,9 @@
   "You ({login}): the apps you made": [
    "look.tsx"
   ],
+  "You can also drop a .pack file here.": [
+   "AddMods.tsx"
+  ],
   "You can change everything in these lists. Players see your name on them and are asked before their profiles take your changes.": [
    "Author.tsx"
   ],
@@ -6294,6 +6509,9 @@
   ],
   "you can change only your own mods": [
    "Author.tsx"
+  ],
+  "You find it under Community → Collections.": [
+   "ShareDialog.tsx"
   ],
   "You find it under Community → Your shared setups.": [
    "ShareDialog.tsx"
@@ -6309,6 +6527,9 @@
   ],
   "You get it from a maintainer. It is stored encrypted on this PC and only sent to the app's relay.": [
    "Author.tsx"
+  ],
+  "You have a list already?": [
+   "AddMods.tsx"
   ],
   "You have no playset for this yet. Make one on the start page or import your list, play it, then share it.": [
    "ShareDialog.tsx"
@@ -6352,6 +6573,9 @@
   ],
   "Your code for {names}:": [
    "Author.tsx"
+  ],
+  "Your collection “{name}” is in the app now, under Community → Collections.": [
+   "shared/community.ts"
   ],
   "Your contribution “{title}” is in the catalog now. Thank you!": [
    "shared/community.ts"

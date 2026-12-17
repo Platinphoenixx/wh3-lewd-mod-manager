@@ -269,6 +269,8 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
     the catalog does not know) is marked as not reviewed (`community.reviewed: false`) until a maintainer accepts its
     issue (community.json, type "setup"); one a maintainer rejected (closed as not planned) is left out. Entries are
     matched to the catalog again, so a mod id that changed since still finds its mod; a pack nobody knows keeps no target.
+    A small collection (`kind`: a few mods that belong together, for no character) gets no character, theme or base; the
+    caller keeps those in `collections`, apart from the templates.
     Free text (name, notes, shown name) loses links and markup and is cut short, since nobody reads it before it is shown.
     """
     path = CURATOR / "raw" / "community_setups.json"
@@ -330,10 +332,10 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 if not any(x["pack"].lower() == pack.lower() for x in entries):
                     entries.insert(top, {"pack": pack, "target": t, **({"from": "steam", "steamId": sid} if sid else {"from": "download"})})
                     top += 1
-        base = by_id.get(s.get("base") or "")
+        base = by_id.get(s.get("base") or "") if s.get("kind") != "collection" else None
         notes = shown_text(s.get("notes") or "", 1500)
         out.append({
-            "id": f"community-{s['id']}", "name": undouble(shown_text(s["name"], 80)) or "Shared setup",
+            "id": f"community-{s['id']}", **({"kind": "collection"} if s.get("kind") == "collection" else {}), "name": undouble(shown_text(s["name"], 80)) or "Shared setup",
             "playAs": s.get("playAs") or (base or {}).get("playAs", []),
             **({"theme": s.get("theme") or base.get("theme")} if s.get("theme") or (base or {}).get("theme") else {}),
             "phase": "any", "origin": "community",
@@ -685,6 +687,26 @@ def character_avoid(man: dict, mods: dict, presets: list) -> None:
                 continue
             have = {(x["target"].get("mod")) for x in p.get("avoid") or []}
             p["avoid"] = (p.get("avoid") or []) + [x for x in rules if x["target"]["mod"] not in have]
+
+
+def mod_avoid(man: dict, mods: dict, presets: list) -> None:
+    """manual.json `modAvoid`: a mod that runs against others (Total Warmaidens III overwrites textures corruption mods
+    use). Every list that loads one of `with` avoids it and what strictly needs it, so no size and no suggestion brings it
+    in; a list that has both already – players share what runs for them – keeps it and says so ("Good to know")."""
+    for rule in (man.get("modAvoid") or {}).get("rules", []):
+        if rule["target"] not in mods:
+            continue
+        needs = [rule["target"]] + [m["id"] for m in mods.values() if any(
+            r["kind"] == "requires" and not r.get("condition") and r["target"].get("mod") == rule["target"] for r in m.get("relations") or [])]
+        for p in presets:
+            has = {(e.get("target") or {}).get("mod") for e in p.get("entries") or []}
+            if not has & set(rule["with"]):
+                continue
+            wanted = {x["target"].get("mod") for x in p.get("recommends") or []}
+            have = {x["target"].get("mod") for x in p.get("avoid") or []}
+            p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": i}, "note": rule["note"]} for i in needs if i not in have | has | wanted]
+            if rule["target"] in has:
+                p["tips"] = (p.get("tips") or []) + [{"target": {"mod": rule["target"]}, "text": rule["tip"]}]
 
 
 def character_tips(man: dict, mods: dict, presets: list) -> None:
@@ -1838,7 +1860,11 @@ def main():
     preset_desc = load(CURATOR / "work" / "preset-desc.json") if (CURATOR / "work" / "preset-desc.json").exists() else {}
     for p in presets:
         p |= {k: v for k, v in preset_desc.get(p["id"], {}).items() if k in ("description", "highlights", "coverMods", "theme", "depth")}
-    presets += community_presets(presets, mods, external, pack_owner, unresolved, steam_owner, ext_to_mod)
+    shared = community_presets(presets, mods, external, pack_owner, unresolved, steam_owner, ext_to_mod)
+    presets += [p for p in shared if p.get("kind") != "collection"]
+    # Small collections (Community → Collections): no character's playset, so nothing that looks through the templates for
+    # one – apps before 0.9 included – meets them.
+    collections = [p for p in shared if p.get("kind") == "collection"]
 
     # Launch test results (curator/launch_test.py) count while the template still has exactly the tested packs;
     # "it worked / it didn't" votes from players (curator/fetch_community.py) belong to every template.
@@ -1846,7 +1872,7 @@ def main():
     votes = load(CURATOR / "raw" / "votes.json") if (CURATOR / "raw" / "votes.json").exists() else {}
     # Players who made a profile from a shared setup (one per install), for "N players use it".
     uses = load(CURATOR / "raw" / "uses.json") if (CURATOR / "raw" / "uses.json").exists() else {}
-    for p in presets:
+    for p in presets + collections:
         if (v := votes.get(p["id"])) and v["up"] + v["down"]:
             p["votes"] = {"up": v["up"], "down": v["down"], **({"reasons": v["reasons"]} if v.get("reasons") else {})}
         if uses.get(p["id"]):
@@ -1953,6 +1979,7 @@ def main():
 
     wiki_spellings(mods, presets)
     character_avoid(man, mods, presets)
+    mod_avoid(man, mods, presets)
     character_tips(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
     gone_needs(mods)
@@ -1969,16 +1996,16 @@ def main():
         for pg in m.get("authorPages") or []:
             if pg.get("name") in aliases:
                 pg["name"] = aliases[pg["name"]]
-    author_list = authors_layer.mark_makers(mods, presets, author_data)
+    author_list = authors_layer.mark_makers(mods, presets + collections, author_data)
     author_report = []
-    authors_layer.apply_author_edits(mods, presets, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
+    authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
                                      rule_flags, author_report)
     unresolved += author_report
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
     # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.
     def remap(t):
         return {"mod": ext_to_mod[t["external"]]} if isinstance(t, dict) and t.get("external") in ext_to_mod else t
-    for p in presets:
+    for p in presets + collections:
         for e in p.get("entries", []):
             e["target"] = remap(e.get("target"))
         for k in ("recommends", "avoid"):
@@ -2007,6 +2034,7 @@ def main():
         "tiers": TIERS,
         "notes": notes,
         "presets": presets,
+        **({"collections": collections} if collections else {}),
         # Only the KPW guides: community setups ride along in `guides` to become templates, but have no guide fields
         # (dlc, notes) the app reads.
         "campaignGuides": [g for g in guides if "id" not in g],

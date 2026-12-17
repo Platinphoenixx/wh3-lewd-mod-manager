@@ -503,8 +503,143 @@
       "id": "nx-22",
       "knownIssues+": [
         "The merged Community Beastmen mod is not compatible with the Warmaidens beastmen faction pack or the complete conversion, in any load order (elf-based units such as Elf Breakers become invisible, minotaurs, centigors and skeletons break). Use the individual race packs plus the resource pack, with Community Beastmen high in the load order, or the Original Females Edition.",
-        "Conflicts with Lazy's Miao Ying reskins (bugged or invisible bodies), because Warmaidens changes an emission toggle that Lazy's Miao uses. Load Lazy's zli_ reskin packs above the Warmaidens packs, whatever the generic top-of-the-list advice says.",
-        "With the resource pack (@reskin1/@reskin2) active, Miao Ying's face can be bugged in Azazel's Realm and Miao corruption. Fix: open zli_miaoying_reskins in the Asset Editor and set the face shader of each model from Emissive to Default."
+        "The resource packs and Lazy's Miao Ying, Katarin and Morathi reskins bring different versions of the same material and texture files (read from the packs). Lazy's packs have to load above @reskin1/@reskin2, whatever the generic top-of-the-list advice says (the app puts the resource packs at the bottom when they only come along).",
+        "Better not together with the corruption campaigns (MrDustV, a modder, on Discord): @reskin1.pack overwrites textures of the game itself, among them Miao Ying's head, which the Corrupted Compendium, Soil's Corrupted Units and others use without bringing their own (read from the packs). No load order helps; her face can look broken.",
+        "Use the all-in-one pack (@Total Warmaidens III.pack) without the mod's single faction packs: more than 30 of them hold data tables of the same file names, so one set replaces the other and the game can stop while loading (read from the packs). The app loads it only when you choose it in the load order."
+      ],
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-42028"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-23966"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-23925"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-23876"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-24467"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-24004"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-27171"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-40114"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-32374"
+          },
+          "whenPack": "@Total Warmaidens III.pack",
+          "condition": "with the all-in-one pack @Total Warmaidens III.pack",
+          "note": "The all-in-one pack replaces the models, portraits and unit data of nearly every faction, the corrupted ones included; modders on the Discord advise against using it with the corruption mods",
+          "source": {
+            "type": "discord"
+          }
+        }
       ]
     },
     {

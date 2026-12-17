@@ -4,6 +4,8 @@
  * load order whenever it starts the game, so the report describes exactly what ran.
  */
 
+import { EMPTY_ID } from './profile'
+
 export interface LaunchEntry {
   key: string
   name: string
@@ -115,7 +117,7 @@ export function buildReport(r: ReportInput, short = false): string {
     out.push(`Game: Total War: WARHAMMER III ${g?.version ?? '(version unknown)'}${g?.build ? ` (Steam build ${g.build})` : ''}`)
     out.push(`App: WH3 Lewd Mod Manager ${r.appVersion} · catalog ${r.catalogDate}`)
   }
-  if (s) out.push(`Template: ${s.template.name}${s.template.author ? ` (by ${s.template.author})` : ''} · ${s.entries.length} mod${s.entries.length === 1 ? '' : 's'} started ${day(s.at)}`)
+  if (s) out.push(`${s.template.id === EMPTY_ID ? 'A list of their own' : `Template: ${s.template.name}${s.template.author ? ` (by ${s.template.author})` : ''}`} · ${s.entries.length} mod${s.entries.length === 1 ? '' : 's'} started ${day(s.at)}`)
   else out.push('Load order: unknown (the game was not started from the app).')
   if (r.where?.trim()) out.push(`Where: ${r.where.trim()}`)
 
@@ -123,7 +125,7 @@ export function buildReport(r: ReportInput, short = false): string {
   out.push('```', ...cut(r.errors, short ? 3 : Infinity, (e) => (e.count > 1 ? `${e.line}   (${e.count}×)` : e.line)), '```')
   if (r.packs.length) out.push(`In: ${r.packs.join(', ')}`)
 
-  if (s && r.options.differences) {
+  if (s && r.options.differences && s.template.id !== EMPTY_ID) {
     const moved = movedEntries(s.entries)
     const lines = [
       ...s.entries.filter((e) => e.origin === 'extra').map((e) => `+ added    ${e.name}${e.source ? ` (${e.source})` : ''}`),
