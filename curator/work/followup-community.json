@@ -147,6 +147,134 @@
           }
         }
       ]
+    },
+    {
+      "id": "steam-3814300791",
+      "kind": "translation",
+      "tags+": [
+        "translation",
+        "english"
+      ],
+      "relations+": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3801443992"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3801443992"
+          },
+          "note": "A translation needs the mod it translates",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "steam-3753323879",
+      "kind": "translation",
+      "tags+": [
+        "translation",
+        "english"
+      ],
+      "relations+": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3753323752"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3753323752"
+          },
+          "note": "A translation needs the mod it translates",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "steam-3700484699",
+      "kind": "translation",
+      "tags+": [
+        "translation",
+        "english"
+      ],
+      "relations+": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3700484893"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3700484893"
+          },
+          "note": "A translation needs the mod it translates",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "steam-3507032824",
+      "kind": "translation",
+      "tags+": [
+        "translation",
+        "english"
+      ],
+      "relations+": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3472458214"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3472458214"
+          },
+          "note": "A translation needs the mod it translates",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        }
+      ]
     }
   ]
 }

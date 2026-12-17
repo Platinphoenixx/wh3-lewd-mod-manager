@@ -1388,6 +1388,8 @@ def main():
     steam_req, collections = req_data.get("items", {}), set(req_data.get("collections", []))
     only_recommended = req_data.get("recommendationsOnly", {})
 
+    mod_of_item = {str(src["id"]): x for x in mods.values() for src in x.get("sources", {}).get("steam") or []}
+
     def add_steam_required(m: dict) -> None:
         if m.get("kind") == "collection":
             return
@@ -1404,6 +1406,14 @@ def main():
                         m["knownIssues"] = [*(m.get("knownIssues") or []), issue]
                     continue
                 if child not in own:
+                    # A mod whose page lists its own translation as required (the author links it there): players of other
+                    # languages do not need it, so it is a recommendation, not a requirement.
+                    translated_by = mod_of_item.get(child)
+                    if m.get("kind") != "translation" and translated_by and translated_by.get("kind") == "translation":
+                        m["relations"].append({"kind": "recommends", "target": {"steamId": child},
+                                               "note": "Its translation, listed as a required item on the Workshop page; only needed for that language",
+                                               "source": {"type": "steam"}, "_steamreq": True})
+                        continue
                     if m.get("kind") == "translation":
                         kind, note = "extends", "Translated mod (listed as a required item on the Workshop page)"
                     elif s["id"] in only_recommended:

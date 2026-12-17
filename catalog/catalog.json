@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T11:54:34+00:00",
+  "generatedAt": "2026-12-17T22:40:44+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-17T11:54:21+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -1610,10 +1610,12 @@
       "authors": [
         "Ht"
       ],
-      "kind": "units",
+      "kind": "translation",
       "tags": [
         "mod",
-        "campaign"
+        "campaign",
+        "translation",
+        "english"
       ],
       "summary": "",
       "sources": {
@@ -1636,13 +1638,25 @@
       ],
       "relations": [
         {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3753323752"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
           "kind": "requires",
           "target": {
             "mod": "steam-3753323752"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "A translation needs the mod it translates",
           "source": {
-            "type": "steam"
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
           }
         }
       ],
@@ -1668,7 +1682,7 @@
         }
       ],
       "updated": "2026-09-25",
-      "changesData": true,
+      "changesData": false,
       "added": "2026-11-02"
     },
     {
@@ -1756,10 +1770,12 @@
       "authors": [
         "言无Silence"
       ],
-      "kind": "units",
+      "kind": "translation",
       "tags": [
         "mod",
-        "units"
+        "units",
+        "translation",
+        "english"
       ],
       "summary": "",
       "sources": {
@@ -1782,13 +1798,25 @@
       ],
       "relations": [
         {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3472458214"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
           "kind": "requires",
           "target": {
             "mod": "steam-3472458214"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "A translation needs the mod it translates",
           "source": {
-            "type": "steam"
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
           }
         }
       ],
@@ -1814,7 +1842,7 @@
         }
       ],
       "updated": "2026-09-25",
-      "changesData": true,
+      "changesData": false,
       "added": "2026-11-02"
     },
     {
@@ -9166,11 +9194,11 @@
       ],
       "relations": [
         {
-          "kind": "requires",
+          "kind": "recommends",
           "target": {
             "mod": "steam-3700484699"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "Its translation, listed as a required item on the Workshop page; only needed for that language",
           "source": {
             "type": "steam"
           }
@@ -36792,11 +36820,11 @@
       ],
       "relations": [
         {
-          "kind": "requires",
+          "kind": "recommends",
           "target": {
             "mod": "steam-3507032824"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "Its translation, listed as a required item on the Workshop page; only needed for that language",
           "source": {
             "type": "steam"
           }
@@ -49819,11 +49847,11 @@
           }
         },
         {
-          "kind": "requires",
+          "kind": "recommends",
           "target": {
             "mod": "steam-3814300791"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "Its translation, listed as a required item on the Workshop page; only needed for that language",
           "source": {
             "type": "steam"
           }
@@ -50794,11 +50822,11 @@
       ],
       "relations": [
         {
-          "kind": "requires",
+          "kind": "recommends",
           "target": {
             "mod": "steam-3753323879"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "Its translation, listed as a required item on the Workshop page; only needed for that language",
           "source": {
             "type": "steam"
           }
@@ -57222,11 +57250,11 @@
           }
         },
         {
-          "kind": "requires",
+          "kind": "recommends",
           "target": {
             "mod": "steam-3802335820"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "Its translation, listed as a required item on the Workshop page; only needed for that language",
           "source": {
             "type": "steam"
           }
@@ -68139,10 +68167,12 @@
       "authors": [
         "Lk"
       ],
-      "kind": "units",
+      "kind": "translation",
       "tags": [
         "mod",
-        "units"
+        "units",
+        "translation",
+        "english"
       ],
       "summary": "",
       "sources": {
@@ -68165,13 +68195,25 @@
       ],
       "relations": [
         {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3700484893"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
           "kind": "requires",
           "target": {
             "mod": "steam-3700484893"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "A translation needs the mod it translates",
           "source": {
-            "type": "steam"
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
           }
         }
       ],
@@ -68197,7 +68239,7 @@
         }
       ],
       "updated": "2026-04-17",
-      "changesData": true,
+      "changesData": false,
       "added": "2026-11-02"
     },
     {
@@ -69584,10 +69626,12 @@
       "authors": [
         "天空"
       ],
-      "kind": "units",
+      "kind": "translation",
       "tags": [
         "mod",
-        "graphical"
+        "graphical",
+        "translation",
+        "english"
       ],
       "summary": "",
       "sources": {
@@ -69610,13 +69654,25 @@
       ],
       "relations": [
         {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3801443992"
+          },
+          "note": "English translation",
+          "source": {
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
+          }
+        },
+        {
           "kind": "requires",
           "target": {
             "mod": "steam-3801443992"
           },
-          "note": "Listed as a required item on the Workshop page",
+          "note": "A translation needs the mod it translates",
           "source": {
-            "type": "steam"
+            "type": "discord",
+            "note": "A player found the translation required by its main mod (2026-12-17); the item's own title says it is the English translation."
           }
         }
       ],
@@ -69642,7 +69698,7 @@
         }
       ],
       "updated": "2026-10-05",
-      "changesData": true,
+      "changesData": false,
       "added": "2026-11-02"
     },
     {

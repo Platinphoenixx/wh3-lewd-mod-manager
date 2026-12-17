@@ -32,6 +32,12 @@ describe('Play coverage', () => {
 })
 
 describe('catalog', () => {
+  it('no mod needs its own translation (a player of another language could not switch the translation off)', () => {
+    const wrong = catalog.mods.flatMap((m) => (m.kind === 'translation' ? [] : (m.relations ?? [])
+      .filter((r) => r.kind === 'requires' && !r.condition && 'mod' in r.target && mods.get(r.target.mod)?.kind === 'translation')
+      .map((r) => `${m.id} requires ${'mod' in r.target ? r.target.mod : ''}`)))
+    expect(wrong).toEqual([])
+  })
   it('campaign guides carry the fields the app reads', () => {
     // Community setups once rode along here without dlc/notes and blanked the Play page of Greenskins.
     const bad = catalog.campaignGuides.filter((g) => !Array.isArray(g.dlc) || !Array.isArray(g.notes) || !Array.isArray(g.entries))
