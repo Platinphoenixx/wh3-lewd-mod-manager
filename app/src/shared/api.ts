@@ -1,4 +1,5 @@
-import type { EventReport } from './events'
+import type { EventDraft, EventReport } from './events'
+import type { CompareReport } from './packdiff'
 import type { LocalMatch, LocalScan } from './localfiles'
 import type { Catalog } from '@catalog/schema'
 import type { Contribution, ContributionStatus, NewsSeen, SharedRecord, UserRule } from './community'
@@ -42,6 +43,8 @@ export interface InstalledPack {
 export type EventPack = Pick<InstalledPack, 'path' | 'file' | 'source' | 'steamId' | 'modId' | 'mtime' | 'size'> & {
   /** Opened from a folder by the modder, not installed. */
   picked?: boolean
+  /** On this PC only (not the Workshop's): its events can be edited. */
+  local?: boolean
 }
 
 export interface GameScan {
@@ -113,7 +116,7 @@ export interface Settings {
   autoUpdate?: boolean
   /** Anonymous statistics (shared/stats.ts): on unless false; who turns them off no longer sees what they show. */
   stats?: boolean
-  /** The Modding tab (events of a mod, for modders): on when true; unset = on for authors with a key, off for everyone else. */
+  /** The Modding tab (events of a mod, versions compared): there unless false. */
   modding?: boolean
 }
 
@@ -373,6 +376,13 @@ export interface Api {
   eventPacks(): Promise<EventPack[]>
   pickPack(): Promise<string | null>
   readEvents(path: string, also: string[]): Promise<EventReport | { error: string }>
+  /** Writes an event into a local pack (`stamp`: the size and date it was read with), takes one out, or takes the last save back. */
+  comparePacks(oldPath: string, newPath: string): Promise<CompareReport | { error: string }>
+  saveEvent(path: string, stamp: string, draft: EventDraft): Promise<{ error?: string }>
+  removeEvent(path: string, stamp: string, kind: EventDraft['kind'], key: string): Promise<{ error?: string }>
+  undoEvent(path: string): Promise<{ error?: string }>
+  /** Lets the modder pick a picture; `preview` is a small copy to show. */
+  pickPicture(): Promise<{ file: string; preview: string } | { error: string } | null>
   /** Size and date of an opened pack, to read it again once it was saved anew; null when it is gone. */
   packStamp(path: string): Promise<string | null>
   /** The game stopped on these packs although they were repaired: no more repair for this version of them. */

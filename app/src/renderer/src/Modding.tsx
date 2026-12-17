@@ -1,15 +1,18 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EventPack } from '@shared/api'
-import { gameText, plain, startCommand, type EventNext, type EventProblem, type EventReport, type EventStart, type ModEvent, type ScriptRef } from '@shared/events'
+import { formOf, isChanged, newForm, nextKey, plain, startCommand, type EventForm, type EventNext, type EventProblem, type EventReport, type EventStart, type ModEvent, type ScriptRef } from '@shared/events'
 import { targetFor, targetKey } from '@shared/match'
 import { resolveTarget, useData, type AppData } from './data'
+import { EventEditor } from './EventEditor'
+import { Versions } from './Versions'
+import { EventColors, GameText, pictureUrl } from './EventText'
 import { t, tn } from './i18n'
 import { useNavState } from './nav'
 
 /**
- * The Modding tab (Settings → Modding, on for authors with a key): tools for people who make mods. Events shows every
- * dilemma and incident of a mod the way the game does, what starts it, what follows each choice, and what is missing –
- * read from the pack (main/modding.ts), which stays as it is.
+ * The Modding tab (Settings → Modding turns it off): tools for people who make mods. Events shows every dilemma and incident
+ * of a mod the way the game does, what starts it, what follows each choice, and what is missing (main/modding.ts). In a local
+ * pack they can be edited (EventEditor.tsx, main/modedit.ts); a Workshop mod is only shown, its next update would undo it.
  */
 export function ModdingView() {
   const [path, setPath] = useNavState<string | null>('modding.pack', () => localStorage.getItem('moddingPack'))
@@ -17,6 +20,7 @@ export function ModdingView() {
   const [report, setReport] = useState<EventReport | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [view, setView] = useNavState<'events' | 'versions'>('modding.view', 'events')
   const data = useData()
   const scan = data.scan
 
@@ -56,14 +60,28 @@ export function ModdingView() {
   }
   const open = async () => { const p = await window.api.pickPack(); if (p) { choose(p); if (p === path) void load() } }
 
+  const undo = async () => {
+    const r = await window.api.undoEvent(report!.path)
+    if (r.error) data.notify({ kind: 'error', text: t(r.error) })
+    await load()
+  }
+
   return (
     <div className="comm2 mdg">
       <header className="comm2-head">
         <h1 className="fd">{t('Modding')}</h1>
-        <nav className="comm2-tabs"><a className="on">{t('Events')}{report && <span className="n">{report.events.length}</span>}</a></nav>
-        <div className="comm2-actions"><button onClick={() => void open()}>{t('Open a pack…')}</button></div>
+        <nav className="comm2-tabs">
+          <a className={view === 'events' ? 'on' : ''} onClick={() => setView('events')}>{t('Events')}{report && <span className="n">{report.events.length}</span>}</a>
+          <a className={view === 'versions' ? 'on' : ''} onClick={() => setView('versions')}>{t('Compare versions')}</a>
+        </nav>
+        {view === 'events' && <div className="comm2-actions">
+          {report && !report.editable && <span className="ro" title={t('An update from the Workshop would overwrite your changes. Open your own pack to edit its events.')}>{t('Workshop mod: view only')}</span>}
+          {report?.undo && <button onClick={() => void undo()}>{t('Undo the last save')}</button>}
+          {report?.editable && <button onClick={() => window.dispatchEvent(new Event(NEW_EVENT))}>+ {t('New event')}</button>}
+          <button onClick={() => void open()}>{t('Open a pack…')}</button>
+        </div>}
       </header>
-      {path && report ? <Events key={report.path} report={report} name={nameOf(data, packs?.find((p) => p.path === path)) ?? report.file} onChange={() => choose(null)} />
+      {view === 'versions' ? (scan ? <Versions pack={path} picked={(packs ?? []).filter((p) => p.picked)} /> : null) : path && report ? <EventColors.Provider value={report.colors}><Events key={report.path} report={report} reload={load} name={nameOf(data, packs?.find((p) => p.path === path)) ?? report.file} onChange={() => choose(null)} /></EventColors.Provider>
         : path && !error ? <p className="muted mdg-wait">{busy || !scan ? t('Reading the pack…') : ''}</p>
           : <PackList packs={packs} error={path ? error : ''} onPick={choose} />}
     </div>
@@ -91,22 +109,30 @@ function PackList({ packs, error, onPick }: { packs: EventPack[] | null; error: 
   return (
     <div className="mdg-packs">
       <h2 className="fd">{t('Whose events do you want to see?')}</h2>
-      <p className="muted">{t('Pick an installed mod, or open a pack you are working on. Packs are only read, never changed.')}</p>
+      <p className="muted">{t('Open the pack you are working on, or pick a mod. Events of packs on your PC can be edited; Workshop mods are only shown, because an update would overwrite your changes.')}</p>
       {error && <p className="warn-text">{t('This pack could not be read: {message}', { message: error })}</p>}
       {packs && packs.length > 8 && <input placeholder={t('Name or file…')} value={q} onChange={(e) => setQ(e.target.value)} autoFocus />}
       {!packs ? <p className="muted">{t('Looking through your mods…')}</p> : !rows.length ? <p className="muted">{q ? t('Nothing found.') : t('None of your installed mods brings events.')}</p> : (
+        [rows.filter((r) => r.p.local), rows.filter((r) => !r.p.local)].map((group, i) => group.length > 0 && <Fragment key={i}>
+        <h3 className="fd">{i ? t('Workshop mods – view only') : t('On your PC – you can edit these')}</h3>
         <div className="mdg-rows">
-          {rows.map(({ p, name, mine }) => (
+          {group.map(({ p, name, mine }) => (
             <button key={p.path} onClick={() => onPick(p.path)}>
               <b>{name}</b>
               <small>{name === p.file ? '' : `${p.file} · `}{new Date(p.mtime).toLocaleDateString()}{p.picked ? ` · ${p.path.replace(/[\\/][^\\/]+$/, '')}` : mine ? ` · ${t('yours')}` : ''}</small>
             </button>
           ))}
         </div>
+        </Fragment>)
       )}
     </div>
   )
 }
+
+const NEW_EVENT = 'wh3lmm:new-event'
+/** Events being edited, by pack and event: kept while the app is open, whatever is looked at in between. */
+const forms = new Map<string, EventForm>()
+const FRESH = 'new:' // the id of events that are not in the pack yet
 
 const PROBLEM: Record<EventProblem, string> = {
   title: 'no title', text: 'no text', picture: 'picture not found', placeholder: 'placeholder', label: 'a choice without text', start: 'no start found'
@@ -115,15 +141,19 @@ const PROBLEM: Record<EventProblem, string> = {
 const faults = (e: ModEvent) => e.problems.filter((p) => p !== 'start')
 const KIND = { dilemma: 'Dilemma', incident: 'Incident', mission: 'Mission' }
 
-const pictureUrl = (path: string, v: number, w?: number) => `wh3lmm://modding/${path.split('/').map(encodeURIComponent).join('/')}?v=${Math.round(v)}${w ? `&w=${w}` : ''}`
 
-function Events({ report, name, onChange }: { report: EventReport; name: string; onChange(): void }) {
+function Events({ report, name, reload, onChange }: { report: EventReport; name: string; reload(): Promise<void>; onChange(): void }) {
   const [filter, setFilter] = useState<'all' | 'check' | 'start'>('all')
   const [q, setQ] = useState('')
   const [chosen, setChosen] = useNavState<string | null>('modding.event', null)
   const [closed, setClosed] = useState<string | null>(null) // the open scene, folded by hand
   const list = useRef<HTMLDivElement>(null)
   const byId = useMemo(() => new Map(report.events.map((e) => [e.id, e])), [report])
+  const [, redraw] = useState(0)
+  const spot = (id: string) => `${report.path}|${id}`
+  const formAt = (id: string) => forms.get(spot(id))
+  const setForm = (id: string, f: EventForm | null) => { if (f) forms.set(spot(id), f); else forms.delete(spot(id)); redraw((n) => n + 1) }
+  const fresh = [...forms].filter(([k]) => k.startsWith(spot(FRESH))).map(([k, f]) => ({ id: k.slice(report.path.length + 1), form: f }))
 
   const check = report.events.filter((e) => faults(e).length)
   const lost = report.events.filter((e) => e.problems.includes('start'))
@@ -139,9 +169,31 @@ function Events({ report, name, onChange }: { report: EventReport; name: string;
   }
   const shown = useMemo(() => report.scenes.map((s) => ({ ...s, events: s.events.map((id) => byId.get(id)!).filter(fits) })).filter((s) => s.events.length), [report, byId, filter, want])
   const order = useMemo(() => shown.flatMap((s) => s.events), [shown])
-  const event = byId.get(chosen ?? '') ?? order[0] ?? report.events[0]
+  const isFresh = !!chosen?.startsWith(FRESH) && !!formAt(chosen)
+  const event = isFresh ? undefined : byId.get(chosen ?? '') ?? order[0] ?? report.events[0]
+  const form = isFresh ? formAt(chosen!) : event && formAt(event.id)
   const at = order.findIndex((e) => e.id === event?.id)
   const go = (id: string) => { setChosen(id); setClosed(null) }
+  const create = (like?: ModEvent) => {
+    const taken = (k: string) => report.events.some((e) => e.key === k) || fresh.some((f) => f.form.key === k)
+    const last = like ?? event ?? report.events[report.events.length - 1]
+    const key = last ? nextKey(last.key, taken) : 'my_event_1'
+    const id = `${FRESH}${Date.now()}`
+    setForm(id, newForm(like ? key : last ? key : 'my_event_1', like))
+    go(id)
+  }
+  const createNow = useRef(create)
+  createNow.current = create
+  useEffect(() => {
+    const add = () => createNow.current()
+    window.addEventListener(NEW_EVENT, add)
+    return () => window.removeEventListener(NEW_EVENT, add)
+  }, [])
+  const saved = async (id: string, key: string) => {
+    await reload()
+    setForm(id, null)
+    setChosen(key ? (id.startsWith(FRESH) ? key : id) : null)
+  }
   const step = (by: number) => { const next = order[at + by]; if (next) go(next.id) }
 
   useEffect(() => {
@@ -162,7 +214,7 @@ function Events({ report, name, onChange }: { report: EventReport; name: string;
     return (
       <button key={e.id} className={`ev${sub ? ' sub' : ''}${event?.id === e.id ? ' on' : ''}`} onClick={() => go(e.id)}>
         <Thumb e={e} v={report.mtime} />
-        <span className="tx"><b>{plain(e.title) || e.key}</b><small className={wrong.length && filter !== 'start' ? 'w' : ''}>{note}</small></span>
+        <span className="tx"><b>{plain(e.title) || e.key}</b>{formAt(e.id) && isChanged(formAt(e.id)!, e) && <small className="w">{t('not saved yet')}</small>}<small className={wrong.length && filter !== 'start' ? 'w' : ''}>{note}</small></span>
       </button>
     )
   }
@@ -190,7 +242,13 @@ function Events({ report, name, onChange }: { report: EventReport; name: string;
               {report.unknown.map((u, i) => <div key={i}><code>{u.key}</code><Script r={u.ref} /></div>)}
             </div>
           )}
-          {!shown.length && <p className="muted none">{t('Nothing found.')}</p>}
+          {fresh.map(({ id, form: f }) => (
+            <button key={id} className={`ev${chosen === id ? ' on' : ''}`} onClick={() => go(id)}>
+              <span className="th">{f.picture && <img src={f.picture.preview} alt="" />}</span>
+              <span className="tx"><b>{plain(f.title) || f.key || t('New event')}</b><small className="w">{t('not saved yet')}</small></span>
+            </button>
+          ))}
+          {!shown.length && !fresh.length && <p className="muted none">{t('Nothing found.')}</p>}
           {shown.map((s, i) => {
             if (flat || s.events.length === 1) return <Fragment key={i}>{s.events.map((e) => row(e, false))}</Fragment>
             const open = s.events.some((e) => e.id === event?.id) && closed !== s.events[0].id
@@ -209,8 +267,12 @@ function Events({ report, name, onChange }: { report: EventReport; name: string;
         </div>
         {report.unread.length > 0 && <p className="small muted unread" title={report.unread.join('\n')}>{tn(report.unread.length, '{n} file has a format the app cannot read.', '{n} files have a format the app cannot read.')}</p>}
       </aside>
-      {event && <EventPage key={event.id} e={event} v={report.mtime} prev={at > 0 ? () => step(-1) : undefined} next={at >= 0 && at < order.length - 1 ? () => step(1) : undefined} />}
-      {event && <EventFacts key={`f${event.id}`} e={event} byId={byId} go={(id) => { if (flat && !order.some((x) => x.id === id)) { setFilter('all'); setQ('') } go(id) }} v={report.mtime} />}
+      {form ? <EventEditor key={event?.id ?? chosen!} form={form} was={event} report={report} onChange={(f) => setForm(event?.id ?? chosen!, f)}
+        onSaved={(key) => void saved(event?.id ?? chosen!, key)} onCancel={() => { setForm(event?.id ?? chosen!, null); if (!event) setChosen(null) }} />
+        : event ? <EventPage key={event.id} e={event} v={report.mtime} onEdit={report.editable ? () => setForm(event.id, formOf(event)) : undefined} onCopy={report.editable ? () => create(event) : undefined}
+          prev={at > 0 ? () => step(-1) : undefined} next={at >= 0 && at < order.length - 1 ? () => step(1) : undefined} />
+          : <section className="m"><p className="muted">{t('This pack has no events yet.')}</p></section>}
+      {!event ? <aside className="r">{form && <><h3>{t('How it gets into the game')}</h3><p>{t('Once it is saved, an event needs something that starts it: a script of your mod, or another event whose choice leads to it (“Then” below the choice).')}</p></>}</aside> : <EventFacts key={`f${event.id}`} e={event} byId={byId} go={(id) => { if (flat && !order.some((x) => x.id === id)) { setFilter('all'); setQ('') } go(id) }} v={report.mtime} />}
     </div>
   )
 }
@@ -219,31 +281,16 @@ function Thumb({ e, v }: { e: ModEvent; v: number }) {
   return <span className="th">{e.picture && <img src={pictureUrl(e.picture.path, v, 160)} loading="lazy" alt="" />}</span>
 }
 
-// The game's colour names, as far as they say what they are; anything else gets the accent.
-const COLORS: [RegExp, string][] = [
-  [/white/, 'var(--text)'], [/green/, 'var(--ok)'], [/dark_r|red/, '#d9604f'], [/yellow|gold/, '#e6c15c'], [/blue|magic/, '#7fa9dd'], [/pink|slaanesh|nkari/, '#e58fbd'], [/orange/, '#e0934a'], [/gr[ae]y/, 'var(--muted)']
-]
-const colorOf = (name: string) => COLORS.find(([re]) => re.test(name))?.[1] ?? 'var(--accent-2)'
-
-/** A text with the game's marks: colours, bold, pictures in the line. */
-function GameText({ text, v }: { text: string; v: number }) {
-  return (
-    <>
-      {gameText(text).map((p, i) => p.image
-        ? <img key={i} className="ico" src={pictureUrl(p.image, v)} alt="" onError={(e) => { e.currentTarget.style.display = 'none' }} />
-        : <span key={i} style={{ ...(p.color ? { color: colorOf(p.color) } : {}), ...(p.bold ? { fontWeight: 700 } : {}), ...(p.italic ? { fontStyle: 'italic' } : {}) }}>{p.text}</span>)}
-    </>
-  )
-}
-
 /** The event as the game shows it: picture, title, text, choices. */
-function EventPage({ e, v, prev, next }: { e: ModEvent; v: number; prev?(): void; next?(): void }) {
+function EventPage({ e, v, prev, next, onEdit, onCopy }: { e: ModEvent; v: number; prev?(): void; next?(): void; onEdit?(): void; onCopy?(): void }) {
   return (
     <section className="m">
       <div className="bar">
         <span>{t(KIND[e.kind])}</span><code>{e.key}</code>
         {e.ofGame && <span>{t('an event of the game, changed')}</span>}
         <span className="sp" />
+        {onEdit && <button className="primary" onClick={onEdit}>{t('Edit')}</button>}
+        {onCopy && <button title={t('A new event with the same texts, picture and choices')} onClick={onCopy}>{t('Duplicate')}</button>}
         <button className="link" disabled={!prev} title="↑" onClick={prev}>← {t('previous')}</button>
         <button className="link" disabled={!next} title="↓" onClick={next}>{t('next')} →</button>
       </div>

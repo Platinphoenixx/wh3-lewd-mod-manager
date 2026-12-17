@@ -29,11 +29,14 @@ release is all it takes for players to hear about it.
 
 **WH3 Lewd Mod Manager 0.10.0 – a Modding tab. 18+ only.**
 
-- *Modding tab* for people who make mods (Settings → Modding; on by itself with an author key).
-- *Events*: every dilemma and incident of a mod the way the game shows it, with picture, text and choices, sorted by story.
-- For each event: what starts it, what follows each choice, with the script lines – and the command to try it in the game.
+- *Modding tab* for people who make mods, next to Community (Settings → Modding turns it off).
+- *Events*: every dilemma and incident of a mod the way the game shows it, with picture, text and choices, sorted by story,
+  with what starts it, what follows each choice, the script lines, and the command to try it in the game.
+- *Edit events* in your own packs: texts with the game's colours, pictures, choices, what comes next; add new events or
+  duplicate one. Only what you changed is written, and every save can be undone. Workshop mods are only shown.
 - *To check* lists missing titles, texts and pictures, placeholders and misspelled event names in scripts.
-- Open a pack you are working on: the app reads it again every time you save it. Packs are only read, never changed.
+- *Compare versions*: what is new, changed and gone between two versions of a pack, by the names in the game, with a draft
+  of the changelog and what to try with running campaigns.
 
 Bugfixes:
 - With many tabs the bottom menu no longer runs out of the window.

@@ -46,7 +46,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
     data.rescan()
   }
 
-  const modding = settings.modding ?? !!data.author?.ok
+  const modding = settings.modding !== false
   const sections = [
     { id: 'look' as const, title: t('Look'), sub: t('Colours and pictures') },
     { id: 'language' as const, title: t('Language'), sub: languageName() },
@@ -210,7 +210,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
               <input type="checkbox" checked={modding} onChange={(e) => void save({ ...settings, modding: e.target.checked })} />
               {t('Show the Modding tab')}
             </label>
-            <p className="small muted">{t('Tools for people who make mods: see all events of a mod with their pictures, what starts them, what follows and what is missing. They only read packs and never change one.')}</p>
+            <p className="small muted">{t('Tools for people who make mods: all events of a mod with their pictures, what starts them and what follows, to look at and – in your own packs – to edit.')}</p>
             {modding && <button onClick={() => data.goTab('modding')}>{t('Open Modding')}</button>}
           </section>
         )}

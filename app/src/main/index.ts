@@ -5,6 +5,7 @@ import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
+import type { EventDraft } from '@shared/events'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
 import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
@@ -23,6 +24,8 @@ import { scanGame } from './game'
 import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
 import { eventPacks, moddingPicture, readEvents } from './modding'
+import { comparePacks } from './compare'
+import { isLocal, removeEvent, saveEvent, undoEvent } from './modedit'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate, installUpdateNow, startAutoUpdate } from './appUpdate'
@@ -190,7 +193,7 @@ ipcMain.handle('install:backup', async (_e, paths: string[]) => {
 const scanned = async (paths: string[]) => (lastScan ?? (await currentScan())).packs.filter((p) => paths.includes(p.path))
 ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean) => setRepair((await scanned(paths)).filter((p) => p.old), on))
 ipcMain.handle('repair:failed', async (_e, paths: string[]) => repairFailed((await scanned(paths)).filter((p) => p.repaired)))
-// Modding (main/modding.ts): reads packs only – the installed ones and those the modder picked in the dialog.
+// Modding (main/modding.ts, modedit.ts): the installed packs and those the modder picked in the dialog; only local ones are written.
 const PICKED = 'modding-packs.json' // the last packs opened from a folder
 const pickedPacks = async () => (await readJson<string[]>(PICKED, [])).filter((p) => existsSync(p))
 const readable = async (path: string) => (await pickedPacks()).includes(path) || (lastScan ?? (await currentScan())).packs.some((p) => p.path === path)
@@ -209,6 +212,30 @@ ipcMain.handle('modding:events', async (_e, path: string, also: string[]) => {
   return readEvents(path, also.filter((p) => known.has(p)), scan).catch((err) => ({ error: String((err as Error).message ?? err) }))
 })
 ipcMain.handle('modding:stamp', async (_e, path: string) => ((await readable(path)) ? stat(path).then((s) => `${s.size}:${s.mtimeMs}`, () => null) : null))
+const change = async (path: string, run: () => Promise<void>): Promise<{ error?: string }> => {
+  if (!(await readable(path)) || !isLocal(path, lastScan ?? (await currentScan()))) return { error: 'Only packs on your PC can be changed, not Workshop mods.' }
+  return run().then(() => ({}), (err) => ({ error: String((err as Error).message ?? err) }))
+}
+/** A picture as PNG, drawn anew: without the folder names and other notes a program left in the file. */
+const toPng = async (file: string): Promise<Buffer> => {
+  const img = nativeImage.createFromBuffer(await readFile(file))
+  if (img.isEmpty()) throw new Error('This picture could not be read. PNG and JPEG work.')
+  return img.toPNG()
+}
+ipcMain.handle('modding:compare', async (_e, a: string, b: string) => {
+  if (!(await readable(a)) || !(await readable(b))) return { error: 'This pack is not installed any more.' }
+  return comparePacks(a, b, lastScan ?? (await currentScan())).catch((err) => ({ error: String((err as Error).message ?? err) }))
+})
+ipcMain.handle('modding:save', async (_e, path: string, stamp: string, draft: EventDraft) => change(path, () => saveEvent(path, stamp, draft, toPng)))
+ipcMain.handle('modding:remove', async (_e, path: string, stamp: string, kind: EventDraft['kind'], key: string) => change(path, () => removeEvent(path, stamp, kind, key)))
+ipcMain.handle('modding:undo', async (_e, path: string) => change(path, () => undoEvent(path)))
+ipcMain.handle('modding:picture', async (e) => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, { title: 'Choose a picture', properties: ['openFile'], filters: [{ name: 'Pictures', extensions: ['png', 'jpg', 'jpeg'] }] })
+  if (r.canceled) return null
+  const img = nativeImage.createFromBuffer(await readFile(r.filePaths[0]))
+  if (img.isEmpty()) return { error: 'This picture could not be read. PNG and JPEG work.' }
+  return { file: r.filePaths[0], preview: (img.getSize().width > 1200 ? img.resize({ width: 1200 }) : img).toDataURL() }
+})
 const shrink = (data: Buffer, width: number) => {
   const img = nativeImage.createFromBuffer(data)
   return img.isEmpty() || img.getSize().width <= width ? null : img.resize({ width, quality: 'good' }).toJPEG(82)

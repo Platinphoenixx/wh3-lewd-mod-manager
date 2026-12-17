@@ -34,6 +34,9 @@
   "(forest and gold leaf, elven arches)": [
    "look.tsx"
   ],
+  "(gone)": [
+   "Versions.tsx"
+  ],
   "(installed as {pack})": [
    "InstallPanel.tsx"
   ],
@@ -227,6 +230,12 @@
   "{mod}: their file is not the same as yours.": [
    "Friends.tsx"
   ],
+  "{n} abilities were removed": [
+   "Versions.tsx"
+  ],
+  "{n} ability was removed": [
+   "Versions.tsx"
+  ],
   "{n} add-on recommended for the game's own campaign: events and animations": [
    "shared/setups.ts"
   ],
@@ -254,6 +263,12 @@
   "{n} bugfixes": [
    "Changelog.tsx"
   ],
+  "{n} building was removed": [
+   "Versions.tsx"
+  ],
+  "{n} buildings were removed": [
+   "Versions.tsx"
+  ],
   "{n} catalog mod": [
    "Stats.tsx"
   ],
@@ -263,8 +278,17 @@
   "{n} change not saved yet": [
    "Author.tsx"
   ],
+  "{n} changed": [
+   "Versions.tsx"
+  ],
   "{n} changes not saved yet": [
    "Author.tsx"
+  ],
+  "{n} character was removed": [
+   "Versions.tsx"
+  ],
+  "{n} characters were removed": [
+   "Versions.tsx"
   ],
   "{n} choice": [
    "Modding.tsx"
@@ -299,6 +323,12 @@
   "{n} dilemmas": [
    "Modding.tsx"
   ],
+  "{n} effect was removed": [
+   "Versions.tsx"
+  ],
+  "{n} effects were removed": [
+   "Versions.tsx"
+  ],
   "{n} entries": [
    "Author.tsx"
   ],
@@ -308,8 +338,14 @@
   "{n} event": [
    "Modding.tsx"
   ],
+  "{n} event was removed": [
+   "Versions.tsx"
+  ],
   "{n} events": [
    "Modding.tsx"
+  ],
+  "{n} events were removed": [
+   "Versions.tsx"
   ],
   "{n} extra": [
    "ProfilesView.tsx",
@@ -318,6 +354,12 @@
   "{n} extras": [
    "ProfilesView.tsx",
    "Start.tsx"
+  ],
+  "{n} faction was removed": [
+   "Versions.tsx"
+  ],
+  "{n} factions were removed": [
+   "Versions.tsx"
   ],
   "{n} file": [
    "SettingsView.tsx"
@@ -367,8 +409,14 @@
   "{n} item · one click": [
    "InstallPanel.tsx"
   ],
+  "{n} item was removed": [
+   "Versions.tsx"
+  ],
   "{n} items · one click": [
    "InstallPanel.tsx"
+  ],
+  "{n} items were removed": [
+   "Versions.tsx"
   ],
   "{n} kept": [
    "PlayView.tsx"
@@ -390,6 +438,12 @@
   ],
   "{n} missing": [
    "ProfileEditor.tsx"
+  ],
+  "{n} mission was removed": [
+   "Versions.tsx"
+  ],
+  "{n} missions were removed": [
+   "Versions.tsx"
   ],
   "{n} mod": [
    "AddMods.tsx",
@@ -520,6 +574,7 @@
   ],
   "{n} more": [
    "Modding.tsx",
+   "Versions.tsx",
    "shared/setups.ts"
   ],
   "{n} more mod that fits {name}": [
@@ -550,7 +605,8 @@
    "Stats.tsx"
   ],
   "{n} new": [
-   "Scene.tsx"
+   "Scene.tsx",
+   "Versions.tsx"
   ],
   "{n} new, {m} already in it": [
    "ModActions.tsx"
@@ -604,6 +660,12 @@
   ],
   "{n} picked": [
    "PlayView.tsx"
+  ],
+  "{n} picture names a folder on somebody’s PC": [
+   "Versions.tsx"
+  ],
+  "{n} pictures name a folder on somebody’s PC": [
+   "Versions.tsx"
   ],
   "{n} player flagged this as wrong · a maintainer has not looked at it yet": [
    "shared/check.ts"
@@ -672,6 +734,27 @@
   "{n} ready-made playsets": [
    "PlayWith.tsx"
   ],
+  "{n} removed": [
+   "Versions.tsx"
+  ],
+  "{n} rite was removed": [
+   "Versions.tsx"
+  ],
+  "{n} rites were removed": [
+   "Versions.tsx"
+  ],
+  "{n} script was removed": [
+   "Versions.tsx"
+  ],
+  "{n} scripts were removed": [
+   "Versions.tsx"
+  ],
+  "{n} skill was removed": [
+   "Versions.tsx"
+  ],
+  "{n} skills were removed": [
+   "Versions.tsx"
+  ],
   "{n} special case: the template uses these mods together": [
    "ProfileEditor.tsx"
   ],
@@ -693,14 +776,41 @@
   "{n} switched off (not loaded or installed)": [
    "ProfileEditor.tsx"
   ],
+  "{n} table": [
+   "Versions.tsx"
+  ],
+  "{n} tables": [
+   "Versions.tsx"
+  ],
+  "{n} technologies were removed": [
+   "Versions.tsx"
+  ],
+  "{n} technology was removed": [
+   "Versions.tsx"
+  ],
   "{n} text": [
    "ReviewView.tsx"
   ],
   "{n} texts": [
    "ReviewView.tsx"
   ],
+  "{n} times": [
+   "Versions.tsx"
+  ],
   "{n} to check": [
    "Modding.tsx"
+  ],
+  "{n} trait was removed": [
+   "Versions.tsx"
+  ],
+  "{n} traits were removed": [
+   "Versions.tsx"
+  ],
+  "{n} unit was removed": [
+   "Versions.tsx"
+  ],
+  "{n} units were removed": [
+   "Versions.tsx"
   ],
   "{n} waiting for review": [
    "App.tsx"
@@ -906,6 +1016,9 @@
   "A full list someone played with. The load order is tested.": [
    "ProfilesView.tsx"
   ],
+  "A key may have letters, digits and _.": [
+   "EventEditor.tsx"
+  ],
   "A link that shows it (optional)": [
    "FlagDialog.tsx"
   ],
@@ -926,6 +1039,9 @@
   ],
   "A mod or the game": [
    "BugDialog.tsx"
+  ],
+  "A new event with the same texts, picture and choices": [
+   "Modding.tsx"
   ],
   "A new version downloads in the background and installs when you close the app – or right away with “Restart now”. Off: a card tells you about it and links the download page. The portable version cannot update itself.": [
    "SettingsView.tsx"
@@ -957,15 +1073,24 @@
   "A script puts names like this together": [
    "Modding.tsx"
   ],
+  "A script still names it.": [
+   "EventEditor.tsx"
+  ],
   "A small collection": [
    "ReviewView.tsx",
    "ShareDialog.tsx"
+  ],
+  "A table still has the format from before game 9.0: the game stops while loading.": [
+   "Versions.tsx"
   ],
   "A yes or no changes the catalog right away. You are never asked twice.": [
    "Author.tsx"
   ],
   "abandoned": [
    "Author.tsx"
+  ],
+  "Abilities": [
+   "Versions.tsx"
   ],
   "About": [
    "Author.tsx"
@@ -1130,6 +1255,9 @@
   "All changes": [
    "App.tsx"
   ],
+  "All colours": [
+   "EventEditor.tsx"
+  ],
   "All installed": [
    "ProfileEditor.tsx"
   ],
@@ -1212,6 +1340,9 @@
   "An old copy of a mod in this list is in the game’s data folder: {files}.": [
    "ProfileEditor.tsx"
   ],
+  "An update from the Workshop would overwrite your changes. Open your own pack to edit its events.": [
+   "Modding.tsx"
+  ],
   "and {n} more": [
    "Creators.tsx"
   ],
@@ -1235,6 +1366,12 @@
   ],
   "Another colour": [
    "Author.tsx"
+  ],
+  "another event…": [
+   "EventEditor.tsx"
+  ],
+  "Another program has the pack open (the game, for example). Close it and save again.": [
+   "EventEditor.tsx"
   ],
   "app {v}": [
    "Stats.tsx"
@@ -1343,8 +1480,14 @@
   "Based on": [
    "ShareDialog.tsx"
   ],
+  "Before": [
+   "Versions.tsx"
+  ],
   "Before you save": [
    "Author.tsx"
+  ],
+  "Before you upload": [
+   "Versions.tsx"
   ],
   "Begin: {size}": [
    "PlayView.tsx"
@@ -1376,6 +1519,12 @@
   "Blur images": [
    "look.tsx"
   ],
+  "Bold": [
+   "EventEditor.tsx"
+  ],
+  "Both packs hold the same files.": [
+   "Versions.tsx"
+  ],
   "brings {n} more it needs": [
    "AddMods.tsx"
   ],
@@ -1405,6 +1554,9 @@
   ],
   "Bugfixes": [
    "Changelog.tsx"
+  ],
+  "Buildings": [
+   "Versions.tsx"
   ],
   "builds on": [
    "Author.tsx"
@@ -1484,6 +1636,7 @@
    "BugDialog.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
+   "EventEditor.tsx",
    "FlagDialog.tsx",
    "Hints.tsx",
    "Repair.tsx",
@@ -1536,6 +1689,9 @@
   "Changed in the last 30 days, newest first.": [
    "CommunityView.tsx"
   ],
+  "Changelog draft": [
+   "Versions.tsx"
+  ],
   "Changes colours, shapes, ornaments, a few headings and pictures (the faction looks show the faction's mark from your game). Nothing else.": [
    "look.tsx"
   ],
@@ -1549,7 +1705,8 @@
    "CatalogView.tsx"
   ],
   "Characters": [
-   "Scene.tsx"
+   "Scene.tsx",
+   "Versions.tsx"
   ],
   "Characters / factions": [
    "ContributeDialog.tsx"
@@ -1595,8 +1752,17 @@
   "Checking…": [
    "SettingsView.tsx"
   ],
+  "Choice": [
+   "EventEditor.tsx"
+  ],
   "choice “{choice}”": [
    "Modding.tsx"
+  ],
+  "Choice {n}": [
+   "EventEditor.tsx"
+  ],
+  "choices": [
+   "Versions.tsx"
   ],
   "Choices": [
    "ProfileEditor.tsx"
@@ -1606,6 +1772,12 @@
   ],
   "Choose a folder with mod downloads": [
    "SettingsView.tsx"
+  ],
+  "Choose a pack…": [
+   "Versions.tsx"
+  ],
+  "Choose a picture…": [
+   "EventEditor.tsx"
   ],
   "Choose a Proton folder (it has a file called \"proton\")": [
    "SettingsView.tsx"
@@ -1628,6 +1800,12 @@
   ],
   "Choose the file…": [
    "Friends.tsx"
+  ],
+  "Choose the version before: the one you uploaded last, or an older file.": [
+   "Versions.tsx"
+  ],
+  "Choose two versions of a pack. You see what is new, changed and gone, and get a draft of the changelog.": [
+   "Versions.tsx"
   ],
   "choose…": [
    "ContributeDialog.tsx"
@@ -1659,7 +1837,8 @@
   ],
   "Close (Esc)": [
    "Author.tsx",
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "Versions.tsx"
   ],
   "Close because…": [
    "ReviewView.tsx"
@@ -1708,6 +1887,9 @@
   "Collections": [
    "CommunityView.tsx"
   ],
+  "Colour…": [
+   "EventEditor.tsx"
+  ],
   "Colours and pictures": [
    "SettingsView.tsx"
   ],
@@ -1741,8 +1923,14 @@
   "Community:": [
    "ModDetail.tsx"
   ],
+  "Compare versions": [
+   "Modding.tsx"
+  ],
   "Compared in alphabetical order. In a playset, its load order decides.": [
    "InstallView.tsx"
+  ],
+  "Comparing…": [
+   "Versions.tsx"
   ],
   "Confirm": [
    "Author.tsx"
@@ -1786,10 +1974,12 @@
   "Copied": [
    "BugDialog.tsx",
    "Friends.tsx",
-   "Modding.tsx"
+   "Modding.tsx",
+   "Versions.tsx"
   ],
   "Copy": [
-   "Author.tsx"
+   "Author.tsx",
+   "Versions.tsx"
   ],
   "Copy code": [
    "Friends.tsx"
@@ -1881,6 +2071,7 @@
    "ReviewView.tsx"
   ],
   "Delete": [
+   "EventEditor.tsx",
    "Hints.tsx",
    "ProfileEditor.tsx"
   ],
@@ -1889,6 +2080,9 @@
   ],
   "Delete the playset “{name}”?": [
    "ProfileEditor.tsx"
+  ],
+  "Delete this event…": [
+   "EventEditor.tsx"
   ],
   "description": [
    "ContributeDialog.tsx"
@@ -1925,6 +2119,7 @@
    "Friends.tsx"
   ],
   "Dilemma": [
+   "EventEditor.tsx",
    "Modding.tsx"
   ],
   "Discard": [
@@ -2063,6 +2258,9 @@
   "Drop .pack, .7z, .zip or .rar files to install them": [
    "App.tsx"
   ],
+  "Duplicate": [
+   "Modding.tsx"
+  ],
   "Duplicate of an existing setup or entry": [
    "ReviewView.tsx"
   ],
@@ -2097,7 +2295,8 @@
    "ProfilesView.tsx"
   ],
   "Edit": [
-   "Author.tsx"
+   "Author.tsx",
+   "Modding.tsx"
   ],
   "Edit your collection": [
    "CommunityView.tsx"
@@ -2113,6 +2312,9 @@
   ],
   "editing as its author": [
    "Author.tsx"
+  ],
+  "Effects": [
+   "Versions.tsx"
   ],
   "empty": [
    "ProfilesView.tsx"
@@ -2138,7 +2340,8 @@
    "shared/setups.ts"
   ],
   "Events": [
-   "Modding.tsx"
+   "Modding.tsx",
+   "Versions.tsx"
   ],
   "Every lewd mod that works with it ({n})": [
    "shared/setups.ts"
@@ -2206,7 +2409,8 @@
    "ProfileEditor.tsx"
   ],
   "Factions": [
-   "Scene.tsx"
+   "Scene.tsx",
+   "Versions.tsx"
   ],
   "failed": [
    "InstallPanel.tsx",
@@ -2767,6 +2971,9 @@
    "CommunityView.tsx",
    "ShareDialog.tsx"
   ],
+  "How it gets into the game": [
+   "Modding.tsx"
+  ],
   "how many players had a list or mod running 1 h+ without a crash": [
    "Stats.tsx"
   ],
@@ -2876,6 +3083,9 @@
   "in the catalog now": [
    "CommunityView.tsx"
   ],
+  "in the game’s data folder": [
+   "Versions.tsx"
+  ],
   "in the last 30 days": [
    "Stats.tsx"
   ],
@@ -2906,6 +3116,7 @@
    "ReviewView.tsx"
   ],
   "Incident": [
+   "EventEditor.tsx",
    "Modding.tsx"
   ],
   "Include": [
@@ -3021,6 +3232,9 @@
   "It is out of date": [
    "ReviewView.tsx"
   ],
+  "It is put into the pack when you save.": [
+   "EventEditor.tsx"
+  ],
   "It loads above the setup's mods of the same kind, so it shows in the game.": [
    "PlayWith.tsx"
   ],
@@ -3059,6 +3273,12 @@
   "It works with the current game version ({game})": [
    "Author.tsx"
   ],
+  "Italic": [
+   "EventEditor.tsx"
+  ],
+  "Items": [
+   "Versions.tsx"
+  ],
   "its author": [
    "Hints.tsx"
   ],
@@ -3079,6 +3299,9 @@
   ],
   "Its mods – a list of its own": [
    "PlayView.tsx"
+  ],
+  "Its texts, choices and links go too.": [
+   "EventEditor.tsx"
   ],
   "Join {server}": [
    "InstallPanel.tsx"
@@ -3106,6 +3329,9 @@
   ],
   "Keep as it is": [
    "ProfileCheck.tsx"
+  ],
+  "Keep it": [
+   "EventEditor.tsx"
   ],
   "Keep it on": [
    "ProfileEditor.tsx"
@@ -3149,6 +3375,9 @@
   "Key for {names}, shown only once:": [
    "Author.tsx"
   ],
+  "key, e.g. my_event_1": [
+   "EventEditor.tsx"
+  ],
   "Kind": [
    "CatalogView.tsx",
    "ContributeDialog.tsx"
@@ -3174,6 +3403,9 @@
    "Author.tsx",
    "Hints.tsx",
    "shared/gamesettings.ts"
+  ],
+  "Large window": [
+   "EventEditor.tsx"
   ],
   "last {date}": [
    "ModDetail.tsx"
@@ -3528,6 +3760,9 @@
   "Mission": [
    "Modding.tsx"
   ],
+  "Missions": [
+   "Versions.tsx"
+  ],
   "Mod author": [
    "Author.tsx",
    "SettingsView.tsx"
@@ -3560,6 +3795,9 @@
   ],
   "models": [
    "ConflictList.tsx"
+  ],
+  "Models and animations": [
+   "Versions.tsx"
   ],
   "mods": [
    "ShareDialog.tsx"
@@ -3687,7 +3925,8 @@
    "PlayWith.tsx"
   ],
   "Name or file…": [
-   "Modding.tsx"
+   "Modding.tsx",
+   "Versions.tsx"
   ],
   "Name, author, character or pack file…": [
    "CatalogView.tsx"
@@ -3771,6 +4010,9 @@
   "New empty playset with it": [
    "ModActions.tsx"
   ],
+  "New event": [
+   "Modding.tsx"
+  ],
   "New for {name}, you subscribed: {mod}": [
    "shared/feed.ts"
   ],
@@ -3821,6 +4063,9 @@
   ],
   "New supporter code": [
    "Author.tsx"
+  ],
+  "New titles": [
+   "Versions.tsx"
   ],
   "New version": [
    "Scene.tsx",
@@ -3975,6 +4220,7 @@
    "OwnMods.tsx"
   ],
   "No picture": [
+   "EventEditor.tsx",
    "Modding.tsx"
   ],
   "No playsets yet.": [
@@ -4010,6 +4256,9 @@
   ],
   "no status": [
    "Author.tsx"
+  ],
+  "No table from before game 9.0": [
+   "Versions.tsx"
   ],
   "no table named": [
    "ProfileEditor.tsx"
@@ -4198,6 +4447,9 @@
   "Not reviewed yet. It has mods the catalog does not know.": [
    "PlayView.tsx"
   ],
+  "not saved yet": [
+   "Modding.tsx"
+  ],
   "Not sent – no connection.": [
    "Scene.tsx"
   ],
@@ -4266,6 +4518,9 @@
   "Nothing – a list of my own": [
    "ShareDialog.tsx"
   ],
+  "nothing – or pick an event…": [
+   "EventEditor.tsx"
+  ],
   "Nothing changed yet.": [
    "Author.tsx"
   ],
@@ -4281,7 +4536,8 @@
   "Nothing found.": [
    "Modding.tsx",
    "Scene.tsx",
-   "Translate.tsx"
+   "Translate.tsx",
+   "Versions.tsx"
   ],
   "Nothing in it yet": [
    "Start.tsx"
@@ -4313,6 +4569,9 @@
   "Nothing sent yet – the first send comes with the next start of the app.": [
    "Stats.tsx"
   ],
+  "Nothing the app can put into words. Write what you changed.": [
+   "Versions.tsx"
+  ],
   "Nothing to decide.": [
    "ReviewView.tsx"
   ],
@@ -4326,6 +4585,12 @@
    "App.tsx",
    "InstallView.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Nothing was removed that a save could miss": [
+   "Versions.tsx"
+  ],
+  "Now": [
+   "Versions.tsx"
   ],
   "Numbers are only shown from 5 players on. A random install number stands for this PC; the server keeps only a scrambled form of it and throws away what is older than 90 days.": [
    "Stats.tsx"
@@ -4366,8 +4631,14 @@
   "on {mod}": [
    "Author.tsx"
   ],
+  "On your PC – you can edit these": [
+   "Modding.tsx"
+  ],
   "once checked, tested before Play": [
    "Hints.tsx"
+  ],
+  "Once it is saved, an event needs something that starts it: a script of your mod, or another event whose choice leads to it (“Then” below the choice).": [
+   "Modding.tsx"
   ],
   "One mod is broken": [
    "BugDialog.tsx"
@@ -4409,6 +4680,9 @@
   "Only on this PC. Authors without a key have no picture yet.": [
    "look.tsx"
   ],
+  "Only packs on your PC can be changed, not Workshop mods.": [
+   "EventEditor.tsx"
+  ],
   "Only texts worth a look (same as the English, links, addresses)": [
    "ReviewView.tsx"
   ],
@@ -4423,6 +4697,9 @@
   ],
   "Open {site}": [
    "InstallPanel.tsx"
+  ],
+  "Open a file…": [
+   "Versions.tsx"
   ],
   "Open a pack…": [
    "Modding.tsx"
@@ -4472,6 +4749,9 @@
   ],
   "Open the mod's page": [
    "ReportDialog.tsx"
+  ],
+  "Open the pack you are working on, or pick a mod. Events of packs on your PC can be edited; Workshop mods are only shown, because an update would overwrite your changes.": [
+   "Modding.tsx"
   ],
   "Open the page": [
    "InstallPanel.tsx"
@@ -4528,6 +4808,9 @@
   "or click anywhere": [
    "ModDetail.tsx"
   ],
+  "or the name of one in the mod": [
+   "EventEditor.tsx"
+  ],
   "order": [
    "Author.tsx"
   ],
@@ -4552,6 +4835,9 @@
   "Other downloads": [
    "Stats.tsx"
   ],
+  "Other files": [
+   "Versions.tsx"
+  ],
   "Other looks for characters in your list": [
    "shared/suggest.ts"
   ],
@@ -4566,6 +4852,9 @@
   ],
   "Other playsets with your mods": [
    "Author.tsx"
+  ],
+  "Other tables": [
+   "Versions.tsx"
   ],
   "Other templates": [
    "ShareDialog.tsx"
@@ -4669,9 +4958,6 @@
   "Pick a mod from the list.": [
    "Hints.tsx"
   ],
-  "Pick an installed mod, or open a pack you are working on. Packs are only read, never changed.": [
-   "Modding.tsx"
-  ],
   "Pick any": [
    "Suggestions.tsx"
   ],
@@ -4694,6 +4980,9 @@
   "Picked for you": [
    "CommunityView.tsx"
   ],
+  "picture": [
+   "Versions.tsx"
+  ],
   "Picture found": [
    "Modding.tsx"
   ],
@@ -4711,6 +5000,9 @@
   ],
   "Picture:": [
    "look.tsx"
+  ],
+  "Pictures": [
+   "Versions.tsx"
   ],
   "Pictures from the mods in this campaign": [
    "PlayView.tsx"
@@ -4864,6 +5156,9 @@
   "playsets, {n} shared by players": [
    "Stats.tsx"
   ],
+  "Preview": [
+   "EventEditor.tsx"
+  ],
   "Preview as": [
    "look.tsx"
   ],
@@ -5014,6 +5309,7 @@
    "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
+   "EventEditor.tsx",
    "PlayView.tsx",
    "ProfileEditor.tsx",
    "SettingsView.tsx"
@@ -5029,6 +5325,9 @@
   ],
   "Remove name": [
    "Translate.tsx"
+  ],
+  "Remove this choice": [
+   "EventEditor.tsx"
   ],
   "Remove token": [
    "SettingsView.tsx"
@@ -5186,6 +5485,9 @@
   "revoked": [
    "Author.tsx"
   ],
+  "Rites": [
+   "Versions.tsx"
+  ],
   "Rule": [
    "CommunityView.tsx",
    "ContributeDialog.tsx",
@@ -5206,6 +5508,9 @@
   "rule retired: enough players agreed": [
    "CommunityView.tsx"
   ],
+  "Running campaigns": [
+   "Versions.tsx"
+  ],
   "Running Immortal Empires campaign": [
    "ReportDialog.tsx"
   ],
@@ -5214,6 +5519,9 @@
   ],
   "Same file name as a subscribed Workshop item. The copy in the data folder wins and is probably outdated.": [
    "shared/match.ts"
+  ],
+  "Same pack name": [
+   "Versions.tsx"
   ],
   "Same person?": [
    "Author.tsx"
@@ -5250,6 +5558,9 @@
   "Save the decision": [
    "ReviewView.tsx"
   ],
+  "Save to the pack": [
+   "EventEditor.tsx"
+  ],
   "Save your key now. The app shows it only once, and you need it to use the app on another PC:": [
    "Author.tsx"
   ],
@@ -5263,7 +5574,8 @@
    "SettingsView.tsx"
   ],
   "Saving…": [
-   "CommunityView.tsx"
+   "CommunityView.tsx",
+   "EventEditor.tsx"
   ],
   "Scanning…": [
    "InstallView.tsx"
@@ -5279,6 +5591,9 @@
   ],
   "scripts": [
    "ConflictList.tsx"
+  ],
+  "Scripts": [
+   "Versions.tsx"
   ],
   "Scripts that react to it": [
    "Modding.tsx"
@@ -5574,6 +5889,9 @@
   "Since": [
    "Author.tsx"
   ],
+  "Skills": [
+   "Versions.tsx"
+  ],
   "skipped": [
    "InstallPanel.tsx"
   ],
@@ -5611,6 +5929,9 @@
   ],
   "Sort your playsets": [
    "ProfilesView.tsx"
+  ],
+  "Sounds": [
+   "Versions.tsx"
   ],
   "source": [
    "Hints.tsx",
@@ -5824,6 +6145,9 @@
   "Supporter codes": [
    "Author.tsx"
   ],
+  "Swap": [
+   "Versions.tsx"
+  ],
   "Switch all off": [
    "ProfileEditor.tsx"
   ],
@@ -5881,6 +6205,9 @@
   "Take {mod} out of “{playset}”?": [
    "Author.tsx"
   ],
+  "Take back": [
+   "EventEditor.tsx"
+  ],
   "take it back": [
    "FlagDialog.tsx"
   ],
@@ -5899,11 +6226,17 @@
   "taken out – not loaded here either": [
    "Friends.tsx"
   ],
+  "Technologies": [
+   "Versions.tsx"
+  ],
   "Tell other players on its page: works, has issues, broken.": [
    "BugDialog.tsx"
   ],
   "Tell players": [
    "Author.tsx"
+  ],
+  "Tell players: new version…": [
+   "Versions.tsx"
   ],
   "Template": [
    "ProfileEditor.tsx"
@@ -5912,13 +6245,21 @@
    "ProfilesView.tsx"
   ],
   "text": [
-   "Author.tsx"
+   "Author.tsx",
+   "Scene.tsx",
+   "Versions.tsx"
   ],
   "Text": [
    "Author.tsx"
   ],
+  "Text below it (optional)": [
+   "EventEditor.tsx"
+  ],
   "texts": [
    "ConflictList.tsx"
+  ],
+  "Texts": [
+   "Versions.tsx"
   ],
   "Texts a translation lacks stay English.": [
    "Translate.tsx"
@@ -6102,6 +6443,18 @@
   "The others change more; see their pages.": [
    "PlayView.tsx"
   ],
+  "The pack has another name: players’ lists and mods that need it look for the old one.": [
+   "Versions.tsx"
+  ],
+  "The pack was changed since. There is nothing to take back.": [
+   "EventEditor.tsx"
+  ],
+  "The pack was saved by another program in the meantime. Nothing was changed.": [
+   "EventEditor.tsx"
+  ],
+  "The packs could not be compared: {message}": [
+   "Versions.tsx"
+  ],
   "The picture file names a folder on somebody’s PC: {folder}": [
    "Modding.tsx"
   ],
@@ -6156,6 +6509,12 @@
   "The Variant Selector in the campaign can switch back.": [
    "PlayView.tsx"
   ],
+  "The version before": [
+   "Versions.tsx"
+  ],
+  "The version now": [
+   "Versions.tsx"
+  ],
   "Their mods": [
    "Author.tsx"
   ],
@@ -6164,6 +6523,9 @@
   ],
   "Themes": [
    "Scene.tsx"
+  ],
+  "Then": [
+   "EventEditor.tsx"
   ],
   "Then the campaign's models take over. The Variant Selector can switch back.": [
    "PlayView.tsx"
@@ -6176,6 +6538,9 @@
   ],
   "Then your list's models take over. The Variant Selector can switch back.": [
    "PlayView.tsx"
+  ],
+  "There is already an event with this key.": [
+   "EventEditor.tsx"
   ],
   "These change her look and portrait until her first corruption stage.": [
    "PlayView.tsx"
@@ -6254,11 +6619,21 @@
   "This pack could not be read: {message}": [
    "Modding.tsx"
   ],
+  "This pack has no events yet.": [
+   "Modding.tsx"
+  ],
+  "This pack is not installed any more.": [
+   "EventEditor.tsx",
+   "Versions.tsx"
+  ],
   "This page is not in the catalog. Download its file and drop it here.": [
    "AddMods.tsx"
   ],
   "This page ran into a problem": [
    "PageGuard.tsx"
+  ],
+  "This picture could not be read. PNG and JPEG work.": [
+   "EventEditor.tsx"
   ],
   "This playset follows {host}'s: when {host} changes it, your app takes the change over before you start the game. Load order and switches stay as {host} set them – to change them, make a copy.": [
    "Friends.tsx"
@@ -6274,6 +6649,12 @@
   ],
   "tips": [
    "Author.tsx"
+  ],
+  "title": [
+   "Versions.tsx"
+  ],
+  "Title": [
+   "EventEditor.tsx"
   ],
   "Title and text are there": [
    "Modding.tsx"
@@ -6299,11 +6680,14 @@
   "Tools and UI": [
    "Stats.tsx"
   ],
-  "Tools for people who make mods: see all events of a mod with their pictures, what starts them, what follows and what is missing. They only read packs and never change one.": [
+  "Tools for people who make mods: all events of a mod with their pictures, what starts them and what follows, to look at and – in your own packs – to edit.": [
    "SettingsView.tsx"
   ],
   "Top = loaded last = its files win. Play builds its sizes and choices from this list and your recommendations.": [
    "Author.tsx"
+  ],
+  "Traits": [
+   "Versions.tsx"
   ],
   "Translate as many as you like; a maintainer checks them before they reach other players.": [
    "Translate.tsx"
@@ -6335,6 +6719,9 @@
   "translations, patches, add-ons": [
    "AddMods.tsx"
   ],
+  "Try a save that has them before you upload.": [
+   "Versions.tsx"
+  ],
   "Try it in the game": [
    "Modding.tsx"
   ],
@@ -6354,6 +6741,9 @@
    "Author.tsx",
    "Hints.tsx",
    "shared/gamesettings.ts"
+  ],
+  "Undo the last save": [
+   "Modding.tsx"
   ],
   "Undo the repair": [
    "ProfileEditor.tsx"
@@ -6379,7 +6769,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Versions.tsx"
   ],
   "Units, lords and heroes": [
    "Stats.tsx"
@@ -6598,11 +6989,17 @@
   "What does it do?": [
    "ContributeDialog.tsx"
   ],
+  "what follows": [
+   "Versions.tsx"
+  ],
   "What happens in your game, what you checked": [
    "FlagDialog.tsx"
   ],
   "What happens next": [
    "Modding.tsx"
+  ],
+  "What happens?": [
+   "EventEditor.tsx"
   ],
   "What is counted": [
    "Stats.tsx"
@@ -6834,7 +7231,8 @@
    "shared/suggest.ts"
   ],
   "Workshop": [
-   "OwnMods.tsx"
+   "OwnMods.tsx",
+   "Versions.tsx"
   ],
   "Workshop {id}": [
    "InstallView.tsx",
@@ -6848,6 +7246,12 @@
   ],
   "Workshop item {id}": [
    "AddMods.tsx"
+  ],
+  "Workshop mod: view only": [
+   "Modding.tsx"
+  ],
+  "Workshop mods – view only": [
+   "Modding.tsx"
   ],
   "Workshop mods the catalog does not know": [
    "Stats.tsx"
@@ -6867,6 +7271,9 @@
   ],
   "Would go:": [
    "OwnMods.tsx"
+  ],
+  "Write": [
+   "EventEditor.tsx"
   ],
   "Writes to the same database tables as {names} (only a problem if they change the same rows)": [
    "OwnMods.tsx"

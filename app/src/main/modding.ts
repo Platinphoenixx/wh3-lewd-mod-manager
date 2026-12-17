@@ -4,6 +4,7 @@ import { basename, dirname, join } from 'node:path'
 import type { EventPack, GameScan } from '@shared/api'
 import { buildEvents, pictureFacts, type EventPicture, type EventReport, type EventTables, type LuaFile } from '@shared/events'
 import { readLoc, readTable, READS } from './dbtable'
+import { canUndo, isLocal } from './modedit'
 import { cachedPackIndex, locateFiles, readAt, readPackFiles, type FileAt } from './pack'
 
 /**
@@ -18,13 +19,14 @@ const isPicture = (p: string) => p.startsWith('ui/') && /\.(png|jpe?g)$/.test(p)
 /** The installed packs that bring events of their own, and those the modder opened from a folder. */
 export async function eventPacks(scan: GameScan, picked: string[]): Promise<EventPack[]> {
   const out: EventPack[] = []
+  const local = (path: string) => (isLocal(path, scan) ? { local: true } : {})
   for (const path of picked) {
     const s = scan.packs.some((p) => p.path === path) ? null : await stat(path).catch(() => null)
-    if (s) out.push({ path, file: basename(path), source: 'data', mtime: s.mtimeMs, size: s.size, picked: true })
+    if (s) out.push({ path, file: basename(path), source: 'data', mtime: s.mtimeMs, size: s.size, picked: true, ...local(path) })
   }
   for (const p of scan.packs) {
     const index = await cachedPackIndex(p.path).catch(() => null)
-    if (index?.files.some((f) => isEvents(f.path))) out.push({ path: p.path, file: p.file, source: p.source, steamId: p.steamId, modId: p.modId, mtime: p.mtime, size: p.size })
+    if (index?.files.some((f) => isEvents(f.path))) out.push({ path: p.path, file: p.file, source: p.source, steamId: p.steamId, modId: p.modId, mtime: p.mtime, size: p.size, ...local(p.path) })
   }
   return out
 }
@@ -141,6 +143,20 @@ function eventsOfGame(scan: GameScan): Promise<Set<string>> {
   return gameEvents.keys
 }
 
+const isColors = (p: string) => p.startsWith('db/ui_colours_tables/')
+const hex = (n: unknown) => Math.max(0, Math.min(255, Number(n) || 0)).toString(16).padStart(2, '0')
+async function colorsIn(pack: string): Promise<Record<string, string>> {
+  const files = await readPackFiles(pack, isColors).catch(() => [])
+  return Object.fromEntries(files.flatMap((f) => (f.data && readTable('ui_colours_tables', f.data)) || []).map((r) => [String(r.key), `#${hex(r.red)}${hex(r.green)}${hex(r.blue)}`]))
+}
+let gameColors: { pack: string; colors: Promise<Record<string, string>> } | null = null
+function colorsOfGame(scan: GameScan): Promise<Record<string, string>> {
+  const pack = scan.dataPath ? join(scan.dataPath, 'db.pack') : ''
+  if (!pack || !existsSync(pack)) return Promise.resolve({})
+  if (gameColors?.pack !== pack) gameColors = { pack, colors: colorsIn(pack) }
+  return gameColors.colors
+}
+
 /**
  * The events of the pack at `path`; `also` are the mod's other packs (its pictures, texts or scripts may lie there). Throws
  * when the pack cannot be read.
@@ -204,5 +220,17 @@ export async function readEvents(path: string, also: string[], scan: GameScan): 
     tables, scripts, text: (k) => texts.get(k) ?? game.get(k), picture: (image) => pictures.get(image),
     ofGame: (kind, key) => vanilla.has(`${kind}:${key}`), otherTables
   })
-  return { file: basename(path), path, size: s.size, mtime: s.mtimeMs, ...built, unread: [...unread] }
+  // Colours are named by the game, by the mod, or by a mod both build on.
+  const colors = { ...(await colorsOfGame(scan)) }
+  for (const pack of [...scan.packs.map((p) => p.path), ...own.slice().reverse()]) {
+    const index = await cachedPackIndex(pack).catch(() => null)
+    if (index?.files.some((f) => isColors(f.path))) Object.assign(colors, await colorsIn(pack))
+  }
+  const ownPictures = (await Promise.all(own.map((p) => picturesIn(p).catch(() => new Map<string, FileAt>())))).flatMap((m) => [...m.keys()])
+    .flatMap((p) => /^ui\/eventpics\/(.+)\.png$/.exec(p)?.[1] ?? [])
+  const editable = isLocal(path, scan)
+  return {
+    file: basename(path), path, size: s.size, mtime: s.mtimeMs, ...built, unread: [...unread], colors, pictures: [...new Set(ownPictures)].sort(),
+    editable, ...(editable && (await canUndo(path)) ? { undo: true } : {})
+  }
 }

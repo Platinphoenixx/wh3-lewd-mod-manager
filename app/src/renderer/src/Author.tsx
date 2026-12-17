@@ -701,13 +701,13 @@ function ProfileBox() {
 }
 
 /** A new version: the link, what changed, and whether it works with the current game version. */
-function UpdateDialog({ mod, onClose }: { mod: Mod; onClose(message?: string): void }) {
+export function UpdateDialog({ mod, text, onClose }: { mod: Mod; /** What changed, to start with. */ text?: string; onClose(message?: string): void }) {
   const data = useData()
   useEscape(() => onClose())
   const page = mod.sources.loverslab?.url ?? mod.sources.nexus?.url ?? (mod.sources.steam?.[0] ? `https://steamcommunity.com/sharedfiles/filedetails/?id=${mod.sources.steam[0].id}` : '')
   const [link, setLink] = useState(page)
   const [version, setVersion] = useState('')
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(text ?? '')
   const game = data.scan?.gameVersion?.split(' ')[0]
   const [works, setWorks] = useState(!!game)
   const [busy, setBusy] = useState(false)

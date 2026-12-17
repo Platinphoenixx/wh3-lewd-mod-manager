@@ -31,7 +31,13 @@ const FORMATS: Record<string, Record<number, string>> = {
   cdir_events_incident_followup_incidents_tables: { 0: 'incident_key:s followup_incident_key:s' },
   cdir_events_incident_followup_missions_tables: { 0: 'incident_key:s followup_mission_key:s' },
   cdir_events_mission_followup_dilemmas_tables: { 0: 'mission_key:s status_key:s followup_dilemma_key:s' },
-  cdir_events_mission_incidents_tables: { 0: 'incident_key:s mission_key:s status_key:s' }
+  cdir_events_mission_incidents_tables: { 0: 'incident_key:s mission_key:s status_key:s' },
+  cdir_events_dilemma_option_junctions_tables: { 1: 'dilemma_key:s id:l option_key:s value:o target:s', 2: 'dilemma_key:s id:l option_key:s value:o' },
+  cdir_events_incident_option_junctions_tables: { 1: 'id:l incident_key:s option_key:s value:o target:s', 2: 'id:l incident_key:s option_key:s value:o' },
+  ui_colours_tables: {
+    0: 'blue:i green:i key:s red:i', 1: 'blue:i green:i key:s red:i description:s show_in_uied:b',
+    3: 'blue:i green:i key:s red:i description:s show_in_uied:b can_player_set:b'
+  }
 }
 export const READS = new Set(Object.keys(FORMATS))
 
@@ -67,6 +73,97 @@ export function readTable(table: string, b: Buffer): EventTables[string] | null 
     return null
   }
   return i === b.length ? rows : null
+}
+
+/** A table of a pack, to change its rows: `head` is all in front of the row count (its GUID, its version). */
+export interface TableFile { path: string; table: string; version: number; head: Buffer; rows: EventTables[string] }
+
+/** The table with its rows; null when the app does not know its format or would not write it back exactly as it is. */
+export function openTable(path: string, table: string, b: Buffer): TableFile | null {
+  const h = tableHead(b)
+  const rows = readTable(table, b)
+  if (!h || !rows) return null
+  const file = { path, table, version: h.version, head: Buffer.from(b.subarray(0, h.at - 4)), rows }
+  return writeTable(file).equals(b) ? file : null
+}
+
+/** A new, empty table in the given version. */
+export function newTable(path: string, table: string, version: number): TableFile {
+  const head = Buffer.alloc(9)
+  head.writeUInt32LE(0xfffefdfc)
+  head.writeInt32LE(version, 4)
+  head[8] = 1
+  return { path, table, version, head, rows: [] }
+}
+
+/** The fields a table has in a version. */
+export const fieldsOf = (table: string, version: number): string[] => (FORMATS[table]?.[version] ?? '').split(' ').map((f) => f.split(':')[0])
+
+const textBytes = (s: string): Buffer => {
+  const t = Buffer.from(s, 'utf8')
+  if (t.length > 0xffff) throw new Error('This text is too long.')
+  const n = Buffer.alloc(2)
+  n.writeUInt16LE(t.length)
+  return Buffer.concat([n, t])
+}
+
+export function writeTable(t: TableFile): Buffer {
+  const fields = FORMATS[t.table][t.version].split(' ').map((f) => f.split(':'))
+  const count = Buffer.alloc(4)
+  count.writeUInt32LE(t.rows.length)
+  const out: Buffer[] = [t.head, count]
+  for (const row of t.rows) {
+    for (const [name, type] of fields) {
+      const v = row[name]
+      if (type === 's') out.push(textBytes(String(v ?? '')))
+      else if (type === 'o') out.push(v === null || v === undefined ? Buffer.from([0]) : Buffer.concat([Buffer.from([1]), textBytes(String(v))]))
+      else if (type === 'b') out.push(Buffer.from([v ? 1 : 0]))
+      else {
+        const b = Buffer.alloc(type === 'l' ? 8 : 4)
+        if (type === 'l') b.writeBigInt64LE(BigInt(Number(v ?? 0)))
+        else if (type === 'f') b.writeFloatLE(Number(v ?? 0))
+        else b.writeInt32LE(Number(v ?? 0))
+        out.push(b)
+      }
+    }
+  }
+  return Buffer.concat(out)
+}
+
+/** A .loc file to change its texts: the keys as they are written, and the byte behind each text. */
+export interface LocFile { path: string; head: Buffer; texts: { key: string; text: string; mark: number }[] }
+
+export const newLoc = (path: string): LocFile => ({ path, head: Buffer.from([0xff, 0xfe, 0x4c, 0x4f, 0x43, 0, 1, 0, 0, 0]), texts: [] })
+
+export function openLoc(path: string, b: Buffer): LocFile | null {
+  if (b.length < 14 || b.readUInt16LE(0) !== 0xfeff) return null
+  const texts: LocFile['texts'] = []
+  let i = 14
+  const text = () => {
+    const l = 2 * b.readUInt16LE(i)
+    const s = b.toString('utf16le', i + 2, i + 2 + l)
+    i += 2 + l
+    return s
+  }
+  try {
+    for (let n = b.readUInt32LE(10); n > 0; n--) texts.push({ key: text(), text: text(), mark: b.readUInt8(i++) })
+  } catch {
+    return null
+  }
+  const file = { path, head: Buffer.from(b.subarray(0, 10)), texts }
+  return writeLoc(file).equals(b) ? file : null
+}
+
+export function writeLoc(f: LocFile): Buffer {
+  const count = Buffer.alloc(4)
+  count.writeUInt32LE(f.texts.length)
+  const wide = (s: string) => {
+    if (s.length > 0xffff) throw new Error('This text is too long.')
+    const n = Buffer.alloc(2)
+    n.writeUInt16LE(s.length)
+    return Buffer.concat([n, Buffer.from(s, 'utf16le')])
+  }
+  return Buffer.concat([f.head, count, ...f.texts.flatMap((t) => [wide(t.key), wide(t.text), Buffer.from([t.mark])])])
 }
 
 /** The texts of a .loc file: key → text, the keys in lower case. */

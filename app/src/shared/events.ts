@@ -63,6 +63,8 @@ export interface ModEvent {
   text: string
   /** An event of the game itself that this mod changes. */
   ofGame?: boolean
+  /** Shown in the big window (is_large_dilemma, is_large_incident). */
+  large?: boolean
   /** The picture's name as the table has it. */
   image: string
   picture?: EventPicture
@@ -79,6 +81,28 @@ export interface ModEvent {
 /** Events that tell one story, in order. */
 export interface EventScene { name: string; events: string[] }
 
+/**
+ * How an event shall be after editing (Modding → Edit): main works out which tables and texts that changes. Follow-ups are
+ * those of the tables; what a script starts stays the script's.
+ */
+export interface EventDraft {
+  kind: 'dilemma' | 'incident'
+  key: string
+  /** Not in the pack yet. */
+  isNew?: boolean
+  /** A text that is not given stays as it is (it may come from the game or another pack of the mod). */
+  title?: string
+  text?: string
+  image: string
+  large: boolean
+  /** A picture file on this PC that shall go into the pack. */
+  picture?: string
+  choices: { key: string; label?: string; text?: string; follow: EventLink[] }[]
+  /** Of an incident: what follows it. */
+  follow: EventLink[]
+}
+export interface EventLink { kind: 'dilemma' | 'incident'; key: string }
+
 export interface EventReport {
   file: string
   path: string
@@ -86,6 +110,14 @@ export interface EventReport {
   mtime: number
   events: ModEvent[]
   scenes: EventScene[]
+  /** Can it be changed here? Only local packs: the next update would overwrite a Workshop mod's. */
+  editable: boolean
+  /** The last save can be taken back. */
+  undo?: boolean
+  /** The text colours of the game and the mod, by name ("#rrggbb"). */
+  colors: Record<string, string>
+  /** Event pictures in the mod's own packs (names as the tables use them). */
+  pictures: string[]
   /** Events the scripts start that neither the mod nor the game has (a misspelled key, or another mod's event). */
   unknown: { key: string; ref: ScriptRef }[]
   /** Tables the app could not read (a format it does not know), by name. */
@@ -109,7 +141,8 @@ export interface EventInput {
   otherTables?: (key: string) => string[]
 }
 
-const CHOICES = ['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH']
+/** The keys of a dilemma's choices, in order. */
+export const CHOICES = ['FIRST', 'SECOND', 'THIRD', 'FOURTH', 'FIFTH', 'SIXTH', 'SEVENTH', 'EIGHTH']
 const choiceRank = (k: string) => { const i = CHOICES.indexOf(k.toUpperCase()); return i < 0 ? CHOICES.length : i }
 
 // ---- scripts -------------------------------------------------------------------------------------------------------
@@ -245,7 +278,7 @@ export function buildEvents(input: EventInput): Pick<EventReport, 'events' | 'sc
       const id = events.has(key) ? `incident:${key}` : key
       const image = str(r.ui_image)
       events.set(id, {
-        id, key, kind, title: titleOf(kind, key), text: text(`${kind}s_localised_description_${key}`), image, picture: image ? input.picture(image) : undefined, ...(input.ofGame?.(kind, key) ? { ofGame: true } : {}),
+        id, key, kind, title: titleOf(kind, key), text: text(`${kind}s_localised_description_${key}`), image, picture: image ? input.picture(image) : undefined, ...(input.ofGame?.(kind, key) ? { ofGame: true } : {}), ...(r[`is_large_${kind}`] === true ? { large: true } : {}),
         choices: [], next: [], payloads: [], startedBy: r.generate === true ? [{ by: 'game' }] : [], handledBy: [], problems: []
       })
     }
@@ -429,4 +462,59 @@ export function pictureFacts(b: Uint8Array): { width?: number; height?: number; 
   for (let i = 0; i < b.length; i++) s += b[i] >= 32 && b[i] < 127 ? String.fromCharCode(b[i]) : '\n'
   const folder = /(?:[A-Za-z]:[\\/]Users|\/(?:home|Users))[\\/][^\n\\/<>"|]{1,60}(?:[\\/][^\n<>"|]{0,200})?/.exec(s)?.[0]
   return { ...size, ...(folder ? { folder } : {}) }
+}
+
+// ---- editing -------------------------------------------------------------------------------------------------------------
+
+/** An event while it is edited: all its texts, and the follow-ups the tables hold (a script's stay in the script). */
+export interface EventForm {
+  kind: 'dilemma' | 'incident'
+  key: string
+  isNew?: boolean
+  title: string
+  text: string
+  image: string
+  large: boolean
+  picture?: { file: string; preview: string }
+  choices: { key: string; label: string; text: string; follow: EventLink[] }[]
+  follow: EventLink[]
+}
+
+const tableLinks = (next: EventNext[]): EventLink[] => next.flatMap((n) => (n.ref || n.kind === 'mission' ? [] : [{ kind: n.kind, key: n.key }]))
+
+export const formOf = (e: ModEvent): EventForm => ({
+  kind: e.kind, key: e.key, title: e.title, text: e.text, image: e.image, large: !!e.large,
+  choices: e.choices.map((c) => ({ key: c.key, label: c.label, text: c.text, follow: tableLinks(c.next) })), follow: e.kind === 'incident' ? tableLinks(e.next) : []
+})
+
+/** A new event: empty with one choice, or like another one. */
+export const newForm = (key: string, like?: ModEvent): EventForm => like
+  ? { ...formOf(like), key, isNew: true, follow: [], choices: formOf(like).choices.map((c) => ({ ...c, follow: [] })) }
+  : { kind: 'dilemma', key, isNew: true, title: '', text: '', image: '', large: true, choices: [{ key: CHOICES[0], label: '', text: '', follow: [] }], follow: [] }
+
+/** What to save: only texts that were changed, so those of the game or another pack are not copied into this one. */
+export function draftOf(f: EventForm, was?: ModEvent): EventDraft {
+  const changed = (now: string, before: string | undefined) => (f.isNew || now !== before ? now : undefined)
+  return {
+    kind: f.kind, key: f.key.trim(), ...(f.isNew ? { isNew: true } : {}), title: changed(f.title, was?.title), text: changed(f.text, was?.text),
+    image: f.image.trim(), large: f.large, ...(f.picture ? { picture: f.picture.file } : {}),
+    choices: f.kind === 'incident' ? [] : f.choices.map((c) => {
+      const old = was?.choices.find((x) => x.key === c.key)
+      return { key: c.key, label: changed(c.label, old?.label), text: changed(c.text, old?.text), follow: c.follow.filter((l) => l.key) }
+    }),
+    follow: f.follow.filter((l) => l.key)
+  }
+}
+
+/** Is there something to save? */
+export const isChanged = (f: EventForm, was?: ModEvent): boolean => !was || !!f.picture || JSON.stringify(f) !== JSON.stringify(formOf(was))
+
+/** The next free choice key; undefined when all eight are taken. */
+export const freeChoice = (f: EventForm): string | undefined => CHOICES.find((k) => !f.choices.some((c) => c.key === k))
+
+/** The key of a new event after the one shown: "intro_2" → "intro_3", else with "_2" behind it. */
+export function nextKey(key: string, taken: (key: string) => boolean): string {
+  const m = /^(.*?)(\d+)$/.exec(key)
+  const base = m ? m[1] : `${key}_`
+  for (let n = m ? Number(m[2]) + 1 : 2; ; n++) if (!taken(base + n)) return base + n
 }

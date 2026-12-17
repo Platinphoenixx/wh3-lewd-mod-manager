@@ -651,7 +651,7 @@ export function App() {
           </PageGuard>
         </main>
         <nav className="menu" ref={menuFit}>
-          {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok) && (k !== 'modding' || (settings.modding ?? author?.ok))).map((k) => (
+          {MENU_ORDER.filter((k) => (k !== 'review' || maintainer) && (k !== 'yours' || author?.ok) && (k !== 'modding' || settings.modding !== false)).map((k) => (
             <button key={k} className={`m${tab === k ? ' on' : ''}`} title={t(TAB_LABEL[k])} onClick={() => setTab(k)}>
               <i aria-hidden="true">{TAB_ICON[k]}</i><span className="lbl">{t(TAB_LABEL[k])}</span>
               {tabCounts[k] && <span className={`count${tabCounts[k].error ? ' error' : ''}`} title={tabCounts[k].title}>{tabCounts[k].n}</span>}

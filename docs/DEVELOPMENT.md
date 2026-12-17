@@ -233,8 +233,8 @@ community contributions. App UI and catalog texts are English.
     first: a maintainer's Accept (Review tab) marks one checked, Reject (closed as not planned) hides it, 5 reports hide an unchecked
     one, a hint changed after it was accepted is unchecked again, and a game setting hint a maintainer accepted or that 5+ players found
     helpful (80 %+, no report) becomes a `gameSettings` entry (`from: "players"`).
-  - Modding (`renderer/src/Modding.tsx`, `src/shared/events.ts` + `src/main/modding.ts`, tested; mocks/md1–md3): a tab for modders, on with
-    an author key or Settings → Modding (`Settings.modding`). *Events* reads a pack's dilemmas and incidents – the tables it knows
+  - Modding (`renderer/src/Modding.tsx`, `src/shared/events.ts` + `src/main/modding.ts`, tested; mocks/md1–md3): a tab for modders, there
+    unless Settings → Modding turns it off (`Settings.modding` false). *Events* reads a pack's dilemmas and incidents – the tables it knows
     (`main/dbtable.ts`: every format mods use, from RPFM's schema), the .loc texts and the scripts – and puts them together
     (`buildEvents`): texts, choices, what follows each (tables, or a script's answer to `context:dilemma() == "x"` with `choice == n`,
     read by its indentation), what starts it (an event, a mission, a script with file and line, a list that names it, a name put
@@ -242,7 +242,20 @@ community contributions. App UI and catalog texts are English.
     `trigger_dilemma` nobody has. "No start" is a list of its own, not a fault: another mod can start an event. `scenes` groups events
     of one story ("(2/7)" after "(1/7)", the same title, a key that goes on; an incident joins the dilemma that leads to it). Pictures
     (`wh3lmm://modding/<path>?w=`) come from the mod's packs, packs next to an opened file, the game's ui packs, then any other
-    installed pack. A pack opened from a folder is remembered (userData/modding-packs.json) and read again when it was saved. Packs are never written.
+    installed pack. A pack opened from a folder is remembered (userData/modding-packs.json) and read again when it was saved.
+    Editing (`EventEditor.tsx`, `src/main/modedit.ts`, `packwrite.ts`, tested): only local packs (`isLocal`: the data folder or a file from a
+    folder; never a Workshop item, whose next update would undo it, nor the game's own packs). The page turns into fields
+    (`EventForm`, kept per event while the app is open), main gets an `EventDraft` – how the event shall be, texts only where
+    changed – and works out tables and texts (`EventFiles`). A table or .loc file is written only when the app can write it back
+    byte for byte; `changePack` writes a new pack next to the old one, reads it back and only then swaps them, refuses a pack
+    saved elsewhere since, and keeps everything else as it is; the files before lie in userData/modding-undo (last 10 saves).
+    A follow-up dilemma gets `VAR_FOLLOWUP_CHANCE` 100, as every mod looked at has it. A picked picture is drawn anew as PNG (no
+    folder names in it) and never replaces one another event shows. Checked on copies of 35 Workshop mods: undo gives the same bytes.
+    *Compare versions* (`Versions.tsx`, `src/shared/packdiff.ts`, `src/main/compare.ts`, `keytables.ts`): two packs file by file, events by
+    what they say, units, characters, skills, buildings … by key with their names in the game, other tables by name; a changelog
+    draft (`changelog`: only what is certain), what running campaigns may miss (`saveWarnings`), a table from before 9.0, pictures that
+    name a folder. A local pack is compared with the installed Workshop copy of the same file first; an author can send the
+    draft as "New version…".
   - Menu bar (`menuFit` in `App.tsx`): what does not fit goes step by step (`data-fit`), measured, whatever tabs and look a player has.
   - Report a bug (`renderer/src/BugDialog.tsx`, `bugs.ts`, `src/shared/bugreport.ts` tested; mocks/bg1–bg3): *Bug* left of Support in the
     menu bar. The player's words, where to ask back (optional), and what the app adds (`bugDetails`: version and how it runs, system,
