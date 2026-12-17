@@ -25,6 +25,8 @@ import { ReportDialog } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
+import { BugDialog } from './BugDialog'
+import { noteError, OPEN_BUG_EVENT, reportBug } from './bugs'
 import { markFor } from '@shared/dbstop'
 import { repairedName } from '@shared/repair'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
@@ -130,6 +132,12 @@ export function App() {
   const { notices, notify, dismiss } = useNotices()
   // "If the app saved you time …": shown once per player, after a clean game session (see the game-exit handler below).
   const [supportAsk, setSupportAsk] = useState(false)
+  const [bugOpen, setBugOpen] = useState(false)
+  useEffect(() => {
+    const open = () => setBugOpen(true)
+    window.addEventListener(OPEN_BUG_EVENT, open)
+    return () => window.removeEventListener(OPEN_BUG_EVENT, open)
+  }, [])
   // The new look is offered once (look.tsx, mocks/g6_look_popup.png).
   const [offerLook, setOfferLook] = useState(() => !lookOffered())
   const askSupportOnce = useCallback(() => {
@@ -627,6 +635,10 @@ export function App() {
             </button>
           ))}
           <div className="right">
+            <a className="bug" title={t('Report a bug of this app')} onClick={reportBug}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0" /><rect x="7" y="8" width="10" height="12" rx="5" /><path d="M12 12v8M7 12H3M7 17l-3.2 2M17 12h4M17 17l3.2 2M8.5 5.5 6.5 3.5M15.5 5.5l2-2" /></svg>
+              <span className="lbl">{t('Bug')}</span>
+            </a>
             <a className="support" title={t('Support this app on Ko-fi')} onClick={() => window.api.openExternal(SUPPORT_URL)}><span className="heart">♥</span><span className="lbl">{t('Support')}</span></a>
             <ContinueButton onOpen={(id) => openProfile({ profile: id }, 'order')} />
           </div>
@@ -636,6 +648,7 @@ export function App() {
         {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
+        {bugOpen && <BugDialog onClose={() => setBugOpen(false)} />}
         <LookCorner />
         {supportAsk && <SupportBubble onClose={() => setSupportAsk(false)} />}
         {offerLook && <LookOffer onClose={() => setOfferLook(false)} />}

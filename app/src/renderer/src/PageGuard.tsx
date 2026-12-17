@@ -1,4 +1,5 @@
 import { Component, Fragment, type ReactNode } from 'react'
+import { noteError, reportBug } from './bugs'
 import { t } from './i18n'
 
 /**
@@ -12,6 +13,10 @@ export class PageGuard extends Component<{ children: ReactNode; onReset: () => v
     return { error }
   }
 
+  componentDidCatch(error: Error) {
+    noteError(`Page broke: ${error.message} | ${(error.stack ?? '').split('\n').slice(1, 4).map((l) => l.trim()).join(' | ')}`)
+  }
+
   render() {
     const { error } = this.state
     // A new round remounts the page, so it starts from its first screen instead of the one that broke.
@@ -19,8 +24,9 @@ export class PageGuard extends Component<{ children: ReactNode; onReset: () => v
     return (
       <section className="page-error">
         <h2>{t('This page ran into a problem')}</h2>
-        <p className="muted">{t('The other tabs still work. If this keeps happening, report it with the text below.')}</p>
+        <p className="muted">{t('The other tabs still work. Please report it: the text below goes with the report.')}</p>
         <pre className="small">{error.message}</pre>
+        <button className="primary" onClick={reportBug}>{t('Report a bug')}</button>{' '}
         <button onClick={() => { this.setState({ error: null, round: this.state.round + 1 }); this.props.onReset() }}>{t('Back to the start')}</button>
       </section>
     )

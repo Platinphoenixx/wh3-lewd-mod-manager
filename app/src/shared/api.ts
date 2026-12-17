@@ -142,6 +142,13 @@ export interface RelayContribution {
   body: string
 }
 
+/** A bug of the app itself ("Report a bug"): the player's words, where to ask back, and what the app added (shown to them). */
+export interface RelayBug {
+  text: string
+  contact?: string
+  details: string
+}
+
 /** A player flags a rule of the catalog as wrong (the app adds its version and a random install id). One per install and rule. */
 export interface RelayFlag {
   rule: string
@@ -265,7 +272,7 @@ export interface ReviewItem {
   body: string
   created: string
   url: string
-  /** Its label: flag, setup, hint, fix, translation, new-mod, feedback, rule or correction. */
+  /** Its label: flag, setup, hint, fix, translation, new-mod, feedback, rule, correction or bug. */
   kind: string
 }
 
@@ -388,6 +395,9 @@ export interface Api {
   sendReport(report: RelayReport): Promise<RelayResult>
   /** Sends a contribution to the project's relay, which files it as a GitHub issue. */
   sendContribution(c: RelayContribution): Promise<RelayResult>
+  /** "Report a bug": what main knows about this app (version, how it runs, system, a crash it wrote down), and sending it. */
+  bugInfo(): Promise<{ app: string; kind: string; os: string; crash?: string }>
+  sendBug(b: RelayBug): Promise<RelayResult>
   /** Maintainer access: store / check / remove the GitHub token, list what waits for review, decide. */
   maintainerStatus(): Promise<MaintainerStatus>
   setMaintainerToken(token: string): Promise<MaintainerStatus>
@@ -395,6 +405,8 @@ export interface Api {
   reviewList(): Promise<ReviewItem[]>
   reviewAccept(issue: number): Promise<void>
   reviewReject(issue: number, reason: string): Promise<void>
+  /** A bug report: fixed, or closed for a reason; the words are shown to the player who sent it. */
+  reviewBug(issue: number, fixed: boolean, words?: string): Promise<void>
   /** A flagged rule: retire it, change its reason (`answer` = the new text) or keep it (`answer` = why). */
   reviewFlag(issue: number, decision: FlagDecision, answer?: string): Promise<void>
   /** Mod authors: invite one (the key is returned once), list the keys, revoke one (maintainer token needed). */

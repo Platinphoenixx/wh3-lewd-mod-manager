@@ -1,4 +1,5 @@
 import { useCallback, useState, type ReactNode } from 'react'
+import { noteError } from './bugs'
 import { t } from './i18n'
 
 /**
@@ -31,6 +32,7 @@ export function useNotices() {
   const dismiss = useCallback((id: string) => setNotices((list) => list.filter((n) => n.id !== id)), [])
   const notify = useCallback((n: NoticeInput) => {
     const id = n.id ?? `n${++counter}`
+    if (n.kind === 'error' && typeof n.text === 'string') noteError(`Shown: ${n.text}`)
     setNotices((list) => [...list.filter((x) => x.id !== id), { ...n, id, version: ++counter }].slice(-4))
     return id
   }, [])

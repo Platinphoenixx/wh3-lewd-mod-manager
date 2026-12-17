@@ -13,6 +13,7 @@ import '@fontsource/barlow/700-italic.css'
 import './styles.css'
 import './design.css'
 import './skins.css'
+import { watchErrors } from './bugs'
 import { applyLook } from './look'
 import { setTranslation, t } from './i18n'
 import { setTranslator } from '@shared/text'
@@ -22,6 +23,9 @@ setTranslator(t)
 
 // The chosen look before the first paint, so the app never flashes the other one.
 applyLook()
+
+// The last errors, for "Report a bug" (kept in memory only).
+watchErrors()
 
 // Images show a loading placeholder (styles.css) until they have loaded or failed.
 for (const type of ['load', 'error']) {

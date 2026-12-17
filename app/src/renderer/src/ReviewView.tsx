@@ -4,7 +4,7 @@ import type { FlagDecision, ReviewItem } from '@shared/api'
 import { useData } from './data'
 import { t, tn } from './i18n'
 
-const KIND: Record<string, string> = { flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
+const KIND: Record<string, string> = { bug: 'Bug report', flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
 const REASONS = [
   'Own mods other players cannot get',
   'Duplicate of an existing setup or entry',
@@ -12,6 +12,8 @@ const REASONS = [
   'Inappropriate name or notes',
   'Not about a Total War: Warhammer III mod'
 ]
+
+const BUG_REASONS = ['It works as intended', 'Already reported', 'We could not make it happen', 'Not a bug of this app (a mod or the game)', 'Already fixed in the newest version']
 
 interface SharedList {
   kind?: 'collection'; base?: string; playAs?: string[]; shownAs?: string; far?: string; notes?: string; game?: string
@@ -91,7 +93,7 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
             <li key={i.number} className={i.number === open ? 'active' : ''} onClick={() => setOpen(i.number)}>
               <div>
                 <div className="review-kind">{KIND[i.kind] ? t(KIND[i.kind]) : i.kind}</div>
-                <strong>{i.title.replace(/^(Setup|Flag): /, '')}</strong>
+                <strong>{i.title.replace(/^(Setup|Flag|Bug): /, '')}</strong>
                 <div className="small muted">#{i.number} · {(i.created ?? "").slice(0, 10)}</div>
               </div>
             </li>
@@ -103,7 +105,7 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
         {item && (
           <>
             <div className="small muted">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind} · {t('issue #{n}', { n: item.number })} · {(item.created ?? "").slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>{t('open on GitHub')}</a></div>
-            <h2>{item.title.replace(/^(Setup|Flag|Hint): /, '')}</h2>
+            <h2>{item.title.replace(/^(Setup|Flag|Hint|Bug): /, '')}</h2>
             {item.kind === 'flag' && <FlagDetails item={block(item.body)} />}
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
             {item.kind === 'translation' && block(item.body)?.credit && <p>{t('To be credited as: {name}', { name: block(item.body)!.credit! })}</p>}
@@ -130,7 +132,17 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
                 )}
               </div>
             )}
-            {item.kind !== 'flag' && <div className="review-decide">
+            {item.kind === 'bug' && <div className="review-decide">
+              <button className="primary" disabled={busy} onClick={() => void run(() => window.api.reviewBug(item.number, true, other), t('Closed #{n} as fixed.', { n: item.number }))}>{t('Fixed: close it')}</button>
+              <input value={other} placeholder={t('A few words for the player, e.g. “in 0.9.2” (optional)')} onChange={(e) => setOther(e.target.value)} />
+              <select value={reason} onChange={(e) => setReason(e.target.value)}>
+                <option value="">{t('Close because…')}</option>
+                {BUG_REASONS.map((r) => <option key={r} value={r}>{t(r)}</option>)}
+              </select>
+              <button disabled={busy || !reason} onClick={() => void run(() => window.api.reviewBug(item.number, false, [reason, other.trim()].filter(Boolean).join('. ')), t('Closed #{n}.', { n: item.number }))}>{t('Close it')}</button>
+              <span className="small muted">{t('The player sees the result and your words in their app. Until you decide, it stays open here.')}</span>
+            </div>}
+            {item.kind !== 'flag' && item.kind !== 'bug' && <div className="review-decide">
               <button className="primary" disabled={busy} onClick={() => void decide(true)}>{item.kind === 'setup' ? t('Accept: mark it as reviewed') : item.kind === 'hint' ? t('Accept: mark it as checked') : item.kind === 'fix' ? t('Accept: offer the fix in the app') : item.kind === 'translation' ? t('Accept: add it to the language file') : t('Accept: add it to the catalog')}</button>
               <select value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">{t('Reject because…')}</option>

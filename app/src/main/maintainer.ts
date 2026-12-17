@@ -13,7 +13,7 @@ import type { AuthorKeyInfo, FlagDecision, MaintainerStatus, ReviewItem } from '
  */
 const FILE = () => join(app.getPath('userData'), 'maintainer.bin')
 // Feedback on a mod is counted without a maintainer (apply-contribution.yml accepts it; a warning needs 3 players).
-const REVIEW_LABELS = ['flag', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
+const REVIEW_LABELS = ['bug', 'flag', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
 // Tests point this at a local fake (WH3LMM_GITHUB_API=http://127.0.0.1:…); never set for players.
 const API = process.env.WH3LMM_GITHUB_API || 'https://api.github.com'
 
@@ -130,6 +130,15 @@ export async function decideFlag(repo: string, n: number, decision: FlagDecision
 export async function reject(repo: string, n: number, reason: string): Promise<void> {
   await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: `Not added to the catalog: ${reason}` } })
   await github(repo, `/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: 'not_planned' } })
+}
+
+/**
+ * A bug report (label bug): closed as fixed or, for a reason, as not planned. What the maintainer writes is a comment the
+ * reporter's app shows with the result (contribStatus.ts reads the same first words).
+ */
+export async function closeBug(repo: string, n: number, fixed: boolean, words?: string): Promise<void> {
+  if (words?.trim()) await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: `About this bug: ${words.trim()}` } })
+  await github(repo, `/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: fixed ? 'completed' : 'not_planned' } })
 }
 
 /**

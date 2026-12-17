@@ -27,6 +27,9 @@ const same = (a: Snapshot, b: Snapshot) => {
   return ka.length === kb.length && ka.every((k) => a[k] === b[k])
 }
 
+/** What a piece of the place is now ("Report a bug" says where the player was); undefined while its view is not on screen. */
+export const placeValue = (key: string): unknown => registry.get(key)?.get()
+
 /** Remembers where the player is now (once per tick, however many values changed). */
 export function recordPlace(): void {
   if (restoring || scheduled) return

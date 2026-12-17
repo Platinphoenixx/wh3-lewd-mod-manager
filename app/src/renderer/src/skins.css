@@ -95,7 +95,7 @@
 :root[data-skin-icon="game"] main { position: relative; z-index: 1; }
 :root[data-skin-icon="game"] .start-head h2::before { content: ''; display: inline-block; width: 30px; height: 30px; margin-right: 10px; vertical-align: -6px; background: var(--skin-icon) center / contain no-repeat; border-radius: 0; box-shadow: none; flex: none; }
 :root[data-theme="parchment"][data-skin-icon="game"] .app::after { opacity: .10; filter: sepia(1) brightness(.6); }
-:root[data-theme="parchment"] .menu .support { color: #f0e1bd; }
+:root[data-theme="parchment"] .menu .support, :root[data-theme="parchment"] .menu .bug, :root[data-theme="parchment"] .menu .bug svg { color: #f0e1bd; }
 
 /* ───────────── previews in Settings ───────────── */
 .look-preview .lp-mark { display: inline-block; width: 13px; height: 13px; margin-right: 4px; vertical-align: -2px; background: center / contain no-repeat; }

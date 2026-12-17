@@ -15,7 +15,7 @@ export interface UserRule {
   createdAt: string
 }
 
-export type ContributionType = 'new-mod' | 'feedback' | 'rule' | 'correction' | 'fix'
+export type ContributionType = 'new-mod' | 'feedback' | 'rule' | 'correction' | 'fix' | 'bug'
 
 export interface Contribution {
   id: string
@@ -100,6 +100,15 @@ export function newsFor(
     const st = c.url ? statuses[c.url] : undefined
     if (!c.url || !st || st.state === 'waiting' || seen.contributions[c.url] === st.state) continue
     next.contributions[c.url] = st.state
+    if (c.type === 'bug') {
+      news.push({
+        text: st.state === 'added' ? (st.reason ? say('The bug you reported is fixed (“{title}”): {reason}', { title: c.title, reason: st.reason }) : say('The bug you reported is fixed (“{title}”). Thank you!', { title: c.title }))
+          : st.reason ? say('Your bug report “{title}” was closed: {reason}', { title: c.title, reason: st.reason })
+          : say('Your bug report “{title}” was closed.', { title: c.title }),
+        to: 'contributions'
+      })
+      continue
+    }
     news.push({
       text: st.state === 'added' ? say('Your contribution “{title}” is in the catalog now. Thank you!', { title: c.title })
         : st.reason ? say('Your contribution “{title}” was not added: {reason}', { title: c.title, reason: st.reason })
@@ -128,7 +137,8 @@ export const CONTRIBUTION_LABEL: Record<ContributionType, string> = {
   feedback: 'Feedback',
   rule: 'Rule',
   correction: 'Correction',
-  fix: 'Fix'
+  fix: 'Fix',
+  bug: 'Bug report'
 }
 
 /** Catalog with the user's own rules merged in (copy; the original stays untouched). */

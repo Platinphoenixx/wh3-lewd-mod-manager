@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 0.9.1
+
+**WH3 Lewd Mod Manager 0.9.1 – report a bug. 18+ only.**
+
+- *Report a bug*: the new Bug button next to Support. Write what went wrong; the app adds what is needed to find it (version,
+  where you were, its last errors) and shows you all of it before you send. No account needed. You see the answer under
+  Community → Your contributions.
+
 ## Notes for 0.9.0
 
 **WH3 Lewd Mod Manager 0.9.0 – empty playsets and small collections. 18+ only.**

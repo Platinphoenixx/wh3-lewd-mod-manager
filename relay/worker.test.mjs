@@ -55,6 +55,17 @@ assert.deepEqual(issues[0].labels, ['feedback'])
 assert.equal(issues[0].auth, 'Bearer gh')
 assert.equal((await call('POST', '/contribution', { type: 'spam', title: 't', body: 'b' })).status, 400)
 
+// A bug of the app: a public issue labelled bug, with the app's details in a block; names in it notify nobody.
+r = await call('POST', '/bug', { text: 'The load order jumps back.\nAsk @someone about it.', contact: '@velvet https://spam.example', details: 'App 0.9.1\n``` x' }, { 'cf-connecting-ip': '7.7.7.7' })
+assert.equal(r.status, 200)
+assert.ok((await r.json()).url)
+const bugIssue = issues.pop()
+assert.deepEqual(bugIssue.labels, ['bug'])
+assert.equal(bugIssue.title, 'Bug: The load order jumps back.')
+assert.ok(bugIssue.body.includes('@\u200bsomeone') && bugIssue.body.includes('**Ask back:** @\u200bvelvet\n'))
+assert.ok(bugIssue.body.includes("App 0.9.1\n''' x\n```"))
+assert.equal((await call('POST', '/bug', { text: 'broken' }, { 'cf-connecting-ip': '7.7.7.7' })).status, 400)
+
 // 5 sends per minute per sender; the limiter key does not contain the IP, and nothing but reports is in KV.
 let last
 for (let i = 0; i < 8; i++) last = await call('POST', '/report', { ...report, installId: 'i' + i })

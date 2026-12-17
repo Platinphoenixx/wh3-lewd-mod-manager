@@ -233,6 +233,13 @@ community contributions. App UI and catalog texts are English.
     first: a maintainer's Accept (Review tab) marks one checked, Reject (closed as not planned) hides it, 5 reports hide an unchecked
     one, a hint changed after it was accepted is unchecked again, and a game setting hint a maintainer accepted or that 5+ players found
     helpful (80 %+, no report) becomes a `gameSettings` entry (`from: "players"`).
+  - Report a bug (`renderer/src/BugDialog.tsx`, `bugs.ts`, `src/shared/bugreport.ts` tested; mocks/bg1–bg3): *Bug* left of Support in the
+    menu bar. The player's words, where to ask back (optional), and what the app adds (`bugDetails`: version and how it runs, system,
+    game, language, look, window, where the player was – `placeValue` in `nav.ts` –, the open playset in numbers, the last errors of this
+    run – script errors, a page that broke, error cards –, a crash of the last three days from queue.log), shown in full before sending,
+    without user names, folders or playset names. Relay `/bug` → a public GitHub issue labelled `bug` ("@name" in it notifies nobody).
+    "A mod or the game" only leads to Game check, the mod pages and "Flag as wrong…". The Review tab closes one as fixed or for a
+    reason (`closeBug`: a comment "About this bug: …"); the player sees it under Community → Your contributions and as a news card.
   - Languages (`renderer/src/i18n.ts`, `Translate.tsx`, `main/translations.ts`): every text the app shows goes through
     `t('English text', { vars })` / `tn(n, one, many)`; a text is its own key, `mark()` marks texts in label tables that
     `t(TABLE[x])` shows. `app/scripts/i18n-template.mjs` collects them into `renderer/src/i18n-template.json` (the
@@ -273,7 +280,7 @@ community contributions. App UI and catalog texts are English.
   - Maintainers: Settings → Maintainer takes a fine-grained GitHub token (Issues: read and write on the catalog repository),
     checks it and keeps it encrypted with `safeStorage` (`src/main/maintainer.ts`, userData/maintainer.bin; only sent to
     api.github.com). With it the Review tab (`ReviewView.tsx`) lists open app-made issues not yet accepted (labels setup,
-    new-mod, feedback, rule, correction); a shared setup is shown against the catalog (template, packs nobody knows with a
+    new-mod, rule, correction, and bug reports); a shared setup is shown against the catalog (template, packs nobody knows with a
     guess by name, the list as played – the relay puts the whole list into the issue's ```json block). Accept adds the
     label `accepted` (apply-contribution.yml does the rest), Reject comments the reason and closes the issue.
     Tests: `WH3LMM_GITHUB_API=<url>` points it at a fake API.

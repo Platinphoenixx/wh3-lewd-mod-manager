@@ -69,6 +69,10 @@ button, .btn { font-family: var(--fb); }
 .menu .count.error { color: var(--danger); }
 .menu .right { margin-left: auto; display: flex; align-items: center; gap: 12px; padding-right: 6px; }
 .menu .support { display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 8px; text-decoration: none; box-shadow: inset 0 0 0 1px var(--edge); }
+.menu .bug { display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 8px; text-decoration: none; box-shadow: inset 0 0 0 1px var(--edge); }
+.menu .bug svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
+.menu .bug:hover { color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+.menu .bug:hover svg { color: var(--text); }
 .menu .support .heart { color: var(--accent); font-size: 17px; line-height: 1; }
 .menu .support:hover { color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
 .menu .cont { display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 8px; border-radius: var(--radius); }
@@ -85,15 +89,17 @@ html, body { overflow: hidden; }
    shorter, then it goes (▶ Play stays), then the menu shows its icons only (the name on hover) and Support its heart.
    The exclusive looks set the menu in wide capitals, so their steps come a little earlier. */
 .menu { overflow-x: clip; }
-.menu > button.m, .menu .support { white-space: nowrap; flex: none; }
+.menu > button.m, .menu .support, .menu .bug { white-space: nowrap; flex: none; }
 .menu .right { min-width: 0; }
 @media (max-width: 1500px) { .menu .cont b { max-width: 170px; } .menu > button.m { padding: 0 13px; } }
-@media (max-width: 1280px) { .menu .cont .cont-name { display: none; } }
-@media (max-width: 1080px) { .menu > button.m .lbl, .menu .support .lbl { display: none; } .menu > button.m { padding: 0 14px; } .menu > button.m i { font-size: 17px; } }
+@media (max-width: 1350px) { .menu .cont .cont-name { display: none; } }
+@media (max-width: 1220px) { .menu .support .lbl, .menu .bug .lbl { display: none; } }
+@media (max-width: 1080px) { .menu > button.m .lbl, .menu .support .lbl, .menu .bug .lbl { display: none; } .menu > button.m { padding: 0 14px; } .menu > button.m i { font-size: 17px; } }
 @media (max-width: 1700px) { :root[data-theme="astrolabe"] .menu .cont b, :root[data-theme="exalted"] .menu .cont b { max-width: 170px; } }
-@media (max-width: 1500px) { :root[data-theme="astrolabe"] .menu .cont .cont-name, :root[data-theme="exalted"] .menu .cont .cont-name { display: none; } }
+@media (max-width: 1530px) { :root[data-theme="astrolabe"] .menu .cont .cont-name, :root[data-theme="exalted"] .menu .cont .cont-name { display: none; } }
 @media (max-width: 1300px) { :root[data-theme="astrolabe"] .menu > button.m .lbl, :root[data-theme="exalted"] .menu > button.m .lbl,
-  :root[data-theme="astrolabe"] .menu .support .lbl, :root[data-theme="exalted"] .menu .support .lbl { display: none; } }
+  :root[data-theme="astrolabe"] .menu .support .lbl, :root[data-theme="exalted"] .menu .support .lbl,
+  :root[data-theme="astrolabe"] .menu .bug .lbl, :root[data-theme="exalted"] .menu .bug .lbl { display: none; } }
 main { flex: 1; min-height: 0; overflow: hidden; }
 .support-bubble-arrow { top: auto; bottom: -7px; transform: rotate(225deg); }
 
@@ -1120,3 +1126,16 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 /* Community → Collections. */
 .feed-grid.collections { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
 .feed-card .notes { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+
+/* Report a bug (mocks/bg2, bg3). */
+.bug-details { margin: 2px 0 0; }
+.bug-details summary { cursor: pointer; color: var(--accent-2); font-size: 13px; }
+.bug-details pre { margin: 8px 0 0; padding: 12px 14px; max-height: 220px; overflow: auto; border-radius: var(--radius); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); font: 12px/1.55 Consolas, monospace; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bug-ways { display: grid; gap: 8px; margin: 8px 0 6px; }
+.bug-way { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: var(--radius); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
+.bug-way b { display: block; font-size: 14px; }
+.bug-way small { color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.bug-way .btn { margin: 0; padding: 7px 14px; }
+.review .markdown pre { padding: 12px 14px; border-radius: var(--radius); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.review .markdown pre code { background: none; padding: 0; font-size: 12px; }
+.review-decide input { min-width: 330px; }

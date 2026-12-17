@@ -234,6 +234,7 @@ function Activity({ show, collections }: { show: ActivityAt[]; collections?: boo
   const statusText = (c: Contribution) => {
     const st = c.url ? statuses[c.url] : undefined
     if (!st) return c.sentAs === 'relay' ? t('sent') : c.sentAs === 'issue' ? t('GitHub issue') : t('copied')
+    if (c.type === 'bug') return st.state === 'added' ? (st.reason ? t('fixed: {reason}', { reason: st.reason }) : t('fixed')) : st.state === 'not-added' ? (st.reason ? t('closed: {reason}', { reason: st.reason }) : t('closed')) : t('waiting for a maintainer')
     return st.state === 'added' ? t('in the catalog now') : st.state === 'not-added' ? (st.reason ? t('not added: {reason}', { reason: st.reason }) : t('not added')) : t('waiting for a maintainer')
   }
   const flagText = (rule: string) => {
@@ -278,7 +279,7 @@ function Activity({ show, collections }: { show: ActivityAt[]; collections?: boo
         {show.includes('sent') && (
           <section id="your-contributions">
             <h2 className="fd feed-title">{t('Sent contributions')}</h2>
-            <p className="muted feed-lead">{t('Mods you suggested, feedback, corrections, fixes and the rules you flagged – and what became of them.')}</p>
+            <p className="muted feed-lead">{t('Mods you suggested, feedback, corrections, fixes, bug reports and the rules you flagged – and what became of them.')}</p>
             {sent.length + flagged.length === 0 && <p className="muted">{t('None yet. Open a mod for feedback, rules and corrections.')}</p>}
             {[...sent].reverse().map((c) => (
               <div key={c.id} className="sent-row">

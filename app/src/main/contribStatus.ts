@@ -7,8 +7,8 @@ const DAY = 24 * 60 * 60 * 1000
 
 /**
  * What became of contributions the relay filed as GitHub issues, read from the public issues (no account, no token):
- * open = waiting; closed with the label "accepted" = in the catalog; closed otherwise = not added, with the maintainer's
- * reason from the last comment ("Not added to the catalog: …"). A decided issue is not asked again; an open one at most
+ * open = waiting; closed with the label "accepted" (a bug report: closed as completed) = in the catalog (fixed); closed otherwise = not added, with the maintainer's
+ * reason from the last comment ("Not added to the catalog: …", "About this bug: …"). A decided issue is not asked again; an open one at most
  * once a day (cached in userData/contribution-status.json).
  */
 export async function contributionStatus(urls: string[]): Promise<Record<string, ContributionStatus>> {
@@ -26,13 +26,14 @@ export async function contributionStatus(urls: string[]): Promise<Record<string,
         if (!res.ok) throw new Error(String(res.status))
         return res.json()
       }
-      const issue = (await get('')) as { state: string; labels: { name: string }[] }
+      const issue = (await get('')) as { state: string; state_reason?: string | null; labels: { name: string }[] }
       let next: ContributionStatus = { state: 'waiting', checkedAt: new Date().toISOString() }
-      if (issue.state === 'closed' && issue.labels.some((l) => l.name === 'accepted')) next = { ...next, state: 'added' }
+      const bug = issue.labels.some((l) => l.name === 'bug')
+      if (!bug && issue.state === 'closed' && issue.labels.some((l) => l.name === 'accepted')) next = { ...next, state: 'added' }
       else if (issue.state === 'closed') {
         const comments = (await get('/comments?per_page=100')) as { body: string }[]
-        const why = [...comments].reverse().map((c) => /^Not added to the catalog: ([\s\S]{1,300})/.exec(c.body)?.[1]).find(Boolean)
-        next = { ...next, state: 'not-added', ...(why ? { reason: why.trim() } : {}) }
+        const why = [...comments].reverse().map((c) => /^(?:Not added to the catalog|About this bug): ([\s\S]{1,300})/.exec(c.body)?.[1]).find(Boolean)
+        next = { ...next, state: bug && issue.state_reason === 'completed' ? 'added' : 'not-added', ...(why ? { reason: why.trim() } : {}) }
       }
       cache[url] = next
       changed = true

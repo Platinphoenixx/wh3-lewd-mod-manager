@@ -6,6 +6,8 @@
  *                       → stored privately in KV for 180 days; only counts ever become public
  *   POST /contribution  new mod / feedback / rule / correction / fix (links to a fix for a mod that does not work)
  *                       → becomes a GitHub issue in the project repo, like contributions made on GitHub
+ *   POST /bug           a bug of the app itself, in the player's words with what the app adds (version, where they were, errors)
+ *                       → becomes a GitHub issue (label bug)
  *   GET  /reports       all stored reports, for the weekly catalog update (Authorization: Bearer EXPORT_TOKEN)
  *   POST /setup         a mod list a player shares (load order, the template it builds on, a few words); kind "collection":
  *                       a few mods that belong together, for no character
@@ -58,6 +60,7 @@ export default {
     try {
       if (request.method === 'POST' && url.pathname === '/report') return await report(request, env)
       if (request.method === 'POST' && url.pathname === '/contribution') return await contribution(request, env)
+      if (request.method === 'POST' && url.pathname === '/bug') return await bug(request, env)
       if (request.method === 'GET' && url.pathname === '/reports') return await exportReports(request, env, url)
       if (request.method === 'POST' && url.pathname === '/setup') return await setup(request, env)
       if (request.method === 'POST' && url.pathname === '/setup/edit') return await editSetup(request, env)
@@ -150,6 +153,25 @@ async function contribution(request, env) {
   if (!res.ok) return json({ ok: false, message: 'The catalog repository did not accept it; please try again later.' }, 502)
   const issue = await res.json()
   return json({ ok: true, message: 'Thank you – sent to the catalog maintainers.', url: issue.html_url })
+}
+
+// An "@name" in an issue would notify whoever has that name on GitHub: a zero-width space after the @ keeps it text.
+const noPing = (s) => s.replace(/@(?=[\w-])/g, '@\u200b')
+
+/** "Report a bug" in the app's menu bar: a public issue; the player saw the details before sending. */
+async function bug(request, env) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  const b = await request.json()
+  const text = str(b.text, 4000, 'text').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim()
+  if (text.length < 10) throw new UserError('Please describe the bug in a few words.')
+  const contact = plain(b.contact, 80)
+  const details = (optStr(b.details, 6000) ?? '').replace(/`{3,}/g, "'''")
+  const title = plain(text.split('\n')[0], 4000).slice(0, 90) || 'without a title'
+  const body = [noPing(text), ...(contact ? ['', `**Ask back:** ${noPing(contact)}`] : []), ...(details ? ['', '```text', details, '```'] : []),
+    '', '---', '*Sent from the app without a GitHub account.*'].join('\n')
+  const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: noPing(`Bug: ${title}`), body, labels: ['bug'] }) })
+  if (!res.ok) return json({ ok: false, message: 'GitHub did not accept it; please try again later.' }, 502)
+  return json({ ok: true, message: 'Thank you – the report was sent.', url: (await res.json()).html_url })
 }
 
 async function exportReports(request, env, url) {

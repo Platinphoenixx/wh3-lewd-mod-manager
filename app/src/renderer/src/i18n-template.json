@@ -834,6 +834,9 @@
   "✕": [
    "Notices.tsx"
   ],
+  "A button, a download, a text, a list: something here does not work as it should.": [
+   "BugDialog.tsx"
+  ],
   "A changed hint counts as not checked until a maintainer looks again.": [
    "Hints.tsx"
   ],
@@ -842,6 +845,9 @@
   ],
   "a crash in the campaign": [
    "CommunityView.tsx"
+  ],
+  "A crash, a broken model, an event that does not come.": [
+   "BugDialog.tsx"
   ],
   "A few mods that belong together, for any playset. Shown under Community → Collections.": [
    "ShareDialog.tsx"
@@ -854,6 +860,9 @@
   ],
   "A few turns": [
    "FlagDialog.tsx"
+  ],
+  "A few words for the player, e.g. “in 0.9.2” (optional)": [
+   "ReviewView.tsx"
   ],
   "A full list someone played with. The load order is tested.": [
    "ProfilesView.tsx"
@@ -872,6 +881,9 @@
   ],
   "a maintainer corrected its name or character": [
    "CommunityView.tsx"
+  ],
+  "A mod or the game": [
+   "BugDialog.tsx"
   ],
   "A new version downloads in the background and installs when you close the app – or right away with “Restart now”. Off: a card tells you about it and links the download page. The portable version cannot update itself.": [
    "SettingsView.tsx"
@@ -1078,6 +1090,9 @@
   "All versions": [
    "Changelog.tsx"
   ],
+  "Already fixed in the newest version": [
+   "ReviewView.tsx"
+  ],
   "Already in {mod}": [
    "shared/suggest.ts"
   ],
@@ -1092,6 +1107,9 @@
   ],
   "already on this PC": [
    "Friends.tsx"
+  ],
+  "Already reported": [
+   "ReviewView.tsx"
   ],
   "already set": [
    "Hints.tsx"
@@ -1325,6 +1343,14 @@
   "browser": [
    "InstallPanel.tsx"
   ],
+  "Bug": [
+   "App.tsx"
+  ],
+  "Bug report": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
+  ],
   "Bugfixes": [
    "Changelog.tsx"
   ],
@@ -1403,6 +1429,7 @@
   ],
   "Cancel": [
    "Author.tsx",
+   "BugDialog.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
    "FlagDialog.tsx",
@@ -1565,6 +1592,7 @@
    "Author.tsx"
   ],
   "Close": [
+   "BugDialog.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
    "Friends.tsx",
@@ -1577,14 +1605,29 @@
    "Author.tsx",
    "ModDetail.tsx"
   ],
+  "Close because…": [
+   "ReviewView.tsx"
+  ],
+  "Close it": [
+   "ReviewView.tsx"
+  ],
   "Close picture (Esc)": [
    "ModDetail.tsx"
   ],
   "Close, not a real report": [
    "ReviewView.tsx"
   ],
+  "closed": [
+   "CommunityView.tsx"
+  ],
+  "Closed #{n} as fixed.": [
+   "ReviewView.tsx"
+  ],
   "Closed #{n}.": [
    "ReviewView.tsx"
+  ],
+  "closed: {reason}": [
+   "CommunityView.tsx"
   ],
   "Closest list:": [
    "ImportDialog.tsx"
@@ -1685,6 +1728,7 @@
    "CommunityView.tsx"
   ],
   "Copied": [
+   "BugDialog.tsx",
    "Friends.tsx"
   ],
   "Copy": [
@@ -1704,6 +1748,9 @@
   ],
   "Copy the file into the game (your folder stays as it is)": [
    "SettingsView.tsx"
+  ],
+  "Copy the text": [
+   "BugDialog.tsx"
   ],
   "Correct information": [
    "ContributeDialog.tsx"
@@ -1972,6 +2019,9 @@
   "e.g. turn 40, after building the temple": [
    "ReportDialog.tsx"
   ],
+  "e.g. your Discord name": [
+   "BugDialog.tsx"
+  ],
   "e.g. your Discord or LoversLab name": [
    "CommunityView.tsx",
    "ShareDialog.tsx",
@@ -2032,6 +2082,12 @@
   ],
   "every size from Essentials": [
    "PlayWith.tsx"
+  ],
+  "Every warning has “Flag as wrong…” next to it.": [
+   "BugDialog.tsx"
+  ],
+  "Everyone can read it: the report becomes an entry on the project's GitHub page.": [
+   "BugDialog.tsx"
   ],
   "Everyone who supported the app on Ko-fi gets a code from me for the Astrolabe look. It works on one PC at a time.": [
    "look.tsx"
@@ -2138,6 +2194,9 @@
   "Find an author, faction or character…": [
    "Scene.tsx"
   ],
+  "Find the mod": [
+   "BugDialog.tsx"
+  ],
   "Finished a campaign": [
    "ContributeDialog.tsx"
   ],
@@ -2169,6 +2228,15 @@
   ],
   "fix installed": [
    "InstallPanel.tsx"
+  ],
+  "fixed": [
+   "CommunityView.tsx"
+  ],
+  "fixed: {reason}": [
+   "CommunityView.tsx"
+  ],
+  "Fixed: close it": [
+   "ReviewView.tsx"
   ],
   "Fixes and translations": [
    "PlayView.tsx"
@@ -2906,6 +2974,9 @@
   "It worked": [
    "App.tsx"
   ],
+  "It works as intended": [
+   "ReviewView.tsx"
+  ],
   "It works with none of the setups.": [
    "PlayWith.tsx"
   ],
@@ -3169,6 +3240,7 @@
    "ReviewView.tsx"
   ],
   "Loading…": [
+   "BugDialog.tsx",
    "ModActions.tsx",
    "ReviewView.tsx",
    "Translate.tsx"
@@ -3387,6 +3459,9 @@
   "Mod version": [
    "ContributeDialog.tsx"
   ],
+  "Modders do not read the app's bug reports.": [
+   "BugDialog.tsx"
+  ],
   "models": [
    "ConflictList.tsx"
   ],
@@ -3407,7 +3482,7 @@
   "Mods that fit the ones you have.": [
    "ProfileCheck.tsx"
   ],
-  "Mods you suggested, feedback, corrections, fixes and the rules you flagged – and what became of them.": [
+  "Mods you suggested, feedback, corrections, fixes, bug reports and the rules you flagged – and what became of them.": [
    "CommunityView.tsx"
   ],
   "mods, {n} of them lewd": [
@@ -3901,6 +3976,9 @@
   "None. Everything comes from the catalog.": [
    "PlayView.tsx"
   ],
+  "Not a bug of this app (a mod or the game)": [
+   "ReviewView.tsx"
+  ],
   "not a mod of this playset": [
    "ProfileEditor.tsx"
   ],
@@ -3985,7 +4063,11 @@
    "Scene.tsx"
   ],
   "Not sent: {error}": [
+   "BugDialog.tsx",
    "ReportDialog.tsx"
+  ],
+  "Not sent: your Steam or PC name, folders, the names of your playsets.": [
+   "BugDialog.tsx"
   ],
   "not shown (taken out by a maintainer, or the daily update has not run)": [
    "CommunityView.tsx"
@@ -4141,6 +4223,9 @@
   "once checked, tested before Play": [
    "Hints.tsx"
   ],
+  "One mod is broken": [
+   "BugDialog.tsx"
+  ],
   "one of its {n} packs": [
    "ProfileEditor.tsx"
   ],
@@ -4199,6 +4284,9 @@
   "Open download page": [
    "App.tsx"
   ],
+  "Open Game check": [
+   "BugDialog.tsx"
+  ],
   "Open in the editor": [
    "CommunityView.tsx",
    "PlayView.tsx"
@@ -4235,6 +4323,9 @@
   ],
   "Open the page": [
    "InstallPanel.tsx"
+  ],
+  "Open the playset": [
+   "BugDialog.tsx"
   ],
   "Open the post": [
    "InstallPanel.tsx"
@@ -4820,6 +4911,13 @@
   "Report": [
    "Hints.tsx"
   ],
+  "Report a bug": [
+   "BugDialog.tsx",
+   "PageGuard.tsx"
+  ],
+  "Report a bug of this app": [
+   "App.tsx"
+  ],
   "Report it to the catalog": [
    "ProfileEditor.tsx"
   ],
@@ -5015,6 +5113,9 @@
   "See it": [
    "Author.tsx"
   ],
+  "See it on GitHub": [
+   "BugDialog.tsx"
+  ],
   "See it on LoversLab": [
    "OtherApps.tsx"
   ],
@@ -5034,7 +5135,8 @@
    "ProfileEditor.tsx"
   ],
   "Send": [
-   "Author.tsx"
+   "Author.tsx",
+   "BugDialog.tsx"
   ],
   "Send (no account needed)": [
    "ContributeDialog.tsx"
@@ -5070,6 +5172,7 @@
    "ProfileEditor.tsx"
   ],
   "Sending…": [
+   "BugDialog.tsx",
    "ReportDialog.tsx",
    "ShareDialog.tsx",
    "Translate.tsx"
@@ -5606,6 +5709,9 @@
   "taken out – not loaded here either": [
    "Friends.tsx"
   ],
+  "Tell other players on its page: works, has issues, broken.": [
+   "BugDialog.tsx"
+  ],
   "Tell players": [
    "Author.tsx"
   ],
@@ -5636,6 +5742,9 @@
   "textures": [
    "ConflictList.tsx"
   ],
+  "Thank you! Your report was sent. What becomes of it is shown under Community → Your contributions.": [
+   "BugDialog.tsx"
+  ],
   "That is your own code. Give it to your friends.": [
    "Friends.tsx"
   ],
@@ -5664,6 +5773,9 @@
   "The app has {n} texts.": [
    "Translate.tsx"
   ],
+  "The app has its load order and script errors. It writes the report for the modder.": [
+   "BugDialog.tsx"
+  ],
   "The app in numbers": [
    "Stats.tsx"
   ],
@@ -5688,6 +5800,12 @@
   "The Astrolabe look is now active on another PC; this one is back to Steel & Ember.": [
    "App.tsx"
   ],
+  "The bug you reported is fixed (“{title}”): {reason}": [
+   "shared/community.ts"
+  ],
+  "The bug you reported is fixed (“{title}”). Thank you!": [
+   "shared/community.ts"
+  ],
   "The campaign's own looks": [
    "PlayView.tsx"
   ],
@@ -5705,6 +5823,9 @@
   ],
   "The catalog marks these two as not working together.": [
    "shared/check.ts"
+  ],
+  "The catalog says something wrong": [
+   "BugDialog.tsx"
   ],
   "The catalog says: {says}": [
    "Author.tsx"
@@ -5761,6 +5882,9 @@
   "The game's report:": [
    "ProfileEditor.tsx"
   ],
+  "The last game start": [
+   "BugDialog.tsx"
+  ],
   "The launch test was done with the old list. “launch-tested” comes back after the next test.": [
    "Author.tsx"
   ],
@@ -5773,11 +5897,14 @@
   "The new reason, shown to players": [
    "ReviewView.tsx"
   ],
-  "The other tabs still work. If this keeps happening, report it with the text below.": [
+  "The other tabs still work. Please report it: the text below goes with the report.": [
    "PageGuard.tsx"
   ],
   "The others change more; see their pages.": [
    "PlayView.tsx"
+  ],
+  "The player sees the result and your words in their app. Until you decide, it stays open here.": [
+   "ReviewView.tsx"
   ],
   "The published version does not start since the last big game update. Players found a fix.": [
    "PlayWith.tsx"
@@ -5891,6 +6018,9 @@
    "FlagDialog.tsx",
    "Hints.tsx",
    "ImportDialog.tsx"
+  ],
+  "This app": [
+   "BugDialog.tsx"
   ],
   "This code does not work any more. Make a new one.": [
    "Friends.tsx"
@@ -6220,6 +6350,9 @@
   "was not on this PC": [
    "Friends.tsx"
   ],
+  "We could not make it happen": [
+   "ReviewView.tsx"
+  ],
   "Week of {day}: {n} new mods": [
    "Stats.tsx"
   ],
@@ -6229,6 +6362,9 @@
   ],
   "What changed (optional, players see it)": [
    "Author.tsx"
+  ],
+  "What did you do, what happened, and what did you expect?": [
+   "BugDialog.tsx"
   ],
   "What do you know?": [
    "FlagDialog.tsx"
@@ -6246,10 +6382,14 @@
    "Stats.tsx"
   ],
   "What is it about?": [
+   "BugDialog.tsx",
    "Hints.tsx"
   ],
   "What is it?": [
    "ShareDialog.tsx"
+  ],
+  "What is sent with it": [
+   "BugDialog.tsx"
   ],
   "What is wrong about it?": [
    "FlagDialog.tsx"
@@ -6304,7 +6444,8 @@
    "Author.tsx"
   ],
   "What went wrong?": [
-   "App.tsx"
+   "App.tsx",
+   "BugDialog.tsx"
   ],
   "What you click or look at in the app": [
    "Stats.tsx"
@@ -6327,6 +6468,9 @@
   ],
   "Where a mod opens": [
    "CatalogView.tsx"
+  ],
+  "Where can we ask back? (optional)": [
+   "BugDialog.tsx"
   ],
   "Where did it happen?": [
    "ReportDialog.tsx"
@@ -6564,6 +6708,12 @@
   ],
   "Your browser opened a filled-in GitHub issue. Check it and press “Submit new issue”.": [
    "ContributeDialog.tsx"
+  ],
+  "Your bug report “{title}” was closed: {reason}": [
+   "shared/community.ts"
+  ],
+  "Your bug report “{title}” was closed.": [
+   "shared/community.ts"
   ],
   "Your changes": [
    "Author.tsx"
