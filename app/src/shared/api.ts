@@ -34,6 +34,8 @@ export interface InstalledPack {
    */
   old?: 'repairable' | 'broken'
   repaired?: boolean
+  /** The app has a tested repair for exactly this version of the mod (main/recipe.ts), checked with this game version. */
+  recipe?: { id: string; game: string }
   path: string
   size: number
   mtime: number

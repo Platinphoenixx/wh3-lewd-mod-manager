@@ -1289,14 +1289,18 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 {on && !locked && oldOf(o.key) && (
                   <div className="side-repair">
                     <p className="small muted">{oldOf(o.key)!.state === 'repairable'
-                      ? tr('One of its data tables has the old format. The app can write it again from your own copy.')
+                      ? oldOf(o.key)!.packs.some((p) => p.recipe) ? tr('The app has a tested repair for it and puts it together from your own copy.')
+                        : tr('One of its data tables has the old format. The app can write it again from your own copy.')
                       : tr('One of its data tables has the old format, and more is wrong with it. It needs an update by its author.')}</p>
                     {oldOf(o.key)!.state === 'repairable' && <button className="primary" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{tr('Repair for 9.0')}</button>}
                   </div>
                 )}
                 {on && !locked && repairedOf(o.key).length > 0 && (
                   <div className="side-repair">
-                    <p className="small muted">{tr('The repair goes away by itself once its author updates the mod.')}</p>
+                    <p className="small muted">
+                      {repairedOf(o.key)[0].recipe && <>{tr('Repaired with the author’s permission and tested with game {version}.', { version: repairedOf(o.key)[0].recipe!.game })} </>}
+                      {tr('The repair goes away by itself once its author updates the mod.')}
+                    </p>
                     <button className="btn" onClick={() => void repair(repairedOf(o.key), false)}>{tr('Undo the repair')}</button>
                   </div>
                 )}

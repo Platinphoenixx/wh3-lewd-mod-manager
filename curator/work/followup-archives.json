@@ -303,22 +303,6 @@
       ]
     },
     {
-      "id": "dc-miao-alchemy",
-      "relations+": [
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "steam-3318713041"
-          },
-          "note": "Its battle-assets pack takes 129 of its 196 outside model references from SCM's Skaven Assets (Clan Grudge and other Skaven models); without it those units have no models",
-          "condition": "for its Skaven units",
-          "source": {
-            "type": "inferred"
-          }
-        }
-      ]
-    },
-    {
       "id": "ll-40114",
       "relations+": [
         {

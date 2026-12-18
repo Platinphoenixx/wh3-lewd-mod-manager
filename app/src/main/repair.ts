@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import type { InstalledPack } from '@shared/api'
 import { REPAIR_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
+import { applyRecipe, fittingRecipes, packsFor, recipeFor } from './recipe'
 import { readJson, writeJson } from './store'
 
 /**
@@ -11,6 +12,7 @@ import { readJson, writeJson } from './store'
  * (20 of 20 packs, launch tests 2026-12-12). The same rows as version 1 load again (13 of those 20): the app writes
  * them from the player's own file into a small pack of its own, under the same table file names, and loads it right above
  * the mod, so it takes the place of the old table. The mod's file stays as it is.
+ * Mods that need more than that can have a recipe (recipe.ts): a whole tested repair, put together from the player's own copy.
  */
 
 const OLD = 'land_units_to_unit_abilites_junctions_tables'
@@ -90,7 +92,7 @@ export async function inspectPack(path: string): Promise<'repairable' | 'broken'
 
 interface Seen { size: number; mtime: number; old: 'repairable' | 'broken' | null }
 /** What the player had repaired, by file; it holds for exactly that file (an update of the mod ends it). */
-interface Repair { size: number; mtime: number; failed?: boolean }
+interface Repair { size: number; mtime: number; failed?: boolean; /** Repaired with this recipe; a mark from before it existed counts for nothing. */ recipe?: string }
 let seen: Record<string, Seen> | null = null
 const REPAIRS = 'repairs.json'
 
@@ -117,13 +119,15 @@ export async function markOldPacks(packs: InstalledPack[], dataPath: string | nu
   }
   seen = next
   if (changed) await writeJson('old-tables.json', next).catch(() => {})
-  if (!packs.some((p) => next[p.path].old) || !(await gameWantsNew(dataPath))) return
+  const withRecipe = packs.filter((p) => recipeFor(p))
+  if ((!withRecipe.length && !packs.some((p) => next[p.path].old)) || !(await gameWantsNew(dataPath))) return
+  for (const { recipe, packs: own } of await fittingRecipes(withRecipe)) for (const p of own) p.recipe = { id: recipe.id, game: recipe.game }
   const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
   for (const p of packs) {
-    const old = next[p.path].old
+    const old = p.recipe ? 'repairable' : next[p.path].old
     if (!old) continue
     const r = repairs[p.path]
-    const holds = !!r && r.size === p.size && r.mtime === p.mtime
+    const holds = !!r && r.size === p.size && r.mtime === p.mtime && r.recipe === p.recipe?.id
     p.old = holds && r.failed ? 'broken' : old
     if (holds && !r.failed && old === 'repairable') p.repaired = true
   }
@@ -133,7 +137,7 @@ export async function markOldPacks(packs: InstalledPack[], dataPath: string | nu
 export async function setRepair(packs: InstalledPack[], on: boolean): Promise<void> {
   const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
   for (const p of packs) {
-    if (on) repairs[p.path] = { size: p.size, mtime: p.mtime }
+    if (on) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: p.recipe?.id }
     else delete repairs[p.path]
   }
   await writeJson(REPAIRS, repairs)
@@ -142,7 +146,7 @@ export async function setRepair(packs: InstalledPack[], on: boolean): Promise<vo
 /** The game stopped on a pack although it was repaired: it has more faults, so the app does not offer the repair again. */
 export async function repairFailed(packs: InstalledPack[]): Promise<void> {
   const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
-  for (const p of packs) repairs[p.path] = { size: p.size, mtime: p.mtime, failed: true }
+  for (const p of packs) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: p.recipe?.id, failed: true }
   await writeJson(REPAIRS, repairs)
 }
 
@@ -151,13 +155,18 @@ export async function withRepairs(packs: InstalledPack[], gamePath: string): Pro
   const dir = join(gamePath, REPAIR_FOLDER)
   await rm(dir, { recursive: true, force: true }).catch(() => {}) // those of the last start
   const out: InstalledPack[] = []
+  const done = new Set<string>()
   for (const p of packs) {
-    if (p.repaired) {
-      const files = (await readPackFiles(p.path, inTable(OLD))).flatMap((f) => {
+    // One pack for all of a recipe's, above the first of them. Not all in the list: nothing a recipe could be made from.
+    const recipe = p.repaired && p.recipe ? recipeFor(p) : undefined
+    const own = recipe && packsFor(recipe, packs)
+    if (p.repaired && (recipe ? own && !done.has(recipe.id) : true)) {
+      if (recipe) done.add(recipe.id)
+      const files = recipe ? await applyRecipe(recipe, own!.map((x) => x.path)) : (await readPackFiles(p.path, inTable(OLD))).flatMap((f) => {
         const data = f.data && repairTable(f.data)
         return data ? [{ path: f.path, data }] : []
       })
-      if (!files.length) throw new Error(`${p.file} could not be repaired`)
+      if (!files?.length) throw new Error(`${p.file} could not be repaired`)
       await mkdir(dir, { recursive: true })
       const pack = buildPack(files)
       const file = `${REPAIR_PREFIX}${p.file}`

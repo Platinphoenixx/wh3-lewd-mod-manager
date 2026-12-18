@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app } from 'electron'
 import type { Catalog } from '@catalog/schema'
+import { offerRecipes } from './recipe'
 
 /** catalog.json lives next to the app in the repo during development, in resources when packaged. */
 function bundledCatalogPath(): string {
@@ -48,7 +49,10 @@ export async function catalogCheckDue(catalogUrl?: string): Promise<boolean> {
   return meta?.url !== catalogUrl || Date.now() - meta.checkedAt >= CHECK_INTERVAL_MS
 }
 
-export async function loadCatalog(catalogUrl?: string): Promise<Catalog> {
+/** The newest catalog, with the repairs this app has recipes for offered. */
+export const loadCatalog = async (catalogUrl?: string): Promise<Catalog> => offerRecipes(await newestCatalog(catalogUrl))
+
+async function newestCatalog(catalogUrl?: string): Promise<Catalog> {
   const bundled = (await readJson<Catalog>(bundledCatalogPath()))!
   let best = bundled
   const consider = (c: Catalog | null) => {

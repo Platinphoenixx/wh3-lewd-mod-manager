@@ -373,6 +373,8 @@ export interface Mod {
   stopsGame?: string;
   /** It stops the game only for a table in the format from before game 9.0, and it started in the launch test once the app had written that table again (raw/old_tables.json). */
   repair?: boolean;
+  /** The app's recipe that repairs it (app/src/main/recipe.ts). An app that has it offers the repair (sets `repair`); an older one says it does not start. */
+  recipe?: string;
   /** Newest date any of its sources gives (YYYY-MM-DD; a Discord post by its message id). Set by the build. */
   updated?: string;
   /** It changes game data (database tables or scripts), from the pack analyses or its kind. Set by the build. */

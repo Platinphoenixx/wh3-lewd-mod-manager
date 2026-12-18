@@ -12,6 +12,17 @@ vi.mock('./store', () => ({
   readJson: async (name: string, fallback: unknown) => (saved.has(name) ? JSON.parse(saved.get(name)!) : fallback),
   writeJson: async (name: string, value: unknown) => { saved.set(name, JSON.stringify(value)) }
 }))
+// A recipe for two packs, the second with an old table: what it makes is written by the test.
+const recipe = vi.hoisted(() => ({ id: 'r', game: '9.0.6', packs: [{ file: 'main.pack', size: 0 }, { file: 'assets.pack', size: 0 }], files: [], data: '' }))
+vi.mock('./recipe', () => {
+  const has = (p: { file: string; size: number }) => recipe.packs.some((x) => x.file === p.file && x.size === p.size)
+  const packsFor = (_r: unknown, packs: { file: string; size: number }[]) => { const own = packs.filter(has); return own.length === 2 ? own : null }
+  return {
+    recipeFor: (p: { file: string; size: number }) => (has(p) ? recipe : undefined), packsFor,
+    applyRecipe: async () => [{ path: 'script/fixed.lua', data: Buffer.from('fixed') }],
+    fittingRecipes: async (packs: { file: string; size: number }[]) => { const own = packsFor(recipe, packs); return own ? [{ recipe, packs: own }] : [] }
+  }
+})
 import { buildPack, inspectPack, markOldPacks, repairFailed, repairTable, setRepair, tableHead, withRepairs } from './repair'
 
 const dir = mkdtempSync(join(tmpdir(), 'wh3lmm-repair-'))
@@ -114,4 +125,24 @@ test('the loaded mods the question before ▶ Play names', () => {
 test('a stop on the repair is a stop on the mod', () => {
   const mark = markFor({ at: 1, pack: 'wh3lmm_repair_x.pack', badMods: [] }, 'p', [{ key: 'mod:x', name: 'X', paths: ['D:/w/x.pack'] }])
   expect(mark.key).toBe('mod:x')
+})
+
+test('a mod with a recipe: one repair above its packs, and an earlier failed table repair does not count', async () => {
+  game(1)
+  const main = pack([{ path: 'script/x.lua', data: Buffer.from('x') }], 'main.pack')
+  const assets = pack([{ path: `${T}/a`, data: table(0, rows) }], 'assets.pack')
+  recipe.packs = [{ file: 'main.pack', size: main.size }, { file: 'assets.pack', size: assets.size }]
+  const scan = () => [{ ...main }, { ...assets }, pack([], 'other.pack')]
+  let s = scan()
+  saved.set('repairs.json', JSON.stringify({ [assets.path]: { size: assets.size, mtime: assets.mtime, failed: true } })) // app 0.8 tried the table alone
+  await markOldPacks(s, dir)
+  expect(s.map((p) => [p.old, p.repaired, p.recipe?.game])).toEqual([['repairable', undefined, '9.0.6'], ['repairable', undefined, '9.0.6'], [undefined, undefined, undefined]])
+  await setRepair(s.filter((p) => p.old), true)
+  await markOldPacks((s = scan()), dir)
+  const list = await withRepairs([s[2], s[1], s[0]], dir)
+  expect(list.map((p) => p.file)).toEqual(['other.pack', 'wh3lmm_repair_assets.pack', 'assets.pack', 'main.pack'])
+  expect((await withRepairs([s[0]], dir)).map((p) => p.file)).toEqual(['main.pack']) // the other half is not in the list
+  await repairFailed(s.filter((p) => p.repaired))
+  await markOldPacks((s = scan()), dir)
+  expect(s.map((p) => p.old)).toEqual(['broken', 'broken', undefined])
 })

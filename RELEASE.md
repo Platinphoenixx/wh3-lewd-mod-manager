@@ -25,6 +25,16 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.0.2
+
+**WH3 Lewd Mod Manager 1.0.2 – Miao Alchemy plays again. 18+ only.**
+
+- *Miao Ying's Corrupting Alchemy* by wikuwi runs again with game 9.0, and together with the other corruption mods: the app puts
+  a tested repair together from your own Workshop copy. Search for it on the start page, pick a setup, press Play and choose
+  *Repair and play*. Cauldron, Jade Dungeon, flesh lab, schemes and Soil's units work. The author allowed fixes; nothing of
+  the mod is passed on, and the repair ends by itself when the mod is updated.
+- The repair can do more than before: whole mods with many faults, not only one old table. More mods can follow.
+
 ## Notes for 1.0.1
 
 **WH3 Lewd Mod Manager 1.0.1 – fewer crashes from mod scripts. 18+ only.**

@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T11:36:52+00:00",
+  "generatedAt": "2026-12-18T13:49:33+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-18T11:36:32+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -40123,120 +40123,6 @@
       "added": "2026-11-02"
     },
     {
-      "id": "dc-miao-alchemy",
-      "name": "Miao Alchemy",
-      "authors": [],
-      "kind": "submod",
-      "tags": [],
-      "summary": "Adds 10 units, 15 landmarks, changeling scheme loop, forts, alchemy/cooking system.",
-      "sources": {
-        "discord": [
-          {
-            "channel": "1344404055656632361",
-            "messageUrl": "https://discord.com/channels/965342581745668136/1344404055656632361"
-          }
-        ],
-        "steam": [
-          {
-            "id": "3754310516",
-            "title": null
-          },
-          {
-            "id": "3754311622",
-            "title": null
-          }
-        ]
-      },
-      "packs": [
-        {
-          "file": "miao.pack",
-          "from": "steam",
-          "steamId": "3754310516"
-        },
-        {
-          "file": "miao-assets.pack",
-          "from": "steam",
-          "steamId": "3754311622"
-        }
-      ],
-      "relations": [
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "steam-3318713041"
-          },
-          "note": "Its battle-assets pack takes 129 of its 196 outside model references from SCM's Skaven Assets (Clan Grudge and other Skaven models); without it those units have no models",
-          "condition": "for its Skaven units",
-          "source": {
-            "type": "inferred"
-          }
-        },
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "ll-40114"
-          },
-          "note": "Miao Alchemy asset mod (3754311622)",
-          "source": {
-            "type": "discord"
-          }
-        },
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "ll-32374"
-          },
-          "note": "soil_Miaoying_Corrupted_Units",
-          "source": {
-            "type": "discord"
-          }
-        },
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "ll-30462"
-          },
-          "note": "Corrupted Landmarks",
-          "source": {
-            "type": "discord"
-          }
-        }
-      ],
-      "curation": {
-        "lastChecked": "2026-12-18",
-        "confidence": "medium"
-      },
-      "playAs": [
-        {
-          "character": "Miao Ying"
-        }
-      ],
-      "status": "wip",
-      "knownIssues": [
-        "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
-        "After patch 9.0 hotfix files (MEGA, 2026-10-21) must be copied over the workshop folders 3754310516 and 3754311622",
-        "Startup crash even with patch files for some users",
-        "Shang-Yang Deep portal spawns inside a mountain",
-        "Some schemes do not complete, some unique locations stay locked",
-        "Crashes at start together with the merged Soil pack (2026-11-01); use the fixes posted in the #miao-alchemy Discord channel, not the ones from #soiled-projects."
-      ],
-      "images": [
-        {
-          "url": "https://images.steamusercontent.com/ugc/13494110943138823611/2746D9B3A373C4A342ED28244F4C94E2D295D3E6/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true",
-          "kind": "cover",
-          "source": "steam"
-        },
-        {
-          "url": "https://images.steamusercontent.com/ugc/16126291089737599690/ACFC5B2D65C27E9DDAB33EA74C423C81024AB17B/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true",
-          "kind": "screenshot",
-          "source": "steam"
-        }
-      ],
-      "changesData": true,
-      "stopsGame": "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0.",
-      "added": "2026-10-31"
-    },
-    {
       "id": "dc-miao-and-imrik-s-love-story",
       "name": "Miao and Imrik's Love Story",
       "authors": [
@@ -40770,6 +40656,12 @@
             "id": "3754311622",
             "unlisted": true
           }
+        ],
+        "discord": [
+          {
+            "channel": "1344404055656632361",
+            "messageUrl": "https://discord.com/channels/965342581745668136/1344404055656632361"
+          }
         ]
       },
       "packs": [
@@ -40800,17 +40692,6 @@
             "mod": "ll-23878"
           },
           "note": "Lazy's Corruption Framework (!!li_progression_framework_workshop).",
-          "source": {
-            "type": "loverslab",
-            "url": "https://www.loverslab.com/files/file/40114-miao-yings-corrupting-alchemy-810-playtest/"
-          }
-        },
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "ll-32374"
-          },
-          "note": "Soil's Corrupted Units (@Soil_Miaoying_Corrupted_Units and soil_corrupted_units_asset); without it, recipe unit transformations and ascension abilities do not work (warning in the log).",
           "source": {
             "type": "loverslab",
             "url": "https://www.loverslab.com/files/file/40114-miao-yings-corrupting-alchemy-810-playtest/"
@@ -40900,6 +40781,17 @@
           "source": {
             "type": "discord"
           }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          "note": "The app's repair uses the unit names of Soil's merged pack: the standalone Miao Ying pack the mod was made for stops the game since 9.0.",
+          "source": {
+            "type": "inferred",
+            "note": "Read from the packs; launch and campaign tests 2026-12-18, game 9.0.6."
+          }
         }
       ],
       "loadOrder": {
@@ -40908,7 +40800,7 @@
             "mod": "ll-23878"
           },
           {
-            "mod": "ll-32374"
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
           },
           {
             "external": "ext-mct"
@@ -40921,8 +40813,7 @@
           {
             "mod": "ll-48415"
           }
-        ],
-        "note": "Mod manager top -> bottom: 1) !!li_progression_framework_workshop (Steam 3464018577) 2) @Soil_Miaoying_Corrupted_Units (LL 32374) 3) groovy_mct (2927955021) 4) li_miaoying_progression_workshop (Steam 3471237645) 5) miao-assets.pack (REQUIRED) 6) miao.pack (this mod) 7) MiaoYingCorrupted_Compendium_workshop (OPTIONAL, Steam 3705392682) 8) soil_corrupted_units_asset (LL 32374; now the fixed pack of LL 48415)."
+        ]
       },
       "tier": "campaign",
       "requiresDlc": [
@@ -40930,24 +40821,25 @@
       ],
       "status": "beta",
       "knownIssues": [
-        "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02); the community fixes in #miao-alchemy patch the packs with a script, which the app cannot do.",
+        "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02): its data tables (land_units_to_unit_abilites_junctions and 60 others) still have the old format.",
         "Resource bar can look overcrowded.",
         "Minor UI inconsistencies in cauldron/prison/lab panels.",
         "Placeholder portraits for some lords in the flesh lab.",
         "Pleasure Host High Command Facility still in development.",
         "Replaces Eltharion's prison mechanic and reskins Grom's cauldron UI when playing Cathay.",
-        "Launch test 2026-11-02 (game 9.0.4): the Workshop versions of miao.pack and miao-assets.pack, with Lazy's framework and Miao progression, the merged Soil pack, Corrupted Landmarks and ATB's assets, crash the game about 20 seconds after start, before the main menu.",
-        "The author has not updated the mod since 2026-08-02. Since patch 9.0 it crashes without community fixes (battle asset replacement, a fix kit, and fixed copies of both Workshop mods posted on Discord 2026-10-05 to 2026-10-16); these need Soil's updated Discord packs and Corrupted Landmarks, and are overwritten when Steam verifies the files.",
-        "After patch 9.0 the Blessed units (recruitment tab, unit list and costs) were missing even with the first community fix; miao_blessed_fix.pack (2026-10-16) restored them. The Soil Discord versions are needed instead of the outdated LoversLab ones.",
         "After completing Cathay's Grand Scheme the Great Bastion panel disappears from the UI (the threat is forced to 0%).",
-        "Lord ascension can delete the original lord's equipment instead of returning it to the pool (acknowledged as a bug by the author), and the Karak Vlag landmark does not work because it needs a surviving faction and lacks slot data (2026-09-25)."
+        "Lord ascension can delete the original lord's equipment instead of returning it to the pool (acknowledged as a bug by the author), and the Karak Vlag landmark does not work because it needs a surviving faction and lacks slot data (2026-09-25).",
+        "While it is loaded, Eltharion and Throt (also played by the AI) go without their prison and flesh lab: the mod gives them to Miao Ying.",
+        "Shang-Yang Deep portal spawns inside a mountain",
+        "Some schemes do not complete, some unique locations stay locked"
       ],
       "installNotes": [
         "DLC 'The Warden and the Paunch' required (Grom's cauldron, prison engine).",
         "Send feedback to 'rapypy' (Discord).",
         "Works with Corrupted Landmarks and, since 0.9.2, with Azazel's Realm (jail capture works, some Azazel events can be delayed) and Corrupted Compendium. There is no SFO patch yet for its new charge effects and stats (author, 2026-07-05).",
         "Mechanics unlock with Miao's corruption stage: 1 Jade Dungeon prison, 2 Cauldron and Sybarite Peddler, 3 Chamber of Excess (flesh lab, growth vat, augmentation), 4 Deeps/cult constructions and forts, 5+ lord ascension, 6 Schemes. Nothing is visible at campaign start.",
-        "The Schemes (added in rc-1.0.0) require the Changeling DLC; the mod also reuses Throt's mutation system and the prison engine of Eltharion's DLC, so those DLC factions should be owned."
+        "The Schemes (added in rc-1.0.0) require the Changeling DLC; the mod also reuses Throt's mutation system and the prison engine of Eltharion's DLC, so those DLC factions should be owned.",
+        "Since game 9.0 it only runs repaired. The app puts the repair together from your own Workshop copy: press ▶ Play and choose “Repair and play”. Tested with game 9.0.6: Jade Dungeon, cauldron, flesh lab, schemes, Soil's units, a battle, saving and loading, nine turns. The author allowed fixes."
       ],
       "curation": {
         "lastChecked": "2026-10-31",
@@ -40957,7 +40849,14 @@
           "Page version rc-1.0.0 (playtest) vs. title [8.1.0]."
         ]
       },
-      "stopsGame": "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02); the community fixes in #miao-alchemy patch the packs with a script, which the app cannot do.",
+      "harmlessScriptErrors": [
+        {
+          "script": "script/campaign/wh2_dlc16_flesh_lab.lua",
+          "match": "attempt to call method 'value'",
+          "note": "Throt's faction looks for its flesh lab, which this mod gives to Miao Ying. Nothing else is affected."
+        }
+      ],
+      "stopsGame": "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02): its data tables (land_units_to_unit_abilites_junctions and 60 others) still have the old format.",
       "authorPages": [
         {
           "site": "loverslab",
@@ -41059,6 +40958,7 @@
       ],
       "updated": "2026-08-02",
       "changesData": true,
+      "recipe": "miao-alchemy",
       "added": "2026-10-31"
     },
     {
@@ -58729,25 +58629,14 @@
           }
         },
         {
-          "kind": "incompatible",
+          "kind": "requires",
           "target": {
-            "mod": "ll-40114"
+            "mod": "ll-27930"
           },
-          "note": "Its author: the merged pack gives the Soil units new keys, Miao Alchemy targets the keys of the standalone Miao Ying pack; use the standalone pack with it (2026-11-03).",
+          "note": "Its tech tree refers to technologies of Azazel's Realm (azzy_…): without it the game stops with a database error.",
           "source": {
-            "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1004257551283662848"
-          }
-        },
-        {
-          "kind": "incompatible",
-          "target": {
-            "mod": "dc-miao-alchemy"
-          },
-          "note": "Its author: the merged pack gives the Soil units new keys, Miao Alchemy targets the keys of the standalone Miao Ying pack; use the standalone pack with it (2026-11-03).",
-          "source": {
-            "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1004257551283662848"
+            "type": "inferred",
+            "note": "Launch test 2026-12-18, game 9.0.6; every list that started with this pack had it."
           }
         },
         {
@@ -58781,7 +58670,7 @@
         "Longma riders T-pose together with Dynasty of the Damned (Steam 2991431203), reported with Soil's units (2026-02-17).",
         "Works according to its author (2026-11-01); reported crashes come from using it together with the other Soil packs (Azazel, Miao, Elf), so use only this one.",
         "The merged pack lacks the Cathay-prefixed unit keys that the older tdw building packs call, so those can crash at launch ('invalid database record'). Use MrDustV's merged TDW pack, which is meant for this pack (2026-10-31).",
-        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): mods that target the unit keys of the standalone Soil packs (Miao Alchemy and other submods) do not work with it. Those standalone packs, also the fixed copies pinned in #soiled-projects, stop the game with game 9.0.5 (launch test 2026-11-15), so such mods cannot be played at the moment."
+        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). Those standalone packs, also the fixed copies pinned in #soiled-projects, stop the game with game 9.0.5 (launch test 2026-11-15)."
       ],
       "curation": {
         "lastChecked": "2026-10-31",

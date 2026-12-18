@@ -215,6 +215,16 @@ community contributions. App UI and catalog texts are English.
     a friend's locked playset repairs without asking); a stop on a repaired pack (`DbStopMark.repaired`) marks it failed, so the repair
     is not offered again. `Mod.repair` (the launch test says it helps) lets Play with a mod and "Add to playset" offer the mod;
     suggestions and Play's sizes still leave it out.
+  - Repair recipes (`src/main/recipe.ts`, `src/main/recipes/*.json`, tested): for a mod with more faults than that table, a whole repair that was
+    tested in the game. A recipe holds, for each file the repair changes, what to copy from the player's own packs and the few new bytes
+    between (Miao Alchemy: 93 files, 2.3 MB, from 19 KB of recipe), nothing of the mod itself; every file made is compared with its hash, so it
+    fits exactly the version it was made from (name and size of the packs first) and gives the same bytes on every PC. `markOldPacks` marks
+    the packs of a fitting recipe `repairable` with `InstalledPack.recipe` (id, game version it was tested with); from there it is the
+    repair above: `repairs.json` (with the recipe's id, so a table repair that failed before does not count), one pack above the first of
+    the recipe's packs. Made by wh3-dev-tools/alchemy/make_recipe.mjs from the original packs and the tested repair, only with the
+    author's permission (wikuwi allowed fixes). The catalog only names the recipe (`raw/old_tables.json` `recipe` → `Mod.recipe`), because it also reaches
+    older apps: one that has the recipe sets `Mod.repair` when it loads the catalog (`offerRecipes`), any other says the mod does not start. Miao Alchemy's uses the unit
+    names of Soil's merged pack, so it requires that one, which in turn requires Azazel's Realm.
   - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
     gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time
     later. Each start reads the scripts of the list's packs (once per file, userData/script-guard.json); when one holds such a call, a

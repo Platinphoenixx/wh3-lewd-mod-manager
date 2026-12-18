@@ -275,6 +275,78 @@
           }
         }
       ]
+    },
+    {
+      "id": "ll-40114",
+      "relations-": [
+        "ll-32374"
+      ],
+      "relations+": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          "note": "The app's repair uses the unit names of Soil's merged pack: the standalone Miao Ying pack the mod was made for stops the game since 9.0.",
+          "source": {
+            "type": "inferred",
+            "note": "Read from the packs; launch and campaign tests 2026-12-18, game 9.0.6."
+          }
+        }
+      ],
+      "loadOrder": {
+        "below": [
+          {
+            "mod": "ll-23878"
+          },
+          {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          {
+            "external": "ext-mct"
+          }
+        ],
+        "above": [
+          {
+            "mod": "ll-23876"
+          },
+          {
+            "mod": "ll-48415"
+          }
+        ]
+      },
+      "installNotes+": [
+        "Since game 9.0 it only runs repaired. The app puts the repair together from your own Workshop copy: press ▶ Play and choose “Repair and play”. Tested with game 9.0.6: Jade Dungeon, cauldron, flesh lab, schemes, Soil's units, a battle, saving and loading, nine turns. The author allowed fixes."
+      ],
+      "knownIssues-": [
+        "Launch test 2026-11-02"
+      ],
+      "knownIssues+": [
+        "While it is loaded, Eltharion and Throt (also played by the AI) go without their prison and flesh lab: the mod gives them to Miao Ying."
+      ],
+      "harmlessScriptErrors": [
+        {
+          "script": "script/campaign/wh2_dlc16_flesh_lab.lua",
+          "match": "attempt to call method 'value'",
+          "note": "Throt's faction looks for its flesh lab, which this mod gives to Miao Ying. Nothing else is affected."
+        }
+      ]
+    },
+    {
+      "id": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+      "relations+": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Its tech tree refers to technologies of Azazel's Realm (azzy_…): without it the game stops with a database error.",
+          "source": {
+            "type": "inferred",
+            "note": "Launch test 2026-12-18, game 9.0.6; every list that started with this pack had it."
+          }
+        }
+      ]
     }
   ]
 }

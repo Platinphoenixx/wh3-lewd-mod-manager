@@ -423,7 +423,7 @@
     "nx-212": "Stops the game at launch since patch 9.0 (database error in land_units_to_unit_abilites_junctions_tables, launch test 2026-11-03, game 9.0.5); last update 2024-08.",
     "nx-17": "Stops the game at launch since patch 9.0 (database error in cdir_military_generator_unit_qualities_tables, launch test 2026-11-03, game 9.0.5); last update 2022-09.",
     "steam-2890813441": "Stops the game at launch since patch 9.0 (database error in land_units_to_unit_abilites_junctions_tables, launch test 2026-11-03, game 9.0.5); last Workshop update 2022-11.",
-    "ll-40114": "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02); the community fixes in #miao-alchemy patch the packs with a script, which the app cannot do."
+    "ll-40114": "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02): its data tables (land_units_to_unit_abilites_junctions and 60 others) still have the old format."
   },
   "mods": [
     {
@@ -940,7 +940,8 @@
     "dc-corrupted-ascension-lin-chaos-dragon-slayer": "ll-27171",
     "dc-sigvalda-model-mod-corv0modder": "ll-24875",
     "dc-summon-servant-jeanne-d-arc-and-alter-mct": "ll-43852",
-    "dc-lazy-s-corruption-framework-progression-steam-collection": "steam-3472332568"
+    "dc-lazy-s-corruption-framework-progression-steam-collection": "steam-3472332568",
+    "dc-miao-alchemy": "ll-40114"
   },
   "externalToMod": {
     "ext-seu-miaoying-mods": "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension",

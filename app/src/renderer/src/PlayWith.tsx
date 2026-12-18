@@ -198,7 +198,8 @@ function RepairBox({ mod, tested }: { mod: Mod; tested?: boolean }) {
           <>
             <b>{t('Repair for 9.0')}</b>
             <span>{open.length
-              ? `${t('One of its data tables has the old format. The app can write it again from your own copy.')}${tested ? '' : ` ${t('Not tried with this mod yet.')}`}`
+              ? open.some((p) => p.recipe) ? t('The app has a tested repair for it and puts it together from your own copy.')
+                : `${t('One of its data tables has the old format. The app can write it again from your own copy.')}${tested ? '' : ` ${t('Not tried with this mod yet.')}`}`
               : t('One of its data tables has the old format. Once it is installed, ▶ Play repairs it from your own copy.')}</span>
             {open.length > 0 && <button className="primary" onClick={() => void window.api.repairPacks(open.map((p) => p.path), true).then(() => data.rescan())}>{t('Repair it')}</button>}
           </>

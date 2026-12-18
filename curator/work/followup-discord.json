@@ -2,12 +2,6 @@
   "_comment": "Discord pass (2026-11-02): facts from the community server's mod channels 2024-11 to 2026-11, read channel by channel. Only the mod's author, a Modder-role member, or several players count; single reports are not used. 'field+' appends to a list, 'field-' drops items containing the given text (or relations to the given mod).",
   "mods": [
     {
-      "id": "dc-miao-alchemy",
-      "knownIssues+": [
-        "Crashes at start together with the merged Soil pack (2026-11-01); use the fixes posted in the #miao-alchemy Discord channel, not the ones from #soiled-projects."
-      ]
-    },
-    {
       "id": "dc-soil-corrupted-units-submod-soil-corrupted-units-0903-pack",
       "knownIssues+": [
         "Crashes the game when active together with the current Soil Miao Ying corrupted units and is not supported: remove it. If it was only kept for the Additional Buildings mod, update that mod's main file from LoversLab instead."
@@ -22,31 +16,7 @@
       "knownIssues+": [
         "Works according to its author (2026-11-01); reported crashes come from using it together with the other Soil packs (Azazel, Miao, Elf), so use only this one.",
         "The merged pack lacks the Cathay-prefixed unit keys that the older tdw building packs call, so those can crash at launch ('invalid database record'). Use MrDustV's merged TDW pack, which is meant for this pack (2026-10-31).",
-        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): mods that target the unit keys of the standalone Soil packs (Miao Alchemy and other submods) do not work with it. Those standalone packs, also the fixed copies pinned in #soiled-projects, stop the game with game 9.0.5 (launch test 2026-11-15), so such mods cannot be played at the moment."
-      ],
-      "relations+": [
-        {
-          "kind": "incompatible",
-          "target": {
-            "mod": "ll-40114"
-          },
-          "note": "Its author: the merged pack gives the Soil units new keys, Miao Alchemy targets the keys of the standalone Miao Ying pack; use the standalone pack with it (2026-11-03).",
-          "source": {
-            "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1004257551283662848"
-          }
-        },
-        {
-          "kind": "incompatible",
-          "target": {
-            "mod": "dc-miao-alchemy"
-          },
-          "note": "Its author: the merged pack gives the Soil units new keys, Miao Alchemy targets the keys of the standalone Miao Ying pack; use the standalone pack with it (2026-11-03).",
-          "source": {
-            "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1004257551283662848"
-          }
-        }
+        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). Those standalone packs, also the fixed copies pinned in #soiled-projects, stop the game with game 9.0.5 (launch test 2026-11-15)."
       ]
     },
     {
@@ -214,8 +184,6 @@
         "The Schemes (added in rc-1.0.0) require the Changeling DLC; the mod also reuses Throt's mutation system and the prison engine of Eltharion's DLC, so those DLC factions should be owned."
       ],
       "knownIssues+": [
-        "The author has not updated the mod since 2026-08-02. Since patch 9.0 it crashes without community fixes (battle asset replacement, a fix kit, and fixed copies of both Workshop mods posted on Discord 2026-10-05 to 2026-10-16); these need Soil's updated Discord packs and Corrupted Landmarks, and are overwritten when Steam verifies the files.",
-        "After patch 9.0 the Blessed units (recruitment tab, unit list and costs) were missing even with the first community fix; miao_blessed_fix.pack (2026-10-16) restored them. The Soil Discord versions are needed instead of the outdated LoversLab ones.",
         "After completing Cathay's Grand Scheme the Great Bastion panel disappears from the UI (the threat is forced to 0%).",
         "Lord ascension can delete the original lord's equipment instead of returning it to the pool (acknowledged as a bug by the author), and the Karak Vlag landmark does not work because it needs a surviving faction and lacks slot data (2026-09-25)."
       ]

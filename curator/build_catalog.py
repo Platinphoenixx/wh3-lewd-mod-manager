@@ -376,6 +376,8 @@ def old_tables(mods):
             m.setdefault("stopsGame", why)
             if r.get("repaired"):  # it started once the app had written the table again (app: main/repair.ts)
                 m["repair"] = True
+            if r.get("recipe"):  # needs a whole tested repair, which only an app that has this recipe can make (app: main/recipe.ts)
+                m["recipe"] = r["recipe"]
         elif others:  # the first of a pick-one group is the one the app takes
             m["packs"].remove(p)
             m["packs"].append({**p, "optional": True, "note": "Stops the game since 9.0. " + (p.get("note") or "")})

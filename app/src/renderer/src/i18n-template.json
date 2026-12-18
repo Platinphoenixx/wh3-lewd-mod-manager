@@ -5454,6 +5454,9 @@
   "Repaired for 9.0": [
    "PlayWith.tsx"
   ],
+  "Repaired with the author’s permission and tested with game {version}.": [
+   "ProfileEditor.tsx"
+  ],
   "replaced by another": [
    "Author.tsx"
   ],
@@ -6429,6 +6432,10 @@
   ],
   "The app has {n} texts.": [
    "Translate.tsx"
+  ],
+  "The app has a tested repair for it and puts it together from your own copy.": [
+   "PlayWith.tsx",
+   "ProfileEditor.tsx"
   ],
   "The app has its load order and script errors. It writes the report for the modder.": [
    "BugDialog.tsx"

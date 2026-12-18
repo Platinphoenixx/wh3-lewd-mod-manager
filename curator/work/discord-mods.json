@@ -1739,8 +1739,6 @@
    ],
    "loversLab": [],
    "requires": [
-    "Miao Alchemy asset mod (3754311622)",
-    "soil_Miaoying_Corrupted_Units",
     "Corrupted Landmarks"
    ],
    "recommends": [],
@@ -1750,10 +1748,8 @@
     "Miao Ying"
    ],
    "phase": "",
-   "status": "wip",
+   "status": "beta",
    "knownIssues": [
-    "After patch 9.0 hotfix files (MEGA, 2026-10-21) must be copied over the workshop folders 3754310516 and 3754311622",
-    "Startup crash even with patch files for some users",
     "Shang-Yang Deep portal spawns inside a mountain",
     "Some schemes do not complete, some unique locations stay locked"
    ],
