@@ -568,7 +568,7 @@ community contributions. App UI and catalog texts are English.
     another author's page (`support[].owner`). A creator's links count from all their catalog mods (`creatorOfMod`), so a
     link that is only on their main mod's page also shows next to their other mods. Who helped with a mod – its pictures, its writing – is `Mod.credits` (manual.json `credits`, or the mod's author under
     Edit → Who helped): a line of their own under Made by ("Art for …"), at the mod, and a page with what they helped with, each with their own support link.
-    manual.json `supportOwners` says whose page a link is where the mod pages say so, `supportGone` drops pages that no longer exist;
+    manual.json `supportOwners` says whose page a link is where the mod pages say so, `supportGone` drops pages that no longer exist, `supportAdd` adds one an author names somewhere else;
     wh3-dev-tools/scripts/support_links.py prints every link with the words around it, support_live.mjs asks each page. An author's own support links are on
     their page (Your page → Your support links: title, address, order) and stand for what the build finds on all their mods; links of people they name stay.
   - Sending without an account: `relay/` (Cloudflare Worker, setup in `relay/README.md`, tests

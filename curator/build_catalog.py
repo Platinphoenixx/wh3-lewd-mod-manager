@@ -878,9 +878,9 @@ def apply_rule_flags(mods: dict, presets: list) -> dict:
 
 # Support links (Patreon, Ko-fi, …) as they appear on a mod's own pages. They are kept per mod, not per
 # author: a page may also credit collaborators with their links.
-# Also addresses written without https:// in a Steam link ([url=paypal.me/x]).
+# Also addresses written without https:// ([url=paypal.me/x], "my Ko-Fi page: ko-fi.com/x").
 SUPPORT_RE = re.compile(
-    r"(?:https?:/+(?:www\.)?|(?<=\[url=)(?:www\.)?)((?:patreon\.com|ko-fi\.com|subscribestar\.(?:com|adult)|buymeacoffee\.com|paypal\.me|boosty\.to"
+    r"(?<![\w.@/-])(?:https?:/+)?(?:www\.)?((?:patreon\.com|ko-fi\.com|subscribestar\.(?:com|adult)|buymeacoffee\.com|paypal\.me|boosty\.to"
     r"|afdian\.(?:net|com)|kreosus\.com|streamelements\.com|paypal\.com/(?:paypalme|donate|webapps/billing/plans))[\w\-./@?=&%+]+|[\w\-]+\.fanbox\.cc)", re.I)
 SUPPORT_PLATFORM = [("patreon.com", "Patreon"), ("ko-fi.com", "Ko-fi"), ("subscribestar.", "SubscribeStar"),
                     ("buymeacoffee.com", "Buy Me a Coffee"), ("paypal.", "PayPal"), ("boosty.to", "Boosty"),
@@ -1873,6 +1873,12 @@ def main():
             if not m["support"]:
                 del m["support"]
     owner |= {u: man["supportOwners"][bare(u)] for u in owner if bare(u) in man.get("supportOwners", {})}
+    # Support pages no mod page names, only the author elsewhere (manual.json supportAdd, with where): on all their mods.
+    for name, links in man.get("supportAdd", {}).items():
+        for m in mods.values():
+            if (m.get("authors") or [None])[0] == name:
+                there = {bare(s["url"]) for s in m.get("support", [])}
+                m["support"] = m.get("support", []) + [{"platform": s["platform"], "url": s["url"]} for s in links if bare(s["url"]) not in there]
     # Who helped with a mod and what they did (manual.json credits; a mod author sets their own, authors_layer.py).
     for mid, people in man.get("credits", {}).items():
         if mid in mods:

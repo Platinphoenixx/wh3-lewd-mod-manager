@@ -37,7 +37,7 @@ release is all it takes for players to hear about it.
 - Mod authors edit and title their support links in one place for all their mods, and name who helped them.
 
 Bugfixes:
-- Support links of 12 more creators, and no more links to pages that are gone or belong to somebody else.
+- Support links of 15 more creators, and no more links to pages that are gone or belong to somebody else.
 
 ## Notes for 1.0.2
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T15:34:47+00:00",
+  "generatedAt": "2026-12-18T15:44:22+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -7473,7 +7473,7 @@
       "id": "ll-42028",
       "name": "Alarielle, Temptation's Bloom",
       "authors": [
-        "Kerberos 2"
+        "Kerberos"
       ],
       "kind": "campaign",
       "summary": "Extensive corruption campaign around Alarielle and Slaanesh (Immortal Empires): quest chains, dilemmas with 48 scenes, corrupted faction mechanics, and a link to Azazel's Realm. Also playable from the Slaanesh side since version 2.0.",
@@ -8413,7 +8413,7 @@
       "authorPages": [
         {
           "site": "loverslab",
-          "name": "Kerberos 2",
+          "name": "Kerberos",
           "url": "https://www.loverslab.com/profile/1140051-kerberos-2/"
         }
       ],
@@ -8548,12 +8548,12 @@
           "why": "20 shared setups use both."
         },
         {
-          "id": "q-3cce007898",
+          "id": "q-2487f30c92",
           "kind": "compatible",
           "target": {
-            "mod": "steam-3801443992"
+            "mod": "ll-36002"
           },
-          "text": "Do Alarielle, Temptation's Bloom and Recruitment of All-Race Units · Foreign Barracks work together?",
+          "text": "Do Alarielle, Temptation's Bloom and Additional corrupted Buildings + Units work together?",
           "why": "Players said so on Discord."
         }
       ],
@@ -10837,7 +10837,7 @@
       "id": "ll-27930",
       "name": "Azazel's Realm (Miao and Azazel campaigns)",
       "authors": [
-        "Kerberos 2"
+        "Kerberos"
       ],
       "kind": "campaign",
       "summary": "Two campaign quest chains: play Azazel and lead Miao Ying and Katarin into corruption, or play Miao Ying and resist or succumb to Azazel. Fully integrated into Lazy's corruption progression, with its own quest battles, portals and adjusted start positions.",
@@ -11421,7 +11421,7 @@
       "authorPages": [
         {
           "site": "loverslab",
-          "name": "Kerberos 2",
+          "name": "Kerberos",
           "url": "https://www.loverslab.com/profile/1140051-kerberos-2/"
         }
       ],
@@ -17982,7 +17982,7 @@
       "id": "ll-30462",
       "name": "Corrupted Landmarks",
       "authors": [
-        "Kerberos 2"
+        "Kerberos"
       ],
       "kind": "submod",
       "summary": "Adds many landmarks for Cathay (32), Kislev (30), Slaanesh (23), Warriors of Chaos (12), Dark Elves (16) and High Elves (15), incl. Slaanesh/cultist recruitment and hero recruitment. Cathay/Kislev landmarks unlock via Lazy's Miao/Katarin corruption stages; Gaen Vale, Tor Yvresse and Lothern become Dark Fortresses for Chaos.",
@@ -18144,7 +18144,7 @@
       "authorPages": [
         {
           "site": "loverslab",
-          "name": "Kerberos 2",
+          "name": "Kerberos",
           "url": "https://www.loverslab.com/profile/1140051-kerberos-2/"
         },
         {
@@ -25559,7 +25559,7 @@
       "id": "ll-27230",
       "name": "Ensign Loi reskin (A, B, C, D, E, F, DD versions)",
       "authors": [
-        "Kerberos 2"
+        "Kerberos"
       ],
       "kind": "reskin",
       "summary": "Reskins for Ensign Loi from the Corrupted Compendium in several variants (A-F, DD), individually as packs or as an all-in-one pack for the Variant Selector. The Steam version additionally includes custom unit cards and 2D portraits for all 7 variants.",
@@ -25792,7 +25792,7 @@
       "authorPages": [
         {
           "site": "loverslab",
-          "name": "Kerberos 2",
+          "name": "Kerberos",
           "url": "https://www.loverslab.com/profile/1140051-kerberos-2/"
         }
       ],
@@ -36988,7 +36988,7 @@
       "id": "ll-41124",
       "name": "Lewd Flags and Loading Screens (Miao, Alarielle, others)",
       "authors": [
-        "Kerberos 2"
+        "Kerberos"
       ],
       "kind": "assets",
       "summary": "Collection of banner files for the factions of Miao Ying and Alarielle plus an all-in-one package of loading screens for several factions (including Chaos incl. the 4 Champions of Chaos characters such as Azazel). Purely cosmetic.",
@@ -37107,7 +37107,7 @@
       "authorPages": [
         {
           "site": "loverslab",
-          "name": "Kerberos 2",
+          "name": "Kerberos",
           "url": "https://www.loverslab.com/profile/1140051-kerberos-2/"
         }
       ],
@@ -37232,6 +37232,12 @@
           "source": "steam",
           "caption": "Daemonettes from 'More Lustful Daemonettes Varieties' (Steam screenshot by Railgun), which merges LewdIvan's daemonette models; Ivan's own pages are on Nexus (login needed) and Google Drive without previews.",
           "thumb": "https://images.steamusercontent.com/ugc/1807641959565177816/4694CDE6E007567B799DD7B97B63C0DC2293B041/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true"
+        }
+      ],
+      "support": [
+        {
+          "platform": "Ko-fi",
+          "url": "https://ko-fi.com/lewdivan"
         }
       ],
       "changesData": true,
@@ -47164,7 +47170,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -47242,7 +47248,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -47387,7 +47393,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -47831,7 +47837,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -47914,7 +47920,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -48255,7 +48261,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -48343,7 +48349,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -48740,7 +48746,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -48816,7 +48822,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -49515,7 +49521,7 @@
       "authorPages": [
         {
           "site": "steam",
-          "name": "[GWD]Dean",
+          "name": "Readman",
           "url": "https://steamcommunity.com/profiles/76561197962397907/myworkshopfiles/?appid=1142710"
         }
       ],
@@ -49538,7 +49544,7 @@
       "id": "steam-3800728255",
       "name": "Readman ZZZ – Corrupted White Lions reskin (Workshop upload)",
       "authors": [
-        "[GWD]Dean"
+        "Readman"
       ],
       "kind": "reskin",
       "summary": "Reskin for the corrupted White Lions unit of Corrupted Landmarks, built from Endo's corrupted elf models; two alternative uploads (ZZZ and ZZZ_alt) that change the same files.",
@@ -49626,6 +49632,9 @@
       "updated": "2026-09-13",
       "changesData": false,
       "confirmed": "2026-11-15",
+      "makers": [
+        "readman"
+      ],
       "added": "2026-10-31"
     },
     {
@@ -51736,6 +51745,12 @@
         ]
       },
       "status": "stable",
+      "support": [
+        {
+          "platform": "Ko-fi",
+          "url": "https://ko-fi.com/sarvente2367"
+        }
+      ],
       "authorPages": [
         {
           "site": "steam",
@@ -55881,6 +55896,12 @@
         "lastChecked": "2026-12-18",
         "confidence": "medium"
       },
+      "support": [
+        {
+          "platform": "Boosty",
+          "url": "https://boosty.to/vervi"
+        }
+      ],
       "images": [
         {
           "url": "https://images.steamusercontent.com/ugc/2031731627303348949/20EA23DD28BDAE8FFDDD6FE09B43A6BCCCB8D7F3/",
@@ -57862,6 +57883,12 @@
       "installNotes": [
         "Replaces Miao Ying's human form; 4K textures. Original model by petruz."
       ],
+      "support": [
+        {
+          "platform": "Ko-fi",
+          "url": "https://ko-fi.com/lewdivan"
+        }
+      ],
       "updated": "2023-06-08",
       "changesData": false,
       "makers": [
@@ -57924,6 +57951,12 @@
       },
       "installNotes": [
         "Two versions; the author: use only one."
+      ],
+      "support": [
+        {
+          "platform": "Ko-fi",
+          "url": "https://ko-fi.com/lewdivan"
+        }
       ],
       "updated": "2023-06-07",
       "changesData": false,
@@ -58062,7 +58095,7 @@
       "id": "ll-35682",
       "name": "SOBORO Miao unit cards and 2D porthole ONLY",
       "authors": [
-        "Kerberos 2"
+        "Kerberos"
       ],
       "kind": "submod",
       "summary": "Only SOBORO's unit cards and 2D portraits for Miao Ying; Lazy's 3D models are retained.",
@@ -58128,7 +58161,7 @@
       "authorPages": [
         {
           "site": "loverslab",
-          "name": "Kerberos 2",
+          "name": "Kerberos",
           "url": "https://www.loverslab.com/profile/1140051-kerberos-2/"
         }
       ],
@@ -61783,6 +61816,12 @@
       },
       "knownIssues": [
         "Some clipping and an overly glossy look (the author is still working on it)."
+      ],
+      "support": [
+        {
+          "platform": "Ko-fi",
+          "url": "https://ko-fi.com/lewdivan"
+        }
       ],
       "updated": "2023-06-30",
       "changesData": false,
@@ -103973,7 +104012,7 @@
         "Readman"
       ],
       "since": "2026-12-07",
-      "mods": 24,
+      "mods": 25,
       "color": "#5c1f2e",
       "picture": "https://avatars.fastly.steamstatic.com/a771c6f3a9b5dcda4b558c4efc23006c08f41188_full.jpg",
       "images": [
@@ -104011,8 +104050,7 @@
       "name": "Kerberos",
       "id": "kerberos",
       "names": [
-        "Kerberos",
-        "Kerberos 2"
+        "Kerberos"
       ],
       "reach": 526023,
       "mods": 13,
@@ -104141,7 +104179,7 @@
         "Readman"
       ],
       "reach": 30479,
-      "mods": 24,
+      "mods": 25,
       "big": true
     },
     {
