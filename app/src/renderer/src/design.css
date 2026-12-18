@@ -383,10 +383,10 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .mods-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex: none; }
 .mods-bar .search { flex: 1; padding: 10px 14px; border-radius: var(--radius); background: var(--panel); border: 0; box-shadow: inset 0 0 0 1px var(--edge); color: var(--text); font-size: 14px; }
 .mods-bar select { background: var(--panel); color: var(--text-2); border: 0; box-shadow: inset 0 0 0 1px var(--edge); border-radius: var(--radius); padding: 9px 10px; }
-.mods-grid { flex: 1; overflow-y: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; align-content: start; padding-bottom: 24px; }
-.mod-tile { border-radius: 8px; overflow: hidden; background: var(--panel-2); cursor: pointer; box-shadow: inset 0 0 0 1px var(--edge); }
+.mods-grid { flex: 1; overflow-y: auto; display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; align-content: start; padding: 2px 2px 24px; }
+.mod-tile { border-radius: 8px; overflow: hidden; background: var(--panel-2); cursor: pointer; box-shadow: 0 0 0 1px var(--edge); }
 .mod-tile:hover { background: var(--hover); }
-.mod-tile.on { box-shadow: inset 0 0 0 1.5px var(--accent), 0 8px 22px rgba(0, 0, 0, .4); }
+.mod-tile.on { box-shadow: 0 0 0 1.5px var(--accent), 0 8px 22px rgba(0, 0, 0, .4); }
 .mod-tile .im { height: 122px; overflow: hidden; background: var(--hover); display: grid; place-items: center; }
 .mod-tile .im img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .mod-tile .im .placeholder { color: var(--muted); font-size: 12px; }
@@ -837,7 +837,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 
 /* Featured, magazine style: one big, two beside it */
 .mag { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 14px; height: 340px; margin-bottom: 26px; }
-.mag-main, .mag-small { position: relative; overflow: hidden; border-radius: 12px; cursor: pointer; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.mag-main, .mag-small { position: relative; overflow: hidden; border-radius: 12px; cursor: pointer; background: var(--panel); box-shadow: 0 0 0 1px var(--edge); }
 .mag-side { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; min-height: 0; }
 .mag .mag-bg { position: absolute; inset: 0; border-radius: 0; }
 .mag .mag-bg > img { object-position: 50% 25%; }
@@ -905,7 +905,7 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 
 /* The start page's featured banner (mocks/cn2) */
 .start { --top-h: clamp(236px, 27vh, 330px); }
-.feat-banner { position: relative; flex: none; display: flex; align-items: stretch; height: var(--top-h); margin-bottom: 4px; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: inset 0 0 0 1px var(--edge); }
+.feat-banner { position: relative; flex: none; display: flex; align-items: stretch; height: var(--top-h); margin-bottom: 4px; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: 0 0 0 1px var(--edge); }
 .feat-banner .feat-bg { position: absolute; inset: 0; border-radius: 0; }
 .feat-banner .feat-bg > img { object-position: 50% 28%; }
 .feat-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(8, 10, 12, .95) 0%, rgba(8, 10, 12, .78) 40%, rgba(8, 10, 12, .15) 85%); }
@@ -1326,6 +1326,7 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .ask-box .ask-why { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
 .am-list > .ask-box { margin: 0 0 6px; }
 
+/* Frames of tiles with a picture are drawn outside (no inset shadow): a picture that reaches the edge covers an inset one. */
 /* The start page's top row: featured mods and the community's playsets side by side (mocks/cp1–cp4). */
 .top-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; flex: none; margin-bottom: 4px; }
 .top-row.one { grid-template-columns: minmax(0, 1fr); }
@@ -1338,19 +1339,21 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .top-row .feat-actions > button, .top-row .feat-actions .add-profile > button { padding: 0 12px; font-size: 13px; }
 .top-row .feat-dots { right: 52px; bottom: 7px; }
 .top-row .feat-dots i { width: 16px; height: 3px; }
-.com-banner { display: flex; flex-direction: column; min-width: 0; height: var(--top-h); border-radius: 12px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.com-banner { cursor: pointer; display: flex; flex-direction: column; min-width: 0; height: var(--top-h); border-radius: 12px; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 .com-head { display: flex; align-items: baseline; gap: 12px; padding: 12px 18px 9px; }
 .com-head h2 { margin: 0; font-size: 30px; line-height: 1.1; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.com-head a { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.com-head .go { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 13.5px; white-space: nowrap; }
+.com-banner:hover { background: var(--hover); }
+.com-banner:hover .go { text-decoration: underline; text-underline-offset: 3px; }
 /* Slanted like the wall below: each slice leans, what is in it stands straight; the row reaches past both edges. */
 .com-slices { flex: 1; min-height: 0; display: flex; margin: 0 -18px; }
 .com-slices > p { margin: auto; }
-.com-slice { position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: pointer; transform: skewX(-9deg); border-right: 2px solid var(--accent); }
+.com-slice { position: relative; flex: 1; min-width: 0; overflow: hidden; transform: skewX(-9deg); border-right: 2px solid var(--accent); }
 .com-slice:last-child { border-right: 0; }
 .com-slice .in { position: absolute; inset: 0 -24px; transform: skewX(9deg); }
 .com-slice .pic { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; }
 .com-slice .pic > img { object-position: 50% 22%; transition: transform .4s; }
-.com-slice:hover .pic > img { transform: scale(1.05); }
+.com-banner:hover .com-slice .pic > img { transform: scale(1.05); }
 .com-slice .in::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(8, 10, 12, .94) 8%, rgba(8, 10, 12, .55) 45%, transparent 75%); }
 .com-slice .tx { position: absolute; z-index: 1; left: 42px; right: 44px; bottom: 8px; color: #efe9df; }
 .com-slice:first-child .tx { left: 60px; }
@@ -1365,7 +1368,7 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .modal.share { width: min(780px, 94vw); }
 .share-lead { margin: 0 0 12px; color: var(--text-2); }
 .share-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-height: 340px; overflow-y: auto; padding: 2px; }
-.share-cards button { display: block; margin: 0; padding: 0; border: 0; text-align: left; border-radius: 10px; overflow: hidden; background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); white-space: normal; }
+.share-cards button { display: block; margin: 0; padding: 0; border: 0; text-align: left; border-radius: 10px; overflow: hidden; background: var(--panel-2); color: var(--text); box-shadow: 0 0 0 1px var(--line); white-space: normal; }
 .share-cards button.on { box-shadow: 0 0 0 2px var(--accent); }
 .share-cards .pic { width: 100%; height: 92px; border-radius: 0; }
 .share-cards .pic > img { object-position: 50% 22%; }

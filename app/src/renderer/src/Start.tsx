@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, templateOf, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
@@ -142,8 +141,8 @@ export const DEPTH_ONE = {
  * halves of a wall leading to pages of their own –, and on the right the player's playsets. On top: featured mods and
  * beside them the players' playsets with Share yours (mocks/cp1).
  */
-export function StartPage({ subjects, query, search, onSelect, onOpenSetup, onGroup }: {
-  subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onOpenSetup(key: string, p: Preset): void; onGroup(g: 'faction' | 'looks'): void
+export function StartPage({ subjects, query, search, onSelect, onGroup }: {
+  subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onGroup(g: 'faction' | 'looks'): void
 }) {
   const data = useData()
   const slaanesh = useLook() === 'slaanesh'
@@ -224,7 +223,7 @@ export function StartPage({ subjects, query, search, onSelect, onOpenSetup, onGr
         {!q && (
           <div className={`top-row${feat.length ? '' : ' one'}`}>
             {feat.length > 0 && <FeaturedBanner mods={feat} />}
-            <CommunityPlaysets subjects={subjects} onOpen={(s, p) => onOpenSetup(s.key, p)} onShare={() => setSharing(true)} />
+            <CommunityPlaysets subjects={subjects} onShare={() => setSharing(true)} />
           </div>
         )}
         <div className="start-head">

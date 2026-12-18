@@ -270,10 +270,10 @@ export function FeaturedBanner({ mods }: { mods: Mod[] }) {
 }
 
 /**
- * The players' playsets beside the featured mods on the start page (mocks/cp1): the best of three characters, the way
- * to all of them, and Share yours.
+ * The players' playsets beside the featured mods on the start page (mocks/cp1): one tile that leads to all of them
+ * (Community → Full Playsets), with the best of three characters as its picture, and Share yours.
  */
-export function CommunityPlaysets({ subjects, onOpen, onShare }: { subjects: Subject[]; onOpen(subject: Subject, p: Preset): void; onShare(): void }) {
+export function CommunityPlaysets({ subjects, onShare }: { subjects: Subject[]; onShare(): void }) {
   const data = useData()
   const top = useMemo(() => topPlaysets(subjects, 3, ranOf(data.catalog)), [subjects, data.catalog])
   const all = data.catalog.presets.filter((p) => p.origin === 'community').length
@@ -281,17 +281,17 @@ export function CommunityPlaysets({ subjects, onOpen, onShare }: { subjects: Sub
   // "Alarielle – Everything" under "Alarielle": only what the heading does not say.
   const rest = (s: Subject, p: Preset) => (p.name.startsWith(`${s.name} – `) ? p.name.slice(s.name.length + 3) : p.name === s.name ? tn(p.entries.length, '{n} mod', '{n} mods') : p.name)
   return (
-    <div className="com-banner">
+    <div className="com-banner" onClick={() => openPlace({ tab: 'community', 'community.view': 'playsets' })}>
       <div className="com-head">
         <h2 className="fd">{t('Community Playsets')}</h2>
-        {all > 0 && <a onClick={() => openPlace({ tab: 'community', 'community.view': 'playsets' })}>{t('All {n}', { n: all })} ›</a>}
+        {all > 0 && <span className="go">{t('All {n}', { n: all })} ›</span>}
       </div>
       <div className="com-slices">
         {top.map(({ subject: s, preset: p }) => {
           const urls = subjectPictures(data, s)
           const by = byMaker(p) ? sharedBy(data.catalog, p) : null
           return (
-            <div key={p.id} className="com-slice" title={p.name} onClick={() => onOpen(s, p)}>
+            <div key={p.id} className="com-slice">
               <div className="in">
                 <Pic urls={urls} first={urls.chosen} letter={s.name.slice(0, 1)} />
                 <div className="tx"><b>{s.name}</b><small>{rest(s, p)}</small><small>{by ? `✦ ${by} · ` : ''}{line(p)}</small></div>
@@ -303,7 +303,7 @@ export function CommunityPlaysets({ subjects, onOpen, onShare }: { subjects: Sub
       </div>
       <div className="com-foot">
         <span>{t('Built a playset that works? Share it in a minute, no account needed.')}</span>
-        <button className="primary" onClick={onShare}>{t('Share yours')}</button>
+        <button className="primary" onClick={(e) => { e.stopPropagation(); onShare() }}>{t('Share yours')}</button>
       </div>
     </div>
   )

@@ -31,8 +31,7 @@ release is all it takes for players to hear about it.
 
 - *Version 1.0*: the app is out of beta. Thank you to everyone who tested, reported bugs, shared playsets and
   translated. Only the Modding tab, new in 0.10, carries the word Beta for now.
-- *Community Playsets* stand on top of the start page now, next to the featured mods: the best rated of three characters
-  and the way to all of them.
+- *Community Playsets* stand on top of the start page now, next to the featured mods: one click and you see them all.
 - *Share yours* right there: pick one of your playsets by its picture, give it a name, done. No account needed. What it
   builds on and what kind it is, the app finds out itself (More options changes it).
 

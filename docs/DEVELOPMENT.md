@@ -29,8 +29,8 @@ community contributions. App UI and catalog texts are English.
     the start page and only the search finds it. Every tile shows a picture no other tile shows (same folder and file name
     count; hand-picked ones first), and the story mod a Lewd Story theme is built on gives its pictures to that theme before
     the characters it can also be played as (Khalida's Corruption is not Azazel's picture).
-    On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: the best of three
-    characters, `topPlaysets` tested; All N → Community → Full Playsets; *Share yours*).
+    On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: one tile that opens
+    Community → Full Playsets, showing the best of three characters, `topPlaysets` tested; *Share yours*).
     The search narrows the tiles and finds mods to play with; on the right the player's playsets. A character's page: portrait, sizes with
     what vouches for each, Begin, the community's setups and Good to know.
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates

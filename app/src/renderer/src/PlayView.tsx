@@ -89,7 +89,7 @@ export function PlayView() {
       subjects={subjects.filter((s) => s.depth === group).sort((a, b) => group === 'looks' ? a.name.localeCompare(b.name) : 0)} />
   )
   return (
-    <StartPage subjects={subjects} query={query} onSelect={choose} onOpenSetup={(key, p) => { choose(key); setSetup(p) }} onGroup={setGroup}
+    <StartPage subjects={subjects} query={query} onSelect={choose} onGroup={setGroup}
       search={<ModSearch compact facts={facts} onQuery={setQuery} onFocus={() => !factsOn && setTimeout(() => setFactsOn(true), 50)} onPick={openMod} />} />
   )
 }
