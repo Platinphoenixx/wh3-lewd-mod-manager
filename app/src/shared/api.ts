@@ -244,7 +244,7 @@ export interface AuthorStatus {
 
 /** A change an author makes to one of their mods (checked again by the relay and the build). */
 export type AuthorOp =
-  | { set: { field: 'summary' | 'description' | 'status' | 'knownIssues' | 'installNotes' | 'gameSettings' | 'support' | 'packs'; value: unknown; before?: string[] } }
+  | { set: { field: 'summary' | 'description' | 'status' | 'knownIssues' | 'installNotes' | 'gameSettings' | 'support' | 'credits' | 'packs'; value: unknown; before?: string[] } }
   | { addRelation: { kind: string; target: { mod: string } | { external: string }; note?: string; pack?: string } }
   | { removeRelation: { kind: string; target: { mod: string } | { external: string } } }
   | { loadOrder: { side: 'above' | 'below'; target: { mod: string } | { external: string }; remove?: boolean; note?: string } }
@@ -254,6 +254,8 @@ export type AuthorOp =
 
 export interface AuthorProfileEdit {
   bio: string
+  /** Their support pages with their titles, for all their mods. */
+  support?: { platform: string; url: string }[]
   links: { label: string; url: string }[]
   /** Their look (Exalted): a picture link, the banner's colour, pictures of their works. */
   picture?: string

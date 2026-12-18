@@ -25,6 +25,20 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.0
+
+**Broken mods get fixed by the community**
+
+- New in the Modding tab: Recipes (Alpha). Got a broken mod running again? Make a recipe from your repair, test it in the game and share it. It holds only what you changed, no file of the mod.
+- Players with that mod are offered the fix: ▶ Play says it is a community fix, who submitted it, what it repairs and how many players say it works. Nothing to download by hand.
+- Players rate each fix after playing. The best one is offered first, one that fails for most is no longer offered, and every fix ends by itself when the mod gets an update.
+- Look inside every fix, line by line, or save the repaired files as a pack to build on.
+- Who made the pictures or wrote the texts of a mod is named now, with their own support link: SOBORO and Gannicus, for example.
+- Mod authors edit and title their support links in one place for all their mods, and name who helped them.
+
+Bugfixes:
+- Support links of 12 more creators, and no more links to pages that are gone or belong to somebody else.
+
 ## Notes for 1.0.2
 
 **WH3 Lewd Mod Manager 1.0.2 – Miao Alchemy plays again. 18+ only.**

@@ -96,6 +96,9 @@ assert.equal((await call('/author/me', { key: fake })).status, 400)
 assert.equal((await call('/author/edit', { key, mod: 'll-3', ops: [{ set: { field: 'status', value: 'wip' } }] })).status, 400)
 assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'name', value: 'x' } }] })).status, 400)
 assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'support', value: [{ platform: 'Ko-fi', url: 'javascript:alert(1)' }] } }] })).status, 400)
+// Who helped with a mod; their own support pages with titles go with their page.
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'credits', value: [{ name: 'Painter', role: 'Art', url: 'https://painter.example/support' }] } }] })).status, 200)
+for (const bad of [[{ name: 'Painter' }], [{ name: '', role: 'Art' }], [{ name: 'P', role: 'Art', url: 'javascript:alert(1)' }], [{ name: 'P', role: 'x'.repeat(41) }]]) assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'credits', value: bad } }] })).status, 400)
 r = await call('/author/edit', { key, mod: 'll-1', note: 'ping @someone', ops: [
   { set: { field: 'status', value: 'stable' } },
   { addRelation: { kind: 'incompatible', target: { mod: 'll-3' }, note: 'Both change Avelorn.' } },

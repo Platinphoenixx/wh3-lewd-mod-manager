@@ -988,6 +988,9 @@
   "{part} (one of {n})": [
    "shared/install.ts"
   ],
+  "{role} for": [
+   "Creators.tsx"
+  ],
   "{role}, playing {who}": [
    "PlayWith.tsx"
   ],
@@ -1022,6 +1025,9 @@
    "Author.tsx"
   ],
   "+ Pack file": [
+   "Author.tsx"
+  ],
+  "+ Person": [
    "Author.tsx"
   ],
   "+{n} more": [
@@ -1491,6 +1497,9 @@
   ],
   "are not in the catalog, so the app cannot fetch them for them.": [
    "Friends.tsx"
+  ],
+  "Art": [
+   "Creators.tsx"
   ],
   "as {who}": [
    "Start.tsx"
@@ -1987,6 +1996,9 @@
   ],
   "Closest list:": [
    "ImportDialog.tsx"
+  ],
+  "Code": [
+   "Creators.tsx"
   ],
   "Code, e.g. de or pt-BR": [
    "Translate.tsx"
@@ -3072,6 +3084,15 @@
   "Help translate": [
    "Translate.tsx"
   ],
+  "Helped with": [
+   "Author.tsx"
+  ],
+  "Helped with {n} mod in the catalog.": [
+   "Author.tsx"
+  ],
+  "Helped with {n} mods in the catalog.": [
+   "Author.tsx"
+  ],
   "Helpful": [
    "Hints.tsx"
   ],
@@ -4142,6 +4163,9 @@
   "Move to a backup folder and play": [
    "ProfileEditor.tsx"
   ],
+  "Move up": [
+   "Author.tsx"
+  ],
   "Moved {n} pack to:": [
    "InstallView.tsx",
    "ProfileEditor.tsx"
@@ -4177,6 +4201,7 @@
   ],
   "Name": [
    "AddMods.tsx",
+   "Author.tsx",
    "CatalogView.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
@@ -6258,6 +6283,9 @@
   "shown to everyone from the next catalog update": [
    "Hints.tsx"
   ],
+  "Shown under ♥ Support at all your mods, in this order and with your titles. They replace what the app found on your mods’ pages.": [
+   "Author.tsx"
+  ],
   "shows up here within a day": [
    "CommunityView.tsx"
   ],
@@ -6518,9 +6546,6 @@
    "App.tsx",
    "Creators.tsx"
   ],
-  "Support links": [
-   "Author.tsx"
-  ],
   "Support on Ko-fi": [
    "App.tsx"
   ],
@@ -6688,6 +6713,9 @@
   ],
   "Tested with game {version}": [
    "Recipes.tsx"
+  ],
+  "Testing": [
+   "Creators.tsx"
   ],
   "text": [
    "Author.tsx",
@@ -7010,6 +7038,9 @@
   "Their mods": [
    "Author.tsx"
   ],
+  "Their support page (optional), https://…": [
+   "Author.tsx"
+  ],
   "Their word on their mods is final in the catalog.": [
    "Author.tsx"
   ],
@@ -7160,6 +7191,9 @@
   "Title and text are there": [
    "Modding.tsx"
   ],
+  "Title, e.g. Buy me a coffee": [
+   "Author.tsx"
+  ],
   "Title, text and choices are there": [
    "Modding.tsx"
   ],
@@ -7212,6 +7246,7 @@
    "AddMods.tsx",
    "CatalogView.tsx",
    "ContributeDialog.tsx",
+   "Creators.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
@@ -7597,6 +7632,9 @@
   "What they are": [
    "Stats.tsx"
   ],
+  "What they did, e.g. Art": [
+   "Author.tsx"
+  ],
   "What they need comes along.": [
    "Suggestions.tsx"
   ],
@@ -7664,6 +7702,12 @@
   ],
   "Who do you want to play?": [
    "look.tsx"
+  ],
+  "Who helped": [
+   "Author.tsx"
+  ],
+  "Who made the pictures, wrote the texts or helped in another way. They are named on the mod’s page and under Made by, with their own support link.": [
+   "Author.tsx"
   ],
   "Who will you indulge as?": [
    "Start.tsx",
@@ -7818,6 +7862,9 @@
   ],
   "Writes to the same database tables as {names} and {n} more (only a problem if they change the same rows)": [
    "OwnMods.tsx"
+  ],
+  "Writing": [
+   "Creators.tsx"
   ],
   "Yes": [
    "Author.tsx"
@@ -8048,6 +8095,9 @@
   "Your own rules": [
    "CommunityView.tsx"
   ],
+  "Your own support links are on your page (Your mods → Edit your page) and count for all your mods.": [
+   "Author.tsx"
+  ],
   "Your page": [
    "Author.tsx",
    "Start.tsx"
@@ -8087,6 +8137,9 @@
   ],
   "Your subscriptions": [
    "Scene.tsx"
+  ],
+  "Your support links": [
+   "Author.tsx"
   ],
   "Your translation into {language} is in the app – thank you! If you like, players see your name with it.": [
    "App.tsx"

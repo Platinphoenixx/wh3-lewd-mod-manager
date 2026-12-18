@@ -8,13 +8,23 @@ import { t, tn } from './i18n'
  * "Made by": everyone whose mods are in a template or profile, one line each – their mods, what those
  * do, and one ♥ Support button that opens their support pages. The makers of the template's
  * campaign / progression / framework mods come first. Links come from the mods' own pages; the
- * catalog marks links that belong to someone credited on another author's page (`owner`).
+ * catalog marks links that belong to someone credited on another author's page (`owner`). Who helped with a mod – its pictures, its
+ * writing (`Mod.credits`) – has a line of their own too, with what they did and for which mods.
  */
-type Work = Pick<Mod, 'id' | 'name' | 'support' | 'authorPages'> & { authors?: string[]; kind?: string; summary?: string; isMod: boolean }
+const ROLE: Record<string, string> = { art: 'Art', writing: 'Writing', code: 'Code', translation: 'Translation', testing: 'Testing' }
+/** What somebody did for a mod; an author's own words stay as they wrote them. */
+export const roleName = (role: string): string => {
+  const r = role.trim().toLowerCase()
+  return ROLE[r] ? t(ROLE[r]) : role
+}
+
+type Work = Pick<Mod, 'id' | 'name' | 'support' | 'authorPages' | 'credits'> & { authors?: string[]; kind?: string; summary?: string; isMod: boolean }
 
 interface Creator {
   name: string
   works: Work[]
+  /** Mods of others they helped with, and how. */
+  helped: { work: Work; role: string }[]
   support: { platform: string; url: string; owner?: string }[]
   page?: { site: string; url: string }
   lead: boolean
@@ -50,7 +60,7 @@ export function creatorsOf(works: Work[], mainIds = new Set<string>()): Creator[
   const byName = new Map<string, Creator>()
   const get = (name: string) => {
     const key = name.toLowerCase()
-    if (!byName.has(key)) byName.set(key, { name, works: [], support: [], lead: false })
+    if (!byName.has(key)) byName.set(key, { name, works: [], helped: [], support: [], lead: false })
     return byName.get(key)!
   }
   for (const w of works) {
@@ -62,11 +72,12 @@ export function creatorsOf(works: Work[], mainIds = new Set<string>()): Creator[
     c.page ??= w.authorPages?.find((p) => p.site === 'loverslab') ?? w.authorPages?.[0]
     for (const s of w.support ?? []) {
       // A link that belongs to someone else in the list goes to them; otherwise it stays here, named.
-      const target = s.owner && works.some((x) => x.authors?.[0] === s.owner) ? get(s.owner) : c
+      const target = s.owner && works.some((x) => x.authors?.[0] === s.owner || x.credits?.some((p) => p.name === s.owner)) ? get(s.owner) : c
       if (!target.support.some((x) => x.url.toLowerCase() === s.url.toLowerCase())) target.support.push(target === c ? s : { ...s, owner: undefined })
     }
   }
-  const list = [...byName.values()].filter((c) => c.works.length)
+  for (const w of works) for (const p of w.credits ?? []) if (p.name.toLowerCase() !== w.authors?.[0]?.toLowerCase()) get(p.name).helped.push({ work: w, role: p.role })
+  const list = [...byName.values()].filter((c) => c.works.length || c.helped.length)
   for (const c of list) c.works.sort((a, b) => Number(LEAD_KINDS.includes(b.kind ?? '')) - Number(LEAD_KINDS.includes(a.kind ?? '')))
   return list.sort((a, b) => Number(b.lead) - Number(a.lead) || (a.lead ? leadRank(a) - leadRank(b) : 0) || b.works.length - a.works.length || a.name.localeCompare(b.name))
 }
@@ -81,7 +92,7 @@ export function creatorOfMod(data: AppData, mod: Mod): Creator | undefined {
   const theirs = data.catalog.mods.filter((m) => m.authors[0]?.toLowerCase() === name.toLowerCase())
     .map((m) => workOfMod({ ...m, support: (m.support ?? []).filter((s) => !s.owner || s.owner.toLowerCase() === name.toLowerCase()) }))
   const c = creatorsOf(theirs).find((x) => x.name.toLowerCase() === name.toLowerCase())
-  return c && { ...c, works: c.works.filter((w) => w.id === mod.id) }
+  return c && { ...c, works: c.works.filter((w) => w.id === mod.id), helped: [] }
 }
 
 /** ♥ Support: the creator's support pages as a small menu. */
@@ -171,6 +182,7 @@ export function MadeBy({ works, preset, title }: { works: Work[]; preset: Preset
           {shown.map((c) => {
             const visible = c.works.slice(0, 3)
             const what = visible.map((w) => firstSentence(w.summary)).filter(Boolean)
+            const roles = [...new Set(c.helped.map((h) => h.role))]
             return (
               <tr key={c.name} className={c.lead ? 'lead' : ''}>
                 <td className="who"><CreatorName c={c} />{c.lead && <span className="main">{t('main mods')}</span>}</td>
@@ -181,6 +193,11 @@ export function MadeBy({ works, preset, title }: { works: Work[]; preset: Preset
                     ))}
                     {c.works.length > 3 && <span className="muted"> {t('+{n} more', { n: c.works.length - 3 })}</span>}
                   </div>
+                  {roles.map((r) => (
+                    <div key={r} className={c.works.length ? 'what small' : undefined}>
+                      {t('{role} for', { role: roleName(r) })} {c.helped.filter((h) => h.role === r).map((h, i) => <span key={h.work.id}>{i ? ' · ' : ''}<a className="plain" onClick={() => data.openMod(h.work.id)}>{shortName(h.work, c.helped.map((x) => x.work))}</a></span>)}
+                    </div>
+                  ))}
                   {what.length > 0 && <div className="what muted small">{what.join(' · ')}</div>}
                 </td>
                 <td className="support"><SupportButton c={c} /></td>
@@ -210,6 +227,10 @@ export function CreatorSection({ mod }: { mod: Mod }) {
     <section className="creators">
       <h3>{t('Creator')}</h3>
       {c && <p><strong><CreatorName c={c} /></strong> <SupportButton c={c} /></p>}
+      {(mod.credits ?? []).map((p) => {
+        const own = creatorsOf([workOfMod(mod)]).find((x) => x.name.toLowerCase() === p.name.toLowerCase())
+        return <p key={`${p.name}|${p.role}`}>{roleName(p.role)}: <strong><CreatorLink name={p.name} /></strong> {own && <SupportButton c={own} />}</p>
+      })}
       {more.length > 0 && (
         <p className="small">
           {t('More by {name}:', { name: mod.authors[0] })}{' '}

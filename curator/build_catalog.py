@@ -878,12 +878,13 @@ def apply_rule_flags(mods: dict, presets: list) -> dict:
 
 # Support links (Patreon, Ko-fi, …) as they appear on a mod's own pages. They are kept per mod, not per
 # author: a page may also credit collaborators with their links.
+# Also addresses written without https:// in a Steam link ([url=paypal.me/x]).
 SUPPORT_RE = re.compile(
-    r"https?://(?:www\.)?((?:patreon\.com|ko-fi\.com|subscribestar\.(?:com|adult)|buymeacoffee\.com|paypal\.me|boosty\.to"
-    r"|afdian\.(?:net|com))/[\w\-./@?=]+|[\w\-]+\.fanbox\.cc)", re.I)
+    r"(?:https?:/+(?:www\.)?|(?<=\[url=)(?:www\.)?)((?:patreon\.com|ko-fi\.com|subscribestar\.(?:com|adult)|buymeacoffee\.com|paypal\.me|boosty\.to"
+    r"|afdian\.(?:net|com)|kreosus\.com|streamelements\.com|paypal\.com/(?:paypalme|donate|webapps/billing/plans))[\w\-./@?=&%+]+|[\w\-]+\.fanbox\.cc)", re.I)
 SUPPORT_PLATFORM = [("patreon.com", "Patreon"), ("ko-fi.com", "Ko-fi"), ("subscribestar.", "SubscribeStar"),
-                    ("buymeacoffee.com", "Buy Me a Coffee"), ("paypal.me", "PayPal"), ("boosty.to", "Boosty"),
-                    ("afdian.", "Afdian"), ("fanbox.cc", "pixivFANBOX")]
+                    ("buymeacoffee.com", "Buy Me a Coffee"), ("paypal.", "PayPal"), ("boosty.to", "Boosty"),
+                    ("afdian.", "Afdian"), ("fanbox.cc", "pixivFANBOX"), ("kreosus.com", "Kreosus"), ("streamelements.com", "Tip jar")]
 
 
 def unescape(text: str) -> str:
@@ -897,10 +898,23 @@ def support_links(*texts: str) -> list:
     out = []
     for text in texts:
         for raw in SUPPORT_RE.findall(text or ""):
-            u = raw.split("?")[0].rstrip("/.)]")
-            if re.search(r"patreon\.com/(?:posts|join|checkout)/", u, re.I):
+            path, _, query = raw.partition("?")
+            u = path.rstrip("/.)]")
+            if "/" not in u and "fanbox" not in u.lower():
+                continue
+            # What the address means nothing without: a PayPal button, a Patreon member by number.
+            if keep := re.search(r"(?:^|&)((?:hosted_button_id|business|plan_id)=[\w\-]+)", query if "paypal.com/" in u.lower() else "", re.I):
+                u += "?" + keep[1]
+            elif re.search(r"patreon\.com/user$", u, re.I) and (keep := re.search(r"(?:^|&)(u=\d+)", query)):
+                u += "?" + keep[1]
+            elif re.search(r"patreon\.com/user$|paypal\.com/(?:donate|webapps)", u, re.I):
+                continue
+            if re.search(r"patreon\.com/(?:posts|join|checkout|bePatron)(?:/|$)|boosty\.to/[^/]+/posts/", u, re.I):
                 continue  # a single post or checkout page, not the creator's page
-            u = re.sub(r"patreon\.com/c/", "patreon.com/", u, flags=re.I)
+            if "streamelements.com" in u.lower() and not u.lower().endswith("/tip"):
+                continue
+            u = re.sub(r"patreon\.com/cw?/", "patreon.com/", u, flags=re.I)
+            u = re.sub(r"paypal\.com/paypalme/", "paypal.me/", u, flags=re.I)
             u = re.sub(r"/posts$", "", u)
             url = "https://" + u
             if not any(x["url"].lower() == url.lower() for x in out):
@@ -1850,10 +1864,23 @@ def main():
             for s in m.get("support", []):
                 link_count[s["url"].lower()][a] += 1
     owner = {u: max(c, key=lambda a: (c[a] / per_author[a], c[a])) for u, c in link_count.items()}
+    # manual.json supportOwners: whose page it is, where the mods' own pages say so; supportGone: pages that no longer exist.
+    bare = lambda u: re.sub(r"^https?://(?:www\.)?", "", u.lower()).rstrip("/")
+    gone = {bare(u) for u in man.get("supportGone", {})}
+    for m in list(mods.values()) + list(external.values()):
+        if m.get("support"):
+            m["support"] = [s for s in m["support"] if bare(s["url"]) not in gone]
+            if not m["support"]:
+                del m["support"]
+    owner |= {u: man["supportOwners"][bare(u)] for u in owner if bare(u) in man.get("supportOwners", {})}
+    # Who helped with a mod and what they did (manual.json credits; a mod author sets their own, authors_layer.py).
+    for mid, people in man.get("credits", {}).items():
+        if mid in mods:
+            mods[mid]["credits"] = people
     for m in list(mods.values()) + list(external.values()):
         a = (m.get("authors") or [None])[0]
         for s in m.get("support", []):
-            if owner.get(s["url"].lower(), a) != a:
+            if owner.get(s["url"].lower(), a) not in (a, ""):  # "": a page several share
                 s["owner"] = owner[s["url"].lower()]
 
     # The same pack of the same Workshop item from two layers is one pack (the later one adds its note).

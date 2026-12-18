@@ -182,6 +182,7 @@ export function checkOp(op, ownMods) {
       installNotes: () => strings(value, 30, 600),
       gameSettings: () => Array.isArray(value) && value.length <= 3 && value.every((g) => g?.key in SETTINGS && Number.isInteger(g.min) && g.min >= 0 && g.min <= SETTINGS[g.key] && typeof g.reason === 'string' && g.reason.length <= 300),
       support: () => Array.isArray(value) && value.length <= 8 && value.every((s) => typeof s?.platform === 'string' && s.platform.length <= 40 && link(s.url)),
+      credits: () => Array.isArray(value) && value.length <= 12 && value.every((p) => typeof p?.name === 'string' && p.name.trim() && p.name.length <= NAME_MAX && typeof p.role === 'string' && p.role.trim() && p.role.length <= 40 && (p.url === undefined || link(p.url))),
       packs: () => Array.isArray(value) && value.length >= 1 && value.length <= 60 && value.every((p) => typeof p?.file === 'string' && /^[^\\/:*?"<>|]{1,200}\.pack$/i.test(p.file)
         && (p.exclusiveGroup === undefined || (typeof p.exclusiveGroup === 'string' && p.exclusiveGroup.length <= 40)) && (p.note === undefined || (typeof p.note === 'string' && p.note.length <= 300)))
     }[field]
@@ -191,6 +192,7 @@ export function checkOp(op, ownMods) {
       : typeof value === 'string' ? clean(value, field === 'description' ? 6000 : 600)
       : field === 'knownIssues' || field === 'installNotes' ? value.map((s) => clean(s, 600))
       : field === 'gameSettings' ? value.map((g) => ({ key: g.key, min: g.min, reason: clean(g.reason, 300) }))
+      : field === 'credits' ? value.map((p) => ({ name: clean(p.name, NAME_MAX), role: clean(p.role, 40), ...(p.url ? { url: link(p.url) } : {}) }))
       : field === 'support' ? value.map((s) => ({ platform: clean(s.platform, 40), url: link(s.url) }))
       : value
     // The warnings the author saw: ones the catalog adds later (players' reports) are kept next to theirs.
@@ -350,13 +352,15 @@ export async function profile(request, env, github) {
   const author = await keyed(env, github, b)
   const p = b.profile ?? {}
   const links = (Array.isArray(p.links) ? p.links : []).slice(0, 8).map((l) => ({ label: clean(l?.label, 40), url: link(l?.url) })).filter((l) => l.label && l.url)
+  // Their support pages with their own titles, for all their mods; an empty list means none, a page sent without them (an older app) changes nothing.
+  const support = Array.isArray(p.support) ? p.support.slice(0, 8).map((s) => ({ platform: clean(s?.platform, 40), url: link(s?.url) })).filter((s) => s.platform && s.url) : undefined
   // Their look in the app (Exalted): their picture, their banner's colour, pictures of their works for banner and gallery.
   const picture = link(p.picture)
   const color = typeof p.color === 'string' && /^#[0-9a-f]{6}$/i.test(p.color) ? p.color.toLowerCase() : undefined
   const images = (Array.isArray(p.images) ? p.images : []).map(link).filter(Boolean).slice(0, 8)
-  const value = { bio: clean(p.bio, 2000), links, ...(picture ? { picture } : {}), ...(color ? { color } : {}), ...(images.length ? { images } : {}) }
+  const value = { bio: clean(p.bio, 2000), links, ...(support ? { support } : {}), ...(picture ? { picture } : {}), ...(color ? { color } : {}), ...(images.length ? { images } : {}) }
   const body = [
-    `**${author.names[0]}** updates their page in the app.`, '', value.bio, '', ...links.map((l) => `- ${l.label}: ${l.url}`), '',
+    `**${author.names[0]}** updates their page in the app.`, '', value.bio, '', ...links.map((l) => `- ${l.label}: ${l.url}`), ...(support ?? []).map((l) => `- ♥ ${l.platform}: ${l.url}`), '',
     '```json', JSON.stringify({ type: 'author-profile', authorId: author.id, profile: value }), '```'
   ].join('\n')
   const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Author page: ${author.names[0]}`.slice(0, 200), body, labels: ['author'] }) })

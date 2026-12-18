@@ -952,7 +952,54 @@
     "ext-warmaidens": "nx-22",
     "ext-total-warmaidens-3": "nx-22"
   },
-  "authorAliases": {
+  "supportOwners": {
+  "_comment": "Whose support page a link is, where the mod pages that show it say so (else the build takes the author on whose mods it appears most); empty: a page several of them share.",
+  "so-boro.fanbox.cc": "SOBORO",
+  "ko-fi.com/gannicus": "Gannicus",
+  "patreon.com/gannicus": "Gannicus",
+  "paypal.com/donate?hosted_button_id=8wft9l65pzetw": ""
+ },
+ "supportGone": {
+  "https://patreon.com/ChoiceHaveConsequenceOverhaul": "404, 2026-12-18",
+  "https://patreon.com/warhammer3mods": "404, 2026-12-18"
+ },
+ "credits": {
+  "ll-42028": [
+   {
+    "name": "SOBORO",
+    "role": "art"
+   }
+  ],
+  "ll-27930": [
+   {
+    "name": "SOBORO",
+    "role": "art"
+   },
+   {
+    "name": "Gannicus",
+    "role": "writing"
+   }
+  ],
+  "ll-36630": [
+   {
+    "name": "SOBORO",
+    "role": "art"
+   }
+  ],
+  "ll-34542": [
+   {
+    "name": "SOBORO",
+    "role": "art"
+   }
+  ],
+  "ll-35682": [
+   {
+    "name": "SOBORO",
+    "role": "art"
+   }
+  ]
+ },
+ "authorAliases": {
     "_comment": "Spellings of one person's name (the build shows the right side everywhere: credits, author pages, keys). Only with proof: the same Workshop profile, or only case or a credit note differs.",
     "Kerrberos": "Kerberos",
     "LIG": "Less Is Good",

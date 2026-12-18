@@ -106,7 +106,7 @@ jobs:
             applied=""
             while read -r n; do
               gh api "repos/$GITHUB_REPOSITORY/issues/$n" > "$RUNNER_TEMP/issue.json"
-              if python curator/apply_contribution.py --issue-file "$RUNNER_TEMP/issue.json"; then applied="$applied $n"; else echo "::warning::issue #$n could not be applied"; fi
+              if python curator/apply_contribution.py --issue-file "$RUNNER_TEMP/issue.json"; then grep -qxF "$n" "$RUNNER_TEMP/recipes.txt" || applied="$applied $n"; else echo "::warning::issue #$n could not be applied"; fi
             done < "$RUNNER_TEMP/issues.txt"
             python curator/apply_contribution.py --refresh-steam
             python curator/fetch_community.py

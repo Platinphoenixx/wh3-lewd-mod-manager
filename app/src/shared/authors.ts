@@ -76,7 +76,8 @@ export interface ModForm {
   installNotes: string[]
   packs: { file: string; optional?: boolean; exclusiveGroup?: string; note?: string }[]
   gameSettings: { key: string; min: number; reason: string }[]
-  support: { platform: string; url: string }[]
+  /** Who helped, what they did, and their support page. */
+  credits: { name: string; role: string; url?: string }[]
   relations: { kind: string; target: ModTarget; note?: string }[]
   loadOrder: { side: 'above' | 'below'; target: ModTarget }[]
 }
@@ -90,7 +91,7 @@ export function formOf(mod: Mod): ModForm {
     installNotes: [...(mod.installNotes ?? [])],
     packs: mod.packs.map((p) => ({ file: p.file, ...(p.optional ? { optional: true } : {}), ...(p.exclusiveGroup ? { exclusiveGroup: p.exclusiveGroup } : {}), ...(p.note ? { note: p.note } : {}) })),
     gameSettings: (mod.gameSettings ?? []).map((g) => ({ key: g.key, min: g.min, reason: g.reason })),
-    support: (mod.support ?? []).filter((s) => !s.owner).map((s) => ({ platform: s.platform, url: s.url })),
+    credits: (mod.credits ?? []).map((p) => { const url = mod.support?.find((s) => s.owner === p.name)?.url; return { name: p.name, role: p.role, ...(url ? { url } : {}) } }),
     relations: mod.relations.map((r) => ({ kind: r.kind, target: r.target, ...(r.note ? { note: r.note } : {}) })),
     loadOrder: [
       ...(mod.loadOrder?.above ?? []).map((t) => ({ side: 'above' as const, target: t })),
@@ -117,8 +118,8 @@ export function opsFromForm(mod: Mod, form: ModForm): AuthorOp[] {
   const packs = form.packs.filter((p) => p.file.trim()).map((p) => ({ ...p, file: p.file.trim() }))
   if (!same(packs, was.packs)) set('packs', packs)
   if (!same(form.gameSettings, was.gameSettings)) set('gameSettings', form.gameSettings)
-  const support = form.support.filter((s) => s.url.trim())
-  if (!same(support, was.support)) set('support', support)
+  const credits = form.credits.filter((p) => p.name.trim() && p.role.trim()).map((p) => ({ name: p.name.trim(), role: p.role.trim(), ...(p.url?.trim() ? { url: p.url.trim() } : {}) }))
+  if (!same(credits, was.credits)) set('credits', credits)
   const rel = (r: { kind: string; target: ModTarget }) => `${r.kind}|${tkey(r.target)}`
   const before = new Map(was.relations.map((r) => [rel(r), r]))
   const after = new Map(form.relations.map((r) => [rel(r), r]))

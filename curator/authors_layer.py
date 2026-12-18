@@ -16,7 +16,7 @@ import re
 import unicodedata
 from datetime import date
 
-FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "packs"}
+FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "credits", "packs"}
 MAX_QUESTIONS = 5          # per mod at a time
 MAX_COMPAT = 2             # compatibility questions per mod: only where something points at it
 COUSE_LISTS = 3            # shared setups that use two "incompatible" mods together before the author is asked
@@ -36,6 +36,13 @@ def norm(s) -> str:
 
 def active(data: dict) -> list:
     return [a for a in data.get("authors", []) if not a.get("revoked")]
+
+
+def platform_of(url: str) -> str:
+    host = re.sub(r"^https?://(?:www\.)?", "", url.lower())
+    known = (("patreon.com", "Patreon"), ("ko-fi.com", "Ko-fi"), ("buymeacoffee.com", "Buy Me a Coffee"), ("paypal.", "PayPal"), ("boosty.to", "Boosty"),
+             ("afdian.", "Afdian"), ("fanbox.cc", "pixivFANBOX"), ("subscribestar.", "SubscribeStar"))
+    return next((n for k, n in known if k in host), host.split("/")[0])
 
 
 def mark_makers(mods: dict, presets: list, data: dict) -> list:
@@ -77,7 +84,8 @@ def mark_makers(mods: dict, presets: list, data: dict) -> list:
         out.append({"id": a["id"], "name": a["names"][0], "names": a["names"], "since": a.get("since"), "mods": count.get(a["id"], 0),
                     "color": prof.get("color") or COLORS[int(hashlib.sha1(a["id"].encode()).hexdigest(), 16) % len(COLORS)],
                     **({"picture": picture} if picture else {}), **({"images": works} if works else {}),
-                    **({"bio": prof["bio"]} if prof.get("bio") else {}), **({"links": prof["links"]} if prof.get("links") else {})})
+                    **({"bio": prof["bio"]} if prof.get("bio") else {}), **({"links": prof["links"]} if prof.get("links") else {}),
+                    **({"support": prof["support"]} if "support" in prof else {})})
     return sorted(out, key=lambda a: a["name"].lower())
 
 
@@ -281,6 +289,18 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
     for m in mods.values():
         if m.get("makers"):
             asked[m["id"]] = {q["id"]: q for q in candidates(m, mods, presets, rule_flags)}
+    # The support pages an author lists on their page stand for what was found on their own mods' pages; links of people they name stay.
+    profiles = data.get("profiles", {})
+    for a in active(data):
+        theirs = (profiles.get(a["id"]) or {}).get("support")
+        if theirs is None:
+            continue
+        names = {norm(n) for n in a["names"]}
+        for m in mods.values():
+            if m.get("authors") and norm(m["authors"][0]) in names:
+                m["support"] = [dict(s) for s in theirs] + [s for s in m.get("support", []) if s.get("owner") and norm(s["owner"]) not in names]
+                if not m["support"]:
+                    del m["support"]
     answered = {}
     by_preset = {p["id"]: p for p in presets}
     changes = {}  # preset id -> [{date, by, summary, before}]
@@ -327,6 +347,22 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                 if field in ("knownIssues", "installNotes") and "before" in op["set"]:
                     # Warnings the build added since the author looked (players' reports) stay.
                     value = list(value) + [x for x in m.get(field, []) if x not in op["set"]["before"] and x not in value]
+                if field == "support":  # their own links only: those of people they name stay
+                    value = list(value) + [s for s in m.get("support", []) if s.get("owner")]
+                if field == "credits":
+                    was = {norm(p["name"]) for p in m.get("credits", [])}
+                    there = {}
+                    for s in m.get("support", []):
+                        there.setdefault(norm(s.get("owner")), []).append(s)
+                    links = []
+                    for p in value:
+                        known = there.get(norm(p["name"]), []) if p.get("url") else []
+                        # The same page as before: the person's other pages stay too.
+                        links += known if any(s["url"] == p["url"] for s in known) else [{"platform": platform_of(p["url"]), "url": p["url"], "owner": p["name"]}] if p.get("url") else []
+                    m["support"] = [s for s in m.get("support", []) if norm(s.get("owner")) not in was | {norm(p["name"]) for p in value}] + links
+                    if not m["support"]:
+                        del m["support"]
+                    value = [{"name": p["name"], "role": p["role"]} for p in value]
                 if value in ("", []):
                     m.pop(field, None)
                 else:

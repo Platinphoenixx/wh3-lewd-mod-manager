@@ -190,7 +190,10 @@ def record_author(data: dict, url: str, number, user: str) -> int:
         print(f"ignored: {data['authorId']} has no key")
         return 1
     if data["type"] == "author-profile":
-        store["profiles"][data["authorId"]] = {**data.get("profile", {}), "date": today, "url": url, "issue": number}
+        new = data.get("profile", {})
+        if "support" not in new and "support" in (old := store["profiles"].get(data["authorId"]) or {}):
+            new = {**new, "support": old["support"]}  # sent by an app that does not know them yet
+        store["profiles"][data["authorId"]] = {**new, "date": today, "url": url, "issue": number}
         save_authors(store)
         print(f"author {data['authorId']}: page updated")
         return 0

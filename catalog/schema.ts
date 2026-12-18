@@ -137,6 +137,8 @@ export interface AuthorProfile {
   mods: number;
   bio?: string;
   links?: { label: string; url: string }[];
+  /** Their support pages as they title them: they stand for the links found on their mods' pages. */
+  support?: { platform: string; url: string }[];
   /** Their picture: their own choice, else their public Steam or LoversLab profile picture (raw/author_pictures.json). */
   picture?: string;
   /** Their banner's colour in the Exalted look (#rrggbb): their own choice, else one picked by their id. */
@@ -353,6 +355,8 @@ export interface Mod {
   /** Support links found on the mod's own pages (Patreon, Ko-fi, …); a page may also credit collaborators. */
   /** owner = the creator the link belongs to, when that is not this mod's author (credited on their page). */
   support?: { platform: string; url: string; owner?: string }[];
+  /** Who helped with it and what they did ("art", "writing"): named on its page and under Made by, with their support links (`support[].owner`). */
+  credits?: { name: string; role: string }[];
   /** The uploader's pages: LoversLab profile, Steam Workshop files. */
   authorPages?: { site: "loverslab" | "steam"; name?: string; url: string }[];
 

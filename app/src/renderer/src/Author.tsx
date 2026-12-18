@@ -1,3 +1,4 @@
+import { roleName } from './Creators'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { AuthorQuestion, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
 import { DEFAULTS, OTHER_APPS, type AuthorKeyInfo, type AuthorStatus, type AuthorWaiting } from '@shared/api'
@@ -84,17 +85,17 @@ export function CreatorLink({ name }: { name: string }) {
 const CREATOR = 'creator:'
 
 /** Where a creator is outside the app: their profile pages and support links, from all their mods in the catalog. */
-function pagesOf(mods: Mod[], names: string[]): { label: string; url: string }[] {
+function pagesOf(mods: Mod[], names: string[], /** Others' mods they only helped with: nothing there without their name is theirs. */ helped: Mod[] = []): { label: string; url: string }[] {
   const mine = new Set(names.map((n) => n.toLowerCase()))
   const out = new Map<string, string>()
   for (const m of mods) {
     for (const p of m.authorPages ?? []) {
-      if (p.name && !mine.has(p.name.toLowerCase())) continue
+      if (helped.includes(m) || (p.name && !mine.has(p.name.toLowerCase()))) continue
       out.set(p.url, p.site === 'loverslab' ? t('LoversLab profile') : t('Steam Workshop'))
     }
   }
   for (const m of mods) {
-    for (const s of m.support ?? []) if (!s.owner || mine.has(s.owner.toLowerCase())) out.set(s.url, `♥ ${s.platform}`)
+    for (const s of m.support ?? []) if (s.owner ? mine.has(s.owner.toLowerCase()) : !helped.includes(m)) out.set(s.url, `♥ ${s.platform}`)
   }
   return [...out].map(([url, label]) => ({ url, label }))
 }
@@ -165,19 +166,25 @@ function ModList({ mods, onClose }: { mods: Mod[]; onClose(): void }) {
 function CreatorPage({ name, onClose }: { name: string; onClose(): void }) {
   const data = useData()
   const mods = modsOfAuthor(data.catalog, { id: '', names: [name] })
-  const pages = pagesOf(mods, [name])
+  const helped = data.catalog.mods.filter((m) => m.credits?.some((p) => p.name.toLowerCase() === name.toLowerCase()) && !mods.includes(m))
+  const pages = pagesOf([...mods, ...helped], [name], helped)
   return (
     <div className="drawer-backdrop" onClick={onClose}>
       <aside className="drawer author-page" onClick={(e) => e.stopPropagation()}>
         <button className="drawer-close" title={t('Close (Esc)')} onClick={onClose}>{t('← Close')}</button>
         <h2>{name}</h2>
-        <p className="muted small">{tn(mods.length, '{n} mod in the catalog.', '{n} mods in the catalog.')}</p>
+        <p className="muted small">{mods.length || !helped.length ? tn(mods.length, '{n} mod in the catalog.', '{n} mods in the catalog.') : tn(helped.length, 'Helped with {n} mod in the catalog.', 'Helped with {n} mods in the catalog.')}</p>
         <div className="author-links">
-          <SubscribeButton sub={authorSubOf(data, { ...mods[0], authors: [name] }) ?? authorSub(name)} label />
+          {mods.length > 0 && <SubscribeButton sub={authorSubOf(data, { ...mods[0], authors: [name] }) ?? authorSub(name)} label />}
           {pages.map((p) => <button key={p.url} onClick={() => window.api.openExternal(p.url)}>{p.label} ↗</button>)}
         </div>
-        <h3>{t('Their mods')}</h3>
-        <ModList mods={mods} onClose={onClose} />
+        {mods.length > 0 && <><h3>{t('Their mods')}</h3><ModList mods={mods} onClose={onClose} /></>}
+        {helped.length > 0 && <>
+          <h3>{t('Helped with')}</h3>
+          <ul className="plain-list">
+            {helped.map((m) => <li key={m.id}><a onClick={() => { onClose(); data.openMod(m.id) }}>{m.name}</a> <span className="muted small">{m.credits!.filter((p) => p.name.toLowerCase() === name.toLowerCase()).map((p) => roleName(p.role)).join(', ')}</span></li>)}
+          </ul>
+        </>}
       </aside>
     </div>
   )
@@ -629,6 +636,9 @@ function ProfileBox() {
   const [picture, setPicture] = useState(page?.picture ?? '')
   const [color, setColor] = useState(page?.color ?? BANNER_COLORS[0])
   const [images, setImages] = useState<string[]>(page?.images ?? [])
+  // Their support pages: as they titled them last, else what the catalog found on their mods' pages.
+  const found = [...new Map(own.filter((m) => me.author!.names.some((n) => n.toLowerCase() === m.authors[0]?.toLowerCase())).flatMap((m) => (m.support ?? []).filter((s) => !s.owner).map((s) => [s.url.toLowerCase(), { platform: s.platform, url: s.url }] as const))).values()]
+  const [support, setSupport] = useState(page?.support ?? found)
   const [msg, setMsg] = useState('')
   const preview = { name: page?.name ?? me.author!.names[0], picture: picture || undefined, color, images }
   return (
@@ -673,9 +683,23 @@ function ProfileBox() {
           <div className="row">
             <a className="small" onClick={() => setLinks([...links, { label: '', url: '' }])}>{t('+ Link')}</a>
           </div>
+          <h4>♥ {t('Your support links')}</h4>
+          <p className="small muted">{t('Shown under ♥ Support at all your mods, in this order and with your titles. They replace what the app found on your mods’ pages.')}</p>
+          {support.map((l, i) => (
+            <div key={i} className="row">
+              <input value={l.platform} placeholder={t('Title, e.g. Buy me a coffee')} style={{ width: 200 }} maxLength={40} onChange={(e) => setSupport(support.map((x, j) => (j === i ? { ...x, platform: e.target.value } : x)))} />
+              <input value={l.url} placeholder="https://…" style={{ width: 320 }} onChange={(e) => setSupport(support.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} />
+              {i > 0 && <a title={t('Move up')} onClick={() => setSupport(support.map((x, j) => (j === i - 1 ? support[i] : j === i ? support[i - 1] : x)))}>↑</a>}
+              <a onClick={() => setSupport(support.filter((_, j) => j !== i))}>×</a>
+            </div>
+          ))}
+          <div className="row">
+            <a className="small" onClick={() => setSupport([...support, { platform: '', url: '' }])}>{t('+ Link')}</a>
+          </div>
           <div className="row">
             <button className="primary" onClick={async () => {
               const r = await window.api.authorProfile({
+                support: support.filter((l) => /^https:\/\//.test(l.url.trim())).map((l) => ({ platform: l.platform.trim() || new URL(l.url.trim()).hostname.replace(/^www\./, ''), url: l.url.trim() })),
                 bio, links: links.filter((l) => l.label.trim() && l.url.trim()),
                 ...(/^https:\/\//.test(picture.trim()) ? { picture: picture.trim() } : {}), color, ...(images.length ? { images } : {})
               })
@@ -729,7 +753,7 @@ export function UpdateDialog({ mod, text, onClose }: { mod: Mod; /** What change
   )
 }
 
-const TABS = ['About', 'Packs', 'Needs & conflicts', 'Load order', 'Warnings', 'Game settings', 'Support links'] as const
+const TABS = ['About', 'Packs', 'Needs & conflicts', 'Load order', 'Warnings', 'Game settings', 'Who helped'] as const
 
 /** Editing one of the author's mods (mocks/a3). */
 function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
@@ -859,16 +883,22 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
               })}
             </>
           )}
-          {tab === 'Support links' && (
+          {tab === 'Who helped' && (
             <>
-              {form.support.map((s, i) => (
-                <div key={i} className="row">
-                  <input value={s.platform} placeholder="Patreon" style={{ width: 120 }} onChange={(e) => upd({ support: form.support.map((x, j) => (j === i ? { ...x, platform: e.target.value } : x)) })} />
-                  <input value={s.url} placeholder="https://…" style={{ width: 360 }} onChange={(e) => upd({ support: form.support.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)) })} />
-                  <a onClick={() => upd({ support: form.support.filter((_, j) => j !== i) })}>{t('Remove')}</a>
-                </div>
-              ))}
-              <a className="small" onClick={() => upd({ support: [...form.support, { platform: '', url: '' }] })}>{t('+ Link')}</a>
+              <p className="small muted">{t('Who made the pictures, wrote the texts or helped in another way. They are named on the mod’s page and under Made by, with their own support link.')}</p>
+              {form.credits.map((p, i) => {
+                const put = (x: Partial<ModForm['credits'][number]>) => upd({ credits: form.credits.map((y, j) => (j === i ? { ...y, ...x } : y)) })
+                return (
+                  <div key={i} className="row">
+                    <input value={p.name} placeholder={t('Name')} style={{ width: 160 }} onChange={(e) => put({ name: e.target.value })} />
+                    <input value={p.role} placeholder={t('What they did, e.g. Art')} style={{ width: 180 }} onChange={(e) => put({ role: e.target.value })} />
+                    <input value={p.url ?? ''} placeholder={t('Their support page (optional), https://…')} style={{ width: 300 }} onChange={(e) => put({ url: e.target.value || undefined })} />
+                    <a onClick={() => upd({ credits: form.credits.filter((_, j) => j !== i) })}>{t('Remove')}</a>
+                  </div>
+                )
+              })}
+              <a className="small" onClick={() => upd({ credits: [...form.credits, { name: '', role: '' }] })}>{t('+ Person')}</a>
+              <p className="small muted">{t('Your own support links are on your page (Your mods → Edit your page) and count for all your mods.')}</p>
             </>
           )}
           <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
