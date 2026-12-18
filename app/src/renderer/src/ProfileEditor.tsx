@@ -19,7 +19,7 @@ import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownN
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
 import { findMods, matchedPack, matchScore } from '@shared/findmod'
-import { MadeBy, worksOf } from './Creators'
+import { MadeBy, MakersLine, worksOf } from './Creators'
 import { PlaysetChanged } from './Author'
 import { lastMajorUpdate, olderThanGame } from '@shared/health'
 import { buildReport, errorSignature, type LaunchSnapshot } from '@shared/report'
@@ -674,6 +674,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     [data.scan, data.index, order, launch]
   )
   // Mods from before game 9.0 the game stops on (main/repair.ts): ▶ Play asks, the load order shows and repairs them.
+  // Who made what is in the list (the header's line and "Made by").
+  const makers = useMemo(() => worksOf(data, order.map((o) => parseTargetKey(o.key))), [data, order])
   const keyOfLoaded = useMemo(() => new Map(order.flatMap((o) => o.paths.map((p) => [p, o.key] as const))), [order])
   const oldHere = useMemo(
     () => oldMods(launch.packs, (p) => keyOfLoaded.get(p.path), (k) => order.find((o) => o.key === k)?.name ?? nameOf(data.catalog, data.index, k)),
@@ -892,6 +894,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             {active.extras.length > 0 && !locked && !loose && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
             {offCount > 0 && <span>{tn(offCount, '{n} switched off', '{n} switched off')}</span>}
           </div>
+          {view !== 'credits' && <MakersLine preset={preset} works={makers} onOpen={() => goTo('credits')} />}
         </div>
         <div className="ps-actions">
           {!profile.friend && <button className={`btn${profile.hosting ? ' on' : ''}`} disabled={!order.length && !profile.hosting} title={tr('Give friends a code: they get exactly this playset, and your changes reach them')} onClick={() => setHostOpen(true)}>⚔ {tr('Play with friends')}</button>}
@@ -1054,7 +1057,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         </section>
       )}
 
-      {view === 'credits' && <MadeBy preset={preset} works={worksOf(data, order.map((o) => parseTargetKey(o.key)))} />}
+      {view === 'credits' && <MadeBy preset={preset} works={makers} />}
 
       {view === 'order' && (
         <section>

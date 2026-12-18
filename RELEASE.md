@@ -25,6 +25,19 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.0.1
+
+**WH3 Lewd Mod Manager 1.0.1 – fewer crashes from mod scripts. 18+ only.**
+
+- *Protection from a game bug*: since game 9.0 one form of text search in mod scripts breaks the game's script memory, and the
+  game crashes some time later. Several mods use it. When one is in your playset, the app loads a small script that
+  prevents this, for any mod, known to the catalog or not. Settings → Game turns it off. Playing with friends? Everyone
+  should have this version.
+- *Made by* in a playset's header: who made your mods and how many of them take donations. One click takes you to their
+  support links.
+- *Tips for the app*: it asks only after a game that ran well, at most every three months (or when a mod it repaired runs
+  again), with "Don't ask again" – and never if you already supported it.
+
 ## Notes for 1.0.0
 
 **WH3 Lewd Mod Manager 1.0 – out of beta, community playsets up front. 18+ only.**

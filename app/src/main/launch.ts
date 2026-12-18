@@ -7,12 +7,15 @@ import { buildModList, MOD_LIST_FILE } from '@shared/launch'
 import { wineDrivePath } from '@shared/proton'
 import { WH3_APP_ID } from './game'
 import { protonFor } from './proton'
+import { withGuard } from './guard'
 import { withRepairs } from './repair'
 
 export interface LaunchResult {
   ok: boolean
   message: string
   modListPath?: string
+  /** The packs the app loaded a repair for (main/repair.ts). */
+  repaired?: string[]
 }
 
 /** One line per start in userData/launch.log (what was run, and on Linux with which Proton), for players' questions. */
@@ -23,18 +26,24 @@ async function logLaunch(text: string): Promise<void> {
 /**
  * Writes the mod list for `packPaths` (load order, highest priority first) into the game folder and
  * starts the game with it. Only packs found by the given scan are used. On Linux the game runs through Proton, started
- * the way Steam starts it (`protonPath`: the player's own choice of Proton, else Steam's).
+ * the way Steam starts it (`protonPath`: the player's own choice of Proton, else Steam's). `guard`: the script in front of the
+ * game's broken string.find (guard.ts) when the list needs it.
  */
-export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, onExit?: (ranMs: number, code: number | null) => void): Promise<LaunchResult> {
+export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, guard = true, onExit?: (ranMs: number, code: number | null) => void): Promise<LaunchResult> {
   if (!scan.gamePath) return { ok: false, message: 'The game folder was not found. Choose it in Settings.' }
   const byPath = new Map(scan.packs.map((p) => [p.path, p]))
   let packs = packPaths.map((p) => byPath.get(p)).filter((p) => !!p)
   const mods = packs.length
+  const repairedPacks = packs.filter((p) => p.repaired).map((p) => p.path)
   try {
     packs = await withRepairs(packs, scan.gamePath) // mods from before 9.0 the player had repaired
   } catch (e) {
     return { ok: false, message: `A repair could not be written: ${(e as Error).message}` }
   }
+  const repaired = packs.length - mods
+  // Without the guard the list still starts as it always did, so a failure here is only noted.
+  if (guard) packs = await withGuard(packs, scan.gamePath).catch(async (e) => { await logLaunch(`script guard: ${(e as Error).message}`); return packs })
+  const guarded = packs.length > mods + repaired
   const linux = process.platform !== 'win32'
   const modListPath = join(scan.gamePath, MOD_LIST_FILE)
   try {
@@ -64,7 +73,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     if (process.env.APPDIR && env.LD_LIBRARY_PATH?.includes(process.env.APPDIR)) delete env.LD_LIBRARY_PATH
     via = ` with ${p.proton}`
   }
-  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${mods} mods${packs.length > mods ? `, ${packs.length - mods} repaired` : ''})`)
+  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${mods} mods${repaired ? `, ${repaired} repaired` : ''}${guarded ? ', script guard' : ''})`)
   const child = spawn(command, commandArgs, { cwd: scan.gamePath, detached: true, stdio: 'ignore', env })
   const started = await new Promise<string | null>((resolve) => {
     child.once('error', (e) => resolve(e.message))
@@ -82,5 +91,5 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     onExit?.(Date.now() - t0, code)
   })
   child.unref()
-  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath }
+  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, repaired: repairedPacks }
 }

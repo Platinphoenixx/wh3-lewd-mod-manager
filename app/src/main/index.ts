@@ -14,7 +14,7 @@ import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
 import type { Contribution, NewsSeen, SharedRecord, UserRule } from '@shared/community'
 import type { Profile } from '@shared/profile'
-import type { LaunchSnapshot } from '@shared/report'
+import { repairedNames, type LaunchSnapshot } from '@shared/report'
 import type { SharedSetup } from '@shared/setups'
 import { catalogCheckDue, loadCatalog } from './catalog'
 import { initialWindow, keepWindowState, MIN } from './windowState'
@@ -256,10 +256,11 @@ ipcMain.handle('steam:redownload', (e, ids: string[]) => subscribeWorkshop(ids.f
 // The snapshot of what was started is kept for problem reports; the renderer hears when the game closes.
 ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot) => {
   const startedAt = Date.now()
-  const r = await launchGame(await currentScan(), paths, (await getSettings()).protonPath, (ranMs, code) => {
+  const settings = await getSettings()
+  const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
     void dbStopSince(startedAt).then((dbStop) => !e.sender.isDestroyed() && e.sender.send('game:exited', { startedAt, ranMs, code, dbStop }))
   })
-  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt })
+  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, repaired: repairedNames(snapshot, r.repaired ?? []) })
   return r
 })
 // The game's report when it stopped while loading its database – only one written since the app started it.

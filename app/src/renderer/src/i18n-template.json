@@ -148,6 +148,9 @@
   "{guides} guides and templates, {shared} shared by players. You can change only your own mods in them: their files, take them out or add a note.": [
    "Author.tsx"
   ],
+  "{h} h {n} min": [
+   "App.tsx"
+  ],
   "{hi} loads below {lo}": [
    "shared/check.ts"
   ],
@@ -214,6 +217,9 @@
   ],
   "{mod} replaces it, and both are in the list.": [
    "shared/check.ts"
+  ],
+  "{mod} runs again": [
+   "App.tsx"
   ],
   "{mod} runs against “{setup}”": [
    "shared/check.ts"
@@ -438,6 +444,9 @@
   ],
   "{n} LoversLab downloads": [
    "shared/suggest.ts"
+  ],
+  "{n} min": [
+   "App.tsx"
   ],
   "{n} minute ago": [
    "Friends.tsx"
@@ -758,6 +767,9 @@
   "{n} removed": [
    "Versions.tsx"
   ],
+  "{n} repaired mods run again": [
+   "App.tsx"
+  ],
   "{n} rite was removed": [
    "Versions.tsx"
   ],
@@ -802,6 +814,12 @@
   ],
   "{n} tables": [
    "Versions.tsx"
+  ],
+  "{n} take donations": [
+   "Creators.tsx"
+  ],
+  "{n} takes donations": [
+   "Creators.tsx"
   ],
   "{n} technologies were removed": [
    "Versions.tsx"
@@ -2197,6 +2215,9 @@
   "Does not work with any setup": [
    "shared/playwith.ts"
   ],
+  "Don’t ask again": [
+   "App.tsx"
+  ],
   "done": [
    "ProfileEditor.tsx"
   ],
@@ -3044,7 +3065,10 @@
   "If one copy still differs, the game's lobby may not let you in together.": [
    "Friends.tsx"
   ],
-  "If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current. You see this only once.": [
+  "If that was worth something to you, a tip on Ko-fi keeps the repairs coming.": [
+   "App.tsx"
+  ],
+  "If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current.": [
    "App.tsx"
   ],
   "If yours runs, you may have a fix; sharing it helps everyone.": [
@@ -3104,6 +3128,9 @@
   ],
   "In community lists for the same character that do not clash with yours. Mods a setup for it warns against are never offered.": [
    "shared/suggest.ts"
+  ],
+  "In multiplayer, everyone should have the same setting.": [
+   "SettingsView.tsx"
   ],
   "In the catalog": [
    "ProfileEditor.tsx"
@@ -3711,6 +3738,12 @@
    "Creators.tsx",
    "ProfileEditor.tsx"
   ],
+  "Made by {names}": [
+   "Creators.tsx"
+  ],
+  "Made by {names} and {n} more": [
+   "Creators.tsx"
+  ],
   "Made for these mods": [
    "AddMods.tsx"
   ],
@@ -4315,9 +4348,6 @@
   ],
   "No text for {choice}": [
    "Modding.tsx"
-  ],
-  "No thanks": [
-   "App.tsx"
   ],
   "no title": [
    "Modding.tsx"
@@ -5200,6 +5230,9 @@
   "playsets, {n} shared by players": [
    "Stats.tsx"
   ],
+  "Prevent these crashes": [
+   "SettingsView.tsx"
+  ],
   "Preview": [
    "EventEditor.tsx"
   ],
@@ -5225,6 +5258,9 @@
   ],
   "Progressions": [
    "Stats.tsx"
+  ],
+  "Protection from a game bug": [
+   "SettingsView.tsx"
   ],
   "Public at {url}": [
    "ContributeDialog.tsx"
@@ -5670,6 +5706,9 @@
   "See the mod": [
    "App.tsx"
   ],
+  "See who made these mods and support them": [
+   "Creators.tsx"
+  ],
   "See your collections": [
    "App.tsx"
   ],
@@ -5949,6 +5988,9 @@
   "Since": [
    "Author.tsx"
   ],
+  "Since 9.0 one form of text search in mod scripts makes the game crash some time later. When a mod in your playset uses it, the app loads a small script that prevents this.": [
+   "SettingsView.tsx"
+  ],
   "Skills": [
    "Versions.tsx"
   ],
@@ -6204,6 +6246,9 @@
   ],
   "Supporter codes": [
    "Author.tsx"
+  ],
+  "Supporters also get the Astrolabe look.": [
+   "App.tsx"
   ],
   "Swap": [
    "Versions.tsx"
@@ -7408,6 +7453,12 @@
   ],
   "You pick one look per character on the way": [
    "shared/setups.ts"
+  ],
+  "You played {time} without a crash, with the mod this app repaired for game 9.0.": [
+   "App.tsx"
+  ],
+  "You played {time} without a crash, with the mods this app repaired for game 9.0.": [
+   "App.tsx"
   ],
   "You recommend it – click to take it back": [
    "Scene.tsx"

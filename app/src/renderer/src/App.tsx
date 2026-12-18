@@ -30,6 +30,7 @@ import { BugDialog } from './BugDialog'
 import { noteError, OPEN_BUG_EVENT, reportBug } from './bugs'
 import { markFor } from '@shared/dbstop'
 import { repairedName } from '@shared/repair'
+import { supportAsked, supportDue, type SupportAsk, type SupportState } from '@shared/support'
 import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
@@ -39,15 +40,24 @@ import { TitleBar } from './TitleBar'
 import { gapsFrom, playedFrom, PLAYED_MS, statsOn } from '@shared/stats'
 
 const STATS_TOLD = 'statsTold'
+/** The day a version before 1.0.1 asked, promising "only once"; since then SUPPORT_STATE keeps it. */
 const SUPPORT_ASKED = 'supportAsked'
+const SUPPORT_STATE = 'supportState'
+const readSupport = (): SupportState => { try { return (JSON.parse(localStorage.getItem(SUPPORT_STATE) ?? '{}') as SupportState | null) ?? {} } catch { return {} } }
+const playedFor = (ms: number): string => {
+  const min = Math.round(ms / 60000)
+  return min < 60 ? t('{n} min', { n: min }) : t('{h} h {n} min', { h: Math.floor(min / 60), n: min % 60 })
+}
 
-/** The one-time support bubble under "♥ Support this app" (mocks/d1_donate_bubble.png). */
-function SupportBubble({ onClose }: { onClose(): void }) {
-  const [at, setAt] = useState<{ bottom: number; right: number } | null>(null)
+/** The request for a tip over "♥ Support" in the menu (shared/support.ts says when; mocks/dn2_after_game.png). */
+function SupportBubble({ ask, ranMs, onClose }: { ask: SupportAsk; ranMs: number; onClose(never?: boolean): void }) {
+  const [at, setAt] = useState<{ bottom: number; right: number; arrow: number } | null>(null)
   useLayoutEffect(() => {
     const place = () => {
       const r = document.querySelector('.menu .support')?.getBoundingClientRect()
-      setAt(r ? { bottom: window.innerHeight - r.top + 12, right: Math.max(8, window.innerWidth - r.right - 40) } : { bottom: 72, right: 16 })
+      const right = r ? Math.max(8, window.innerWidth - r.right - 40) : 16
+      // The arrow points at the middle of the button.
+      setAt({ bottom: r ? window.innerHeight - r.top + 12 : 72, right, arrow: r ? window.innerWidth - right - (r.left + r.right) / 2 - 6 : 28 })
     }
     place()
     window.addEventListener('resize', place)
@@ -56,12 +66,19 @@ function SupportBubble({ onClose }: { onClose(): void }) {
   if (!at) return null
   return (
     <div className="support-bubble" role="dialog" aria-label={t('Support this app')} style={{ bottom: at.bottom, right: at.right }}>
-      <div className="support-bubble-arrow" />
-      <b>{t('Glad your game ran well!')}</b>
-      <p className="small">{t('If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current. You see this only once.')}</p>
+      <div className="support-bubble-arrow" style={{ right: at.arrow }} />
+      <b>{ask.kind === 'ran' ? t('Glad your game ran well!') : ask.mods.length === 1 ? t('{mod} runs again', { mod: ask.mods[0] }) : t('{n} repaired mods run again', { n: ask.mods.length })}</b>
+      <p className="small">
+        {ask.kind === 'ran' ? t('If the app saved you hours of building a mod list, a small tip on Ko-fi helps keep the catalog current.')
+          : ask.mods.length === 1 ? t('You played {time} without a crash, with the mod this app repaired for game 9.0.', { time: playedFor(ranMs) })
+            : t('You played {time} without a crash, with the mods this app repaired for game 9.0.', { time: playedFor(ranMs) })}
+      </p>
+      <p className="small">{ask.kind === 'repaired' && <>{t('If that was worth something to you, a tip on Ko-fi keeps the repairs coming.')} </>}{t('Supporters also get the Astrolabe look.')}</p>
       <div className="support-bubble-actions">
-        <button className="primary" onClick={() => { void window.api.openExternal(SUPPORT_URL); onClose() }}>♥ {t('Support on Ko-fi')}</button>
-        <button onClick={onClose}>{t('No thanks')}</button>
+        <button className="primary" onClick={() => { void window.api.openExternal(SUPPORT_URL); onClose(true) }}>♥ {t('Support on Ko-fi')}</button>
+        <button className="link" onClick={() => onClose()}>{t('Not now')}</button>
+        <span className="spacer" />
+        <button className="link" onClick={() => onClose(true)}>{t('Don’t ask again')}</button>
       </div>
     </div>
   )
@@ -152,8 +169,8 @@ export function App() {
   const [contributing, setContributing] = useState<ContributeRequest | null>(null)
   const [blurImages, setBlurImages] = useState(() => localStorage.getItem('blurImages') === '1')
   const { notices, notify, dismiss } = useNotices()
-  // "If the app saved you time …": shown once per player, after a clean game session (see the game-exit handler below).
-  const [supportAsk, setSupportAsk] = useState(false)
+  // The request for a tip, after a clean game session (see the game-exit handler below).
+  const [supportAsk, setSupportAsk] = useState<{ ask: SupportAsk; ranMs: number } | null>(null)
   const [bugOpen, setBugOpen] = useState(false)
   useEffect(() => {
     const open = () => setBugOpen(true)
@@ -162,12 +179,13 @@ export function App() {
   }, [])
   // The new look is offered once (look.tsx, mocks/g6_look_popup.png).
   const [offerLook, setOfferLook] = useState(() => !lookOffered())
-  const askSupportOnce = useCallback(() => {
-    try {
-      if (localStorage.getItem(SUPPORT_ASKED)) return
-      localStorage.setItem(SUPPORT_ASKED, new Date().toISOString().slice(0, 10))
-    } catch { return } // without storage it could come again and again: better not at all
-    setSupportAsk(true)
+  const supporterRef = useRef<boolean | null>(null)
+  const askSupport = useCallback((ranMs: number, repaired: string[]) => {
+    const state = readSupport()
+    const ask = supportDue(Date.now(), state, supporterRef.current, repaired, !!localStorage.getItem(SUPPORT_ASKED))
+    if (!ask) return
+    try { localStorage.setItem(SUPPORT_STATE, JSON.stringify(supportAsked(Date.now(), state, ask))) } catch { return } // without storage it could come again and again: better not at all
+    setSupportAsk({ ask, ranMs })
   }, [])
   const [tabCounts, setTabCounts] = useState<Partial<Record<Tab, { n: number; error?: boolean; title: string }>>>({})
   const setTabCount = useCallback<AppData['setTabCount']>((tb, c) => setTabCounts((m) => {
@@ -195,6 +213,7 @@ export function App() {
   // The supporter look: unlocked by a code (Settings → Look → Redeem a code), checked at start and every six hours. When
   // the code moved to another PC, the look goes back to the default here and says why.
   const [supporter, setSupporter] = useState<boolean | null>(null)
+  supporterRef.current = supporter
   const refreshSupporter = useCallback(() => {
     window.api.supporterStatus().then((s) => {
       setSupporter(s.active)
@@ -450,11 +469,11 @@ export function App() {
   useEffect(() => window.api.onGameExited(async ({ startedAt, ranMs, code }) => {
     if (ranMs < 20 * 60 * 1000) return
     // A clean session: the game quit normally (exit code 0), got far enough to write its log, and no mod failed in it. Only
-    // then the one-time support bubble may come – after "It worked" when the question is asked, else right away.
+    // then the request for a tip may come – after "It worked" when the question is asked, else right away.
     const s = await window.api.scriptReport().catch(() => null)
     const clean = code === 0 && !!s?.written && s.written >= startedAt && !realFailures(s.failed).length
-    const thanks = () => { if (clean) askSupportOnce() }
     const snap = await window.api.lastLaunch().catch(() => null)
+    const thanks = () => { if (clean) askSupport(ranMs, snap?.repaired ?? []) }
     if (!snap?.template?.id || snap.template.id === EMPTY_ID) return thanks() // a list of their own: nobody else plays it
     const asked = `asked:${snap.profile.id}:${new Date().toISOString().slice(0, 10)}`
     try {
@@ -485,7 +504,7 @@ export function App() {
         { label: t('Not now'), run: () => {} }
       ]
     })
-  }), [notify, askSupportOnce])
+  }), [notify, askSupport])
 
   const saveRules = useCallback((next: UserRule[]) => {
     setRules(next)
@@ -674,7 +693,10 @@ export function App() {
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
         {bugOpen && <BugDialog onClose={() => setBugOpen(false)} />}
         <LookCorner />
-        {supportAsk && <SupportBubble onClose={() => setSupportAsk(false)} />}
+        {supportAsk && <SupportBubble {...supportAsk} onClose={(never) => {
+          if (never) try { localStorage.setItem(SUPPORT_STATE, JSON.stringify({ ...readSupport(), done: true })) } catch { /* asked again in a while */ }
+          setSupportAsk(null)
+        }} />}
         {offerLook && <LookOffer onClose={() => setOfferLook(false)} />}
         <NoticeStack notices={notices} dismiss={dismiss} />
       </div>

@@ -34,6 +34,8 @@ export interface LaunchSnapshot {
   entries: LaunchEntry[]
   /** Template mods the player switched off. */
   removed: string[]
+  /** Names of the mods the app repaired for this start; main fills it in (the window may not know yet: "Repair and play"). */
+  repaired?: string[]
 }
 
 /** Base entries whose order differs from the template: everything outside the longest run that kept it. */
@@ -191,3 +193,7 @@ export function countErrors(lines: string[]): { line: string; count: number }[] 
   for (const l of lines) m.set(l, (m.get(l) ?? 0) + 1)
   return [...m].map(([line, count]) => ({ line, count }))
 }
+
+/** The names of the started mods one of whose packs the app repaired. */
+export const repairedNames = (s: LaunchSnapshot, paths: string[]): string[] =>
+  s.entries.filter((e) => e.paths.some((p) => paths.includes(p))).map((e) => e.name)

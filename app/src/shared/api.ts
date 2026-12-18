@@ -118,6 +118,8 @@ export interface Settings {
   stats?: boolean
   /** The Modding tab (events of a mod, versions compared): there unless false. */
   modding?: boolean
+  /** A script in front of the game's broken text search, for playsets whose mods need it (main/guard.ts): on unless false. */
+  scriptGuard?: boolean
 }
 
 /** The day's anonymous statistics (relay /ping; shared/stats.ts, main/stats.ts). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anonymize, buildReport, countErrors, errorSignature, groupFailures, movedEntries, type LaunchEntry, type LaunchSnapshot, type ReportInput } from './report'
+import { anonymize, buildReport, countErrors, errorSignature, groupFailures, movedEntries, repairedNames, type LaunchEntry, type LaunchSnapshot, type ReportInput } from './report'
 
 const entry = (key: string, extra: Partial<LaunchEntry> = {}): LaunchEntry => ({ key, name: key, origin: 'base', paths: [], ...extra })
 
@@ -80,4 +80,11 @@ describe('problem reports', () => {
     expect(md).not.toContain('Full load order')
     expect(buildReport({ ...input, snapshot: null })).toContain('Load order: unknown')
   })
+})
+
+it('names the mods a repair was loaded for', () => {
+  const entry = (name: string, ...paths: string[]) => ({ key: name, name, origin: 'base', paths }) as LaunchEntry
+  const s = { entries: [entry('Formations 3', 'a.pack', 'b.pack'), entry('Other', 'c.pack')] } as LaunchSnapshot
+  expect(repairedNames(s, ['b.pack'])).toEqual(['Formations 3'])
+  expect(repairedNames(s, [])).toEqual([])
 })

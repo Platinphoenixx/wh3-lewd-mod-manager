@@ -89,6 +89,14 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         </button>{' '}
         {settings.gamePath && <button onClick={() => save({ ...settings, gamePath: undefined })}>{t('Use auto-detection')}</button>}
       </section>
+      <section>
+        <h2>{t('Protection from a game bug')}</h2>
+        <p className="small muted">{t('Since 9.0 one form of text search in mod scripts makes the game crash some time later. When a mod in your playset uses it, the app loads a small script that prevents this.')}</p>
+        <label className="toggle">
+          <input type="checkbox" checked={settings.scriptGuard !== false} onChange={(e) => void save({ ...settings, scriptGuard: e.target.checked })} /> {t('Prevent these crashes')}
+        </label>
+        <p className="small muted">{t('In multiplayer, everyone should have the same setting.')}</p>
+      </section>
       {proton && (
         <section>
           <h2>Proton</h2>
@@ -164,7 +172,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         {at === 'catalog' && <>
       <section>
         <h2>{t('App updates')}</h2>
-        <label className="check">
+        <label className="toggle">
           <input type="checkbox" checked={settings.autoUpdate !== false} onChange={(e) => void save({ ...settings, autoUpdate: e.target.checked })} />
           {t('Install new versions automatically')}
         </label>
@@ -206,7 +214,7 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         {at === 'modding' && (
           <section>
             <h2>{t('Modding')}</h2>
-            <label className="check">
+            <label className="toggle">
               <input type="checkbox" checked={modding} onChange={(e) => void save({ ...settings, modding: e.target.checked })} />
               {t('Show the Modding tab')}
             </label>

@@ -155,9 +155,14 @@ community contributions. App UI and catalog texts are English.
     field (`ProfileName`), not per key. The Profiles tab opens the profile the player had open last (localStorage `lastProfile`)
     and sorts the own profiles by last use (default, "used today"), name or the player's dragged order (`src/shared/profileSort.ts`,
     tested; localStorage `profileSort`, `profileUsed`, `profileOrder`; mocks/h1_find_and_sort.png).
-  - Support bubble (`SupportBubble` in `App.tsx`, mocks/d1_donate_bubble.png): once per player (localStorage `supportAsked`, set when
-    shown), after a clean session of a game the app started – 20+ minutes, exit code 0 (`launch.ts` passes it with `game:exited`),
-    the script log written during it and no real script failure; after "It worked" when "Did it work?" is asked for that game.
+  - Support bubble (`SupportBubble` in `App.tsx`, `src/shared/support.ts` tested; mocks/d1, dn2): after a clean session of a game the app
+    started – 20+ minutes, exit code 0 (`launch.ts` passes it with `game:exited`), the script log written during it and no real script
+    failure; after "It worked" when "Did it work?" is asked for that game. With a mod the app had repaired (`LaunchSnapshot.repaired`, filled in by main)
+    at most every 30 days and once per mod, else at most every 90 days; never for someone who unlocked Astrolabe, never again after
+    "Don't ask again" or a click on Ko-fi (localStorage `supportState`). Players a version before 1.0.1 asked (`supportAsked`, "You see this
+    only once") are only asked after a repair.
+  - Makers in a playset's header (`MakersLine` in `Creators.tsx`, mocks/dn1): who made its mods and how many take donations, a click opens
+    Made by, where those with support links follow the makers of the main mods. Nobody takes donations: no line.
   - Community, the scene's showcase (0.6, `renderer/src/CommunityView.tsx`, `renderer/src/Scene.tsx`, `src/shared/feed.ts` tested,
     `curator/scene.py`; mocks/cn1–cn3, mocks/community-konzept.md): full width, tabs For you · Featured · New · Updated ·
     Favourites · Full Playsets · Collections · Your contributions · Statistics (played most, the catalog, the community, players per day and new mods
@@ -210,6 +215,13 @@ community contributions. App UI and catalog texts are English.
     a friend's locked playset repairs without asking); a stop on a repaired pack (`DbStopMark.repaired`) marks it failed, so the repair
     is not offered again. `Mod.repair` (the launch test says it helps) lets Play with a mod and "Add to playset" offer the mod;
     suggestions and Play's sizes still leave it out.
+  - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
+    gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time
+    later. Each start reads the scripts of the list's packs (once per file, userData/script-guard.json); when one holds such a call, a
+    small pack of the app's (`wh3lmm_repairs/!!!!wh3lmm_script_guard.pack`, `script/_lib/mod/`, loaded first in menu, campaign and
+    battle) stands in front of the function. It does nothing once the game finds patterns again. The same bytes on every PC, so friends
+    who play one list have the same files. Searches with a pattern, which also find nothing since 9.0, stay as they are: code that never
+    ran would wake up. Checked in the game 2026-12-18: main menu, a campaign, a battle. Settings → Game turns it off (`Settings.scriptGuard` false). After a game update: wh3-dev-tools/campaign_test/lab.py.
   - Database stops (`src/shared/dbstop.ts`, tested; mocks/e1_crash_card.png, e2_crash_list.png): when a game the app started stops
     while loading its database, the game writes `crash_report/bad_mods_report.txt` (pack, table, entry); main reads it with
     `game:exited` when it was written during this start (`WH3LMM_CRASH_DIR` for tests). App.tsx names the profile's mod that

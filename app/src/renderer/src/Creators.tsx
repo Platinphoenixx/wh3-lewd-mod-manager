@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ExternalMod, Mod, ModTarget, Preset } from '@catalog/schema'
 import { useData, type AppData } from './data'
 import { CreatorLink, ExaltedMark } from './Author'
@@ -125,16 +125,38 @@ function CreatorName({ c }: { c: Creator }) {
   return <><CreatorLink name={c.name} /> <ExaltedMark name={c.name} /></>
 }
 
-/** Made by: one line per creator with their mods and what those do. */
-export function MadeBy({ works, preset, title }: { works: Work[]; preset: Preset; title?: string }) {
-  const data = useData()
-  const [all, setAll] = useState(false)
+/** Everyone behind a list, with their support links: the makers of its main mods first, then those who take donations. */
+function makersOf(data: AppData, works: Work[], preset: Preset): Creator[] {
   const mainIds = new Set(preset.entries.flatMap((e) => (e.target && 'mod' in e.target ? [e.target.mod] : [])))
   // A creator's support links may be on a mod of theirs that is not in this list: they count too.
   const creators = creatorsOf(works, mainIds).map((c) => {
     const more = creatorOfMod(data, { ...(c.works.find((w) => w.isMod) as Mod | undefined ?? ({ authors: [c.name] } as Mod)), authors: [c.name] })?.support ?? []
     return { ...c, support: [...c.support, ...more.filter((s) => !c.support.some((x) => x.url.toLowerCase() === s.url.toLowerCase()))] }
   })
+  return creators.sort((a, b) => Number(b.lead) - Number(a.lead) || (a.lead ? 0 : Number(!!b.support.length) - Number(!!a.support.length)))
+}
+
+/** In a playset's header: who made its mods and how many of them take donations; a click opens "Made by" (mocks/dn1_playset.png). */
+export function MakersLine({ works, preset, onOpen }: { works: Work[]; preset: Preset; onOpen(): void }) {
+  const data = useData()
+  const makers = useMemo(() => makersOf(data, works, preset), [data, works, preset])
+  const take = makers.filter((c) => c.support.length).length
+  if (!take) return null
+  const names = makers.slice(0, 3).map((c) => c.name).join(', ')
+  return (
+    <button className="ps-makers" title={t('See who made these mods and support them')} onClick={onOpen}>
+      <span className="heart">♥</span>
+      <span className="who">{makers.length > 3 ? t('Made by {names} and {n} more', { names, n: makers.length - 3 }) : t('Made by {names}', { names })}</span>
+      <span className="go">{tn(take, '{n} takes donations', '{n} take donations')} ›</span>
+    </button>
+  )
+}
+
+/** Made by: one line per creator with their mods and what those do. */
+export function MadeBy({ works, preset, title }: { works: Work[]; preset: Preset; title?: string }) {
+  const data = useData()
+  const [all, setAll] = useState(false)
+  const creators = makersOf(data, works, preset)
   if (!creators.length) return null
   const shown = all ? creators : creators.slice(0, 12)
   return (
