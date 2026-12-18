@@ -90,10 +90,10 @@ export function Versions({ pack, picked }: { pack: string | null; /** Packs open
   )
 }
 
-const size = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
+export const size = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : n >= 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`)
 
 /** Packs of the same name first, then the modder's own files, the data folder, the Workshop; or any file. */
-function Chooser({ side, other, picked, onPick, onClose }: { side: Side; other?: string; picked: EventPack[]; onPick(path: string): void; onClose(): void }) {
+export function Chooser({ side, title: heading, other, picked, onPick, onClose }: { side: Side; title?: string; other?: string; picked: EventPack[]; onPick(path: string): void; onClose(): void }) {
   const data = useData()
   useEscape(onClose)
   const [q, setQ] = useState('')
@@ -111,7 +111,7 @@ function Chooser({ side, other, picked, onPick, onClose }: { side: Side; other?:
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal mdg-choose" onClick={(e) => e.stopPropagation()}>
         <button className="close" title={t('Close (Esc)')} onClick={onClose}>×</button>
-        <h2>{side === 'old' ? t('The version before') : t('The version now')}</h2>
+        <h2>{heading ?? (side === 'old' ? t('The version before') : t('The version now'))}</h2>
         <div className="row"><input autoFocus placeholder={t('Name or file…')} value={q} onChange={(e) => setQ(e.target.value)} />
           <button className="primary" onClick={() => void window.api.pickPack().then((p) => p && onPick(p))}>{t('Open a file…')}</button></div>
         <div className="list">
@@ -157,7 +157,7 @@ function Section({ title, sub, children }: { title: string; sub: string; childre
   return <section className="df"><h3>{title} <small>{sub}</small></h3>{children}</section>
 }
 
-function Changes({ d }: { d: PackDiff }) {
+export function Changes({ d }: { d: PackDiff }) {
   const [allEvents, setAllEvents] = useState(false)
   const renamed = d.events.changed.filter((e) => e.parts.length === 1 && e.parts[0] === 'title')
   // Events of which the same thing changed stand in one line ("picture: …"); with a new title each has its own.

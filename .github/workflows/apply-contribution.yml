@@ -8,6 +8,10 @@
 # is applied as soon as it is opened; closing it as not planned undoes it. An open "author-key" issue the repository's owner
 # opened holds an author's key (as a hash): it stays open while the key is valid, closing it revokes the key.
 #
+# Community fixes (label "recipe", curator/recipes.py): an accepted one is offered in the apps as long as its issue is open, so this run does
+# not close it; closing it, for whatever reason, takes the fix out. The relay sets "accepted" itself when a fix changes only tables and
+# texts or comes with a mod author's key.
+#
 # Every run applies ALL open issues labelled "accepted", not only the one that started it: GitHub keeps just one
 # waiting run per concurrency group and cancels the others, so several issues accepted at once would otherwise be
 # lost. Each run starts from the newest main (an issues event checks out the commit of the moment the label was set)
@@ -33,7 +37,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.action == 'labeled' && (github.event.label.name == 'accepted' || github.event.label.name == 'new-mod' || github.event.label.name == 'feedback')) ||
       (github.event.action == 'opened' && (contains(github.event.issue.labels.*.name, 'author') || contains(github.event.issue.labels.*.name, 'author-key'))) ||
-      (github.event.action == 'closed' && contains(github.event.issue.labels.*.name, 'author-key')) ||
+      (github.event.action == 'closed' && (contains(github.event.issue.labels.*.name, 'author-key') || contains(github.event.issue.labels.*.name, 'recipe'))) ||
       (github.event.action == 'closed' && github.event.issue.state_reason == 'not_planned' && (contains(github.event.issue.labels.*.name, 'setup') || contains(github.event.issue.labels.*.name, 'hint') || contains(github.event.issue.labels.*.name, 'author')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -76,8 +80,10 @@ jobs:
                 --jq '.[] | select(.stateReason == "NOT_PLANNED") | .number'
             done
             gh issue list --repo "$GITHUB_REPOSITORY" --label author-key --state closed --limit 200 --json number --jq '.[].number'
+            gh issue list --repo "$GITHUB_REPOSITORY" --label recipe --state closed --limit 200 --json number --jq '.[].number'
           } | sort -un > "$RUNNER_TEMP/rejected.txt"
-          gh issue list --repo "$GITHUB_REPOSITORY" --label accepted --state open --limit 100 --json number --jq '.[].number' > "$RUNNER_TEMP/listed.txt"
+          gh issue list --repo "$GITHUB_REPOSITORY" --label accepted --state open --limit 500 --json number --jq '.[].number' > "$RUNNER_TEMP/listed.txt"
+          gh issue list --repo "$GITHUB_REPOSITORY" --label recipe --state open --limit 500 --json number --jq '.[].number' > "$RUNNER_TEMP/recipes.txt"
           # Mod authors: every open author-key issue is a valid key (it stays open), every open author issue a change of
           # theirs not applied yet (closed once applied), oldest first so later changes win.
           gh issue list --repo "$GITHUB_REPOSITORY" --label author-key --state open --limit 200 --json number --jq '.[].number' | sort -n > "$RUNNER_TEMP/keys.txt"
@@ -106,6 +112,7 @@ jobs:
             python curator/fetch_community.py
             python curator/build_catalog.py
             git add translations 2>/dev/null || true
+            git add -A recipes 2>/dev/null || true
             # The whole raw folder: whatever --refresh-steam and the fetch write (app/src/main/workflows.test.ts checks this).
             git add curator/community.json curator/authors.json catalog/catalog.json curator/raw
             git diff --cached --quiet || git commit -m "Apply contributions:$(echo "$applied" | sed 's/ / #/g')"
@@ -120,5 +127,7 @@ jobs:
           for n in $(cat "$RUNNER_TEMP/applied.txt" 2>/dev/null); do
             # A key's issue stays open: it is the key.
             if grep -qxF "$n" "$RUNNER_TEMP/keys.txt" 2>/dev/null; then continue; fi
+            # So does a community fix's: it is offered as long as its issue is open.
+            if grep -qxF "$n" "$RUNNER_TEMP/recipes.txt" 2>/dev/null; then continue; fi
             gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Applied to the catalog. Apps get it with the next catalog update. Thank you!"
           done

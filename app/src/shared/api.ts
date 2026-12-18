@@ -1,3 +1,4 @@
+import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
 import type { EventDraft, EventReport } from './events'
 import type { CompareReport } from './packdiff'
 import type { LocalMatch, LocalScan } from './localfiles'
@@ -34,8 +35,11 @@ export interface InstalledPack {
    */
   old?: 'repairable' | 'broken'
   repaired?: boolean
-  /** The app has a tested repair for exactly this version of the mod (main/recipe.ts), checked with this game version. */
-  recipe?: { id: string; game: string }
+  /**
+   * There is a tested repair for exactly this version of the mod (main/recipe.ts), checked with this game version. `by`: a community
+   * fix and who sent it (Catalog.recipes has the rest). Without `old` the mod starts, and the repair is for a fault in the game.
+   */
+  recipe?: { id: string; game: string; by?: string }
   path: string
   size: number
   mtime: number
@@ -375,7 +379,17 @@ export interface Api {
   /** Moves data-folder packs into a dated backup folder. */
   backupPacks(paths: string[]): Promise<{ moved: string[]; folder: string }>
   /** Repairs these packs' old table at every start from now on (`on`), or loads them as they are again; the app scans again after it. */
-  repairPacks(paths: string[], on: boolean): Promise<void>
+  repairPacks(paths: string[], on: boolean, recipe?: string): Promise<void>
+  /** Modding → Recipes: makes one from the mod's packs and the modder's repaired version (kept as the draft, "draft" below). */
+  makeRecipe(originals: string[], fixed: string): Promise<RecipeDraft | { error: string }>
+  /** Starts the game with these packs and the draft; answers when the game has closed. */
+  testRecipe(paths: string[]): Promise<RecipeTest>
+  shareRecipe(w: { mod?: string; modName: string; by: string; what: string; stops: boolean; original?: string; fixed?: string }, asAuthor?: boolean): Promise<RelayResult & { waiting?: boolean }>
+  withdrawRecipe(id: string): Promise<RelayResult>
+  myRecipes(): Promise<MyRecipe[]>
+  recipeInside(id: string): Promise<RecipeInside | { error: string }>
+  /** Asks where to, and writes the repaired files there as a pack; null when the player did not choose. */
+  saveRepaired(id: string, name: string): Promise<{ path?: string; error?: string } | null>
   /** Modding: the installed packs with events; a pack picked from a folder; the events of one (`also`: the mod's other packs). */
   eventPacks(): Promise<EventPack[]>
   pickPack(): Promise<string | null>

@@ -33,6 +33,17 @@ describe('catalog workflows', () => {
     }
   })
 
+  it('a community fix goes into the repository, and its issue stays open while it is offered', () => {
+    const flow = read('.github/workflows/apply-contribution.yml')
+    expect(flow).toMatch(/git add -A recipes/)
+    expect(flow).toMatch(/--label recipe --state closed/) // closing it takes it out
+    const close = flow.slice(flow.indexOf('name: Close issues'))
+    expect(close).toContain('recipes.txt')
+    // The three places that tell harmless files from others read them the same way.
+    const py = read('curator/recipes.py'), js = read('relay/recipes.js')
+    for (const text of [py, js]) { expect(text).toContain('db\\/[a-z0-9_]+_tables'.replaceAll('\\/', text === js ? '\\/' : '/')); expect(text.indexOf('.lua')).toBeLessThan(text.indexOf('_tables')) }
+  })
+
   it('LoversLab refusing the crawl does not stop the weekly update', () => {
     expect(read('curator/update.py')).not.toMatch(/crawl_ll\.py"\)\], check=True/)
   })

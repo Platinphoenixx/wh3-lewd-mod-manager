@@ -13,7 +13,7 @@ import type { AuthorKeyInfo, FlagDecision, MaintainerStatus, ReviewItem } from '
  */
 const FILE = () => join(app.getPath('userData'), 'maintainer.bin')
 // Feedback on a mod is counted without a maintainer (apply-contribution.yml accepts it; a warning needs 3 players).
-const REVIEW_LABELS = ['bug', 'flag', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
+const REVIEW_LABELS = ['bug', 'flag', 'recipe', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
 // Tests point this at a local fake (WH3LMM_GITHUB_API=http://127.0.0.1:…); never set for players.
 const API = process.env.WH3LMM_GITHUB_API || 'https://api.github.com'
 

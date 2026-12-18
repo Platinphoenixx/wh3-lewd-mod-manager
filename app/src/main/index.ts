@@ -38,6 +38,9 @@ import { saveTranslationDraft, translationDraft, translationFile, translationLis
 import { subscribeWorkshop, workshopDetails } from './steam'
 import { markCopies, packHashes } from './packHash'
 import { markOldPacks, repairFailed, setRepair } from './repair'
+import { recipeInfo } from './recipe'
+import { recipeVoteId } from '@shared/recipes'
+import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type RecipeWords } from './recipeDesk'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -115,7 +118,8 @@ let lastScan: GameScan | null = null
 const currentScan = async () => {
   const scan = await scanGame((await getSettings()).gamePath, await readJson<InstalledRecord[]>('installed.json', []))
   await markCopies(scan.packs).catch(() => {}) // "x - Kopie.pack" next to x.pack: the hashes say whether it is the same file
-  await markOldPacks(scan.packs, scan.dataPath).catch(() => {}) // mods from before 9.0 the game stops on
+  await currentCatalog().catch(() => {}) // it names the fixes players shared
+  await markOldPacks(scan.packs, scan.dataPath, (await getSettings()).catalogUrl || DEFAULTS.catalogUrl).catch(() => {}) // mods the game stops on, and what repairs them
   return (lastScan = scan)
 }
 ipcMain.handle('install:file', async (e, modId?: string, fix?: string) => {
@@ -191,7 +195,13 @@ ipcMain.handle('install:backup', async (_e, paths: string[]) => {
   return scan.dataPath ? backupPacks(paths.filter((p) => dataPacks.has(p)), scan.dataPath) : { moved: [], folder: '' }
 })
 const scanned = async (paths: string[]) => (lastScan ?? (await currentScan())).packs.filter((p) => paths.includes(p.path))
-ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean) => setRepair((await scanned(paths)).filter((p) => p.old), on))
+ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean, recipe?: string) => {
+  const packs = (await scanned(paths)).filter((p) => p.old || p.recipe)
+  const one = typeof recipe === 'string' ? recipe : undefined
+  await setRepair(packs, on, one)
+  // "N players use it": once per install and fix, and only with the statistics on (like a shared setup's).
+  if (on && statsOn(await getSettings())) for (const id of new Set(packs.flatMap((p) => one ?? p.recipe?.id ?? []))) if (recipeInfo(id)) void relay('/use', { setup: recipeVoteId(id), installId: await installId() })
+})
 ipcMain.handle('repair:failed', async (_e, paths: string[]) => repairFailed((await scanned(paths)).filter((p) => p.repaired)))
 // Modding (main/modding.ts, modedit.ts): the installed packs and those the modder picked in the dialog; only local ones are written.
 const PICKED = 'modding-packs.json' // the last packs opened from a folder
@@ -260,8 +270,39 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
   const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
     void dbStopSince(startedAt).then((dbStop) => !e.sender.isDestroyed() && e.sender.send('game:exited', { startedAt, ranMs, code, dbStop }))
   })
-  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, repaired: repairedNames(snapshot, r.repaired ?? []) })
+  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
   return r
+})
+// Modding → Recipes (recipeDesk.ts): packs of the last scan or picked by the modder, nothing else of the PC.
+const failed = (e: unknown) => ({ error: String((e as Error).message ?? e) })
+ipcMain.handle('recipe:make', async (_e, originals: string[], fixed: string) => {
+  for (const p of [...originals, fixed]) if (!(await readable(p))) return { error: 'This pack is not installed any more.' }
+  return draftRecipe(originals, fixed, lastScan ?? (await currentScan())).catch(failed)
+})
+ipcMain.handle('recipe:test', async (_e, paths: string[]) => testDraft(paths, lastScan ?? (await currentScan()), (await getSettings()).protonPath, dbStopSince))
+ipcMain.handle('recipe:share', async (_e, w: RecipeWords, asAuthor?: boolean) => {
+  const key = asAuthor ? await storedAuthorKey() : null
+  return shareDraft(w, async (path, body) => (await relayJson(path, body)) as never, { app: app.getVersion(), installId: await installId(), ...(key ? { key } : {}) })
+    .catch((e) => ({ ok: false, message: `Could not reach the relay: ${(e as Error).message}` }))
+})
+ipcMain.handle('recipe:withdraw', async (_e, id: string) => {
+  const key = await storedAuthorKey()
+  const r = await relay('/recipe/withdraw', { id, installId: await installId(), ...(key ? { key } : {}) })
+  if (r.ok) await forgetMine(id)
+  return r
+})
+ipcMain.handle('recipe:mine', () => myRecipes())
+ipcMain.handle('recipe:inside', async (_e, id: string) => insideOf(id, lastScan ?? (await currentScan()), (await getSettings()).catalogUrl || DEFAULTS.catalogUrl, async (x) => {
+  const base = ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, '')
+  const res = await net.fetch(`${base}/recipe?id=${encodeURIComponent(x)}`)
+  return res.ok ? ((await res.json()) as { recipe?: unknown }).recipe : null
+}).catch(failed))
+ipcMain.handle('recipe:save', async (e, id: string, name: string) => {
+  const pick = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender)!, { defaultPath: name.replace(/[<>:"/\\|?*]/g, '_'), filters: [{ name: 'Packs', extensions: ['pack'] }] })
+  if (pick.canceled || !pick.filePath) return null
+  const scan = lastScan ?? (await currentScan())
+  if (scan.packs.some((p) => p.path === pick.filePath)) return { error: 'Choose another name: this is an installed mod.' }
+  return { path: pick.filePath, ...(await saveRepaired(id, scan, pick.filePath).catch(failed)) }
 })
 // The game's report when it stopped while loading its database – only one written since the app started it.
 // WH3LMM_CRASH_DIR points the tests at another folder.

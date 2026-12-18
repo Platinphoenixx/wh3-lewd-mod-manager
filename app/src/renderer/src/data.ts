@@ -39,6 +39,8 @@ export interface AppData {
   openProfile(target: { profile: string } | { preset: string }, view?: 'choices' | 'install' | 'order'): void
   /** What openProfile asked for last; the Profiles tab selects it. */
   focus: { profile?: string; preset?: string; at: number } | null
+  /** Opens a recipe in Modding → Recipes. */
+  openRecipe(id: string): void
   /** Switches to another tab. */
   goTab(tab: 'play' | 'profiles' | 'catalog' | 'install' | 'community' | 'settings' | 'review' | 'yours' | 'modding'): void
   /** The mod-author key on this PC and whose it is (Settings → Mod author); null while unknown. */

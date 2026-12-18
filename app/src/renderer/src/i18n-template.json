@@ -206,6 +206,9 @@
   "{mod} is in “{playset}”.": [
    "ModActions.tsx"
   ],
+  "{mod} is not installed. Get it first: the recipe is made from the published version.": [
+   "RecipeMaker.tsx"
+  ],
   "{mod} mostly until her first corruption stage, then {looks}.": [
    "PlayView.tsx"
   ],
@@ -294,6 +297,7 @@
    "Author.tsx"
   ],
   "{n} changed": [
+   "Recipes.tsx",
    "Versions.tsx"
   ],
   "{n} changes not saved yet": [
@@ -421,6 +425,12 @@
   "{n} incidents": [
    "Modding.tsx"
   ],
+  "{n} interface file": [
+   "Recipes.tsx"
+  ],
+  "{n} interface files": [
+   "Recipes.tsx"
+  ],
   "{n} item · one click": [
    "InstallPanel.tsx"
   ],
@@ -515,6 +525,9 @@
   "{n} mod only you have.": [
    "Friends.tsx"
   ],
+  "{n} mod stops the game": [
+   "Repair.tsx"
+  ],
   "{n} mod stops the game since 9.0": [
    "Repair.tsx"
   ],
@@ -580,6 +593,9 @@
   "{n} mods only you have.": [
    "Friends.tsx"
   ],
+  "{n} mods stop the game": [
+   "Repair.tsx"
+  ],
   "{n} mods stop the game since 9.0": [
    "Repair.tsx"
   ],
@@ -600,6 +616,7 @@
   ],
   "{n} more": [
    "Modding.tsx",
+   "Recipes.tsx",
    "Versions.tsx",
    "shared/setups.ts"
   ],
@@ -631,6 +648,7 @@
    "Stats.tsx"
   ],
   "{n} new": [
+   "Recipes.tsx",
    "Scene.tsx",
    "Versions.tsx"
   ],
@@ -657,6 +675,12 @@
   ],
   "{n} open": [
    "ProfileEditor.tsx"
+  ],
+  "{n} other file": [
+   "Recipes.tsx"
+  ],
+  "{n} other files": [
+   "Recipes.tsx"
   ],
   "{n} pack": [
    "InstallView.tsx",
@@ -702,13 +726,17 @@
   "{n} player had it running 1 h+ without a crash": [
    "Stats.tsx"
   ],
+  "{n} player said it does not work": [
+   "Recipes.tsx"
+  ],
   "{n} player thinks it is wrong.": [
    "Author.tsx"
   ],
   "{n} player uses it": [
    "Author.tsx",
    "CommunityView.tsx",
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Recipes.tsx"
   ],
   "{n} player uses it now.": [
    "shared/community.ts"
@@ -729,13 +757,17 @@
   "{n} players had it running 1 h+ without a crash": [
    "Stats.tsx"
   ],
+  "{n} players said it does not work": [
+   "Recipes.tsx"
+  ],
   "{n} players think it is wrong.": [
    "Author.tsx"
   ],
   "{n} players use it": [
    "Author.tsx",
    "CommunityView.tsx",
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Recipes.tsx"
   ],
   "{n} players use it now.": [
    "shared/community.ts"
@@ -776,8 +808,20 @@
   "{n} rites were removed": [
    "Versions.tsx"
   ],
+  "{n} row": [
+   "Recipes.tsx"
+  ],
+  "{n} rows": [
+   "Recipes.tsx"
+  ],
+  "{n} script": [
+   "Recipes.tsx"
+  ],
   "{n} script was removed": [
    "Versions.tsx"
+  ],
+  "{n} scripts": [
+   "Recipes.tsx"
   ],
   "{n} scripts were removed": [
    "Versions.tsx"
@@ -810,9 +854,11 @@
    "ProfileEditor.tsx"
   ],
   "{n} table": [
+   "Recipes.tsx",
    "Versions.tsx"
   ],
   "{n} tables": [
+   "Recipes.tsx",
    "Versions.tsx"
   ],
   "{n} take donations": [
@@ -829,6 +875,12 @@
   ],
   "{n} text": [
    "ReviewView.tsx"
+  ],
+  "{n} text file": [
+   "Recipes.tsx"
+  ],
+  "{n} text files": [
+   "Recipes.tsx"
   ],
   "{n} texts": [
    "ReviewView.tsx"
@@ -941,6 +993,9 @@
   ],
   "{role}, when you meet {who}": [
    "PlayWith.tsx"
+  ],
+  "{up} of {n} players said it works": [
+   "Recipes.tsx"
   ],
   "{who} without it": [
    "PlayWith.tsx"
@@ -1090,6 +1145,9 @@
   ],
   "A playset with nothing in it, for the mods you pick": [
    "ProfilesView.tsx"
+  ],
+  "A recipe cannot do that: for players they stay in the mod.": [
+   "RecipeMaker.tsx"
   ],
   "A rule you flagged as wrong is out of the catalog now. Thank you!": [
    "shared/community.ts"
@@ -1298,6 +1356,9 @@
   "All versions": [
    "Changelog.tsx"
   ],
+  "Alpha": [
+   "Modding.tsx"
+  ],
   "Already fixed in the newest version": [
    "ReviewView.tsx"
   ],
@@ -1361,6 +1422,9 @@
   ],
   "an event of the game, changed": [
    "Modding.tsx"
+  ],
+  "An example to look into": [
+   "Recipes.tsx"
   ],
   "an old copy in the game’s data folder.": [
    "ProfileEditor.tsx"
@@ -1560,6 +1624,9 @@
   "Bold": [
    "EventEditor.tsx"
   ],
+  "Both packs hold the same files: nothing is repaired.": [
+   "Recipes.tsx"
+  ],
   "Both packs hold the same files.": [
    "Versions.tsx"
   ],
@@ -1630,7 +1697,8 @@
   ],
   "by {name}": [
    "CommunityView.tsx",
-   "ProfilesView.tsx"
+   "ProfilesView.tsx",
+   "Recipes.tsx"
   ],
   "By {name}, whose mods you use": [
    "shared/feed.ts"
@@ -1767,6 +1835,9 @@
   "Check now": [
    "Author.tsx"
   ],
+  "Check whether the new version still needs it": [
+   "Recipes.tsx"
+  ],
   "checked {when}": [
    "Friends.tsx"
   ],
@@ -1795,6 +1866,9 @@
   "Checking…": [
    "SettingsView.tsx"
   ],
+  "Checks": [
+   "RecipeMaker.tsx"
+  ],
   "Choice": [
    "EventEditor.tsx"
   ],
@@ -1817,6 +1891,7 @@
    "SettingsView.tsx"
   ],
   "Choose a pack…": [
+   "RecipeMaker.tsx",
    "Versions.tsx"
   ],
   "Choose a picture…": [
@@ -1824,6 +1899,9 @@
   ],
   "Choose a Proton folder (it has a file called \"proton\")": [
    "SettingsView.tsx"
+  ],
+  "Choose another name: this is an installed mod.": [
+   "Recipes.tsx"
   ],
   "Choose file…": [
    "AddMods.tsx",
@@ -1942,6 +2020,9 @@
   "Comes with {name} and is switched on with it": [
    "ProfileEditor.tsx"
   ],
+  "comes with the app": [
+   "Recipes.tsx"
+  ],
   "Community": [
    "App.tsx",
    "CommunityView.tsx",
@@ -1953,6 +2034,12 @@
   ],
   "Community favourites": [
    "CommunityView.tsx"
+  ],
+  "Community fix": [
+   "ReviewView.tsx"
+  ],
+  "Community fix, submitted by {name}": [
+   "Recipes.tsx"
   ],
   "Community fixes in this playset": [
    "InstallPanel.tsx"
@@ -2083,6 +2170,9 @@
   "Counted anonymously by the apps that share statistics, from app 0.5.0 on; updated every few hours. Numbers under 5 players are not shown.": [
    "Stats.tsx"
   ],
+  "Counted once per player; you can change it any time. The best rated fix is offered first.": [
+   "Recipes.tsx"
+  ],
   "Crash at start": [
    "App.tsx"
   ],
@@ -2199,6 +2289,12 @@
   ],
   "DLC: {name}": [
    "PlayWith.tsx"
+  ],
+  "Does {mod} work with the community fix by {name}? Your answer decides whether others are offered it.": [
+   "App.tsx"
+  ],
+  "Does it work for you?": [
+   "Recipes.tsx"
   ],
   "Does not start as published. Players shared a fix.": [
    "shared/playwith.ts"
@@ -2322,6 +2418,9 @@
   "e.g. Played to turn 100, all stages work (no links)": [
    "ShareDialog.tsx"
   ],
+  "e.g. Runs with game 9.0 again. Played 20 turns, the new units work.": [
+   "RecipeMaker.tsx"
+  ],
   "e.g. take both packs from the post instead of the Workshop ones": [
    "ContributeDialog.tsx"
   ],
@@ -2374,6 +2473,9 @@
   "Empty playset": [
    "ProfilesView.tsx",
    "ReportDialog.tsx"
+  ],
+  "Ended: the mod was updated": [
+   "Recipes.tsx"
   ],
   "English versions of other mods": [
    "shared/feed.ts"
@@ -2505,6 +2607,9 @@
   "File": [
    "ProfileEditor.tsx"
   ],
+  "Files": [
+   "Recipes.tsx"
+  ],
   "files / packs": [
    "ContributeDialog.tsx"
   ],
@@ -2538,10 +2643,16 @@
   "Fits {n} setups as {role}": [
    "shared/playwith.ts"
   ],
+  "Fits your version of the mod": [
+   "Recipes.tsx"
+  ],
   "Fix": [
    "Author.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx"
+  ],
+  "Fix a mod for everyone": [
+   "Recipes.tsx"
   ],
   "Fix for a mod": [
    "ReviewView.tsx"
@@ -2552,8 +2663,14 @@
   "fix installed": [
    "InstallPanel.tsx"
   ],
+  "Fix it": [
+   "Recipes.tsx"
+  ],
   "fixed": [
    "CommunityView.tsx"
+  ],
+  "Fixed by {name}": [
+   "Recipes.tsx"
   ],
   "fixed: {reason}": [
    "CommunityView.tsx"
@@ -2617,6 +2734,9 @@
   "for {names}": [
    "AddMods.tsx"
   ],
+  "for a mod of {size}. Put together on your PC from your own copy.": [
+   "Recipes.tsx"
+  ],
   "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
    "SettingsView.tsx"
   ],
@@ -2632,6 +2752,9 @@
   "For mod authors with an author key: Settings → Mod author.": [
    "look.tsx"
   ],
+  "For modders": [
+   "Recipes.tsx"
+  ],
   "For the players who share statistics": [
    "Stats.tsx"
   ],
@@ -2646,6 +2769,9 @@
   ],
   "For your characters and factions": [
    "shared/suggest.ts"
+  ],
+  "format {from} → {to}": [
+   "Recipes.tsx"
   ],
   "Found": [
    "SettingsView.tsx"
@@ -2729,7 +2855,8 @@
    "Friends.tsx"
   ],
   "From the community": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Recipes.tsx"
   ],
   "From the mod’s own files": [
    "shared/check.ts"
@@ -2811,6 +2938,9 @@
   "Game {v}": [
    "PlayView.tsx"
   ],
+  "Game {version}": [
+   "RecipeMaker.tsx"
+  ],
   "Game check": [
    "App.tsx",
    "InstallView.tsx"
@@ -2890,6 +3020,9 @@
   "Give friends a code: they get exactly this playset, and your changes reach them": [
    "ProfileEditor.tsx"
   ],
+  "Gives exactly your repaired files": [
+   "RecipeMaker.tsx"
+  ],
   "Glad your game ran well!": [
    "App.tsx"
   ],
@@ -2905,6 +3038,9 @@
   "Good to know": [
    "Author.tsx",
    "PlayView.tsx"
+  ],
+  "Got a broken mod running again? Turn your repair into a recipe. It holds only what you changed; each player’s app puts the repair together from their own copy of the mod. When the mod gets an update, the recipe ends by itself.": [
+   "Recipes.tsx"
   ],
   "Got it working?": [
    "PlayWith.tsx"
@@ -2968,6 +3104,9 @@
   "Hide the full list": [
    "ProfileEditor.tsx",
    "Suggestions.tsx"
+  ],
+  "hide the lines": [
+   "Recipes.tsx"
   ],
   "Hide them": [
    "Suggestions.tsx"
@@ -3132,6 +3271,12 @@
   "In multiplayer, everyone should have the same setting.": [
    "SettingsView.tsx"
   ],
+  "In the app": [
+   "Recipes.tsx"
+  ],
+  "In the app within a few hours": [
+   "Recipes.tsx"
+  ],
   "In the catalog": [
    "ProfileEditor.tsx"
   ],
@@ -3142,6 +3287,7 @@
    "CommunityView.tsx"
   ],
   "in the game’s data folder": [
+   "RecipeMaker.tsx",
    "Versions.tsx"
   ],
   "in the last 30 days": [
@@ -3170,6 +3316,12 @@
   "in this profile, switched off": [
    "shared/fit.ts"
   ],
+  "In use": [
+   "Recipes.tsx"
+  ],
+  "In use: loaded with the mod at every start": [
+   "Recipes.tsx"
+  ],
   "Inappropriate name or notes": [
    "ReviewView.tsx"
   ],
@@ -3192,6 +3344,9 @@
   "Install": [
    "ProfileEditor.tsx",
    "Start.tsx"
+  ],
+  "Install {pack} in the version it is for to see the rows and lines it changes.": [
+   "Recipes.tsx"
   ],
   "Install it": [
    "ProfileEditor.tsx"
@@ -3219,7 +3374,8 @@
    "InstallPanel.tsx",
    "ModDetail.tsx",
    "ProfileEditor.tsx",
-   "ProfilesView.tsx"
+   "ProfilesView.tsx",
+   "Recipes.tsx"
   ],
   "Installed": [
    "CatalogView.tsx",
@@ -3239,11 +3395,17 @@
   "Installed, does not start since 9.0": [
    "ProfileEditor.tsx"
   ],
+  "Installed, repaired": [
+   "ProfileEditor.tsx"
+  ],
   "Installed, repaired for 9.0": [
    "ProfileEditor.tsx"
   ],
   "Installing…": [
    "App.tsx"
+  ],
+  "instead of {size}. Only your changes are in it, no file of the mod.": [
+   "RecipeMaker.tsx"
   ],
   "Invite a mod author": [
    "Author.tsx"
@@ -3275,11 +3437,27 @@
   "It changes how the {army} army looks": [
    "shared/suggest.ts"
   ],
+  "It changes more than tables and texts": [
+   "RecipeMaker.tsx"
+  ],
+  "It changes more than tables and texts, so somebody looks at it first": [
+   "Recipes.tsx"
+  ],
   "it did not start": [
    "CommunityView.tsx"
   ],
   "It didn’t": [
    "App.tsx"
+  ],
+  "It doesn’t": [
+   "App.tsx",
+   "Recipes.tsx"
+  ],
+  "It doesn’t work": [
+   "App.tsx"
+  ],
+  "It goes in right away. Players rate it after playing; a fix that fails for most of them is no longer offered.": [
+   "RecipeMaker.tsx"
   ],
   "It has its own model for each of {n} corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.": [
    "shared/check.ts"
@@ -3321,6 +3499,10 @@
   ],
   "It worked": [
    "App.tsx"
+  ],
+  "It works": [
+   "App.tsx",
+   "Recipes.tsx"
   ],
   "It works as intended": [
    "ReviewView.tsx"
@@ -3572,7 +3754,8 @@
    "Start.tsx"
   ],
   "line {n}": [
-   "Modding.tsx"
+   "Modding.tsx",
+   "Recipes.tsx"
   ],
   "Link": [
    "Author.tsx"
@@ -3611,6 +3794,7 @@
   "Loading…": [
    "BugDialog.tsx",
    "ModActions.tsx",
+   "Recipes.tsx",
    "ReviewView.tsx",
    "Translate.tsx"
   ],
@@ -3631,7 +3815,8 @@
    "AddMods.tsx"
   ],
   "Look inside": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Recipes.tsx"
   ],
   "Look of the app": [
    "look.tsx"
@@ -3760,6 +3945,7 @@
    "Creators.tsx"
   ],
   "Maintainer": [
+   "Recipes.tsx",
    "SettingsView.tsx"
   ],
   "Make a code": [
@@ -3770,6 +3956,12 @@
   ],
   "Make a new code? The old one stops working, and friends who have it need the new one.": [
    "Friends.tsx"
+  ],
+  "Make a recipe…": [
+   "Modding.tsx"
+  ],
+  "Make it again…": [
+   "Recipes.tsx"
   ],
   "maker of {mod}": [
    "Author.tsx"
@@ -3782,6 +3974,9 @@
   ],
   "Making the code…": [
    "Friends.tsx"
+  ],
+  "Making the recipe…": [
+   "RecipeMaker.tsx"
   ],
   "Manage": [
    "CommunityView.tsx"
@@ -3830,6 +4025,9 @@
   "Mod author": [
    "Author.tsx",
    "SettingsView.tsx"
+  ],
+  "Mod by {name}": [
+   "Recipes.tsx"
   ],
   "Mod list (top wins)": [
    "ProfilesView.tsx"
@@ -4267,8 +4465,14 @@
   "No list in the catalog is like it, so it stands on its own.": [
    "ImportDialog.tsx"
   ],
+  "No longer offered": [
+   "Recipes.tsx"
+  ],
   "no longer offered anywhere": [
    "shared/gone.ts"
+  ],
+  "No longer offered to anyone.": [
+   "Recipes.tsx"
   ],
   "No mod called “{query}” in this playset, your mods or the catalog.": [
    "AddMods.tsx",
@@ -4388,6 +4592,9 @@
   "Nobody has joined yet. Send them the code – they enter it on the start page under “Join with a code”.": [
    "Friends.tsx"
   ],
+  "Nobody has rated it yet": [
+   "Recipes.tsx"
+  ],
   "Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.": [
    "CommunityView.tsx",
    "Stats.tsx"
@@ -4467,6 +4674,9 @@
   "Not for this setup: {note}": [
    "shared/profile.ts"
   ],
+  "Not for your version of the mod": [
+   "Recipes.tsx"
+  ],
   "Not found": [
    "InstallView.tsx",
    "SettingsView.tsx"
@@ -4486,12 +4696,18 @@
   "Not in the catalog. Steam downloads it, and the app reads its packs.": [
    "AddMods.tsx"
   ],
+  "Not in use": [
+   "Recipes.tsx"
+  ],
   "not installed": [
    "ModDetail.tsx",
    "ProfileEditor.tsx"
   ],
   "Not installed": [
    "ProfileEditor.tsx"
+  ],
+  "Not installed, but the mod needs it: {names}": [
+   "RecipeMaker.tsx"
   ],
   "not looked at yet": [
    "SettingsView.tsx"
@@ -4501,6 +4717,9 @@
   ],
   "Not now": [
    "App.tsx"
+  ],
+  "Not offered": [
+   "Recipes.tsx"
   ],
   "not on this PC": [
    "Friends.tsx"
@@ -4547,6 +4766,9 @@
   ],
   "Not translated": [
    "Translate.tsx"
+  ],
+  "Not tried in the game yet": [
+   "RecipeMaker.tsx"
   ],
   "Not tried with this mod yet.": [
    "PlayWith.tsx"
@@ -4706,6 +4928,12 @@
   "on {mod}": [
    "Author.tsx"
   ],
+  "On its way": [
+   "Recipes.tsx"
+  ],
+  "On your PC": [
+   "Recipes.tsx"
+  ],
   "On your PC – you can edit these": [
    "Modding.tsx"
   ],
@@ -4758,6 +4986,9 @@
   "Only packs on your PC can be changed, not Workshop mods.": [
    "EventEditor.tsx"
   ],
+  "Only tables and texts": [
+   "RecipeMaker.tsx"
+  ],
   "Only texts worth a look (same as the English, links, addresses)": [
    "ReviewView.tsx"
   ],
@@ -4768,7 +4999,8 @@
    "SettingsView.tsx"
   ],
   "Open": [
-   "Author.tsx"
+   "Author.tsx",
+   "Recipes.tsx"
   ],
   "Open {site}": [
    "InstallPanel.tsx"
@@ -5027,6 +5259,9 @@
   "Patches": [
    "Stats.tsx"
   ],
+  "People from the community have repaired them.": [
+   "Repair.tsx"
+  ],
   "Pick a look": [
    "look.tsx"
   ],
@@ -5196,6 +5431,9 @@
   "Players see your answer instead of the flag count.": [
    "ReviewView.tsx"
   ],
+  "Players see:": [
+   "RecipeMaker.tsx"
+  ],
   "players today": [
    "Stats.tsx"
   ],
@@ -5311,6 +5549,11 @@
   ],
   "Reason, shown on GitHub": [
    "ReviewView.tsx"
+  ],
+  "Recipes": [
+   "Modding.tsx",
+   "RecipeMaker.tsx",
+   "Recipes.tsx"
   ],
   "Recognised mods": [
    "InstallView.tsx"
@@ -5447,6 +5690,12 @@
   ],
   "Repair it and play": [
    "ProfileEditor.tsx"
+  ],
+  "Repair the mod in RPFM as usual and save it under another name – the whole mod, or a pack with only the files you changed. Then choose it here.": [
+   "RecipeMaker.tsx"
+  ],
+  "Repaired": [
+   "PlayWith.tsx"
   ],
   "repaired for 9.0": [
    "ProfileEditor.tsx"
@@ -5647,6 +5896,9 @@
   "Save the decision": [
    "ReviewView.tsx"
   ],
+  "Save the repaired files as a pack…": [
+   "Recipes.tsx"
+  ],
   "Save to the pack": [
    "EventEditor.tsx"
   ],
@@ -5658,6 +5910,9 @@
   ],
   "Saved changes reach every player with the next catalog update, usually within an hour. They are public as GitHub issues.": [
    "Author.tsx"
+  ],
+  "Saved: {path}": [
+   "Recipes.tsx"
   ],
   "Saved. Catalog changes apply after restarting the app.": [
    "SettingsView.tsx"
@@ -5682,7 +5937,11 @@
    "ConflictList.tsx"
   ],
   "Scripts": [
+   "Recipes.tsx",
    "Versions.tsx"
+  ],
+  "Scripts and interface files could do more than repair a mod, so a maintainer looks at them before players get the fix.": [
+   "RecipeMaker.tsx"
   ],
   "Scripts that react to it": [
    "Modding.tsx"
@@ -5707,7 +5966,9 @@
    "OtherApps.tsx"
   ],
   "See the mod": [
-   "App.tsx"
+   "App.tsx",
+   "RecipeMaker.tsx",
+   "Recipes.tsx"
   ],
   "See who made these mods and support them": [
    "Creators.tsx"
@@ -5742,6 +6003,9 @@
   ],
   "Send flag": [
    "FlagDialog.tsx"
+  ],
+  "Send for review": [
+   "RecipeMaker.tsx"
   ],
   "Send hint": [
    "Hints.tsx"
@@ -5835,11 +6099,17 @@
   "Share as {name} ✦ – shown first, and yours to change later": [
    "ShareDialog.tsx"
   ],
+  "Share it": [
+   "RecipeMaker.tsx"
+  ],
   "Share one from a playset of yours": [
    "CommunityView.tsx"
   ],
   "Share one of yours from its playset": [
    "CommunityView.tsx"
+  ],
+  "Share the fix": [
+   "RecipeMaker.tsx"
   ],
   "Share the fix you use…": [
    "shared/check.ts"
@@ -5916,6 +6186,12 @@
    "ProfileCheck.tsx",
    "Suggestions.tsx",
    "Translate.tsx"
+  ],
+  "show {n} place": [
+   "Recipes.tsx"
+  ],
+  "show {n} places": [
+   "Recipes.tsx"
   ],
   "Show again": [
    "ProfileCheck.tsx"
@@ -6023,6 +6299,9 @@
   "Some files are still missing. Install them, or play without them.": [
    "Friends.tsx"
   ],
+  "Somebody from the community has repaired it.": [
+   "Repair.tsx"
+  ],
   "something else": [
    "CommunityView.tsx"
   ],
@@ -6084,6 +6363,12 @@
   "starts like a pack of {mod}, maybe a new upload or version": [
    "ReviewView.tsx"
   ],
+  "Starts the game with only this mod.": [
+   "RecipeMaker.tsx"
+  ],
+  "Starts the game with this mod and what it needs, {n} packs.": [
+   "RecipeMaker.tsx"
+  ],
   "State": [
    "ProfileEditor.tsx"
   ],
@@ -6143,6 +6428,9 @@
   ],
   "Stop sharing? The code stops working; friends keep the playset as it is now.": [
    "Friends.tsx"
+  ],
+  "Stop using it": [
+   "Recipes.tsx"
   ],
   "Story and corruption": [
    "PlayView.tsx"
@@ -6325,6 +6613,9 @@
   "table {name}": [
    "ProfileEditor.tsx"
   ],
+  "Tables": [
+   "Recipes.tsx"
+  ],
   "Take {mod} out of “{playset}”?": [
    "Author.tsx"
   ],
@@ -6333,6 +6624,9 @@
   ],
   "take it back": [
    "FlagDialog.tsx"
+  ],
+  "Take it back": [
+   "Recipes.tsx"
   ],
   "Take it out of this playset": [
    "ProfileEditor.tsx"
@@ -6346,8 +6640,17 @@
   "Take the changes over": [
    "Author.tsx"
   ],
+  "Take this fix out": [
+   "Recipes.tsx"
+  ],
+  "Taken back – it goes from the app within a few hours.": [
+   "Recipes.tsx"
+  ],
   "taken out – not loaded here either": [
    "Friends.tsx"
+  ],
+  "Taken out. It is gone from the app in a few hours.": [
+   "Recipes.tsx"
   ],
   "Technologies": [
    "Versions.tsx"
@@ -6367,8 +6670,24 @@
   "Template": [
    "ProfileEditor.tsx"
   ],
+  "Test again": [
+   "RecipeMaker.tsx"
+  ],
+  "Test it in the game": [
+   "RecipeMaker.tsx"
+  ],
+  "Test it in the game first.": [
+   "RecipeMaker.tsx",
+   "Recipes.tsx"
+  ],
   "Tested by the community": [
    "ProfilesView.tsx"
+  ],
+  "tested with game {version}": [
+   "Repair.tsx"
+  ],
+  "Tested with game {version}": [
+   "Recipes.tsx"
   ],
   "text": [
    "Author.tsx",
@@ -6398,6 +6717,12 @@
   ],
   "textures": [
    "ConflictList.tsx"
+  ],
+  "Thank you – every player with this mod can use your fix in a few minutes.": [
+   "Recipes.tsx"
+  ],
+  "Thank you – it changes scripts or the user interface, so a maintainer looks at it first.": [
+   "Recipes.tsx"
   ],
   "Thank you! Your report was sent. What becomes of it is shown under Community → Your contributions.": [
    "BugDialog.tsx"
@@ -6509,6 +6834,9 @@
   "The data still has the old format.": [
    "Repair.tsx"
   ],
+  "The game did not reach the main menu": [
+   "RecipeMaker.tsx"
+  ],
   "the game does not start with it": [
    "AddMods.tsx",
    "shared/fit.ts"
@@ -6537,14 +6865,29 @@
   "The game picks it by itself (“generate” is on).": [
    "Modding.tsx"
   ],
+  "The game runs. Close it once you are in the main menu, or play a few turns first.": [
+   "RecipeMaker.tsx"
+  ],
   "The game starts once everything is in place.": [
    "Friends.tsx"
+  ],
+  "The game still stopped, although the community fix by {name} was loaded. Tell others?": [
+   "App.tsx"
+  ],
+  "The game still stops: {table}": [
+   "RecipeMaker.tsx"
   ],
   "The game stopped on {pack} at your last start ({when})": [
    "ProfileEditor.tsx"
   ],
   "The game stopped while loading.": [
    "App.tsx"
+  ],
+  "The game stops with it as it is.": [
+   "ProfileEditor.tsx"
+  ],
+  "The game stops without this fix": [
+   "RecipeMaker.tsx"
   ],
   "The game's own campaign": [
    "shared/setups.ts"
@@ -6560,6 +6903,18 @@
   ],
   "The LoversLab download leads to another site.": [
    "ModDetail.tsx"
+  ],
+  "The mod as published": [
+   "RecipeMaker.tsx"
+  ],
+  "The mod is not installed": [
+   "Recipes.tsx"
+  ],
+  "The mod is not on this PC in the version the recipe is for.": [
+   "Recipes.tsx"
+  ],
+  "The mod is not on this PC in the version this fix is for, so only the files are listed.": [
+   "Recipes.tsx"
   ],
   "The mod list stays as shared. To change it, share it again.": [
    "CommunityView.tsx"
@@ -6601,6 +6956,13 @@
    "FlagDialog.tsx",
    "Hints.tsx",
    "ImportDialog.tsx"
+  ],
+  "The recipe": [
+   "RecipeMaker.tsx",
+   "Recipes.tsx"
+  ],
+  "The recipe does not give your files back.": [
+   "Recipes.tsx"
   ],
   "The relay could not be reached; the playset is checked as it was last taken over.": [
    "Friends.tsx"
@@ -6669,6 +7031,9 @@
   "Then your list's models take over. The Variant Selector can switch back.": [
    "PlayView.tsx"
   ],
+  "There is a fix for this mod.": [
+   "ProfileEditor.tsx"
+  ],
   "There is already an event with this key.": [
    "EventEditor.tsx"
   ],
@@ -6686,6 +7051,9 @@
   ],
   "These rules contradict each other. Check the order.": [
    "shared/own.ts"
+  ],
+  "These stop the game and nobody has fixed them yet": [
+   "Recipes.tsx"
   ],
   "They all change how {name} looks": [
    "shared/suggest.ts"
@@ -6771,6 +7139,9 @@
   "This playset's template is no longer in the catalog.": [
    "ProfilesView.tsx"
   ],
+  "This recipe could not be loaded. Try again when you are online.": [
+   "Recipes.tsx"
+  ],
   "this version": [
    "Changelog.tsx"
   ],
@@ -6804,8 +7175,17 @@
   "To lock a field against an author's changes, add it to authorLocks in curator/manual.json. To undo a change, close its issue as not planned.": [
    "Author.tsx"
   ],
+  "To look at them in RPFM or to build on them.": [
+   "Recipes.tsx"
+  ],
   "Token works": [
    "SettingsView.tsx"
+  ],
+  "Too many files changed for a recipe.": [
+   "Recipes.tsx"
+  ],
+  "Too much is new in it for a recipe: it holds only small changes, no models, pictures or whole mods.": [
+   "Recipes.tsx"
   ],
   "Tools and UI": [
    "Stats.tsx"
@@ -6987,6 +7367,10 @@
   "Use the recommended for the rest": [
    "PlayView.tsx"
   ],
+  "Use this fix": [
+   "ProfileEditor.tsx",
+   "Recipes.tsx"
+  ],
   "Use this list": [
    "ProfilesView.tsx"
   ],
@@ -7013,6 +7397,9 @@
   ],
   "used yesterday": [
    "shared/profileSort.ts"
+  ],
+  "User interface": [
+   "Recipes.tsx"
   ],
   "User names and folders are removed. Nothing is sent unless you send it.": [
    "ReportDialog.tsx"
@@ -7072,6 +7459,12 @@
   "waiting for a maintainer": [
    "CommunityView.tsx"
   ],
+  "Waiting for review": [
+   "Recipes.tsx"
+  ],
+  "Waiting for the game…": [
+   "RecipeMaker.tsx"
+  ],
   "Waiting for you": [
    "Author.tsx",
    "ReviewView.tsx"
@@ -7109,6 +7502,9 @@
   ],
   "What did you do, what happened, and what did you expect?": [
    "BugDialog.tsx"
+  ],
+  "What did you fix?": [
+   "RecipeMaker.tsx"
   ],
   "What do you know?": [
    "FlagDialog.tsx"
@@ -7149,6 +7545,12 @@
   ],
   "What is wrong or missing?": [
    "ContributeDialog.tsx"
+  ],
+  "What it changes": [
+   "Repair.tsx"
+  ],
+  "What it fixes": [
+   "Recipes.tsx"
   ],
   "What it is good for, what you changed and why (no links)": [
    "CommunityView.tsx"
@@ -7324,6 +7726,9 @@
   "With none picked, the game's look stays.": [
    "PlayView.tsx"
   ],
+  "With the recipe the game reaches the main menu": [
+   "RecipeMaker.tsx"
+  ],
   "With what it needs: {list}.": [
    "ModActions.tsx"
   ],
@@ -7364,6 +7769,7 @@
   ],
   "Workshop": [
    "OwnMods.tsx",
+   "RecipeMaker.tsx",
    "Versions.tsx"
   ],
   "Workshop {id}": [
@@ -7474,6 +7880,12 @@
    "App.tsx",
    "ProfileEditor.tsx"
   ],
+  "You took {n} file out": [
+   "RecipeMaker.tsx"
+  ],
+  "You took {n} files out": [
+   "RecipeMaker.tsx"
+  ],
   "Your app takes it over, then the game starts.": [
    "Friends.tsx"
   ],
@@ -7533,6 +7945,9 @@
   ],
   "Your file is not the same as {host}'s.": [
    "Friends.tsx"
+  ],
+  "Your fix": [
+   "Recipes.tsx"
   ],
   "Your folders, LoversLab": [
    "SettingsView.tsx"
@@ -7597,6 +8012,7 @@
   ],
   "Your name": [
    "CommunityView.tsx",
+   "RecipeMaker.tsx",
    "Translate.tsx"
   ],
   "Your name – {host} sees it in the list of friends": [
@@ -7653,6 +8069,12 @@
   ],
   "Your profile plays the old list until you decide. In a running campaign, keeping your list is safer.": [
    "Author.tsx"
+  ],
+  "Your recipes": [
+   "Recipes.tsx"
+  ],
+  "Your repaired version": [
+   "RecipeMaker.tsx"
   ],
   "Your rule": [
    "shared/community.ts"

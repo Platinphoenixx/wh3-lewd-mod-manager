@@ -1,0 +1,83 @@
+import { stat, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+import type { DbStop } from '@shared/dbstop'
+import type { GameScan, InstalledPack, RelayResult } from '@shared/api'
+import { kindsOf, type MyRecipe, type RecipeDraft, type RecipeInside, type RecipeTest } from '@shared/recipes'
+import { launchGame } from './launch'
+import { applyRecipe, fetchKnown, knownRecipe, learnRecipe, packsFor, recipeInfo, validRecipe, type Recipe } from './recipe'
+import { lookInside, makeRecipe, type Made } from './recipeMake'
+import { buildPack } from './repair'
+import { readJson, writeJson } from './store'
+
+/** Modding → Recipes, main's side: the recipe being made, its test in the game, sending it, and looking into any of them. */
+const DRAFT = 'draft'
+const MINE = 'my-recipes.json'
+let draft: (Made & { tested?: boolean }) | null = null
+
+export async function draftRecipe(originals: string[], fixed: string, scan: GameScan): Promise<RecipeDraft> {
+  draft = null
+  const made = await makeRecipe(originals, fixed, scan.gameVersion ?? '')
+  draft = made
+  learnRecipe({ ...made.recipe, id: DRAFT })
+  return { inside: await lookInside(made.recipe, scan, packsFor(made.recipe, scan.packs) ?? undefined), removed: made.removed, stops: made.stops }
+}
+
+/**
+ * Starts the game with these packs and the draft's repair, and waits until it closes: it worked when the main menu was reached – the
+ * script log was written, or the game ran a while and was quit normally. Nothing of it counts as a playset's start.
+ */
+export async function testDraft(paths: string[], scan: GameScan, protonPath: string | undefined, stopSince: (t: number) => Promise<DbStop | undefined>): Promise<RecipeTest> {
+  if (!draft) return { ok: false, menu: false, message: 'Make the recipe first.' }
+  const now = draft
+  const own = packsFor(now.recipe, scan.packs.filter((p) => paths.includes(p.path)))
+  if (!own) return { ok: false, menu: false, message: 'The mod is not in the list.' }
+  const packs = scan.packs.map((p): InstalledPack => (own.includes(p) ? { ...p, old: 'repairable', repaired: true, recipe: { id: DRAFT, game: now.recipe.game } } : p))
+  const startedAt = Date.now()
+  return new Promise((resolve) => {
+    void launchGame({ ...scan, packs }, paths, protonPath, true, (ranMs, code) => void (async () => {
+      const stop = await stopSince(startedAt)
+      const log = scan.gamePath ? join(scan.gamePath, 'lua_mod_log.txt') : ''
+      const written = log && existsSync(log) ? (await stat(log)).mtimeMs : 0
+      const menu = !stop && (written >= startedAt || (code === 0 && ranMs > 60_000))
+      if (menu && draft === now) now.tested = true
+      resolve({ ok: true, menu, message: '', ...(stop ? { stop: { pack: stop.pack, table: stop.table } } : {}) })
+    })()).then((r) => { if (!r.ok) resolve({ ok: false, menu: false, message: r.message }) })
+  })
+}
+
+type Send = (path: string, body: object) => Promise<RelayResult & { waiting?: boolean }>
+export interface RecipeWords { mod?: string; modName: string; by: string; what: string; stops: boolean; original?: string; fixed?: string }
+export async function shareDraft(w: RecipeWords, send: Send, extra: object): Promise<RelayResult & { waiting?: boolean }> {
+  if (!draft?.tested) return { ok: false, message: 'Test it in the game first.' }
+  const { recipe } = draft
+  const r = await send('/recipe', { ...extra, mod: w.mod, modName: w.modName, by: w.by, what: w.what, stops: w.stops, game: recipe.game, packs: recipe.packs, files: recipe.files, data: recipe.data })
+  if (!r.ok || !r.id) return r
+  const entry: MyRecipe = { id: r.id, mod: w.mod, modName: w.modName, what: w.what, at: new Date().toISOString(), url: r.url, kinds: kindsOf(recipe.files.map((f) => String(f[0]))), ...(r.waiting ? { waiting: true } : {}), original: w.original, fixed: w.fixed }
+  learnRecipe({ ...recipe, id: r.id })
+  await writeJson(MINE, [entry, ...(await myRecipes()).filter((x) => x.id !== r.id && !(x.modName === w.modName && x.mod === w.mod && (x.waiting || !r.waiting)))])
+  draft = null
+  return r
+}
+export const myRecipes = (): Promise<MyRecipe[]> => readJson<MyRecipe[]>(MINE, [])
+export const forgetMine = async (id: string): Promise<void> => writeJson(MINE, (await myRecipes()).filter((x) => x.id !== id))
+
+/** Any recipe the app has or the catalog names; one waiting for review comes from the relay (`ask`). */
+export async function insideOf(id: string, scan: GameScan, catalogUrl: string | undefined, ask: (id: string) => Promise<unknown>): Promise<RecipeInside | { error: string }> {
+  let r: Recipe | null = (id === DRAFT ? draft?.recipe : null) ?? (await fetchKnown(id, catalogUrl))
+  if (!r && !recipeInfo(id)) {
+    const got = await ask(id).catch(() => null)
+    if (validRecipe(got) && got.id === id) { learnRecipe(got); r = got }
+  }
+  return r ? lookInside(r, scan) : { error: 'This recipe could not be loaded. Try again when you are online.' }
+}
+
+/** The repaired files as a pack of their own, for RPFM or to build on. */
+export async function saveRepaired(id: string, scan: GameScan, to: string): Promise<{ error?: string }> {
+  const r = id === DRAFT ? draft?.recipe : knownRecipe(id)
+  const own = r && packsFor(r, scan.packs)
+  const files = own && (await applyRecipe(r, own.map((p) => p.path)).catch(() => null))
+  if (!files) return { error: 'The mod is not on this PC in the version the recipe is for.' }
+  await writeFile(to, buildPack(files))
+  return {}
+}

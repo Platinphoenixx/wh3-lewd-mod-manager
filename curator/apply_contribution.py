@@ -13,7 +13,8 @@ Without a maintainer:
     --auto-ok        exit 0 when the issue may be accepted without review: a suggested mod whose links all point at
                      Steam, LoversLab or Nexus Mods (the build reads the facts from there, marked as not reviewed), or a
                      player's feedback on a mod (only counted; a warning needs 3 players, see apply_community)
-    --rejected       a shared setup or a hint a maintainer rejected (closed as not planned): it is no longer shown
+    --rejected       a shared setup or a hint a maintainer rejected (closed as not planned): it is no longer shown; a community fix whose
+                     issue was closed: no longer offered (recipes.py)
     --refresh-steam  public Workshop data (title, picture, creator) for the Workshop items of suggested mods
 
 build_catalog.py applies community.json on every build (no AI involved).
@@ -31,7 +32,7 @@ COMMUNITY = Path(__file__).resolve().parent / "community.json"
 # Mod authors (issues the relay or the maintainer's app opened): their keys, pages and changes, applied without review.
 AUTHORS = Path(__file__).resolve().parent / "authors.json"
 AUTHOR_TYPES = {"author", "author-key", "author-profile"}
-TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint", "translation", "translation-credit"} | AUTHOR_TYPES
+TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint", "translation", "translation-credit", "recipe"} | AUTHOR_TYPES
 # Hosts a suggested mod may link to and still be taken without review: the build reads its facts from them.
 TRUSTED_HOSTS = ("steamcommunity.com", "loverslab.com", "nexusmods.com")
 
@@ -57,6 +58,8 @@ def parse_block(body: str) -> dict:
         raise ValueError(f"unknown contribution type: {data.get('type')!r}")
     if data["type"] == "setup" and not data.get("setupId"):
         raise ValueError("setupId is missing")
+    if data["type"] == "recipe" and not data.get("recipeId"):
+        raise ValueError("recipeId is missing")
     if data["type"] == "hint" and not data.get("hintId"):
         raise ValueError("hintId is missing")
     if data["type"] == "translation" and (not data.get("translationId") or not data.get("language")):
@@ -76,7 +79,7 @@ def parse_block(body: str) -> dict:
             raise ValueError("an author's change needs its mod or playset and what changes")
         if data["type"] == "author-key" and (not data.get("names") or not data.get("keyHash")):
             raise ValueError("an author key needs the author's names and the key's hash")
-    elif data["type"] not in ("new-mod", "setup", "translation", "translation-credit") and not data.get("modId"):
+    elif data["type"] not in ("new-mod", "setup", "translation", "translation-credit", "recipe") and not data.get("modId"):
         raise ValueError("modId is missing")
     return data
 
@@ -111,6 +114,10 @@ def main() -> int:
     data = parse_block(body)
     if data["type"] in AUTHOR_TYPES:
         return record_author(data, url, number, issue_user(args))
+    if data["type"] == "recipe":
+        import recipes
+        print(f"community fix {data['recipeId']}: {'taken in' if recipes.record(data['recipeId'], number) else 'already there'}")
+        return 0
     if data["type"] == "translation":
         # The texts are on the relay (an issue would be too small for them); they go into translations/<language>.json.
         import translations
@@ -224,6 +231,11 @@ def record_rejected(body: str, url: str, number) -> int:
     data = parse_block(body)
     if data["type"] in AUTHOR_TYPES:
         return reject_author(data, number)
+    if data["type"] == "recipe":
+        import recipes
+        if recipes.remove(data["recipeId"]):
+            print(f"community fix {data['recipeId']}: no longer offered")
+        return 0
     store = json.loads(COMMUNITY.read_text("utf-8")) if COMMUNITY.exists() else {"accepted": []}
     if data["type"] == "hint":
         rejected = store.setdefault("rejected", [])

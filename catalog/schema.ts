@@ -49,6 +49,48 @@ export interface Catalog {
    * are featured.
    */
   scene?: SceneAuthor[];
+  /**
+   * Community fixes as recipes (Modding → Recipes; curator/recipes.py): what each is for and how players rate it. The recipe itself is
+   * recipes/<id>.json next to the catalog; the app fetches only those for mods the player has.
+   */
+  recipes?: CommunityRecipe[];
+}
+
+/** How many files of each kind a recipe changes. Tables and texts cannot run anything; the rest is looked at first. */
+export interface RecipeKinds { tables?: number; texts?: number; scripts?: number; ui?: number; other?: number }
+
+export interface CommunityRecipe {
+  id: string;
+  /** The catalog mod it repairs, when the catalog knows it. */
+  mod?: string;
+  modName: string;
+  /** Who sent it, shown as "Community fix, submitted by …". */
+  by: string;
+  /** Sent with this mod author's key (AuthorProfile id). */
+  author?: string;
+  /** What it fixes, in their words. */
+  what: string;
+  /** Game version it reached the main menu with. */
+  game: string;
+  /** The packs it is made from, by name and size: it fits exactly this version of the mod. */
+  packs: { file: string; size: number }[];
+  kinds: RecipeKinds;
+  /** Size of the recipe in bytes. */
+  size: number;
+  at: string;
+  /** Without it the game stops while loading the mod; else it repairs something inside the game. */
+  stops?: boolean;
+  /** It changes more than tables and texts, and a maintainer or the key of a mod author stands for it. */
+  checked?: boolean;
+  /** Its GitHub issue: open while the fix is offered. */
+  issue?: number;
+  /** Start of the SHA-256 of recipes/<id>.json. */
+  sha: string;
+  votes?: { up: number; down: number };
+  /** Players who used it. */
+  uses?: number;
+  /** The mod was updated after it was made. */
+  ended?: boolean;
 }
 
 export interface SceneAuthor {

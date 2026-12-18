@@ -28,6 +28,7 @@
  *                       its id, which only its public issue names; it becomes public once accepted anyway)
  *   POST /translation/credit   the install that sent translations into a language says under which name they are credited, later
  *                       too: an issue (label translation) for a maintainer; taking the name away needs nobody's yes
+ *   POST /recipe, /recipe/withdraw; GET /recipe?id=…   community fixes as recipes (recipes.js)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
@@ -48,6 +49,7 @@
 
 import * as authors from './authors.js'
 import * as friends from './friends.js'
+import * as recipes from './recipes.js'
 import * as stats from './stats.js'
 import * as supporter from './supporter.js'
 
@@ -78,6 +80,9 @@ export default {
       if (request.method === 'POST' && url.pathname === '/translation') return await translation(request, env)
       if (request.method === 'POST' && url.pathname === '/translation/credit') return await translationCredit(request, env)
       if (request.method === 'GET' && url.pathname === '/translation') return await exportTranslation(request, env, url)
+      if (request.method === 'POST' && url.pathname === '/recipe') return await recipeCall(request, env, recipes.send)
+      if (request.method === 'POST' && url.pathname === '/recipe/withdraw') return await recipeCall(request, env, recipes.withdraw)
+      if (request.method === 'GET' && url.pathname === '/recipe') { const { status, ...r } = await recipes.get(env, url); return json(r, status ?? 200) }
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
       if (request.method === 'POST' && url.pathname === '/supporter/check') return await supporterCall(request, env, supporter.check)
@@ -88,7 +93,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await dailyExport(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError
+      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError || e instanceof recipes.RecipeError
       if (!user) console.error(e)
       return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
@@ -665,6 +670,12 @@ async function exportTranslation(request, env, url) {
   if (!raw) return json({ ok: false, message: 'Not found' }, 404)
   const { by, ...t } = JSON.parse(raw)
   return json({ ok: true, translation: t })
+}
+
+/** Community fixes (recipes.js). */
+async function recipeCall(request, env, run) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  return json(await run(request, env, { github, hash, str, plain, safe, listAll, resolveKey: authors.resolveKey }))
 }
 
 /** The supporter look (supporter.js): redeeming counts against the sender's limit (codes cannot be guessed in a row). */

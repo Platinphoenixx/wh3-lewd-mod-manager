@@ -36,6 +36,8 @@ export interface LaunchSnapshot {
   removed: string[]
   /** Names of the mods the app repaired for this start; main fills it in (the window may not know yet: "Repair and play"). */
   repaired?: string[]
+  /** Community fixes it used (ids of Catalog.recipes): the app asks how each of them works. */
+  recipes?: string[]
 }
 
 /** Base entries whose order differs from the template: everything outside the longest run that kept it. */

@@ -3,8 +3,9 @@ import Markdown from 'react-markdown'
 import type { FlagDecision, ReviewItem } from '@shared/api'
 import { useData } from './data'
 import { t, tn } from './i18n'
+import { RecipeDetails } from './Recipes'
 
-const KIND: Record<string, string> = { bug: 'Bug report', flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
+const KIND: Record<string, string> = { bug: 'Bug report', recipe: 'Community fix', flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
 const REASONS = [
   'Own mods other players cannot get',
   'Duplicate of an existing setup or entry',
@@ -24,7 +25,7 @@ interface FlagReport { why: string; text: string; link?: string; far?: string; g
 const FLAG_WHY: Record<string, string> = { works: 'They work together', outdated: 'It is out of date', reason: 'The reason or source is wrong', other: 'Something else' }
 
 /** The ```json block the app puts into every issue it creates (type, ids, and for a setup the whole list). */
-function block(body: string): { type?: string; credit?: string; language?: string; translationId?: string; setup?: SharedList; title?: string; says?: string; source?: string; reports?: FlagReport[] } | null {
+function block(body: string): { type?: string; credit?: string; language?: string; translationId?: string; recipeId?: string; setup?: SharedList; title?: string; says?: string; source?: string; reports?: FlagReport[] } | null {
   const m = /```json\s*(\{[\s\S]*?\})\s*```/.exec(body)
   try { return m ? JSON.parse(m[1]) : null } catch { return null }
 }
@@ -110,8 +111,9 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
             {item.kind === 'translation' && block(item.body)?.credit && <p>{t('To be credited as: {name}', { name: block(item.body)!.credit! })}</p>}
             {item.kind === 'translation' && block(item.body)?.type !== 'translation-credit' && <TranslationDetails id={block(item.body)?.translationId} />}
+            {item.kind === 'recipe' && block(item.body)?.recipeId && <RecipeDetails id={block(item.body)!.recipeId!} />}
             {item.kind !== 'flag' && item.kind !== 'translation' && !(item.kind === 'setup' && block(item.body)?.setup) && (
-              <div className="markdown"><Markdown>{item.body.replace(/```json[\s\S]*?```/, '')}</Markdown></div>
+              <div className="markdown"><Markdown>{item.body.replace(item.kind === 'recipe' ? /```[\s\S]*$/ : /```json[\s\S]*?```/, '')}</Markdown></div>
             )}
             {item.kind === 'flag' && (
               <div className="review-flag">

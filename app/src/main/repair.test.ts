@@ -12,15 +12,18 @@ vi.mock('./store', () => ({
   readJson: async (name: string, fallback: unknown) => (saved.has(name) ? JSON.parse(saved.get(name)!) : fallback),
   writeJson: async (name: string, value: unknown) => { saved.set(name, JSON.stringify(value)) }
 }))
-// A recipe for two packs, the second with an old table: what it makes is written by the test.
+// Recipes for packs of the test, as recipe.ts would find them: what they make is written by the test.
 const recipe = vi.hoisted(() => ({ id: 'r', game: '9.0.6', packs: [{ file: 'main.pack', size: 0 }, { file: 'assets.pack', size: 0 }], files: [], data: '' }))
+type Info = { by: string; stops?: boolean; votes?: { up: number; down: number } }
+const others = vi.hoisted(() => ({ list: [] as (typeof recipe)[], info: {} as Record<string, unknown>, proven: ['old-table.pack'] }))
 vi.mock('./recipe', () => {
-  const has = (p: { file: string; size: number }) => recipe.packs.some((x) => x.file === p.file && x.size === p.size)
-  const packsFor = (_r: unknown, packs: { file: string; size: number }[]) => { const own = packs.filter(has); return own.length === 2 ? own : null }
+  type P = { file: string; size: number }
+  const packsFor = (r: typeof recipe, packs: P[]) => { const own = packs.filter((p) => r.packs.some((x) => x.file === p.file && x.size === p.size)); return own.length === r.packs.length ? own : null }
   return {
-    recipeFor: (p: { file: string; size: number }) => (has(p) ? recipe : undefined), packsFor,
-    applyRecipe: async () => [{ path: 'script/fixed.lua', data: Buffer.from('fixed') }],
-    fittingRecipes: async (packs: { file: string; size: number }[]) => { const own = packsFor(recipe, packs); return own ? [{ recipe, packs: own }] : [] }
+    packsFor, loadRecipes: async () => {}, tableIsEnough: (f: string) => others.proven.includes(f), recipeInfo: (id: string) => others.info[id],
+    knownRecipe: (id: string) => [recipe, ...others.list].find((r) => r.id === id),
+    applyRecipe: async (r: typeof recipe) => [{ path: 'script/fixed.lua', data: Buffer.from(r.id) }],
+    fittingRecipes: async (packs: P[]) => [recipe, ...others.list].flatMap((r) => { const own = packsFor(r, packs); return own ? [{ recipe: r, packs: own }] : [] })
   }
 })
 import { buildPack, inspectPack, markOldPacks, repairFailed, repairTable, setRepair, tableHead, withRepairs } from './repair'
@@ -145,4 +148,51 @@ test('a mod with a recipe: one repair above its packs, and an earlier failed tab
   await repairFailed(s.filter((p) => p.repaired))
   await markOldPacks((s = scan()), dir)
   expect(s.map((p) => p.old)).toEqual(['broken', 'broken', undefined])
+})
+
+test('community fixes: one that nobody rated gives way to the app\'s own repair of the table, a good one does not; a mod that starts is only offered it', async () => {
+  game(1)
+  const old = pack([{ path: `${T}/c`, data: table(0, rows) }], 'old-table.pack')
+  const starts = pack([{ path: 'script/q.lua', data: Buffer.from('q') }], 'starts.pack')
+  const one = (id: string, p: InstalledPack) => ({ ...recipe, id, packs: [{ file: p.file, size: p.size }] })
+  others.list = [one('c1', old), one('c2', old), one('c3', starts)]
+  const info: Record<string, Info> = { c1: { by: 'Ann', stops: true }, c2: { by: 'Bob', stops: true }, c3: { by: 'Cy' } }
+  others.info = info
+  const scan = async () => { const s = [{ ...old }, { ...starts }] as InstalledPack[]; await markOldPacks(s, dir); return s }
+  let s = await scan()
+  expect(s.map((p) => [p.old, p.recipe?.id, p.recipe?.by])).toEqual([['repairable', undefined, undefined], [undefined, 'c3', 'Cy']])
+  info.c1.votes = { up: 5, down: 1 }
+  expect((await scan())[0].recipe).toEqual({ id: 'c1', game: '9.0.6', by: 'Ann' })
+  // In use it stays, whatever others say; when the game still stops on it, the next one is offered.
+  await setRepair([(await scan())[0]], true)
+  info.c1.votes = { up: 1, down: 1 }
+  s = await scan()
+  expect([s[0].repaired, s[0].recipe?.id]).toEqual([true, 'c1'])
+  await repairFailed([s[0]])
+  s = await scan()
+  expect([s[0].old, s[0].repaired, s[0].recipe]).toEqual(['repairable', undefined, undefined]) // the table again
+  await setRepair([s[0]], true)
+  await repairFailed([(await scan())[0]])
+  expect((await scan())[0].recipe?.id).toBe('c2')
+  await setRepair([(await scan())[0]], true)
+  await repairFailed([(await scan())[0]])
+  expect((await scan())[0].old).toBe('broken')
+  // The app's repair was never tried with the mod: the fix somebody tested comes first.
+  others.proven = []
+  saved.delete('repairs.json')
+  info.c2.votes = undefined
+  expect((await scan())[0].recipe?.id).toBeDefined()
+  // The one in use is taken back by its sender: the next can take its place.
+  await setRepair([(await scan())[0]], true, 'c2')
+  expect((await scan())[0].repaired).toBe(true)
+  others.list = others.list.filter((x) => x.id !== 'c2')
+  const gone = (await scan())[0]
+  expect([gone.recipe?.id, gone.repaired]).toEqual(['c1', undefined])
+  // A chosen one, and back.
+  await setRepair([(await scan())[1]], true, 'c3')
+  expect((await scan())[1].repaired).toBe(true)
+  expect((await withRepairs(await scan(), dir)).map((p) => p.file)).toEqual(['old-table.pack', 'wh3lmm_repair_starts.pack', 'starts.pack'])
+  await setRepair([(await scan())[1]], false)
+  expect((await scan())[1].repaired).toBeUndefined()
+  others.list = []
 })

@@ -11,8 +11,10 @@ vi.mock('./store', () => ({
   readJson: async (name: string, fallback: unknown) => (saved.has(name) ? JSON.parse(saved.get(name)!) : fallback),
   writeJson: async (name: string, value: unknown) => { saved.set(name, JSON.stringify(value)) }
 }))
-import type { Catalog } from '@catalog/schema'
-import { applyRecipe, fittingRecipes, offerRecipes, packsFor, type Recipe } from './recipe'
+const disk = vi.hoisted(() => ({ dir: '', net: new Map<string, string>(), asked: [] as string[] }))
+vi.mock('electron', () => ({ app: { getPath: () => disk.dir }, net: { fetch: async (u: string) => { disk.asked.push(u); const t = disk.net.get(u); return { ok: t !== undefined, arrayBuffer: async () => new Uint8Array(Buffer.from(t ?? '')).buffer } } } }))
+import type { Catalog, CommunityRecipe } from '@catalog/schema'
+import { applyRecipe, fittingRecipes, loadRecipes, offerRecipes, packsFor, validRecipe, type Recipe } from './recipe'
 import miao from './recipes/miao-alchemy.json'
 import { buildPack } from './repair'
 
@@ -64,6 +66,29 @@ test('the recipes that come with the app hold no files of the mods', () => {
 })
 
 test('only an app that has the recipe offers the repair', () => {
-  const c = { mods: [{ id: 'a', recipe: 'miao-alchemy' }, { id: 'b', recipe: 'a newer one' }, { id: 'c' }] } as unknown as Catalog
+  const c = { mods: [{ id: 'a', recipe: 'miao-alchemy', packs: [] }, { id: 'b', recipe: 'a newer one', packs: [] }, { id: 'c', packs: [] }] } as unknown as Catalog
   expect(offerRecipes(c).mods.map((m) => m.repair)).toEqual([true, undefined, undefined])
+})
+
+test('community recipes: fetched for packs on this PC only, checked against the catalog, kept for the next start', async () => {
+  disk.dir = dir
+  const table = pack('mod.pack', { 'db/x_tables/one': 'ABCDEF' })
+  const make = (id: string, path = 'db/x_tables/one'): Recipe => ({ id, game: '9.0.6', packs: [{ file: 'mod.pack', size: table.size }], files: [[path, path === 'db/x_tables/one' ? 0 : -1, sha('DEF-ABC')]],
+    data: path === 'db/x_tables/one' ? data([[[0, 3, 6], [1, 3, 11]]], '-') : data([[[7, 0, 0]]], 'DEF-ABC') })
+  const info = (r: Recipe, more: Partial<CommunityRecipe> = {}): CommunityRecipe => {
+    disk.net.set(`https://x.test/recipes/${r.id}.json`, JSON.stringify(r))
+    return { id: r.id, modName: 'M', by: 'Ann', what: '', game: r.game, packs: r.packs, kinds: { tables: 1 }, size: 1, at: '2026-12-18', sha: createHash('sha256').update(JSON.stringify(r)).digest('hex').slice(0, 32), ...more }
+  }
+  const good = make('good'), forged = make('forged'), script = make('script', 'script/x.lua'), ended = make('ended'), away = { ...make('away'), packs: [{ file: 'away.pack', size: 1 }] }
+  const c = { mods: [{ id: 'm', stopsGame: 'x', packs: [] }, { id: 'n', stopsGame: 'x', packs: [] }], recipes: [info(good, { mod: 'm', votes: { up: 3, down: 0 } }), info(forged, { sha: '0'.repeat(32) }), info(script), info(ended, { ended: true, mod: 'n', votes: { up: 9, down: 0 } }), info(away)] } as unknown as Catalog
+  expect(offerRecipes(c).mods.map((m) => m.repair)).toEqual([true, undefined])
+  await loadRecipes([table], new Set(), 'https://x.test/catalog/catalog.json')
+  expect(disk.asked.map((u) => u.split('/').pop()).sort()).toEqual(['forged.json', 'good.json', 'script.json']) // not the ended one, nor one for a pack that is not here
+  expect((await fittingRecipes([table])).map((x) => x.recipe.id)).toEqual(['good']) // the wrong hash and the script the catalog does not name are left out
+})
+
+test('what is no recipe is not taken for one', () => {
+  const ok: Recipe = { id: 'abc', game: '9.0.6', packs: [{ file: 'a.pack', size: 1 }], files: [['db/x_tables/y', 0, '0'.repeat(32)]], data: '' }
+  expect(validRecipe(ok)).toBe(true)
+  for (const bad of [null, {}, { ...ok, files: [['../x', 0, '0'.repeat(32)]] }, { ...ok, files: [['db/x', 1, '0'.repeat(32)]] }, { ...ok, files: [['db/x', 0, 'zz']] }, { ...ok, id: '../a' }, { ...ok, data: 'x'.repeat(700_000) }]) expect(validRecipe(bad)).toBe(false)
 })

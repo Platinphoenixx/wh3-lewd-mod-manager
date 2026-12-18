@@ -13,7 +13,8 @@ import { playNow, PLAY_NOW_EVENT } from './playnow'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
-import { RepairDialog } from './Repair'
+import { CommunityFixNote, RepairDialog } from './Repair'
+import { communityLine } from './Recipes'
 import { oldMods } from '@shared/repair'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
@@ -683,6 +684,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   )
   const oldOf = (key: string) => oldHere.find((m) => m.key === key)
   const repairedOf = (key: string) => launch.packs.filter((p) => p.repaired && keyOfLoaded.get(p.path) === key)
+  // A community fix among these packs, and the packs of a mod that starts but has one nobody turned on yet.
+  const fixAt = (packs: InstalledPack[]) => { const r = packs.find((p) => p.recipe?.by)?.recipe; return r && { id: r.id, by: r.by! } }
+  const fixFor = (key: string) => launch.packs.filter((p) => !p.old && !p.repaired && p.recipe?.by && keyOfLoaded.get(p.path) === key)
   const [askOld, setAskOld] = useState(false)
   const skipOld = useRef(false) // this start was asked about already
   const repair = async (packs: InstalledPack[], on: boolean) => {
@@ -1189,7 +1193,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                             : !locked && <button className="link" onClick={() => switchOne(o.key)}>{tr('Switch it off')}</button>}
                         </div>
                       )}
-                      {on && repairedOf(o.key).length > 0 && <div className="small muted">{repairedOf(o.key).map((p) => p.file).join(', ')} · {tr('repaired for 9.0')}</div>}
+                      {on && repairedOf(o.key).length > 0 && <div className="small muted">{repairedOf(o.key).map((p) => p.file).join(', ')} · {fixAt(repairedOf(o.key)) ? communityLine(fixAt(repairedOf(o.key))!.by) : tr('repaired for 9.0')}</div>}
                       {stale.has(o.key) && !oldOf(o.key) && !repairedOf(o.key).length && (
                         <div className="small warn-text">
                           {tr('Changes game data and is older than the last major game update.')}{' '}
@@ -1284,23 +1288,32 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   })() : o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                   {needs.length > 0 && <><span>{tr('Needed by')}</span><span>{needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</span></>}
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
-                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
+                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? fixAt(repairedOf(o.key)) ? tr('Installed, repaired') : tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
                 {on && !locked && oldOf(o.key) && (
                   <div className="side-repair">
                     <p className="small muted">{oldOf(o.key)!.state === 'repairable'
-                      ? oldOf(o.key)!.packs.some((p) => p.recipe) ? tr('The app has a tested repair for it and puts it together from your own copy.')
+                      ? oldOf(o.key)!.packs.some((p) => p.recipe?.by) ? tr('The game stops with it as it is.') : oldOf(o.key)!.packs.some((p) => p.recipe) ? tr('The app has a tested repair for it and puts it together from your own copy.')
                         : tr('One of its data tables has the old format. The app can write it again from your own copy.')
                       : tr('One of its data tables has the old format, and more is wrong with it. It needs an update by its author.')}</p>
-                    {oldOf(o.key)!.state === 'repairable' && <button className="primary" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{tr('Repair for 9.0')}</button>}
+                    {oldOf(o.key)!.state === 'repairable' && fixAt(oldOf(o.key)!.packs) && <CommunityFixNote {...fixAt(oldOf(o.key)!.packs)!} />}
+                    {oldOf(o.key)!.state === 'repairable' && <button className="primary" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{fixAt(oldOf(o.key)!.packs) ? tr('Repair it') : tr('Repair for 9.0')}</button>}
+                  </div>
+                )}
+                {on && !locked && fixFor(o.key).length > 0 && (
+                  <div className="side-repair">
+                    <p className="small muted">{tr('There is a fix for this mod.')}</p>
+                    <CommunityFixNote {...fixAt(fixFor(o.key))!} />
+                    <button className="btn" onClick={() => void repair(fixFor(o.key), true)}>{tr('Use this fix')}</button>
                   </div>
                 )}
                 {on && !locked && repairedOf(o.key).length > 0 && (
                   <div className="side-repair">
                     <p className="small muted">
-                      {repairedOf(o.key)[0].recipe && <>{tr('Repaired with the author’s permission and tested with game {version}.', { version: repairedOf(o.key)[0].recipe!.game })} </>}
+                      {repairedOf(o.key)[0].recipe && !fixAt(repairedOf(o.key)) && <>{tr('Repaired with the author’s permission and tested with game {version}.', { version: repairedOf(o.key)[0].recipe!.game })} </>}
                       {tr('The repair goes away by itself once its author updates the mod.')}
                     </p>
+                    {fixAt(repairedOf(o.key)) && <CommunityFixNote {...fixAt(repairedOf(o.key))!} />}
                     <button className="btn" onClick={() => void repair(repairedOf(o.key), false)}>{tr('Undo the repair')}</button>
                   </div>
                 )}

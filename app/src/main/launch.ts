@@ -16,6 +16,8 @@ export interface LaunchResult {
   modListPath?: string
   /** The packs the app loaded a repair for (main/repair.ts). */
   repaired?: string[]
+  /** The recipes it used for them (main/recipe.ts). */
+  recipes?: string[]
 }
 
 /** One line per start in userData/launch.log (what was run, and on Linux with which Proton), for players' questions. */
@@ -35,6 +37,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
   let packs = packPaths.map((p) => byPath.get(p)).filter((p) => !!p)
   const mods = packs.length
   const repairedPacks = packs.filter((p) => p.repaired).map((p) => p.path)
+  const recipes = [...new Set(packs.flatMap((p) => (p.repaired && p.recipe ? [p.recipe.id] : [])))]
   try {
     packs = await withRepairs(packs, scan.gamePath) // mods from before 9.0 the player had repaired
   } catch (e) {
@@ -91,5 +94,5 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     onExit?.(Date.now() - t0, code)
   })
   child.unref()
-  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, repaired: repairedPacks }
+  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, repaired: repairedPacks, recipes }
 }

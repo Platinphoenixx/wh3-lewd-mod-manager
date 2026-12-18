@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import type { InstalledPack } from '@shared/api'
 import { REPAIR_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
-import { applyRecipe, fittingRecipes, packsFor, recipeFor } from './recipe'
+import { rating } from '@shared/recipes'
+import { applyRecipe, fittingRecipes, knownRecipe, loadRecipes, packsFor, recipeInfo, tableIsEnough } from './recipe'
 import { readJson, writeJson } from './store'
 
 /**
@@ -12,7 +13,8 @@ import { readJson, writeJson } from './store'
  * (20 of 20 packs, launch tests 2026-12-12). The same rows as version 1 load again (13 of those 20): the app writes
  * them from the player's own file into a small pack of its own, under the same table file names, and loads it right above
  * the mod, so it takes the place of the old table. The mod's file stays as it is.
- * Mods that need more than that can have a recipe (recipe.ts): a whole tested repair, put together from the player's own copy.
+ * Mods that need more than that can have a recipe (recipe.ts): a whole tested repair, put together from the player's own copy – one that
+ * comes with the app, or one a player shared (Modding → Recipes), which may also repair a mod that starts but has a fault in the game.
  */
 
 const OLD = 'land_units_to_unit_abilites_junctions_tables'
@@ -92,7 +94,8 @@ export async function inspectPack(path: string): Promise<'repairable' | 'broken'
 
 interface Seen { size: number; mtime: number; old: 'repairable' | 'broken' | null }
 /** What the player had repaired, by file; it holds for exactly that file (an update of the mod ends it). */
-interface Repair { size: number; mtime: number; failed?: boolean; /** Repaired with this recipe; a mark from before it existed counts for nothing. */ recipe?: string }
+interface Repair { size: number; mtime: number; failed?: boolean; /** Repaired with this recipe (none: the old table written again). */ recipe?: string; /** Repairs the game still stopped on: recipe ids, '' for the table. */ tried?: string[] }
+const triedOf = (r?: Repair): string[] => r?.tried ?? (r?.failed ? [r.recipe ?? ''] : [])
 let seen: Record<string, Seen> | null = null
 const REPAIRS = 'repairs.json'
 
@@ -102,8 +105,12 @@ async function gameWantsNew(dataPath: string): Promise<boolean> {
   return !!own?.data && tableHead(own.data)?.version === 1
 }
 
-/** Marks the packs that stop the game (`old`) and those the player had repaired (`repaired`). Each file is looked at once. */
-export async function markOldPacks(packs: InstalledPack[], dataPath: string | null): Promise<void> {
+/**
+ * Marks the packs that stop the game (`old`) and those the player had repaired (`repaired`). Each file is looked at once. Of several repairs
+ * for one pack the one the player uses stays; else the app's own comes first, then the best rated of the community's; a fix players do not
+ * mostly say works gives way to the app writing the old table again, where the launch tests showed that this is enough.
+ */
+export async function markOldPacks(packs: InstalledPack[], dataPath: string | null, catalogUrl?: string): Promise<void> {
   if (!dataPath || !packs.length) return
   seen ??= await readJson<Record<string, Seen>>('old-tables.json', {})
   const known = seen
@@ -119,34 +126,56 @@ export async function markOldPacks(packs: InstalledPack[], dataPath: string | nu
   }
   seen = next
   if (changed) await writeJson('old-tables.json', next).catch(() => {})
-  const withRecipe = packs.filter((p) => recipeFor(p))
-  if ((!withRecipe.length && !packs.some((p) => next[p.path].old)) || !(await gameWantsNew(dataPath))) return
-  for (const { recipe, packs: own } of await fittingRecipes(withRecipe)) for (const p of own) p.recipe = { id: recipe.id, game: recipe.game }
   const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
+  const current = (p: InstalledPack) => { const r = repairs[p.path]; return r && r.size === p.size && r.mtime === p.mtime ? r : undefined }
+  const inUse = new Set(packs.flatMap((p) => { const r = current(p); return r?.recipe && !r.failed ? [r.recipe] : [] }))
+  await loadRecipes(packs, inUse, catalogUrl).catch(() => {})
+  const fitting = await fittingRecipes(packs, undefined, inUse)
+  if (!fitting.length && !packs.some((p) => next[p.path].old)) return
+  const wantsNew = await gameWantsNew(dataPath)
+  const table = (p: InstalledPack) => wantsNew && next[p.path].old === 'repairable' && !triedOf(current(p)).includes('')
+  const there = new Set(fitting.map((f) => f.recipe.id))
+  // What the player uses: '' is the table, null nothing – also when the fix is gone (its sender took it back), so another can take its place.
+  const active = (p: InstalledPack): string | null => { const r = current(p); return !r || r.failed ? null : !r.recipe ? '' : there.has(r.recipe) ? r.recipe : null }
+  // The app's own recipes are for game 9.0; what a player shared says itself whether the game stops without it. A recipe is for all of its
+  // packs or for none, so what speaks against it at one of them counts for the others too.
+  const usable = fitting.filter((f) => recipeInfo(f.recipe.id) || wantsNew)
+  const open = new Set(usable.filter(({ recipe: { id }, packs: own }) => own.some((p) => active(p) === id) || (
+    !own.some((p) => triedOf(current(p)).includes(id) || (active(p) !== null && active(p) !== id))
+    && !(recipeInfo(id) && rating(recipeInfo(id)!.votes) !== 'good' && own.some((p) => table(p) && tableIsEnough(p.file))))).map((f) => f.recipe.id))
   for (const p of packs) {
-    const old = p.recipe ? 'repairable' : next[p.path].old
-    if (!old) continue
-    const r = repairs[p.path]
-    const holds = !!r && r.size === p.size && r.mtime === p.mtime && r.recipe === p.recipe?.id
-    p.old = holds && r.failed ? 'broken' : old
-    if (holds && !r.failed && old === 'repairable') p.repaired = true
+    const options = usable.filter((f) => f.packs.includes(p)).map((f) => f.recipe)
+    const old = wantsNew ? next[p.path].old : null
+    if (!old && !options.length) continue
+    const now = active(p)
+    const left = options.filter((o) => open.has(o.id))
+    const recipe = now === '' && table(p) ? undefined : left.find((o) => o.id === now) ?? left[0]
+    const info = recipe && recipeInfo(recipe.id)
+    const stops = !!old || options.some((o) => { const i = recipeInfo(o.id); return i ? !!i.stops : true })
+    if (recipe) p.recipe = { id: recipe.id, game: recipe.game, ...(info ? { by: info.by } : {}) }
+    if (stops) p.old = recipe || table(p) ? 'repairable' : 'broken'
+    if (now !== null && (recipe ? recipe.id === now : table(p) && now === '')) p.repaired = true
   }
 }
 
-/** Repairs the packs from now on, or (`on` false) loads them as they are again. */
-export async function setRepair(packs: InstalledPack[], on: boolean): Promise<void> {
+/** Repairs the packs from now on (with the recipe the scan chose, or `recipe`), or (`on` false) loads them as they are again. */
+export async function setRepair(packs: InstalledPack[], on: boolean, recipe?: string): Promise<void> {
   const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
   for (const p of packs) {
-    if (on) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: p.recipe?.id }
+    const was = repairs[p.path]?.size === p.size && repairs[p.path].mtime === p.mtime ? triedOf(repairs[p.path]) : []
+    const id = recipe ?? p.recipe?.id
+    const tried = was.filter((x) => !on || x !== (id ?? ''))
+    if (on) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: id, ...(tried.length ? { tried } : {}) }
+    else if (tried.length) repairs[p.path] = { size: p.size, mtime: p.mtime, failed: true, tried }
     else delete repairs[p.path]
   }
   await writeJson(REPAIRS, repairs)
 }
 
-/** The game stopped on a pack although it was repaired: it has more faults, so the app does not offer the repair again. */
+/** The game stopped on a pack although it was repaired: it has more faults, so the app does not offer this repair again. */
 export async function repairFailed(packs: InstalledPack[]): Promise<void> {
   const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
-  for (const p of packs) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: p.recipe?.id, failed: true }
+  for (const p of packs) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: p.recipe?.id, failed: true, tried: [...new Set([...triedOf(repairs[p.path]), p.recipe?.id ?? ''])] }
   await writeJson(REPAIRS, repairs)
 }
 
@@ -158,7 +187,8 @@ export async function withRepairs(packs: InstalledPack[], gamePath: string): Pro
   const done = new Set<string>()
   for (const p of packs) {
     // One pack for all of a recipe's, above the first of them. Not all in the list: nothing a recipe could be made from.
-    const recipe = p.repaired && p.recipe ? recipeFor(p) : undefined
+    const recipe = p.repaired && p.recipe ? knownRecipe(p.recipe.id) : undefined
+    if (p.repaired && p.recipe && !recipe) throw new Error(`the fix for ${p.file} is not there`)
     const own = recipe && packsFor(recipe, packs)
     if (p.repaired && (recipe ? own && !done.has(recipe.id) : true)) {
       if (recipe) done.add(recipe.id)

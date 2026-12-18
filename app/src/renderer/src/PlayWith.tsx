@@ -8,6 +8,8 @@ import { ModCover } from './ModCover'
 import { SupportButton, creatorOfMod } from './Creators'
 import { goneText, goneWhy } from '@shared/gone'
 import { t, tn } from './i18n'
+import { communityLine } from './Recipes'
+import { CommunityFixNote } from './Repair'
 
 /** A mod the player starts from; with a community fix (its id) when the mod does not work as published. */
 export interface Pin {
@@ -194,13 +196,14 @@ function RepairBox({ mod, tested }: { mod: Mod; tested?: boolean }) {
     <>
       {tested && !done && <div className="play-answer warn">{t('The game does not start with it since 9.0. The app can repair it.')}</div>}
       <div className={`play-fix repair${done ? ' found' : ''}`}>
-        {done ? <><b>{t('Repaired for 9.0')}</b> {t('The repair goes away by itself once its author updates the mod.')}</> : (
+        {done ? <><b>{here.find((p) => p.recipe?.by) ? `${t('Repaired')} · ${communityLine(here.find((p) => p.recipe?.by)!.recipe!.by!)}` : t('Repaired for 9.0')}</b> {t('The repair goes away by itself once its author updates the mod.')}</> : (
           <>
             <b>{t('Repair for 9.0')}</b>
             <span>{open.length
-              ? open.some((p) => p.recipe) ? t('The app has a tested repair for it and puts it together from your own copy.')
+              ? open.some((p) => p.recipe?.by) ? '' : open.some((p) => p.recipe) ? t('The app has a tested repair for it and puts it together from your own copy.')
                 : `${t('One of its data tables has the old format. The app can write it again from your own copy.')}${tested ? '' : ` ${t('Not tried with this mod yet.')}`}`
               : t('One of its data tables has the old format. Once it is installed, ▶ Play repairs it from your own copy.')}</span>
+            {open.find((p) => p.recipe?.by) && <CommunityFixNote id={open.find((p) => p.recipe?.by)!.recipe!.id} by={open.find((p) => p.recipe?.by)!.recipe!.by!} />}
             {open.length > 0 && <button className="primary" onClick={() => void window.api.repairPacks(open.map((p) => p.path), true).then(() => data.rescan())}>{t('Repair it')}</button>}
           </>
         )}

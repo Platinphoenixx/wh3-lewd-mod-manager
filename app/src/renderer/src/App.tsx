@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from 'react'
-import type { Catalog } from '@catalog/schema'
+import type { Catalog, CommunityRecipe } from '@catalog/schema'
+import { rateRecipe, voteOf } from './Recipes'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type UserRule } from '@shared/community'
 import { catalogNames, updateNews } from '@shared/authors'
@@ -365,6 +366,7 @@ export function App() {
   // the profile it belongs to and whether it came after the last start that worked (mocks/e1_crash_card.png). A start
   // that got to the main menu (the script log was written) becomes the profile's last good start.
   // The game's folder and the catalog as they are now, for the card after a stop (the listener is set up once).
+  const recipesRef = useRef<CommunityRecipe[]>([])
   const gameRef = useRef<{ scan: GameScan | null; index: CatalogIndex | null }>({ scan: null, index: null })
   useEffect(() => window.api.onGameExited(async ({ startedAt, dbStop }) => {
     const snap = await window.api.lastLaunch().catch(() => null)
@@ -382,6 +384,11 @@ export function App() {
     // A pack the app had repaired and the game still stopped on has more faults: no more repair for this version of it.
     const repaired = gameRef.current.scan?.packs.filter((p) => p.repaired && dbStop.pack && p.file.toLowerCase() === repairedName(dbStop.pack).toLowerCase()) ?? []
     if (repaired.length) void window.api.repairFailed(repaired.map((p) => p.path)).then(rescan)
+    const fix = repaired.find((p) => p.recipe?.by)?.recipe
+    if (fix) notify({
+      id: `fix-failed:${fix.id}`, kind: 'info', timeout: 0, text: t('The game still stopped, although the community fix by {name} was loaded. Tell others?', { name: fix.by! }),
+      actions: [{ label: `▼ ${t('It doesn’t work')}`, run: () => void rateRecipe(notify, fix.id, false, 'start') }, { label: t('Not now'), run: () => {} }]
+    })
     const mark = { ...markFor(dbStop, profileId, snap.entries, lastGoodStart(profileId)), ...(repaired.length ? { repaired: true } : {}) }
     saveDbStop(mark)
     const show = () => openProfile({ profile: profileId }, 'order')
@@ -506,12 +513,36 @@ export function App() {
     })
   }), [notify, askSupport])
 
+  // A community fix is rated by itself, apart from the playset: after a real session each one that was loaded is asked about, until it has an
+  // answer (Modding → Recipes changes it later).
+  useEffect(() => window.api.onGameExited(async ({ startedAt, ranMs, dbStop }) => {
+    if (ranMs < 20 * 60 * 1000 || dbStop) return
+    const snap = await window.api.lastLaunch().catch(() => null)
+    if (!snap || snap.at !== startedAt) return
+    for (const id of snap.recipes ?? []) {
+      const r = recipesRef.current.find((x) => x.id === id)
+      if (!r || voteOf(id)) continue
+      const why = () => notify({
+        id: `rate:${id}`, kind: 'info', timeout: 0, text: t('What went wrong?'),
+        actions: [
+          { label: t('Crash at start'), run: () => void rateRecipe(notify, id, false, 'start') }, { label: t('Crash in the campaign'), run: () => void rateRecipe(notify, id, false, 'campaign') },
+          { label: t('Content missing or broken'), run: () => void rateRecipe(notify, id, false, 'content') }, { label: t('Other'), run: () => void rateRecipe(notify, id, false, 'other') }
+        ]
+      })
+      notify({
+        id: `rate:${id}`, kind: 'info', timeout: 0, text: t('Does {mod} work with the community fix by {name}? Your answer decides whether others are offered it.', { mod: r.modName, name: r.by }),
+        actions: [{ label: `▲ ${t('It works')}`, run: () => void rateRecipe(notify, id, true) }, { label: `▼ ${t('It doesn’t')}`, run: why }, { label: t('Not now'), run: () => {} }]
+      })
+    }
+  }), [notify])
+
   const saveRules = useCallback((next: UserRule[]) => {
     setRules(next)
     void window.api.saveRules(next)
   }, [])
 
   // The user's own rules are merged into the catalog, so every view (profiles, options, load order) respects them.
+  recipesRef.current = catalog?.recipes ?? []
   const effective = useMemo(() => (catalog ? withUserRules(catalog, rules) : null), [catalog, rules])
   const index = useMemo(() => (effective ? buildIndex(effective) : null), [effective])
   gameRef.current = { scan, index }
@@ -636,7 +667,7 @@ export function App() {
   const data: AppData = {
     catalog: withStats ?? effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, supporter, refreshSupporter, maintainerUser, openAuthor: setOpenAuthorId,
+    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, supporter, refreshSupporter, maintainerUser, openAuthor: setOpenAuthorId, openRecipe: (id) => openPlace({ tab: 'modding', 'modding.view': 'recipes', 'modding.recipe': `r:${id}` }),
     exalted: look === 'exalted' ? exalted : null
   }
 

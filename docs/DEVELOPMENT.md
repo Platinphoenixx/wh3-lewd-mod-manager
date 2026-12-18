@@ -225,6 +225,22 @@ community contributions. App UI and catalog texts are English.
     author's permission (wikuwi allowed fixes). The catalog only names the recipe (`raw/old_tables.json` `recipe` → `Mod.recipe`), because it also reaches
     older apps: one that has the recipe sets `Mod.repair` when it loads the catalog (`offerRecipes`), any other says the mod does not start. Miao Alchemy's uses the unit
     names of Soil's merged pack, so it requires that one, which in turn requires Azazel's Realm.
+  - Recipes, community fixes (Modding → Recipes, marked Alpha; `renderer/src/Recipes.tsx`, `RecipeMaker.tsx`, `src/shared/recipes.ts`, `src/main/recipe.ts`,
+    `recipeMake.ts`, `recipeDesk.ts`, tested; mocks/rc1–rc4): a modder picks the mod as published and their repaired version (the whole mod or only
+    the changed files), the app makes the recipe, checks that it gives the same files back, starts the game with the mod and what it needs (`testList`), and
+    only one that reached the main menu can be shared. The relay (`/recipe`, `relay/recipes.js`, tested) reads the kinds of files from the paths itself: one that
+    changes only tables (`db/…_tables/…`) and texts (`text/….loc`), or comes with a mod author's key, gets its issue labelled `recipe` + `accepted` and is
+    in the apps after the run; scripts, user interface and anything else wait in the Review tab. `curator/recipes.py` checks it again and keeps
+    `recipes/<id>.json` and `recipes/index.json` → `Catalog.recipes`; the rule for the kinds is the same in those three places. The issue stays open while the
+    fix is offered: closing it (a maintainer, or the sender's *Take it back*) takes it out. No mod author is asked, since it fits exactly one version of the
+    mod (name, size, then every file's hash) and ends with the mod's next update (`ended`: the mod is newer than the recipe).
+    The app downloads only recipes for packs on the PC (checked against the hash in the catalog, kept in userData/recipes). Of several for one pack
+    the one in use stays, else the app's own comes first, then the best rated; one that players do not mostly say works gives way to the app's own repair of
+    the old table where the launch tests showed that this is enough (`tableIsEnough`). After 20 minutes with a community fix the app asks about that fix alone
+    (votes and users under `recipe-<id>`, relay `/vote`, `/use`): from 3 "works", and more than "doesn't", the mod counts as playable again (`Mod.repair`;
+    never put into a size by itself), from 3 "doesn't", and more than "works", it is no longer offered. A recipe without `stops` is for a mod that starts but
+    has a fault: offered at the mod in the load order, never asked about at ▶ Play. End-to-end test without anything leaving the PC:
+    wh3-dev-tools/app_test/recipes.
   - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
     gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time
     later. Each start reads the scripts of the list's packs (once per file, userData/script-guard.json); when one holds such a call, a
