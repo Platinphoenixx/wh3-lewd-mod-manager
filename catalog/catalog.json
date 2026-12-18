@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T15:44:22+00:00",
+  "generatedAt": "2026-12-18T16:06:51+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -8524,7 +8524,7 @@
       ],
       "updated": "2026-10-31",
       "changesData": true,
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "makers": [
         "kerberos"
       ],
@@ -11536,7 +11536,7 @@
       ],
       "updated": "2026-10-11",
       "changesData": true,
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "makers": [
         "kerberos"
       ],
@@ -17909,7 +17909,7 @@
       "recommendedFor": "For everyone who plays Lazy's Miao Ying corruption mod and wants more content about her descent; also part of the recommendations for Azazel's Realm. Useless without Lazy's Miao mod.",
       "updated": "2026-05-07",
       "changesData": true,
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "makers": [
         "passingbyposts"
       ],
@@ -18234,7 +18234,7 @@
       "recommendedFor": "Ideal for profiles with Lazy's Miao or Katarin progression, but also for Azazel, Sigvald or Morathi campaigns. Runs without the progressions, in which case there are no stage unlocks.",
       "updated": "2026-11-30",
       "changesData": true,
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "makers": [
         "kerberos"
       ],
@@ -34986,7 +34986,7 @@
       ],
       "updated": "2026-10-05",
       "changesData": true,
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "added": "2026-10-31",
       "hearts": 1
     },
@@ -35189,7 +35189,7 @@
         ],
         "note": "Order as in the tested lists for mods that change the same files."
       },
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "added": "2026-10-31",
       "hearts": 1
     },
@@ -35282,7 +35282,7 @@
         ],
         "note": "Order as in the tested lists for mods that change the same files."
       },
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "added": "2026-10-31",
       "hearts": 1
     },
@@ -35526,7 +35526,7 @@
       "recommendedFor": "Anyone using Lazy's corruption series; most community lists include it regardless of the played character.",
       "summary": "Lazy's corruption progression for Katarin with four stages (complete). Needs Lazy's Corruption Framework and the Katarin reskin pack.",
       "changesData": true,
-      "confirmed": "2026-11-16",
+      "confirmed": "2026-12-18",
       "added": "2026-10-31",
       "hearts": 1
     },
@@ -58504,7 +58504,7 @@
           }
         ]
       },
-      "confirmed": "2026-11-15",
+      "confirmed": "2026-12-18",
       "added": "2026-10-31"
     },
     {
@@ -58797,13 +58797,14 @@
       "installNotes": [
         "Replaces @Soil_Azazel_Corrupted_Units.pack and @Soil_Miaoying_Corrupted_Units.pack (Soil's Corrupted Units, ll-32374) and Soil_Elf_Corrupted_Units.pack: delete the old packs from data; users report that only disabling them was not enough.",
         "Soil's Kislev units (@Soil_Kislev_Corrupted_Units.pack, Katarin only) are not part of the merge (2026-10-27).",
+        "MrDustV keeps adding to his two merged packs (Soil and TDW) without changing their file names, and other packs build on the newest ones. When you get a new version, replace both files in the data folder: the game loads the copy it finds there. With an older one, a mod made for the newer version can crash the game at launch without any message.",
         "Avoid: The old individual Azazel/Miao/Elf versions - turn them off"
       ],
       "knownIssues": [
         "Longma riders T-pose together with Dynasty of the Damned (Steam 2991431203), reported with Soil's units (2026-02-17).",
         "Works according to its author (2026-11-01); reported crashes come from using it together with the other Soil packs (Azazel, Miao, Elf), so use only this one.",
         "The merged pack lacks the Cathay-prefixed unit keys that the older tdw building packs call, so those can crash at launch ('invalid database record'). Use MrDustV's merged TDW pack, which is meant for this pack (2026-10-31).",
-        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). Those standalone packs, also the fixed copies pinned in #soiled-projects, stop the game with game 9.0.5 (launch test 2026-11-15)."
+        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). The LoversLab copies of those standalone packs stop the game since patch 9.0; the fixed copies pinned in #soiled-projects start (launch test 2026-12-18, game 9.0.6), but never load them next to this pack."
       ],
       "curation": {
         "lastChecked": "2026-10-31",
@@ -59081,14 +59082,16 @@
           "file": "@Soil_Miaoying_Corrupted_Units.pack",
           "from": "download",
           "optional": true,
-          "note": "Broken since patch 9.0: the game stops at launch with a database error (launch test 2026-11-03); MrDustV's fixed copy pinned in #soiled-projects (2026-10-19) also stops it with game 9.0.5, alone and with its requirements (launch test 2026-11-15). The Soil Merged Pack works for the ATB / Azazel's Realm lists",
+          "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554617258846982195",
+          "note": "Only when playing Miao Ying, never together with the Azazel pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-30): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. For the ATB / Azazel's Realm lists use the Soil Merged Pack instead",
           "archive": "@Soil_Miaoying_Corrupted_Units"
         },
         {
           "file": "@Soil_Azazel_Corrupted_Units.pack",
           "from": "download",
           "optional": true,
-          "note": "Broken since patch 9.0: the game stops at launch with a database error in land_units_to_unit_abilites_junctions (launch test 2026-11-03, also alone); MrDustV's fixed copy pinned in #soiled-projects (2026-09-29) also stops it with game 9.0.5, alone and with Azazel's Realm (launch test 2026-11-15). The Soil Merged Pack works for the ATB / Azazel's Realm lists",
+          "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554590031136563230",
+          "note": "Only when playing Azazel, never together with the Miao Ying pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-29): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. For the ATB / Azazel's Realm lists use the Soil Merged Pack instead",
           "archive": "@Soil_Azazel_Corrupted_Units"
         },
         {
@@ -59168,7 +59171,7 @@
       "knownIssues": [
         "Incompatible with all mods that change the warband upgrades of the faction being played (per the author mostly only visual/minor).",
         "Launch test 2026-11-02 (game 9.0.4): the LoversLab @Soil_Miaoying_Corrupted_Units.pack stops the game with a database error (land_units_to_unit_abilites_junctions_tables, record soil_cth_corrupted_fiends_of_slaanesh_0wh3_main_unit_passive_daemonic_instability_slaanesh); the version pinned in #soiled-projects on 2026-10-01 and the merged Soil pack reach the main menu.",
-        "Since patch 9.0 (2026-09-24) the LoversLab Azazel and Miao packs (last updated 2026-08-04) crash the game at launch, and the author is inactive. Working 9.0 versions are pinned in #soiled-projects on Discord (Azazel 2026-09-27 with CA's new Archaon key, Miao 2026-09-30 with the tech tree at the far right of the Provinces tab) or use the merged pack; older pinned versions from before 9.0 also crash.",
+        "Since patch 9.0 (2026-09-24) the LoversLab Azazel and Miao packs (last updated 2026-08-04) crash the game at launch, and the author is inactive. Working 9.0 versions are pinned in #soiled-projects on Discord (Azazel 2026-09-29, Miao 2026-09-30; both reached the main menu in a launch test on 2026-12-18) or use the merged pack; older pinned versions from before 9.0 also crash. The fixed files have the same names as the LoversLab ones: replace those in the data folder, the game loads the copy there.",
         "@Soil_Kislev_Corrupted_Units.pack is not on LoversLab: the working version is Kerberos' fixed pack (2025-11-11) for Katarin campaigns only, which needs Corrupted Landmarks and Soil's assets (not Azazel's Realm). The older 'Student Patch' version crashes. Not confirmed for patch 9.0 and not part of the merged pack.",
         "The Miao Ying and Azazel packs of the LoversLab download stop the game at launch since patch 9.0 (database error, launch tests 2026-11-03); use the Soil Merged Pack for Miao Ying and Azazel."
       ],
@@ -60308,7 +60311,8 @@
       "installNotes": [
         "Replaces tdw_corrupted_Buildings.pack, tdw_corrupted_buildings_add_endos_kislev.pack, tdw_corrupted_Buildings_slaver.pack and tdw_corrupted_buildings_add_slaanesh_zealots.pack: remove them.",
         "Only when playing Miao Ying.",
-        "Also contains the zealot pack updated for the Dechala buildings."
+        "Also contains the zealot pack updated for the Dechala buildings.",
+        "MrDustV keeps adding to his two merged packs (Soil and TDW) without changing their file names, and other packs build on the newest ones. When you get a new version, replace both files in the data folder: the game loads the copy it finds there. With an older one, a mod made for the newer version can crash the game at launch without any message."
       ],
       "knownIssues": [
         "Kerberos lists tdw_ mods as banned unless you play Miao Ying (2026-09-04).",

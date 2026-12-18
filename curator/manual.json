@@ -836,13 +836,15 @@
           "file": "@Soil_Miaoying_Corrupted_Units.pack",
           "from": "download",
           "optional": true,
-          "note": "Broken since patch 9.0: the game stops at launch with a database error (launch test 2026-11-03); MrDustV's fixed copy pinned in #soiled-projects (2026-10-19) also stops it with game 9.0.5, alone and with its requirements (launch test 2026-11-15). The Soil Merged Pack works for the ATB / Azazel's Realm lists"
+          "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554617258846982195",
+          "note": "Only when playing Miao Ying, never together with the Azazel pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-30): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. For the ATB / Azazel's Realm lists use the Soil Merged Pack instead"
         },
         {
           "file": "@Soil_Azazel_Corrupted_Units.pack",
           "from": "download",
           "optional": true,
-          "note": "Broken since patch 9.0: the game stops at launch with a database error in land_units_to_unit_abilites_junctions (launch test 2026-11-03, also alone); MrDustV's fixed copy pinned in #soiled-projects (2026-09-29) also stops it with game 9.0.5, alone and with Azazel's Realm (launch test 2026-11-15). The Soil Merged Pack works for the ATB / Azazel's Realm lists"
+          "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554590031136563230",
+          "note": "Only when playing Azazel, never together with the Miao Ying pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-29): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. For the ATB / Azazel's Realm lists use the Soil Merged Pack instead"
         },
         {
           "file": "@Soil_Kislev_Corrupted_Units.pack",

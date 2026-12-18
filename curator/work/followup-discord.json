@@ -9,6 +9,9 @@
     },
     {
       "id": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+      "installNotes+": [
+        "MrDustV keeps adding to his two merged packs (Soil and TDW) without changing their file names, and other packs build on the newest ones. When you get a new version, replace both files in the data folder: the game loads the copy it finds there. With an older one, a mod made for the newer version can crash the game at launch without any message."
+      ],
       "knownIssues-": [
         "Partially tested (MrDustV",
         "The tdw corrupted buildings crash with the old Soil packs"
@@ -16,7 +19,7 @@
       "knownIssues+": [
         "Works according to its author (2026-11-01); reported crashes come from using it together with the other Soil packs (Azazel, Miao, Elf), so use only this one.",
         "The merged pack lacks the Cathay-prefixed unit keys that the older tdw building packs call, so those can crash at launch ('invalid database record'). Use MrDustV's merged TDW pack, which is meant for this pack (2026-10-31).",
-        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). Those standalone packs, also the fixed copies pinned in #soiled-projects, stop the game with game 9.0.5 (launch test 2026-11-15)."
+        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). The LoversLab copies of those standalone packs stop the game since patch 9.0; the fixed copies pinned in #soiled-projects start (launch test 2026-12-18, game 9.0.6), but never load them next to this pack."
       ]
     },
     {
@@ -47,7 +50,8 @@
         }
       ],
       "installNotes+": [
-        "Also contains the zealot pack updated for the Dechala buildings."
+        "Also contains the zealot pack updated for the Dechala buildings.",
+        "MrDustV keeps adding to his two merged packs (Soil and TDW) without changing their file names, and other packs build on the newest ones. When you get a new version, replace both files in the data folder: the game loads the copy it finds there. With an older one, a mod made for the newer version can crash the game at launch without any message."
       ]
     },
     {
@@ -119,7 +123,7 @@
         }
       ],
       "knownIssues+": [
-        "Since patch 9.0 (2026-09-24) the LoversLab Azazel and Miao packs (last updated 2026-08-04) crash the game at launch, and the author is inactive. Working 9.0 versions are pinned in #soiled-projects on Discord (Azazel 2026-09-27 with CA's new Archaon key, Miao 2026-09-30 with the tech tree at the far right of the Provinces tab) or use the merged pack; older pinned versions from before 9.0 also crash.",
+        "Since patch 9.0 (2026-09-24) the LoversLab Azazel and Miao packs (last updated 2026-08-04) crash the game at launch, and the author is inactive. Working 9.0 versions are pinned in #soiled-projects on Discord (Azazel 2026-09-29, Miao 2026-09-30; both reached the main menu in a launch test on 2026-12-18) or use the merged pack; older pinned versions from before 9.0 also crash. The fixed files have the same names as the LoversLab ones: replace those in the data folder, the game loads the copy there.",
         "@Soil_Kislev_Corrupted_Units.pack is not on LoversLab: the working version is Kerberos' fixed pack (2025-11-11) for Katarin campaigns only, which needs Corrupted Landmarks and Soil's assets (not Azazel's Realm). The older 'Student Patch' version crashes. Not confirmed for patch 9.0 and not part of the merged pack."
       ],
       "installNotes+": [
