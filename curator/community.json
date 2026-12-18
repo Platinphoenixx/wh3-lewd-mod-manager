@@ -428,6 +428,28 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/71",
       "issue": 71,
       "accepted": "2026-12-15"
+    },
+    {
+      "type": "new-mod",
+      "name": "7.2 corrupted landmarks傲天汉化",
+      "links": [
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3702674980"
+      ],
+      "requirements": "Pack: !!!!!!!!!!_zh_twmt_corrupted_landmarks.pack\nIn my load order it loads above 堕落系列汉化合集.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/74",
+      "issue": 74,
+      "accepted": "2026-12-18"
+    },
+    {
+      "type": "new-mod",
+      "name": "堕落系列汉化合集",
+      "links": [
+        "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642"
+      ],
+      "requirements": "Pack: !!!new born corruption cn.pack\nIn my load order it loads below 7.2 corrupted landmarks傲天汉化.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/75",
+      "issue": 75,
+      "accepted": "2026-12-18"
     }
   ],
   "setupEdits": [
