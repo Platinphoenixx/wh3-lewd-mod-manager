@@ -14,6 +14,8 @@ import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
 import { CommunityFixNote, RepairDialog } from './Repair'
+import { UnitsDialog, type UnitTrouble } from './UnitsDialog'
+import { fitInProfile, withMod } from '@shared/fit'
 import { communityLine } from './Recipes'
 import { oldMods } from '@shared/repair'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
@@ -706,6 +708,41 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     switchKeys([...new Set(keys.flatMap((k) => [k, ...dependentsOf(data.index, loadedKeys, k)]))], false)
     setPlayAfterOff(keys)
   }
+  // Units the list names that nobody has (main/units.ts): the game would close without a word while loading.
+  const [units, setUnits] = useState<UnitTrouble | null>(null)
+  const skipUnits = useRef(false)
+  const [playAfterOn, setPlayAfterOn] = useState<string[] | null>(null)
+  const unitTrouble = async (): Promise<UnitTrouble | null> => {
+    const gaps = await window.api.unitGaps(launch.packs.map((p) => p.path)).catch(() => [])
+    if (!gaps.length) return null
+    const all = new Map((data.scan?.packs ?? []).map((p) => [p.path, p]))
+    const modsOf = (paths: string[], note?: (key: string) => string) => {
+      const out = new Map<string, UnitTrouble['mods'][number]>()
+      for (const path of paths) {
+        const pack = all.get(path)
+        const key = keyOfPath.get(path)
+        if (!pack || out.has(key ?? path)) continue
+        const name = order.find((o) => o.key === key)?.name ?? (!key ? pack.file : isOwnKey(key) ? ownName(data, key, installed.get(key) ?? []) : nameOf(data.catalog, data.index, key))
+        out.set(key ?? path, { key: key ?? '', name, pack, note: key && note?.(key) })
+      }
+      return [...out.values()]
+    }
+    const fit = (key: string) => (isOwnKey(key) ? null : fitInProfile(data.catalog, data.index, preset, profile, key))
+    const mods = modsOf(gaps.map((g) => g.path))
+    // They may have only part of it: after adding them ▶ Play looks again.
+    const has = modsOf(gaps.flatMap((g) => g.has), (k) => { const f = fit(k); return !f || f.state === 'fits' ? tr('not in this playset') : f.text })
+    const canAdd = has.length > 0 && has.every((m) => m.key && !loadedKeys.includes(m.key) && (fit(m.key)?.canAdd ?? true))
+    // A pack that declares nothing: what the catalog says its mod needs.
+    const needed = new Set(mods.flatMap((m) => modAt(m.key)?.relations ?? []).flatMap((r) => (r.kind === 'requires' && 'mod' in r.target ? [`mod:${r.target.mod}`] : [])))
+    const declared = gaps.flatMap((g) => g.old)
+    const old = modsOf(declared.length ? declared : launch.packs.filter((p) => p.source === 'data' && needed.has(keyOfPath.get(p.path) ?? '')).map((p) => p.path))
+    return { mods, units: [...new Set(gaps.flatMap((g) => g.units))], old, has, left: [...new Set(gaps.flatMap((g) => g.left))], canAdd, lacking: notReady }
+  }
+  const addAndPlay = (keys: string[]) => {
+    setUnits(null)
+    onChange(keys.reduce(withMod, profile))
+    setPlayAfterOn(keys)
+  }
   const moveStale = async (paths: string[], andPlay: boolean) => {
     const r = await window.api.backupPacks(paths)
     data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : tr('Nothing was moved.') })
@@ -734,11 +771,15 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       await window.api.repairPacks(oldHere.filter((m) => m.state === 'repairable').flatMap((m) => m.packs.map((p) => p.path)), true)
     }
     skipOld.current = false
-    if (notReady.length && !friendReady) {
+    if (notReady.length && !friendReady && !skipUnits.current) {
       const list = notReady.slice(0, 15).join('\n')
       const more = notReady.length > 15 ? `\n${tr('…and {n} more', { n: notReady.length - 15 })}` : ''
       if (!confirm(`${tn(notReady.length, '{n} mod of this playset is not fully installed:', '{n} mods of this playset are not fully installed:')}\n\n${list}${more}\n\n${tr('Start the game with the {n} installed packs anyway?', { n: launch.packs.length })}`)) return
     }
+    // A friend's list is its host's, compared file by file before.
+    const trouble = friendReady || skipUnits.current ? null : await unitTrouble()
+    skipUnits.current = false
+    if (trouble?.mods.length) { setUnits(trouble); return }
     const started = new Set(launch.packs.map((p) => p.path))
     const baseIndex = new Map(resolved.entries.filter((e) => e.origin === 'base').map((e, i) => [e.key, i]))
     // What is started, kept by the app for problem reports (differences from the template, outdated mods).
@@ -801,6 +842,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       void play()
     }
   }, [playAfterOff, order])
+  useEffect(() => {
+    if (playAfterOn?.every((k) => loadedKeys.includes(k))) {
+      setPlayAfterOn(null)
+      void play()
+    }
+  }, [playAfterOn, order])
   // The message card's "Switch it off and play again" is done here, once.
   useEffect(() => {
     if (dbStop?.act !== 'off-play') return
@@ -911,6 +958,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
       {hostOpen && <HostDialog profile={profile} list={hostList} reading={hostHashes.pending} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
       {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
+      {units && <UnitsDialog trouble={units} onAdd={() => addAndPlay(units.has.map((m) => m.key))} onInstall={() => { setUnits(null); goTo('install') }} onOff={() => { setUnits(null); offAndStart(units.mods.map((m) => m.key).filter(Boolean)) }}
+        onAnyway={() => { setUnits(null); skipUnits.current = true; skipOld.current = true; void play(true) }} onAgain={() => { setUnits(null); data.rescan() }} onClose={() => setUnits(null)} />}
       {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => setFriendPlaying(false)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
       {!locked && <PlaysetChanged profile={profile} onChange={onChange} />}

@@ -45,6 +45,17 @@ export interface InstalledPack {
   mtime: number
 }
 
+/** A pack of a list names units nobody has: the game closes without a word while loading (main/units.ts). Packs by their path. */
+export interface UnitGap {
+  path: string
+  units: string[]
+  /** Packs of the list it builds on, from the data folder: one may be an older version. */
+  old: string[]
+  /** Installed packs outside the list that have them, and the units not even those have. */
+  has: string[]
+  left: string[]
+}
+
 /** An installed pack that brings dilemmas or incidents (Modding → Events). */
 export type EventPack = Pick<InstalledPack, 'path' | 'file' | 'source' | 'steamId' | 'modId' | 'mtime' | 'size'> & {
   /** Opened from a folder by the modder, not installed. */
@@ -382,6 +393,8 @@ export interface Api {
   backupPacks(paths: string[]): Promise<{ moved: string[]; folder: string }>
   /** Repairs these packs' old table at every start from now on (`on`), or loads them as they are again; the app scans again after it. */
   repairPacks(paths: string[], on: boolean, recipe?: string): Promise<void>
+  /** Units the list (in load order) names that nobody has; empty when all is fine or it cannot be told. */
+  unitGaps(paths: string[]): Promise<UnitGap[]>
   /** Modding → Recipes: makes one from the mod's packs and the modder's repaired version (kept as the draft, "draft" below). */
   makeRecipe(originals: string[], fixed: string): Promise<RecipeDraft | { error: string }>
   /** Starts the game with these packs and the draft; answers when the game has closed. */

@@ -38,6 +38,7 @@ import { saveTranslationDraft, translationDraft, translationFile, translationLis
 import { subscribeWorkshop, workshopDetails } from './steam'
 import { markCopies, packHashes } from './packHash'
 import { markOldPacks, repairFailed, setRepair } from './repair'
+import { unitGaps } from './units'
 import { recipeInfo } from './recipe'
 import { recipeVoteId } from '@shared/recipes'
 import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type RecipeWords } from './recipeDesk'
@@ -203,6 +204,12 @@ ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean, recipe?: s
   if (on && statsOn(await getSettings())) for (const id of new Set(packs.flatMap((p) => one ?? p.recipe?.id ?? []))) if (recipeInfo(id)) void relay('/use', { setup: recipeVoteId(id), installId: await installId() })
 })
 ipcMain.handle('repair:failed', async (_e, paths: string[]) => repairFailed((await scanned(paths)).filter((p) => p.repaired)))
+// Asked by ▶ Play before each start; a pack that cannot be read never keeps the game from starting.
+ipcMain.handle('units:gaps', async (_e, paths: string[]) => {
+  const scan = lastScan ?? (await currentScan())
+  const byPath = new Map(scan.packs.map((p) => [p.path, p]))
+  return scan.dataPath ? unitGaps(paths.flatMap((p) => byPath.get(p) ?? []), scan.packs, scan.dataPath).catch(() => []) : []
+})
 // Modding (main/modding.ts, modedit.ts): the installed packs and those the modder picked in the dialog; only local ones are written.
 const PICKED = 'modding-packs.json' // the last packs opened from a folder
 const pickedPacks = async () => (await readJson<string[]>(PICKED, [])).filter((p) => existsSync(p))

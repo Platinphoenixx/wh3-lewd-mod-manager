@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.1
+
+**Play warns before a crash nobody explains**
+
+- A mod can need units from another mod that is missing or too old. The game then closes while loading, without a message. Play now sees that first and says which mod it is, what is missing and which installed mod has it: add it, get the current version or switch the mod off with one click.
+
+Bugfixes:
+- Soil's corrupted units for Miao Ying and Azazel: the catalog links the fixed packs, which work with game 9.0.
+
 ## Notes for 1.1.0
 
 **Broken mods get fixed by the community**

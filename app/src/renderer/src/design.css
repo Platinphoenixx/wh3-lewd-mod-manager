@@ -1085,6 +1085,14 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .repair-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0; }
 .repair-foot button { margin: 0; }
 .repair-foot .spacer { flex: 1; }
+.units-dialog .lead { color: var(--text-2); line-height: 1.55; }
+.units-dialog h3 { margin: 18px 0 10px; font: 600 13.5px/1.4 var(--fb); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+.units-dialog .repair-list { margin-bottom: 14px; }
+.units-dialog .repair-list li { align-items: center; padding: 12px 14px; }
+.units-dialog .repair-list b { display: block; overflow-wrap: anywhere; }
+.units-dialog .repair-list small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; }
+.units-dialog .repair-list button { margin: 0; white-space: nowrap; }
+.units-dialog .names { margin: 0 0 22px; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
 .side-repair { margin: 10px 0 8px; }
 .side-repair p { margin: 0 0 8px; }
 .side-repair button { width: 100%; margin: 0; }

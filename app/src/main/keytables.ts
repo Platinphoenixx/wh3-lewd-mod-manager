@@ -22,6 +22,12 @@ const KEYED: Record<string, Record<number, [types: string, key: number]>> = {
   factions_tables: { 5: ['slssssobsfffffffffffffffffffffsosssfffsssooobsssosbcccccccbs', 0], 6: ['slssssobsfffffffffffffffffffffsosssfffsssooobsssosbcccccccbss', 0], 28: ['slssssisobbbsooffffffffffffffffffsfffobbiisssbfffibsssoboobbss', 0], 34: ['slssssisobbbsooffffffffffffffffffsfffobbiisssfffisssoboobsss', 0], 35: ['slssssisobbbsooffffffffffffffffffsfffobbiisssfffisssoboobssss', 0], 36: ['slssssisobbbsooffffffffffffffffffsfffobbiisssfffisssoboobssssb', 0] },
 }
 
+/** Read by key too, but nothing Compare versions names: which units a group of armies and a faction may have (units.ts). */
+const PLAIN: typeof KEYED = {
+  units_to_groupings_military_permissions_tables: { 0: ['ss', 0] },
+  units_to_exclusive_faction_permissions_tables: { 0: ['ssb', 0] }
+}
+
 export const THING_OF: Record<string, Thing> = {
   main_units_tables: 'units', agent_subtypes_tables: 'characters', character_skills_tables: 'skills', character_traits_tables: 'traits', ancillaries_tables: 'items',
   unit_abilities_tables: 'abilities', factions_tables: 'factions', building_levels_tables: 'buildings', technologies_tables: 'technologies', rituals_tables: 'rites',
@@ -32,7 +38,7 @@ export const KEYED_TABLES = new Set(Object.keys(KEYED))
 /** Each row's key and its bytes as text (only to see whether it changed); null for a format the app does not know. */
 export function rowsByKey(table: string, b: Buffer): [string, string][] | null {
   const h = tableHead(b)
-  const format = h && KEYED[table]?.[h.version]
+  const format = h && (KEYED[table] ?? PLAIN[table])?.[h.version]
   if (!h || !format) return null
   const [types, keyAt] = format
   const out: [string, string][] = []

@@ -248,6 +248,14 @@ community contributions. App UI and catalog texts are English.
     battle) stands in front of the function. It does nothing once the game finds patterns again. The same bytes on every PC, so friends
     who play one list have the same files. Searches with a pattern, which also find nothing since 9.0, stay as they are: code that never
     ran would wake up. Checked in the game 2026-12-18: main menu, a campaign, a battle. Settings → Game turns it off (`Settings.scriptGuard` false). After a game update: wh3-dev-tools/campaign_test/lab.py.
+  - Units nobody has (`src/shared/units.ts`, `src/main/units.ts`, `renderer/src/UnitsDialog.tsx`, tested; mocks/um1, um2): the game closes without a
+    word while loading when a group of armies or a faction is given a unit that does not exist (an older merged pack in the data folder, same
+    file name, without the units a newer pack builds on; seen 2026-12-18). ▶ Play reads which units each pack brings (`main_units`) and names
+    (`units_to_groupings_military_permissions`, `units_to_exclusive_faction_permissions`; once per file, userData/units.json), as the game sees
+    them: a table file of the same path replaces the lower one, a repair's tables count, and packs a loaded one declares as required come from the
+    data folder by themselves. With a gap it asks first: installed mods that have the units (*Add it and play*, then it looks again), packs it
+    builds on from the data folder (*Get the current version*), switching the mod off, or *Play anyway*. A table it cannot read: no question. All
+    189 launch tests that reached the main menu pass it, 12 of 15 silent crashes do not. A friend's playset is not asked about.
   - Database stops (`src/shared/dbstop.ts`, tested; mocks/e1_crash_card.png, e2_crash_list.png): when a game the app started stops
     while loading its database, the game writes `crash_report/bad_mods_report.txt` (pack, table, entry); main reads it with
     `game:exited` when it was written during this start (`WH3LMM_CRASH_DIR` for tests). App.tsx names the profile's mod that

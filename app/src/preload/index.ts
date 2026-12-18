@@ -114,6 +114,7 @@ const api: Api = {
   installFromNexus: (url, modId, hints) => ipcRenderer.invoke('install:nexus', url, modId, hints),
   backupPacks: (paths) => ipcRenderer.invoke('install:backup', paths),
   repairPacks: (paths, on, recipe) => ipcRenderer.invoke('repair:set', paths, on, recipe),
+  unitGaps: (paths) => ipcRenderer.invoke('units:gaps', paths),
   makeRecipe: (originals, fixed) => ipcRenderer.invoke('recipe:make', originals, fixed),
   testRecipe: (paths) => ipcRenderer.invoke('recipe:test', paths),
   shareRecipe: (w, asAuthor) => ipcRenderer.invoke('recipe:share', w, asAuthor),
