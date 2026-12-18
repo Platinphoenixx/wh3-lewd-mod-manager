@@ -1350,17 +1350,20 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .com-slices > p { margin: auto; }
 .com-slice { position: relative; flex: 1; min-width: 0; overflow: hidden; transform: skewX(-9deg); border-right: 2px solid var(--accent); }
 .com-slice:last-child { border-right: 0; }
-.com-slice .in { position: absolute; inset: 0 -24px; transform: skewX(9deg); }
+.com-slice .in { position: absolute; inset: -3px -24px; transform: skewX(9deg); }
 .com-slice .pic { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; }
 .com-slice .pic > img { object-position: 50% 22%; transition: transform .4s; }
 .com-banner:hover .com-slice .pic > img { transform: scale(1.05); }
-.com-slice .in::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(8, 10, 12, .94) 8%, rgba(8, 10, 12, .55) 45%, transparent 75%); }
-.com-slice .tx { position: absolute; z-index: 1; left: 42px; right: 44px; bottom: 8px; color: #efe9df; }
+.com-slice .in::after { content: ''; position: absolute; inset: -2px; pointer-events: none; background: linear-gradient(0deg, rgba(8, 10, 12, .94) 8%, rgba(8, 10, 12, .55) 45%, transparent 75%); }
+.com-slice .tx { position: absolute; z-index: 1; left: 42px; right: 44px; bottom: 11px; color: #efe9df; }
 .com-slice:first-child .tx { left: 60px; }
 .com-slice b { display: block; font-size: 17px; line-height: 1.2; color: #fff; }
 .com-slice small { display: block; margin-top: 1px; font-size: 12px; color: rgba(239, 233, 223, .82); }
 .com-slice b, .com-slice small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.com-foot { display: flex; align-items: center; gap: 12px; padding: 9px 18px 11px; }
+/* Head and foot lie one pixel over the pictures: while those grow under the pointer, their edge would shimmer through. */
+.com-head, .com-foot { position: relative; z-index: 1; background: inherit; }
+.com-head { margin-bottom: -1px; }
+.com-foot { margin-top: -1px; display: flex; align-items: center; gap: 12px; padding: 9px 18px 11px; }
 .com-foot span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text-2); }
 .com-foot button { height: 38px; margin: 0; padding: 0 18px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 
