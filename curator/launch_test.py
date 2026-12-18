@@ -182,6 +182,20 @@ def plan(preset: dict, packs: Packs) -> dict:
             "fingerprint": fingerprint(preset)}
 
 
+def shadowed(p: dict, data: Path) -> list:
+    """Packs of a list the game would not take from the test folder: its data folder has another file of that name. That one wins, and
+    the game also fetches it for a pack that names it as required; a result would say nothing about the list."""
+    def head(f: Path):
+        with open(f, "rb") as h:
+            return h.read(4 << 20)  # the index: names and sizes of every file in the pack
+    out = []
+    for f in p["files"]:
+        here, there = Path(f["path"]), data / f["pack"]
+        if there.exists() and not os.path.samefile(here, there) and (here.stat().st_size != there.stat().st_size or head(here) != head(there)):
+            out.append(f["pack"])
+    return out
+
+
 def ps(*args) -> str:
     return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WATCH), *args],
                           capture_output=True, text=True, encoding="mbcs", errors="replace", timeout=60).stdout
@@ -307,6 +321,8 @@ def main():
     packs = Packs(workshop, a.packs)
     extra = json.loads(a.presets.read_text("utf-8")) if a.presets else []
     plans = [plan(p, packs) for p in catalog["presets"] + extra if not only or p["id"] in only]
+    for p in plans:
+        p["shadowed"] = shadowed(p, game / "data")
     work.mkdir(parents=True, exist_ok=True)
     (work / "plan.json").write_text(json.dumps(plans, ensure_ascii=False, indent=1), "utf-8")
     if a.mode == "plan":
@@ -314,6 +330,8 @@ def main():
             print(f"{p['id']:45} {len(p['files']):3} packs | missing {len(p['missing'])}")
             for m in p["missing"]:
                 print("      MISSING", m)
+            for m in p["shadowed"]:
+                print("      OTHER FILE IN THE DATA FOLDER", m)
             for n in p["notes"]:
                 print("      note", n)
         return
@@ -329,6 +347,10 @@ def main():
             if p["missing"]:
                 results.append({"id": p["id"], "name": p["name"], "result": "skipped", "detail": "missing packs", "missing": p["missing"]})
                 print(f"{p['id']}: skipped, missing {p['missing']}", flush=True)
+                continue
+            if p["shadowed"]:
+                results.append({"id": p["id"], "name": p["name"], "result": "skipped", "detail": "other file in the data folder", "missing": p["shadowed"]})
+                print(f"{p['id']}: skipped, the data folder has another {', '.join(p['shadowed'])}", flush=True)
                 continue
             r = run_one(p, game, work)
             results.append(r)
