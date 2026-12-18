@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T19:56:02+00:00",
+  "generatedAt": "2026-12-18T23:44:11+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-18T19:52:05+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -520,10 +520,14 @@
       "id": "steam-3702674980",
       "name": "7.2 corrupted landmarks傲天汉化",
       "authors": [],
-      "kind": "units",
-      "summary": "Suggested by the community.",
+      "kind": "translation",
+      "summary": "Chinese translation of Corrupted Landmarks.",
       "description": "*Suggested by a player; not reviewed yet.*",
-      "tags": [],
+      "tags": [
+        "translation",
+        "chinese",
+        "landmarks"
+      ],
       "packs": [
         {
           "file": "!!!!!!!!!!_zh_twmt_corrupted_landmarks.pack",
@@ -531,7 +535,20 @@
           "steamId": "3702674980"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-30462"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3702674980",
+            "note": "The item's own title and its pack name (_zh_twmt_corrupted_landmarks)."
+          }
+        }
+      ],
       "sources": {
         "steam": [
           {
@@ -554,6 +571,9 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/74"
         ]
       },
+      "knownIssues": [
+        "Last updated 2026-04-08. Corrupted Landmarks is newer, so parts of it may still show English."
+      ],
       "authorPages": [
         {
           "site": "steam",
@@ -568,7 +588,7 @@
         }
       ],
       "updated": "2026-04-08",
-      "changesData": true,
+      "changesData": false,
       "added": "2026-12-18"
     },
     {
@@ -847,7 +867,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1008,7 +1028,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1065,7 +1085,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -1129,7 +1149,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -1193,7 +1213,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -1256,7 +1276,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1313,7 +1333,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1370,7 +1390,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1427,7 +1447,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1484,7 +1504,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1541,7 +1561,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1716,7 +1736,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -1876,7 +1896,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -2342,7 +2362,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -2861,7 +2881,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -3051,7 +3071,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -4964,7 +4984,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -5043,7 +5063,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5111,7 +5131,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5199,7 +5219,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5277,7 +5297,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5345,7 +5365,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5402,7 +5422,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5459,7 +5479,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5516,7 +5536,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -5584,7 +5604,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -5921,7 +5941,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -6036,7 +6056,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -6566,7 +6586,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -6762,7 +6782,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -7280,7 +7300,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -8964,7 +8984,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "installNotes": [
@@ -9191,7 +9211,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -9266,7 +9286,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -9335,7 +9355,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -9717,7 +9737,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -10192,7 +10212,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -10494,7 +10514,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "updated": "2026-01-04",
@@ -10801,7 +10821,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -12013,7 +12033,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -12418,7 +12438,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -12850,7 +12870,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -13064,7 +13084,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -13128,7 +13148,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -13185,7 +13205,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -13435,7 +13455,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -13497,7 +13517,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -13620,7 +13640,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -14303,7 +14323,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -15212,7 +15232,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -15346,7 +15366,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -15633,7 +15653,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -15707,7 +15727,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "images": [
@@ -15761,7 +15781,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -16022,7 +16042,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -18499,7 +18519,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -18725,7 +18745,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -18798,7 +18818,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -19190,7 +19210,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -19258,7 +19278,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -19366,7 +19386,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -19423,7 +19443,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -20400,7 +20420,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -20520,7 +20540,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -20576,7 +20596,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -20632,7 +20652,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -20705,7 +20725,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -21043,7 +21063,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -21099,7 +21119,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -21172,7 +21192,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -21327,7 +21347,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -22326,7 +22346,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -22401,7 +22421,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "knownIssues": [
@@ -22444,7 +22464,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -22648,7 +22668,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -22771,7 +22791,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -22833,7 +22853,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -23079,7 +23099,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "support": [
@@ -23515,7 +23535,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -23577,7 +23597,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -23748,7 +23768,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -23851,7 +23871,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -23907,7 +23927,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -24640,7 +24660,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -24703,7 +24723,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -25123,7 +25143,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -26270,7 +26290,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -26387,7 +26407,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -26457,7 +26477,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -26528,7 +26548,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -26586,7 +26606,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -27061,7 +27081,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -28455,7 +28475,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -28512,7 +28532,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -28811,7 +28831,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -28892,7 +28912,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -29224,7 +29244,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -29282,7 +29302,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -29520,7 +29540,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -29576,7 +29596,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -30977,7 +30997,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -31187,7 +31207,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -31253,7 +31273,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -31309,7 +31329,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -31694,7 +31714,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -31753,7 +31773,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -31843,7 +31863,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "installNotes": [
@@ -32122,7 +32142,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -32268,7 +32288,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -32459,7 +32479,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -32875,7 +32895,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -32958,7 +32978,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -33079,7 +33099,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -33502,7 +33522,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -33964,7 +33984,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -35475,7 +35495,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -36163,7 +36183,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -36760,7 +36780,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -36827,7 +36847,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -37012,7 +37032,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -37277,7 +37297,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "images": [
@@ -37992,7 +38012,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "knownIssues": [
@@ -38515,7 +38535,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -38564,7 +38584,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -38625,7 +38645,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -38681,7 +38701,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -39278,7 +39298,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -39540,7 +39560,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -39776,7 +39796,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -39837,7 +39857,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -39895,7 +39915,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -40025,7 +40045,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -40227,7 +40247,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -40271,7 +40291,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -40642,7 +40662,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -40715,7 +40735,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -41449,7 +41469,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -41659,7 +41679,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -41872,7 +41892,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -43013,7 +43033,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -43302,7 +43322,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -43358,7 +43378,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -43493,7 +43513,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -43555,7 +43575,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -43992,7 +44012,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -44243,7 +44263,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -45196,7 +45216,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "knownIssues": [
@@ -45349,7 +45369,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -46206,7 +46226,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -46451,7 +46471,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -46843,7 +46863,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -46940,7 +46960,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -47037,7 +47057,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -47136,7 +47156,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -47202,7 +47222,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -47277,7 +47297,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -47351,7 +47371,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -47425,7 +47445,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -47869,7 +47889,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -47952,7 +47972,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -48023,7 +48043,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -48179,7 +48199,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -48378,7 +48398,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -48460,7 +48480,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -48778,7 +48798,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -48854,7 +48874,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -49245,7 +49265,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -49346,7 +49366,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -49454,7 +49474,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -49958,7 +49978,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -50146,7 +50166,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -50216,7 +50236,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -50340,7 +50360,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -51208,7 +51228,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -51663,7 +51683,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -51721,7 +51741,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -51858,7 +51878,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -51916,7 +51936,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -51974,7 +51994,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -52030,7 +52050,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -52088,7 +52108,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -52146,7 +52166,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -52202,7 +52222,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -52258,7 +52278,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -53343,7 +53363,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -54960,7 +54980,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "updated": "2026-04-09",
@@ -55144,7 +55164,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -55730,7 +55750,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "updated": "2026-04-16",
@@ -55818,7 +55838,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -55948,7 +55968,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "support": [
@@ -56184,7 +56204,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -56330,7 +56350,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -56389,7 +56409,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -57325,7 +57345,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -57482,7 +57502,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -57556,7 +57576,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -57626,7 +57646,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -58683,7 +58703,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -59529,7 +59549,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -59588,7 +59608,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -59643,7 +59663,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -59795,7 +59815,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "status": "superseded",
@@ -60149,7 +60169,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -60273,7 +60293,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -60546,7 +60566,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -61050,7 +61070,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -61259,7 +61279,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -61315,7 +61335,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -62414,7 +62434,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -62467,7 +62487,7 @@
       "packs": [],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -62643,7 +62663,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "updated": "2026-09-26",
@@ -63341,7 +63361,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -63408,7 +63428,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "playAs": [
@@ -63472,7 +63492,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -64068,7 +64088,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -64921,7 +64941,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium"
       },
       "status": "abandoned",
@@ -67082,7 +67102,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -67297,7 +67317,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -68161,7 +68181,7 @@
       ],
       "relations": [],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "medium",
         "openQuestions": [
           "Dependencies taken from the Steam description only."
@@ -68397,7 +68417,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."
@@ -69740,10 +69760,13 @@
       "id": "steam-3723483642",
       "name": "堕落系列汉化合集",
       "authors": [],
-      "kind": "units",
-      "summary": "Suggested by the community.",
+      "kind": "translation",
+      "summary": "Chinese translation of several corruption mods in one pack: Miao Ying, Alarielle, Katarin and the Vassal Dilemmas.",
       "description": "*Suggested by a player; not reviewed yet.*",
-      "tags": [],
+      "tags": [
+        "translation",
+        "chinese"
+      ],
       "packs": [
         {
           "file": "!!!new born corruption cn.pack",
@@ -69751,7 +69774,56 @@
           "steamId": "3723483642"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        },
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-42028"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        },
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3471237570"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        },
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-34542"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        }
+      ],
       "sources": {
         "steam": [
           {
@@ -69788,7 +69860,7 @@
         }
       ],
       "updated": "2026-10-06",
-      "changesData": true,
+      "changesData": false,
       "added": "2026-12-18"
     },
     {
@@ -69911,7 +69983,7 @@
         }
       ],
       "curation": {
-        "lastChecked": "2026-12-18",
+        "lastChecked": "2026-12-19",
         "confidence": "low",
         "openQuestions": [
           "Known only from references; kind, dependencies and purpose unchecked."

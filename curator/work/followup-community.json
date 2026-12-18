@@ -347,6 +347,92 @@
           }
         }
       ]
+    },
+    {
+      "id": "steam-3702674980",
+      "kind": "translation",
+      "tags": [
+        "translation",
+        "chinese",
+        "landmarks"
+      ],
+      "summary": "Chinese translation of Corrupted Landmarks.",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-30462"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3702674980",
+            "note": "The item's own title and its pack name (_zh_twmt_corrupted_landmarks)."
+          }
+        }
+      ],
+      "knownIssues": [
+        "Last updated 2026-04-08. Corrupted Landmarks is newer, so parts of it may still show English."
+      ]
+    },
+    {
+      "id": "steam-3723483642",
+      "kind": "translation",
+      "tags": [
+        "translation",
+        "chinese"
+      ],
+      "summary": "Chinese translation of several corruption mods in one pack: Miao Ying, Alarielle, Katarin and the Vassal Dilemmas.",
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        },
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-42028"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        },
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3471237570"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        },
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "ll-34542"
+          },
+          "note": "Chinese translation",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
+            "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        }
+      ]
     }
   ]
 }
