@@ -466,6 +466,7 @@
    "ProfileEditor.tsx",
    "ProfilesView.tsx",
    "Scene.tsx",
+   "ShareDialog.tsx",
    "Start.tsx",
    "look.tsx"
   ],
@@ -527,6 +528,7 @@
    "ProfileEditor.tsx",
    "ProfilesView.tsx",
    "Scene.tsx",
+   "ShareDialog.tsx",
    "Start.tsx",
    "look.tsx"
   ],
@@ -682,6 +684,9 @@
   "{n} pictures name a folder on somebody’s PC": [
    "Versions.tsx"
   ],
+  "{n} player": [
+   "Scene.tsx"
+  ],
   "{n} player flagged this as wrong · a maintainer has not looked at it yet": [
    "shared/check.ts"
   ],
@@ -694,8 +699,7 @@
   "{n} player uses it": [
    "Author.tsx",
    "CommunityView.tsx",
-   "PlayView.tsx",
-   "Start.tsx"
+   "PlayView.tsx"
   ],
   "{n} player uses it now.": [
    "shared/community.ts"
@@ -706,6 +710,9 @@
   "{n} player: 1 h+ without a crash": [
    "CommunityView.tsx",
    "PlayView.tsx"
+  ],
+  "{n} players": [
+   "Scene.tsx"
   ],
   "{n} players flagged this as wrong · a maintainer has not looked at it yet": [
    "shared/check.ts"
@@ -719,8 +726,7 @@
   "{n} players use it": [
    "Author.tsx",
    "CommunityView.tsx",
-   "PlayView.tsx",
-   "Start.tsx"
+   "PlayView.tsx"
   ],
   "{n} players use it now.": [
    "shared/community.ts"
@@ -882,9 +888,6 @@
    "OwnMods.tsx"
   ],
   "{name}, Exalted": [
-   "Author.tsx"
-  ],
-  "{name}, maker of {mod}": [
    "Author.tsx"
   ],
   "{name}, you subscribed": [
@@ -1256,7 +1259,8 @@
    "Translate.tsx"
   ],
   "All {n}": [
-   "CatalogView.tsx"
+   "CatalogView.tsx",
+   "Scene.tsx"
   ],
   "All {n} playsets": [
    "Start.tsx"
@@ -1522,6 +1526,10 @@
   "beta": [
    "Author.tsx"
   ],
+  "Beta": [
+   "App.tsx",
+   "Modding.tsx"
+  ],
   "Between installed mods": [
    "InstallView.tsx"
   ],
@@ -1567,6 +1575,9 @@
   "Bugfixes": [
    "Changelog.tsx"
   ],
+  "Build a new one": [
+   "ShareDialog.tsx"
+  ],
   "Buildings": [
    "Versions.tsx"
   ],
@@ -1578,6 +1589,9 @@
   ],
   "Built": [
    "SettingsView.tsx"
+  ],
+  "Built a playset that works? Share it in a minute, no account needed.": [
+   "Scene.tsx"
   ],
   "Built from the mod page": [
    "shared/setups.ts"
@@ -1598,8 +1612,7 @@
   ],
   "by {name}": [
    "CommunityView.tsx",
-   "ProfilesView.tsx",
-   "Start.tsx"
+   "ProfilesView.tsx"
   ],
   "By {name}, whose mods you use": [
    "shared/feed.ts"
@@ -1931,6 +1944,9 @@
   ],
   "Community notes": [
    "ModDetail.tsx"
+  ],
+  "Community Playsets": [
+   "Scene.tsx"
   ],
   "Community:": [
    "ModDetail.tsx"
@@ -2282,6 +2298,9 @@
   "e.g. Alarielle, Miao Ying": [
    "ContributeDialog.tsx"
   ],
+  "e.g. Played to turn 100, all stages work (no links)": [
+   "ShareDialog.tsx"
+  ],
   "e.g. take both packs from the post instead of the Workshop ones": [
    "ContributeDialog.tsx"
   ],
@@ -2456,6 +2475,7 @@
    "CatalogView.tsx"
   ],
   "Fewer options": [
+   "ShareDialog.tsx",
    "Suggestions.tsx"
   ],
   "Fewer than two packs installed. Nothing to compare.": [
@@ -2688,8 +2708,7 @@
    "Friends.tsx"
   ],
   "From the community": [
-   "PlayView.tsx",
-   "Start.tsx"
+   "PlayView.tsx"
   ],
   "From the mod’s own files": [
    "shared/check.ts"
@@ -3455,8 +3474,7 @@
   ],
   "launch-tested": [
    "PlayView.tsx",
-   "PlayWith.tsx",
-   "Start.tsx"
+   "PlayWith.tsx"
   ],
   "Launch-tested": [
    "PlayView.tsx"
@@ -3847,6 +3865,9 @@
   "More lewd mods": [
    "ProfileEditor.tsx"
   ],
+  "More options": [
+   "ShareDialog.tsx"
+  ],
   "More players use your setup “{name}”.": [
    "shared/community.ts"
   ],
@@ -3928,14 +3949,16 @@
    "CatalogView.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
-   "ProfilesView.tsx",
-   "ShareDialog.tsx"
+   "ProfilesView.tsx"
   ],
   "Name in that language, e.g. Deutsch": [
    "Translate.tsx"
   ],
   "Name of a mod, or paste its Steam / LoversLab / Nexus link": [
    "PlayWith.tsx"
+  ],
+  "Name of the playset": [
+   "ShareDialog.tsx"
   ],
   "Name or file…": [
    "Modding.tsx",
@@ -4015,7 +4038,7 @@
    "Author.tsx",
    "CommunityView.tsx",
    "PlayView.tsx",
-   "Start.tsx"
+   "Scene.tsx"
   ],
   "New": [
    "CommunityView.tsx",
@@ -4072,7 +4095,8 @@
    "Stats.tsx"
   ],
   "New playset": [
-   "ProfilesView.tsx"
+   "ProfilesView.tsx",
+   "ShareDialog.tsx"
   ],
   "New playset with it": [
    "ProfilesView.tsx"
@@ -4265,7 +4289,7 @@
   ],
   "No shared setups yet.": [
    "PlayView.tsx",
-   "Start.tsx"
+   "Scene.tsx"
   ],
   "No start": [
    "Modding.tsx"
@@ -4531,8 +4555,7 @@
    "Author.tsx"
   ],
   "Notes for players": [
-   "CommunityView.tsx",
-   "ShareDialog.tsx"
+   "CommunityView.tsx"
   ],
   "Nothing – a list of my own": [
    "ShareDialog.tsx"
@@ -4993,6 +5016,9 @@
   "Pick one ({group}):": [
    "ModDetail.tsx"
   ],
+  "Pick one of yours. The app adds the mods and the load order.": [
+   "ShareDialog.tsx"
+  ],
   "Pick one: {note}": [
    "ProfileCheck.tsx"
   ],
@@ -5099,8 +5125,7 @@
   ],
   "played to {far}": [
    "Author.tsx",
-   "PlayView.tsx",
-   "Start.tsx"
+   "PlayView.tsx"
   ],
   "Played to the end": [
    "CommunityView.tsx"
@@ -5152,9 +5177,6 @@
   ],
   "players’ hint": [
    "Hints.tsx"
-  ],
-  "Playset": [
-   "ShareDialog.tsx"
   ],
   "Playset sizes": [
    "Stats.tsx"
@@ -5756,6 +5778,9 @@
   "Share a fix…": [
    "PlayWith.tsx"
   ],
+  "Share a playset": [
+   "ShareDialog.tsx"
+  ],
   "Share anonymous statistics": [
    "Stats.tsx"
   ],
@@ -5793,7 +5818,8 @@
    "PlayView.tsx"
   ],
   "Share yours": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "Scene.tsx"
   ],
   "shared {date}": [
    "PlayWith.tsx"
@@ -5858,7 +5884,8 @@
   "Show all {n}": [
    "AddMods.tsx",
    "Creators.tsx",
-   "Scene.tsx"
+   "Scene.tsx",
+   "ShareDialog.tsx"
   ],
   "Show all {n} matches": [
    "AddMods.tsx",
@@ -5893,8 +5920,7 @@
    "ReviewView.tsx"
   ],
   "Shown as “by …” with the playset. Leave it empty to share anonymously.": [
-   "CommunityView.tsx",
-   "ShareDialog.tsx"
+   "CommunityView.tsx"
   ],
   "Shown as “Good to know” on the playset’s page and before a profile with the mod is played.": [
    "Author.tsx"
@@ -7073,7 +7099,9 @@
    "ContributeDialog.tsx"
   ],
   "What it is good for, what you changed and why (no links)": [
-   "CommunityView.tsx",
+   "CommunityView.tsx"
+  ],
+  "What makes it good? (optional)": [
    "ShareDialog.tsx"
   ],
   "What players of this list should know (empty removes the note)": [
@@ -7511,7 +7539,6 @@
   ],
   "Your name": [
    "CommunityView.tsx",
-   "ShareDialog.tsx",
    "Translate.tsx"
   ],
   "Your name – {host} sees it in the list of friends": [
@@ -7519,6 +7546,9 @@
   ],
   "Your name – your friends see it": [
    "Friends.tsx"
+  ],
+  "Your name (optional)": [
+   "ShareDialog.tsx"
   ],
   "Your name in the catalog…": [
    "Author.tsx"

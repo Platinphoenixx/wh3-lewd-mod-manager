@@ -69,7 +69,7 @@ export function ModdingView() {
   return (
     <div className="comm2 mdg">
       <header className="comm2-head">
-        <h1 className="fd">{t('Modding')}</h1>
+        <h1 className="fd">{t('Modding')} <span className="beta">{t('Beta')}</span></h1>
         <nav className="comm2-tabs">
           <a className={view === 'events' ? 'on' : ''} onClick={() => setView('events')}>{t('Events')}{report && <span className="n">{report.events.length}</span>}</a>
           <a className={view === 'versions' ? 'on' : ''} onClick={() => setView('versions')}>{t('Compare versions')}</a>

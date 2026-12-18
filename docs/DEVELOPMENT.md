@@ -29,7 +29,9 @@ community contributions. App UI and catalog texts are English.
     the start page and only the search finds it. Every tile shows a picture no other tile shows (same folder and file name
     count; hand-picked ones first), and the story mod a Lewd Story theme is built on gives its pictures to that theme before
     the characters it can also be played as (Khalida's Corruption is not Azazel's picture).
-    The search narrows the tiles and finds mods to play with; on the right the player's playsets and what the community plays. A character's page: portrait, sizes with
+    On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: the best of three
+    characters, `topPlaysets` tested; All N → Community → Full Playsets; *Share yours*).
+    The search narrows the tiles and finds mods to play with; on the right the player's playsets. A character's page: portrait, sizes with
     what vouches for each, Begin, the community's setups and Good to know.
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates
     are grouped by character ("Play as", the first playAs, spellings joined; lords' names take the game's spelling from
@@ -74,11 +76,12 @@ community contributions. App UI and catalog texts are English.
     ran it an hour without a crash, how far the sharer played – `turnsPlayed` reads "turn 100" from their words; more "didn't"
     than "worked" pulls it down), shown on the cards as "⚔ Played to turn N" and "N players: 1 h+ without a crash"; one a mod author shared as theirs (ShareDialog "Share as … ✦": main sends their stored key along,
     the relay checks it and keeps only their id, `community.author`; authors_layer sets `managedBy` while the key stands,
-    `byMaker`) stands first, whatever its votes – a gold box on the character's page and the first row of "From the
-    community" on the start page (mocks/f1, f2) – and is theirs to edit like their other playsets; `setupEdits` `author`
+    `byMaker`) stands first, whatever its votes – a gold box on the character's page and the first of the start page's Community Playsets (mocks/f1) – and is theirs to edit like their other playsets; `setupEdits` `author`
     assigns one shared before; the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
     shows what it adds to and leaves out of its template; "Use this setup" leads through the same choices.
-    `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page; `setupFromProfile`:
+    `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page, "Share yours" on the start page, where
+    the player picks one of theirs by its picture; three fields, what it is and what it builds on under More options – a list of no character
+    asks for both –, "turn 100" in the words counts as how far it was played: `farFromNotes`; `setupFromProfile`:
     an entry that names no pack is shared with the mod's own packs; the build repairs setups app 0.1.0 shared with the mod's name).
     After a game session of 20 minutes or more, one card per profile and day asks "Did it work?" (`App.tsx`, relay `/vote`).
     A profile Play makes from a shared setup counts once per install (relay `/use` → `raw/uses.json` → `Preset.uses`, "N players
@@ -162,8 +165,7 @@ community contributions. App UI and catalog texts are English.
     mark. The start page's right column holds Continue with four lines that are always filled (installed, new versions and makers'
     changes, a game update since the last start, the last start: `lastStart:<profile>` in localStorage, written by ▶ Play and when
     the game closes, `dbstopStore.ts`). ▶ Play outside the editor goes through `playnow.ts` (sessionStorage `playNow` plus an event,
-    so an editor that is already open starts too). Featured as a magazine (one big, two beside it) and on the start page as a banner between Continue and
-    "Who will you play?" (it changes every 8 s; the tiles are flatter so nothing scrolls). The build (`scene.py`) keeps
+    so an editor that is already open starts too). Featured as a magazine (one big, two beside it) and on the start page as a banner in the left half of the top row (it changes every 8 s; the tiles are flatter so nothing scrolls). The build (`scene.py`) keeps
     `raw/first_seen.json` (the day each mod came into the catalog and the day a new version – LoversLab, Nexus or its maker's
     "New version…", not Workshop updates – was first seen: a version no page of the mod named before, `versions` keeps them; filled once from the git history with `python scene.py backfill`) →
     `Mod.added`, `Mod.newVersion`; `Catalog.scene` lists lewd modders by reach (Workshop subscribers, LoversLab and Nexus
@@ -234,7 +236,7 @@ community contributions. App UI and catalog texts are English.
     one, a hint changed after it was accepted is unchecked again, and a game setting hint a maintainer accepted or that 5+ players found
     helpful (80 %+, no report) becomes a `gameSettings` entry (`from: "players"`).
   - Modding (`renderer/src/Modding.tsx`, `src/shared/events.ts` + `src/main/modding.ts`, tested; mocks/md1–md3): a tab for modders, there
-    unless Settings → Modding turns it off (`Settings.modding` false). *Events* reads a pack's dilemmas and incidents – the tables it knows
+    unless Settings → Modding turns it off (`Settings.modding` false), marked Beta since 1.0 (`.beta`, menu and heading). *Events* reads a pack's dilemmas and incidents – the tables it knows
     (`main/dbtable.ts`: every format mods use, from RPFM's schema), the .loc texts and the scripts – and puts them together
     (`buildEvents`): texts, choices, what follows each (tables, or a script's answer to `context:dilemma() == "x"` with `choice == n`,
     read by its indentation), what starts it (an event, a mission, a script with file and line, a list that names it, a name put

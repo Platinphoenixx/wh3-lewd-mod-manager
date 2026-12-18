@@ -4,7 +4,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { setTranslator } from './text'
 import {
-  byMaker, communityOf, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName } from './setups'
+  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -325,5 +325,20 @@ describe('ranking shared playsets', () => {
     const list = [p('none'), p('far', { community: { far: 'turn 100' } }), p('voted', { votes: { up: 3, down: 0 }, uses: 12 }), p('bad', { votes: { up: 0, down: 2 } })]
     expect(rankPlaysets(list).map((x) => x.id)).toEqual(['voted', 'far', 'none', 'bad'])
     expect(playsetScore(p('ran'), 8)).toBeGreaterThan(playsetScore(p('far', { community: { far: 'turn 100' } })))
+  })
+  it('shows the start page the best of each character, a maker\'s first', () => {
+    const subject = (key: string, presets: Preset[]) => ({ key, name: key, presets }) as unknown as Subject
+    const both = p('both', { votes: { up: 4, down: 0 } })
+    const subjects = [
+      subject('A', [p('template', { origin: 'tested' }), p('a1', { votes: { up: 9, down: 0 } }), p('a2', { votes: { up: 8, down: 0 } })]),
+      subject('B', [p('b1'), both]), subject('C', [both]), subject('D', [p('only', { origin: 'tested' })]), subject('E', [p('made', { managedBy: ['x'] })])]
+    expect(topPlaysets(subjects, 3).map((x) => [x.subject.key, x.preset.id])).toEqual([['E', 'made'], ['A', 'a1'], ['B', 'both']])
+    expect(topPlaysets(subjects, 1)).toHaveLength(1)
+  })
+  it('takes the turn out of what the sharer wrote', () => {
+    expect(farFromNotes('Played to turn 100, all stages work')).toBe('turn 100')
+    expect(farFromNotes('160 turns without a crash')).toBe('160 turns')
+    expect(farFromNotes('works with 120 mods')).toBeUndefined()
+    expect(farFromNotes()).toBeUndefined()
   })
 })

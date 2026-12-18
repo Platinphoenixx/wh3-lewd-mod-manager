@@ -130,7 +130,7 @@ export function makerOf(catalog: Catalog, preset: Preset, a: { id: string; names
  * A setup a mod author shared (mocks/f1, f2): their picture in a gold ring, their name with the Exalted mark, their mod,
  * their words and how it went. Shown first, whatever its votes. `row` is the start page's one-line form.
  */
-export function FeaturedSetup({ p, onOpen, row }: { p: Preset; onOpen(): void; row?: boolean }) {
+export function FeaturedSetup({ p, onOpen }: { p: Preset; onOpen(): void }) {
   const data = useData()
   const a = data.catalog.authors?.find((x) => x.id === p.managedBy?.[0])
   if (!a) return null
@@ -140,15 +140,6 @@ export function FeaturedSetup({ p, onOpen, row }: { p: Preset; onOpen(): void; r
   const facts = [tn(p.entries.length, '{n} mod', '{n} mods'), p.community?.far ? t('played to {far}', { far: p.community.far }) : '',
     p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''].filter(Boolean).join(' · ')
   const who = <a onClick={(e) => { e.stopPropagation(); data.openAuthor(a.id) }}>{a.name} ✦ {t('Exalted')}</a>
-  if (row) {
-    return (
-      <div className="start-row featrow" onClick={onOpen}>
-        {ring}
-        <div className="tx"><b>{p.name}</b><small className="by">✦ {of ? t('{name}, maker of {mod}', { name: a.name, mod: of }) : a.name}</small><small>{facts}</small></div>
-        <span className="v">{votes || t('new')}</span>
-      </div>
-    )
-  }
   return (
     <div className="feat" onClick={onOpen}>
       <div className="k">✦ {t("Shared by a mod's maker")}</div>

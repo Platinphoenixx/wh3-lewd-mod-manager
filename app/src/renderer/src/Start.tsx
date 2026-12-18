@@ -3,20 +3,20 @@ import type { Preset } from '@catalog/schema'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, templateOf, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import { byMaker, communityOf, rankPlaysets, ranOf, sharedBy, type Subject } from '@shared/setups'
+import type { Subject } from '@shared/setups'
 import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
 import { useDbStop, useLastStart } from './dbstopStore'
 import { featured } from '@shared/feed'
-import { FeaturedBanner } from './Scene'
-import { statsOn } from '@shared/stats'
+import { CommunityPlaysets, FeaturedBanner } from './Scene'
 import { bigImages, playsetMods } from './ModCover'
 import { ImportDialog } from './ImportDialog'
 import { JoinDialog } from './Friends'
+import { ShareDialog } from './ShareDialog'
 import { OtherApps } from './OtherApps'
 import { LookBanner, useLook } from './look'
-import { ExaltedBanner, FeaturedSetup } from './Author'
+import { ExaltedBanner } from './Author'
 import { t, tn } from './i18n'
 import { playNow } from './playnow'
 import { openPlace } from './nav'
@@ -139,16 +139,18 @@ export const DEPTH_ONE = {
 /**
  * The start page: the playset played last with ▶ PLAY, Import Modlist, the characters by how much lewd content their
  * lists bring – full campaigns as large tiles, single stories smaller, factions and the game's own lords as the two
- * halves of a wall leading to pages of their own –, and on the right the player's playsets and what the community plays.
+ * halves of a wall leading to pages of their own –, and on the right the player's playsets. On top: featured mods and
+ * beside them the players' playsets with Share yours (mocks/cp1).
  */
-export function StartPage({ subjects, query, search, onSelect, onGroup }: {
-  subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onGroup(g: 'faction' | 'looks'): void
+export function StartPage({ subjects, query, search, onSelect, onOpenSetup, onGroup }: {
+  subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onOpenSetup(key: string, p: Preset): void; onGroup(g: 'faction' | 'looks'): void
 }) {
   const data = useData()
   const slaanesh = useLook() === 'slaanesh'
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [importing, setImporting] = useState(false)
   const [joining, setJoining] = useState(false)
+  const [sharing, setSharing] = useState(false)
   useEffect(() => { void window.api.listProfiles().then(setProfiles) }, [])
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
@@ -162,12 +164,6 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const hit = (s: Subject) => !q || s.name.toLowerCase().includes(q) || s.characters.some((c) => c.toLowerCase().includes(q)) || (s.alsoAs ?? []).some((c) => c.toLowerCase().includes(q))
   const of = (d: Subject['depth']) => subjects.filter((s) => s.depth === d)
   const found = q ? subjects.filter((s) => ['faction', 'looks', 'none'].includes(s.depth) && hit(s)) : []
-  // What mod authors shared first (mocks/f2), then what speaks most for it (votes, players, how far it was played).
-  const community = useMemo(() => {
-    const ran = ranOf(data.catalog)
-    return rankPlaysets(subjects.flatMap((s) => communityOf(s, ran).slice(0, 3)).filter((p, i, all) => all.findIndex((x) => x.id === p.id) === i), ran).slice(0, 4)
-  }, [subjects, data.catalog])
-  const subjectOf = (p: Preset) => subjects.find((s) => s.presets.includes(p))
   // Every tile its own picture: one an earlier tile shows (Lin's Ascension and Miao Ying share her mod's) gives way.
   const pics = useMemo(() => {
     // The same picture in another size has another address (LoversLab's ".thumb" with its own hash, Steam's ?imw=,
@@ -225,7 +221,12 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   return (
     <div className="start">
       <div className="start-main">
-        {!q && feat.length > 0 && <FeaturedBanner mods={feat} />}
+        {!q && (
+          <div className={`top-row${feat.length ? '' : ' one'}`}>
+            {feat.length > 0 && <FeaturedBanner mods={feat} />}
+            <CommunityPlaysets subjects={subjects} onOpen={(s, p) => onOpenSetup(s.key, p)} onShare={() => setSharing(true)} />
+          </div>
+        )}
         <div className="start-head">
           <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
           <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
@@ -267,27 +268,9 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
             {mine.length > 4 && <a className="all" onClick={() => data.goTab('profiles')}>{t('All {n} playsets', { n: mine.length })} ›</a>}
           </section>
         )}
-        <section>
-          <h3 className="fd">{t('From the community')}</h3>
-          {community.length ? community.map((p) => {
-            const s = subjectOf(p)
-            // A list of its own that no start-page character or theme plays opens as a playset.
-            const open = () => (s ? onSelect(s.key) : openPlace({ tab: 'profiles', 'profiles.selected': { kind: 'preset', id: p.id } }))
-            if (byMaker(p)) return <FeaturedSetup key={p.id} p={p} row onOpen={open} />
-            return (
-              <div key={p.id} className="start-row" onClick={open}>
-                <Pic urls={s ? subjectPictures(data, s) : []} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
-                <div className="tx">
-                  <b>{p.name}</b>
-                  <small>{sharedBy(data.catalog, p) ? t('by {name}', { name: sharedBy(data.catalog, p)! }) + ' · ' : ''}{tn(p.entries.length, '{n} mod', '{n} mods')}{p.uses && statsOn(data.settings) ? ' · ' + tn(p.uses, '{n} player uses it', '{n} players use it') : ''}{p.community?.far ? ' · ' + t('played to {far}', { far: p.community.far }) : ''}{p.launchTest?.result === 'main menu' ? ' · ' + t('launch-tested') : ''}</small>
-                </div>
-                <span className="v">{p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : t('new')}</span>
-              </div>
-            )
-          }) : <p className="muted small">{t('No shared setups yet.')}</p>}
-        </section>
         <OtherApps />
       </aside>
+      {sharing && <ShareDialog onClose={() => setSharing(false)} />}
       {joining && (
         <JoinDialog
           onClose={() => setJoining(false)}

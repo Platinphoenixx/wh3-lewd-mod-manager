@@ -4,18 +4,19 @@
  * the featured magazine and banner, ★ Subscribe, ♥ Recommend and the subscriptions dialog.
  */
 import { useEffect, useMemo, useState } from 'react'
-import type { Mod } from '@catalog/schema'
+import type { Mod, Preset } from '@catalog/schema'
 import { templateOf, type Profile } from '@shared/profile'
 import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
 import { catalogNames, normName } from '@shared/authors'
-import { subjectsOf } from '@shared/setups'
+import { byMaker, ranOf, sharedBy, subjectsOf, topPlaysets, type Subject } from '@shared/setups'
 import { statsOn } from '@shared/stats'
 import { useData } from './data'
 import { CreatorLink } from './Author'
 import { AddToProfile } from './ModActions'
 import { ModCover, bigImages, coverCandidates } from './ModCover'
-import { Pic } from './Start'
+import { openPlace } from './nav'
+import { Pic, subjectPictures } from './Start'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 
@@ -264,6 +265,46 @@ export function FeaturedBanner({ mods }: { mods: Mod[] }) {
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+/**
+ * The players' playsets beside the featured mods on the start page (mocks/cp1): the best of three characters, the way
+ * to all of them, and Share yours.
+ */
+export function CommunityPlaysets({ subjects, onOpen, onShare }: { subjects: Subject[]; onOpen(subject: Subject, p: Preset): void; onShare(): void }) {
+  const data = useData()
+  const top = useMemo(() => topPlaysets(subjects, 3, ranOf(data.catalog)), [subjects, data.catalog])
+  const all = data.catalog.presets.filter((p) => p.origin === 'community').length
+  const line = (p: Preset) => [p.votes ? `▲ ${p.votes.up}` : '', p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player', '{n} players') : ''].filter(Boolean).join(' · ') || t('new')
+  // "Alarielle – Everything" under "Alarielle": only what the heading does not say.
+  const rest = (s: Subject, p: Preset) => (p.name.startsWith(`${s.name} – `) ? p.name.slice(s.name.length + 3) : p.name === s.name ? tn(p.entries.length, '{n} mod', '{n} mods') : p.name)
+  return (
+    <div className="com-banner">
+      <div className="com-head">
+        <h2 className="fd">{t('Community Playsets')}</h2>
+        {all > 0 && <a onClick={() => openPlace({ tab: 'community', 'community.view': 'playsets' })}>{t('All {n}', { n: all })} ›</a>}
+      </div>
+      <div className="com-slices">
+        {top.map(({ subject: s, preset: p }) => {
+          const urls = subjectPictures(data, s)
+          const by = byMaker(p) ? sharedBy(data.catalog, p) : null
+          return (
+            <div key={p.id} className="com-slice" title={p.name} onClick={() => onOpen(s, p)}>
+              <div className="in">
+                <Pic urls={urls} first={urls.chosen} letter={s.name.slice(0, 1)} />
+                <div className="tx"><b>{s.name}</b><small>{rest(s, p)}</small><small>{by ? `✦ ${by} · ` : ''}{line(p)}</small></div>
+              </div>
+            </div>
+          )
+        })}
+        {!top.length && <p className="muted">{t('No shared setups yet.')}</p>}
+      </div>
+      <div className="com-foot">
+        <span>{t('Built a playset that works? Share it in a minute, no account needed.')}</span>
+        <button className="primary" onClick={onShare}>{t('Share yours')}</button>
+      </div>
     </div>
   )
 }

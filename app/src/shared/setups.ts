@@ -471,6 +471,21 @@ export function communityOf(subject: Subject, ran?: (p: Preset) => number): Pres
   return rankPlaysets(subject.presets.filter((p) => p.origin === 'community'), ran)
 }
 
+/** For the start page: the shared playsets that stand first, of each character or theme only its best. */
+export function topPlaysets(subjects: Subject[], count: number, ran?: (p: Preset) => number): { subject: Subject; preset: Preset }[] {
+  const best = new Map<string, { subject: Subject; preset: Preset }>()
+  for (const subject of subjects) {
+    const preset = communityOf(subject, ran)[0]
+    if (preset && !best.has(preset.id)) best.set(preset.id, { subject, preset })
+  }
+  return rankPlaysets([...best.values()].map((x) => x.preset), ran).slice(0, count).map((p) => best.get(p.id)!)
+}
+
+/** "turn 100" out of what the sharer wrote about the playset: how far it was played, when they did not say it apart. */
+export function farFromNotes(notes?: string): string | undefined {
+  return /(?:turn|round|runde|ход)\s*#?\s*\d{1,4}|\d{1,4}\s*\+?\s*(?:turns|rounds|runden)/i.exec(notes ?? '')?.[0]
+}
+
 /** What a shared setup adds to and leaves out of the template it was built on. */
 export function setupDiff(setup: Preset, base?: Preset): { added: string[]; dropped: string[] } {
   const mine = new Set(baseKeys(setup))

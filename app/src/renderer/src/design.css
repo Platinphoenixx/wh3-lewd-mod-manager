@@ -67,6 +67,10 @@ button, .btn { font-family: var(--fb); }
 .menu > button.m.on::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 2px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 .menu .count { font-size: 11px; font-weight: 700; color: var(--accent); margin-left: 2px; }
 .menu .count.error { color: var(--danger); }
+/* A part of the app that is still being tried out (Modding): a word, not a badge. */
+.beta { font: 700 10px/1 var(--fb, inherit); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); vertical-align: super; white-space: nowrap; }
+h1 .beta { font-size: 13px; }
+.menu:is([data-fit="2"], [data-fit="3"]) .beta { display: none; }
 .menu .right { margin-left: auto; display: flex; align-items: center; gap: 12px; padding-right: 6px; }
 .menu .support { display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 8px; text-decoration: none; box-shadow: inset 0 0 0 1px var(--edge); }
 .menu .bug { display: inline-flex; align-items: center; gap: 7px; color: var(--text-2); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 8px; text-decoration: none; box-shadow: inset 0 0 0 1px var(--edge); }
@@ -737,7 +741,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 .look-preview.exalted .lp-cards i.hot { border-color: #e2bd62; }
 .look-preview.slaanesh .lp-name, .look-preview.slaanesh .lp-head { font-family: 'Barlow', 'Segoe UI', sans-serif; }
 
-/* A setup a mod author shared (mocks/f1, f2): gold, first in "From the community". */
+/* A setup a mod author shared (mocks/f1, f2): gold, first on the character's page. */
 .feat { border: 1px solid #b08a45; background: linear-gradient(180deg, rgba(176,138,69,.13), rgba(176,138,69,.04)); border-radius: 8px; padding: 12px 12px 11px; margin: 4px 0 12px; cursor: pointer; }
 .feat:hover { background: linear-gradient(180deg, rgba(176,138,69,.2), rgba(176,138,69,.06)); }
 .feat .k { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #d9b56a; margin-bottom: 8px; }
@@ -748,10 +752,6 @@ code { background: var(--panel-2); border-radius: 4px; }
 .feat .by, .feat .by a { font-size: 12.5px; color: #d9b56a; }
 .feat small { display: block; color: var(--muted); font-size: 12px; margin-top: 7px; line-height: 1.4; }
 .feat .note { font-style: italic; color: var(--text-2); margin-top: 6px; font-size: 12.5px; line-height: 1.45; }
-.start-row.featrow { border: 1px solid #b08a45; background: linear-gradient(180deg, rgba(176,138,69,.14), rgba(176,138,69,.04)); }
-.start-row.featrow .ring { width: 44px; height: 44px; }
-.start-row.featrow small { display: block; }
-.start-row.featrow small.by { color: #d9b56a; }
 .feat-mark { color: #d9b56a; font-size: 12px; }
 
 /* Anonymous statistics (mocks/stats1–7) */
@@ -1325,3 +1325,67 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .ask-box .ask-row button { margin: 0; padding: 6px 12px; font-size: 13px; }
 .ask-box .ask-why { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
 .am-list > .ask-box { margin: 0 0 6px; }
+
+/* The start page's top row: featured mods and the community's playsets side by side (mocks/cp1–cp4). */
+.top-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; flex: none; margin-bottom: 4px; }
+.top-row.one { grid-template-columns: minmax(0, 1fr); }
+.top-row .feat-banner { margin: 0; }
+.top-row .feat-banner::after { background: linear-gradient(90deg, rgba(8, 10, 12, .94), rgba(8, 10, 12, .8) 65%, rgba(8, 10, 12, .4)); }
+.top-row .feat-tx { width: 100%; padding: 22px 52px 18px; }
+.top-row .feat-tx h2 { font-size: 27px; }
+.top-row .feat-tx .sum { -webkit-line-clamp: 2; }
+.top-row .feat-actions { flex-wrap: nowrap; gap: 8px; }
+.top-row .feat-actions > button, .top-row .feat-actions .add-profile > button { padding: 0 12px; font-size: 13px; }
+.top-row .feat-dots { right: 52px; bottom: 7px; }
+.top-row .feat-dots i { width: 16px; height: 3px; }
+.com-banner { display: flex; flex-direction: column; min-width: 0; height: var(--top-h); border-radius: 12px; overflow: hidden; background: var(--panel); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+.com-head { display: flex; align-items: baseline; gap: 12px; padding: 12px 18px 9px; }
+.com-head h2 { margin: 0; font-size: 30px; line-height: 1.1; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.com-head a { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+/* Slanted like the wall below: each slice leans, what is in it stands straight; the row reaches past both edges. */
+.com-slices { flex: 1; min-height: 0; display: flex; margin: 0 -18px; }
+.com-slices > p { margin: auto; }
+.com-slice { position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: pointer; transform: skewX(-9deg); border-right: 2px solid var(--accent); }
+.com-slice:last-child { border-right: 0; }
+.com-slice .in { position: absolute; inset: 0 -24px; transform: skewX(9deg); }
+.com-slice .pic { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; }
+.com-slice .pic > img { object-position: 50% 22%; transition: transform .4s; }
+.com-slice:hover .pic > img { transform: scale(1.05); }
+.com-slice .in::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(8, 10, 12, .94) 8%, rgba(8, 10, 12, .55) 45%, transparent 75%); }
+.com-slice .tx { position: absolute; z-index: 1; left: 42px; right: 44px; bottom: 8px; color: #efe9df; }
+.com-slice:first-child .tx { left: 60px; }
+.com-slice b { display: block; font-size: 17px; line-height: 1.2; color: #fff; }
+.com-slice small { display: block; margin-top: 1px; font-size: 12px; color: rgba(239, 233, 223, .82); }
+.com-slice b, .com-slice small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.com-foot { display: flex; align-items: center; gap: 12px; padding: 9px 18px 11px; }
+.com-foot span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text-2); }
+.com-foot button { height: 38px; margin: 0; padding: 0 18px; font-size: 14px; font-weight: 700; white-space: nowrap; }
+
+/* Share a playset: pick one by its picture, three fields, the rest under More options (mocks/cp2). */
+.modal.share { width: min(780px, 94vw); }
+.share-lead { margin: 0 0 12px; color: var(--text-2); }
+.share-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-height: 340px; overflow-y: auto; padding: 2px; }
+.share-cards button { display: block; margin: 0; padding: 0; border: 0; text-align: left; border-radius: 10px; overflow: hidden; background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); white-space: normal; }
+.share-cards button.on { box-shadow: 0 0 0 2px var(--accent); }
+.share-cards .pic { width: 100%; height: 92px; border-radius: 0; }
+.share-cards .pic > img { object-position: 50% 22%; }
+.share-cards .tx { display: block; padding: 9px 12px 11px; }
+.share-cards b, .share-cards small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.share-cards small { margin-top: 2px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.share-all { display: inline-block; margin-top: 8px; }
+.share-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.share-more { display: flex; flex-direction: column; gap: 12px; }
+.share-acts { justify-content: flex-end; align-items: center; gap: 12px; }
+.share-acts > a { margin-right: auto; font-weight: 600; }
+.share-acts button { margin: 0; }
+/* A narrow window: the banner keeps its two main actions, then smaller headings. */
+@media (max-width: 1380px) { .top-row .feat-actions .heart-btn { display: none; } }
+@media (max-width: 1240px) {
+  .com-head h2 { font-size: 23px; }
+  .com-slice b { font-size: 14px; }
+  .com-slice .tx { left: 32px; right: 38px; }
+  .com-slice:first-child .tx { left: 46px; }
+  .top-row .feat-tx { padding-left: 46px; padding-right: 10px; }
+  .top-row .feat-tx :is(h2, .sum) { padding-right: 36px; }
+  .top-row .feat-actions > button, .top-row .feat-actions .add-profile > button { padding: 0 9px; font-size: 12.5px; }
+}
