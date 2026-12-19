@@ -6,7 +6,7 @@ import { useEscape } from './escape'
 import { t } from './i18n'
 
 export interface ContributeRequest {
-  type: Exclude<ContributionType, 'bug'>
+  type: Exclude<ContributionType, 'bug' | 'idea' | 'opinion'>
   modId?: string
   /** Form fields filled in advance (e.g. what the app knows about an own mod). */
   prefill?: Record<string, string>

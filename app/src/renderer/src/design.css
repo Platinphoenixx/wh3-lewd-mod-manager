@@ -1486,3 +1486,5 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .pl-say { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid var(--line-soft); font-size: 13px; }
 .pl-say .good { font-weight: 650; color: var(--accent); } .pl-say .mixed { font-weight: 650; } .pl-say .bad { font-weight: 650; color: var(--danger); } .pl-say .none { color: var(--muted); }
 .pl-say small { flex: none; color: var(--muted); font-size: 12.5px; }
+
+.review-idea { max-width: 760px; margin-top: 18px; }

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, net, protocol, shell } from 'electron'
 import type { FileHint } from '@shared/install'
 import type { EventDraft } from '@shared/events'
-import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
+import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayFeedback, type IdeaDecision, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
 import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
@@ -30,7 +30,7 @@ import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
 import { checkAppUpdate, installUpdateNow, startAutoUpdate } from './appUpdate'
 import { lastCrash, osName } from '@shared/bugreport'
-import { accept, addAuthorNames, clearToken, closeBug, decideFlag, inviteAuthor, listAuthorKeys, listReview, listSupporterCodes, makeSupporterCode, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
+import { accept, addAuthorNames, answerIdea, clearToken, closeBug, decideFlag, inviteAuthor, listAuthorKeys, listReview, listSupporterCodes, makeSupporterCode, reject, revokeAuthor, setToken, status as maintainerStatus } from './maintainer'
 import { redeemSupporter, supporterStatus } from './supporter'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
@@ -376,6 +376,7 @@ async function installId(): Promise<string> {
 }
 ipcMain.handle('relay:report', async (_e, r: RelayReport) => relay('/report', { ...r, installId: await installId() }))
 ipcMain.handle('relay:bug', (_e, b: RelayBug) => relay('/bug', b))
+ipcMain.handle('relay:feedback', (_e, f: RelayFeedback) => relay('/feedback', { ...f, app: app.getVersion() }))
 ipcMain.handle('bug:info', async () => ({
   app: app.getVersion(),
   kind: !app.isPackaged ? 'from source' : process.env.PORTABLE_EXECUTABLE_DIR ? 'portable' : process.env.APPIMAGE ? 'AppImage' : 'installed',
@@ -395,6 +396,7 @@ ipcMain.handle('maint:clear', () => clearToken())
 ipcMain.handle('maint:list', async () => listReview(await repo()))
 ipcMain.handle('maint:accept', async (_e, n: number) => accept(await repo(), n))
 ipcMain.handle('maint:reject', async (_e, n: number, reason: string) => reject(await repo(), n, reason))
+ipcMain.handle('maint:idea', async (_e, n: number, decision: IdeaDecision, words?: string) => answerIdea(await repo(), n, decision, words))
 ipcMain.handle('maint:bug', async (_e, n: number, fixed: boolean, words?: string) => closeBug(await repo(), n, fixed, words))
 ipcMain.handle('maint:flag', async (_e, n: number, decision: FlagDecision, answer?: string) => decideFlag(await repo(), n, decision, answer))
 ipcMain.handle('maint:inviteAuthor', async (_e, names: string[]) => inviteAuthor(await repo(), names))

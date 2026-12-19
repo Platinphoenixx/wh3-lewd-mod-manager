@@ -3,7 +3,8 @@ import { readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createHash, randomBytes } from 'node:crypto'
 import { app, net, safeStorage } from 'electron'
-import type { AuthorKeyInfo, FlagDecision, MaintainerStatus, ReviewItem } from '@shared/api'
+import { LISTED } from '@shared/community'
+import type { AuthorKeyInfo, FlagDecision, IdeaDecision, MaintainerStatus, ReviewItem } from '@shared/api'
 
 /**
  * Maintainer access: a GitHub token the maintainer enters in Settings (fine-grained, issues of the catalog repository).
@@ -13,7 +14,7 @@ import type { AuthorKeyInfo, FlagDecision, MaintainerStatus, ReviewItem } from '
  */
 const FILE = () => join(app.getPath('userData'), 'maintainer.bin')
 // Feedback on a mod is counted without a maintainer (apply-contribution.yml accepts it; a warning needs 3 players).
-const REVIEW_LABELS = ['bug', 'flag', 'recipe', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
+const REVIEW_LABELS = ['bug', 'idea', 'flag', 'recipe', 'setup', 'hint', 'fix', 'translation', 'new-mod', 'rule', 'correction']
 // Tests point this at a local fake (WH3LMM_GITHUB_API=http://127.0.0.1:…); never set for players.
 const API = process.env.WH3LMM_GITHUB_API || 'https://api.github.com'
 
@@ -102,7 +103,7 @@ export async function listReview(repo: string): Promise<ReviewItem[]> {
       const labels = i.labels.map((l) => l.name)
       const kind = REVIEW_LABELS.find((l) => labels.includes(l))
       if (i.pull_request || !kind || labels.includes('accepted')) continue
-      out.push({ number: i.number, title: i.title, body: i.body ?? '', created: i.created_at, url: i.html_url, kind })
+      out.push({ number: i.number, title: i.title, body: i.body ?? '', created: i.created_at, url: i.html_url, kind, ...(labels.includes(LISTED) ? { listed: true } : {}) })
     }
     if (issues.length < 100) break
   }
@@ -139,6 +140,16 @@ export async function reject(repo: string, n: number, reason: string): Promise<v
 export async function closeBug(repo: string, n: number, fixed: boolean, words?: string): Promise<void> {
   if (words?.trim()) await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: `About this bug: ${words.trim()}` } })
   await github(repo, `/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: fixed ? 'completed' : 'not_planned' } })
+}
+
+/**
+ * An idea or an opinion (label idea): answered and kept open on the list, or closed as built / read or as not planned. The
+ * words go to the player's app like those about a bug.
+ */
+export async function answerIdea(repo: string, n: number, decision: IdeaDecision, words?: string): Promise<void> {
+  if (words?.trim()) await github(repo, `/issues/${n}/comments`, { method: 'POST', body: { body: `About this idea: ${words.trim()}` } })
+  if (decision === 'list') await github(repo, `/issues/${n}/labels`, { method: 'POST', body: { labels: [LISTED] } })
+  else await github(repo, `/issues/${n}`, { method: 'PATCH', body: { state: 'closed', state_reason: decision === 'done' ? 'completed' : 'not_planned' } })
 }
 
 /**

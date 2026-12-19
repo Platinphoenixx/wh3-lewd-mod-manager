@@ -26,7 +26,7 @@ function placeNow(): string[] {
 }
 
 /** What the player typed stays until it is sent, also when the dialog is closed to look something up. */
-const draft = { text: '', contact: '' }
+export const bugDraft = { text: '', contact: '' }
 
 /**
  * "Report a bug" (mocks/bg1–bg3): the player's words, where to ask back if they like, and what the app adds (shown in full).
@@ -36,14 +36,14 @@ export function BugDialog({ onClose }: { onClose(): void }) {
   useEscape(onClose)
   const data = useData()
   const [about, setAbout] = useState<'app' | 'mod'>('app')
-  const [text, setText] = useState(draft.text)
-  const [contact, setContact] = useState(draft.contact)
+  const [text, setText] = useState(bugDraft.text)
+  const [contact, setContact] = useState(bugDraft.contact)
   const [details, setDetails] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState<{ ok: boolean; message: string; url?: string } | null>(null)
   const [copied, setCopied] = useState(false)
-  draft.text = text
-  draft.contact = contact
+  bugDraft.text = text
+  bugDraft.contact = contact
 
   // Taken once, when the dialog opens: where the player was then.
   useEffect(() => {

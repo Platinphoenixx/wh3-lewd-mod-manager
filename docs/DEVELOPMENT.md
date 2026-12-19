@@ -319,6 +319,12 @@ community contributions. App UI and catalog texts are English.
     without user names, folders or playset names. Relay `/bug` → a public GitHub issue labelled `bug` ("@name" in it notifies nobody).
     "A mod or the game" only leads to Game check, the mod pages and "Flag as wrong…". The Review tab closes one as fixed or for a
     reason (`closeBug`: a comment "About this bug: …"); the player sees it under Community → Your contributions and as a news card.
+  - Feedback (`renderer/src/FeedbackDialog.tsx`; mocks/fb1–fb3): left of *Bug*, an idea or an opinion about the app in the player's words; only the app's
+    version goes with it. Relay `/feedback` → a public GitHub issue labelled `idea` (titles "Idea: …" / "Opinion: …"; the label `feedback` is what players
+    say about a mod and starts the apply run). In the Review tab a maintainer answers (`answerIdea`, a comment "About this idea: …"): *On the list* (label
+    `on the list`, stays open, no longer counted as waiting), *Built* or *Not planned* close it; an opinion is closed as read. The player sees each step
+    under Your contributions and as a news card (`issueStatus`, `newsFor` in `shared/community.ts`, tested; only comments of people who
+    belong to the repository count as an answer, since anyone can write under a public issue). *Report a bug instead* takes the text along.
   - Languages (`renderer/src/i18n.ts`, `Translate.tsx`, `main/translations.ts`): every text the app shows goes through
     `t('English text', { vars })` / `tn(n, one, many)`; a text is its own key, `mark()` marks texts in label tables that
     `t(TABLE[x])` shows. `app/scripts/i18n-template.mjs` collects them into `renderer/src/i18n-template.json` (the

@@ -15,7 +15,7 @@ export interface UserRule {
   createdAt: string
 }
 
-export type ContributionType = 'new-mod' | 'feedback' | 'rule' | 'correction' | 'fix' | 'bug'
+export type ContributionType = 'new-mod' | 'feedback' | 'rule' | 'correction' | 'fix' | 'bug' | 'idea' | 'opinion'
 
 export interface Contribution {
   id: string
@@ -46,10 +46,35 @@ export interface SharedRecord {
 
 /** What became of a contribution the relay filed as a GitHub issue, from the issue itself (looked up at most daily). */
 export interface ContributionStatus {
-  state: 'waiting' | 'added' | 'not-added'
-  /** A maintainer's reason when it was not added. */
+  /** `listed`: an idea a maintainer answered and wants to come back to; it stays open. */
+  state: 'waiting' | 'listed' | 'added' | 'not-added'
+  /** A maintainer's words: why it was not added, what they say about a bug or an idea. */
   reason?: string
   checkedAt: string
+}
+
+/** The label of an idea that was answered and stays open ("On the list"). */
+export const LISTED = 'on the list'
+/** The first words of a comment that answers the player, as the Review tab writes them. */
+const ANSWER = /^(?:Not added to the catalog|About this (?:bug|idea)): ([\s\S]{1,300})/
+export interface IssueFacts { state: string; state_reason?: string | null; labels: { name: string }[] }
+export interface IssueComment { body: string; author_association?: string; user?: { type?: string } | null }
+
+/** Whether the comments of an issue can hold an answer (they are only fetched then). */
+export const hasAnswer = (i: IssueFacts): boolean => i.labels.some((l) => l.name === LISTED) || (i.state === 'closed' && !(isCatalog(i) && i.labels.some((l) => l.name === 'accepted')))
+const isCatalog = (i: IssueFacts): boolean => !i.labels.some((l) => l.name === 'bug' || l.name === 'idea')
+
+/**
+ * What became of an issue the app filed. Closed with the label "accepted" = in the catalog; a bug report or an idea closed
+ * as completed = fixed or built; closed otherwise = not added. The last answer of a maintainer goes with it: anyone can
+ * write under a public issue, so only comments of people who belong to the repository (or its own runs) count.
+ */
+export function issueStatus(i: IssueFacts, comments: IssueComment[]): Pick<ContributionStatus, 'state' | 'reason'> {
+  const has = (name: string) => i.labels.some((l) => l.name === name)
+  const ours = (c: IssueComment) => !c.author_association || ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(c.author_association) || c.user?.type === 'Bot'
+  const reason = hasAnswer(i) ? [...comments].reverse().filter(ours).map((c) => ANSWER.exec(c.body)?.[1].trim()).find(Boolean) : undefined
+  const state = i.state !== 'closed' ? (has('idea') && has(LISTED) ? 'listed' : 'waiting') : (isCatalog(i) ? has('accepted') : i.state_reason === 'completed') ? 'added' : 'not-added'
+  return { state, ...(reason && state !== 'waiting' ? { reason } : {}) }
 }
 
 /** What the player was last told about: per own setup the counts, per contribution or flagged rule its state. */
@@ -109,6 +134,10 @@ export function newsFor(
       })
       continue
     }
+    if (c.type === 'idea' || c.type === 'opinion') {
+      news.push({ text: ideaNews(c, st), to: 'contributions' })
+      continue
+    }
     news.push({
       text: st.state === 'added' ? say('Your contribution “{title}” is in the catalog now. Thank you!', { title: c.title })
         : st.reason ? say('Your contribution “{title}” was not added: {reason}', { title: c.title, reason: st.reason })
@@ -131,6 +160,14 @@ export function newsFor(
   return { news, seen: next }
 }
 
+function ideaNews(c: Contribution, st: ContributionStatus): string {
+  const title = c.title, reason = st.reason ?? ''
+  if (c.type === 'opinion') return reason ? say('Your feedback “{title}” was read: {reason}', { title, reason }) : say('Your feedback “{title}” was read. Thank you!', { title })
+  if (st.state === 'listed') return reason ? say('Your idea “{title}” is on the list: {reason}', { title, reason }) : say('Your idea “{title}” is on the list. Thank you!', { title })
+  if (st.state === 'added') return reason ? say('Your idea “{title}” is built: {reason}', { title, reason }) : say('Your idea “{title}” is built. Thank you!', { title })
+  return reason ? say('Your idea “{title}” is not planned: {reason}', { title, reason }) : say('Your idea “{title}” is not planned.', { title })
+}
+
 /** Also the issue's "Type" line, so English here; the app translates it where it shows it. */
 export const CONTRIBUTION_LABEL: Record<ContributionType, string> = {
   'new-mod': 'New mod',
@@ -138,7 +175,9 @@ export const CONTRIBUTION_LABEL: Record<ContributionType, string> = {
   rule: 'Rule',
   correction: 'Correction',
   fix: 'Fix',
-  bug: 'Bug report'
+  bug: 'Bug report',
+  idea: 'Idea',
+  opinion: 'Opinion'
 }
 
 /** Catalog with the user's own rules merged in (copy; the original stays untouched). */

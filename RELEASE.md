@@ -25,6 +25,12 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.3
+
+**Tell us what you think**
+
+- New in the bar at the bottom: Feedback. Send an idea for the app or say what you like and what gets in your way, in a few words and without an account. The answer comes back into the app: on the list, built or not planned.
+
 ## Notes for 1.1.2
 
 **Playsets with a face**

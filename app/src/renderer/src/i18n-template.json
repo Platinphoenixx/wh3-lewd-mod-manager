@@ -22,6 +22,9 @@
   "“It worked” for {n} lists": [
    "Stats.tsx"
   ],
+  "“On the list” answers and keeps it open. The other two close it.": [
+   "ReviewView.tsx"
+  ],
   "“Set it for me” changes only that line, and only while the game is closed.": [
    "Hints.tsx"
   ],
@@ -1064,6 +1067,9 @@
   "{who} without it": [
    "PlayWith.tsx"
   ],
+  "#{n} is on the list.": [
+   "ReviewView.tsx"
+  ],
   "•": [
    "Notices.tsx"
   ],
@@ -1512,6 +1518,12 @@
   "An example to look into": [
    "Recipes.tsx"
   ],
+  "An idea": [
+   "FeedbackDialog.tsx"
+  ],
+  "An idea, or what you think of the app": [
+   "App.tsx"
+  ],
   "an old copy in the game’s data folder.": [
    "ProfileEditor.tsx"
   ],
@@ -1556,6 +1568,12 @@
   ],
   "Another program has the pack open (the game, for example). Close it and save again.": [
    "EventEditor.tsx"
+  ],
+  "Answer again": [
+   "ReviewView.tsx"
+  ],
+  "Answered #{n}.": [
+   "ReviewView.tsx"
   ],
   "app {v}": [
    "Stats.tsx"
@@ -1761,7 +1779,11 @@
   "Builds on {name} in your playsets": [
    "shared/feed.ts"
   ],
+  "built": [
+   "CommunityView.tsx"
+  ],
   "Built": [
+   "ReviewView.tsx",
    "SettingsView.tsx"
   ],
   "Built a playset that works? Share it in a minute, no account needed.": [
@@ -1840,6 +1862,7 @@
    "CommunityView.tsx",
    "ContributeDialog.tsx",
    "EventEditor.tsx",
+   "FeedbackDialog.tsx",
    "FlagDialog.tsx",
    "Hints.tsx",
    "PlayerPlaysets.tsx",
@@ -2047,6 +2070,7 @@
    "BugDialog.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
+   "FeedbackDialog.tsx",
    "Friends.tsx",
    "ModDetail.tsx",
    "Notices.tsx",
@@ -2074,6 +2098,9 @@
   "closed": [
    "CommunityView.tsx"
   ],
+  "Closed #{n} as built.": [
+   "ReviewView.tsx"
+  ],
   "Closed #{n} as fixed.": [
    "ReviewView.tsx"
   ],
@@ -2082,6 +2109,9 @@
   ],
   "closed: {reason}": [
    "CommunityView.tsx"
+  ],
+  "Closes it as read.": [
+   "ReviewView.tsx"
   ],
   "Closest list:": [
    "ImportDialog.tsx"
@@ -2207,6 +2237,7 @@
   ],
   "Copied": [
    "BugDialog.tsx",
+   "FeedbackDialog.tsx",
    "Friends.tsx",
    "Modding.tsx",
    "Versions.tsx"
@@ -2234,7 +2265,8 @@
    "SettingsView.tsx"
   ],
   "Copy the text": [
-   "BugDialog.tsx"
+   "BugDialog.tsx",
+   "FeedbackDialog.tsx"
   ],
   "Correct information": [
    "ContributeDialog.tsx"
@@ -2533,7 +2565,8 @@
    "ReportDialog.tsx"
   ],
   "e.g. your Discord name": [
-   "BugDialog.tsx"
+   "BugDialog.tsx",
+   "FeedbackDialog.tsx"
   ],
   "e.g. your Discord or LoversLab name": [
    "CommunityView.tsx",
@@ -2614,6 +2647,9 @@
   "Everyone can read it: the report becomes an entry on the project's GitHub page.": [
    "BugDialog.tsx"
   ],
+  "Everyone can read it: your feedback becomes an entry on the project's GitHub page. Only the app's version goes with it.": [
+   "FeedbackDialog.tsx"
+  ],
   "Everyone who supported the app on Ko-fi gets a code from me for the Astrolabe look. It works on one PC at a time.": [
    "look.tsx"
   ],
@@ -2692,8 +2728,10 @@
    "ModDetail.tsx"
   ],
   "Feedback": [
+   "App.tsx",
    "CommunityView.tsx",
    "ContributeDialog.tsx",
+   "FeedbackDialog.tsx",
    "ReviewView.tsx"
   ],
   "Fewer": [
@@ -3314,6 +3352,11 @@
   ],
   "I have an author key": [
    "Author.tsx"
+  ],
+  "Idea": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
   ],
   "Ideas": [
    "ProfileEditor.tsx"
@@ -4205,7 +4248,7 @@
   "Mods that fit the ones you have.": [
    "ProfileCheck.tsx"
   ],
-  "Mods you suggested, feedback, corrections, fixes, bug reports and the rules you flagged – and what became of them.": [
+  "Mods you suggested, ideas, feedback, corrections, fixes, bug reports and the rules you flagged – and what became of them.": [
    "CommunityView.tsx"
   ],
   "mods, {n} of them lewd": [
@@ -4307,6 +4350,9 @@
    "ContributeDialog.tsx",
    "Hints.tsx",
    "ImportDialog.tsx"
+  ],
+  "My opinion": [
+   "FeedbackDialog.tsx"
   ],
   "Name": [
    "AddMods.tsx",
@@ -4864,6 +4910,12 @@
   "not on this PC": [
    "Friends.tsx"
   ],
+  "not planned": [
+   "CommunityView.tsx"
+  ],
+  "Not planned": [
+   "ReviewView.tsx"
+  ],
   "Not ready": [
    "Friends.tsx"
   ],
@@ -4888,6 +4940,7 @@
   ],
   "Not sent: {error}": [
    "BugDialog.tsx",
+   "FeedbackDialog.tsx",
    "ReportDialog.tsx"
   ],
   "Not sent: your Steam or PC name, folders, the names of your playsets.": [
@@ -5072,6 +5125,12 @@
   "On its way": [
    "Recipes.tsx"
   ],
+  "on the list": [
+   "CommunityView.tsx"
+  ],
+  "On the list": [
+   "ReviewView.tsx"
+  ],
   "On your PC": [
    "Recipes.tsx"
   ],
@@ -5224,6 +5283,11 @@
   ],
   "Opens in its own window: sign in once, then “Manual download”. If it will not let you in, use your browser and drop the file here.": [
    "InstallPanel.tsx"
+  ],
+  "Opinion": [
+   "CommunityView.tsx",
+   "ContributeDialog.tsx",
+   "ReviewView.tsx"
   ],
   "optional": [
    "Author.tsx",
@@ -5680,6 +5744,9 @@
   "Reached the main menu": [
    "ContributeDialog.tsx"
   ],
+  "read": [
+   "CommunityView.tsx"
+  ],
   "read from the game · {time}": [
    "Hints.tsx"
   ],
@@ -5886,6 +5953,9 @@
   "Report a bug": [
    "BugDialog.tsx",
    "PageGuard.tsx"
+  ],
+  "Report a bug instead": [
+   "FeedbackDialog.tsx"
   ],
   "Report a bug of this app": [
    "App.tsx"
@@ -6120,7 +6190,8 @@
    "Author.tsx"
   ],
   "See it on GitHub": [
-   "BugDialog.tsx"
+   "BugDialog.tsx",
+   "FeedbackDialog.tsx"
   ],
   "See it on LoversLab": [
    "OtherApps.tsx"
@@ -6147,7 +6218,8 @@
   ],
   "Send": [
    "Author.tsx",
-   "BugDialog.tsx"
+   "BugDialog.tsx",
+   "FeedbackDialog.tsx"
   ],
   "Send (no account needed)": [
    "ContributeDialog.tsx"
@@ -6187,6 +6259,7 @@
   ],
   "Sending…": [
    "BugDialog.tsx",
+   "FeedbackDialog.tsx",
    "ReportDialog.tsx",
    "ShareDialog.tsx",
    "Translate.tsx"
@@ -6480,6 +6553,9 @@
   "Somebody from the community has repaired it.": [
    "Repair.tsx"
   ],
+  "Something does not work?": [
+   "FeedbackDialog.tsx"
+  ],
   "something else": [
    "CommunityView.tsx"
   ],
@@ -6488,6 +6564,9 @@
    "Hints.tsx",
    "ImportDialog.tsx",
    "ReviewView.tsx"
+  ],
+  "Something the app could do, or do better.": [
+   "FeedbackDialog.tsx"
   ],
   "Sort your playsets": [
    "ProfilesView.tsx"
@@ -6901,11 +6980,17 @@
   "textures": [
    "ConflictList.tsx"
   ],
+  "Thank you": [
+   "ReviewView.tsx"
+  ],
   "Thank you – every player with this mod can use your fix in a few minutes.": [
    "Recipes.tsx"
   ],
   "Thank you – it changes scripts or the user interface, so a maintainer looks at it first.": [
    "Recipes.tsx"
+  ],
+  "Thank you! It was sent. The answer is shown under Community → Your contributions.": [
+   "FeedbackDialog.tsx"
   ],
   "Thank you! Players see your name within a day.": [
    "PlayerPlaysets.tsx"
@@ -7676,6 +7761,9 @@
   "waiting for a maintainer": [
    "CommunityView.tsx"
   ],
+  "waiting for an answer": [
+   "CommunityView.tsx"
+  ],
   "Waiting for review": [
    "Recipes.tsx"
   ],
@@ -7729,6 +7817,9 @@
   "What do you know?": [
    "FlagDialog.tsx"
   ],
+  "What do you think of the app?": [
+   "FeedbackDialog.tsx"
+  ],
   "What does a player have to do?": [
    "ContributeDialog.tsx"
   ],
@@ -7766,6 +7857,9 @@
   "What is wrong or missing?": [
    "ContributeDialog.tsx"
   ],
+  "What is your idea?": [
+   "FeedbackDialog.tsx"
+  ],
   "What it changes": [
    "Repair.tsx"
   ],
@@ -7792,6 +7886,9 @@
   ],
   "what players should know": [
    "Author.tsx"
+  ],
+  "What should it do, and what would you use it for?": [
+   "FeedbackDialog.tsx"
   ],
   "What should other players know? It shows here within a day, marked “not checked yet”.": [
    "Hints.tsx"
@@ -7830,12 +7927,18 @@
    "App.tsx",
    "BugDialog.tsx"
   ],
+  "What works well for you, and what does not?": [
+   "FeedbackDialog.tsx"
+  ],
   "What you click or look at in the app": [
    "Stats.tsx"
   ],
   "What you get": [
    "PlayView.tsx",
    "shared/setups.ts"
+  ],
+  "What you like, and what gets in your way.": [
+   "FeedbackDialog.tsx"
   ],
   "What you need": [
    "Friends.tsx"
@@ -7856,7 +7959,8 @@
    "CatalogView.tsx"
   ],
   "Where can we ask back? (optional)": [
-   "BugDialog.tsx"
+   "BugDialog.tsx",
+   "FeedbackDialog.tsx"
   ],
   "Where did it happen?": [
    "ReportDialog.tsx"
@@ -8121,6 +8225,9 @@
   "You took {n} files out": [
    "RecipeMaker.tsx"
   ],
+  "Your answer, shown to the player in their app (optional)": [
+   "ReviewView.tsx"
+  ],
   "Your app takes it over, then the game starts.": [
    "Friends.tsx"
   ],
@@ -8178,6 +8285,12 @@
   "your copy was older than {host}'s – downloaded again": [
    "Friends.tsx"
   ],
+  "Your feedback “{title}” was read: {reason}": [
+   "shared/community.ts"
+  ],
+  "Your feedback “{title}” was read. Thank you!": [
+   "shared/community.ts"
+  ],
   "Your file is not the same as {host}'s.": [
    "Friends.tsx"
   ],
@@ -8196,6 +8309,24 @@
   ],
   "Your hint": [
    "Hints.tsx"
+  ],
+  "Your idea “{title}” is built: {reason}": [
+   "shared/community.ts"
+  ],
+  "Your idea “{title}” is built. Thank you!": [
+   "shared/community.ts"
+  ],
+  "Your idea “{title}” is not planned: {reason}": [
+   "shared/community.ts"
+  ],
+  "Your idea “{title}” is not planned.": [
+   "shared/community.ts"
+  ],
+  "Your idea “{title}” is on the list: {reason}": [
+   "shared/community.ts"
+  ],
+  "Your idea “{title}” is on the list. Thank you!": [
+   "shared/community.ts"
   ],
   "Your installed mods": [
    "ProfileEditor.tsx"

@@ -180,6 +180,15 @@ export interface RelayBug {
   details: string
 }
 
+/** An idea for the app, or what the player thinks of it (the app adds its version only). */
+export interface RelayFeedback {
+  kind: 'idea' | 'opinion'
+  text: string
+  contact?: string
+}
+/** What a maintainer says to it: on the list (stays open), built or read, not planned. */
+export type IdeaDecision = 'list' | 'done' | 'no'
+
 /** A player flags a rule of the catalog as wrong (the app adds its version and a random install id). One per install and rule. */
 export interface RelayFlag {
   rule: string
@@ -305,8 +314,10 @@ export interface ReviewItem {
   body: string
   created: string
   url: string
-  /** Its label: flag, setup, hint, fix, translation, new-mod, feedback, rule, correction or bug. */
+  /** Its label: flag, setup, hint, fix, translation, new-mod, feedback, rule, correction, bug or idea. */
   kind: string
+  /** An idea that was answered and is kept for later. */
+  listed?: boolean
 }
 
 export interface LoversLabJob {
@@ -456,6 +467,7 @@ export interface Api {
   /** "Report a bug": what main knows about this app (version, how it runs, system, a crash it wrote down), and sending it. */
   bugInfo(): Promise<{ app: string; kind: string; os: string; crash?: string }>
   sendBug(b: RelayBug): Promise<RelayResult>
+  sendFeedback(f: RelayFeedback): Promise<RelayResult>
   /** Maintainer access: store / check / remove the GitHub token, list what waits for review, decide. */
   maintainerStatus(): Promise<MaintainerStatus>
   setMaintainerToken(token: string): Promise<MaintainerStatus>
@@ -464,6 +476,7 @@ export interface Api {
   reviewAccept(issue: number): Promise<void>
   reviewReject(issue: number, reason: string): Promise<void>
   /** A bug report: fixed, or closed for a reason; the words are shown to the player who sent it. */
+  reviewIdea(issue: number, decision: IdeaDecision, words?: string): Promise<void>
   reviewBug(issue: number, fixed: boolean, words?: string): Promise<void>
   /** A flagged rule: retire it, change its reason (`answer` = the new text) or keep it (`answer` = why). */
   reviewFlag(issue: number, decision: FlagDecision, answer?: string): Promise<void>

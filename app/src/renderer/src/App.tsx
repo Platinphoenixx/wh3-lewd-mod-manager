@@ -29,6 +29,7 @@ import { harmlessNote } from '@shared/health'
 import { ModdingView } from './Modding'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { BugDialog } from './BugDialog'
+import { FeedbackDialog } from './FeedbackDialog'
 import { noteError, OPEN_BUG_EVENT, reportBug } from './bugs'
 import { markFor } from '@shared/dbstop'
 import { repairedName } from '@shared/repair'
@@ -174,6 +175,7 @@ export function App() {
   // The request for a tip, after a clean game session (see the game-exit handler below).
   const [supportAsk, setSupportAsk] = useState<{ ask: SupportAsk; ranMs: number } | null>(null)
   const [bugOpen, setBugOpen] = useState(false)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [nameless, setNameless] = useState<SharedRecord[] | null>(null)
   useEffect(() => {
     const open = () => setBugOpen(true)
@@ -206,7 +208,7 @@ export function App() {
     const check = () => window.api.maintainerStatus().then((s) => {
       setMaintainer(s.ok)
       setMaintainerUser(s.ok && s.login ? { login: s.login, avatar: s.avatar } : null)
-      if (s.ok) window.api.reviewList().then((l) => setTabCount('review', l.length ? { n: l.length, title: t('{n} waiting for review', { n: l.length }) } : null), () => {})
+      if (s.ok) window.api.reviewList().then((all) => all.filter((i) => !i.listed)).then((l) => setTabCount('review', l.length ? { n: l.length, title: t('{n} waiting for review', { n: l.length }) } : null), () => {})
       else setTabCount('review', null)
     }, () => setMaintainer(false))
     void check()
@@ -721,6 +723,10 @@ export function App() {
             </button>
           ))}
           <div className="right">
+            <a className="bug" title={t('An idea, or what you think of the app')} onClick={() => setFeedbackOpen(true)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-4.5 4v-4H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+              <span className="lbl">{t('Feedback')}</span>
+            </a>
             <a className="bug" title={t('Report a bug of this app')} onClick={reportBug}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M8 8a4 4 0 0 1 8 0" /><rect x="7" y="8" width="10" height="12" rx="5" /><path d="M12 12v8M7 12H3M7 17l-3.2 2M17 12h4M17 17l3.2 2M8.5 5.5 6.5 3.5M15.5 5.5l2-2" /></svg>
               <span className="lbl">{t('Bug')}</span>
@@ -735,6 +741,7 @@ export function App() {
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
         {nameless && <ShareNameDialog shares={nameless} onClose={() => setNameless(null)} />}
+        {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
         {bugOpen && <BugDialog onClose={() => setBugOpen(false)} />}
         <LookCorner />
         {supportAsk && <SupportBubble {...supportAsk} onClose={(never) => {

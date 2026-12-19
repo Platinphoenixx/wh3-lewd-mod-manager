@@ -66,6 +66,17 @@ assert.ok(bugIssue.body.includes('@\u200bsomeone') && bugIssue.body.includes('**
 assert.ok(bugIssue.body.includes("App 0.9.1\n''' x\n```"))
 assert.equal((await call('POST', '/bug', { text: 'broken' }, { 'cf-connecting-ip': '7.7.7.7' })).status, 400)
 
+// An idea or an opinion: a public issue labelled idea, only the app's version with it.
+r = await call('POST', '/feedback', { kind: 'idea', text: 'Notes on playsets.\nAsk @someone.', contact: 'velvet https://spam.example', app: '1.1.3' }, { 'cf-connecting-ip': '7.7.8.1' })
+assert.equal(r.status, 200)
+assert.ok((await r.json()).url)
+const ideaIssue = issues.pop()
+assert.deepEqual([ideaIssue.title, ideaIssue.labels], ['Idea: Notes on playsets.', ['idea']])
+assert.ok(ideaIssue.body.includes('@\u200bsomeone') && ideaIssue.body.includes('**Ask back:** velvet\n') && ideaIssue.body.includes('app 1.1.3 without'))
+assert.equal((await call('POST', '/feedback', { kind: 'opinion', text: 'I like the new page.' }, { 'cf-connecting-ip': '7.7.8.1' })).status, 200)
+assert.equal(issues.pop().title, 'Opinion: I like the new page.')
+assert.equal((await call('POST', '/feedback', { kind: 'idea', text: 'nice' }, { 'cf-connecting-ip': '7.7.8.1' })).status, 400)
+
 // 5 sends per minute per sender; the limiter key does not contain the IP, and nothing but reports is in KV.
 let last
 for (let i = 0; i < 8; i++) last = await call('POST', '/report', { ...report, installId: 'i' + i })

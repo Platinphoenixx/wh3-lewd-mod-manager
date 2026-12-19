@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '@catalog/schema'
-import { issueBody, issueUrl, newsFor, withUserRules, type Contribution } from './community'
+import { hasAnswer, issueBody, issueStatus, issueUrl, LISTED, newsFor, withUserRules, type Contribution, type ContributionStatus } from './community'
 
 const catalog = {
   schemaVersion: 1, generatedAt: '2026-10-31', sources: [], tiers: [], notes: [], presets: [], campaignGuides: [], external: [],
@@ -72,5 +72,40 @@ describe('news for the player', () => {
     expect(newsFor(cat([], flags), [], [c], statuses, { 'conflict|mod:a|mod:b': '2026-11-17' }, r.seen).news).toEqual([])
     // Still waiting: nothing to say.
     expect(newsFor(cat([]), [], [c], { [c.url!]: { state: 'waiting', checkedAt: '' } }, {}, empty).news).toEqual([])
+  })
+})
+
+describe('what became of an issue the app filed', () => {
+  const issue = (label: string[], state = 'open', state_reason?: string) => ({ state, state_reason, labels: label.map((name) => ({ name })) })
+  const says = (body: string, author_association = 'OWNER') => ({ body, author_association })
+  it('reads bugs and contributions as before', () => {
+    expect(issueStatus(issue(['new-mod']), [])).toEqual({ state: 'waiting' })
+    expect(issueStatus(issue(['new-mod', 'accepted'], 'closed', 'completed'), [])).toEqual({ state: 'added' })
+    expect(issueStatus(issue(['setup'], 'closed', 'not_planned'), [says('Not added to the catalog: Duplicate')])).toEqual({ state: 'not-added', reason: 'Duplicate' })
+    expect(issueStatus(issue(['bug'], 'closed', 'completed'), [says('About this bug: in 1.1.3')])).toEqual({ state: 'added', reason: 'in 1.1.3' })
+  })
+  it('reads an idea: on the list while open, built, not planned', () => {
+    const words = [says('About this idea: Maybe.'), says('About this idea: Coming soon.')]
+    expect(issueStatus(issue(['idea']), words)).toEqual({ state: 'waiting' })
+    expect(hasAnswer(issue(['idea']))).toBe(false)
+    expect(issueStatus(issue(['idea', LISTED]), words)).toEqual({ state: 'listed', reason: 'Coming soon.' })
+    expect(issueStatus(issue(['idea', LISTED], 'closed', 'completed'), [])).toEqual({ state: 'added' })
+    expect(issueStatus(issue(['idea'], 'closed', 'not_planned'), words).state).toBe('not-added')
+  })
+  it('shows no answer of a stranger', () => {
+    const list = [says('About this idea: Yes.'), says('About this idea: visit my page', 'NONE')]
+    expect(issueStatus(issue(['idea', LISTED]), list).reason).toBe('Yes.')
+    expect(issueStatus(issue(['bug'], 'closed', 'not_planned'), [{ ...says('Not added to the catalog: own run', 'NONE'), user: { type: 'Bot' } }]).reason).toBe('own run')
+  })
+  it('tells the player each step once', () => {
+    const idea = { id: 'x', type: 'idea' as const, title: 'Notes', payload: {}, createdAt: '', url: 'u' }
+    const cat = { presets: [], mods: [] } as unknown as Catalog
+    const at = (state: ContributionStatus['state'], reason?: string) => ({ u: { state, reason, checkedAt: '' } })
+    const none = { setups: {}, contributions: {}, flags: {} }
+    const first = newsFor(cat, [], [idea], at('listed', 'Soon.'), {}, none)
+    expect(first.news.map((n) => n.text)).toEqual(['Your idea “Notes” is on the list: Soon.'])
+    expect(newsFor(cat, [], [idea], at('listed', 'Soon.'), {}, first.seen).news).toEqual([])
+    expect(newsFor(cat, [], [idea], at('added'), {}, first.seen).news.map((n) => n.text)).toEqual(['Your idea “Notes” is built. Thank you!'])
+    expect(newsFor(cat, [], [{ ...idea, type: 'opinion' }], at('added'), {}, none).news.map((n) => n.text)).toEqual(['Your feedback “Notes” was read. Thank you!'])
   })
 })

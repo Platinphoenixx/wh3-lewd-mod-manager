@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
-import type { FlagDecision, ReviewItem } from '@shared/api'
+import type { FlagDecision, IdeaDecision, ReviewItem } from '@shared/api'
 import { useData } from './data'
 import { t, tn } from './i18n'
 import { RecipeDetails } from './Recipes'
 
-const KIND: Record<string, string> = { bug: 'Bug report', recipe: 'Community fix', flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
+const KIND: Record<string, string> = { bug: 'Bug report', idea: 'Idea', opinion: 'Opinion', recipe: 'Community fix', flag: 'Rule flagged', setup: 'Shared setup', hint: 'Hint on a mod', fix: 'Fix for a mod', translation: 'Translation', 'new-mod': 'New mod', feedback: 'Feedback', rule: 'Rule', correction: 'Correction' }
 const REASONS = [
   'Own mods other players cannot get',
   'Duplicate of an existing setup or entry',
@@ -30,6 +30,11 @@ function block(body: string): { type?: string; credit?: string; language?: strin
   try { return m ? JSON.parse(m[1]) : null } catch { return null }
 }
 
+/** An idea and an opinion share the label; the title says which it is. */
+const kindOf = (i: ReviewItem) => (i.kind === 'idea' && i.title.startsWith('Opinion: ') ? 'opinion' : i.kind)
+const kindName = (i: ReviewItem) => (KIND[kindOf(i)] ? t(KIND[kindOf(i)]) : i.kind)
+const titleOf = (i: ReviewItem) => i.title.replace(/^(Setup|Flag|Hint|Bug|Idea|Opinion): /, '')
+
 const norm = (s: string) => s.toLowerCase().replace(/\.pack$/, '').replace(/[^a-z0-9]/g, '')
 
 /**
@@ -47,21 +52,23 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
   const [busy, setBusy] = useState(false)
   const [answer, setAnswer] = useState<{ decision: 'change' | 'keep'; text: string } | null>(null)
 
-  const load = () => window.api.reviewList().then((l) => { setItems(l); setError(null); onCount(l.length); setOpen((o) => o ?? l[0]?.number ?? null) },
+  // An idea on the list was answered: it stays at hand, but waits for nobody.
+  const waiting = (l: ReviewItem[]) => l.filter((i) => !i.listed)
+  const load = () => window.api.reviewList().then((l) => { setItems(l); setError(null); onCount(waiting(l).length); setOpen((o) => o ?? waiting(l)[0]?.number ?? null) },
     (e) => setError(String((e as Error).message ?? e)))
   useEffect(() => { void load() }, [])
 
   const item = items?.find((i) => i.number === open)
-  const run = async (act: () => Promise<void>, done: string) => {
+  const run = async (act: () => Promise<void>, done: string, keep = false) => {
     if (!item) return
     setBusy(true)
     try {
       await act()
       data.notify({ kind: 'done', text: done })
-      const rest = items!.filter((i) => i.number !== item.number)
+      const rest = items!.flatMap((i) => (i.number !== item.number ? [i] : keep ? [{ ...i, listed: true }] : []))
       setItems(rest)
-      onCount(rest.length)
-      setOpen(rest[0]?.number ?? null)
+      onCount(waiting(rest).length)
+      setOpen(waiting(rest)[0]?.number ?? null)
       setReason('')
       setOther('')
       setAnswer(null)
@@ -77,36 +84,37 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
       accepting ? t('Accepted #{n}. It is in the catalog in a few minutes.', { n: item.number }) : t('Rejected #{n}.', { n: item.number })
     )
   }
+  const decideIdea = (decision: IdeaDecision, words: string, done: string) => item && void run(() => window.api.reviewIdea(item.number, decision, words), done, decision === 'list')
   const decideFlag = (decision: FlagDecision, text?: string) => {
     if (!item) return
     void run(() => window.api.reviewFlag(item.number, decision, text), t('Decided #{n}. It is in the catalog in a few minutes.', { n: item.number }))
   }
+  const row = (i: ReviewItem) => (
+    <li key={i.number} className={i.number === open ? 'active' : ''} onClick={() => { if (i.number !== open) { setOpen(i.number); setOther('') } }}>
+      <div>
+        <div className="review-kind">{kindName(i)}</div>
+        <strong>{titleOf(i)}</strong>
+        <div className="small muted">#{i.number} · {(i.created ?? '').slice(0, 10)}</div>
+      </div>
+    </li>
+  )
 
   return (
     <div className="split review">
       <div className="sidebar-list">
-        <h4>{t('Waiting for you')}{items ? ` · ${items.length}` : ''}</h4>
+        <h4>{t('Waiting for you')}{items ? ` · ${waiting(items).length}` : ''}</h4>
         {error && <p className="small warn-text pad">{error}</p>}
         {!items && !error && <p className="small muted pad">{t('Loading from GitHub…')}</p>}
-        {items?.length === 0 && <p className="small muted pad">{t('Nothing to decide.')}</p>}
-        <ul>
-          {items?.map((i) => (
-            <li key={i.number} className={i.number === open ? 'active' : ''} onClick={() => setOpen(i.number)}>
-              <div>
-                <div className="review-kind">{KIND[i.kind] ? t(KIND[i.kind]) : i.kind}</div>
-                <strong>{i.title.replace(/^(Setup|Flag|Bug): /, '')}</strong>
-                <div className="small muted">#{i.number} · {(i.created ?? "").slice(0, 10)}</div>
-              </div>
-            </li>
-          ))}
-        </ul>
+        {items && waiting(items).length === 0 && <p className="small muted pad">{t('Nothing to decide.')}</p>}
+        {items && <ul>{waiting(items).map(row)}</ul>}
+        {items?.some((i) => i.listed) && <><h4>{t('On the list')} · {items.length - waiting(items).length}</h4><ul>{items.filter((i) => i.listed).map(row)}</ul></>}
         <p className="small muted pad"><a onClick={() => void load()}>{t('Refresh')}</a> · {t('open issues of the catalog on GitHub')}</p>
       </div>
       <div className="content">
         {item && (
           <>
-            <div className="small muted">{KIND[item.kind] ? t(KIND[item.kind]) : item.kind} · {t('issue #{n}', { n: item.number })} · {(item.created ?? "").slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>{t('open on GitHub')}</a></div>
-            <h2>{item.title.replace(/^(Setup|Flag|Hint|Bug): /, '')}</h2>
+            <div className="small muted">{kindName(item)} · {t('issue #{n}', { n: item.number })} · {(item.created ?? "").slice(0, 10)} · <a onClick={() => window.api.openExternal(item.url)}>{t('open on GitHub')}</a></div>
+            <h2>{titleOf(item)}</h2>
             {item.kind === 'flag' && <FlagDetails item={block(item.body)} />}
             {item.kind === 'setup' && block(item.body)?.setup && <SetupDetails list={block(item.body)!.setup!} />}
             {item.kind === 'translation' && block(item.body)?.credit && <p>{t('To be credited as: {name}', { name: block(item.body)!.credit! })}</p>}
@@ -144,7 +152,26 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
               <button disabled={busy || !reason} onClick={() => void run(() => window.api.reviewBug(item.number, false, [reason, other.trim()].filter(Boolean).join('. ')), t('Closed #{n}.', { n: item.number }))}>{t('Close it')}</button>
               <span className="small muted">{t('The player sees the result and your words in their app. Until you decide, it stays open here.')}</span>
             </div>}
-            {item.kind !== 'flag' && item.kind !== 'bug' && <div className="review-decide">
+            {item.kind === 'idea' && (
+              <div className="form review-idea" key={item.number}>
+                <label>{t('Your answer, shown to the player in their app (optional)')}
+                  <textarea rows={3} maxLength={300} value={other} onChange={(e) => setOther(e.target.value)} />
+                </label>
+                <div className="form-actions">
+                  {kindOf(item) === 'opinion' ? (
+                    <button className="primary" disabled={busy} onClick={() => decideIdea('done', other, t('Answered #{n}.', { n: item.number }))}>{t('Thank you')}</button>
+                  ) : (
+                    <>
+                      <button className={item.listed ? '' : 'primary'} disabled={busy || (item.listed && !other.trim())} onClick={() => decideIdea('list', other, t('#{n} is on the list.', { n: item.number }))}>{item.listed ? t('Answer again') : t('On the list')}</button>
+                      <button className={item.listed ? 'primary' : ''} disabled={busy} onClick={() => decideIdea('done', other, t('Closed #{n} as built.', { n: item.number }))}>{t('Built')}</button>
+                      <button disabled={busy} onClick={() => decideIdea('no', other, t('Closed #{n}.', { n: item.number }))}>{t('Not planned')}</button>
+                    </>
+                  )}
+                </div>
+                <p className="small muted">{kindOf(item) === 'opinion' ? t('Closes it as read.') : t('“On the list” answers and keeps it open. The other two close it.')}</p>
+              </div>
+            )}
+            {item.kind !== 'flag' && item.kind !== 'bug' && item.kind !== 'idea' && <div className="review-decide">
               <button className="primary" disabled={busy} onClick={() => void decide(true)}>{item.kind === 'setup' ? t('Accept: mark it as reviewed') : item.kind === 'hint' ? t('Accept: mark it as checked') : item.kind === 'fix' ? t('Accept: offer the fix in the app') : item.kind === 'translation' ? t('Accept: add it to the language file') : t('Accept: add it to the catalog')}</button>
               <select value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">{t('Reject because…')}</option>
