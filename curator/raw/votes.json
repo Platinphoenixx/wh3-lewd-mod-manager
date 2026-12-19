@@ -61,7 +61,7 @@
  },
  "community-cc4f603034cf": {
   "down": 0,
-  "up": 5
+  "up": 6
  },
  "community-da7d7af23650": {
   "down": 0,
@@ -72,7 +72,7 @@
   "reasons": {
    "content": 1
   },
-  "up": 2
+  "up": 3
  },
  "community-f5823ff9e329": {
   "down": 0,
@@ -87,11 +87,12 @@
   "up": 13
  },
  "derived-ll-24004": {
-  "down": 4,
+  "down": 5,
   "reasons": {
-   "content": 4
+   "content": 4,
+   "start": 1
   },
-  "up": 18
+  "up": 19
  },
  "derived-ll-27663": {
   "down": 0,
@@ -103,7 +104,7 @@
  },
  "derived-ll-52142": {
   "down": 0,
-  "up": 14
+  "up": 15
  },
  "kpw-alarielle": {
   "down": 0,
@@ -117,7 +118,10 @@
   "up": 0
  },
  "kpw-miao": {
-  "down": 0,
+  "down": 1,
+  "reasons": {
+   "content": 1
+  },
   "up": 5
  },
  "kpw-morathi": {
@@ -145,27 +149,27 @@
   "up": 6
  },
  "readman-katarin-early": {
-  "down": 3,
+  "down": 4,
   "reasons": {
-   "content": 3
+   "content": 4
   },
   "up": 35
  },
  "readman-miao-early": {
-  "down": 5,
+  "down": 6,
   "reasons": {
    "campaign": 2,
-   "content": 1,
+   "content": 2,
    "start": 2
   },
-  "up": 119
+  "up": 127
  },
  "readman-miao-late": {
   "down": 1,
   "reasons": {
    "campaign": 1
   },
-  "up": 7
+  "up": 8
  },
  "readman-morathi": {
   "down": 4,
@@ -181,14 +185,14 @@
   "reasons": {
    "campaign": 3
   },
-  "up": 3
+  "up": 4
  },
  "readman-slaanesh-daemons-early": {
   "down": 1,
   "reasons": {
    "content": 1
   },
-  "up": 14
+  "up": 15
  },
  "readman-woc-early": {
   "down": 13,
@@ -200,7 +204,7 @@
  },
  "setup-beastmen": {
   "down": 0,
-  "up": 41
+  "up": 42
  },
  "setup-corrupted-ascension": {
   "down": 0,
@@ -208,7 +212,7 @@
  },
  "setup-greenskins": {
   "down": 0,
-  "up": 18
+  "up": 19
  },
  "setup-imrik": {
   "down": 1,
