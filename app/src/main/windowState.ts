@@ -6,6 +6,11 @@ import { app, screen, type BrowserWindow, type Rectangle } from 'electron'
 
 export interface WindowState { x?: number; y?: number; width: number; height: number; maximized: boolean }
 export const MIN = { width: 1100, height: 680 }
+/** The smallest size the window may have: `MIN`, or the smallest screen when that has less room (1360 × 768 at 125 % leaves 1088 × 566): a window
+ * bigger than the screen hides its lower edge with the menu. */
+export const minSize = (areas: Rectangle[]): { width: number; height: number } => ({
+  width: Math.min(MIN.width, ...areas.map((a) => a.width)), height: Math.min(MIN.height, ...areas.map((a) => a.height))
+})
 /** The size at which the start page needs no scrollbar (measured in every look, 2026-12-11). */
 export const FIRST = { width: 1440, height: 1000 }
 
@@ -16,13 +21,14 @@ export function placeWindow(saved: WindowState | null, areas: Rectangle[], prima
   // A saved place counts while a good part of the title bar is on one of the screens (a screen may be gone since).
   const on = (s: WindowState) => s.x === undefined || s.y === undefined ? undefined : areas.find((a) =>
     s.x! < a.x + a.width - 100 && s.x! + s.width > a.x + 100 && s.y! >= a.y - 10 && s.y! < a.y + a.height - 100)
-  if (saved && saved.width >= MIN.width && saved.height >= MIN.height) {
+  const min = minSize([primary, ...areas])
+  if (saved && saved.width >= min.width && saved.height >= min.height) {
     const area = on(saved)
     const width = Math.min(saved.width, (area ?? primary).width), height = Math.min(saved.height, (area ?? primary).height)
     return area ? { x: saved.x, y: saved.y, width, height, maximized: saved.maximized } : { width, height, maximized: saved.maximized }
   }
   if (primary.width < FIRST.width || primary.height < FIRST.height) {
-    return { width: Math.max(MIN.width, Math.min(FIRST.width, primary.width)), height: Math.max(MIN.height, Math.min(FIRST.height, primary.height)), maximized: true }
+    return { width: Math.min(FIRST.width, primary.width), height: Math.min(FIRST.height, primary.height), maximized: true }
   }
   return { width: FIRST.width, height: FIRST.height, maximized: false }
 }

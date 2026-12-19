@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('electron', () => ({ app: { getPath: () => '' }, screen: {} }))
-import { FIRST, placeWindow } from './windowState'
+import { FIRST, MIN, minSize, placeWindow } from './windowState'
 
 const big = { x: 0, y: 0, width: 2560, height: 1392 }
 const small = { x: 0, y: 0, width: 1536, height: 816 }
@@ -21,6 +21,14 @@ describe('placeWindow', () => {
     const r = placeWindow({ x: 3000, y: 100, width: 1700, height: 1000, maximized: false }, [small], small)
     expect(r.x).toBeUndefined()
     expect(r).toMatchObject({ width: 1536, height: 816 })
+  })
+  it('never asks for more room than the smallest screen has', () => {
+    const laptop = { x: 0, y: 0, width: 1088, height: 566 }
+    expect(minSize([big])).toEqual(MIN)
+    expect(minSize([big, laptop])).toEqual({ width: 1088, height: 566 })
+    expect(placeWindow(null, [laptop], laptop)).toEqual({ width: 1088, height: 566, maximized: true })
+    const saved = { x: 0, y: 0, width: 1088, height: 566, maximized: false }
+    expect(placeWindow(saved, [laptop], laptop)).toEqual(saved)
   })
   it('ignores a saved size below the minimum', () => {
     expect(placeWindow({ x: 0, y: 0, width: 200, height: 100, maximized: false }, [big], big).width).toBe(FIRST.width)

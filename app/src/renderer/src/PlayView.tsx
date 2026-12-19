@@ -160,7 +160,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
         )}
         {pics.length > 2 && <div className="muted small">{t('Pictures from the mods in this campaign')}</div>}
       </aside>
-      <main className="cpage-main">
+      <div className="cpage-main">
         {pinned && (
           <div className="pin-note">
             <span className="ph"><ModCover mods={[pinned]} /></span>
@@ -212,7 +212,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           <span className="muted">{t('Next: a few choices with pictures, then install.')}</span>
           {main && <a onClick={() => data.openProfile({ preset: main.preset.id })}>{t('Open in the editor')}</a>}
         </div>
-      </main>
+      </div>
       <aside className="cpage-side">
         <div className="comm-head">
           <h3 className="fd">{t('From the community')}</h3>

@@ -3,7 +3,7 @@ import { readFile, stat, writeFile } from 'node:fs/promises'
 import { homedir, release as osRelease } from 'node:os'
 import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, net, protocol, shell } from 'electron'
+import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, net, protocol, screen, shell } from 'electron'
 import type { FileHint } from '@shared/install'
 import type { EventDraft } from '@shared/events'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayFeedback, type IdeaDecision, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
@@ -17,7 +17,7 @@ import type { Profile } from '@shared/profile'
 import { repairedNames, type LaunchSnapshot } from '@shared/report'
 import type { SharedSetup } from '@shared/setups'
 import { catalogCheckDue, loadCatalog } from './catalog'
-import { initialWindow, keepWindowState, MIN } from './windowState'
+import { initialWindow, keepWindowState, minSize } from './windowState'
 import { scanSourceFolders } from './localfiles'
 import type { LocalMatch, LocalScan } from '@shared/localfiles'
 import { scanGame } from './game'
@@ -54,13 +54,14 @@ if (process.env.WH3LMM_USER_DATA) app.setPath('userData', process.env.WH3LMM_USE
 
 function createWindow(): void {
   const place = initialWindow()
+  const min = minSize(screen.getAllDisplays().map((d) => d.workArea))
   const win = new BrowserWindow({
     ...(place.x !== undefined ? { x: place.x, y: place.y } : {}),
     width: place.width,
     height: place.height,
     useContentSize: true,
-    minWidth: MIN.width,
-    minHeight: MIN.height,
+    minWidth: min.width,
+    minHeight: min.height,
     show: false,
     title: 'WH3 Lewd Mod Manager',
     backgroundColor: '#0b0d10',

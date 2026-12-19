@@ -661,12 +661,22 @@ code { background: var(--panel-2); border-radius: 4px; }
 .cpage-main .size .top { display: flex; align-items: baseline; gap: 10px; }
 .cpage-main .size .top b { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cpage-main .size .num { margin-left: auto; color: var(--text-2); font-size: 13px; white-space: nowrap; }
-.cpage-main .size .rec { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.cpage-main .size .rec { margin-left: 0; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 .cpage-main .size p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; }
 .cpage-main .size p.proof { color: var(--muted); font-size: 12px; }
 .cpage-main .go { display: flex; align-items: center; gap: 18px; margin-top: 18px; flex-wrap: wrap; }
 .cpage-side { padding-top: 28px; min-width: 0; }
 .cpage-side .facts { margin-top: 16px; }
+/* A narrow window: what the community shared goes below the sizes; a low one: less air, so the sizes and Begin come into view. */
+@media (max-width: 1240px) {
+  .cpage { grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: max-content 1fr; gap: 0 26px; }
+  .cpage-pics { grid-row: 1 / 3; } .cpage-pics .portrait { width: 220px; height: 293px; } .cpage-pics .thumbs .pic { height: 48px; }
+  .cpage-side { grid-column: 2; }
+}
+@media (max-height: 800px) {
+  .cpage { padding-top: 14px; } .cpage-main, .cpage-side { padding-top: 6px; }
+  .cpage-main h1 { font-size: 40px; } .cpage-main .line { margin: 8px 0 12px; } .cpage-main .size { padding: 10px 14px; } .cpage-main .go { margin: 14px 0 6px; }
+}
 .cpage-wide { padding: 20px 28px; height: 100%; overflow: auto; }
 .cpage-side .facts { display: grid; grid-template-columns: 82px 1fr; gap: 5px 12px; font-size: 13px; }
 .cpage-side .facts span:nth-child(odd) { color: var(--muted); }

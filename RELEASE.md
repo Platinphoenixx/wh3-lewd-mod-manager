@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.4
+
+**Small screens can reach everything again**
+
+Bugfixes:
+- A character's page was cut off on smaller screens (1360 × 768, or with Windows scaling): some sizes and Begin could not be reached and the page did not scroll. Now everything can be reached.
+- The window no longer opens bigger than a small screen, where its lower edge with the menu was hidden.
+
 ## Notes for 1.1.3
 
 **Tell us what you think**
