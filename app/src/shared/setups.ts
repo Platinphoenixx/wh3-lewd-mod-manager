@@ -180,7 +180,7 @@ function firstSentence(text?: string): string | undefined {
 
 function proofOf(p: Preset): string {
   const launch = p.launchTest?.result === 'main menu' ? say('launch-tested with game {game}', { game: p.launchTest.game }) : ''
-  const origin = say(p.origin === 'tested' ? 'Played as it is by its author' : p.origin === 'guide' ? 'From a community guide' : p.origin === 'vanilla' ? "The game's own campaign" : 'Built from the mod page')
+  const origin = say(p.origin === 'tested' ? 'Played as it is by its author' : p.origin === 'guide' ? (p.managedBy?.length ? "From its author's guide" : 'From a community guide') : p.origin === 'vanilla' ? "The game's own campaign" : 'Built from the mod page')
   return [origin, launch].filter(Boolean).join(' · ')
 }
 
@@ -221,6 +221,7 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
       lines: [say("The game's own campaign"), say("{name}'s look and the army's look, one choice each", { name: subject.name })],
       proof: say('Nothing else changes'), tested: false, recommended: false })
   }
+  // What a size is, in the setup's own words, stands before what the app would say about it.
   const lines = (p: Preset) => (p.highlights?.length ? p.highlights.slice(0, 3) : [firstSentence(p.description) ?? p.name])
   if (essentials) {
     tiers.push({ id: 'essentials', name: say('Essentials'), en: 'Essentials', preset: essentials, extras: [], size: size(essentials, []), lines: lines(essentials),
@@ -228,7 +229,7 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   }
   if (full) {
     tiers.push({ id: 'full', name: say('Full campaign'), en: 'Full campaign', preset: full, extras: [], size: size(full, []),
-      lines: essentials ? [say(essentials.entries.length < full.entries.length ? 'More than Essentials: the list as its author plays it' : 'More than the guide: the list as its author plays it'), ...lines(full).slice(0, 2)] : lines(full),
+      lines: full.pitch ? [full.pitch, ...lines(full).slice(0, 2)] : essentials ? [say(essentials.entries.length < full.entries.length ? 'More than Essentials: the list as its author plays it' : 'More than the guide: the list as its author plays it'), ...lines(full).slice(0, 2)] : lines(full),
       proof: proofOf(full), tested: true, recommended: true })
   }
   const s = suggestedFor(catalog, index, base)

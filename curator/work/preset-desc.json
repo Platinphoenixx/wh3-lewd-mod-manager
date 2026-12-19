@@ -13,7 +13,9 @@
       "Immortal Empires only; needs The Queen & The Crone, Realm of the Wood Elves, Champions of Chaos and The Twisted & The Twilight for the full roster",
       "List from January 2026: Corrupted Compendium and Corrupted Valkia have moved to Steam since; use the Steam versions and remove the old LoversLab packs"
     ],
-    "coverMods": ["ll-42028"]
+    "coverMods": [
+      "ll-42028"
+    ]
   },
   "readman-alarielle-late": {
     "description": "The **late-game half of the Alarielle campaign**, meant for the point where Alarielle reaches corruption stage 5. It keeps everything from the early-game list and adds the late visual and story layer: Readman's Late Lavish Looks (LLL) and pink theme (FFF), the Slaanesh UI theme, lewd flags and loading screens, the corrupted Miao audio overhaul and **Passing's Corrupted Valkia** for the end-game crisis of Azazel's Realm.\n\n**Important:** never start a campaign with this list. Switching early, or starting with it, breaks buildings on turn 1. Load it on an existing save once Alarielle has reached stage 5.",
@@ -23,7 +25,10 @@
       "Includes Corrupted Valkia for the Azazel's Realm end-game crisis (now Steam 3813939023)",
       "Same DLC and campaign requirements as the early-game list"
     ],
-    "coverMods": ["ll-42028", "ll-24004"]
+    "coverMods": [
+      "ll-42028",
+      "ll-24004"
+    ]
   },
   "readman-miao-early": {
     "description": "A **Miao Ying corruption campaign** built on Lazy's original progression series: Miao's stages, reskins and events, extended by PassingByPosts' **Corrupted Compendium** (emissary, extra events and the Ensign Loi storyline), SEU's Miao Ying expansion, Soil's corrupted Cathay units and Habu's corrupted buildings and seduction mechanics.\n\nIt also loads ATB and Azazel's Realm, so Kerberos' crossover content between Miao, Azazel and Alarielle is available, and *Slaanesh assaults the great bastion* for early Slaanesh pressure.\n\n**How to play:** start a new Immortal Empires campaign as Miao Ying with this list. From corruption stage 4, switch to *Miao Ying – late game*.",
@@ -34,7 +39,10 @@
       "Immortal Empires; Champions of Chaos needed to recruit Azazel after confederation",
       "Do not combine ATB's corrupted wood elf units with tdw_corrupted_buildings_add_wef (author's note)"
     ],
-    "coverMods": ["ll-23878", "ll-23876"]
+    "coverMods": [
+      "ll-23878",
+      "ll-23876"
+    ]
   },
   "readman-miao-late": {
     "description": "The **late-game list for Miao Ying**, for saves where Miao has reached corruption stage 4. It adds the Slaanesh-corrupted Cathay roster, the Miao Slaanesh UI, lewd flags and loading screens, Readman's Miao pack (MYM) and **Corrupted Valkia** for the Azazel's Realm end-game crisis.\n\nDo not start a campaign with it; switch from the early-game list once stage 4 is reached.",
@@ -43,7 +51,10 @@
       "Slaanesh-corrupted Cathay roster and Slaanesh UI",
       "Corrupted Valkia for the end-game crisis (now Steam 3813939023)"
     ],
-    "coverMods": ["ll-23878", "ll-26591"]
+    "coverMods": [
+      "ll-23878",
+      "ll-26591"
+    ]
   },
   "readman-katarin-early": {
     "description": "The smallest list: **Katarin's corruption series** from Lazy (Tzeentch and Slaanesh stages with reskins) on the shared base, plus Soil's corrupted Kislev units, SEU's Katarin addition, Habu's *Corrupted Chars can Seduce* and the optional crown-removal visual submod.\n\nReadman notes he has never played this route himself, so treat it as a community-tested starting point rather than a fully curated campaign. No extra DLC is needed according to KPW's guide.",
@@ -53,7 +64,9 @@
       "Optional crown removal for Katarin's reskins",
       "Less tested than the other lists"
     ],
-    "coverMods": ["ll-23966"]
+    "coverMods": [
+      "ll-23966"
+    ]
   },
   "readman-morathi": {
     "description": "A **Morathi campaign** combining Lazy's Morathi Ascension (stages and reskins) with the ATB / Azazel's Realm ecosystem: Morathi can play the Slaanesh side of Alarielle's story. The list adds the Cult of Pleasure mechanics patch, Cult of Slaanesh hero and lord tweaks, several Dark Elf gameplay mods, Readman's Morathi version of UUU and Lin's Corrupted Drycha.\n\nLazy's Morathi route is on indefinite hiatus since September 2026 and has no stage 5, so the story ends earlier than Alarielle's or Miao's.",
@@ -64,7 +77,10 @@
       "Morathi route on hiatus, no stage 5",
       "Immortal Empires; same DLC set as the Alarielle guide"
     ],
-    "coverMods": ["ll-23925", "ll-42028"]
+    "coverMods": [
+      "ll-23925",
+      "ll-42028"
+    ]
   },
   "readman-sigvald-early": {
     "description": "Play **Sigvald** as one of the Slaanesh/Chaos factions that confederate Azazel in ATB and Azazel's Realm. The list adds Readman's *Sigvald Simply Superior*, the Warriors-of-Chaos version of UUU, Female Daemonettes and Soil's corrupted units.\n\nKnown issue: *Sigvald Simply Superior* can crash at the end of a turn when the Chaos AI moves; disable it if that happens.",
@@ -73,7 +89,9 @@
       "Readman Sigvald Simply Superior and UUU (WoC version)",
       "Disable Sigvald Simply Superior on end-turn crashes"
     ],
-    "coverMods": ["ll-27930"]
+    "coverMods": [
+      "ll-27930"
+    ]
   },
   "readman-slaanesh-daemons-early": {
     "theme": "Daemons of Slaanesh",
@@ -83,7 +101,9 @@
       "Readman UUU (N'Kari version), Slaanesh Expanded dilemmas",
       "Prefer N'Kari; Dechala has a VO conflict since ATB 3.0"
     ],
-    "coverMods": ["ll-42028"]
+    "coverMods": [
+      "ll-42028"
+    ]
   },
   "readman-woc-early": {
     "description": "Play **Azazel** – or Archaon, Be'lakor or a Daemon Prince – on the Chaos route of Azazel's Realm, where Azazel's own storyline and the Miao Ying / Katarin quests take centre stage. The list mirrors the Sigvald list without *Sigvald Simply Superior*: Readman's WoC version of UUU, Female Daemonettes, Soil's corrupted units, Slaanesh Expanded and the ATB / AZR base.\n\nAs Archaon, Azazel's Realm blocks confederating Valkia, N'Kari and the Changeling because it would break the end-game crisis.",
@@ -92,8 +112,39 @@
       "Readman UUU (WoC version), Female Daemonettes, Soil's units",
       "Archaon cannot confederate Valkia, N'Kari or the Changeling"
     ],
-    "coverMods": ["ll-27930"]
+    "coverMods": [
+      "ll-27930"
+    ]
   },
-  "kpw-n-kari-dechala-masque": { "theme": "Daemons of Slaanesh" },
-  "derived-ll-52142": { "theme": "Khalida's corruption" }
+  "kpw-n-kari-dechala-masque": {
+    "theme": "Daemons of Slaanesh"
+  },
+  "derived-ll-52142": {
+    "theme": "Khalida's corruption"
+  },
+  "setup-pulvis": {
+    "description": "**Pulvis Libinde's own campaign** from Dust's Corrupted Heroes, with nothing else in the way. A Druchii Dreadlord holds Arnheim on the Bleak Coast with an army of Asur spearmen and Druchii corsairs, rules a city of both elven kindreds and has to get a message past the sentries of Avelorn.\n\nChoose Asur or Druchii rule for what you take, recruit from both races, rebuild the Black Citadel of Harmony and win over the Citadel of Dusk and the Deadwood Sentinels, which no other way of confederating reaches. Both factions are playable with the same list.\n\n**How to play:** start a new Immortal Empires campaign, Dark Elves, Libinde's Rebels.",
+    "highlights": [
+      "Pulvis' story through Quintex, Arnheim and Avelorn, with two quest battles",
+      "The Two Kindreds: rule Asur and Druchii in one faction",
+      "Melvina's Citadel of Dusk and Anziana's Deadwood Sentinels are playable too"
+    ],
+    "coverMods": [
+      "dc-dust-s-corrupted-heroes-dch"
+    ]
+  },
+  "dust-pulvis-corruption": {
+    "description": "**Pulvis Libinde, a Dark Elf Dreadlord, holds Arnheim with an army of both elven kindreds** and has to get a message past the sentries of Avelorn. Rule Asur and Druchii in one faction, rebuild a Black Ark and win over the Citadel of Dusk and the Deadwood Sentinels, two factions you can also play yourself.\n\nThe campaign comes in two sizes. *Essentials* is Pulvis' own story from Dust's Corrupted Heroes. *Full campaign* is MrDustV's own list: with the compatibility pack the corruption of Morathi, Alarielle, Miao Ying and Katarin runs in the same campaign, and your choices can bring all four into Libinde's Rebels. Pulvis follows Morathi's side of Alarielle, Temptation's Bloom.\n\n**How to play:** start a new Immortal Empires campaign, Dark Elves, Libinde's Rebels. Play the list as it is first; its author asks for this order.",
+    "highlights": [
+      "Morathi, Alarielle, Miao Ying and Katarin in one campaign, all four can join you",
+      "Pulvis' own story, the Citadel of Dusk and the Deadwood Sentinels",
+      "MrDustV's own load order, 32 packs"
+    ],
+    "coverMods": [
+      "dc-dust-s-corrupted-heroes-dch",
+      "ll-42028"
+    ],
+    "pitch": "Pulvis' story together with Morathi's, Alarielle's, Miao Ying's and Katarin's: all four can join you",
+    "asIs": true
+  }
 }

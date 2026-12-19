@@ -415,24 +415,19 @@
     "https://discord.com/channels/965342581745668136/1004257551283662848"
    ],
    "version": "",
-   "date": "2026-10-26",
+   "date": "2026-12-19",
    "downloads": [],
    "steamIds": [],
    "loversLab": [],
-   "requires": [
-    "Corrupted Landmarks (Steam)",
-    "Soil Corrupted Assets (LL 48415)"
-   ],
+   "requires": [],
    "recommends": [],
-   "incompatible": [
-    "The old individual Azazel/Miao/Elf versions - turn them off"
-   ],
+   "incompatible": [],
    "loadOrder": "",
    "playAs": [],
    "phase": "",
    "status": "active",
    "knownIssues": [],
-   "notes": "Partially tested merged pack. Using the wrong Soil pack gives startup errors; the merged one fixed them (user report 2026-10-29). MrDustV also fixed Soil's Azazel/Miao corrupted units for patch 9.0 (Archaon too)."
+   "notes": "On the Workshop since 2026-12-19 (3858945327)."
   },
   {
    "name": "Soil Corrupted Units submod (soil_corrupted_units_0903.pack)",
@@ -1396,7 +1391,7 @@
     "https://discord.com/channels/965342581745668136/1462570555793473631"
    ],
    "version": "",
-   "date": "2026-10-30",
+   "date": "2026-12-19",
    "downloads": [],
    "steamIds": [
     "3815990781"
@@ -1410,13 +1405,15 @@
    "incompatible": [],
    "loadOrder": "",
    "playAs": [
-    "Alarielle",
-    "Citadel of Dusk"
+    "Pulvis Libinde",
+    "Melvina",
+    "Anziana",
+    "Alarielle"
    ],
    "phase": "",
    "status": "active",
    "knownIssues": [],
-   "notes": "Moved to Steam; 2026-10-30 update adds NSFW content, ATB stage 7 finale compatibility, blocks Court Unity confederation of Imrik/Teclis/Eltharion/Tyrion (replacements Caledor, Saphery, Citadel of Dusk, Tiranoc), Pulvis' Black Ark (supported by Corrupted Landmarks). Standalone Citadel of Dusk faction: Steam 3829276482. Replaces the pulvis_libinde and pulvis_libinde_imk packs. Uses AI-generated UI elements."
+   "notes": "Update of 2026-12-19: own campaign as Pulvis Libinde, playable Citadel of Dusk and Deadwood Sentinels. On Steam since October 2026; replaces the pulvis_libinde and pulvis_libinde_imk packs."
   },
   {
    "name": "Imrik Dragon Taming (MrDustV)",

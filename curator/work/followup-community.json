@@ -333,22 +333,6 @@
       ]
     },
     {
-      "id": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
-      "relations+": [
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "ll-27930"
-          },
-          "note": "Its tech tree refers to technologies of Azazel's Realm (azzy_…): without it the game stops with a database error.",
-          "source": {
-            "type": "inferred",
-            "note": "Launch test 2026-12-18, game 9.0.6; every list that started with this pack had it."
-          }
-        }
-      ]
-    },
-    {
       "id": "steam-3702674980",
       "kind": "translation",
       "tags": [
@@ -430,6 +414,60 @@
             "type": "steam",
             "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723483642",
             "note": "A player's app found that its pack replaces text files of this mod (2026-12-18); the item's page calls it a translation."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ll-42028",
+      "relations+": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          "note": "MrDustV (2026-12-19): the two merged packs work with all corruption campaigns and share technologies; conquered provinces in Cathay and Kislev get their corrupted chains.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
+          }
+        },
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "note": "MrDustV (2026-12-19): the two merged packs work with all corruption campaigns and share technologies; conquered provinces in Cathay and Kislev get their corrupted chains.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ll-27930",
+      "relations+": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          "note": "MrDustV (2026-12-19): the two merged packs work with all corruption campaigns and share technologies; conquered provinces in Cathay and Kislev get their corrupted chains.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
+          }
+        },
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "note": "MrDustV (2026-12-19): the two merged packs work with all corruption campaigns and share technologies; conquered provinces in Cathay and Kislev get their corrupted chains.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
           }
         }
       ]

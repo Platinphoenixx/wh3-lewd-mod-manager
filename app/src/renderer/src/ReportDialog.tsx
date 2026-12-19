@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { matchInstalled, parseTargetKey } from '@shared/match'
+import { harmlessNote } from '@shared/health'
 import { anonymize, buildReport, errorSignature, groupFailures, type LaunchSnapshot, type ReportOptions } from '@shared/report'
 import { resolveTarget, steamUrl, useData, type AppData } from './data'
 import { useEscape } from './escape'
@@ -32,8 +33,9 @@ export function ReportDialog({ failure, onClose }: { failure: number; onClose():
   const data = useData()
   const scripts = data.scripts!
   const f = scripts.failed[failure]
-  // All lines of this session that come from the same packs belong into one report.
-  const group = groupFailures(scripts.failed).find((g) => g.index === failure) ?? { lines: [{ line: f.line, count: 1 }] }
+  // All lines of this session that come from the same packs belong into one report, without the ones known as harmless.
+  const real = scripts.failed.filter((x) => x === f || !harmlessNote(data.catalog, x))
+  const group = groupFailures(real).find((g) => real[g.index] === f) ?? { lines: [{ line: f.line, count: 1 }] }
   const owner = f.packs.length ? packOwner(data, f.packs[0]) : { name: f.script ? 'base game script' : 'unknown source' }
 
   const [snapshot, setSnapshot] = useState<LaunchSnapshot | null>(null)

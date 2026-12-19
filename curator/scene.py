@@ -167,7 +167,8 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
         until = str(f.get("until") or "9999-12-31")
         if until >= today:
             since = str(f.get("since") or (seen.get(f["mod"]) or {}).get("added") or "2026-01-01")
-            mods[f["mod"]]["featured"] = {"why": "pick", "since": since, "until": until, **({"text": f["text"]} if f.get("text") else {})}
+            mods[f["mod"]]["featured"] = {"why": "pick", "since": since, "until": until, **({"text": f["text"]} if f.get("text") else {}),
+                                         **({"headline": f["headline"]} if f.get("headline") else {})}
     return listed
 
 

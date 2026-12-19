@@ -227,6 +227,10 @@ export interface Preset {
   phaseNote?: string;         // e.g. "switch only from corruption stage 5 on"
   /** English Markdown: what this campaign is about, what the list contains, how to play it. */
   description?: string;
+  /** One line for its size card in Play, when the size is more than "a bigger list" (work/preset-desc.json). */
+  pitch?: string;
+  /** Its author asks to play the list as it is before adding to it: no choice in Play is selected at first. */
+  asIs?: boolean;
   highlights?: string[];
   /** Mod ids whose images represent this preset (the app shows their covers). */
   coverMods?: string[];
@@ -307,6 +311,15 @@ export type ModKind =
   | "utility"      // console, MCT, debug tools...
   | "collection";  // a Steam collection; its items are "requires" relations
 
+
+/** The start page's lead for a featured mod: what is new in a few words, who one plays and who else can be played. */
+export interface Headline {
+  title: string;
+  /** Whose page in Play its button opens (a playAs name). */
+  character: string;
+  /** What to pick in the game, one line each ("Pulvis Libinde": "Libinde's Rebels, Dark Elves"). */
+  also?: { name: string; note: string }[];
+}
 
 export interface Mod {
   /**
@@ -428,7 +441,7 @@ export interface Mod {
   /** Date of a launch test after the last big game update with this mod in the list (main menu reached). Set by the build. */
   confirmed?: string;
   /** Script errors of the mod that are known and do no harm (script path + a text of the message); shown, not counted as errors. */
-  harmlessScriptErrors?: { script: string; match: string; note: string }[];
+  harmlessScriptErrors?: { /** a script, or with a trailing * every script of a folder */ script: string; match: string; note: string }[];
   /** Fixes players shared for it (links and what to do), each accepted by a maintainer (community.json, type "fix"). */
   fixes?: CommunityFix[];
   /**
@@ -450,9 +463,10 @@ export interface Mod {
   newVersion?: { date: string; version?: string };
   /**
    * Featured in Community and on the start page: a big name's new mod (21 days) or new version (14 days), or a
-   * maintainer's pick (manual.json "featured", with its own words).
+   * maintainer's pick (manual.json "featured", with its own words). A pick with a `headline` is something big – a new
+   * campaign: it leads the start page with its own title and a button that plays `character`.
    */
-  featured?: { why: 'new' | 'version' | 'pick'; since: string; until: string; text?: string };
+  featured?: { why: 'new' | 'version' | 'pick'; since: string; until: string; text?: string; headline?: Headline };
   /** Players who recommend it (♥, one per install; relay /mod/vote → raw/mod_votes.json). */
   hearts?: number;
   installNotes?: string[];    // things a human must know (MCT settings, start a new campaign...)

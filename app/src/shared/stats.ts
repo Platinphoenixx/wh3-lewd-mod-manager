@@ -64,7 +64,10 @@ export function subjectPlayers(stats: CatalogStats | undefined, catalog: Catalog
   if (!stats) return null
   const lists = tiersFor(catalog, index, subject).map((ti) => new Set(modIds(resolveProfile(catalog, index, ti.preset, { extras: ti.extras, removed: [] }).entries.map((e) => e.key))))
   if (!lists.length) return null
-  const core = [...lists[0]].filter((m) => lists.every((l) => l.has(m)))
+  // Not a tool every list has (the Variant Selector says nothing about a campaign), nor a mod the start page leads with
+  // as something new: the sessions counted so far were without its new campaign.
+  const says = (m: string) => !index.mods.get(m)?.tags.includes('general') && !index.mods.get(m)?.featured?.headline
+  const core = [...lists[0]].filter((m) => lists.every((l) => l.has(m)) && says(m))
   return core.map((m) => modPlayers(stats, m)).filter((x): x is { players: number; game: string } => !!x)
     .sort((a, b) => newestFirst(a.game, b.game) || b.players - a.players)[0] ?? null
 }

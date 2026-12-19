@@ -27,7 +27,12 @@ release is all it takes for players to hear about it.
 
 ## Notes for 1.1.4
 
-**Small screens can reach everything again**
+**Libinde's Rebels: play Pulvis Libinde, and Soil and TDW from the Workshop**
+
+- New to play: Pulvis Libinde, with the big December update of MrDustV's Dust's Corrupted Heroes. Take his own campaign on its own (Essentials), or the Full campaign in MrDustV's order, with the corruption of Morathi, Alarielle, Miao Ying and Katarin in the same campaign. Melvina's Citadel of Dusk and Anziana's Deadwood Sentinels are playable with the same playsets. You find it first on the start page.
+- Soil's corrupted units and the TDW corrupted buildings are on the Workshop now, one pack each, kept up to date by MrDustV. Every playset and shared setup with Azazel's Realm uses them: press Install once, and let the app move the old Soil and TDW files out of the data folder when it asks. Left there, they can crash the game without a message.
+- The bigger sizes for Alarielle, Morathi and the Daemons of Slaanesh now bring both along.
+- Game check tells harmless script messages from real errors, also when one mod has both (Dust's Corrupted Heroes writes dozens of harmless ones).
 
 Bugfixes:
 - A character's page was cut off on smaller screens (1360 × 768, or with Windows scaling): some sizes and Begin could not be reached and the page did not scroll. Now everything can be reached.

@@ -13,13 +13,15 @@ export function InstallView() {
   const result = useMemo(() => (scan ? matchInstalled(data.index, scan.packs) : null), [scan, data.index])
   const stale = useMemo(() => (scan ? staleDataPacks(data.index, scan.packs) : []), [scan, data.index])
   const scripts = data.scripts
-  // One entry per mod, its lines counted.
-  const groups = useMemo(() => groupFailures(scripts?.failed ?? []), [scripts])
-  // Messages the catalog knows as harmless are listed apart and not counted as errors.
-  const known = (i: number) => (scripts ? harmlessNote(data.catalog, scripts.failed[i]) : undefined)
-  const errors = groups.filter((g) => !known(g.index))
-  const harmless = groups.filter((g) => known(g.index))
-  const real = (scripts?.failed ?? []).filter((f) => !harmlessNote(data.catalog, f)).length
+  // Messages the catalog knows as harmless are listed apart and not counted as errors, also where a mod has both
+  // (DCH's own loader writes dozens of them): first told apart, then one entry per mod, its lines counted.
+  const [failures, quiet] = useMemo(() => {
+    const all = scripts?.failed ?? []
+    return [all.filter((f) => !harmlessNote(data.catalog, f)), all.filter((f) => harmlessNote(data.catalog, f))]
+  }, [scripts, data.catalog])
+  const errors = useMemo(() => groupFailures(failures), [failures])
+  const harmless = useMemo(() => groupFailures(quiet), [quiet])
+  const real = failures.length
   const major = lastMajorUpdate(data.catalog.gameUpdates, scan?.gameUpdated)
   const [at, setAt] = useState<'stale' | 'scripts' | 'overlaps' | 'known' | 'unknown' | null>(null)
   if (!scan || !result) return <p className="content">{t('Scanning…')}</p>
@@ -73,12 +75,12 @@ export function InstallView() {
                 <p className="lead">{t('Last start {when}: {n} mod scripts loaded.', { when: new Date(scripts.written).toLocaleString(), n: scripts.loaded })}</p>
                 {!errors.length && <p className="ok-text">✓ {t('No problems.')}</p>}
                 {errors.map(({ index, lines }) => {
-                  const f = scripts.failed[index]
+                  const f = failures[index]
                   return (
                     <div key={index} className="issue">
                       <div className="h">
                         <b>{f.packs.length ? f.packs.map((pk) => packOwner(data, pk).name).join(', ') : f.script ? t('Base game script') : t('Unknown source')}</b>
-                        <button className="btn primary" onClick={() => data.openReport(index)}>{t('Report to the modder…')}</button>
+                        <button className="btn primary" onClick={() => data.openReport(scripts.failed.indexOf(f))}>{t('Report to the modder…')}</button>
                       </div>
                       {f.packs.length > 0 && <div className="why">{f.packs.map((pk) => pk.replace(/^.*[\\/]/, '')).join(', ')}</div>}
                       {lines.slice(0, 3).map((l) => <div key={l.line} className="why mono">{l.line}{l.count > 1 && ` · ${l.count}×`}</div>)}
@@ -87,7 +89,7 @@ export function InstallView() {
                   )
                 })}
                 {harmless.map(({ index, lines }) => {
-                  const k = known(index)!
+                  const k = harmlessNote(data.catalog, quiet[index])!
                   return (
                     <div key={index} className="issue quiet">
                       <div className="h"><b>{k.mod.name}</b><span className="why">{t('known and harmless')}</span></div>

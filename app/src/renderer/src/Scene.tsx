@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import { templateOf, type Profile } from '@shared/profile'
-import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
+import { authorSub, characterSub, factionSub, featuredKicker, headliner, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
 import { catalogNames, normName } from '@shared/authors'
 import { byMaker, ranOf, sharedBy, subjectsOf, topPlaysets, type Subject } from '@shared/setups'
@@ -199,11 +199,11 @@ export function FeaturedMagazine({ mods }: { mods: Mod[] }) {
         <Pic urls={bigImages([main])} className="mag-bg" />
         <div className="mag-tx">
           <div className="kicker">{t('Featured')} · {featuredKicker(data.catalog, main)}</div>
-          <h1 className="fd">{main.name}</h1>
+          <h1 className="fd">{main.featured?.headline?.title ?? main.name}</h1>
           <p className="by">{author && <>{t('by')} <CreatorLink name={author} /></>}{main.updated ? ` · ${t('updated {date}', { date: main.updated.slice(0, 10) })}` : ''}</p>
           <p className="sum">{main.featured?.text ?? main.summary}</p>
           <div className="mag-actions" onClick={(e) => e.stopPropagation()}>
-            <AddToProfile key={main.id} mod={main} primary float />
+            {main.featured?.headline ? <PlayHeadline mod={main} /> : <AddToProfile key={main.id} mod={main} primary float />}
             <button onClick={() => data.openMod(main.id)}>{t('Details')}</button>
             {author && <SubscribeButton sub={authorSub(a ? a.name : author, a?.id)} label />}
           </div>
@@ -225,33 +225,45 @@ export function FeaturedMagazine({ mods }: { mods: Mod[] }) {
   )
 }
 
+/** A featured mod with a headline: its page in Play ("Play as Pulvis Libinde"), when the catalog has lists for that name. */
+function PlayHeadline({ mod }: { mod: Mod }) {
+  const data = useData()
+  const who = mod.featured?.headline?.character
+  const s = useMemo(() => subjectsOf(data.catalog, data.index).find((x) => x.kind === 'character' && x.name === who), [data.catalog, data.index, who])
+  return s ? <button className="primary head-play" onClick={() => openPlace({ mod: null, tab: 'play', 'play.subject': s.key, 'play.tier': null, 'play.setup': null, 'play.withMod': null, 'play.group': null })}>{t('Play as {name}', { name: s.name })}</button> : null
+}
+
 /** The start page's featured banner between "Who will you play?" and the tiles' row above (mocks/cn2): it changes every
- * few seconds (not while the mouse is on it); ‹ › and the dots pick one. */
+ * few seconds (not while the mouse is on it); ‹ › and the dots pick one. A mod with a headline stands first and stays
+ * until the player turns the page: bigger, with its own title, who can be played and a button that plays it. */
 export function FeaturedBanner({ mods }: { mods: Mod[] }) {
   const data = useData()
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [adding, setAdding] = useState(false) // "Add to playset" is open: the banner stays on its mod
   const n = mods.length
+  const lead = !!headliner(mods)
   useEffect(() => {
-    if (paused || adding || n < 2) return
+    if (paused || adding || n < 2 || lead) return
     const timer = setInterval(() => setI((x) => (x + 1) % n), 8000)
     return () => clearInterval(timer)
-  }, [paused, adding, n, i])
+  }, [paused, adding, n, i, lead])
   const m = mods[i % Math.max(1, n)]
   if (!m) return null
+  const head = m.featured?.headline
   const author = (m.authors ?? [])[0]
   const go = (d: number) => setI((x) => (x + d + n) % n)
   return (
-    <div className="feat-banner" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onClick={() => data.openMod(m.id)}>
+    <div className={`feat-banner${head ? ' headline' : ''}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onClick={() => data.openMod(m.id)}>
       <Pic key={m.id} urls={bigImages([m])} className="feat-bg" />
       <div className="feat-tx">
-        <div className="kicker">{t('Featured')} · {featuredKicker(data.catalog, m)}</div>
-        <h2 className="fd">{m.name}</h2>
+        <div className="kicker">{head ? t('New campaign') : t('Featured')} · {head ? m.name.replace(/\s*\([^)]*\)$/, '') : featuredKicker(data.catalog, m)}</div>
+        <h2 className="fd">{head?.title ?? m.name}</h2>
         <p className="by">{author && <>{t('by')} <CreatorLink name={author} /></>}</p>
         <p className="sum">{m.featured?.text ?? m.summary}</p>
+        {head?.also && <div className="head-also">{head.also.map((x) => <div key={x.name}><b>{x.name}</b><small>{x.note}</small></div>)}</div>}
         <div className="feat-actions" onClick={(e) => e.stopPropagation()}>
-          <AddToProfile key={m.id} mod={m} primary float onOpen={setAdding} />
+          {head ? <PlayHeadline mod={m} /> : <AddToProfile key={m.id} mod={m} primary float onOpen={setAdding} />}
           <button onClick={() => data.openMod(m.id)}>{t('Details')}</button>
           <HeartButton mod={m} />
         </div>

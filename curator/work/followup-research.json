@@ -401,44 +401,91 @@
     },
     {
       "id": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
-      "name": "Soil Merged Pack (Azazel + Miao + Elf corrupted units)",
+      "name": "Soil Corrupted Units",
       "authors": [
+        "soilofgenisis",
         "MrDustV"
       ],
       "kind": "units",
-      "summary": "MrDustV's merge of Soil's Azazel and Miao Ying corrupted unit packs and the Elf corrupted units into one pack (pinned in #soiled-projects, 2026-10-26), updated for patch 9.0. Partially tested; mainly saves switching packs between playthroughs. Soil's Kislev corrupted units are not part of it and stay a separate pack.",
+      "summary": "All of Soil's corrupted units in one Workshop pack: Grand Cathay, Azazel's warbands, Kislev and the Elves, with the asset pack built in. Kept up to date by MrDustV; it replaces every separate Soil pack.",
       "tags": [
         "soil",
         "units",
         "corruption",
-        "miao-ying",
+        "miao ying",
         "azazel",
-        "merged"
+        "katarin",
+        "merged",
+        "cathay"
       ],
       "sources": {
+        "steam": [
+          {
+            "id": "3858945327",
+            "title": "Soil Corrupted Units",
+            "updated": "2026-12-19",
+            "unlisted": true
+          }
+        ],
         "discord": [
           {
             "channel": "#soiled-projects",
-            "messageUrl": "https://discord.com/channels/965342581745668136/1004257551283662848/1564383785494249575",
-            "note": "Pinned merged pack"
-          }
-        ],
-        "downloads": [
-          {
-            "name": "@Soil_Corrupted_Units_Merged.pack",
-            "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1564383785494249575",
-            "description": "Azazel + Miao Ying + Elf corrupted units in one pack",
-            "note": "14.28 MB"
+            "messageUrl": "https://discord.com/channels/965342581745668136/1004257551283662848"
           }
         ]
       },
       "packs": [
         {
-          "file": "@Soil_Corrupted_Units_Merged.pack",
-          "from": "download"
+          "file": "@Soil_Corrupted_Units_Merged_Workshop.pack",
+          "from": "steam",
+          "steamId": "3858945327"
         }
       ],
       "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "note": "Listed as a required item on the Workshop page: the two packs belong together.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-30462"
+          },
+          "note": "Corrupted Landmarks, listed as a required item on the Workshop page.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Listed as a required item on the Workshop page.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Its tables name technologies of Azazel's Realm (azzy_…) that no other mod has; without it the game stops with a database error.",
+          "source": {
+            "type": "inferred",
+            "note": "Read from the Workshop pack of 2026-12-19; the same names stopped the pack's Discord version in a launch test (2026-12-18, game 9.0.6)."
+          }
+        },
         {
           "kind": "supersedes",
           "target": {
@@ -446,77 +493,145 @@
           },
           "note": "The Elf units are included",
           "source": {
-            "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1564383785494249575"
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327"
+          }
+        },
+        {
+          "kind": "supersedes",
+          "target": {
+            "mod": "ll-48415"
+          },
+          "note": "The asset pack is included (all of its files, read from both packs).",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-32374"
+          },
+          "note": "This pack holds all of Soil's units under new names; next to one of the old separate packs the game can crash. Use this one and remove the old packs.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327"
           }
         }
       ],
-      "status": "beta",
+      "contains": [
+        "ll-48415"
+      ],
+      "status": "stable",
+      "cleanup": {
+        "staleDataPacks": [
+          "@Soil_Azazel_Corrupted_Units.pack",
+          "@Soil_Miaoying_Corrupted_Units.pack",
+          "Soil_Elf_Corrupted_Units.pack",
+          "@Soil_Corrupted_Units_Merged.pack"
+        ],
+        "note": "Soil's units are on the Workshop since 2026-12-19 (one pack, the asset pack built in). Move this older pack out of the game's data folder: newer packs still name the old file, so the game loads it from there even when it is switched off, and can crash at launch without any message."
+      },
       "installNotes": [
-        "Replaces @Soil_Azazel_Corrupted_Units.pack and @Soil_Miaoying_Corrupted_Units.pack (Soil's Corrupted Units, ll-32374) and Soil_Elf_Corrupted_Units.pack: delete the old packs from data; users report that only disabling them was not enough.",
-        "Soil's Kislev units (@Soil_Kislev_Corrupted_Units.pack, Katarin only) are not part of the merge (2026-10-27)."
+        "The Workshop item is unlisted: Steam's search does not find it, only its direct link (the app subscribes to it for you).",
+        "Updating from an older version: the app offers to move the old Soil packs out of the game's data folder. Soil's Kislev pack and the separate asset pack may stay: only Katarin's lists without Azazel's Realm still load them.",
+        "Most units unlock as you go through the corruption campaign they belong to: Miao Ying, Katarin, Azazel, Alarielle, Morathi or the Daemons of Slaanesh.",
+        "Katarin's lists without Azazel's Realm keep Soil's older Kislev pack: this one does not start without Azazel's Realm."
       ],
       "knownIssues": [
-        "Partially tested (MrDustV, 2026-10-26).",
-        "The tdw corrupted buildings crash with the old Soil packs; MrDustV's merged tdw pack matches this one.",
-        "Longma riders T-pose together with Dynasty of the Damned (Steam 2991431203), reported with Soil's units (2026-02-17)."
+        "Longma riders T-pose together with Dynasty of the Damned (Steam 2991431203), reported with Soil's units (2026-02-17).",
+        "Submods made for the unit names of the old separate packs do not work with it (Miao Alchemy does once the app has repaired it)."
       ],
       "curation": {
-        "lastChecked": "2026-10-31",
-        "confidence": "medium",
-        "openQuestions": [
-          "Load order relative to Azazel's Realm is not restated for the merged pack (the old Azazel pack had to sit above it)."
-        ]
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
       }
     },
     {
       "id": "dc-tdw-corrupted-buildings-merged",
-      "name": "TDW corrupted buildings - merged pack (MrDustV)",
+      "name": "TDW corrupted buildings",
       "authors": [
+        "habus",
         "MrDustV"
       ],
       "kind": "submod",
-      "summary": "One pack (pinned in #tdw-habus-projects, 2026-10-31) that replaces the tdw corrupted-building packs of 'Additional corrupted Buildings + Units' (LL 36002, not updated since 2025) and includes the Zealots unit mod updated for Dechala's buildings; keys are matched to the merged Soil pack. For Miao Ying campaigns.",
+      "summary": "Habu's corrupted buildings in one Workshop pack: new building chains, landmarks and recruitment for Grand Cathay and Kislev as Miao Ying's and Katarin's corruption grows. Kept up to date by MrDustV.",
       "tags": [
         "tdw",
         "buildings",
         "corruption",
-        "miao-ying",
-        "merged"
+        "miao ying",
+        "katarin",
+        "merged",
+        "cathay"
       ],
       "sources": {
+        "steam": [
+          {
+            "id": "3858946065",
+            "title": "TDW corrupted buildings",
+            "updated": "2026-12-19",
+            "unlisted": true
+          }
+        ],
         "discord": [
           {
             "channel": "#tdw-habus-projects",
-            "messageUrl": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875",
-            "note": "Pinned merged pack"
-          }
-        ],
-        "downloads": [
-          {
-            "name": "tdw_corrupted_buildings_merged.pack",
-            "url": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875",
-            "description": "tdw corrupted buildings + Zealots in one pack",
-            "note": "233 MB"
+            "messageUrl": "https://discord.com/channels/965342581745668136/1259903817751990303"
           }
         ]
       },
       "packs": [
         {
-          "file": "tdw_corrupted_buildings_merged.pack",
-          "from": "download"
+          "file": "tdw_corrupted_buildings_merged_workshop.pack",
+          "from": "steam",
+          "steamId": "3858946065"
         }
       ],
       "relations": [
         {
-          "kind": "recommends",
+          "kind": "requires",
           "target": {
             "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
           },
-          "note": "Keys were fixed to match the merged Soil pack",
+          "note": "Listed as a required item on the Workshop page: the buildings recruit Soil's units.",
           "source": {
-            "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875"
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-30462"
+          },
+          "note": "Corrupted Landmarks, listed as a required item on the Workshop page.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Listed as a required item on the Workshop page.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Its warband upgrades name technologies of Azazel's Realm (azzy_…); without it the game stops with a database error.",
+          "source": {
+            "type": "inferred",
+            "note": "Read from the Workshop pack of 2026-12-19."
           }
         },
         {
@@ -526,27 +641,43 @@
           },
           "note": "Replaces the patch-9.0 fixes",
           "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2858576975"
+          },
+          "note": "The Zealots are built in: unsubscribe the separate Zealots of Slaanesh.",
+          "source": {
             "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875"
+            "url": "https://discord.com/channels/965342581745668136/1259903817751990303"
           }
         }
       ],
-      "status": "beta",
+      "status": "stable",
+      "cleanup": {
+        "staleDataPacks": [
+          "tdw_corrupted_Buildings.pack",
+          "tdw_corrupted_Buildings_alt.pack",
+          "tdw_corrupted_Buildings_slaver.pack",
+          "tdw_corrupted_buildings_add_endos_kislev.pack",
+          "tdw_corrupted_buildings_add_slaanesh_zealots.pack",
+          "tdw_corrupted_buildings_merged.pack"
+        ],
+        "note": "The TDW buildings are on the Workshop since 2026-12-19. Move the older packs and their add-ons out of the game's data folder: the game loads a copy it finds there, even one that is switched off, and can crash at launch without any message. The Slaangor add-on still works."
+      },
       "installNotes": [
-        "Replaces tdw_corrupted_Buildings.pack, tdw_corrupted_buildings_add_endos_kislev.pack, tdw_corrupted_Buildings_slaver.pack and tdw_corrupted_buildings_add_slaanesh_zealots.pack: remove them.",
-        "Only when playing Miao Ying."
+        "The Workshop item is unlisted: Steam's search does not find it, only its direct link (the app subscribes to it for you).",
+        "It works with every corruption campaign: Alarielle, for example, can build Miao Ying's chains in Cathay and Katarin's in Kislev.",
+        "The Zealots, Marauders, Amazons and the game's own Slaangors are built in. The old Slaangor add-on (tdw_corrupted_buildings_add_slaangor.pack) still works with it and needs Slaanesh Beast Expand."
       ],
-      "knownIssues": [
-        "Kerberos lists tdw_ mods as banned unless you play Miao Ying (2026-09-04).",
-        "Released without testing ('immediate release', 2026-10-31)."
-      ],
+      "knownIssues": [],
       "curation": {
-        "lastChecked": "2026-10-31",
-        "confidence": "medium",
-        "openQuestions": [
-          "Exact list of merged tdw packs is inferred from the post ('4 tdw packs'); whether tdw_corrupted_buildings_add_wef.pack is still needed is not stated.",
-          "Whether the Steam Zealots of Slaanesh (2858576975) must be disabled with it is not stated."
-        ]
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
       }
     },
     {

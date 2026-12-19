@@ -49,13 +49,13 @@ export const normScript = (p: string) => p.replace(/\\/g, '/').toLowerCase()
 
 /**
  * A script error the catalog knows as harmless (Mod.harmlessScriptErrors, e.g. ATB's one-line script that runs before
- * the campaign feature it touches exists): the note explaining it, else undefined.
+ * the campaign feature it touches exists; a script ending in `*` names a folder): the note explaining it, else undefined.
  */
 export function harmlessNote(catalog: Catalog, f: { line: string; script?: string }): { mod: Mod; note: string } | undefined {
   if (!f.script) return undefined
   const script = normScript(f.script)
   for (const m of catalog.mods) {
-    const h = m.harmlessScriptErrors?.find((x) => normScript(x.script) === script && f.line.toLowerCase().includes(x.match.toLowerCase()))
+    const h = m.harmlessScriptErrors?.find((x) => (x.script.endsWith('*') ? script.startsWith(normScript(x.script).slice(0, -1)) : normScript(x.script) === script) && f.line.toLowerCase().includes(x.match.toLowerCase()))
     if (h) return { mod: m, note: h.note }
   }
   return undefined

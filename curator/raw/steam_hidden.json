@@ -1548,5 +1548,35 @@
   "collections": [],
   "error": null,
   "note": "hidden from the public API (adult); page read in the built-in browser 2026-12-08"
+ },
+ "3858945327": {
+  "title": "Soil Corrupted Units",
+  "authors": [
+   "MrDustV"
+  ],
+  "description": "Soil created all the units in this pack; MrDustV updated the original packs and merged them into one, with the LoversLab asset pack included. Required: TDW Corrupted Buildings, Corrupted Landmarks, MIXER.",
+  "required": [
+   "3858946065",
+   "3474483873",
+   "2859968660"
+  ],
+  "images": [
+   "https://images.steamusercontent.com/ugc/11379428469821042928/E7B5C1A6C10A399DE376C21C9D8B080D04461F8F/"
+  ]
+ },
+ "3858946065": {
+  "title": "TDW corrupted buildings",
+  "authors": [
+   "MrDustV"
+  ],
+  "description": "All credit for the original Corrupted Buildings mod goes to Habu (TDW); MrDustV updated the original packs, merged them into one and added compatibility fixes for the corruption campaigns. Required: Soil's Corrupted Units, Corrupted Landmarks, MIXER.",
+  "required": [
+   "3858945327",
+   "3474483873",
+   "2859968660"
+  ],
+  "images": [
+   "https://images.steamusercontent.com/ugc/14838495239697990087/CA21B52E8AF2231534B1E00C8D6CB6A18CC06DE3/"
+  ]
  }
 }

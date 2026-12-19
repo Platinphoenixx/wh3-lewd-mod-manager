@@ -1,0 +1,363 @@
+{
+  "_comment": "MrDustV's Pulvis compatibility pack (Discord, 2026-12-19), read from the pack and his guide.",
+  "mods": [
+    {
+      "id": "dc-dust-pulvis-atb-azr-compat",
+      "name": "Play as Pulvis: Corruption Campaigns (compatibility pack)",
+      "authors": [
+        "MrDustV"
+      ],
+      "kind": "submod",
+      "suggestOnly": true,
+      "summary": "Lets Pulvis Libinde of Dust's Corrupted Heroes go through Morathi's, Alarielle's, Miao Ying's and Katarin's corruption in one campaign and bring all four into his faction.",
+      "description": "The optional big brother of Pulvis' own campaign in Dust's Corrupted Heroes. With this pack the corruption stories of Morathi, Alarielle, Miao Ying and Katarin run while you play Libinde's Rebels, and your choices can bring all four ladies into the rebellion through confederation. Pulvis follows Morathi's side of Alarielle, Temptation's Bloom.\n\nIt is posted on Discord and updated there; a new version replaces the old file. It only makes sense when you play Pulvis: it exchanges campaign scripts of Azazel's Realm, the Corrupted Compendium, Lazy's Morathi and TDW for versions made for him.",
+      "features": [
+        "Four corruption stories in one campaign as Pulvis",
+        "Morathi, Alarielle, Miao Ying and Katarin can join by confederation",
+        "Made and kept up to date by the author of Dust's Corrupted Heroes"
+      ],
+      "recommendedFor": "Players who want to play Pulvis Libinde through every corruption story.",
+      "tags": [
+        "pulvis",
+        "dark elves",
+        "atb",
+        "corruption"
+      ],
+      "playAs": [
+        {
+          "character": "Pulvis Libinde",
+          "note": "Dark Elves, Libinde's Rebels."
+        }
+      ],
+      "sources": {
+        "discord": [
+          {
+            "channel": "1462570555793473631",
+            "messageUrl": "https://discord.com/channels/965342581745668136/1462570555793473631/1583974250761691230",
+            "note": "The newest pack (2026-12-19, 23:28)"
+          },
+          {
+            "channel": "1462570555793473631",
+            "messageUrl": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192",
+            "note": "MrDustV's guide and load order"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!!dust_pulvis_atb_azr_compat.pack",
+          "from": "download",
+          "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583974250761691230"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "dc-dust-s-corrupted-heroes-dch"
+          },
+          "note": "Pulvis and his faction come from Dust's Corrupted Heroes.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-42028"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23876"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23925"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3471884231"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3471237570"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-30462"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3566849815"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3497485581"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3497485732"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3501984780"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3592882054"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3621087383"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3508604193"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "steamId": "3557775008"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mct"
+          },
+          "note": "In MrDustV's list for the Pulvis campaign.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3534460647"
+          },
+          "note": "Use only Morathi's version of Readman's UUU with the Pulvis pack (MrDustV's guide).",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3558872079"
+          },
+          "note": "Use only Morathi's version of Readman's UUU with the Pulvis pack (MrDustV's guide).",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3559919182"
+          },
+          "note": "Use only Morathi's version of Readman's UUU with the Pulvis pack (MrDustV's guide).",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631/1583896447986696192"
+          }
+        }
+      ],
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "ll-23878"
+          },
+          {
+            "mod": "ll-42028"
+          },
+          {
+            "mod": "ll-27930"
+          },
+          {
+            "mod": "ll-23876"
+          },
+          {
+            "mod": "ll-23925"
+          },
+          {
+            "mod": "dc-dust-s-corrupted-heroes-dch"
+          },
+          {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          }
+        ],
+        "note": "MrDustV's guide: first in the list, above everything else."
+      },
+      "installNotes": [
+        "It goes into the game's data folder; keep both exclamation marks in its name. When MrDustV posts a new version, replace the file.",
+        "Leave the Play as Azazel overwrite (@@Compendium_Play_as_Azazel_Overwrite.pack) off: both replace the same scripts.",
+        "Start a new Immortal Empires campaign: Dark Elves, Libinde's Rebels, Pulvis Libinde.",
+        "A missing Readman FFF, SSS or WWW that a mod manager warns about does not matter."
+      ],
+      "knownIssues": [
+        "Versions from before 23:28 on 2026-12-19 left Ariel unwounded; the newest one fixes that, also in a running campaign."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    }
+  ]
+}

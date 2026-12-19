@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
-import { authorSub, characterSub, factionSub, favourites, featured, featuredKicker, forYou, fromSubscriptions, matches, newMods, subscriptionNews, suggestedSubs, updatedMods, type FeedContext } from './feed'
+import { authorSub, characterSub, factionSub, favourites, featured, featuredKicker, forYou, headliner, fromSubscriptions, matches, newMods, subscriptionNews, suggestedSubs, updatedMods, type FeedContext } from './feed'
 
 const mod = (id: string, extra: Partial<Mod> = {}) =>
   ({ id, name: id, authors: [], kind: 'reskin', summary: 'A summary text.', tags: [], sources: {}, packs: [], images: [{ url: 'x' }],
@@ -37,9 +37,18 @@ describe('community feed', () => {
   it('features picks first, then the newest of the big names, never an expired one', () => {
     expect(featured(cat, today).map((m) => m.id).slice(0, 3)).toEqual(['picked', 'endo-new', 'lazy-old'])
     expect(featured(cat, today).map((m) => m.id)).not.toContain('expired')
+    expect(headliner(featured(cat, today))).toBeUndefined()
     expect(featuredKicker(cat, cat.mods[0])).toBe('New from Endo ✦')
     expect(featuredKicker(cat, cat.mods[3])).toBe('Picked by the maintainers')
     expect(featuredKicker(cat, cat.mods.find((m) => m.id === 'kerb-update')!)).toBe('From Kerberos ✦')
+  })
+
+  it('puts something big first – a pick with a headline – while it lasts', () => {
+    const headline = { title: "Libinde's Rebels", character: 'Pulvis Libinde' }
+    const big = { ...cat, mods: [...cat.mods, mod('dch', { authors: ['MrDustV'], kind: 'campaign', featured: { why: 'pick', since: '2026-11-30', until: '2026-12-20', headline } })] } as Catalog
+    expect(featured(big, today)[0].id).toBe('dch')
+    expect(headliner(featured(big, today))?.id).toBe('dch')
+    expect(headliner(featured(big, '2026-12-21'))).toBeUndefined()
   })
 
   it('lists new and updated mods without placeholders, new ones not again as updated', () => {

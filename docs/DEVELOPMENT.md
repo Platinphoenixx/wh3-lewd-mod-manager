@@ -29,6 +29,10 @@ community contributions. App UI and catalog texts are English.
     the start page and only the search finds it. Every tile shows a picture no other tile shows (same folder and file name
     count; hand-picked ones first), and the story mod a Lewd Story theme is built on gives its pictures to that theme before
     the characters it can also be played as (Khalida's Corruption is not Azazel's picture).
+    Something big leads the page: a pick of manual.json `featured` with a `headline` (title, `character`, who else can be played; `Headline` in
+    `catalog/schema.ts`, `headliner` in feed.ts, tested; mocks/pu1) stands first in the featured banner, twice as wide as the players' playsets and
+    without turning by itself, with *Play as …* to the character's page; that character's tile comes first in its row and says *New campaign*, and
+    the tiles give the height back (`.headlined`). The first one: Libinde's Rebels (Dust's Corrupted Heroes, Pulvis), until 2027-01-20.
     On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: one tile that opens
     Community → Full Playsets, showing the best of three characters, `topPlaysets` tested; *Share yours*).
     The search narrows the tiles and finds mods to play with; on the right the player's playsets. A character's page: portrait, sizes with
@@ -576,7 +580,7 @@ community contributions. App UI and catalog texts are English.
     (`catalog.gameUpdates`, read by update.py from the game's Steam announcements; hotfixes excluded; a launch test since then that
     reached the main menu with the mod, `Mod.confirmed`, counts like an update),
     and script errors from `lua_mod_log.txt` mapped to their packs (tested); errors a mod's `harmlessScriptErrors` names
-    (script + message text, e.g. ATB's `!kerb_alar.lua`) are listed as known and harmless and not counted.
+    (script – or, ending in `*`, a whole folder: DCH's own loader makes the game write 66 such lines – + message text, e.g. ATB's `!kerb_alar.lua`) are listed as known and harmless and not counted.
   - Problem reports: `src/shared/report.ts` (tested) builds a Markdown report for modders from a launch
     snapshot (`userData/last-launch.json`, written by ▶ Play: load order, origin base/extra/own, template,
     game version from Warhammer3.exe + Steam build) and the script log: differences from the template, mods
@@ -778,6 +782,14 @@ over all layers – fix texts there.
   mod avoids Total Warmaidens III and what needs it (both hold versions of the same files – Miao Ying's head –, and it overwrites
   game textures a few corrupted models use; modders on the Discord advise against the two together), and a shared list that has both says so
   under Good to know (`mod_avoid` in the build).
+  `manual.json` `packMoves` is for mods that were merged into others after lists were made: every list, the shared ones included, that has what
+  the new packs need loads them at the old one's place and none of the packs they replaced (`pack_moves` in the build, tested in
+  `catalog-data.test.ts`). Since 2026-12-19 Soil's units (with their asset pack) and the TDW buildings are two Workshop packs by MrDustV that need each
+  other – and Azazel's Realm: their tables name its technologies, read from the packs, though the Workshop pages do not say so. Katarin's lists
+  without Azazel's Realm therefore keep Soil's older Kislev pack. The entries kept their ids (`dc-soil-merged-…`, `dc-tdw-…`), so playsets go on working.
+  Pulvis Libinde (Dust's Corrupted Heroes) has two lists: `setup-pulvis` (his campaign alone) and `dust-pulvis-corruption`, MrDustV's own list with his
+  compatibility pack, in raw/discord/twmods.json like Readman's (`PRESET_SOURCE` says whose it is, so MrDustV manages it). `pitch` in preset-desc.json is
+  a list's own line on its size card; `asIs` (its author asks to play the list as it is first) selects nothing in Play's choices.
   `manual.json` `characterTips` adds a hint to every list that plays a character and has a mod (`Preset.tips`, "Good to know";
   a shorter name counts, "Miao" for "Miao Ying"): ATB in Miao Ying's lists can fire dilemmas for the AI Alarielle faction, its author
   points to MrDustV's unofficial patch (`character_tips` in the build).

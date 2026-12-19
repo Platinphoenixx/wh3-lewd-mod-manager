@@ -2984,6 +2984,9 @@
   "from its author, {date}": [
    "ModDetail.tsx"
   ],
+  "From its author's guide": [
+   "shared/setups.ts"
+  ],
   "from LoversLab": [
    "Friends.tsx",
    "PlayView.tsx"
@@ -4456,6 +4459,10 @@
    "Scene.tsx",
    "shared/feed.ts"
   ],
+  "New campaign": [
+   "Scene.tsx",
+   "Start.tsx"
+  ],
   "New code": [
    "Author.tsx",
    "Friends.tsx"
@@ -5572,6 +5579,9 @@
   ],
   "Play as": [
    "ModDetail.tsx"
+  ],
+  "Play as {name}": [
+   "Scene.tsx"
   ],
   "Play with {mod}": [
    "PlayWith.tsx"

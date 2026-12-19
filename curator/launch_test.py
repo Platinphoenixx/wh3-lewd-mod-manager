@@ -182,16 +182,24 @@ def plan(preset: dict, packs: Packs) -> dict:
             "fingerprint": fingerprint(preset)}
 
 
-def shadowed(p: dict, data: Path) -> list:
+def shadowed(p: dict, data: Path, packs: Packs) -> list:
     """Packs of a list the game would not take from the test folder: its data folder has another file of that name. That one wins, and
-    the game also fetches it for a pack that names it as required; a result would say nothing about the list."""
+    the game also fetches it for a pack that names it as required; a result would say nothing about the list. Where the data folder has
+    another download of the same pack (the mod's copy from Discord, not the one from LoversLab), the test takes that one."""
     def head(f: Path):
         with open(f, "rb") as h:
             return h.read(4 << 20)  # the index: names and sizes of every file in the pack
+    def same(a: Path, b: Path) -> bool:
+        return os.path.samefile(a, b) or a.stat().st_size == b.stat().st_size and head(a) == head(b)
     out = []
     for f in p["files"]:
-        here, there = Path(f["path"]), data / f["pack"]
-        if there.exists() and not os.path.samefile(here, there) and (here.stat().st_size != there.stat().st_size or head(here) != head(there)):
+        there = data / f["pack"]
+        if not there.exists() or same(Path(f["path"]), there):
+            continue
+        other = next((c for c, _ in packs.by_name.get(f["pack"].lower()) or [] if same(c, there)), None)
+        if other:
+            f["path"] = str(other)
+        else:
             out.append(f["pack"])
     return out
 
@@ -322,7 +330,7 @@ def main():
     extra = json.loads(a.presets.read_text("utf-8")) if a.presets else []
     plans = [plan(p, packs) for p in catalog["presets"] + extra if not only or p["id"] in only]
     for p in plans:
-        p["shadowed"] = shadowed(p, game / "data")
+        p["shadowed"] = shadowed(p, game / "data", packs)
     work.mkdir(parents=True, exist_ok=True)
     (work / "plan.json").write_text(json.dumps(plans, ensure_ascii=False, indent=1), "utf-8")
     if a.mode == "plan":

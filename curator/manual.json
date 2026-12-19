@@ -9,8 +9,30 @@
     "_comment": "A hint for every list that plays the character and has the target mod (templates, guides, shared setups): shown as 'Good to know' on the character's page and in Play's review (build_catalog.py character_tips).",
     "Miao Ying": [
       {
-        "target": {"mod": "ll-42028"},
+        "target": {
+          "mod": "ll-42028"
+        },
         "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
+      }
+    ],
+    "Pulvis Libinde": [
+      {
+        "target": {
+          "mod": "dc-dust-s-corrupted-heroes-dch"
+        },
+        "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
+      },
+      {
+        "target": {
+          "mod": "dc-dust-pulvis-atb-azr-compat"
+        },
+        "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
+      },
+      {
+        "target": {
+          "mod": "dc-dust-pulvis-atb-azr-compat"
+        },
+        "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
       }
     ]
   },
@@ -19,9 +41,46 @@
     "rules": [
       {
         "target": "nx-22",
-        "with": ["ll-42028", "ll-27930", "ll-23878", "steam-3471237570", "ll-23966", "ll-23925", "ll-23876", "ll-24467", "ll-24004", "ll-27171", "ll-27663", "ll-32476", "ll-40114", "ll-32374", "ll-26591", "ll-36002", "dc-dust-s-corrupted-heroes-dch", "steam-3471883632", "steam-3471883808", "steam-3471884231"],
+        "with": [
+          "ll-42028",
+          "ll-27930",
+          "ll-23878",
+          "steam-3471237570",
+          "ll-23966",
+          "ll-23925",
+          "ll-23876",
+          "ll-24467",
+          "ll-24004",
+          "ll-27171",
+          "ll-27663",
+          "ll-32476",
+          "ll-40114",
+          "ll-32374",
+          "ll-26591",
+          "ll-36002",
+          "dc-dust-s-corrupted-heroes-dch",
+          "steam-3471883632",
+          "steam-3471883808",
+          "steam-3471884231"
+        ],
         "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together.",
         "tip": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+      },
+      {
+        "target": "ll-32374",
+        "with": [
+          "ll-27930"
+        ],
+        "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them.",
+        "tip": "This list still names one of Soil's separate packs. Soil Corrupted Units on the Workshop holds all of them since 19 December 2026; next to it an old pack can crash the game."
+      },
+      {
+        "target": "ll-36002",
+        "with": [
+          "ll-27930"
+        ],
+        "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them.",
+        "tip": "This list still names one of Habu's separate building packs. TDW corrupted buildings on the Workshop holds them since 19 December 2026 (only the Slaangor add-on is still separate)."
       }
     ]
   },
@@ -44,7 +103,11 @@
   },
   "conditionPacks": {
     "_comment": "The pack behind a version's wording in a relation's condition, so the app can check it (build: Relation.whenPack).",
-    "ll-46165": {"full version": "new_community_beastmen.pack", "main version": "new_community_beastmen.pack", "light version": "community_beastmen_light.pack"}
+    "ll-46165": {
+      "full version": "new_community_beastmen.pack",
+      "main version": "new_community_beastmen.pack",
+      "light version": "community_beastmen_light.pack"
+    }
   },
   "_comment": "Hand-curated additions. packAliases: pack file (lower-case match) -> catalog target, for packs that LL pages describe without naming. 'confidence' is informational.",
   "packAliases": {
@@ -243,6 +306,20 @@
       },
       "confidence": "high",
       "why": "MIXER - Mixu's Unlocker (Steam 2859968660); pack name from Readman's .twmods lists, named as a dependency in Corrupted Landmarks' pack header"
+    },
+    "@Soil_Corrupted_Units_Merged.pack": {
+      "target": {
+        "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+      },
+      "confidence": "high",
+      "why": "The Discord name of the merged pack; the Workshop packs of TDW and the Pulvis pack still name it in their headers"
+    },
+    "tdw_corrupted_buildings_merged.pack": {
+      "target": {
+        "mod": "dc-tdw-corrupted-buildings-merged"
+      },
+      "confidence": "high",
+      "why": "The Discord name of the merged TDW pack; the Pulvis pack still names it in its header"
     }
   },
   "presetReplacements": {
@@ -271,28 +348,31 @@
       "target": {
         "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
       },
-      "pack": "@Soil_Corrupted_Units_Merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the Azazel, Miao Ying and Elf corrupted unit packs into one pack pinned in #soiled-projects (2026-10-26, 'partially tested'; fixed for patch 9.0). Needs Corrupted Landmarks and the Soil assets from LL 48415; delete the old individual packs from data.",
-      "source": "https://discord.com/channels/965342581745668136/1004257551283662848/1564383785494249575"
+      "pack": "@Soil_Corrupted_Units_Merged_Workshop.pack",
+      "from": "steam",
+      "note": "All of Soil's units are one Workshop pack since 2026-12-19, the asset pack built in. Remove the old Soil packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327",
+      "steamId": "3858945327"
     },
     "@Soil_Miaoying_Corrupted_Units.pack": {
       "target": {
         "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
       },
-      "pack": "@Soil_Corrupted_Units_Merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the Azazel, Miao Ying and Elf corrupted unit packs into one pack pinned in #soiled-projects (2026-10-26, 'partially tested'; fixed for patch 9.0). Needs Corrupted Landmarks and the Soil assets from LL 48415; delete the old individual packs from data.",
-      "source": "https://discord.com/channels/965342581745668136/1004257551283662848/1564383785494249575"
+      "pack": "@Soil_Corrupted_Units_Merged_Workshop.pack",
+      "from": "steam",
+      "note": "All of Soil's units are one Workshop pack since 2026-12-19, the asset pack built in. Remove the old Soil packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327",
+      "steamId": "3858945327"
     },
     "Soil_Elf_Corrupted_Units.pack": {
       "target": {
         "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
       },
-      "pack": "@Soil_Corrupted_Units_Merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the Azazel, Miao Ying and Elf corrupted unit packs into one pack pinned in #soiled-projects (2026-10-26, 'partially tested'; fixed for patch 9.0). Needs Corrupted Landmarks and the Soil assets from LL 48415; delete the old individual packs from data.",
-      "source": "https://discord.com/channels/965342581745668136/1004257551283662848/1564383785494249575"
+      "pack": "@Soil_Corrupted_Units_Merged_Workshop.pack",
+      "from": "steam",
+      "note": "All of Soil's units are one Workshop pack since 2026-12-19, the asset pack built in. Remove the old Soil packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858945327",
+      "steamId": "3858945327"
     },
     "soil_corrupted_units_asset.pack": {
       "target": {
@@ -307,37 +387,41 @@
       "target": {
         "mod": "dc-tdw-corrupted-buildings-merged"
       },
-      "pack": "tdw_corrupted_buildings_merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the tdw building packs (plus Zealots updated for Dechala) into one pack pinned in #tdw-habus-projects (2026-10-31), keys matched to the merged Soil pack; the 2025 LL packs fail after patch 9.0. Only for Miao Ying campaigns: Kerberos lists tdw_ mods as banned for anyone else (2026-09-04).",
-      "source": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875"
+      "pack": "tdw_corrupted_buildings_merged_workshop.pack",
+      "from": "steam",
+      "note": "The TDW buildings are on the Workshop since 2026-12-19, with the Zealots and the Kislev add-on built in. Remove the old tdw packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065",
+      "steamId": "3858946065"
     },
     "tdw_corrupted_buildings_add_endos_kislev.pack": {
       "target": {
         "mod": "dc-tdw-corrupted-buildings-merged"
       },
-      "pack": "tdw_corrupted_buildings_merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the tdw building packs (plus Zealots updated for Dechala) into one pack pinned in #tdw-habus-projects (2026-10-31), keys matched to the merged Soil pack; the 2025 LL packs fail after patch 9.0. Only for Miao Ying campaigns: Kerberos lists tdw_ mods as banned for anyone else (2026-09-04).",
-      "source": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875"
+      "pack": "tdw_corrupted_buildings_merged_workshop.pack",
+      "from": "steam",
+      "note": "The TDW buildings are on the Workshop since 2026-12-19, with the Zealots and the Kislev add-on built in. Remove the old tdw packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065",
+      "steamId": "3858946065"
     },
     "tdw_corrupted_Buildings_slaver.pack": {
       "target": {
         "mod": "dc-tdw-corrupted-buildings-merged"
       },
-      "pack": "tdw_corrupted_buildings_merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the tdw building packs (plus Zealots updated for Dechala) into one pack pinned in #tdw-habus-projects (2026-10-31), keys matched to the merged Soil pack; the 2025 LL packs fail after patch 9.0. Only for Miao Ying campaigns: Kerberos lists tdw_ mods as banned for anyone else (2026-09-04).",
-      "source": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875"
+      "pack": "tdw_corrupted_buildings_merged_workshop.pack",
+      "from": "steam",
+      "note": "The TDW buildings are on the Workshop since 2026-12-19, with the Zealots and the Kislev add-on built in. Remove the old tdw packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065",
+      "steamId": "3858946065"
     },
     "tdw_corrupted_buildings_add_slaanesh_zealots.pack": {
       "target": {
         "mod": "dc-tdw-corrupted-buildings-merged"
       },
-      "pack": "tdw_corrupted_buildings_merged.pack",
-      "from": "download",
-      "note": "MrDustV merged the tdw building packs (plus Zealots updated for Dechala) into one pack pinned in #tdw-habus-projects (2026-10-31), keys matched to the merged Soil pack; the 2025 LL packs fail after patch 9.0. Only for Miao Ying campaigns: Kerberos lists tdw_ mods as banned for anyone else (2026-09-04).",
-      "source": "https://discord.com/channels/965342581745668136/1259903817751990303/1566177477158641875"
+      "pack": "tdw_corrupted_buildings_merged_workshop.pack",
+      "from": "steam",
+      "note": "The TDW buildings are on the Workshop since 2026-12-19, with the Zealots and the Kislev add-on built in. Remove the old tdw packs from data.",
+      "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=3858946065",
+      "steamId": "3858946065"
     },
     "seu_miaoying_submod_extension.pack": {
       "target": {
@@ -401,18 +485,47 @@
   },
   "playCoverage": {
     "_comment": "Communities (Discord channels with their own setup) that must stay reachable from the Play tab: some template has one of the mods. Checked by app/src/main/catalog-data.test.ts. Add a community here when its setup is added.",
-    "Alarielle (Temptation's Bloom)": ["ll-42028"],
-    "Miao Ying and Azazel (Lazy, Azazel's Realm)": ["ll-23878", "ll-27930"],
-    "Katarin (Lazy)": ["ll-23966", "steam-3471237570"],
-    "Morathi (Lazy)": ["ll-23925"],
-    "Beastmen (Community Beastmen)": ["ll-46165"],
-    "Greenskins (Goblin Horde Redux)": ["ll-46561"],
-    "Corrupted Ascension (Lin)": ["ll-27171"],
-    "Corrupted Valkia": ["ll-24004"],
-    "Shenzoo": ["dc-shenzoo-faction-mod-passingbyposts"],
-    "Corrupted Drycha (Lin)": ["ll-27663"],
-    "Khalida's Corruption": ["ll-52142"],
-    "Imrik Dragon Taming": ["dc-imrik-dragon-taming-mrdustv"]
+    "Alarielle (Temptation's Bloom)": [
+      "ll-42028"
+    ],
+    "Miao Ying and Azazel (Lazy, Azazel's Realm)": [
+      "ll-23878",
+      "ll-27930"
+    ],
+    "Katarin (Lazy)": [
+      "ll-23966",
+      "steam-3471237570"
+    ],
+    "Morathi (Lazy)": [
+      "ll-23925"
+    ],
+    "Beastmen (Community Beastmen)": [
+      "ll-46165"
+    ],
+    "Greenskins (Goblin Horde Redux)": [
+      "ll-46561"
+    ],
+    "Corrupted Ascension (Lin)": [
+      "ll-27171"
+    ],
+    "Corrupted Valkia": [
+      "ll-24004"
+    ],
+    "Shenzoo": [
+      "dc-shenzoo-faction-mod-passingbyposts"
+    ],
+    "Corrupted Drycha (Lin)": [
+      "ll-27663"
+    ],
+    "Khalida's Corruption": [
+      "ll-52142"
+    ],
+    "Imrik Dragon Taming": [
+      "dc-imrik-dragon-taming-mrdustv"
+    ],
+    "Pulvis (Dust's Corrupted Heroes)": [
+      "dc-dust-s-corrupted-heroes-dch"
+    ]
   },
   "notMods": {
     "ll-52883": "The LoversLab page of this app (WH3 Lewd Mod Manager), not a mod."
@@ -423,7 +536,8 @@
     "nx-212": "Stops the game at launch since patch 9.0 (database error in land_units_to_unit_abilites_junctions_tables, launch test 2026-11-03, game 9.0.5); last update 2024-08.",
     "nx-17": "Stops the game at launch since patch 9.0 (database error in cdir_military_generator_unit_qualities_tables, launch test 2026-11-03, game 9.0.5); last update 2022-09.",
     "steam-2890813441": "Stops the game at launch since patch 9.0 (database error in land_units_to_unit_abilites_junctions_tables, launch test 2026-11-03, game 9.0.5); last Workshop update 2022-11.",
-    "ll-40114": "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02): its data tables (land_units_to_unit_abilites_junctions and 60 others) still have the old format."
+    "ll-40114": "The Workshop version stops the game at launch since patch 9.0 (launch test 2026-11-02): its data tables (land_units_to_unit_abilites_junctions and 60 others) still have the old format.",
+    "dc-dust-s-corrupted-heroes-dch": "It has a setup written from its author's guide (work/community-setups.json, setup-pulvis)."
   },
   "mods": [
     {
@@ -579,7 +693,10 @@
       }
     },
     {
-      "id": "ll-24004", "_replaces": ["packs"],
+      "id": "ll-24004",
+      "_replaces": [
+        "packs"
+      ],
       "cleanup": {
         "staleDataPacks": [
           "Corrupted_Valkia_Compiled.pack"
@@ -616,9 +733,16 @@
       }
     },
     {
-      "id": "ll-23876", "_replaces": ["cleanup"],
+      "id": "ll-23876",
+      "_replaces": [
+        "cleanup"
+      ],
       "cleanup": {
-        "staleDataPacks": ["MiaoYingCorrupted_Compendium.pack", "@Compendium_sheaModify.pack", "Compendium_KerbPatch.pack"],
+        "staleDataPacks": [
+          "MiaoYingCorrupted_Compendium.pack",
+          "@Compendium_sheaModify.pack",
+          "Compendium_KerbPatch.pack"
+        ],
         "note": "The LoversLab file is MiaoYingCorrupted_Compendium.pack, the Steam version (3705392682, since April 2026) is MiaoYingCorrupted_Compendium_workshop.pack. Use only one: with the old file still in data the game shows an error or crashes at start even when only the Workshop version is enabled. The Shea Modify and KerbPatch add-on packs are merged into the Compendium. Azazel's Realm's play-as overwrite expects the LoversLab name; with the Steam version it crashes at startup (renaming fixes it but breaks the Ensign Loi dependency)."
       }
     },
@@ -741,8 +865,14 @@
       ]
     },
     {
-      "id": "ll-24571", "_replaces": ["packs"],
-      "tags": ["katarin", "reskin"],
+      "id": "ll-24571",
+      "_replaces": [
+        "packs"
+      ],
+      "tags": [
+        "katarin",
+        "reskin"
+      ],
       "packs": [
         {
           "file": "Miaoying(tit).pack",
@@ -762,7 +892,10 @@
       ]
     },
     {
-      "id": "ll-23966", "_replaces": ["packs"],
+      "id": "ll-23966",
+      "_replaces": [
+        "packs"
+      ],
       "packs": [
         {
           "file": "li_katarin_progression_workshop.pack",
@@ -817,14 +950,35 @@
     {
       "id": "dc-morathi-ascension-lazy-stages-optional-original-hair",
       "packs": [
-        { "file": "li_morathi_first.pack", "from": "steam", "steamId": "2860509927" },
-        { "file": "li_morathi_second.pack", "from": "steam", "steamId": "2867839569" },
-        { "file": "!li_morathi_orig_hair.pack", "from": "steam", "steamId": "2868970620", "optional": true, "note": "Optional: Morathi keeps her original hair" },
-        { "file": "li_morathi_progression_workshop.pack", "from": "steam", "steamId": "3471237702" }
+        {
+          "file": "li_morathi_first.pack",
+          "from": "steam",
+          "steamId": "2860509927"
+        },
+        {
+          "file": "li_morathi_second.pack",
+          "from": "steam",
+          "steamId": "2867839569"
+        },
+        {
+          "file": "!li_morathi_orig_hair.pack",
+          "from": "steam",
+          "steamId": "2868970620",
+          "optional": true,
+          "note": "Optional: Morathi keeps her original hair"
+        },
+        {
+          "file": "li_morathi_progression_workshop.pack",
+          "from": "steam",
+          "steamId": "3471237702"
+        }
       ]
     },
     {
-      "id": "ll-32374", "_replaces": ["packs"],
+      "id": "ll-32374",
+      "_replaces": [
+        "packs"
+      ],
       "packs": [
         {
           "file": "soil_corrupted_units_asset.pack",
@@ -837,14 +991,14 @@
           "from": "download",
           "optional": true,
           "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554617258846982195",
-          "note": "Only when playing Miao Ying, never together with the Azazel pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-30): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. For the ATB / Azazel's Realm lists use the Soil Merged Pack instead"
+          "note": "Only when playing Miao Ying, never together with the Azazel pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-30): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. With Azazel's Realm in the list use Soil Corrupted Units from the Workshop instead"
         },
         {
           "file": "@Soil_Azazel_Corrupted_Units.pack",
           "from": "download",
           "optional": true,
           "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554590031136563230",
-          "note": "Only when playing Azazel, never together with the Miao Ying pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-29): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. For the ATB / Azazel's Realm lists use the Soil Merged Pack instead"
+          "note": "Only when playing Azazel, never together with the Miao Ying pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-29): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. With Azazel's Realm in the list use Soil Corrupted Units from the Workshop instead"
         },
         {
           "file": "@Soil_Kislev_Corrupted_Units.pack",
@@ -917,8 +1071,7 @@
         {
           "file": "dusts_corrupted_heroes_workshop.pack",
           "from": "steam",
-          "steamId": "3815990781",
-          "note": "Seen in a download of this item (2026-11-02)."
+          "steamId": "3815990781"
         }
       ],
       "cleanup": {
@@ -927,7 +1080,85 @@
           "Pulvis_Libinde*.pack"
         ],
         "note": "Moved to Steam in October 2026 (3815990781, pack dusts_corrupted_heroes_workshop.pack). Remove the old Discord packs (dusts_corrupted_heroes.pack, Pulvis_Libinde*.pack) from data, otherwise the mod is loaded twice."
-      }
+      },
+      "kind": "campaign",
+      "status": "stable",
+      "summary": "A story campaign of its own since 19 December 2026: Pulvis Libinde, a Dark Elf Dreadlord, holds Arnheim with an army of both elven kindreds. Melvina's Citadel of Dusk and Anziana's Deadwood Sentinels are playable too; Alarielle keeps the original story.",
+      "tags": [
+        "dark elves",
+        "high elves",
+        "story",
+        "corruption"
+      ],
+      "playAs": [
+        {
+          "character": "Pulvis Libinde",
+          "note": "Dark Elves, Libinde's Rebels: the new campaign, starting in Arnheim."
+        },
+        {
+          "character": "Melvina",
+          "note": "High Elves, Citadel of Dusk."
+        },
+        {
+          "character": "Anziana",
+          "note": "Dark Elves, Deadwood Sentinels."
+        },
+        {
+          "character": "Alarielle",
+          "note": "The original story from the Everqueen's side."
+        }
+      ],
+      "relations+": [
+        {
+          "kind": "supersedes",
+          "target": {
+            "mod": "steam-3829276482"
+          },
+          "note": "The Citadel of Dusk is part of Dust's Corrupted Heroes since 2026-12-19, with its own quests.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3815990781"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3166984131"
+          },
+          "note": "Both change how the High Elf court works (Court Unity and who can confederate); its author names mods like this as the ones that do not go with DCH.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
+          }
+        }
+      ],
+      "harmlessScriptErrors": [
+        {
+          "script": "script/campaign/mod/citadel_of_dusk/*",
+          "match": "Failed to load mod",
+          "note": "DCH loads these scripts itself, from folders of their own; the game tries them a second time and writes that it failed. Nothing is missing."
+        },
+        {
+          "script": "script/campaign/mod/deadwood_sentinels/*",
+          "match": "Failed to load mod",
+          "note": "DCH loads these scripts itself, from folders of their own; the game tries them a second time and writes that it failed. Nothing is missing."
+        },
+        {
+          "script": "script/campaign/mod/faction/*",
+          "match": "Failed to load mod",
+          "note": "DCH loads these scripts itself, from folders of their own; the game tries them a second time and writes that it failed. Nothing is missing."
+        },
+        {
+          "script": "script/campaign/mod/mod/*",
+          "match": "Failed to load mod",
+          "note": "DCH loads these scripts itself, from folders of their own; the game tries them a second time and writes that it failed. Nothing is missing."
+        },
+        {
+          "script": "script/campaign/mod/story/*",
+          "match": "Failed to load mod",
+          "note": "DCH loads these scripts itself, from folders of their own; the game tries them a second time and writes that it failed. Nothing is missing."
+        }
+      ]
     }
   ],
   "external": [
@@ -955,58 +1186,66 @@
     "ext-total-warmaidens-3": "nx-22"
   },
   "supportOwners": {
-  "_comment": "Whose support page a link is, where the mod pages that show it say so (else the build takes the author on whose mods it appears most); empty: a page several of them share.",
-  "so-boro.fanbox.cc": "SOBORO",
-  "ko-fi.com/gannicus": "Gannicus",
-  "patreon.com/gannicus": "Gannicus",
-  "paypal.com/donate?hosted_button_id=8wft9l65pzetw": ""
- },
- "supportAdd": {
-  "LewdIvan": [{"platform": "Ko-fi", "url": "https://ko-fi.com/lewdivan", "where": "their info channel on the Discord (ivan-infocard, 2022-05-10)"}]
- },
- "supportGone": {
-  "https://patreon.com/ChoiceHaveConsequenceOverhaul": "404, 2026-12-18",
-  "https://patreon.com/warhammer3mods": "404, 2026-12-18"
- },
- "credits": {
-  "ll-42028": [
-   {
-    "name": "SOBORO",
-    "role": "art"
-   }
-  ],
-  "ll-27930": [
-   {
-    "name": "SOBORO",
-    "role": "art"
-   },
-   {
-    "name": "Gannicus",
-    "role": "writing"
-   }
-  ],
-  "ll-36630": [
-   {
-    "name": "SOBORO",
-    "role": "art"
-   }
-  ],
-  "ll-34542": [
-   {
-    "name": "SOBORO",
-    "role": "art"
-   }
-  ],
-  "ll-35682": [
-   {
-    "name": "SOBORO",
-    "role": "art"
-   }
-  ]
- },
- "authorAliases": {
+    "_comment": "Whose support page a link is, where the mod pages that show it say so (else the build takes the author on whose mods it appears most); empty: a page several of them share.",
+    "so-boro.fanbox.cc": "SOBORO",
+    "ko-fi.com/gannicus": "Gannicus",
+    "patreon.com/gannicus": "Gannicus",
+    "paypal.com/donate?hosted_button_id=8wft9l65pzetw": ""
+  },
+  "supportAdd": {
+    "LewdIvan": [
+      {
+        "platform": "Ko-fi",
+        "url": "https://ko-fi.com/lewdivan",
+        "where": "their info channel on the Discord (ivan-infocard, 2022-05-10)"
+      }
+    ]
+  },
+  "supportGone": {
+    "https://patreon.com/ChoiceHaveConsequenceOverhaul": "404, 2026-12-18",
+    "https://patreon.com/warhammer3mods": "404, 2026-12-18"
+  },
+  "credits": {
+    "ll-42028": [
+      {
+        "name": "SOBORO",
+        "role": "art"
+      }
+    ],
+    "ll-27930": [
+      {
+        "name": "SOBORO",
+        "role": "art"
+      },
+      {
+        "name": "Gannicus",
+        "role": "writing"
+      }
+    ],
+    "ll-36630": [
+      {
+        "name": "SOBORO",
+        "role": "art"
+      }
+    ],
+    "ll-34542": [
+      {
+        "name": "SOBORO",
+        "role": "art"
+      }
+    ],
+    "ll-35682": [
+      {
+        "name": "SOBORO",
+        "role": "art"
+      }
+    ]
+  },
+  "authorAliases": {
     "_comment": "Spellings of one person's name (the build shows the right side everywhere: credits, author pages, keys). Only with proof: the same Workshop profile, or only case or a credit note differs.",
-    "Kerrberos": "Kerberos", "Kerberos 2": "Kerberos", "[GWD]Dean": "Readman",
+    "Kerrberos": "Kerberos",
+    "Kerberos 2": "Kerberos",
+    "[GWD]Dean": "Readman",
     "LIG": "Less Is Good",
     "Endo (Original)": "Endo",
     "Zeta0080": "zeta0080",
@@ -1151,5 +1390,62 @@
       "steam-3642243727",
       "steam-3700484893"
     ]
-  }
+  },
+  "packMoves": {
+    "_comment": "Mods that were merged into others after a list was made, for every list including the shared ones (build_catalog.py pack_moves): a list that has 'needs' and one of 'when' loads 'into' (first) at that place and 'with' where it belongs, and none of 'drop' any more.",
+    "moves": [
+      {
+        "needs": [
+          "ll-27930"
+        ],
+        "when": [
+          "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+          "dc-tdw-corrupted-buildings-merged",
+          "ll-32374",
+          "dc-soil-elf-corrupted-units"
+        ],
+        "drop": [
+          "ll-48415",
+          "ll-32374",
+          "dc-soil-elf-corrupted-units"
+        ],
+        "into": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+        "with": "dc-tdw-corrupted-buildings-merged",
+        "above": [
+          "ext-lua-console",
+          "ll-33808",
+          "steam-3471883808",
+          "steam-3471883632",
+          "steam-3471884231"
+        ],
+        "note": "Soil's units and the TDW buildings are on the Workshop since 2026-12-19 and belong together; the separate asset pack is built in. Remove the old packs from data."
+      }
+    ]
+  },
+  "featured": [
+    {
+      "mod": "dc-dust-s-corrupted-heroes-dch",
+      "since": "2026-12-19",
+      "until": "2027-01-20",
+      "text": "A Dark Elf Dreadlord, two elven kindreds in one army, an Everqueen to win over. Alone, or with four corruption stories at once.",
+      "headline": {
+        "title": "Libinde's Rebels",
+        "character": "Pulvis Libinde",
+        "also": [
+          {
+            "name": "Pulvis Libinde",
+            "note": "Libinde's Rebels"
+          },
+          {
+            "name": "Melvina",
+            "note": "Citadel of Dusk"
+          },
+          {
+            "name": "Anziana",
+            "note": "Deadwood Sentinels"
+          }
+        ]
+      }
+    }
+  ]
 }

@@ -73,7 +73,7 @@ export function featuredKicker(catalog: Catalog, m: Mod): string {
  * and the most recommended, so there are always `n`. */
 export function featured(catalog: Catalog, today: string, n = 3): Mod[] {
   const live = catalog.mods.filter((m) => m.featured && m.featured.until >= today && showable(m))
-  const order = (m: Mod) => (m.featured?.why === 'pick' ? 0 : 1)
+  const order = (m: Mod) => (m.featured?.headline ? 0 : m.featured?.why === 'pick' ? 1 : 2)
   const out = live.sort((a, b) => order(a) - order(b) || b.featured!.since.localeCompare(a.featured!.since) || reach(catalog, b) - reach(catalog, a))
   const have = new Set(out.map((m) => m.id))
   const more = catalog.mods
@@ -81,6 +81,8 @@ export function featured(catalog: Catalog, today: string, n = 3): Mod[] {
     .sort((a, b) => (b.updated ?? '').localeCompare(a.updated ?? '') || (b.hearts ?? 0) - (a.hearts ?? 0))
   return [...out, ...more].slice(0, Math.max(n, out.length))
 }
+/** The mod that leads the start page (a pick with a headline), while it lasts. */
+export const headliner = (mods: Mod[]): Mod | undefined => mods.find((m) => m.featured?.headline)
 const hasPicture = (m: Mod) => (m.images ?? []).length > 0
 
 /** In the catalog for `within` days, newest first. */

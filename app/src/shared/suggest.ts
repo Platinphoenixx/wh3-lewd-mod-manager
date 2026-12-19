@@ -274,6 +274,11 @@ export function suggestForProfile(
   const kept = (entries: SuggestionEntry[]) => entries.map((e) => {
     const by = isPickOne(e) && !e.stage ? lookGiver(profileMods, lookedAt(e)) : undefined
     return by ? { ...e, kept: by.name } : e
+  }).map((e) => {
+    // Its author asks to play the list as it is first: clicking on through the choices adds nothing to it.
+    if (!preset.asIs || profile.extras.length || !isPickOne(e)) return e
+    const { preselect: _one, preselects: _more, ...rest } = e
+    return rest
   })
   return { lewd: kept(pickOneGroups(catalog, out.lewd, characters, leads)), general: kept(pickOneGroups(catalog, out.general, characters, leads)), character: leadName }
 }

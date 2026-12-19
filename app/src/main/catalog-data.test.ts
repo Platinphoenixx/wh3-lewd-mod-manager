@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '@catalog/schema'
-import { buildIndex, targetKey } from '@shared/match'
+import type { InstalledPack } from '@shared/api'
+import { buildIndex, staleFor, targetKey } from '@shared/match'
+import { missingPacks } from '@shared/install'
 import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile } from '@shared/profile'
 import { isPickOne, suggestForProfile } from '@shared/suggest'
-import { stepsFor, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
+import { guidedProfile, stepsFor, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
 
 /**
  * Sanity checks on the real catalog/catalog.json: what a player gets from a template must work as it is.
@@ -28,6 +30,45 @@ describe('Play coverage', () => {
       return p && subjects.some((s) => s.presets.includes(p)) ? [] : [name]
     })
     expect(missing).toEqual([])
+  })
+})
+
+describe("Soil's units, the TDW buildings and Pulvis (Workshop, 2026-12-19)", () => {
+  const SOIL = 'dc-soil-merged-pack-azazel-miao-elf-corrupted-units', TDW = 'dc-tdw-corrupted-buildings-merged'
+  const ids = (p: (typeof catalog.presets)[number]) => p.entries.map((e) => (e.target && 'mod' in e.target ? e.target.mod : ''))
+  it('every list with Azazel\'s Realm and one of the two loads both, and none of the packs they replaced', () => {
+    const wrong = catalog.presets.filter((p) => {
+      const has = ids(p)
+      const old = has.some((i) => ['ll-32374', 'dc-soil-elf-corrupted-units'].includes(i)) || (has.includes(SOIL) && has.includes('ll-48415'))
+      return has.includes('ll-27930') && (old || has.includes(SOIL) !== has.includes(TDW))
+    })
+    expect(wrong.map((p) => p.id)).toEqual([])
+  })
+  it('finds the old packs in the data folder for a list that has them', () => {
+    const at = (file: string) => ({ file, path: `data/${file}`, source: 'data' }) as InstalledPack
+    const left = ['@Soil_Corrupted_Units_Merged.pack', '@Soil_Miaoying_Corrupted_Units.pack', 'tdw_corrupted_buildings_merged.pack']
+    // Katarin's lists without Azazel's Realm still load these two: no playset may ask to move them away.
+    const katarin = ['@Soil_Kislev_Corrupted_Units.pack', 'soil_corrupted_units_asset.pack']
+    const now = [SOIL, TDW].flatMap((id) => mods.get(id)!.packs.map((p) => ({ file: p.file, path: `workshop/${p.file}`, source: 'workshop', steamId: p.steamId }) as InstalledPack))
+    const found = staleFor(index, [...now, ...[...left, ...katarin, 'tdw_cth_seduce.pack'].map(at)], [`mod:${SOIL}`, `mod:${TDW}`], []).map((w) => w.pack.file)
+    // With only the old ones there, the new packs are still to be installed: nothing counts the old file as the mod.
+    expect(missingPacks(mods.get(SOIL), '@Soil_Corrupted_Units_Merged_Workshop.pack', left.map(at)).map((p) => p.steamId)).toEqual(['3858945327'])
+    expect(found.sort()).toEqual([...left].sort())
+  })
+  it('Pulvis is a character of his own: his campaign alone, or MrDustV\'s whole list in its order', () => {
+    const s = subjectsOf(catalog, index).find((x) => x.name === 'Pulvis Libinde')!
+    expect([s.kind, s.depth, s.alsoAs]).toEqual(['character', 'full', ['Melvina', 'Anziana']])
+    const tiers = tiersFor(catalog, index, s)
+    expect(tiers.map((t) => [t.id, t.recommended]).slice(0, 2)).toEqual([['essentials', false], ['full', true]])
+    const full = resolveProfile(catalog, index, tiers[1].preset, fresh)
+    expect(full.conflicts).toEqual([])
+    expect(full.entries[0].key).toBe('mod:dc-dust-pulvis-atb-azr-compat')
+    expect(full.entries).toHaveLength(30) // 32 packs of 30 mods: nothing is pulled in on top
+    // MrDustV asks to play it as it is first: clicking on through the choices adds nothing.
+    const { picks } = suggestedFor(catalog, index, tiers[1].preset, fresh)
+    expect(picks.length).toBeGreaterThan(3)
+    expect(guidedProfile(tiers[1], {}, picks, new Set(), 'x').extras).toEqual([])
+    for (const t of tiers) expect(t.preset.managedBy).toEqual(['mrdustv'])
   })
 })
 

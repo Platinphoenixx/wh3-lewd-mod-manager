@@ -7,7 +7,7 @@ import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
 import { useDbStop, useLastStart } from './dbstopStore'
-import { featured } from '@shared/feed'
+import { featured, headliner } from '@shared/feed'
 import { CommunityPlaysets, FeaturedBanner } from './Scene'
 import { bigImages, playsetMods } from './ModCover'
 import { ImportDialog } from './ImportDialog'
@@ -155,6 +155,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
   // Featured mods of the scene (mocks/cn2), shown between Continue and "Who will you play?".
   const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 5), [data.catalog])
+  const lead = headliner(feat)?.featured?.headline
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
   // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with); the two
@@ -196,11 +197,12 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
     </div>
   )
   const tier = (d: 'full' | 'story') => {
-    const list = of(d).filter(hit)
+    // Whom the start page leads with stands first in the row.
+    const list = of(d).filter(hit).sort((a, b) => Number(b.name === lead?.character) - Number(a.name === lead?.character))
     return list.length > 0 && (
       <>
         <h3 className="fd tier-head">{t(DEPTH_TITLE[d])}</h3>
-        <div className={`who-grid ${d}`}>{list.map((s) => tile(s))}</div>
+        <div className={`who-grid ${d}`}>{list.map((s) => tile(s, s.name === lead?.character ? t('New campaign') : undefined))}</div>
       </>
     )
   }
@@ -218,10 +220,10 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
     )
   }
   return (
-    <div className="start">
+    <div className={`start${lead && !q ? ' headlined' : ''}`}>
       <div className="start-main">
         {!q && (
-          <div className={`top-row${feat.length ? '' : ' one'}`}>
+          <div className={`top-row${feat.length ? '' : ' one'}${lead ? ' headlined' : ''}`}>
             {feat.length > 0 && <FeaturedBanner mods={feat} />}
             <CommunityPlaysets subjects={subjects} onShare={() => setSharing(true)} />
           </div>

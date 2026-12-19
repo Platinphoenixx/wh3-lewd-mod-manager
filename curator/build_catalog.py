@@ -85,7 +85,10 @@ PRESETS = {
                                                  ["N'Kari", "Dechala", "Masque"], "early", None),
     "Readman_ATB_WoC_Earlygame_2026Jan2": ("readman-woc-early", "Azazel / Archaon / Be'lakor / Daemon Prince – early game",
                                            ["Azazel", "Archaon", "Be'lakor", "Daemon Prince"], "early", None),
+    "MrDustV_Pulvis_2026Dec19": ("dust-pulvis-corruption", "Pulvis Libinde – corruption campaigns", ["Pulvis Libinde"], "any", None),
 }
+# Played lists that are not Readman's: where they were posted and by whom.
+PRESET_SOURCE = {"dust-pulvis-corruption": {"type": "discord", "url": DISCORD + "1462570555793473631/1583896447986696192", "author": "MrDustV"}}
 
 
 # Load-order rank per kind when a list has to be ordered without a tested source (higher = loaded later,
@@ -738,6 +741,48 @@ def mod_avoid(man: dict, mods: dict, presets: list) -> None:
                 p["tips"] = (p.get("tips") or []) + [{"target": {"mod": rule["target"]}, "text": rule["tip"]}]
             elif not any(x["target"].get("mod") == rule["target"] for x in p.get("avoid") or []):
                 p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": rule["target"]}, "note": rule["note"]}]
+
+
+def pack_moves(man: dict, mods: dict, presets: list) -> None:
+    """manual.json `packMoves`: mods that were merged into others after the lists were made (Soil's separate packs and
+    their asset pack into one Workshop pack that goes with the TDW one). Every list, the shared ones included, that has
+    one of `when` and everything in `needs` loads `into` in its place, `with` too, and none of `drop`."""
+    for mv in (man.get("packMoves") or {}).get("moves", []):
+        into, extra = mv["into"], mv["with"]
+        if into not in mods or extra not in mods:
+            continue
+        def own(mid: str) -> list:
+            return [{"pack": p["file"], "from": p["from"], **({"steamId": p["steamId"]} if p.get("steamId") else {}), "target": {"mod": mid}}
+                    for p in mods[mid].get("packs") or [] if not p.get("optional")]
+        name = lambda e: next(iter((e.get("target") or {"": ""}).values()))
+        for p in presets:
+            before = p.get("entries") or []
+            ids = [name(e) for e in before]
+            if not all(n in ids for n in mv["needs"]) or not any(i in mv["when"] for i in ids):
+                continue
+            out, placed = [], False
+            for e in before:
+                if name(e) == into or name(e) in mv["drop"] and name(e) in mv["when"]:
+                    out += [] if placed else own(into)
+                    placed = True
+                elif name(e) == extra:
+                    out += own(extra)
+                elif name(e) not in mv["drop"]:
+                    out.append(e)
+            if not placed:
+                at = next((n for n, e in enumerate(out) if name(e) == extra), len(out))
+                out[at:at] = own(into)
+            if not any(name(e) == extra for e in out):
+                at = next((n for n, e in enumerate(out) if name(e) in mv["above"]), len(out))
+                out[at:at] = own(extra)
+            packs = lambda es: [e["pack"] for e in es]
+            if packs(out) != packs(before):
+                new = [x for x in packs(out) if x not in packs(before)]
+                gone = [x for x in packs(before) if x not in packs(out)]
+                p["entries"] = out
+                if p.get("origin") != "community":
+                    p["modernized"] = (p.get("modernized") or []) + [{"from": g, "to": mods[into]["packs"][0]["file"], "note": mv["note"]} for g in gone] \
+                        + ([{"from": "added", "to": x, "note": mv["note"]} for x in new] if not gone else [])
 
 
 def character_tips(man: dict, mods: dict, presets: list) -> None:
@@ -1578,8 +1623,8 @@ def main():
                 continue
             out.append(pe)
         presets.append({"id": pid, "name": name, "origin": "tested", "playAs": play_as, "phase": phase, "phaseNote": note,
-                        "source": {"type": "discord", "url": MODLIST_CHANNEL, "file": stem + ".twmods",
-                                   "author": "Readman / Kerberos"},
+                        "source": PRESET_SOURCE.get(pid) or {"type": "discord", "url": MODLIST_CHANNEL, "file": stem + ".twmods",
+                                                             "author": "Readman / Kerberos"},
                         "entries": out})
         if modernized:
             presets[-1]["modernized"] = [{k: v for k, v in x.items() if v} for x in modernized]
@@ -1621,7 +1666,8 @@ def main():
     for s in (load(cs_path).get("setups", []) if cs_path.exists() else []):
         guides.append({"id": s["id"], "name": s["name"], "character": (s.get("playAs") or [s["name"]])[0], "playAs": s.get("playAs"),
                        "theme": s.get("theme"), "description": s.get("description"), "highlights": s.get("highlights"),
-                       "coverMods": s.get("coverMods"), "source": {"type": "discord", "url": s["source"]},
+                       "coverMods": s.get("coverMods"),
+                       "source": {"type": "discord", "url": s["source"], **({"author": s["author"]} if s.get("author") else {})},
                        "recommends": s.get("recommends"), "avoid": s.get("avoid"),
                        "entries": [{"name": e.get("note") or e["mod"], "target": {"mod": e["mod"]}, **({"pack": e["pack"]} if e.get("pack") else {}),
                                     "optional": False} for e in s["entries"] if e["mod"] in mods]})
@@ -1933,12 +1979,14 @@ def main():
 
     preset_desc = load(CURATOR / "work" / "preset-desc.json") if (CURATOR / "work" / "preset-desc.json").exists() else {}
     for p in presets:
-        p |= {k: v for k, v in preset_desc.get(p["id"], {}).items() if k in ("description", "highlights", "coverMods", "theme", "depth")}
+        p |= {k: v for k, v in preset_desc.get(p["id"], {}).items() if k in ("description", "highlights", "pitch", "asIs", "coverMods", "theme", "depth")}
     shared = community_presets(presets, mods, external, pack_owner, unresolved, steam_owner, ext_to_mod)
     presets += [p for p in shared if p.get("kind") != "collection"]
     # Small collections (Community → Collections): no character's playset, so nothing that looks through the templates for
     # one – apps before 0.9 included – meets them.
     collections = [p for p in shared if p.get("kind") == "collection"]
+
+    pack_moves(man, mods, presets + collections)
 
     # Launch test results (curator/launch_test.py) count while the template still has exactly the tested packs;
     # "it worked / it didn't" votes from players (curator/fetch_community.py) belong to every template.

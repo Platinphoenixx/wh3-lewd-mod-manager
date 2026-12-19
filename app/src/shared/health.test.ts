@@ -84,4 +84,17 @@ describe('harmlessNote', () => {
     expect(harmlessNote(catalog, { line, script: String.raw`script\_lib\mod\!kerb_alar.lua` })?.note).toBe('runs too early')
     expect(harmlessNote(catalog, { line: 'attempt to call a nil value', script: 'script/_lib/mod/!kerb_alar.lua' })).toBeUndefined()
   })
+  it('knows the scripts of a folder a mod loads itself (DCH), but not a real error in one of them', () => {
+    const dch = { mods: [{ id: 'dch', name: 'DCH', harmlessScriptErrors: [{ script: 'script/campaign/mod/story/*', match: 'Failed to load mod', note: 'loaded by its own loader' }] }] } as unknown as Catalog
+    const log = parseLuaLog([
+      String.raw`Loading mod file [script/campaign/mod/story/zz_dch_visit.lua]`,
+      String.raw`Failed to load mod: [script\campaign\mod\story\zz_dch_visit.lua]`,
+      String.raw`Failed to load mod file [script\campaign\mod\story\zz_dch_camp.lua], error is: cannot open zz_dch_camp: No such file or directory. Will attempt to require() this file`,
+      '\terror loading module zz_dch_camp from file zz_dch_camp:[string "script\\campaign\\mod\\story\\zz_dch_camp.lua"]:2: unexpected symbol near \'=\'',
+      String.raw`Failed to load mod: [script\campaign\mod\story\zz_dch_camp.lua]`
+    ].join('\n'))
+    expect(log.failed).toHaveLength(2)
+    expect(log.failed.map((f) => !!harmlessNote(dch, f))).toEqual([true, false])
+    expect(harmlessNote(dch, { line: 'Failed to load mod: [script/campaign/mod/other.lua]', script: 'script/campaign/mod/other.lua' })).toBeUndefined()
+  })
 })

@@ -8,21 +8,6 @@
       ]
     },
     {
-      "id": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
-      "installNotes+": [
-        "MrDustV keeps adding to his two merged packs (Soil and TDW) without changing their file names, and other packs build on the newest ones. When you get a new version, replace both files in the data folder: the game loads the copy it finds there. With an older one, a mod made for the newer version can crash the game at launch without any message."
-      ],
-      "knownIssues-": [
-        "Partially tested (MrDustV",
-        "The tdw corrupted buildings crash with the old Soil packs"
-      ],
-      "knownIssues+": [
-        "Works according to its author (2026-11-01); reported crashes come from using it together with the other Soil packs (Azazel, Miao, Elf), so use only this one.",
-        "The merged pack lacks the Cathay-prefixed unit keys that the older tdw building packs call, so those can crash at launch ('invalid database record'). Use MrDustV's merged TDW pack, which is meant for this pack (2026-10-31).",
-        "Meant for the ATB / Azazel's Realm mod lists, according to its author (2026-11-09): submods that target the unit keys of the standalone Soil packs do not work with it (Miao Alchemy does once the app has repaired it). The LoversLab copies of those standalone packs stop the game since patch 9.0; the fixed copies pinned in #soiled-projects start (launch test 2026-12-18, game 9.0.6), but never load them next to this pack."
-      ]
-    },
-    {
       "id": "dc-soil-miaoying-corrupted-tech",
       "status": "superseded",
       "installNotes-": [
@@ -30,28 +15,6 @@
       ],
       "knownIssues+": [
         "No longer needed or recommended: the current Soil Miao pack places the tech tree itself (in the Provinces tab with the 9.0 pack), and using this patch with it splits the tree between tabs or breaks it. Remove it."
-      ]
-    },
-    {
-      "id": "dc-tdw-corrupted-buildings-merged",
-      "relations-": [
-        "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
-      ],
-      "relations+": [
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
-          },
-          "note": "Meant to be used with the merged Soil pack; the old TDW packs, or an outdated Soil pack, give the same startup error with it.",
-          "source": {
-            "type": "discord"
-          }
-        }
-      ],
-      "installNotes+": [
-        "Also contains the zealot pack updated for the Dechala buildings.",
-        "MrDustV keeps adding to his two merged packs (Soil and TDW) without changing their file names, and other packs build on the newest ones. When you get a new version, replace both files in the data folder: the game loads the copy it finds there. With an older one, a mod made for the newer version can crash the game at launch without any message."
       ]
     },
     {
@@ -833,13 +796,13 @@
     {
       "id": "dc-dust-s-corrupted-heroes-dch",
       "installNotes+": [
-        "The story and heroes are for Alarielle (Morathi support is only planned). Since the 2026-10-08 Steam release the lord and heroes also carry over if Alarielle is confederated by another ATB/AZR-eligible lord (Azazel, Archaon, Sigvald, N'Kari), and an AI Alarielle can progress the questline herself. To play DCH as Morathi, summon the heroes with the console.",
-        "DCH removes Alarielle's starting handmaiden Joespharilis (a custom version by another author) and Imrik's starting mage Mikaela and replaces them with its own unique hero versions; mods that edit those two characters may no longer apply.",
-        "While DCH or the Citadel of Dusk is active, Court Unity confederation is blocked for Imrik, Teclis, Eltharion and Tyrion; confederating gives Caledor, Saphery, the Citadel of Dusk or Tiranoc instead (a lord each when LHEC is installed). This is on purpose, agreed with the ATB author to stop cheesing ATB stage 4, and the author says the removal is permanent (2026-11-01); a special lord for Saphery is planned.",
-        "Citadel of Dusk (a playable faction with its own lord and hero) is also available as the standalone Steam item 3829276482 since 2026-10-29; the same content is built into DCH from the 2026-10-30 update, so the standalone item is not needed together with DCH.",
-        "The Citadel of Dusk lord and hero are spawned on turn 1: adding it to a running campaign does not give them, but it does not break the save either; summon them with console commands.",
-        "The 2026-10-30 update ('Choices Have Consequences') makes the mod explicit (adults only) and adds support for the ATB finale: Pulvis, Mikaela and Nicola confront Alarielle, and the choice leads to an extra Aliathra lord model (playable Aliathra needs LHEC; the quest chain exists only when played with ATB).",
-        "SFO: DCH only adds units, buildings and heroes, so it should work with SFO in theory, but SFO raises unit health, numbers and damage, so DCH units will be weak without a balance patch (untested, author 2026-10-19)."
+        "Pulvis: start Immortal Empires and pick Dark Elves, Libinde's Rebels. Melvina leads the Citadel of Dusk (High Elves), Anziana the Deadwood Sentinels (Dark Elves). Use a new campaign.",
+        "The original story stays: play Alarielle from turn one to see it from the Everqueen's side. It also carries over when another lord of ATB or Azazel's Realm confederates her, and an AI Alarielle can go through it herself.",
+        "To go through Morathi's, Alarielle's, Miao Ying's and Katarin's corruption as Pulvis, add MrDustV's compatibility pack (Play as Pulvis: Corruption Campaigns).",
+        "DCH replaces Alarielle's starting handmaiden Joespharilis and Imrik's starting mage Mikaela with its own versions; mods that edit those two may no longer apply.",
+        "Court Unity confederation is blocked for Imrik, Teclis, Eltharion and Tyrion while DCH is active; it gives Caledor, Saphery, the Citadel of Dusk or Tiranoc instead. This is on purpose (agreed with ATB's author).",
+        "Adults only: nudity, explicit content, captivity, coercion and body horror, says its author.",
+        "SFO: DCH only adds units, buildings and heroes, so it should work with SFO, but its units will be weak without a balance patch (untested, its author 2026-10-19)."
       ],
       "knownIssues+": [
         "Capturing a barracks in Morathi's territory can give the corrupted High Elf units before ATB stage 5; the author has a lock script and offered it to the ATB author (as of 2026-10-20).",
