@@ -535,6 +535,26 @@ def community_externals(external: dict, mods: dict) -> dict:
 PROBLEM_REPORTS = 3  # players' feedback "issues"/"broken" on a mod before it becomes a known issue
 
 
+def suggestion(c: dict) -> dict:
+    """What a player said about a mod they suggested; empty where they said nothing."""
+    return {
+        "kind": c.get("kind") if c.get("kind") in KINDS else None,
+        "summary": shown_text(c.get("description") or "", 1500),
+        "playAs": [{"character": x.strip()} for x in shown_text(c.get("characters") or "", 200).split(",") if x.strip()],
+        "installNotes": [t] if (t := shown_text(c.get("requirements") or "", 500)) else [],
+        # The pack the player's app read from the installed item ("Pack: x.pack"), exact as written.
+        "_namedPacks": re.findall(r"^Pack: (.+?\.pack)\s*$", c.get("requirements") or "", re.M),
+    }
+
+
+def link_key(url: str) -> str:
+    """The same for every spelling of a mod's address: its Workshop, LoversLab or Nexus number, else the address."""
+    for site, number in (("steam", r"filedetails/\?(?:[^ ]*&)?id=(\d+)"), ("ll", r"loverslab\.com/files/file/(\d+)"), ("nx", r"nexusmods\.com/totalwarwarhammer3/mods/(\d+)")):
+        if m := re.search(number, url):
+            return f"{site}-{m.group(1)}"
+    return url.strip().rstrip("/").lower()
+
+
 def apply_community(mods: dict, steam: dict | None = None) -> None:
     """
     Apply accepted community contributions (curator/community.json, written by apply_contribution.py).
@@ -544,6 +564,8 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
     path = CURATOR / "community.json"
     if not path.exists():
         return
+    suggested: dict[str, dict] = {}  # mods this makes from players' suggestions, by their link
+    made: list[dict] = []
     problems: dict[str, list] = {}  # players' problem reports per mod, turned into a warning below from 3 on
     for c in load(path).get("accepted", []):
         src = {"type": "community", "url": c.get("url")}
@@ -575,6 +597,13 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
         elif c["type"] == "new-mod":
             slug = re.sub(r"[^a-z0-9]+", "-", (c.get("name") or "mod").lower()).strip("-")[:50]
             links = c.get("links") or []
+            # Suggested before: this one only fills in what that player left out (its kind, its characters, a description).
+            first = suggested.get(link_key(links[0])) if links else None
+            if first:
+                for k, v in suggestion(c).items():
+                    if v and not first.get(k):
+                        first[k] = v
+                continue
             ll = next((re.search(r"loverslab\.com/files/file/(\d+)", u) for u in links if "loverslab.com/files/file/" in u), None)
             if ll and f"ll-{ll.group(1)}" in mods:
                 continue  # already in the catalog (the next crawl fills it in)
@@ -586,22 +615,24 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
             # (apply_contribution.py --refresh-steam) and a later curated entry replaces it field by field.
             info = (steam or {}).get(steam_ids[0], {}) if steam_ids else {}
             mid = f"steam-{steam_ids[0]}" if steam_ids else f"community-{slug}"
-            said = shown_text(c.get("description") or "", 1500)
-            mods.setdefault(mid, {
+            if mid in mods:
+                continue
+            mods[mid] = {
                 "id": mid, "name": info.get("title") or shown_text(c.get("name") or "", 120) or slug, "authors": [],
-                "kind": c.get("kind") if c.get("kind") in KINDS else "units",
-                "summary": said or "Suggested by the community.",
-                "description": (said + "\n\n" if said else "") + "*Suggested by a player; not reviewed yet.*",
                 "tags": [], "packs": [], "relations": [],
                 "sources": {"steam": [{"id": s, **({"title": info["title"]} if info.get("title") else {})} for s in steam_ids],
                             "downloads": [{"name": u, "url": u} for u in links if "steamcommunity.com" not in u]},
-                "playAs": [{"character": x.strip()} for x in shown_text(c.get("characters") or "", 200).split(",") if x.strip()],
-                "installNotes": [shown_text(c["requirements"], 500)] if shown_text(c.get("requirements") or "", 500) else [],
-                # The pack the player's app read from the installed item ("Pack: x.pack"), exact as written.
-                "_namedPacks": re.findall(r"^Pack: (.+?\.pack)\s*$", c.get("requirements") or "", re.M),
                 "curation": {"lastChecked": c.get("accepted"), "confidence": "low",
                              "openQuestions": [f"Community suggestion, not reviewed in detail: {c.get('url')}"]},
-            })
+                **suggestion(c),
+            }
+            if links:
+                suggested[link_key(links[0])] = mods[mid]
+            made.append(mods[mid])
+    for m in made:
+        said = m["summary"]
+        m.update(kind=m["kind"] or "units", summary=said or "Suggested by the community.",
+                 description=(said + "\n\n" if said else "") + "*Suggested by a player; not reviewed yet.*")
     # One player's report is no warning (it may be their setup); from 3 players who report problems since the mod's last
     # update, the mod gets a known issue with what they wrote. An update of the mod starts the count again.
     for mid, reps in problems.items():

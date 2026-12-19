@@ -629,7 +629,8 @@ The project keeps itself current without anyone's manual work or paid service.
   (rules → relations/load order, feedback → counters, corrections → community notes,
   new mods → unverified entries (a suggestion that only links to Steam, LoversLab or Nexus Mods is accepted without a
   maintainer, and so is a player's feedback on a mod (works / issues / broken; `auto_ok`): it is only counted, and from 3 problem reports since the mod's last update (`PROBLEM_REPORTS`) the mod gets a known issue with
-  what the players wrote; the Review tab no longer lists feedback. A suggested mod gets its Workshop item's id, title, picture and creator, the packs that item holds – else the pack the player's app named
+  what the players wrote; the Review tab no longer lists feedback. A mod suggested twice stays one entry: the later suggestion fills in what the
+  first left out (kind, characters, description, pack), never what is there and never an entry a maintainer curated. A suggested mod gets its Workshop item's id, title, picture and creator, the packs that item holds – else the pack the player's app named
   ("Pack: x.pack") – and, when a placeholder (`external`) already names the item, takes its place everywhere: templates, setups and
   relations point at the one entry, as with `externalToMod`), shared setups → reviewed, fixes → `Mod.fixes`, http(s) links only;
   votes for a fix come with the votes of the setup that used it). Every run applies all open issues labelled `accepted`
