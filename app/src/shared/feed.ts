@@ -83,6 +83,13 @@ export function featured(catalog: Catalog, today: string, n = 3): Mod[] {
 }
 /** The mod that leads the start page (a pick with a headline), while it lasts. */
 export const headliner = (mods: Mod[]): Mod | undefined => mods.find((m) => m.featured?.headline)
+/** What turns in the start page's banner: the featured mods, or – while something big leads – it and the mods it names alone. */
+export function bannerMods(catalog: Catalog, today: string, n = 5): Mod[] {
+  const list = featured(catalog, today, n)
+  const lead = headliner(list)
+  const more = lead?.featured?.headline?.with
+  return lead && more ? [lead, ...more.flatMap((id) => catalog.mods.find((m) => m.id === id && showable(m)) ?? [])] : list
+}
 const hasPicture = (m: Mod) => (m.images ?? []).length > 0
 
 /** In the catalog for `within` days, newest first. */

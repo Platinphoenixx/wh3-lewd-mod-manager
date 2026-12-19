@@ -54,6 +54,14 @@ describe('mod authors', () => {
     })
     const f = formOf(m)
     expect(opsFromForm(m, f)).toEqual([])
+    // Pictures and, only while the start page leads with the mod, its title and text there.
+    expect(formOf(m).headline).toBeUndefined()
+    const led = { ...m, images: [{ url: 'https://i/1.png' }, { url: 'https://i/2.png' }], featured: { why: 'pick', since: '', until: '2027-01-20', text: 'Old text.', headline: { title: 'Old', character: 'P' } } } as unknown as Mod
+    const g = formOf(led)
+    expect(opsFromForm(led, g)).toEqual([])
+    g.images = [' https://i/2.png ', 'https://i/1.png', '']
+    g.headline = { title: ' New ', text: 'New text.' }
+    expect(opsFromForm(led, g)).toEqual([{ set: { field: 'images', value: ['https://i/2.png', 'https://i/1.png'] } }, { set: { field: 'headline', value: { title: 'New', text: 'New text.' } } }])
     f.status = 'beta'
     f.knownIssues = ['From players.', '  ']
     f.relations = f.relations.filter((r) => r.kind !== 'requires').map((r) => ({ ...r, note: 'Both change Avelorn.' }))

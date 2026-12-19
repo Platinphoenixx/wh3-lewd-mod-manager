@@ -32,6 +32,7 @@ release is all it takes for players to hear about it.
 - New to play: Pulvis Libinde, with the big December update of MrDustV's Dust's Corrupted Heroes. Take his own campaign on its own (Essentials), or the Full campaign in MrDustV's order, with the corruption of Morathi, Alarielle, Miao Ying and Katarin in the same campaign. Melvina's Citadel of Dusk and Anziana's Deadwood Sentinels are playable with the same playsets. You find it first on the start page.
 - Soil's corrupted units and the TDW corrupted buildings are on the Workshop now, one pack each, kept up to date by MrDustV. Every playset and shared setup with Azazel's Realm uses them: press Install once, and let the app move the old Soil and TDW files out of the data folder when it asks. Left there, they can crash the game without a message.
 - The bigger sizes for Alarielle, Morathi and the Daemons of Slaanesh now bring both along.
+- Mod authors can now set everything players see of their playsets themselves: name, texts, highlights and picture next to the load order, and the pictures of their mods (Your mods → Edit).
 - Game check tells harmless script messages from real errors, also when one mod has both (Dust's Corrupted Heroes writes dozens of harmless ones).
 
 Bugfixes:

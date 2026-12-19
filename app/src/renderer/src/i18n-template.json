@@ -1404,6 +1404,9 @@
   "Added to the full campaign with what it needs": [
    "PlayWith.tsx"
   ],
+  "Address of a picture, https://…": [
+   "Author.tsx"
+  ],
   "Adds {mod}": [
    "PlayView.tsx"
   ],
@@ -3283,6 +3286,9 @@
   "Higher in the list wins": [
    "ProfileEditor.tsx"
   ],
+  "Highlights, one per line (up to five)": [
+   "Author.tsx"
+  ],
   "Hint": [
    "Author.tsx"
   ],
@@ -4130,6 +4136,9 @@
   "Make it again…": [
    "Recipes.tsx"
   ],
+  "Make it the cover": [
+   "Author.tsx"
+  ],
   "maker of {mod}": [
    "Author.tsx"
   ],
@@ -4457,6 +4466,7 @@
   "New": [
    "CommunityView.tsx",
    "Scene.tsx",
+   "Start.tsx",
    "shared/feed.ts"
   ],
   "New campaign": [
@@ -5138,6 +5148,9 @@
   "On the list": [
    "ReviewView.tsx"
   ],
+  "On the start page": [
+   "Author.tsx"
+  ],
   "On your PC": [
    "Recipes.tsx"
   ],
@@ -5149,6 +5162,9 @@
   ],
   "Once it is saved, an event needs something that starts it: a script of your mod, or another event whose choice leads to it (“Then” below the choice).": [
    "Modding.tsx"
+  ],
+  "One line on its card in Play": [
+   "Author.tsx"
   ],
   "One mod is broken": [
    "BugDialog.tsx"
@@ -5506,6 +5522,9 @@
   "Pick one ({group}):": [
    "ModDetail.tsx"
   ],
+  "Pick one above or give an address, https://…": [
+   "Author.tsx"
+  ],
   "Pick one of yours. The app adds the mods and the load order.": [
    "ShareDialog.tsx"
   ],
@@ -5536,11 +5555,17 @@
   "Picture not found in this mod, the game or your other mods": [
    "Modding.tsx"
   ],
+  "Picture on its tile and page": [
+   "Author.tsx"
+  ],
   "Picture:": [
    "look.tsx"
   ],
   "Pictures": [
    "Versions.tsx"
+  ],
+  "Pictures (the first is the cover)": [
+   "Author.tsx"
   ],
   "Pictures from the mods in this campaign": [
    "PlayView.tsx"
@@ -5582,6 +5607,9 @@
   ],
   "Play as {name}": [
    "Scene.tsx"
+  ],
+  "Play it as it is first: nothing is selected in the choices": [
+   "Author.tsx"
   ],
   "Play with {mod}": [
    "PlayWith.tsx"
@@ -6966,7 +6994,7 @@
    "Scene.tsx",
    "Versions.tsx"
   ],
-  "Text": [
+  "Text (one or two sentences)": [
    "Author.tsx"
   ],
   "Text below it (optional)": [
@@ -6977,6 +7005,9 @@
   ],
   "Texts": [
    "Versions.tsx"
+  ],
+  "Texts & look": [
+   "Author.tsx"
   ],
   "Texts a translation lacks stay English.": [
    "Translate.tsx"
@@ -7054,6 +7085,9 @@
   ],
   "The app in numbers is for the players who share statistics": [
    "Stats.tsx"
+  ],
+  "The app leads with this mod until {date}. Its title and text there are yours.": [
+   "Author.tsx"
   ],
   "The app now counts a few things anonymously": [
    "App.tsx"
@@ -7463,6 +7497,7 @@
    "Versions.tsx"
   ],
   "Title": [
+   "Author.tsx",
    "EventEditor.tsx"
   ],
   "Title and text are there": [
@@ -7881,6 +7916,9 @@
   ],
   "What makes it good? (optional)": [
    "ShareDialog.tsx"
+  ],
+  "What makes this list special": [
+   "Author.tsx"
   ],
   "What players of this list should know (empty removes the note)": [
    "Author.tsx"

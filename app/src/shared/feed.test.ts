@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
-import { authorSub, characterSub, factionSub, favourites, featured, featuredKicker, forYou, headliner, fromSubscriptions, matches, newMods, subscriptionNews, suggestedSubs, updatedMods, type FeedContext } from './feed'
+import { authorSub, bannerMods, characterSub, factionSub, favourites, featured, featuredKicker, forYou, headliner, fromSubscriptions, matches, newMods, subscriptionNews, suggestedSubs, updatedMods, type FeedContext } from './feed'
 
 const mod = (id: string, extra: Partial<Mod> = {}) =>
   ({ id, name: id, authors: [], kind: 'reskin', summary: 'A summary text.', tags: [], sources: {}, packs: [], images: [{ url: 'x' }],
@@ -48,6 +48,11 @@ describe('community feed', () => {
     const big = { ...cat, mods: [...cat.mods, mod('dch', { authors: ['MrDustV'], kind: 'campaign', featured: { why: 'pick', since: '2026-11-30', until: '2026-12-20', headline } })] } as Catalog
     expect(featured(big, today)[0].id).toBe('dch')
     expect(headliner(featured(big, today))?.id).toBe('dch')
+    expect(bannerMods(big, today).map((m) => m.id).slice(0, 2)).toEqual(['dch', 'picked'])
+    // With its maker's other mods named, only those turn with it, until it ends.
+    const alone = { ...big, mods: big.mods.map((m) => (m.id === 'dch' ? { ...m, featured: { ...m.featured!, headline: { ...headline, with: ['liked', 'gone'] } } } : m)) } as Catalog
+    expect(bannerMods(alone, today).map((m) => m.id)).toEqual(['dch', 'liked'])
+    expect(bannerMods(alone, '2026-12-21').map((m) => m.id)).toContain('picked')
     expect(headliner(featured(big, '2026-12-21'))).toBeUndefined()
   })
 

@@ -945,8 +945,8 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .start-side .cont-card.side-cont .acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 /* Room for the banner: a flatter Continue, square campaign tiles, 2:1 stories, a lower wall */
-.who-grid.full .pic { aspect-ratio: 1 / 1; }
-.who-grid.story .pic { aspect-ratio: 2 / 1; }
+.who-grid.full .pic { aspect-ratio: 8 / 7; }
+.who-grid.story .pic { aspect-ratio: 9 / 4; }
 
 .sub-search { width: 100%; margin: 4px 0 6px; }
 .sub-head { display: flex; align-items: baseline; gap: 16px; }
@@ -1430,39 +1430,39 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .com-foot span { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: var(--text-2); }
 .com-foot button { height: 38px; margin: 0; padding: 0 18px; font-size: 14px; font-weight: 700; white-space: nowrap; }
 
-/* Something big leads the start page (a featured mod with a headline): the row is taller, its banner twice as wide as the
-   players' playsets, the picture whole at the right, and the text in its own words. */
-.start.headlined { --top-h: clamp(256px, 30vh, 380px); }
-.start.headlined .who-grid.full .pic { aspect-ratio: 4 / 3; } /* the rows below give the height back, so nothing scrolls */
-.start.headlined .who-grid.story .pic { aspect-ratio: 5 / 2; }
-.start.headlined .wall { min-height: 100px; }
-.start.headlined .who-grid.full { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
-@media (max-height: 900px) {
-  .start.headlined .who-grid.full .pic { aspect-ratio: 3 / 2; }
-  .start.headlined .who-grid.story .pic { aspect-ratio: 3 / 1; }
-}
+/* The featured half of the top row: a picture smaller than the banner stands whole at the right, not behind the text. */
+.top-row .pic.feat-bg.small > img { position: absolute; right: 0; top: 0; width: auto; max-width: 62%; height: 100%; max-height: none; object-fit: cover; object-position: 50% 25%; border-radius: 0; box-shadow: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
+/* Something big leads it (a featured mod with a headline): its own title, who can be played, and a button that plays it. */
 .feat-banner.headline .feat-tx > * { flex: none; }
 .feat-banner.headline .kicker { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-height: 900px), (max-width: 1240px) { .feat-banner .head-also { display: none; } }
-@media (max-height: 900px) { .top-row .feat-banner.headline .feat-tx { padding: 14px 0 14px 56px; } }
-.top-row.headlined { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
-.feat-banner.headline { box-shadow: 0 0 0 2px var(--accent); }
-.feat-banner.headline .pic.feat-bg > img { position: absolute; left: auto; right: 0; top: 0; bottom: 0; width: auto; max-width: 62%; height: 100%; object-fit: cover; object-position: 50% 25%; transform: none; margin: 0; border-radius: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 34%); mask-image: linear-gradient(90deg, transparent 0, #000 34%); }
-.top-row.headlined .feat-banner.headline::after { background: linear-gradient(90deg, rgba(8, 10, 12, .93) 0%, rgba(8, 10, 12, .8) 46%, rgba(8, 10, 12, 0) 74%); }
-.top-row .feat-banner.headline .feat-tx { width: min(700px, 70%); padding: 20px 0 18px 56px; }
-.top-row .feat-banner.headline h2 { font-size: clamp(26px, 2.9vw, 46px); line-height: 1.05; padding-right: 0; color: color-mix(in srgb, var(--accent) 72%, #fff); }
-.top-row .feat-banner.headline .sum { font-size: 15px; -webkit-line-clamp: 3; padding-right: 0; color: #efe9df; }
-.head-also { display: flex; gap: 22px; margin-top: 10px; min-width: 0; }
+.top-row .feat-banner.headline h2 { font-size: 31px; color: color-mix(in srgb, var(--accent) 72%, #fff); }
+.top-row .feat-banner.headline .sum { color: #efe9df; }
+.head-also { display: flex; gap: 22px; margin-top: 9px; min-width: 0; }
 .head-also > div { min-width: 0; }
 .head-also b, .head-also small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px #000; }
-.head-also b { font-size: 14.5px; }
+.head-also b { font-size: 14px; }
 .head-also small { font-size: 12.5px; color: rgba(239, 233, 223, .82); }
-.top-row .feat-actions > button.head-play { height: 44px; padding: 0 24px; font-size: 16px; font-weight: 700; }
-.top-row.headlined .com-slice:nth-child(3), .top-row.headlined .com-foot span { display: none; }
-.top-row.headlined .com-foot button { flex: 1; }
-.top-row.headlined .com-slice:nth-child(2) { border-right: 0; }
-.top-row.headlined .com-head h2 { font-size: clamp(19px, 1.5vw, 26px); }
+@media (max-height: 960px), (max-width: 1500px) { .feat-banner .head-also { display: none; } }
+/* Its character's tile: a burning frame that runs around it, a light that sweeps over the picture and a ribbon across the corner. */
+.who-grid.full { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+@property --fresh-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.fresh-box { position: relative; isolation: isolate; }
+.fresh-box::before { content: ''; position: absolute; z-index: -1; inset: -3px; border-radius: 11px; animation: fresh-turn 3.2s linear infinite, fresh-glow 1.6s ease-in-out infinite alternate;
+  background: conic-gradient(from var(--fresh-turn), var(--accent), #fff3d0 8%, var(--accent) 18%, color-mix(in srgb, var(--accent) 45%, #000) 38%, var(--accent) 50%, #fff3d0 58%, var(--accent) 68%, color-mix(in srgb, var(--accent) 45%, #000) 88%, var(--accent)); }
+.who.fresh:hover .pic { transform: none; }
+.fresh-in { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: 9px; pointer-events: none; }
+.fresh-in::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 45%; transform: skewX(-20deg); background: linear-gradient(90deg, transparent, rgba(255, 246, 220, .5), transparent); animation: fresh-sweep 3.6s ease-in-out infinite; }
+.fresh-in em { font-style: normal; position: absolute; z-index: 1; top: 16px; left: -40px; width: 140px; margin: 0; padding: 6px 0 7px; transform: rotate(-45deg); text-align: center; font: normal 800 16px/1 var(--fd, inherit); letter-spacing: .14em; text-indent: .14em; text-transform: uppercase; white-space: nowrap;
+  color: #1a0d04; text-shadow: 0 1px 0 rgba(255, 255, 255, .45); background: linear-gradient(100deg, var(--accent) 0%, #ffe9a8 30%, var(--accent) 50%, #ffe9a8 70%, var(--accent) 100%) 0 0 / 220% 100%; box-shadow: 0 3px 12px rgba(0, 0, 0, .6), 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent); animation: fresh-shine 2.4s linear infinite; }
+.who.fresh > small { color: var(--accent); font-weight: 600; }
+:root[data-theme="avelorn"] .fresh-box::before, :root[data-theme="avelorn"] .fresh-in { border-radius: 50% 50% 8px 8px / 34% 34% 8px 8px; }
+:root[data-theme="parchment"] .fresh-in em { color: #fff6df; text-shadow: 0 1px 2px rgba(60, 0, 0, .8); background: linear-gradient(100deg, #7d1616 0%, #d9453b 30%, #7d1616 50%, #d9453b 70%, #7d1616 100%) 0 0 / 220% 100%; }
+@keyframes fresh-turn { to { --fresh-turn: 360deg; } }
+@keyframes fresh-glow { from { box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent); } to { box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 85%, transparent), 0 0 60px color-mix(in srgb, var(--accent) 35%, transparent); } }
+@keyframes fresh-sweep { 0%, 35% { left: -70%; } 75%, 100% { left: 130%; } }
+@keyframes fresh-shine { to { background-position: -220% 0; } }
+@media (prefers-reduced-motion: reduce) { .fresh-box::before, .fresh-in::after, .fresh-in em { animation: none; } }
 
 /* Share a playset: pick one by its picture, three fields, the rest under More options (mocks/cp2). */
 .modal.share { width: min(780px, 94vw); }
@@ -1532,3 +1532,9 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .pl-say small { flex: none; color: var(--muted); font-size: 12.5px; }
 
 .review-idea { max-width: 760px; margin-top: 18px; }
+
+/* Your mods: pictures by address, the chosen one framed */
+.author-pics { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 8px; }
+.author-pics > div { width: 132px; cursor: default; }
+.author-pics > div img { display: block; width: 132px; height: 84px; object-fit: cover; object-position: 50% 25%; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+.author-pics > div[class="cover"] img { box-shadow: 0 0 0 2px var(--accent); }

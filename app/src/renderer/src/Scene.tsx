@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import { templateOf, type Profile } from '@shared/profile'
-import { authorSub, characterSub, factionSub, featuredKicker, headliner, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
+import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
 import { catalogNames, normName } from '@shared/authors'
 import { byMaker, ranOf, sharedBy, subjectsOf, topPlaysets, type Subject } from '@shared/setups'
@@ -234,20 +234,19 @@ function PlayHeadline({ mod }: { mod: Mod }) {
 }
 
 /** The start page's featured banner between "Who will you play?" and the tiles' row above (mocks/cn2): it changes every
- * few seconds (not while the mouse is on it); ‹ › and the dots pick one. A mod with a headline stands first and stays
- * until the player turns the page: bigger, with its own title, who can be played and a button that plays it. */
+ * few seconds (not while the mouse is on it); ‹ › and the dots pick one. A mod with a headline stands first, with
+ * its own title, who can be played and a button that plays it, and only its maker's mods turn with it (`bannerMods`). */
 export function FeaturedBanner({ mods }: { mods: Mod[] }) {
   const data = useData()
   const [i, setI] = useState(0)
   const [paused, setPaused] = useState(false)
   const [adding, setAdding] = useState(false) // "Add to playset" is open: the banner stays on its mod
   const n = mods.length
-  const lead = !!headliner(mods)
   useEffect(() => {
-    if (paused || adding || n < 2 || lead) return
+    if (paused || adding || n < 2) return
     const timer = setInterval(() => setI((x) => (x + 1) % n), 8000)
     return () => clearInterval(timer)
-  }, [paused, adding, n, i, lead])
+  }, [paused, adding, n, i])
   const m = mods[i % Math.max(1, n)]
   if (!m) return null
   const head = m.featured?.headline
@@ -259,7 +258,7 @@ export function FeaturedBanner({ mods }: { mods: Mod[] }) {
       <div className="feat-tx">
         <div className="kicker">{head ? t('New campaign') : t('Featured')} · {head ? m.name.replace(/\s*\([^)]*\)$/, '') : featuredKicker(data.catalog, m)}</div>
         <h2 className="fd">{head?.title ?? m.name}</h2>
-        <p className="by">{author && <>{t('by')} <CreatorLink name={author} /></>}</p>
+        <p className="by">{author && <>{t('by')} {m.authors.slice(0, 2).map((x, k) => <span key={x}>{k > 0 && ' & '}<CreatorLink name={x} /></span>)}</>}</p>
         <p className="sum">{m.featured?.text ?? m.summary}</p>
         {head?.also && <div className="head-also">{head.also.map((x) => <div key={x.name}><b>{x.name}</b><small>{x.note}</small></div>)}</div>}
         <div className="feat-actions" onClick={(e) => e.stopPropagation()}>

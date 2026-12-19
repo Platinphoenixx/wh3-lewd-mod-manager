@@ -755,6 +755,27 @@ export function UpdateDialog({ mod, text, onClose }: { mod: Mod; /** What change
 
 const TABS = ['About', 'Packs', 'Needs & conflicts', 'Load order', 'Warnings', 'Game settings', 'Who helped'] as const
 
+/** A mod's pictures by their addresses, seen as they are: the first is the cover. */
+function PictureList({ urls, onChange }: { urls: string[]; onChange(urls: string[]): void }) {
+  const [add, setAdd] = useState('')
+  return (
+    <div className="field">{t('Pictures (the first is the cover)')}
+      <div className="author-pics">
+        {urls.map((u, i) => (
+          <div key={u} className={i ? '' : 'cover'}>
+            <img src={u} referrerPolicy="no-referrer" alt="" />
+            <span className="small">{i > 0 && <a onClick={() => onChange([u, ...urls.filter((x) => x !== u)])}>{t('Make it the cover')}</a>} <a onClick={() => onChange(urls.filter((x) => x !== u))}>{t('Remove')}</a></span>
+          </div>
+        ))}
+      </div>
+      <div className="row">
+        <input value={add} placeholder={t('Address of a picture, https://…')} style={{ width: 360 }} onChange={(e) => setAdd(e.target.value)} />
+        <button disabled={!/^https:\/\/\S{4,}$/.test(add.trim()) || urls.includes(add.trim()) || urls.length >= 12} onClick={() => { onChange([...urls, add.trim()]); setAdd('') }}>{t('Add')}</button>
+      </div>
+    </div>
+  )
+}
+
 /** Editing one of the author's mods (mocks/a3). */
 function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
   const data = useData()
@@ -792,6 +813,15 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
               </label>
               <label className="field">{t('Summary (one to three sentences, shown in lists)')}<textarea value={form.summary} onChange={(e) => upd({ summary: e.target.value })} /></label>
               <label className="field">{t("Description (shown on the mod's page)")}<textarea className="tall" value={form.description} onChange={(e) => upd({ description: e.target.value })} /></label>
+              <PictureList urls={form.images} onChange={(images) => upd({ images })} />
+              {form.headline && (
+                <>
+                  <h3>{t('On the start page')}</h3>
+                  <p className="small muted">{t('The app leads with this mod until {date}. Its title and text there are yours.', { date: mod.featured!.until })}</p>
+                  <label className="field">{t('Title')}<input value={form.headline.title} maxLength={60} onChange={(e) => upd({ headline: { ...form.headline!, title: e.target.value } })} /></label>
+                  <label className="field">{t('Text (one or two sentences)')}<textarea value={form.headline.text} maxLength={240} onChange={(e) => upd({ headline: { ...form.headline!, text: e.target.value } })} /></label>
+                </>
+              )}
             </>
           )}
           {tab === 'Packs' && (
@@ -1118,6 +1148,9 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
   const [avoid, setAvoid] = useState(preset.avoid ?? [])
   const [tips, setTips] = useState((preset.tips ?? []).map((x) => ({ target: x.target, text: x.text })))
   const [text, setText] = useState(preset.description ?? '')
+  // How it presents itself: name, the line on its size card, its points, its picture.
+  const lookOf = (p: Preset) => ({ name: p.name, pitch: p.pitch ?? '', highlights: p.highlights ?? [], picture: p.picture ?? '', asIs: !!p.asIs })
+  const [look, setLook] = useState(() => lookOf(preset))
   const [add, setAdd] = useState('')
   const [rec, setRec] = useState({ kind: 'recommends' as 'recommends' | 'avoid', mod: '', note: '' })
   const [tip, setTip] = useState({ mod: '', text: '' })
@@ -1132,7 +1165,13 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
     ...(same(recommends, preset.recommends ?? []) ? [] : [{ setRecommends: recommends }]),
     ...(same(avoid, preset.avoid ?? []) ? [] : [{ setAvoid: avoid }]),
     ...(same(tips, (preset.tips ?? []).map((x) => ({ target: x.target, text: x.text }))) ? [] : [{ setTips: tips }]),
-    ...(text.trim() === (preset.description ?? '').trim() ? [] : [{ setDescription: text }])
+    ...(text.trim() === (preset.description ?? '').trim() ? [] : [{ setDescription: text }]),
+    ...(() => {
+      const was = lookOf(preset)
+      const now = { ...look, name: look.name.trim(), pitch: look.pitch.trim(), picture: look.picture.trim(), highlights: look.highlights.map((x) => x.trim()).filter(Boolean) }
+      const changed = Object.fromEntries((Object.keys(now) as (keyof typeof now)[]).filter((k) => !same(now[k], was[k])).map((k) => [k, now[k]]))
+      return Object.keys(changed).length ? [{ setLook: changed }] : []
+    })()
   ]
   const move = (i: number, by: number) => {
     const j = i + by
@@ -1141,13 +1180,19 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
     ;[next[i], next[j]] = [next[j], next[i]]
     setEntries(next)
   }
+  // Its makers' own pictures first, then those of the list's other mods.
+  const pictures = useMemo(() => {
+    const ms = preset.entries.flatMap((e) => (e.target && 'mod' in e.target ? data.index.mods.get(e.target.mod) ?? [] : []))
+    const mine = (m: Mod) => Number(!!m.makers?.some((x) => preset.managedBy?.includes(x)))
+    return [...new Set([...ms].sort((a, b) => mine(b) - mine(a)).flatMap((m) => (m.images ?? []).filter((x) => x.kind !== 'loadorder').map((x) => x.url)))]
+  }, [preset, data.index])
   const files = (e: Entry) => (e.target && 'mod' in e.target ? data.index.mods.get(e.target.mod)?.packs ?? [] : [])
   return (
     <div className="content author-view">
       <div className="small"><a onClick={onClose}>{t('← Your mods')}</a></div>
       <div className="author-head"><h2>{preset.name}</h2><span className="muted">{preset.source.author ? `${t('by {author}', { author: preset.source.author })} · ` : ''}{tn(entries.length, '{n} mod', '{n} mods')}{preset.launchTest ? ` · ${t('launch-tested {game}', { game: preset.launchTest.game })}` : ''}</span></div>
       <div className="row subtabs">
-        {([['order', 'Load order'], ['recommends', 'Recommends & avoid'], ['tips', 'Good to know'], ['text', 'Text']] as const).map(([k, l]) => (
+        {([['order', 'Load order'], ['recommends', 'Recommends & avoid'], ['tips', 'Good to know'], ['text', 'Texts & look']] as const).map(([k, l]) => (
           <button key={k} className={tab === k ? 'primary' : ''} onClick={() => setTab(k)}>{t(l)}</button>
         ))}
       </div>
@@ -1206,7 +1251,23 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
               </div>
             </>
           )}
-          {tab === 'text' && <label className="field">{t('What the playset is and how to play it (shown on its page)')}<textarea className="tall" value={text} onChange={(ev) => setText(ev.target.value)} /></label>}
+          {tab === 'text' && (
+            <>
+              <label className="field">{t('Name')}<input value={look.name} maxLength={80} onChange={(ev) => setLook({ ...look, name: ev.target.value })} /></label>
+              <label className="field">{t('One line on its card in Play')}<input value={look.pitch} maxLength={160} placeholder={t('What makes this list special')} onChange={(ev) => setLook({ ...look, pitch: ev.target.value })} /></label>
+              <label className="field">{t('What the playset is and how to play it (shown on its page)')}<textarea className="tall" value={text} onChange={(ev) => setText(ev.target.value)} /></label>
+              <label className="field">{t('Highlights, one per line (up to five)')}<textarea value={look.highlights.join('\n')} onChange={(ev) => setLook({ ...look, highlights: ev.target.value.split('\n').slice(0, 5) })} /></label>
+              <div className="field">{t('Picture on its tile and page')}
+                <div className="author-pics">
+                  {[...new Set([...(look.picture ? [look.picture] : []), ...pictures])].slice(0, 12).map((u) => (
+                    <div key={u} className={u === look.picture ? 'cover' : ''} onClick={() => setLook({ ...look, picture: u === look.picture ? '' : u })}><img src={u} referrerPolicy="no-referrer" alt="" /></div>
+                  ))}
+                </div>
+                <input value={look.picture} placeholder={t('Pick one above or give an address, https://…')} onChange={(ev) => setLook({ ...look, picture: ev.target.value })} />
+              </div>
+              <label className="check"><input type="checkbox" checked={look.asIs} onChange={(ev) => setLook({ ...look, asIs: ev.target.checked })} /> {t('Play it as it is first: nothing is selected in the choices')}</label>
+            </>
+          )}
           <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
         </section>
         <section className="author-box">
@@ -1222,7 +1283,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
               setBusy(false)
               setMsg(r.message)
             }}>{t('Save for everyone')}</button>
-            <button onClick={() => { setEntries(preset.entries); setRecommends(preset.recommends ?? []); setAvoid(preset.avoid ?? []); setTips((preset.tips ?? []).map((x) => ({ target: x.target, text: x.text }))); setText(preset.description ?? '') }}>{t('Discard')}</button>
+            <button onClick={() => { setEntries(preset.entries); setRecommends(preset.recommends ?? []); setAvoid(preset.avoid ?? []); setLook(lookOf(preset)); setTips((preset.tips ?? []).map((x) => ({ target: x.target, text: x.text }))); setText(preset.description ?? '') }}>{t('Discard')}</button>
           </div>
           {msg && <p className="small">{msg}</p>}
         </section>

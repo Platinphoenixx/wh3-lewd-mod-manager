@@ -231,6 +231,8 @@ export interface Preset {
   pitch?: string;
   /** Its author asks to play the list as it is before adding to it: no choice in Play is selected at first. */
   asIs?: boolean;
+  /** The picture its makers chose for it (an https address); a character's tile and page show it first. */
+  picture?: string;
   highlights?: string[];
   /** Mod ids whose images represent this preset (the app shows their covers). */
   coverMods?: string[];
@@ -319,6 +321,8 @@ export interface Headline {
   character: string;
   /** What to pick in the game, one line each ("Pulvis Libinde": "Libinde's Rebels, Dark Elves"). */
   also?: { name: string; note: string }[];
+  /** Mods (ids, its maker's other work) that alone turn with it in the start page's banner while it leads. */
+  with?: string[];
 }
 
 export interface Mod {
@@ -489,7 +493,7 @@ export interface ModImage {
   /** cover = title image, screenshot = in-game, loadorder = mod-manager screenshot, other = diagrams etc. */
   kind: "cover" | "screenshot" | "loadorder" | "other";
   caption?: string;           // English
-  source: "loverslab" | "steam" | "discord" | "wiki" | "nexus";
+  source: "loverslab" | "steam" | "discord" | "wiki" | "nexus" | "author";
 }
 
 export interface SteamItem {

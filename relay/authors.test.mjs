@@ -149,6 +149,21 @@ assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ set
 assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ own: { mod: 'll-3', remove: true } }] })).status, 400)
 r = await call('/author/playset', { key, preset: 'theirs', ops: [{ own: { mod: 'll-1', packs: ['a2.pack'] } }, { note: { mod: 'll-1', text: 'Default MCT options.' } }] })
 assert.equal(r.ok, true)
+// How a playset presents itself, in one they manage only.
+r = await call('/author/playset', { key, preset: 'mine', ops: [{ setLook: { name: 'Pulvis ', pitch: 'Four stories at once', highlights: ['One', ' ', 'Two'], picture: 'https://img.test/p.jpg', asIs: true, evil: 1 } }] })
+assert.equal(r.ok, true)
+ps = JSON.parse(/```json\s*(\{[\s\S]*?\})\s*```/.exec(gh.issues.at(-1).body)[1])
+assert.deepEqual(ps.ops, [{ setLook: { name: 'Pulvis', pitch: 'Four stories at once', highlights: ['One', 'Two'], picture: 'https://img.test/p.jpg', asIs: true } }])
+for (const l of [{ name: '' }, { picture: 'http://x.test/a.png' }, { highlights: Array(6).fill('x') }, {}]) assert.equal((await call('/author/playset', { key, preset: 'mine', ops: [{ setLook: l }] })).status, 400)
+assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ setLook: { name: 'Mine now' } }] })).status, 400)
+// A mod's pictures; its title and text on the start page only while the page leads with it.
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'images', value: ['https://img.test/1.png', 'https://img.test/2.png'] } }] })).ok, true)
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'images', value: ['javascript:x'] } }] })).status, 400)
+const head = { set: { field: 'headline', value: { title: "Libinde's Rebels", text: 'A Dreadlord and two elven kindreds.' } } }
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [head] })).status, 400)
+catalog.mods[0].featured = { why: 'pick', since: '2026-12-19', until: '2027-01-20', headline: { title: 'x', character: 'y' } }
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [head] })).ok, true)
+delete catalog.mods[0].featured
 assert.equal((await call('/author/playset', { key, preset: 'nope', ops: [{ note: { mod: 'll-1', text: 'x' } }] })).status, 400)
 assert.equal((await call('/author/playset', { key, preset: 'mine', ops: [{ setAvoid: [{ target: { mod: 'll-3' } }] }] })).status, 400) // needs a reason
 r = await call('/author/edit', { key, mod: 'll-1', ops: [{ currentPacks: true }] })

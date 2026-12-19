@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T23:27:15+00:00",
+  "generatedAt": "2026-12-19T23:33:46+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -15959,7 +15959,7 @@
           },
           "note": "Dust's Corrupted Heroes contains the Citadel of Dusk since 2026-12-19; with both the game stops with a database error. Its maker: switch the standalone version off.",
           "source": {
-            "type": "discord",
+            "type": "author",
             "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
           }
         },
@@ -16004,17 +16004,6 @@
       "confirmed": "2026-11-15",
       "makers": [
         "mrdustv"
-      ],
-      "questions": [
-        {
-          "id": "q-6f267c552f",
-          "kind": "compatible",
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Do Citadel of Dusk Standalone (Dust) and Dust's Corrupted Heroes (DCH) work together?",
-          "why": "Players said so on Discord."
-        }
       ],
       "added": "2026-11-02"
     },
@@ -23828,7 +23817,7 @@
           },
           "note": "Both change how the High Elf court works (Court Unity and who can confederate); its author names mods like this as the ones that do not go with DCH.",
           "source": {
-            "type": "discord",
+            "type": "author",
             "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
           }
         },
@@ -23991,6 +23980,13 @@
               "name": "Anziana",
               "note": "Deadwood Sentinels"
             }
+          ],
+          "with": [
+            "dc-dust-pulvis-atb-azr-compat",
+            "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+            "dc-tdw-corrupted-buildings-merged",
+            "steam-3832569070",
+            "dc-imrik-dragon-taming-mrdustv"
           ]
         }
       }
@@ -46365,7 +46361,7 @@
     },
     {
       "id": "dc-dust-pulvis-atb-azr-compat",
-      "name": "Play as Pulvis: Corruption Campaigns (compatibility pack)",
+      "name": "Play as Pulvis: Corruption Campaigns",
       "authors": [
         "MrDustV"
       ],
@@ -46720,6 +46716,14 @@
         "lastChecked": "2026-12-20",
         "confidence": "high"
       },
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/15817605857248498131/6FE634A4EA00A6DE59A7277928AA86649F5617A8/",
+          "kind": "cover",
+          "caption": "Dust's Corrupted Heroes, the mod this pack belongs to (Workshop preview)",
+          "source": "steam"
+        }
+      ],
       "updated": "2026-12-19",
       "changesData": true,
       "confirmed": "2026-12-19",
@@ -61042,7 +61046,7 @@
           },
           "note": "The Zealots are built in: unsubscribe the separate Zealots of Slaanesh.",
           "source": {
-            "type": "discord",
+            "type": "author",
             "url": "https://discord.com/channels/965342581745668136/1259903817751990303"
           }
         }
@@ -61111,17 +61115,6 @@
       "confirmed": "2026-12-20",
       "makers": [
         "mrdustv"
-      ],
-      "questions": [
-        {
-          "id": "q-4a28745f30",
-          "kind": "compatible",
-          "target": {
-            "mod": "steam-2858576975"
-          },
-          "text": "Do TDW corrupted buildings and Zealots of Slaanesh – Unit Mod work together?",
-          "why": "Players said so on Discord."
-        }
       ],
       "added": "2026-10-31"
     },
@@ -105710,6 +105703,7 @@
       "images": [
         "https://images.steamusercontent.com/ugc/14838495239697990087/CA21B52E8AF2231534B1E00C8D6CB6A18CC06DE3/",
         "https://images.steamusercontent.com/ugc/11379428469821042928/E7B5C1A6C10A399DE376C21C9D8B080D04461F8F/",
+        "https://images.steamusercontent.com/ugc/15817605857248498131/6FE634A4EA00A6DE59A7277928AA86649F5617A8/",
         "https://images.steamusercontent.com/ugc/15111376570512367148/ECC0A240FC44D319ED5C2226FEED839C2DB9361E/",
         "https://images.steamusercontent.com/ugc/15817605857248498131/6FE634A4EA00A6DE59A7277928AA86649F5617A8/",
         "https://images.steamusercontent.com/ugc/17225873339787916335/E41B84E987453319B09A4398C363834773F9A708/",

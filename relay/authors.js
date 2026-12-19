@@ -181,6 +181,9 @@ export function checkOp(op, ownMods) {
       knownIssues: () => strings(value, 40, 600),
       installNotes: () => strings(value, 30, 600),
       gameSettings: () => Array.isArray(value) && value.length <= 3 && value.every((g) => g?.key in SETTINGS && Number.isInteger(g.min) && g.min >= 0 && g.min <= SETTINGS[g.key] && typeof g.reason === 'string' && g.reason.length <= 300),
+      images: () => Array.isArray(value) && value.length <= 12 && value.every((u) => link(u)),
+      // Only for a mod the start page leads with (Mod.featured.headline; checked in `edit`): its title and text there.
+      headline: () => typeof value?.title === 'string' && value.title.trim().length >= 3 && value.title.length <= 60 && typeof value.text === 'string' && value.text.trim().length >= 10 && value.text.length <= 240,
       support: () => Array.isArray(value) && value.length <= 8 && value.every((s) => typeof s?.platform === 'string' && s.platform.length <= 40 && link(s.url)),
       credits: () => Array.isArray(value) && value.length <= 12 && value.every((p) => typeof p?.name === 'string' && p.name.trim() && p.name.length <= NAME_MAX && typeof p.role === 'string' && p.role.trim() && p.role.length <= 40 && (p.url === undefined || link(p.url))),
       packs: () => Array.isArray(value) && value.length >= 1 && value.length <= 60 && value.every((p) => typeof p?.file === 'string' && /^[^\\/:*?"<>|]{1,200}\.pack$/i.test(p.file)
@@ -193,6 +196,7 @@ export function checkOp(op, ownMods) {
       : field === 'knownIssues' || field === 'installNotes' ? value.map((s) => clean(s, 600))
       : field === 'gameSettings' ? value.map((g) => ({ key: g.key, min: g.min, reason: clean(g.reason, 300) }))
       : field === 'credits' ? value.map((p) => ({ name: clean(p.name, NAME_MAX), role: clean(p.role, 40), ...(p.url ? { url: link(p.url) } : {}) }))
+      : field === 'headline' ? { title: clean(value.title, 60), text: clean(value.text, 240) }
       : field === 'support' ? value.map((s) => ({ platform: clean(s.platform, 40), url: link(s.url) }))
       : value
     // The warnings the author saw: ones the catalog adds later (players' reports) are kept next to theirs.
@@ -250,6 +254,7 @@ export async function edit(request, env, github) {
   if (!Array.isArray(b.ops) || !b.ops.length || b.ops.length > 30) throw new AuthorError('Nothing to change.')
   const ops = b.ops.map((o) => checkOp(o, own))
   for (const o of ops) {
+    if (o.set?.field === 'headline' && !mod.featured?.headline) throw new AuthorError('The start page does not lead with this mod.')
     if (o.answer && !(mod.questions ?? []).some((q) => q.id === o.answer.question)) throw new AuthorError('This question is not asked (any more).')
   }
   const why = clean(b.note, 600)
@@ -307,6 +312,24 @@ export function checkPlaysetOp(op, full, ownIds) {
     needFull()
     return { setDescription: clean(op.setDescription, 6000) }
   }
+  if (op.setLook) {
+    // How the playset presents itself: its name, the line on its size card, its points, its picture, and "play it as it is first".
+    needFull()
+    const l = op.setLook, out = {}
+    if (l.name !== undefined) { out.name = clean(l.name, 80); if (out.name.length < 3) throw new AuthorError('The playset needs a name.') }
+    if (l.pitch !== undefined) out.pitch = clean(l.pitch, 160)
+    if (l.highlights !== undefined) {
+      if (!Array.isArray(l.highlights) || l.highlights.length > 5) throw new AuthorError('At most five points.')
+      out.highlights = l.highlights.map((x) => clean(x, 160)).filter(Boolean)
+    }
+    if (l.picture !== undefined) {
+      if (l.picture !== '' && !link(l.picture)) throw new AuthorError('The picture needs an address that starts with https://.')
+      out.picture = l.picture
+    }
+    if (l.asIs !== undefined) out.asIs = l.asIs === true
+    if (!Object.keys(out).length) throw new AuthorError('Nothing to change.')
+    return { setLook: out }
+  }
   if (op.own) {
     const mod = op.own.mod
     if (typeof mod !== 'string' || (!full && !ownIds.has(mod))) throw new AuthorError('This is not one of your mods.')
@@ -334,7 +357,7 @@ export async function playset(request, env, github) {
   const ops = b.ops.map((o) => checkPlaysetOp(o, full, ownIds))
   const why = clean(b.note, 600)
   const say = (o) => o.setEntries ? `a new list of ${o.setEntries.length} entries` : o.setRecommends ? `${o.setRecommends.length} recommended mods` : o.setAvoid ? `${o.setAvoid.length} mods to leave out`
-    : o.setTips ? `${o.setTips.length} notes` : o.setDescription !== undefined ? 'a new description' : o.own ? (o.own.remove ? `takes out ${o.own.mod}` : `${o.own.mod}: ${o.own.packs.join(', ')}`) : o.note ? `a note on ${o.note.mod}` : ''
+    : o.setTips ? `${o.setTips.length} notes` : o.setDescription !== undefined ? 'a new description' : o.setLook ? `how it presents itself: ${Object.keys(o.setLook).join(', ')}` : o.own ? (o.own.remove ? `takes out ${o.own.mod}` : `${o.own.mod}: ${o.own.packs.join(', ')}`) : o.note ? `a note on ${o.note.mod}` : ''
   const body = [
     `**${author.names[0]}** changes the playset **${clean(preset.name, 200)}** (\`${preset.id}\`)${full ? ' they manage' : ' (their own entries)'}:`, '',
     ...ops.map((o) => `- ${clean(say(o), 300)}`), ...(why ? ['', `Why: ${why}`] : []), '',

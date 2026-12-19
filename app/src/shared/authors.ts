@@ -80,6 +80,10 @@ export interface ModForm {
   credits: { name: string; role: string; url?: string }[]
   relations: { kind: string; target: ModTarget; note?: string }[]
   loadOrder: { side: 'above' | 'below'; target: ModTarget }[]
+  /** Addresses of its pictures, the first is the cover. */
+  images: string[]
+  /** Its title and text on the start page, while the page leads with it. */
+  headline?: { title: string; text: string }
 }
 
 export function formOf(mod: Mod): ModForm {
@@ -96,7 +100,9 @@ export function formOf(mod: Mod): ModForm {
     loadOrder: [
       ...(mod.loadOrder?.above ?? []).map((t) => ({ side: 'above' as const, target: t })),
       ...(mod.loadOrder?.below ?? []).map((t) => ({ side: 'below' as const, target: t }))
-    ]
+    ],
+    images: (mod.images ?? []).map((i) => i.url),
+    ...(mod.featured?.headline ? { headline: { title: mod.featured.headline.title, text: mod.featured.text ?? mod.summary } } : {})
   }
 }
 
@@ -115,6 +121,8 @@ export function opsFromForm(mod: Mod, form: ModForm): AuthorOp[] {
   const lines = (l: string[]) => l.map((x) => x.trim()).filter(Boolean)
   if (!same(lines(form.knownIssues), was.knownIssues)) set('knownIssues', lines(form.knownIssues), was.knownIssues)
   if (!same(lines(form.installNotes), was.installNotes)) set('installNotes', lines(form.installNotes), was.installNotes)
+  if (!same(lines(form.images), was.images)) set('images', lines(form.images))
+  if (form.headline && !same({ title: form.headline.title.trim(), text: form.headline.text.trim() }, was.headline)) set('headline', { title: form.headline.title.trim(), text: form.headline.text.trim() })
   const packs = form.packs.filter((p) => p.file.trim()).map((p) => ({ ...p, file: p.file.trim() }))
   if (!same(packs, was.packs)) set('packs', packs)
   if (!same(form.gameSettings, was.gameSettings)) set('gameSettings', form.gameSettings)

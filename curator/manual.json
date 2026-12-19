@@ -1127,7 +1127,7 @@
           },
           "note": "Both change how the High Elf court works (Court Unity and who can confederate); its author names mods like this as the ones that do not go with DCH.",
           "source": {
-            "type": "discord",
+            "type": "author",
             "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
           }
         }
@@ -1444,6 +1444,13 @@
             "name": "Anziana",
             "note": "Deadwood Sentinels"
           }
+        ],
+        "with": [
+          "dc-dust-pulvis-atb-azr-compat",
+          "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+          "dc-tdw-corrupted-buildings-merged",
+          "steam-3832569070",
+          "dc-imrik-dragon-taming-mrdustv"
         ]
       }
     }

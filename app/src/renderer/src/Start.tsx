@@ -7,7 +7,7 @@ import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
 import { useDbStop, useLastStart } from './dbstopStore'
-import { featured, headliner } from '@shared/feed'
+import { bannerMods, headliner } from '@shared/feed'
 import { CommunityPlaysets, FeaturedBanner } from './Scene'
 import { bigImages, playsetMods } from './ModCover'
 import { ImportDialog } from './ImportDialog'
@@ -116,6 +116,9 @@ export function Pic({ urls, className, letter, first }: { urls: string[]; classN
 /** The pictures that stand for a subject, the hand-picked one first (`chosen`: show that one, see Pic's `first`). */
 export function subjectPictures(data: ReturnType<typeof useData>, s: Subject): string[] & { chosen?: boolean } {
   const urls = bigImages(s.coverMods.map((id) => data.index.mods.get(id)))
+  // The picture a list's makers chose for it comes before everything else.
+  const theirs = s.presets.find((p) => p.picture && p.origin !== 'community')?.picture
+  if (theirs) return Object.assign([theirs, ...urls.filter((u) => u !== theirs)], { chosen: true })
   const pick = PORTRAITS[s.name]
   const inLists = () => bigImages([...new Set(s.presets.flatMap((p) => [...p.entries, ...(p.recommends ?? [])].map((e) => (e.target && 'mod' in e.target ? e.target.mod : ''))))]
     .map((id) => data.index.mods.get(id)))
@@ -154,7 +157,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const used = readStored<Record<string, string>>('profileUsed', {})
   const mine = useMemo(() => sortProfiles(profiles, 'used', used, []), [profiles])
   // Featured mods of the scene (mocks/cn2), shown between Continue and "Who will you play?".
-  const feat = useMemo(() => featured(data.catalog, new Date().toISOString().slice(0, 10), 5), [data.catalog])
+  const feat = useMemo(() => bannerMods(data.catalog, new Date().toISOString().slice(0, 10)), [data.catalog])
   const lead = headliner(feat)?.featured?.headline
   const lastId = localStorage.getItem('lastProfile')
   const last = mine.find((p) => p.id === lastId) ?? mine[0]
@@ -190,8 +193,10 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const sub = (s: Subject) => s.kind === 'character' ? tn(s.presets.length, '{n} playset', '{n} playsets')
     : t('as {who}', { who: s.characters.slice(0, 3).join(', ') + (s.characters.length > 3 ? ' …' : '') })
   const tile = (s: Subject, small?: string) => (
-    <div key={s.key} className="who" onClick={() => onSelect(s.key)}>
-      {picOf(s, s.name.slice(0, 1))}
+    <div key={s.key} className={`who${s.name === lead?.character ? ' fresh' : ''}`} onClick={() => onSelect(s.key)}>
+      {s.name === lead?.character
+        ? <div className="fresh-box">{picOf(s, s.name.slice(0, 1))}<span className="fresh-in"><em>{t('New')}</em></span></div>
+        : picOf(s, s.name.slice(0, 1))}
       <b>{s.name}</b>
       <small>{small ?? sub(s)}</small>
     </div>
@@ -220,10 +225,10 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
     )
   }
   return (
-    <div className={`start${lead && !q ? ' headlined' : ''}`}>
+    <div className="start">
       <div className="start-main">
         {!q && (
-          <div className={`top-row${feat.length ? '' : ' one'}${lead ? ' headlined' : ''}`}>
+          <div className={`top-row${feat.length ? '' : ' one'}`}>
             {feat.length > 0 && <FeaturedBanner mods={feat} />}
             <CommunityPlaysets subjects={subjects} onShare={() => setSharing(true)} />
           </div>

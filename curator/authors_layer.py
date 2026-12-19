@@ -16,7 +16,7 @@ import re
 import unicodedata
 from datetime import date
 
-FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "credits", "packs"}
+FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "credits", "packs", "images", "headline"}
 MAX_QUESTIONS = 5          # per mod at a time
 MAX_COMPAT = 2             # compatibility questions per mod: only where something points at it
 COUSE_LISTS = 3            # shared setups that use two "incompatible" mods together before the author is asked
@@ -158,6 +158,18 @@ def apply_playset_op(p: dict, op: dict, mods: dict, author: str, src: dict, repo
             report.append(f"author edit #{issue}: {author} does not manage {p['id']}")
             return False
         p["description"] = op["setDescription"]
+        return True
+    if "setLook" in op:
+        if not full:
+            report.append(f"author edit #{issue}: {author} does not manage {p['id']}")
+            return False
+        for k, v in op["setLook"].items():
+            if k not in ("name", "pitch", "highlights", "picture", "asIs") or (k == "name" and not v):
+                continue
+            if v:
+                p[k] = v
+            else:
+                p.pop(k, None)
         return True
     if "own" in op:
         o = op["own"]
@@ -338,6 +350,13 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                 if field not in FIELDS or (m["id"], field) in locked:
                     report.append(f"author edit #{e.get('issue')}: {m['id']}.{field} is locked" if field in FIELDS else f"unknown field {field}")
                     continue
+                if field == "headline":
+                    # The start page's lead, while it stands (manual.json `featured`): its maker's title and text. What is
+                    # featured is known only after this step (scene.py), which takes them from here.
+                    m["_headline"] = value
+                    continue
+                if field == "images":
+                    value = [{"url": u, "kind": "screenshot" if i else "cover", "source": "author"} for i, u in enumerate(value)]
                 if field == "packs":
                     old = {p["file"].lower(): p for p in m.get("packs", [])}
                     base = next(iter(m.get("packs", [])), {"from": "download"})

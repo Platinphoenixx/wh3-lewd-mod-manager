@@ -29,10 +29,10 @@ community contributions. App UI and catalog texts are English.
     the start page and only the search finds it. Every tile shows a picture no other tile shows (same folder and file name
     count; hand-picked ones first), and the story mod a Lewd Story theme is built on gives its pictures to that theme before
     the characters it can also be played as (Khalida's Corruption is not Azazel's picture).
-    Something big leads the page: a pick of manual.json `featured` with a `headline` (title, `character`, who else can be played; `Headline` in
-    `catalog/schema.ts`, `headliner` in feed.ts, tested; mocks/pu1) stands first in the featured banner, twice as wide as the players' playsets and
-    without turning by itself, with *Play as …* to the character's page; that character's tile comes first in its row and says *New campaign*, and
-    the tiles give the height back (`.headlined`). The first one: Libinde's Rebels (Dust's Corrupted Heroes, Pulvis), until 2027-01-20.
+    Something big leads the page: a pick of manual.json `featured` with a `headline` (title, `character`, who else can be played, `with`: the mods
+    that alone turn with it in the banner; `Headline` in `catalog/schema.ts`, `headliner`/`bannerMods` in feed.ts, tested; mocks/pu1) stands first in
+    the featured banner with *Play as …* to the character's page, and that character's tile comes first in its row with a burning frame, a
+    sweeping light and a *New* ribbon (`.who.fresh`; still with reduced motion). The first one: Libinde's Rebels (Dust's Corrupted Heroes, Pulvis) with MrDustV's mods, until 2027-01-20.
     On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: one tile that opens
     Community → Full Playsets, showing the best of three characters, `topPlaysets` tested; *Share yours*).
     The search narrows the tiles and finds mods to play with; on the right the player's playsets. A character's page: portrait, sizes with
@@ -408,7 +408,9 @@ community contributions. App UI and catalog texts are English.
     `color` their choice or one of eight picked by their id, `images` their choice or the first picture of each of their mods.
     Playsets (mocks a4/a5; relay `/author/playset`, `apply_playset_op` in authors_layer.py): in one they manage (`Preset.managedBy`)
     an author changes everything – the load order (move, take out, add, which file), recommends, leave out (with a reason), Good to
-    know, the text (`PlaysetEditor`); in anyone else's only the entries of their own mods – their files, take them out, a note
+    know, and under *Texts & look* its name, the line on its size card, highlights, picture, text and whether it is played as it is first
+    (`setLook`, `PlaysetEditor`); of a mod also its pictures and, while the start page leads with it, its title and text there (`images`,
+    `headline`); in anyone else's only the entries of their own mods – their files, take them out, a note
     (`OwnEntries`) – and "Use its current files everywhere" (`currentPacks`) swaps files a mod no longer has in every playset.
     The build keeps what changed (`Preset.authorChanges`: date, who, a few words, the entries before; the last 5). A profile older
     than a change plays the list as it was until its player decides (`presetForProfile`, tested): the editor shows "Updated by its

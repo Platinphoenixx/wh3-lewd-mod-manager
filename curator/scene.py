@@ -169,6 +169,11 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
             since = str(f.get("since") or (seen.get(f["mod"]) or {}).get("added") or "2026-01-01")
             mods[f["mod"]]["featured"] = {"why": "pick", "since": since, "until": until, **({"text": f["text"]} if f.get("text") else {}),
                                          **({"headline": f["headline"]} if f.get("headline") else {})}
+    # The title and text its maker wrote for the mod the start page leads with (authors_layer.py).
+    for m in mods.values():
+        theirs = m.pop("_headline", None)
+        if theirs and (m.get("featured") or {}).get("headline"):
+            m["featured"] = {**m["featured"], "text": theirs["text"], "headline": {**m["featured"]["headline"], "title": theirs["title"]}}
     return listed
 
 
