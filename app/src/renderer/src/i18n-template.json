@@ -735,6 +735,9 @@
   "{n} pictures name a folder on somebody’s PC": [
    "Versions.tsx"
   ],
+  "{n} play it": [
+   "PlayerPlaysets.tsx"
+  ],
   "{n} player": [
    "Scene.tsx"
   ],
@@ -744,8 +747,14 @@
   "{n} player had it running 1 h+ without a crash": [
    "Stats.tsx"
   ],
+  "{n} player ran it 1 h+ without a crash": [
+   "shared/showcase.ts"
+  ],
   "{n} player said it does not work": [
    "Recipes.tsx"
+  ],
+  "{n} player says it works": [
+   "shared/showcase.ts"
   ],
   "{n} player thinks it is wrong.": [
    "Author.tsx"
@@ -763,8 +772,10 @@
    "shared/community.ts"
   ],
   "{n} player: 1 h+ without a crash": [
-   "CommunityView.tsx",
    "PlayView.tsx"
+  ],
+  "{n} player: it didn't work": [
+   "shared/showcase.ts"
   ],
   "{n} players": [
    "Scene.tsx"
@@ -775,8 +786,14 @@
   "{n} players had it running 1 h+ without a crash": [
    "Stats.tsx"
   ],
+  "{n} players ran it 1 h+ without a crash": [
+   "shared/showcase.ts"
+  ],
   "{n} players said it does not work": [
    "Recipes.tsx"
+  ],
+  "{n} players say it works": [
+   "shared/showcase.ts"
   ],
   "{n} players think it is wrong.": [
    "Author.tsx"
@@ -794,19 +811,36 @@
    "shared/community.ts"
   ],
   "{n} players: 1 h+ without a crash": [
-   "CommunityView.tsx",
    "PlayView.tsx"
   ],
   "{n} players: 1 h+ without a crash (game {v})": [
    "PlayView.tsx"
   ],
+  "{n} players: it didn't work": [
+   "shared/showcase.ts"
+  ],
+  "{n} plays it": [
+   "PlayerPlaysets.tsx"
+  ],
   "{n} playset": [
    "PlayView.tsx",
    "Start.tsx"
   ],
+  "{n} playset from a player": [
+   "PlayerPlaysets.tsx"
+  ],
+  "{n} playset, put together and shared by a player.": [
+   "PlayerPlaysets.tsx"
+  ],
   "{n} playsets": [
    "PlayView.tsx",
    "Start.tsx"
+  ],
+  "{n} playsets from players": [
+   "PlayerPlaysets.tsx"
+  ],
+  "{n} playsets, put together and shared by players.": [
+   "PlayerPlaysets.tsx"
   ],
   "{n} ready-made playset": [
    "PlayWith.tsx"
@@ -975,6 +1009,12 @@
   "{name} overrides {n} of its files": [
    "OwnMods.tsx"
   ],
+  "{name}, {n} mod": [
+   "shared/showcase.ts"
+  ],
+  "{name}, {n} mods": [
+   "shared/showcase.ts"
+  ],
   "{name}, Exalted": [
    "Author.tsx"
   ],
@@ -1017,6 +1057,9 @@
   ],
   "{up} of {n} players said it works": [
    "Recipes.tsx"
+  ],
+  "{up} of {n} say it works": [
+   "shared/showcase.ts"
   ],
   "{who} without it": [
    "PlayWith.tsx"
@@ -1163,6 +1206,9 @@
   ],
   "a player": [
    "Hints.tsx"
+  ],
+  "A player": [
+   "PlayerPlaysets.tsx"
   ],
   "A playset for a character": [
    "ShareDialog.tsx"
@@ -1331,6 +1377,12 @@
   "added": [
    "Friends.tsx"
   ],
+  "Added {n} mod": [
+   "PlayerPlaysets.tsx"
+  ],
+  "Added {n} mods": [
+   "PlayerPlaysets.tsx"
+  ],
   "Added as the same person: {names}. Take a name off (×) if it is someone else.": [
    "Author.tsx"
   ],
@@ -1361,6 +1413,7 @@
   "All": [
    "CommunityView.tsx",
    "Modding.tsx",
+   "PlayerPlaysets.tsx",
    "Scene.tsx",
    "Translate.tsx"
   ],
@@ -1376,6 +1429,9 @@
   ],
   "All changes": [
    "App.tsx"
+  ],
+  "All characters": [
+   "PlayerPlaysets.tsx"
   ],
   "All colours": [
    "EventEditor.tsx"
@@ -1711,6 +1767,9 @@
   "Built a playset that works? Share it in a minute, no account needed.": [
    "Scene.tsx"
   ],
+  "Built by players": [
+   "PlayerPlaysets.tsx"
+  ],
   "Built from the mod page": [
    "shared/setups.ts"
   ],
@@ -1783,6 +1842,7 @@
    "EventEditor.tsx",
    "FlagDialog.tsx",
    "Hints.tsx",
+   "PlayerPlaysets.tsx",
    "Repair.tsx",
    "ReviewView.tsx",
    "ShareDialog.tsx",
@@ -1990,6 +2050,7 @@
    "Friends.tsx",
    "ModDetail.tsx",
    "Notices.tsx",
+   "PlayerPlaysets.tsx",
    "ShareDialog.tsx",
    "TitleBar.tsx"
   ],
@@ -2476,6 +2537,7 @@
   ],
   "e.g. your Discord or LoversLab name": [
    "CommunityView.tsx",
+   "PlayerPlaysets.tsx",
    "ShareDialog.tsx",
    "Translate.tsx"
   ],
@@ -2904,6 +2966,9 @@
   "from the mod’s tables": [
    "Modding.tsx"
   ],
+  "From the mods’ makers": [
+   "PlayerPlaysets.tsx"
+  ],
   "from the Steam Workshop": [
    "PlayView.tsx"
   ],
@@ -3234,6 +3299,9 @@
   ],
   "How should your {army} army look?": [
    "shared/setups.ts"
+  ],
+  "how they play their own mods": [
+   "PlayerPlaysets.tsx"
   ],
   "How to make one: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → Repository access: only {repo} → Permissions: Issues “Read and write”.": [
    "SettingsView.tsx"
@@ -3819,9 +3887,6 @@
   "Links (LoversLab, Steam, Discord message, …), separated by spaces": [
    "ContributeDialog.tsx"
   ],
-  "Lists players shared that worked for them; the makers’ own first, then by votes, players and how far they were played.": [
-   "CommunityView.tsx"
-  ],
   "Lists you played for an hour or more without a crash: the catalog mods in them and the game version": [
    "Stats.tsx"
   ],
@@ -4081,6 +4146,9 @@
   "Missions": [
    "Versions.tsx"
   ],
+  "mod author": [
+   "PlayerPlaysets.tsx"
+  ],
   "Mod author": [
    "Author.tsx",
    "SettingsView.tsx"
@@ -4151,6 +4219,9 @@
   ],
   "More by {name}:": [
    "Creators.tsx"
+  ],
+  "More characters": [
+   "PlayerPlaysets.tsx"
   ],
   "More lewd mods": [
    "ProfileEditor.tsx"
@@ -4589,6 +4660,7 @@
   ],
   "No shared setups yet.": [
    "PlayView.tsx",
+   "PlayerPlaysets.tsx",
    "Scene.tsx"
   ],
   "No start": [
@@ -4656,7 +4728,8 @@
    "Friends.tsx"
   ],
   "Nobody has rated it yet": [
-   "Recipes.tsx"
+   "Recipes.tsx",
+   "shared/showcase.ts"
   ],
   "Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.": [
    "CommunityView.tsx",
@@ -4798,7 +4871,8 @@
    "PlayView.tsx"
   ],
   "not reviewed yet": [
-   "CommunityView.tsx"
+   "CommunityView.tsx",
+   "PlayerPlaysets.tsx"
   ],
   "Not reviewed yet": [
    "PlayView.tsx"
@@ -5029,6 +5103,9 @@
   "One of these is probably too old": [
    "UnitsDialog.tsx"
   ],
+  "one playset each so far": [
+   "PlayerPlaysets.tsx"
+  ],
   "One window works through the list with your LoversLab account. Off: one window per mod, you click the download.": [
    "SettingsView.tsx"
   ],
@@ -5198,7 +5275,8 @@
   ],
   "Other": [
    "App.tsx",
-   "ReportDialog.tsx"
+   "ReportDialog.tsx",
+   "shared/showcase.ts"
   ],
   "Other (write a reason)": [
    "ReviewView.tsx"
@@ -5238,6 +5316,12 @@
   ],
   "other version": [
    "ProfilesView.tsx"
+  ],
+  "Others said {works} times that it works.": [
+   "PlayerPlaysets.tsx"
+  ],
+  "Others took them over {uses} times and said {works} times that it works.": [
+   "PlayerPlaysets.tsx"
   ],
   "outdated": [
    "ProfileEditor.tsx",
@@ -5463,14 +5547,11 @@
    "Author.tsx",
    "PlayView.tsx"
   ],
-  "Played to the end": [
-   "CommunityView.tsx"
+  "played to the end": [
+   "shared/showcase.ts"
   ],
-  "Played to turn {n}": [
-   "CommunityView.tsx"
-  ],
-  "Played: {far}": [
-   "CommunityView.tsx"
+  "played to turn {n}": [
+   "shared/showcase.ts"
   ],
   "Player numbers hidden – you don’t share statistics": [
    "Stats.tsx"
@@ -5493,11 +5574,17 @@
   "Players recommend it": [
    "shared/feed.ts"
   ],
+  "Players see “{name}” as shared by “A player”. Do you want your name there?": [
+   "App.tsx"
+  ],
   "Players see it already, as not checked. A game setting hint becomes a check before Play once accepted. Reject hides it.": [
    "ReviewView.tsx"
   ],
   "Players see it already. Reject hides it.": [
    "ReviewView.tsx"
+  ],
+  "Players see it with: {names}": [
+   "PlayerPlaysets.tsx"
   ],
   "Players see your answer instead of the flag count.": [
    "ReviewView.tsx"
@@ -5523,9 +5610,6 @@
   "Playsets": [
    "App.tsx",
    "ProfilesView.tsx"
-  ],
-  "Playsets from the community": [
-   "CommunityView.tsx"
   ],
   "Playsets managed by you": [
    "Author.tsx"
@@ -5941,7 +6025,8 @@
   "Save": [
    "Author.tsx",
    "CommunityView.tsx",
-   "Hints.tsx"
+   "Hints.tsx",
+   "PlayerPlaysets.tsx"
   ],
   "Save and check": [
    "SettingsView.tsx"
@@ -5990,7 +6075,8 @@
   ],
   "Saving…": [
    "CommunityView.tsx",
-   "EventEditor.tsx"
+   "EventEditor.tsx",
+   "PlayerPlaysets.tsx"
   ],
   "Scanning…": [
    "InstallView.tsx"
@@ -6026,6 +6112,9 @@
   "Search the Steam Workshop for “{query}”": [
    "AddMods.tsx",
    "ProfileEditor.tsx"
+  ],
+  "See all {n}": [
+   "PlayerPlaysets.tsx"
   ],
   "See it": [
    "Author.tsx"
@@ -6176,9 +6265,6 @@
   "Share one from a playset of yours": [
    "CommunityView.tsx"
   ],
-  "Share one of yours from its playset": [
-   "CommunityView.tsx"
-  ],
   "Share the fix": [
    "RecipeMaker.tsx"
   ],
@@ -6197,6 +6283,9 @@
   "Share this setup": [
    "ShareDialog.tsx"
   ],
+  "Share your playset": [
+   "PlayerPlaysets.tsx"
+  ],
   "Share your setup": [
    "PlayView.tsx"
   ],
@@ -6209,6 +6298,15 @@
   ],
   "Shared {date}": [
    "CommunityView.tsx"
+  ],
+  "shared {n} days ago": [
+   "shared/showcase.ts"
+  ],
+  "shared {n} months ago": [
+   "shared/showcase.ts"
+  ],
+  "shared {n} weeks ago": [
+   "shared/showcase.ts"
   ],
   "Shared before the last big game update ({update}). It may not start.": [
    "PlayView.tsx"
@@ -6241,6 +6339,12 @@
   ],
   "Shared setups": [
    "Stats.tsx"
+  ],
+  "shared today": [
+   "shared/showcase.ts"
+  ],
+  "shared yesterday": [
+   "shared/showcase.ts"
   ],
   "Shares no files with the other mods of this profile, so its position does not matter.": [
    "shared/own.ts"
@@ -6803,6 +6907,9 @@
   "Thank you – it changes scripts or the user interface, so a maintainer looks at it first.": [
    "Recipes.tsx"
   ],
+  "Thank you! Players see your name within a day.": [
+   "PlayerPlaysets.tsx"
+  ],
   "Thank you! Your report was sent. What becomes of it is shown under Community → Your contributions.": [
    "BugDialog.tsx"
   ],
@@ -7076,6 +7183,9 @@
   ],
   "The setups": [
    "PlayWith.tsx"
+  ],
+  "The template as it is": [
+   "PlayerPlaysets.tsx"
   ],
   "The template keeps this order": [
    "ProfileEditor.tsx"
@@ -7947,6 +8057,9 @@
   "You ({login}): the apps you made": [
    "look.tsx"
   ],
+  "You can add your name any time under Community → Full Playsets → Edit your notes.": [
+   "PlayerPlaysets.tsx"
+  ],
   "You can also drop a .pack file here.": [
    "AddMods.tsx"
   ],
@@ -8134,6 +8247,7 @@
   ],
   "Your name": [
    "CommunityView.tsx",
+   "PlayerPlaysets.tsx",
    "RecipeMaker.tsx",
    "Translate.tsx"
   ],
@@ -8151,6 +8265,9 @@
   ],
   "Your name on your translation": [
    "Translate.tsx"
+  ],
+  "Your name with your playsets": [
+   "PlayerPlaysets.tsx"
   ],
   "Your name, Steam account or any login": [
    "Stats.tsx"

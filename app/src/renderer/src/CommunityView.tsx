@@ -9,9 +9,10 @@ import { CatalogNumbers, CommunityNumbers, HistoryNumbers, StatsNumbers } from '
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 import { favourites, featured, forYou, fromSubscriptions, newMods, subKey, subName, updatedMods, type Why } from '@shared/feed'
-import { byMaker, rankPlaysets, ranOf, sharedBy, subjectsOf, turnsPlayed } from '@shared/setups'
+import { byMaker, rankPlaysets, ranOf, sharedBy } from '@shared/setups'
 import { CardRow, FeaturedMagazine, FeedCard, SubscriptionsDialog, useFeedContext, useNotForMe, useSubscriptions } from './Scene'
-import { Pic, subjectPictures } from './Start'
+import { PlayerPlaysets } from './PlayerPlaysets'
+import { Pic } from './Start'
 import { openPlace, useNavState } from './nav'
 
 const RULE_TEXT: Record<string, string> = {
@@ -48,7 +49,7 @@ export function CommunityView() {
     favourites: favourites(data.catalog, ctx.statsOn),
     forYou: forYou(data.catalog, ctx),
     fromSubs: fromSubscriptions(data.catalog, subs, day),
-    playsets: rankPlaysets(data.catalog.presets.filter((p) => p.origin === 'community'), ranOf(data.catalog)),
+    playsets: data.catalog.presets.filter((p) => p.origin === 'community').length,
     collections: rankPlaysets(data.catalog.collections ?? [], ranOf(data.catalog))
   }), [data.catalog, day, ctx, subs])
   const featuredIds = new Set(lists.featured.map((m) => m.id))
@@ -64,7 +65,7 @@ export function CommunityView() {
     { id: 'new', title: t('New'), n: lists.fresh.length },
     { id: 'updated', title: t('Updated'), n: lists.updated.length },
     { id: 'favourites', title: t('Favourites') },
-    { id: 'playsets', title: t('Full Playsets'), n: lists.playsets.length },
+    { id: 'playsets', title: t('Full Playsets'), n: lists.playsets },
     { id: 'collections', title: t('Collections'), n: lists.collections.length },
     { id: 'contributions', title: t('Your contributions') },
     { id: 'numbers', title: t('Statistics') }
@@ -128,52 +129,13 @@ export function CommunityView() {
         {view === 'new' && <><h2 className="fd feed-title">{t('New in the catalog')}</h2><p className="muted feed-lead">{t('In the catalog for less than 30 days, newest first.')}</p>{grid(lists.fresh, 'new')}</>}
         {view === 'updated' && <><h2 className="fd feed-title">{t('Updated')}</h2><p className="muted feed-lead">{t('Changed in the last 30 days, newest first.')}</p>{grid(lists.updated, 'updated')}</>}
         {view === 'favourites' && <><h2 className="fd feed-title">{t('Favourites')}</h2><p className="muted feed-lead">{t('What players recommend (♥), with what they had running for an hour or more when they share statistics.')}</p>{lists.favourites.length ? grid(lists.favourites) : <p className="muted">{t('Nobody has recommended a mod yet. Open a mod you like and press ♥ Recommend.')}</p>}</>}
-        {view === 'playsets' && <><Activity show={['setups']} /><Playsets presets={lists.playsets} /></>}
+        {view === 'playsets' && <><Activity show={['setups']} /><PlayerPlaysets /></>}
         {view === 'collections' && <><Activity show={['setups']} collections /><Collections list={lists.collections} /></>}
         {view === 'numbers' && <div className="activity stats-page"><StatsNumbers /><HistoryNumbers /><CommunityNumbers /><CatalogNumbers /></div>}
         {view === 'contributions' && <Activity show={['sent', 'rules']} />}
       </div>
       {subsOpen && <SubscriptionsDialog onClose={() => setSubsOpen(false)} />}
     </div>
-  )
-}
-
-/** Shared playsets, the maker's first, then the best rated; a click opens it in Play. */
-function Playsets({ presets }: { presets: Preset[] }) {
-  const data = useData()
-  const subjects = useMemo(() => subjectsOf(data.catalog, data.index), [data.catalog, data.index])
-  return (
-    <>
-      <h2 className="fd feed-title">{t('Playsets from the community')}</h2>
-      <p className="muted feed-lead">{t('Lists players shared that worked for them; the makers’ own first, then by votes, players and how far they were played.')} <a onClick={() => data.goTab('profiles')}>{t('Share one of yours from its playset')} ›</a></p>
-      <div className="feed-grid playsets">
-        {presets.map((p) => {
-          const s = subjects.find((x) => x.presets.includes(p))
-          const turns = turnsPlayed(p.community?.far)
-          const ran = statsOn(data.settings) ? ranOf(data.catalog)(p) : 0
-          return (
-            // A setup without a character or theme of the start page (a list of its own nobody plays as) opens as a
-            // playset in Playsets; the rest on Play's page for the setup.
-            <div key={p.id} className="feed-card" onClick={() => openPlace(s ? { tab: 'play', 'play.subject': s.key, 'play.setup': p } : { tab: 'profiles', 'profiles.selected': { kind: 'preset', id: p.id } })}>
-              <div className="pic">{s ? <Pic urls={subjectPictures(data, s)} first={subjectPictures(data, s).chosen} letter={p.name.slice(0, 1)} /> : null}</div>
-              <div className="tx">
-                <div className="kicker">{byMaker(p) ? t('By its maker ✦') : s?.name ?? ''}</div>
-                <b>{p.name}</b>
-                <small>{[sharedBy(data.catalog, p) ? t('by {name}', { name: sharedBy(data.catalog, p)! }) : '', tn(p.entries.length, '{n} mod', '{n} mods')].filter(Boolean).join(' · ')}</small>
-                {/* What speaks for it, where the eye goes: how far its sharer played, players who ran it an hour without a crash. */}
-                {(p.community?.far || ran > 0) && (
-                  <div className="proof">
-                    {p.community?.far && <span title={p.community.far}>⚔ {turns ? (turns >= 200 && !/\d/.test(p.community.far) ? t('Played to the end') : t('Played to turn {n}', { n: turns })) : t('Played: {far}', { far: p.community.far })}</span>}
-                    {ran > 0 && <span>✓ {tn(ran, '{n} player: 1 h+ without a crash', '{n} players: 1 h+ without a crash')}</span>}
-                  </div>
-                )}
-              </div>
-              <div className="foot"><span>{p.votes ? `▲ ${p.votes.up} · ▼ ${p.votes.down}` : t('new')}</span><span>{p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player uses it', '{n} players use it') : ''}</span></div>
-            </div>
-          )
-        })}
-      </div>
-    </>
   )
 }
 

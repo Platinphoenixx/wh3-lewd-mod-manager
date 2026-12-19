@@ -882,8 +882,6 @@ code { background: var(--panel-2); border-radius: 4px; }
 .feed-card small { display: block; color: var(--muted); margin-top: 3px; }
 .feed-card small.why { color: var(--text-2); }
 .feed-card .foot { display: flex; justify-content: space-between; padding: 6px 12px 10px; color: var(--muted); font-size: 12px; }
-.feed-card .proof { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; font-size: 12.5px; font-weight: 600; color: var(--accent-2); }
-.feed-card .proof span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .feed-card .foot { align-items: center; }
 .heart-mini { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: 0; padding: 0 9px; min-height: 0; font-size: 13px; line-height: 1; border-radius: 6px; color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line); }
 .heart-mini:hover { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
@@ -1009,7 +1007,9 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .ts-tip { min-height: 18px; margin-top: 4px; font-size: 12.5px; color: var(--text-2); }
 .comm2-body .contrib-sec { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line-soft); }
 .comm2-body .shared-by-you { margin-bottom: 26px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
-.comm2-body .shared-by-you .issue { max-width: 900px; }
+.comm2-body .shared-by-you { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 0 14px; }
+.comm2-body .shared-by-you > h2, .comm2-body .shared-by-you > p { grid-column: 1 / -1; }
+.comm2-body .activity:has(> .shared-by-you) { max-width: none; }
 /* Statistics: the maintainers' lists folded under one line */
 .maint-fold { margin-top: 18px; }
 .maint-fold > summary { display: flex; align-items: baseline; gap: 12px; cursor: pointer; padding: 8px 0; list-style: none; }
@@ -1448,3 +1448,41 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
   .top-row .feat-tx :is(h2, .sum) { padding-right: 36px; }
   .top-row .feat-actions > button, .top-row .feat-actions .add-profile > button { padding: 0 9px; font-size: 12.5px; }
 }
+
+/* Community → Full Playsets: what players built (mocks/ct1–ct3) */
+.pl-page { min-width: 0; }
+.pl-top { display: flex; align-items: center; justify-content: space-between; gap: 28px; margin: 6px 0 18px; }
+.pl-top h2 { margin: 0; font-size: 34px; line-height: 1.1; }
+.pl-top p { margin: 5px 0 0; font-size: 14.5px; color: var(--text-2); }
+.pl-top button { flex: none; margin: 0; height: 44px; padding: 0 24px; font-size: 15px; font-weight: 700; }
+.pl-filter { gap: 6px 22px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); font-size: 14px; font-weight: 600; }
+.pl-filter a small { color: var(--muted); font-weight: 400; }
+.pl-head { display: flex; align-items: baseline; gap: 12px; margin: 24px 0 12px; }
+.pl-head h3 { margin: 0; font-size: 24px; font-weight: 700; }
+.pl-head span { color: var(--muted); font-size: 13.5px; }
+.pl-head a { margin-left: auto; color: var(--accent); font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.pl-row { display: grid; grid-auto-rows: max-content; gap: 16px; }
+.pl-card { display: flex; flex-direction: column; min-width: 0; border-radius: 12px; overflow: hidden; cursor: pointer; background: var(--panel); box-shadow: 0 0 0 1px var(--edge); transition: box-shadow .15s, transform .15s; }
+.pl-card:hover { box-shadow: 0 0 0 1px var(--accent), 0 6px 20px rgba(0, 0, 0, .35); transform: translateY(-1px); }
+.pl-who { display: flex; align-items: center; gap: 11px; padding: 12px 14px 11px; }
+.pl-who > div:last-child { min-width: 0; }
+.pl-who b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-who small { display: block; min-height: 1.3em; color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-family: var(--fd); font-size: 18px; font-weight: 700; color: #14100b; background: var(--accent); }
+.pl-av.anon { color: var(--text-2); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--edge); }
+.pl-av svg { width: 22px; height: 22px; fill: currentColor; }
+.pl-pics { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; height: 172px; }
+.pl-pics > div { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--panel-2); }
+.pl-pics > div > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.pl-pics .pic { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.pl-pics .more { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(8, 10, 12, .66); color: #f2efe8; font-family: var(--fd); font-size: 19px; font-weight: 700; }
+.pl-pics.n1 { grid-template: 1fr / 1fr; } .pl-pics.n2 { grid-template-rows: 1fr; } .pl-pics.n3 > :first-child { grid-row: span 2; }
+.pl-card.big .pl-pics.n5 { grid-template-columns: 2fr 1fr 1fr; } .pl-card.big .pl-pics.n5 > :first-child { grid-row: span 2; }
+.pl-tx { flex: 1; padding: 12px 14px; }
+.pl-tx .t { display: block; font-size: 16.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.pl-card.big .pl-tx .t { font-size: 20px; }
+.pl-tx q { margin-top: 7px; font-size: 13.5px; font-style: italic; line-height: 1.45; color: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-tx p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-say { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 14px 12px; border-top: 1px solid var(--line-soft); font-size: 13px; }
+.pl-say .good { font-weight: 650; color: var(--accent); } .pl-say .mixed { font-weight: 650; } .pl-say .bad { font-weight: 650; color: var(--danger); } .pl-say .none { color: var(--muted); }
+.pl-say small { flex: none; color: var(--muted); font-size: 12.5px; }

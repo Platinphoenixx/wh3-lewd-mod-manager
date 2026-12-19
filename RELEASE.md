@@ -25,6 +25,16 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.2
+
+**Playsets with a face**
+
+- Community → Full Playsets shows what players built: who shared a list and when, pictures of the mods they added, their own words and what other players say about it. Sorted by character, the best of each first and bigger; pick a character on top to see all of theirs.
+- Shared a playset without a name? The app asks you once whether your name shall stand with it.
+
+Bugfixes:
+- A shared playset that was only played for a turn or two no longer shows that as a plus.
+
 ## Notes for 1.1.1
 
 **Play warns before a crash nobody explains**

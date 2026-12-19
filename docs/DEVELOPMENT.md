@@ -142,6 +142,13 @@ community contributions. App UI and catalog texts are English.
     or – the switch in the bar (`.view-toggle`), localStorage `modsDetails` = `side` – in a third column. The three-column views
     keep the window's height (`.camp` row `minmax(0, 1fr)`), so each column scrolls itself; a grid that scrolls itself
     needs `grid-auto-rows: max-content`, or its rows collapse.
+  - Community → Full Playsets (`renderer/src/PlayerPlaysets.tsx`, `src/shared/showcase.ts` tested; mocks/ct1–ct3): the lists as their players', by
+    character (the most shared first, characters with one list together at the end, mod authors' lists in a section of their own on top). A card
+    has who shared it ("A player" without a name), when, how far it was played (from turn 10 on), the mods' pictures that few other lists for the character
+    have (`playsetShowcase`: not shown on another card yet, others before LoversLab's), the sharer's words, what was added to the template (through
+    other shared lists, `rootTemplate`) and what other players say in words (`playersSay`). The app's own names ("Alarielle – Everything") are
+    shown as "Alarielle, 171 mods" (`playsetTitle`). The first card of a character takes the room the others leave; *See all* and the names on top
+    show one character's. Who shared without a name is asked once (`namelessShares`, localStorage `shareNameAsked`, relay `/setup/edit`).
   - Catalog buttons (`renderer/src/ModActions.tsx`, on cards and the mod's page): Subscribe (Steam, the mod and what it strictly
     needs in one go) or Download (an install dialog with `InstallPanel` for LoversLab/Nexus/Discord); "+ N it needs"
     (`missingNeeds`), and "Add to profile ▾" with how the mod fits each profile (`fitInProfile` in `src/shared/fit.ts`, tested:

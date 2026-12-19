@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { Catalog, CommunityRecipe } from '@catalog/schema'
 import { rateRecipe, voteOf } from './Recipes'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
-import { newsFor, withUserRules, type UserRule } from '@shared/community'
+import { newsFor, withUserRules, type SharedRecord, type UserRule } from '@shared/community'
 import { catalogNames, updateNews } from '@shared/authors'
 import { subscriptionNews, type SubNewsSeen, type Subscription } from '@shared/feed'
 import { buildIndex, staleDataPacks, type CatalogIndex } from '@shared/match'
@@ -22,6 +22,7 @@ import { announceInstalled } from './OwnMods'
 import { EMPTY_ID, templateOf } from '@shared/profile'
 import { NoticeStack, useNotices } from './Notices'
 import { uncredited } from './Translate'
+import { namelessShares, ShareNameDialog } from './PlayerPlaysets'
 import { ReportDialog } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
@@ -173,6 +174,7 @@ export function App() {
   // The request for a tip, after a clean game session (see the game-exit handler below).
   const [supportAsk, setSupportAsk] = useState<{ ask: SupportAsk; ranMs: number } | null>(null)
   const [bugOpen, setBugOpen] = useState(false)
+  const [nameless, setNameless] = useState<SharedRecord[] | null>(null)
   useEffect(() => {
     const open = () => setBugOpen(true)
     window.addEventListener(OPEN_BUG_EVENT, open)
@@ -340,6 +342,16 @@ export function App() {
     })).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  // Who shared a playset without a name: told once, when players see it, that their name can stand there.
+  const hasCatalog = !!catalog
+  useEffect(() => {
+    if (!catalog) return
+    void namelessShares(catalog).then((open) => open.length && notify({
+      kind: 'news', timeout: 0, text: t('Players see “{name}” as shared by “A player”. Do you want your name there?', { name: open[open.length - 1].name }),
+      actions: [{ label: t('Add my name'), run: () => setNameless(open) }]
+    })).catch(() => {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasCatalog])
   // App updates. The installed app (and the AppImage) downloads a new version by itself and installs it when it closes;
   // a card offers to restart now. Where it cannot (portable exe) or the player turned it off: a card with the download
   // page (asked at most daily).
@@ -722,6 +734,7 @@ export function App() {
         {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
+        {nameless && <ShareNameDialog shares={nameless} onClose={() => setNameless(null)} />}
         {bugOpen && <BugDialog onClose={() => setBugOpen(false)} />}
         <LookCorner />
         {supportAsk && <SupportBubble {...supportAsk} onClose={(never) => {
