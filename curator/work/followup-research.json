@@ -401,6 +401,14 @@
     },
     {
       "id": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          }
+        ],
+        "note": "Both hold the same tables; TDW's copy lacks four of Azazel's technologies in the overview (read from the packs, 2026-12-20). MrDustV's list has it this way too."
+      },
       "name": "Soil Corrupted Units",
       "authors": [
         "soilofgenisis",

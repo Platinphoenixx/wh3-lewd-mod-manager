@@ -2155,23 +2155,36 @@ def main():
             if pg.get("name") in aliases:
                 pg["name"] = aliases[pg["name"]]
     author_list = authors_layer.mark_makers(mods, presets + collections, author_data)
-    # A list shared with the key of the author who made the character's campaign is the official one: Play offers it as a size of
-    # its own, as it is (they can change that), and it is no community list. Shared again under its name, only the newest is official
-    # (the older one stays in the catalog: players' playsets build on it).
+    # An author who shares a list again under its name updates it: the list keeps its id (players' playsets build on it) and what
+    # the new one leaves out (its description), and has the new one's mods and order. Its players are asked, as for any change.
     setups_path = CURATOR / "raw" / "community_setups.json"
     shared_at = {f"community-{x['id']}": x["at"] for x in (load(setups_path) if setups_path.exists() else [])}
-    newest = set()
-    for p in sorted(presets, key=lambda p: shared_at.get(p["id"]) or "", reverse=True):
+    first, again, folded = {}, {}, {}
+    for p in sorted((p for p in presets if p.get("origin") == "community" and p.get("managedBy")), key=lambda p: shared_at.get(p["id"]) or ""):
+        key = (tuple(p["managedBy"]), tuple(sorted(c.lower() for c in p.get("playAs") or [])), re.sub(r"\W+", "", p["name"].lower()))
+        old = first.setdefault(key, p)
+        if old is p:
+            continue
+        folded[p["id"]] = old["id"]
+        versions = again.setdefault(old["id"], {"first": old["entries"], "next": [], "late": list(old.get("_learned", []))})
+        versions["next"].append({"date": p["source"]["date"], "entries": p["entries"]})
+        versions["late"] += p.get("_learned", [])
+        community = {k: v for k, v in (old.get("community") or {}).items() if k not in ("own", "reviewed")} | (p.get("community") or {})
+        old.update({k: p[k] for k in ("entries", "source", "description", "tips", "avoid") if k in p}, community=community)
+    presets[:] = [p for p in presets if p["id"] not in folded]
+    for p in presets + collections:  # lists built on one of them
+        if (p.get("community") or {}).get("base") in folded:
+            p["community"]["base"] = folded[p["community"]["base"]]
+    # A list shared with the key of the author who made the character's campaign is the official one: Play offers it as a size of
+    # its own, as it is (they can change that), and it is no community list.
+    for p in presets:
         if p.get("origin") != "community" or not p.get("managedBy"):
             continue
         for mid in {(e.get("target") or {}).get("mod") for e in p["entries"]} & set(mods):
             m = mods[mid]
             if m.get("kind") in ("campaign", "progression") and set(m.get("makers") or []) & set(p["managedBy"]) \
                     and {x["character"].lower() for x in m.get("playAs") or []} & {c.lower() for c in p.get("playAs") or []}:
-                key = (tuple(p["managedBy"]), re.sub(r"\W+", "", p["name"].lower()))
-                if key not in newest:
-                    newest.add(key)
-                    p["official"] = p["asIs"] = True
+                p["official"] = p["asIs"] = True
                 break
     author_report = []
     # Mods a shared list had from the start and the catalog learned later: the day each came into the list (raw/learned.json: list ->
@@ -2181,7 +2194,7 @@ def main():
     days = load(learned_path) if learned_path.exists() else {}
     came = {}
     for p in presets + collections:
-        late = p.pop("_learned", [])
+        late = [*again.get(p["id"], {}).get("late", []), *p.pop("_learned", [])]
         if p.get("origin") != "community":
             continue
         new = p["id"] not in days
@@ -2192,7 +2205,7 @@ def main():
         days.setdefault(p["id"], {})
     learned_path.write_text(json.dumps(days, ensure_ascii=False, indent=1, sort_keys=True) + chr(10), "utf-8")
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
-                                     rule_flags, author_report, list(external.values()), came)
+                                     rule_flags, author_report, list(external.values()), came, again)
     unresolved += author_report
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
     # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.

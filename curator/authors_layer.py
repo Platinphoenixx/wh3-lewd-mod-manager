@@ -340,8 +340,9 @@ def apply_answer(m: dict, q: dict, value: str, src: dict) -> None:
 
 
 def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_flags: dict, report: list, external: list | None = None,
-                       came: dict | None = None) -> None:
-    """`came`: shared list -> day -> the mods it had from the start that the catalog learned that day."""
+                       came: dict | None = None, again: dict | None = None) -> None:
+    """`came`: shared list -> day -> the mods it had from the start that the catalog learned that day. `again`: a list its maker
+    shared again -> its first entries and, per later share, the day and the entries: everything happens to it in the order of the days."""
     locked = {(l["mod"], l["field"]) for l in locks}
     asked = {}
     for m in mods.values():
@@ -379,13 +380,15 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                 owner[str(s.get("id"))] = {"mod": m["id"]}
     # Such mods come into their list on that day, after the changes its makers made until then (who could not see them, so a load
     # order they set before does not take them out again), each where it stood: below the mod that was above it.
-    whole, learned = {}, []
-    for pid, days in (came or {}).items():
-        p = by_preset[pid]
-        whole[pid] = p["entries"]
-        late = {mid for ids in days.values() for mid in ids}
-        p["entries"] = [x for x in p["entries"] if (x.get("target") or {}).get("mod") not in late]
-        learned += [{"preset": pid, "date": day, "learned": set(ids)} for day, ids in days.items()]
+    whole, events, day_of = {}, [], {}
+    for pid in {**(came or {}), **(again or {})}:
+        p, versions = by_preset[pid], (again or {}).get(pid)
+        days = (came or {}).get(pid, {})
+        day_of[pid] = {mid: day for day, ids in days.items() for mid in ids}
+        whole[pid] = versions["first"] if versions else p["entries"]
+        p["entries"] = [x for x in whole[pid] if (x.get("target") or {}).get("mod") not in day_of[pid]]
+        events += [{"preset": pid, "date": day, "learned": set(ids)} for day, ids in days.items()]
+        events += [{"preset": pid, "date": v["date"], "again": v["entries"]} for v in (versions or {}).get("next", [])]
     edits = named(data.get("edits", []), owner, report)
 
     def saw(e: dict, x: dict) -> bool:
@@ -397,6 +400,8 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
         day, n = (e.get("date") or "")[:10], e.get("issue") or 0
         if "learned" in e:
             n = min((x.get("issue") or 0 for x in edits if (x.get("date") or "")[:10] == day and saw(e, x)), default=float("inf"))
+        if "again" in e:
+            n = float("inf")
         return day, n, "learned" not in e
 
     def learn(e: dict) -> None:
@@ -419,9 +424,18 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                 "summary": [f"{len(n)} mod{'s' if len(n) > 1 else ''} of the list the catalog did not know before "
                             f"{'are' if len(n) > 1 else 'is'} in it now: " + ", ".join(sorted(mods[m]['name'] for m in n)[:6]) + (f" and {len(n) - 6} more" if len(n) > 6 else "")]})
 
-    for e in sorted(edits + learned, key=when):
-        if "learned" in e:
-            learn(e)
+    def share_again(e: dict) -> None:
+        p = by_preset[e["preset"]]
+        before = [dict(x) for x in p["entries"]]
+        whole[e["preset"]] = e["again"]
+        p["entries"] = [dict(x) for x in e["again"] if day_of[e["preset"]].get((x.get("target") or {}).get("mod"), "") <= e["date"]]
+        summary = summarize(before, p["entries"], mods)
+        if summary:
+            changes.setdefault(p["id"], []).append({"date": e["date"], "by": next(iter(p.get("managedBy") or []), ""), "summary": summary, "before": before})
+
+    for e in sorted(edits + events, key=when):
+        if "learned" in e or "again" in e:
+            (learn if "learned" in e else share_again)(e)
             continue
         if e.get("preset"):
             p = by_preset.get(e["preset"])

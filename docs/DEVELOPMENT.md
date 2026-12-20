@@ -84,7 +84,7 @@ community contributions. App UI and catalog texts are English.
     assigns one shared before; a list of the author whose campaign the character plays is the **official** one (`Preset.official`, decided by the
     build: their key, and a campaign or progression mod of theirs in it that plays the character): a gold card above the sizes, *Everything* left out where it is smaller (`offeredTiers`,
     `OfficialSize`, mocks/of1), in no community view (`isShared`), straight to the review (`asIs`), recommended instead of the app's own size when its
-    author ticks it (`Preset.recommended`, `setLook`), of lists of one name only the newest; a tested list its author keeps up to date says whose it is (`listAuthor`); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
+    author ticks it (`Preset.recommended`, `setLook`), shared again under its name it is an update: the list keeps its id and has the new mods and order, its players are asked (`again`); a tested list its author keeps up to date says whose it is (`listAuthor`); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
     shows what it adds to and leaves out of its template; "Use this setup" leads through the same choices.
     `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page, "Share yours" on the start page, where
     the player picks one of theirs by its picture; three fields, what it is and what it builds on under More options – a list of no character
