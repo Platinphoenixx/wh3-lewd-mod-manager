@@ -292,9 +292,15 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
     edits = {e["setupId"]: e for e in store.get("setupEdits", [])}
     by_id = {p["id"]: p for p in presets}
     out = []
+    # The same list sent once more by its author (their key), letter for letter: what was corrected in the first holds for it too.
+    sent = {}
     for s in load(path):
         if s["id"] in rejected:
             continue
+        if s.get("author"):
+            same = sent.setdefault((s["author"], s["name"], json.dumps([s.get(k) for k in ("entries", "own", "ownAt")])), s["id"])
+            if same != s["id"] and s["id"] not in edits and same in edits:
+                edits[s["id"]] = {k: v for k, v in edits[same].items() if k in ("entries", "own", "ownAt")}
         corrected = s["id"] in edits
         s = s | {k: v for k, v in edits.get(s["id"], {}).items() if k in ("name", "playAs", "author", "own", "ownAt", "entries") and v}
         reviewed = not s.get("review") or s["id"] in accepted
@@ -2167,6 +2173,8 @@ def main():
             continue
         folded[p["id"]] = old["id"]
         versions = again.setdefault(old["id"], {"first": old["entries"], "next": [], "late": list(old.get("_learned", []))})
+        if p["entries"] == (versions["next"][-1]["entries"] if versions["next"] else versions["first"]):
+            continue  # the same list once more: nothing to ask its players about, and what its author changed since stays
         versions["next"].append({"date": p["source"]["date"], "entries": p["entries"]})
         versions["late"] += p.get("_learned", [])
         community = {k: v for k, v in (old.get("community") or {}).items() if k not in ("own", "reviewed")} | (p.get("community") or {})

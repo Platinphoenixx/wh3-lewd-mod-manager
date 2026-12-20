@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T11:15:27+00:00",
+  "generatedAt": "2026-12-20T11:32:58+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -103455,6 +103455,13 @@
       "description": "All the corruption campaigns and some campaign changes on the IEE map. This makes the campaign itsef a bit harder facing stronger garrisons and smarter A.I.",
       "entries": [
         {
+          "pack": "!!dust_pulvis_atb_azr_compat.pack",
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "from": "download"
+        },
+        {
           "pack": "dka_ulrika_armor.pack",
           "from": "steam",
           "steamId": "3810929399",
@@ -103479,7 +103486,7 @@
           }
         },
         {
-          "pack": "fay edit",
+          "pack": "Fay Edit.pack",
           "from": "download",
           "target": {
             "mod": "nx-340"
@@ -103626,13 +103633,6 @@
           }
         },
         {
-          "pack": "!!dust_pulvis_atb_azr_compat.pack",
-          "from": "download",
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          }
-        },
-        {
           "pack": "Seu_Reborn_workshop.pack",
           "from": "steam",
           "steamId": "3760606729",
@@ -103641,17 +103641,17 @@
           }
         },
         {
-          "pack": "li_miaoying_progression_workshop.pack",
+          "pack": "!!li_progression_framework_workshop.pack",
           "from": "steam",
-          "steamId": "3471237645",
+          "steamId": "3464018577",
           "target": {
             "mod": "ll-23878"
           }
         },
         {
-          "pack": "!!li_progression_framework_workshop.pack",
+          "pack": "li_miaoying_progression_workshop.pack",
           "from": "steam",
-          "steamId": "3464018577",
+          "steamId": "3471237645",
           "target": {
             "mod": "ll-23878"
           }
@@ -103681,11 +103681,20 @@
           }
         },
         {
-          "pack": "Ensign Loi reskin (A, B, C, D, E, F, DD versions)",
-          "from": "download",
+          "pack": "@@All_Loi_Variant_selector_steam.pack",
+          "from": "steam",
+          "steamId": "3503458514",
           "target": {
             "mod": "ll-27230"
           }
+        },
+        {
+          "pack": "@Soil_Corrupted_Units_Merged_Workshop.pack",
+          "target": {
+            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
+          },
+          "from": "steam",
+          "steamId": "3858945327"
         },
         {
           "pack": "MiaoYingCorrupted_Compendium_workshop.pack",
@@ -103776,6 +103785,69 @@
           }
         },
         {
+          "pack": "!Readman_Alarielle_WWW.pack",
+          "from": "steam",
+          "steamId": "3625969460",
+          "target": {
+            "mod": "steam-3625969460"
+          }
+        },
+        {
+          "pack": "!Readman_Alarielle_MMM.pack",
+          "from": "steam",
+          "steamId": "3621087383",
+          "target": {
+            "mod": "steam-3621087383"
+          }
+        },
+        {
+          "pack": "corrupted_landmarks.pack",
+          "from": "steam",
+          "target": {
+            "mod": "ll-30462"
+          }
+        },
+        {
+          "pack": "Lin_AllInOne_en.pack",
+          "from": "steam",
+          "steamId": "3718883838",
+          "target": {
+            "mod": "dc-lin-allinone-en-translation-lin-allinone-en-pack"
+          }
+        },
+        {
+          "pack": "Lin_Generic_Framework.pack",
+          "from": "steam",
+          "steamId": "3376886102",
+          "target": {
+            "mod": "steam-3376886102"
+          }
+        },
+        {
+          "pack": "kerberos_mod_assets.pack",
+          "from": "steam",
+          "steamId": "3566908399",
+          "target": {
+            "mod": "ll-42028"
+          }
+        },
+        {
+          "pack": "kerb_Azazel's_Realm_steam.pack",
+          "from": "steam",
+          "steamId": "3643871692",
+          "target": {
+            "mod": "ll-27930"
+          }
+        },
+        {
+          "pack": "kerb_Alarielle_Temptations_Bloom_steam.pack",
+          "from": "steam",
+          "steamId": "3644437727",
+          "target": {
+            "mod": "ll-42028"
+          }
+        },
+        {
           "pack": "!Readman_Alarielle_UUU_Morathi_Ver.pack",
           "from": "steam",
           "steamId": "3557775008",
@@ -103800,27 +103872,11 @@
           }
         },
         {
-          "pack": "!Readman_Alarielle_MMM.pack",
-          "from": "steam",
-          "steamId": "3621087383",
-          "target": {
-            "mod": "steam-3621087383"
-          }
-        },
-        {
           "pack": "!Readman_Alarielle_GGG.pack",
           "from": "steam",
           "steamId": "3592882054",
           "target": {
             "mod": "steam-3592882054"
-          }
-        },
-        {
-          "pack": "!Readman_Alarielle_WWW.pack",
-          "from": "steam",
-          "steamId": "3625969460",
-          "target": {
-            "mod": "steam-3625969460"
           }
         },
         {
@@ -103956,69 +104012,6 @@
           "steamId": "2851864965",
           "target": {
             "mod": "steam-2851864965"
-          }
-        },
-        {
-          "pack": "corrupted_landmarks.pack",
-          "from": "steam",
-          "target": {
-            "mod": "ll-30462"
-          }
-        },
-        {
-          "pack": "tdw_corrupted_buildings_merged_workshop.pack",
-          "from": "steam",
-          "steamId": "3858946065",
-          "target": {
-            "mod": "dc-tdw-corrupted-buildings-merged"
-          }
-        },
-        {
-          "pack": "@Soil_Corrupted_Units_Merged_Workshop.pack",
-          "from": "steam",
-          "steamId": "3858945327",
-          "target": {
-            "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
-          }
-        },
-        {
-          "pack": "kerb_Azazel's_Realm_steam.pack",
-          "from": "steam",
-          "steamId": "3643871692",
-          "target": {
-            "mod": "ll-27930"
-          }
-        },
-        {
-          "pack": "Lin_AllInOne_en.pack",
-          "from": "steam",
-          "steamId": "3718883838",
-          "target": {
-            "mod": "dc-lin-allinone-en-translation-lin-allinone-en-pack"
-          }
-        },
-        {
-          "pack": "Lin_Generic_Framework.pack",
-          "from": "steam",
-          "steamId": "3376886102",
-          "target": {
-            "mod": "steam-3376886102"
-          }
-        },
-        {
-          "pack": "kerb_Alarielle_Temptations_Bloom_steam.pack",
-          "from": "steam",
-          "steamId": "3644437727",
-          "target": {
-            "mod": "ll-42028"
-          }
-        },
-        {
-          "pack": "kerberos_mod_assets.pack",
-          "from": "steam",
-          "steamId": "3566908399",
-          "target": {
-            "mod": "ll-42028"
           }
         },
         {
@@ -104170,25 +104163,18 @@
           }
         },
         {
-          "pack": "MIXER - Mixu's Unlocker",
-          "from": "download",
-          "target": {
-            "external": "ext-mixu-unlocker"
-          }
-        },
-        {
-          "pack": "Mod Configuration Tool (MCT)",
-          "from": "download",
-          "target": {
-            "external": "ext-mct"
-          }
-        },
-        {
           "pack": "!marthvariantselector.pack",
           "from": "steam",
           "steamId": "2888171970",
           "target": {
             "mod": "steam-2888171970"
+          }
+        },
+        {
+          "pack": "MIXER - Mixu's Unlocker",
+          "from": "download",
+          "target": {
+            "external": "ext-mixu-unlocker"
           }
         },
         {
@@ -104200,17 +104186,30 @@
           }
         },
         {
+          "pack": "Mod Configuration Tool (MCT)",
+          "from": "download",
+          "target": {
+            "external": "ext-mct"
+          }
+        },
+        {
           "pack": "Console Commands (Modding Tool) / PJ Console",
           "from": "download",
           "target": {
             "external": "ext-pj-console"
           }
+        },
+        {
+          "pack": "tdw_corrupted_buildings_merged_workshop.pack",
+          "target": {
+            "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          "from": "steam",
+          "steamId": "3858946065"
         }
       ],
       "community": {
         "game": "9.0.6",
-        "corrected": true,
-        "author": "mrdustv",
         "own": [
           "Workshop item 3815556346",
           "Workshop item 3820672770",
@@ -104219,6 +104218,7 @@
           "Workshop item 2854510809",
           "Workshop item 3562633421",
           "Workshop item 3389821723",
+          "Workshop item 3236567583",
           "Workshop item 2858955442",
           "Workshop item 3393553437",
           "Workshop item 3399275388",
@@ -104226,7 +104226,6 @@
           "Workshop item 3358420691",
           "Workshop item 3296016233",
           "Workshop item 3349938809",
-          "Workshop item 3236567583",
           "Workshop item 2985441419",
           "Workshop item 3827071605",
           "Workshop item 2978043725",
@@ -104265,7 +104264,9 @@
           "Workshop item 3830590894",
           "Workshop item 2962326909"
         ],
-        "reviewed": false
+        "reviewed": false,
+        "corrected": true,
+        "author": "mrdustv"
       },
       "uses": 12,
       "avoid": [
@@ -104312,772 +104313,7 @@
         "mrdustv"
       ],
       "official": true,
-      "asIs": true,
-      "authorChanges": [
-        {
-          "date": "2026-12-20",
-          "by": "mrdustv",
-          "summary": [
-            "Other files of fay edit, Ensign Loi reskin (A, B, C, D, E, F, DD versions)",
-            "A new load order"
-          ],
-          "before": [
-            {
-              "pack": "!!dust_pulvis_atb_azr_compat.pack",
-              "target": {
-                "mod": "dc-dust-pulvis-atb-azr-compat"
-              },
-              "from": "download"
-            },
-            {
-              "pack": "dka_ulrika_armor.pack",
-              "from": "steam",
-              "steamId": "3810929399",
-              "target": {
-                "mod": "steam-3810929399"
-              }
-            },
-            {
-              "pack": "[LIG] Reskin - Prophetess",
-              "from": "steam",
-              "steamId": "2875947979",
-              "target": {
-                "mod": "steam-2875947979"
-              }
-            },
-            {
-              "pack": "[LIG]Handmaiden.pack",
-              "from": "steam",
-              "steamId": "2958844147",
-              "target": {
-                "mod": "steam-2958844147"
-              }
-            },
-            {
-              "pack": "Fay Edit.pack",
-              "from": "download",
-              "target": {
-                "mod": "nx-340"
-              }
-            },
-            {
-              "pack": "D's is Masque.pack",
-              "from": "download",
-              "target": {
-                "mod": "nx-395"
-              }
-            },
-            {
-              "pack": "D's is Mage.pack",
-              "from": "download",
-              "target": {
-                "mod": "nx-352"
-              }
-            },
-            {
-              "pack": "D's is Glade Captain.pack",
-              "from": "download",
-              "target": {
-                "mod": "nx-357"
-              }
-            },
-            {
-              "pack": "dka_fantasyneferata.pack",
-              "from": "steam",
-              "target": {
-                "mod": "steam-3810890110"
-              }
-            },
-            {
-              "pack": "@zeta_Khalida_reskin.pack",
-              "from": "steam",
-              "steamId": "2996322070",
-              "target": {
-                "mod": "steam-2996322070"
-              }
-            },
-            {
-              "pack": "@endo_hellstrider.pack",
-              "from": "steam",
-              "steamId": "3688586949",
-              "target": {
-                "mod": "steam-3688586949"
-              }
-            },
-            {
-              "pack": "@endo_ungor.pack",
-              "from": "steam",
-              "steamId": "3710146959",
-              "target": {
-                "mod": "steam-3710146959"
-              }
-            },
-            {
-              "pack": "@endo_slaanesh_marauders_slaaneshy.pack",
-              "from": "steam",
-              "steamId": "3693788049",
-              "target": {
-                "mod": "steam-3693788049"
-              }
-            },
-            {
-              "pack": "@endo_champion_slaanesh.pack",
-              "from": "steam",
-              "steamId": "3841499543",
-              "target": {
-                "mod": "steam-3841499543"
-              }
-            },
-            {
-              "pack": "@endo_spellsinger.pack",
-              "from": "steam",
-              "steamId": "3707419547",
-              "target": {
-                "mod": "steam-3707419547"
-              }
-            },
-            {
-              "pack": "@endo_druchii_anointed.pack",
-              "from": "steam",
-              "steamId": "3697128442",
-              "target": {
-                "mod": "steam-3697128442"
-              }
-            },
-            {
-              "pack": "@endo_damsel.pack",
-              "from": "steam",
-              "steamId": "3702690266",
-              "target": {
-                "mod": "steam-3702690266"
-              }
-            },
-            {
-              "pack": "!alshua_cultists_slaanesh_reskin.pack",
-              "from": "steam",
-              "steamId": "2821600897",
-              "target": {
-                "mod": "steam-2821600897"
-              }
-            },
-            {
-              "pack": "Warrior of Cursed Blood.pack",
-              "from": "steam",
-              "steamId": "3831514487",
-              "target": {
-                "mod": "steam-3831514487"
-              }
-            },
-            {
-              "pack": "@endo_norsca.pack",
-              "from": "steam",
-              "steamId": "3720584550",
-              "target": {
-                "mod": "steam-3720584550"
-              }
-            },
-            {
-              "pack": "@endo_empire_skimpy.pack",
-              "from": "steam",
-              "steamId": "3650679678",
-              "target": {
-                "mod": "steam-3650679678"
-              }
-            },
-            {
-              "pack": "@endo_sisters_of_twilight.pack",
-              "from": "steam",
-              "steamId": "3706296713",
-              "target": {
-                "mod": "steam-3706296713"
-              }
-            },
-            {
-              "pack": "@endo_combined.pack",
-              "from": "steam",
-              "steamId": "3683061804",
-              "target": {
-                "mod": "steam-3683061804"
-              }
-            },
-            {
-              "pack": "Seu_Reborn_workshop.pack",
-              "from": "steam",
-              "steamId": "3760606729",
-              "target": {
-                "mod": "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension"
-              }
-            },
-            {
-              "pack": "!!li_progression_framework_workshop.pack",
-              "from": "steam",
-              "steamId": "3464018577",
-              "target": {
-                "mod": "ll-23878"
-              }
-            },
-            {
-              "pack": "li_miaoying_progression_workshop.pack",
-              "from": "steam",
-              "steamId": "3471237645",
-              "target": {
-                "mod": "ll-23878"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_AAA.pack",
-              "from": "steam",
-              "steamId": "3497485581",
-              "target": {
-                "mod": "steam-3497485581"
-              }
-            },
-            {
-              "pack": "zli_miaoying_reskins.pack",
-              "from": "steam",
-              "steamId": "3471883632",
-              "target": {
-                "mod": "steam-3471883632"
-              }
-            },
-            {
-              "pack": "zli_katarin_reskins.pack",
-              "from": "steam",
-              "steamId": "3471883808",
-              "target": {
-                "mod": "steam-3471883808"
-              }
-            },
-            {
-              "pack": "@@All_Loi_Variant_selector_steam.pack",
-              "from": "steam",
-              "steamId": "3503458514",
-              "target": {
-                "mod": "ll-27230"
-              }
-            },
-            {
-              "pack": "@Soil_Corrupted_Units_Merged_Workshop.pack",
-              "target": {
-                "mod": "dc-soil-merged-pack-azazel-miao-elf-corrupted-units"
-              },
-              "from": "steam",
-              "steamId": "3858945327"
-            },
-            {
-              "pack": "MiaoYingCorrupted_Compendium_workshop.pack",
-              "from": "steam",
-              "steamId": "3705392682",
-              "target": {
-                "mod": "ll-23876"
-              }
-            },
-            {
-              "pack": "zli_morathi_reskins.pack",
-              "from": "steam",
-              "steamId": "3471884231",
-              "target": {
-                "mod": "steam-3471884231"
-              }
-            },
-            {
-              "pack": "!!!calm_nkari_reskin.pack",
-              "from": "steam",
-              "steamId": "3632214035",
-              "target": {
-                "mod": "steam-3632214035"
-              }
-            },
-            {
-              "pack": "!!!!!!!!!!!!!!!!!Miao_Slaanesh_UI.pack",
-              "from": "steam",
-              "steamId": "3304325611",
-              "target": {
-                "mod": "steam-3304325611"
-              }
-            },
-            {
-              "pack": "!!Readman_A_AAA_Lion3D_Overide.pack",
-              "from": "steam",
-              "steamId": "3499928880",
-              "target": {
-                "mod": "steam-3499928880"
-              }
-            },
-            {
-              "pack": "li_katarin_progression_workshop.pack",
-              "from": "steam",
-              "steamId": "3471237570",
-              "target": {
-                "mod": "steam-3471237570"
-              }
-            },
-            {
-              "pack": "!!wyccc_english_collection.pack",
-              "from": "steam",
-              "steamId": "3746989980",
-              "target": {
-                "mod": "steam-3746989980"
-              }
-            },
-            {
-              "pack": "!Pcall_Listener_Fix.pack",
-              "from": "steam",
-              "steamId": "3812278307",
-              "target": {
-                "mod": "steam-3812278307"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_BBB.pack",
-              "from": "steam",
-              "steamId": "3497485732",
-              "target": {
-                "mod": "steam-3497485732"
-              }
-            },
-            {
-              "pack": "!Readman_AA_SSS.pack",
-              "from": "steam",
-              "steamId": "3613426737",
-              "target": {
-                "mod": "steam-3613426737"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_CCC.pack",
-              "from": "steam",
-              "steamId": "3501984780",
-              "target": {
-                "mod": "steam-3501984780"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_WWW.pack",
-              "from": "steam",
-              "steamId": "3625969460",
-              "target": {
-                "mod": "steam-3625969460"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_MMM.pack",
-              "from": "steam",
-              "steamId": "3621087383",
-              "target": {
-                "mod": "steam-3621087383"
-              }
-            },
-            {
-              "pack": "corrupted_landmarks.pack",
-              "from": "steam",
-              "target": {
-                "mod": "ll-30462"
-              }
-            },
-            {
-              "pack": "Lin_AllInOne_en.pack",
-              "from": "steam",
-              "steamId": "3718883838",
-              "target": {
-                "mod": "dc-lin-allinone-en-translation-lin-allinone-en-pack"
-              }
-            },
-            {
-              "pack": "Lin_Generic_Framework.pack",
-              "from": "steam",
-              "steamId": "3376886102",
-              "target": {
-                "mod": "steam-3376886102"
-              }
-            },
-            {
-              "pack": "kerberos_mod_assets.pack",
-              "from": "steam",
-              "steamId": "3566908399",
-              "target": {
-                "mod": "ll-42028"
-              }
-            },
-            {
-              "pack": "kerb_Azazel's_Realm_steam.pack",
-              "from": "steam",
-              "steamId": "3643871692",
-              "target": {
-                "mod": "ll-27930"
-              }
-            },
-            {
-              "pack": "kerb_Alarielle_Temptations_Bloom_steam.pack",
-              "from": "steam",
-              "steamId": "3644437727",
-              "target": {
-                "mod": "ll-42028"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_UUU_Morathi_Ver.pack",
-              "from": "steam",
-              "steamId": "3557775008",
-              "target": {
-                "mod": "steam-3557775008"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_TTT.pack",
-              "from": "steam",
-              "steamId": "3508604193",
-              "target": {
-                "mod": "steam-3508604193"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_FFF.pack",
-              "from": "steam",
-              "steamId": "3536009143",
-              "target": {
-                "mod": "steam-3536009143"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_GGG.pack",
-              "from": "steam",
-              "steamId": "3592882054",
-              "target": {
-                "mod": "steam-3592882054"
-              }
-            },
-            {
-              "pack": "!Readman_Alarielle_SSS.pack",
-              "from": "steam",
-              "steamId": "3623616009",
-              "target": {
-                "mod": "steam-3623616009"
-              }
-            },
-            {
-              "pack": "!Readman_Miao_mym.pack",
-              "from": "steam",
-              "steamId": "3640040123",
-              "target": {
-                "mod": "steam-3640040123"
-              }
-            },
-            {
-              "pack": "!ab_mixu_mods_variant_selector_submod.pack",
-              "from": "steam",
-              "steamId": "2985769307",
-              "target": {
-                "mod": "steam-2985769307"
-              }
-            },
-            {
-              "pack": "@endo_cultist_of_slaanesh.pack",
-              "from": "steam",
-              "steamId": "3698854498",
-              "target": {
-                "mod": "steam-3698854498"
-              }
-            },
-            {
-              "pack": "!!Cultist_Reborn.pack",
-              "from": "steam",
-              "steamId": "2860203054",
-              "target": {
-                "mod": "steam-2860203054"
-              }
-            },
-            {
-              "pack": "!battle_weather_overhaul!.pack",
-              "from": "steam",
-              "steamId": "3368217482",
-              "target": {
-                "mod": "steam-3368217482"
-              }
-            },
-            {
-              "pack": "!campaign_weather_overhaul!.pack",
-              "from": "steam",
-              "steamId": "2998630271",
-              "target": {
-                "mod": "steam-2998630271"
-              }
-            },
-            {
-              "pack": "Chasslo_Landmarks_IEE.pack",
-              "from": "steam",
-              "steamId": "3079915520",
-              "target": {
-                "mod": "steam-3079915520"
-              }
-            },
-            {
-              "pack": "!cr_immortal_empires_expanded.pack",
-              "from": "steam",
-              "steamId": "3007996493",
-              "target": {
-                "mod": "steam-3007996493"
-              }
-            },
-            {
-              "pack": "_hv_reskin_lod.pack",
-              "from": "steam",
-              "steamId": "2856019044",
-              "target": {
-                "mod": "steam-2856019044"
-              }
-            },
-            {
-              "pack": "MfHighElfSkills.pack",
-              "from": "steam",
-              "steamId": "3258529495",
-              "target": {
-                "mod": "steam-3258529495"
-              }
-            },
-            {
-              "pack": "alshua_ellyrion.pack",
-              "from": "steam",
-              "steamId": "2965870624",
-              "target": {
-                "mod": "steam-2965870624"
-              }
-            },
-            {
-              "pack": "Legendary High Elven Characters [LHEC]",
-              "from": "download",
-              "target": {
-                "external": "ext-lhec"
-              }
-            },
-            {
-              "pack": "!max_traits.pack",
-              "from": "steam",
-              "steamId": "3029800597",
-              "target": {
-                "mod": "steam-3029800597"
-              }
-            },
-            {
-              "pack": "!patched_UlrikHD_Morathi_cult_of_pleasure.pack",
-              "from": "steam",
-              "steamId": "3240401070",
-              "target": {
-                "mod": "dc-cult-of-pleasure-mechanics-morathi-9-0-patch"
-              }
-            },
-            {
-              "pack": "@@@bettercameramod.pack",
-              "from": "steam",
-              "steamId": "2789858755",
-              "target": {
-                "mod": "steam-2789858755"
-              }
-            },
-            {
-              "pack": "slaanesh_assaults_the_great_bastion.pack",
-              "from": "steam",
-              "steamId": "2851864965",
-              "target": {
-                "mod": "steam-2851864965"
-              }
-            },
-            {
-              "pack": "@emp_wolf_girls.pack",
-              "from": "steam",
-              "steamId": "3813041953",
-              "target": {
-                "mod": "steam-3813041953"
-              }
-            },
-            {
-              "pack": "@endo_slaanesh_devotee_slaaneshy.pack",
-              "from": "steam",
-              "steamId": "3687970389",
-              "target": {
-                "mod": "steam-3687970389"
-              }
-            },
-            {
-              "pack": "@n_SlaaneshVassals_Non_Slaanesh_Factions.pack",
-              "from": "download",
-              "target": {
-                "mod": "ll-34542"
-              }
-            },
-            {
-              "pack": "@n_SlaaneshVictories.pack",
-              "from": "download",
-              "target": {
-                "mod": "ll-36630"
-              }
-            },
-            {
-              "pack": "Climate Adaptation",
-              "from": "steam",
-              "steamId": "2793731221",
-              "target": {
-                "mod": "steam-2793731221"
-              }
-            },
-            {
-              "pack": "DarkElves_Primal_Instincts.pack",
-              "from": "steam",
-              "steamId": "3620891624",
-              "target": {
-                "mod": "steam-3620891624"
-              }
-            },
-            {
-              "pack": "Lin_Corrupted_Drycha.pack",
-              "from": "steam",
-              "steamId": "3376933629",
-              "target": {
-                "mod": "ll-27663"
-              }
-            },
-            {
-              "pack": "TLA_Allies.pack",
-              "from": "steam",
-              "steamId": "2790029103",
-              "target": {
-                "mod": "steam-2790029103"
-              }
-            },
-            {
-              "pack": "ab_mixu_legendary_lords.pack",
-              "from": "steam",
-              "steamId": "2802810577",
-              "target": {
-                "mod": "steam-2802810577"
-              }
-            },
-            {
-              "pack": "cpecific_traits_manager.pack",
-              "from": "steam",
-              "steamId": "2789862740",
-              "target": {
-                "mod": "steam-2789862740"
-              }
-            },
-            {
-              "pack": "dust_alivia_heroes_merged_workshop.pack",
-              "from": "steam",
-              "steamId": "3832569070",
-              "target": {
-                "mod": "steam-3832569070"
-              }
-            },
-            {
-              "pack": "dusts_corrupted_heroes_workshop.pack",
-              "from": "steam",
-              "steamId": "3815990781",
-              "target": {
-                "mod": "dc-dust-s-corrupted-heroes-dch"
-              }
-            },
-            {
-              "pack": "kerb_Alarielle_corrupted_wef_units.pack",
-              "from": "steam",
-              "steamId": "3566849815",
-              "target": {
-                "mod": "steam-3566849815"
-              }
-            },
-            {
-              "pack": "levie_model_rotate.pack",
-              "from": "steam",
-              "steamId": "2793127003",
-              "target": {
-                "mod": "steam-2793127003"
-              }
-            },
-            {
-              "pack": "murranji_reinforcing_general_legendary_lord_defeat_traits.pack",
-              "from": "steam",
-              "steamId": "3559803702",
-              "target": {
-                "mod": "steam-3559803702"
-              }
-            },
-            {
-              "pack": "OvN Lost World",
-              "from": "download",
-              "target": {
-                "external": "ext-ovn-lost-world"
-              }
-            },
-            {
-              "pack": "spookys_def_expanded_variants_compilation.pack",
-              "from": "steam",
-              "steamId": "2860327071",
-              "target": {
-                "mod": "steam-2860327071"
-              }
-            },
-            {
-              "pack": "Unique Faction UI",
-              "from": "download",
-              "target": {
-                "external": "ext-unique-faction-ui"
-              }
-            },
-            {
-              "pack": "li_morathi_progression_workshop.pack",
-              "from": "steam",
-              "steamId": "3471237702",
-              "target": {
-                "mod": "ll-23925"
-              }
-            },
-            {
-              "pack": "!marthvariantselector.pack",
-              "from": "steam",
-              "steamId": "2888171970",
-              "target": {
-                "mod": "steam-2888171970"
-              }
-            },
-            {
-              "pack": "MIXER - Mixu's Unlocker",
-              "from": "download",
-              "target": {
-                "external": "ext-mixu-unlocker"
-              }
-            },
-            {
-              "pack": "ab_mixu_legendary_lords_models.pack",
-              "from": "steam",
-              "steamId": "2802811244",
-              "target": {
-                "mod": "steam-2802811244"
-              }
-            },
-            {
-              "pack": "Mod Configuration Tool (MCT)",
-              "from": "download",
-              "target": {
-                "external": "ext-mct"
-              }
-            },
-            {
-              "pack": "Console Commands (Modding Tool) / PJ Console",
-              "from": "download",
-              "target": {
-                "external": "ext-pj-console"
-              }
-            },
-            {
-              "pack": "tdw_corrupted_buildings_merged_workshop.pack",
-              "target": {
-                "mod": "dc-tdw-corrupted-buildings-merged"
-              },
-              "from": "steam",
-              "steamId": "3858946065"
-            }
-          ]
-        }
-      ]
+      "asIs": true
     },
     {
       "id": "community-0519800194e8",
