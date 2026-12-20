@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.5
+
+**An imported mod list is your own playset**
+
+- Importing a list from the WH3 Mod Manager, the game's launcher or a .twmods file makes a playset with exactly your mods. It no longer builds on the closest list of the catalog, whose other mods stood switched off in yours.
+- Playsets imported before are turned into such a list by themselves: your mods stay in their order, the switched-off mods of the other list are gone.
+
 ## Notes for 1.2.4
 
 **Pulvis first among the players' playsets**

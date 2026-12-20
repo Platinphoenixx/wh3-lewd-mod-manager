@@ -9,6 +9,7 @@ import type { EventDraft } from '@shared/events'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayFeedback, type IdeaDecision, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
 import { buildIndex, type CatalogIndex } from '@shared/match'
 import { withLearned } from '@shared/learned'
+import { asOwnList } from '@shared/importlist'
 import type { Catalog } from '@catalog/schema'
 import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
@@ -549,7 +550,7 @@ const asKnown = async (profiles: Profile[]): Promise<Profile[]> => {
   const catalog = await currentCatalog().catch(() => null)
   if (!catalog) return profiles
   if (learned?.of !== catalog) learned = { of: catalog, index: buildIndex(catalog) }
-  return profiles.map((p) => withLearned(learned!.index, p, lastScan?.packs))
+  return profiles.map((p) => withLearned(learned!.index, asOwnList(catalog, p), lastScan?.packs))
 }
 ipcMain.handle('profiles:list', async () => asKnown(await listProfiles()))
 ipcMain.handle('profiles:save', async (_e, p: Profile) => asKnown(await saveProfile(p)))

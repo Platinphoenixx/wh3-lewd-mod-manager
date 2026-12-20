@@ -28,9 +28,6 @@
   "“Set it for me” changes only that line, and only while the game is closed.": [
    "Hints.tsx"
   ],
-  "({off} of its mods off, {added} added)": [
-   "ImportDialog.tsx"
-  ],
   "(a light page of a book)": [
    "look.tsx"
   ],
@@ -2163,9 +2160,6 @@
   "Closes it as read.": [
    "ReviewView.tsx"
   ],
-  "Closest list:": [
-   "ImportDialog.tsx"
-  ],
   "Code": [
    "Creators.tsx"
   ],
@@ -3685,6 +3679,9 @@
   "issue #{n}": [
    "ReviewView.tsx"
   ],
+  "It becomes a playset of its own, with exactly these mods.": [
+   "ImportDialog.tsx"
+  ],
   "It changes game data and was not updated since “{update}”. Such mods can stop the game after a patch; many still work.": [
    "shared/check.ts"
   ],
@@ -3745,6 +3742,9 @@
   ],
   "It needs {mod}, which stops the game since the last big game update.": [
    "PlayWith.tsx"
+  ],
+  "It plays {who}, like {list}.": [
+   "ImportDialog.tsx"
   ],
   "It shows up within a day.": [
    "ShareDialog.tsx"
@@ -4770,9 +4770,6 @@
   ],
   "No known conflicts · nobody has played all of it together": [
    "shared/setups.ts"
-  ],
-  "No list in the catalog is like it, so it stands on its own.": [
-   "ImportDialog.tsx"
   ],
   "No longer offered": [
    "Recipes.tsx"

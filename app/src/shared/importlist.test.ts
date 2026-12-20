@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { importPlan, parseCaModdata, parseTwmods, parseWh3mm, profileFromImport, withWorkshopIds } from './importlist'
-import { resolveProfile } from './profile'
+import { asOwnList, importPlan, parseCaModdata, parseTwmods, parseWh3mm, profileFromImport, withWorkshopIds } from './importlist'
+import { EMPTY_PRESET, resolveProfile, type Profile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return { id, name: id, authors: [], kind: 'units', summary: '', tags: [], sources: {}, packs: [], relations: [], curation: { lastChecked: '', confidence: 'high' }, ...extra }
@@ -67,16 +67,18 @@ describe('mod list import', () => {
     expect(parseWh3mm(JSON.stringify(cfg))[0].mods.map((m) => m.pack)).toEqual(['y.pack', '!b.pack', 'C.pack', 'z.pack'])
   })
 
-  it('keeps an imported list as it was played: its order, its packs, nothing pulled in', () => {
-    const cat = { ...catalog, mods: [...catalog.mods, mod('needs', { packs: [{ file: 'needs.pack', from: 'download' }], relations: [{ kind: 'requires', target: { mod: 'other' }, source: { type: 'inferred' } }] }),
+  it('keeps an imported list as it was played: its order, its packs, nothing pulled in, on no template', () => {
+    const cat = { ...catalog, presets: catalog.presets.map((p) => (p.id === 'a' ? { ...p, playAs: ['Ala'] } : p)), mods: [...catalog.mods, mod('needs', { packs: [{ file: 'needs.pack', from: 'download' }], relations: [{ kind: 'requires', target: { mod: 'other' }, source: { type: 'inferred' } }] }),
       mod('fresh', { packs: [{ file: 'fresh.pack', from: 'download' }], relations: [{ kind: 'requires', target: { mod: 'other' }, source: { type: 'inferred' } }] })] } as Catalog
     const idx = buildIndex(cat)
     const plan = importPlan(cat, idx, { label: 'x', mods: [{ pack: 'needs.pack' }, { pack: 'mine.pack' }, { pack: 'fw.pack' }, { pack: 'x.pack', steamId: '111' }] }, 'now')
-    expect(plan.presetId).toBe('a')
+    expect(plan.presetId).toBe('empty')
+    expect(plan.removed).toEqual([])
+    expect(plan.playAs).toEqual(['Ala']) // the closest list only says whom it plays
     expect(plan.imported.order).toEqual(['mod:needs', 'pack:mine.pack', 'mod:fw', 'mod:atb'])
     expect(plan.imported.packs['mod:atb']).toEqual(['x.pack'])
     expect(plan.pins).toEqual({ 'pack:mine.pack': 'mod:fw' })
-    const preset = cat.presets.find((p) => p.id === 'a')!
+    const preset = EMPTY_PRESET
     const r = resolveProfile(cat, idx, preset, plan)
     expect(r.entries.map((e) => e.key)).toEqual(['mod:needs', 'mod:fw', 'mod:atb'])
     expect(r.entries[2].packs).toEqual(['x.pack'])
@@ -114,5 +116,17 @@ describe('mod list import', () => {
     // ... a pack that makes the player Miao Ying in ATB does.
     const r = profileFromImport(cat, idx, [...list, { pack: 'as_miao.pack' }])
     expect(r).toMatchObject({ presetId: 'alarielle', playAs: ['Miao Ying'] })
+  })
+
+  it('turns a playset imported onto a template before into the list it is', () => {
+    const cat = { ...catalog, presets: catalog.presets.map((p) => (p.id === 'b' ? { ...p, playAs: ['Bee'], entries: [...p.entries, { pack: 'fw.pack', from: 'download', target: { mod: 'fw' } }, { pack: 'atb.pack', from: 'steam', steamId: '111', target: { mod: 'atb' } }] } : p)) } as Catalog
+    // The list had fw and atb; "other" was the template's and stood switched off; the player switched atb off and added "fresh".
+    const old = { presetId: 'b', extras: ['pack:mine.pack', 'mod:fresh'], removed: ['mod:other', 'mod:atb'], templateSeen: '2026-12-01',
+      imported: { source: 'x', at: '', order: ['mod:fw', 'pack:mine.pack', 'mod:atb'], packs: {} } } as unknown as Profile
+    expect(asOwnList(cat, old)).toEqual({ presetId: 'empty', extras: ['mod:fw', 'pack:mine.pack', 'mod:fresh'], removed: [], off: ['mod:atb'], playAs: ['Bee'],
+      imported: old.imported })
+    const mine = { ...old, presetId: 'empty' } as Profile
+    expect(asOwnList(cat, mine)).toBe(mine)
+    expect(asOwnList(cat, { ...old, imported: undefined })).toEqual({ ...old, imported: undefined })
   })
 })

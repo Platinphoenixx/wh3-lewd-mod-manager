@@ -6,7 +6,7 @@ import { useData } from './data'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 
-/** Turns a mod list of another launcher into a profile (closest template + extras + own mods). */
+/** Turns a mod list of another launcher into a playset of its own (its mods and own mods; the closest list only says whom it plays). */
 export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(p: Profile): void }) {
   useEscape(onClose)
   const data = useData()
@@ -56,10 +56,8 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
           <div className="callout small">
             <p>
               {t('{n} mods: {known} in the catalog, {own} of your own.', { n: chosen.mods.length, known: keys.length - own, own })}{' '}
-              {template && isLoose(template) ? t('No list in the catalog is like it, so it stands on its own.') : <>
-                {t('Closest list:')} <strong>{template?.name ?? plan.presetId}</strong>{' '}
-                {t('({off} of its mods off, {added} added)', { off: plan.removed.length, added: plan.extras.length })}
-              </>}
+              {t('It becomes a playset of its own, with exactly these mods.')}{' '}
+              {template && !isLoose(template) && <>{t('It plays {who}, like {list}.', { who: (plan.playAs ?? template.playAs).join(', '), list: template.name })}</>}
             </p>
             <button className="primary" onClick={create}>{t('Create playset')}</button>
           </div>

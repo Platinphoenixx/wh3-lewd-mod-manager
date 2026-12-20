@@ -1,6 +1,6 @@
 import type { Catalog } from '@catalog/schema'
 import { targetFor, targetKey, type CatalogIndex } from './match'
-import { baseKeys, EMPTY_ID, EMPTY_PRESET } from './profile'
+import { baseKeys, EMPTY_ID, EMPTY_PRESET, type Profile } from './profile'
 import { isOwnKey } from './own'
 import { characterNames } from './setups'
 
@@ -110,8 +110,9 @@ export function keyForImported(index: CatalogIndex, m: ImportedMod): string {
 }
 
 /**
- * Everything of a profile that an imported list decides: the closest template with the list's mods, and the list as it was
- * played (its load order, its exact packs; own mods are pinned to their place in it).
+ * Everything of a profile that an imported list decides: the list as it was played (its load order, its exact packs; own mods are
+ * pinned to their place in it), on no template – it is the player's own list, not a template's with theirs stapled on (a player
+ * report, 2026-12-20). The closest template only says whom it plays (`playAs`), unless `loose` (a friend's list) asks for nothing.
  */
 export function importPlan(catalog: Catalog, index: CatalogIndex, source: { label: string; mods: ImportedMod[] }, at = new Date().toISOString(), loose = false) {
   const order: string[] = []
@@ -123,9 +124,30 @@ export function importPlan(catalog: Catalog, index: CatalogIndex, source: { labe
   }
   const pins: Record<string, string | null> = {}
   order.forEach((k, i) => { if (isOwnKey(k)) pins[k] = order[i + 1] ?? null })
-  // A list its owner started empty builds on nothing here either, rather than on the template it happens to be closest to.
-  const onto = loose ? { presetId: EMPTY_ID, extras: order, removed: [] } : profileFromImport(catalog, index, source.mods)
-  return { ...onto, pins, imported: { source: source.label, at, order, packs } }
+  const near = loose ? undefined : profileFromImport(catalog, index, source.mods)
+  const playAs = near?.playAs ?? catalog.presets.find((p) => p.id === near?.presetId)?.playAs
+  return { presetId: EMPTY_ID, extras: order, removed: [] as string[], ...(playAs?.length ? { playAs } : {}), pins, imported: { source: source.label, at, order, packs } }
+}
+
+/**
+ * An imported playset made before imports stood on their own: it was put on the closest template, whose mods the list does not have
+ * stood switched off in it, and "Switch all on" or a change by the template's makers would have brought them in. It becomes the
+ * list it is: its mods (also template mods the player switched on since) as its own, switched-off ones off, no template.
+ */
+export function asOwnList<P extends Pick<Profile, 'presetId' | 'extras' | 'removed' | 'off' | 'imported' | 'playAs' | 'templateSeen' | 'templateKept'>>(catalog: Catalog, profile: P): P {
+  if (!profile.imported || profile.presetId === EMPTY_ID) return profile
+  const preset = catalog.presets.find((p) => p.id === profile.presetId) ?? catalog.collections?.find((p) => p.id === profile.presetId)
+  if (!preset) return profile
+  const removed = new Set(profile.removed)
+  const listed = new Set(profile.imported.order)
+  const kept = baseKeys(preset).filter((k) => !removed.has(k))
+  const { templateSeen: _seen, templateKept: _kept, ...rest } = profile
+  const off = [...(profile.off ?? []), ...profile.removed.filter((k) => listed.has(k))]
+  return {
+    ...rest, presetId: EMPTY_ID, extras: [...new Set([...kept, ...profile.extras])], removed: [],
+    ...(off.length ? { off: [...new Set(off)] } : {}),
+    ...(profile.playAs?.length || preset.playAs.length ? { playAs: profile.playAs?.length ? profile.playAs : preset.playAs } : {})
+  } as unknown as P
 }
 
 /**
