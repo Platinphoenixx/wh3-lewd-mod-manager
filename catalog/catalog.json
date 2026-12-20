@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T00:40:42+00:00",
+  "generatedAt": "2026-12-20T00:45:00+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-20T00:40:16+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -103657,8 +103657,9 @@
         {
           "pack": "li_katarin_progression_workshop.pack",
           "from": "steam",
+          "steamId": "3471237570",
           "target": {
-            "mod": "ll-23966"
+            "mod": "steam-3471237570"
           }
         },
         {

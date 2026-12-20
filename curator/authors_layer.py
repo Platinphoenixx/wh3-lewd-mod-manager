@@ -324,7 +324,9 @@ def apply_answer(m: dict, q: dict, value: str, src: dict) -> None:
                 r["source"] = src
 
 
-def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_flags: dict, report: list, external: list | None = None) -> None:
+def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_flags: dict, report: list, external: list | None = None,
+                       came: dict | None = None) -> None:
+    """`came`: shared list -> day -> the mods it had from the start that the catalog learned that day."""
     locked = {(l["mod"], l["field"]) for l in locks}
     asked = {}
     for m in mods.values():
@@ -360,7 +362,40 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
         for s in (m.get("sources") or {}).get("steam") or []:
             if isinstance(s, dict) and m.get("kind") != "collection":
                 owner[str(s.get("id"))] = {"mod": m["id"]}
-    for e in sorted(named(data.get("edits", []), owner), key=lambda e: (e.get("date") or "", e.get("issue") or 0)):
+    # Such mods come into their list on that day, after the changes its makers made until then (who could not see them, so a load
+    # order they set before does not take them out again), each where it stood: below the mod that was above it.
+    whole, learned = {}, []
+    for pid, days in (came or {}).items():
+        p = by_preset[pid]
+        whole[pid] = p["entries"]
+        late = {mid for ids in days.values() for mid in ids}
+        p["entries"] = [x for x in p["entries"] if (x.get("target") or {}).get("mod") not in late]
+        learned += [{"preset": pid, "date": day, "learned": set(ids)} for day, ids in days.items()]
+
+    def learn(e: dict) -> None:
+        p = by_preset[e["preset"]]
+        before = [dict(x) for x in p["entries"]]
+        full, n = whole[e["preset"]], set()
+        for i, x in enumerate(full):
+            mid = (x.get("target") or {}).get("mod")
+            if mid not in e["learned"] or any(y["pack"].lower() == x["pack"].lower() for y in p["entries"]):
+                continue
+            at = 0
+            for up in reversed(full[:i]):
+                at = next((j + 1 for j, y in enumerate(p["entries"]) if y["pack"].lower() == up["pack"].lower()), 0)
+                if at:
+                    break
+            p["entries"].insert(at, x)
+            n.add(mid)
+        if n:
+            changes.setdefault(p["id"], []).append({"date": e["date"], "by": next(iter(p.get("managedBy") or []), "the catalog"), "before": before,
+                "summary": [f"{len(n)} mod{'s' if len(n) > 1 else ''} of the list the catalog did not know before "
+                            f"{'are' if len(n) > 1 else 'is'} in it now: " + ", ".join(sorted(mods[m]['name'] for m in n)[:6]) + (f" and {len(n) - 6} more" if len(n) > 6 else "")]})
+
+    for e in sorted(named(data.get("edits", []), owner) + learned, key=lambda e: ((e.get("date") or "")[:10], "learned" in e, e.get("issue") or 0)):
+        if "learned" in e:
+            learn(e)
+            continue
         if e.get("preset"):
             p = by_preset.get(e["preset"])
             if not p:

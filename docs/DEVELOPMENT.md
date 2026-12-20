@@ -543,6 +543,8 @@ community contributions. App UI and catalog texts are English.
     file; main reads every playset with the names of today's catalog (`asKnown`), so the mod stays in it, on or off, where the player
     put it. Apps up to 1.1.4 left such a mod out of the game without a word, so a batch of new entries waits a few days
     after 1.1.5: a file in `curator/work` with `"_from": "<day>"` counts from that day on (`WH3LMM_BUILD_DATE` for tests).
+    When the catalog learns mods a shared list had from the start, they come into the list that day (`came` in `apply_author_edits`): whoever
+    plays it is asked as for a change by its makers, and a load order its maker set before does not take them out again.
   - Own mods (installed packs the catalog does not know): `src/shared/own.ts` keys them
     (`steamId:<id>` / `pack:<file>`), collects pack facts (dependencies, shared files, tables) and places
     them in a profile's load order with a reason; user moves are stored as `Profile.pins` (tested).

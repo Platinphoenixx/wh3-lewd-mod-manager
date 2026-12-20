@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CURATOR = ROOT / "curator"
 OUT = ROOT / "catalog" / "catalog.json"
 REPORT = CURATOR / "work" / "report.md"
-TODAY = date.today().isoformat()
+TODAY = os.environ.get("WH3LMM_BUILD_DATE") or date.today().isoformat()  # the variable: what a later day will bring
 
 TIERS = [
     {"id": "utility", "label": "Tools (console, MCT)", "note": "MCT goes at the very top per the Discord FAQ; others don't matter."},
@@ -299,7 +299,7 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         s = s | {k: v for k, v in edits.get(s["id"], {}).items() if k in ("name", "playAs", "author", "own", "ownAt", "entries") and v}
         reviewed = not s.get("review") or s["id"] in accepted
         entries = []
-        own, top = [], 0
+        own, top, since = [], 0, []
 
         def learned(o, at):
             """A pack the app did not know when the list was shared: its entries at `at`, how many there are; 0 = still unknown."""
@@ -316,6 +316,8 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 if not any(x["pack"].lower() == pack.lower() for x in entries):
                     entries.insert(at + n, {"pack": pack, "target": t, **({"from": "steam", "steamId": sid} if sid else {"from": "download"})})
                     n += 1
+            if n:
+                since.append(t["mod"])
             return n
 
         # Where each of them stood in the list (`ownAt`: how many of the shared entries are above it; apps before 1.1.5 did
@@ -344,6 +346,11 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 sid = e.get("steamId") or (ref or {}).get("steamId")
                 if not sid and not ref and m and not m.get("sources", {}).get("loverslab") and not m.get("sources", {}).get("nexus"):
                     sid = next((x["id"] for x in m.get("sources", {}).get("steam") or []), None)  # a Workshop-only mod
+                if not sid and ref and ref.get("from") == "steam" and not m.get("sources", {}).get("steam"):
+                    # An old page whose pack moved to a Workshop item of its own (Lazy's Katarin): the item's mod is what a player can get.
+                    if moved := next(((x["id"], q["steamId"]) for x in mods.values() for q in x.get("packs", [])
+                                      if q.get("steamId") and q["file"].lower() == pack.lower()), None):
+                        t, sid = {"mod": moved[0]}, moved[1]
                 src = "steam" if sid or (t and "steamId" in t) or (ref and ref.get("from") == "steam") else "download"
                 entries.append({"pack": pack, "from": src, **({"steamId": sid} if sid else {}), **({"target": t} if t else {})})
         # Workshop items and packs the app did not know when the list was shared, which the catalog knows now, become
@@ -365,6 +372,7 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
             "source": {"type": "community", "author": shown_text(s.get("shownAs") or "", 40) or "anonymous", "date": s["at"][:10]},
             **({"description": notes} if notes else {}),
             "entries": entries,
+            **({"_learned": since} if since else {}),
             "community": {k: v for k, v in {"base": s.get("base"), "far": s.get("far"), "game": s.get("game"),
                                             "own": own, "reviewed": None if reviewed or not own else False,
                                             "corrected": True if corrected else None,
@@ -554,6 +562,7 @@ def community_externals(external: dict, mods: dict) -> dict:
     return out
 
 
+LEARNED_SINCE = "2026-12-21"  # mods of shared lists the catalog learned earlier went into those lists without a question
 PROBLEM_REPORTS = 3  # players' feedback "issues"/"broken" on a mod before it becomes a known issue
 
 
@@ -1074,11 +1083,10 @@ def main():
     # so a correction made in a follow-up file is not lost unnoticed.
     field_src, overrides, pending_ops = {}, [], []
     not_mods = set(load(manual).get("notMods", {})) if manual.exists() else set()  # pages that are no mods
-    today = os.environ.get("WH3LMM_BUILD_DATE") or date.today().isoformat()
     for p in parts:
         d = load(p)
         name = Path(p).name
-        if (d.get("_from") or "") > today:
+        if (d.get("_from") or "") > TODAY:
             continue  # entries written for a later day (the file says why)
         for m in d.get("mods", []):
             if m["id"] in not_mods:
@@ -2148,8 +2156,18 @@ def main():
                 pg["name"] = aliases[pg["name"]]
     author_list = authors_layer.mark_makers(mods, presets + collections, author_data)
     author_report = []
+    # Mods a shared list had from the start and the catalog learned later: the day each came in (raw/first_seen.json; today for
+    # a new one). From then on they are in the list, and whoever plays it already is asked first, as for a change by its makers.
+    seen_path = CURATOR / "raw" / "first_seen.json"
+    seen_days = load(seen_path) if seen_path.exists() else {}
+    came = {}
+    for p in presets + collections:
+        for mid in p.pop("_learned", []):
+            day = (seen_days.get(mid) or {}).get("added") or TODAY
+            if day >= LEARNED_SINCE and day > (p["source"].get("date") or ""):
+                came.setdefault(p["id"], {}).setdefault(day, []).append(mid)
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
-                                     rule_flags, author_report, list(external.values()))
+                                     rule_flags, author_report, list(external.values()), came)
     unresolved += author_report
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
     # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.
@@ -2166,7 +2184,7 @@ def main():
             r["target"] = remap(r.get("target"))
 
     # The scene (scene.py): when each mod came in and got a new version, the big names, what is featured, hearts.
-    scene_list = scene.apply(mods, author_list or [], man)
+    scene_list = scene.apply(mods, author_list or [], man, today=TODAY)
 
     # Community fixes (recipes.py), last: their mods' names and dates are final now.
     fixes = recipes.for_catalog(mods, votes, uses, man.get("mergeMods", {}))
