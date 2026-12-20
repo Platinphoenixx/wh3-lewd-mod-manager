@@ -5244,7 +5244,8 @@
    "PlayView.tsx"
   ],
   "Official list": [
-   "PlayView.tsx"
+   "PlayView.tsx",
+   "PlayerPlaysets.tsx"
   ],
   "Official lists of the campaigns' authors": [
    "ProfilesView.tsx"
@@ -7436,6 +7437,12 @@
   ],
   "the official list": [
    "PlayWith.tsx"
+  ],
+  "The official list and {n} playset from a player": [
+   "PlayerPlaysets.tsx"
+  ],
+  "The official list and {n} playsets from players": [
+   "PlayerPlaysets.tsx"
   ],
   "The other tabs still work. Please report it: the text below goes with the report.": [
    "PageGuard.tsx"

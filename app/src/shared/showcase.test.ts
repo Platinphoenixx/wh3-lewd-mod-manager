@@ -33,6 +33,12 @@ describe('the players\' playsets', () => {
     expect(groups.map((g) => [g.name, g.cards.map((c) => c.preset.id)])).toEqual([['Ala', ['one', 'two', 'broken']], ['Val', ['solo']]])
     expect(makers.map((c) => c.preset.id)).toEqual(['makers'])
   })
+  it('put the character the start page leads with first, with the official list of their campaign on top', () => {
+    const subs = [subjects[0], { key: 'val', name: 'Val', characters: ['Val'], presets: presets.filter((p) => p.playAs?.[0] === 'Val') }] as unknown as Subject[]
+    const led = playsetShowcase(catalog, subs, 'Ala').groups
+    expect(led.map((g) => [g.name, g.cards.map((c) => c.preset.id)])).toEqual([['Ala', ['official', 'one', 'two', 'broken']], ['Val', ['solo']]])
+    expect(playsetShowcase(catalog, subs, 'Val').groups.map((g) => g.name)).toEqual(['Val', 'Ala'])
+  })
   it('say what a player added, the mods few others have first', () => {
     expect(card('one').added).toBe(6)
     expect(card('one').own.map((m) => m.id)).toEqual(['a', 'onlyLL', 'bare', 'common'])

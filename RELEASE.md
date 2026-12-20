@@ -27,7 +27,9 @@ release is all it takes for players to hear about it.
 
 ## Notes for 1.2.4
 
-**Small fixes**
+**Pulvis first among the players' playsets**
+
+- While the start page leads with Pulvis, Community → Full Playsets does too: his section comes first, with MrDustV's official list on top of the players' lists.
 
 Bugfixes:
 - A playset that has one of the former series entries (DOVAKIN's reskins, the Thirteenth Spell reskins) now shows the single mods it really loads, instead of an outdated entry with "Remove it".

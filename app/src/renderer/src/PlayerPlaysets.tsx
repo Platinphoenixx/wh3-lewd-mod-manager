@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Catalog, Mod } from '@catalog/schema'
 import type { SharedRecord } from '@shared/community'
 import { byMaker, ranOf, sharedBy, subjectsOf } from '@shared/setups'
+import { bannerMods, headliner } from '@shared/feed'
 import { farLine, plainName, playersSay, playsetShowcase, playsetTitle, sharedAgo, type PlaysetCard } from '@shared/showcase'
 import { statsOn } from '@shared/stats'
 import { bigImages } from './ModCover'
@@ -53,7 +54,7 @@ function PlayerCard({ card, span = 1 }: { card: PlaysetCard; span?: number }) {
       <div className="pl-who">
         <div className={`pl-av${by ? '' : ' anon'}`}>{by ? [...by][0].toUpperCase() : <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="8" r="4.4" /><path d="M3.5 21c.5-5 4-7.6 8.5-7.6s8 2.6 8.5 7.6z" /></svg>}</div>
         <div>
-          <b>{by ?? t('A player')}{byMaker(p) && <span className="feat-mark"> ✦ {t('mod author')}</span>}</b>
+          <b>{by ?? t('A player')}{p.official ? <span className="feat-mark"> ✦ {t('Official list')}</span> : byMaker(p) && <span className="feat-mark"> ✦ {t('mod author')}</span>}</b>
           <small>{[sharedAgo(p.source.date), farLine(p.community?.far)].filter(Boolean).join(' · ')}</small>
         </div>
       </div>
@@ -83,7 +84,9 @@ export function PlayerPlaysets() {
   const data = useData()
   const stats = statsOn(data.settings)
   const subjects = useMemo(() => subjectsOf(data.catalog, data.index), [data.catalog, data.index])
-  const { makers, groups } = useMemo(() => playsetShowcase(data.catalog, subjects), [data.catalog, subjects])
+  // While the start page leads with a character, their section comes first, with the official list of their campaign.
+  const lead = useMemo(() => headliner(bannerMods(data.catalog, new Date().toISOString().slice(0, 10)))?.featured?.headline?.character, [data.catalog])
+  const { makers, groups } = useMemo(() => playsetShowcase(data.catalog, subjects, lead), [data.catalog, subjects, lead])
   const [picked, setPicked] = useNavState<string | null>('community.playsetsOf', null)
   const [sharing, setSharing] = useState(false)
   const { ref, cols } = useColumns()
@@ -93,10 +96,17 @@ export function PlayerPlaysets() {
   const names = useMemo(() => {
     const n = new Map<string, number>()
     for (const c of all) n.set(c.group, (n.get(c.group) ?? 0) + 1)
-    return [...n].sort((a, b) => b[1] - a[1])
+    const first = groups.find((g) => g.cards.some((c) => c.preset.official))?.name
+    return [...n].sort((a, b) => Number(b[0] === first) - Number(a[0] === first) || b[1] - a[1])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [makers, groups])
-  const uses = all.reduce((n, c) => n + (c.preset.uses ?? 0), 0), works = all.reduce((n, c) => n + (c.preset.votes?.up ?? 0), 0)
+  const shared = all.filter((c) => !c.preset.official)
+  const uses = shared.reduce((n, c) => n + (c.preset.uses ?? 0), 0), works = shared.reduce((n, c) => n + (c.preset.votes?.up ?? 0), 0)
+  // What a section's line says: the official list of the campaign first, then the players'.
+  const count = (cards: PlaysetCard[]) => {
+    const players = cards.filter((c) => !c.preset.official).length
+    return cards.length > players ? tn(players, 'The official list and {n} playset from a player', 'The official list and {n} playsets from players') : tn(players, '{n} playset from a player', '{n} playsets from players')
+  }
   // The first card is the one most speaks for: it takes the room the others leave, at least two columns.
   const row = (cards: PlaysetCard[], lead: boolean) => cards.map((c, i) => <PlayerCard key={c.preset.id} card={c} span={lead && i === 0 ? Math.max(2, Math.min(3, cols - cards.length + 1)) : 1} />)
   const grid = { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }
@@ -107,7 +117,7 @@ export function PlayerPlaysets() {
         <div>
           <h2 className="fd">{t('Built by players')}</h2>
           <p>
-            {tn(all.length, '{n} playset, put together and shared by a player.', '{n} playsets, put together and shared by players.')}
+            {tn(shared.length, '{n} playset, put together and shared by a player.', '{n} playsets, put together and shared by players.')}
             {works > 0 && ' ' + (uses > 0 && stats ? t('Others took them over {uses} times and said {works} times that it works.', { uses, works }) : t('Others said {works} times that it works.', { works }))}
           </p>
         </div>
@@ -122,7 +132,7 @@ export function PlayerPlaysets() {
       )}
       {on ? (
         <section>
-          <div className="pl-head"><h3 className="fd">{on}</h3><span>{tn(only.length, '{n} playset from a player', '{n} playsets from players')}</span></div>
+          <div className="pl-head"><h3 className="fd">{on}</h3><span>{count(only)}</span></div>
           <div className="pl-row" style={grid}>{row(only, true)}</div>
         </section>
       ) : (
@@ -136,7 +146,7 @@ export function PlayerPlaysets() {
           {several.map((g) => (
             <section key={g.name}>
               <div className="pl-head">
-                <h3 className="fd">{g.name}</h3><span>{tn(g.cards.length, '{n} playset from a player', '{n} playsets from players')}</span>
+                <h3 className="fd">{g.name}</h3><span>{count(g.cards)}</span>
                 {g.cards.length > cols - 1 && <a onClick={() => setPicked(g.name)}>{t('See all {n}', { n: g.cards.length })} ›</a>}
               </div>
               <div className="pl-row" style={grid}>{row(g.cards.slice(0, cols - 1), true)}</div>

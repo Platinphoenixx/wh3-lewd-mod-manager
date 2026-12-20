@@ -44,12 +44,15 @@ const failed = (p: Preset): boolean => !!p.votes && p.votes.down > p.votes.up
 
 /**
  * The shared playsets by character: the characters most lists were shared for first, in each what players vouch for
- * first and what fails for most last. `makers`: the lists mod authors shared, apart from the rest.
+ * first and what fails for most last. `makers`: the lists mod authors shared, apart from the rest. `lead`: the character the
+ * start page leads with; their section comes first, with the official list of their campaign's author on top.
  */
-export function playsetShowcase(catalog: Catalog, subjects: Subject[]): { makers: PlaysetCard[]; groups: PlaysetGroup[] } {
+export function playsetShowcase(catalog: Catalog, subjects: Subject[], lead?: string): { makers: PlaysetCard[]; groups: PlaysetGroup[] } {
   const mods = new Map(catalog.mods.map((m) => [m.id, m]))
   const presets = new Map(catalog.presets.map((p) => [p.id, p]))
-  const ranked = rankPlaysets(catalog.presets.filter(isShared), ranOf(catalog))
+  const leading = lead ? subjects.find((s) => s.name === lead || (s.characters ?? []).includes(lead)) : undefined
+  const official = (leading?.presets ?? []).filter((p) => p.official).sort((a, b) => b.entries.length - a.entries.length)
+  const ranked = [...official, ...rankPlaysets(catalog.presets.filter(isShared), ranOf(catalog))]
   const placed = ranked.map((preset) => {
     const subject = subjects.find((s) => s.presets.some((x) => x.id === preset.id))
     return { preset, subject, group: subject?.name ?? preset.theme ?? preset.playAs?.[0] ?? say('Other') }
@@ -84,8 +87,8 @@ export function playsetShowcase(catalog: Catalog, subjects: Subject[]): { makers
   for (const c of cards) if (!byMaker(c.preset)) groups.set(c.group, [...(groups.get(c.group) ?? []), c])
   return {
     makers: cards.filter((c) => byMaker(c.preset)),
-    groups: [...groups].map(([name, list]) => ({ name, cards: [...list].sort((a, b) => Number(failed(a.preset)) - Number(failed(b.preset))) }))
-      .sort((a, b) => b.cards.length - a.cards.length)
+    groups: [...groups].map(([name, list]) => ({ name, cards: [...list].sort((a, b) => Number(!!b.preset.official) - Number(!!a.preset.official) || Number(failed(a.preset)) - Number(failed(b.preset))) }))
+      .sort((a, b) => Number(b.name === leading?.name) - Number(a.name === leading?.name) || b.cards.length - a.cards.length)
   }
 }
 
