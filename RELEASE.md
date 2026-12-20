@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.4
+
+**Small fixes**
+
+Bugfixes:
+- A playset that has one of the former series entries (DOVAKIN's reskins, the Thirteenth Spell reskins) now shows the single mods it really loads, instead of an outdated entry with "Remove it".
+- When the app has to look for Steam on other drives, it does so once per start instead of every time it reads the game folder.
+
 ## Notes for 1.2.3
 
 **Small fixes**

@@ -62,4 +62,19 @@ describe('mods the catalog learned after a playset was made', () => {
     const p = profile({ extras: ['steamId:99', 'mod:steam-11'] })
     expect(withLearned(index, p)).toBe(p)
   })
+
+  it('puts the mods a series entry stood for in its place', () => {
+    const cat = { ...catalog, mods: [...catalog.mods, { ...mod('series', '0'), status: 'superseded', sources: {},
+      packs: ['steam-11.pack', 'steam-12.pack', 'x.pack'].map((file) => ({ file, from: 'steam', optional: true })) }] } as unknown as Catalog
+    const ix = buildIndex(cat)
+    const old = profile({ extras: ['mod:a', 'mod:series'], moved: { 'mod:series': 'mod:a' },
+      imported: { source: 'x', at: '', order: ['mod:a', 'mod:series'], packs: { 'mod:series': ['steam-12.pack'] } } })
+    const p = withLearned(ix, old)
+    expect(p.extras).toEqual(['mod:a', 'mod:steam-12'])
+    expect(p.imported).toEqual({ source: 'x', at: '', order: ['mod:a', 'mod:steam-12'], packs: { 'mod:steam-12': ['steam-12.pack'] } })
+    expect(p.moved).toEqual({ 'mod:steam-12': 'mod:a' })
+    // Added by hand: what of it is on the PC; nothing of it there, it stays as it was.
+    expect(withLearned(ix, profile({ extras: ['mod:series'] }), [pack('steam-11.pack', { source: 'workshop', steamId: '11' })]).extras).toEqual(['mod:steam-11'])
+    expect(withLearned(ix, profile({ extras: ['mod:series'] })).extras).toEqual(['mod:series'])
+  })
 })

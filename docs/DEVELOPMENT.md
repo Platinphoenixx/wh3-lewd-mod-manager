@@ -558,6 +558,8 @@ community contributions. App UI and catalog texts are English.
     after 1.1.5: a file in `curator/work` with `"_from": "<day>"` counts from that day on (`WH3LMM_BUILD_DATE` for tests).
     When the catalog learns mods a shared list had from the start, they come into the list that day (`came` in `apply_author_edits`; `raw/learned.json` keeps the day per list and mod): whoever
     plays it is asked as for a change by its makers, and a load order its maker set before they saw them does not take them out again.
+    An entry that stood for a series of mods of their own (superseded, all its packs optional: DOVAKIN's reskins, split 2026-12-20) is
+    replaced in a playset by the mods of the packs its list loads or that are on the PC (`splitKeys`), so nothing offers to remove it.
   - Own mods (installed packs the catalog does not know): `src/shared/own.ts` keys them
     (`steamId:<id>` / `pack:<file>`), collects pack facts (dependencies, shared files, tables) and places
     them in a profile's load order with a reason; user moves are stored as `Profile.pins` (tested).

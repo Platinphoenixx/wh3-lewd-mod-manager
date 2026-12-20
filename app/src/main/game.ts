@@ -68,8 +68,10 @@ function steamFromRegistry(): Promise<string[]> {
 
 /** The usual places of a Steam library on every drive: the last look before asking the player. */
 const USUAL = ['SteamLibrary', 'Steam', 'Games\\SteamLibrary', 'Games\\Steam', 'Program Files (x86)\\Steam', 'Program Files\\Steam']
-const usualPlaces = () => (process.platform === 'win32'
-  ? [...'CDEFGHIJKLMNOPQRSTUVWXYZ'].filter((d) => existsSync(`${d}:\\`)).flatMap((d) => USUAL.map((u) => `${d}:\\${u}`)) : [])
+// Looked for once per start: the app reads the game folder often, and a drive that is not there (a network drive) can take seconds.
+let usual: string[] | null = null
+const usualPlaces = () => (usual ??= process.platform === 'win32'
+  ? [...'CDEFGHIJKLMNOPQRSTUVWXYZ'].filter((d) => existsSync(`${d}:\\`)).flatMap((d) => USUAL.map((u) => `${d}:\\${u}`)).filter((p) => existsSync(join(p, 'steamapps'))) : [])
 
 /**
  * The game's folder for the one a player picked: the folder itself, one inside it (its data folder), or one above it
@@ -99,7 +101,7 @@ export async function libraries(): Promise<string[]> {
     if (existsSync(vdf)) for (const p of parseLibraryFolders(await readFile(vdf, 'utf8'))) add(p)
   }
   for (const root of [...steamRoots(), ...(await steamFromRegistry())]) await withLibraries(root)
-  if (![...libs.values()].some(gameIn)) for (const p of usualPlaces()) if (existsSync(join(p, 'steamapps'))) await withLibraries(p)
+  if (![...libs.values()].some(gameIn)) for (const p of usualPlaces()) await withLibraries(p)
   return [...libs.values()]
 }
 

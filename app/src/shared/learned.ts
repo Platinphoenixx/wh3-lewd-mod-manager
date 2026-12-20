@@ -23,8 +23,62 @@ export function learnedKey(index: CatalogIndex, key: string, packs: InstalledPac
   return t ? targetKey(t) : key
 }
 
+/**
+ * An entry that stood for several mods of their own (a Workshop series, each item now its own mod): its packs are all optional and
+ * the catalog calls it superseded. Of a playset that names it, the mods of the packs the list loads (an imported list) or that are
+ * on the PC take its place; nothing when none is known.
+ */
+export function splitKeys(index: CatalogIndex, key: string, files: string[]): string[] | undefined {
+  const m = key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
+  if (!m || m.status !== 'superseded' || !m.packs.length || m.packs.some((p) => !p.optional)) return undefined
+  const own = new Set(m.packs.map((p) => p.file.toLowerCase()))
+  const keys = files.filter((f) => own.has(f.toLowerCase())).flatMap((f) => {
+    const t = index.byPack.get(f.toLowerCase())
+    return t && targetKey(t) !== key ? [targetKey(t)] : []
+  })
+  return keys.length ? [...new Set(keys)] : undefined
+}
+
+/** The profile with such a series entry replaced by the mods it stood for (see `splitKeys`). */
+function withSplit(index: CatalogIndex, profile: Profile, packs: InstalledPack[]): Profile {
+  const { imported } = profile
+  const named = [...new Set([...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(imported?.order ?? [])])]
+  const split = new Map<string, { keys: string[]; files: string[] }>()
+  for (const k of named) {
+    const files = imported?.packs[k] ?? packs.map((p) => p.file)
+    const keys = splitKeys(index, k, files)
+    if (keys) split.set(k, { keys, files })
+  }
+  if (!split.size) return profile
+  const list = (l: string[]) => [...new Set(l.flatMap((k) => split.get(k)?.keys ?? [k]))]
+  const one = (k: string) => split.get(k)?.keys[0] ?? k
+  const places = (m: Record<string, string | null>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [one(k), v === null ? null : one(v)]))
+  const packsOf = { ...imported?.packs }
+  for (const [k, { keys, files }] of split) {
+    delete packsOf[k]
+    for (const n of keys) {
+      const mine = files.filter((f) => index.byPack.get(f.toLowerCase()) && targetKey(index.byPack.get(f.toLowerCase())!) === n)
+      if (imported && mine.length) packsOf[n] = mine
+    }
+  }
+  return {
+    ...profile,
+    extras: list(profile.extras), removed: list(profile.removed),
+    ...(profile.off ? { off: list(profile.off) } : {}),
+    ...(profile.forcedOff ? { forcedOff: list(profile.forcedOff) } : {}),
+    ...(profile.declined ? { declined: list(profile.declined) } : {}),
+    ...(profile.pins ? { pins: places(profile.pins) } : {}),
+    ...(profile.moved ? { moved: places(profile.moved) } : {}),
+    ...(imported ? { imported: { ...imported, order: list(imported.order), packs: packsOf } } : {})
+  }
+}
+
 /** The profile with the names of mods the catalog has learned since; the same object when there are none. */
 export function withLearned(index: CatalogIndex, profile: Profile, packs: InstalledPack[] = []): Profile {
+  return withSplit(index, renamed(index, profile, packs), packs)
+}
+
+function renamed(index: CatalogIndex, profile: Profile, packs: InstalledPack[]): Profile {
   const names = new Map<string, string>()
   const named = [...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(profile.imported?.order ?? []), ...Object.keys(profile.pins ?? {})]
   for (const k of named) {
