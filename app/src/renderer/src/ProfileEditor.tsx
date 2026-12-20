@@ -38,6 +38,8 @@ import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
+import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
+import { toCompare } from '@shared/localcopies'
 import { FriendNeeds, FriendPlay, HostDialog, useFriendStatus, useHostSync, usePackHashes } from './Friends'
 
 const groupTitle = (g: CandidateGroup): string => ({
@@ -672,10 +674,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
 
   // Old copies in the game's data folder of this list's mods (the LoversLab file of a mod now on the Workshop): they load
   // instead of the current one and can stop the game while loading. ▶ Play asks about them first.
-  const staleHere = useMemo(
+  // A copy that is the Workshop's very file, or one the player keeps, is no question (shared/localcopies.ts).
+  const copiesHere = useMemo(
     () => (data.scan ? staleFor(data.index, data.scan.packs, order.map((o) => o.key), launch.packs.map((p) => p.file)) : []),
     [data.scan, data.index, order, launch]
   )
+  const { open: staleHere, comparing } = useLocalCopies(copiesHere)
   // Mods from before game 9.0 the game stops on (main/repair.ts): ▶ Play asks, the load order shows and repairs them.
   // Who made what is in the list (the header's line and "Made by").
   const makers = useMemo(() => worksOf(data, order.map((o) => parseTargetKey(o.key))), [data, order])
@@ -751,17 +755,29 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     data.rescan()
   }
   // A friend's playset is checked against its host's first (FriendPlay), which then starts it with `friendReady`.
+  const playCompared = useRef(false) // ▶ Play was pressed while copies were still being compared: it goes on by itself
+  useEffect(() => {
+    if (comparing || !playCompared.current) return
+    playCompared.current = false
+    data.notify({ id: 'stale-before-play', kind: 'done', text: tr('Compared.') })
+    void play()
+  }, [comparing]) // eslint-disable-line react-hooks/exhaustive-deps
   const play = async (anyway = false, friendReady = false) => {
     if (profile.friend && !friendReady) { setFriendPlaying(true); return }
+    if (comparing && !anyway) {
+      playCompared.current = true
+      data.notify({ id: 'stale-before-play', kind: 'info', timeout: 0, text: tr('Comparing files in the data folder with the Workshop’s. The game starts right after.') })
+      return
+    }
     if (staleHere.length && !anyway) {
-      const names = staleHere.map((w) => `${w.pack.file}${w.modId ? ` (“${nameOf(data.catalog, data.index, `mod:${w.modId}`)}”)` : ''}`).join(', ')
+      const move = { label: tr('Move to a backup folder and play'), run: () => void moveStale(staleHere.map((w) => w.pack.path), true) }
+      const keep = { label: tr('Keep mine and play'), run: () => { keepCopies(staleHere); void play(true) } }
       data.notify({
         id: 'stale-before-play', kind: 'error', timeout: 0,
-        text: <><b>{tn(staleHere.length, 'An old copy is in the game’s data folder:', '{n} old copies are in the game’s data folder:')}</b> {names}. {tr('It loads instead of the current version and can stop the game while loading.')}</>,
-        actions: [
-          { label: tr('Move to a backup folder and play'), run: () => void moveStale(staleHere.map((w) => w.pack.path), true) },
-          { label: tr('Play anyway'), run: () => void play(true) }
-        ]
+        text: <><b>{tn(staleHere.length, '{n} file in the game’s data folder loads instead of its Workshop version.', '{n} files in the game’s data folder load instead of their Workshop versions.')}</b>{' '}
+          {tr('Old copies can stop the game while loading. Your own changed ones you can keep: the app asks again only when the Workshop version is updated.')}<CopyList copies={staleHere} /></>,
+        // Younger than the Workshop's: rather changed than forgotten.
+        actions: staleHere.every((c) => c.newer) ? [keep, move] : [move, keep]
       })
       return
     }
@@ -890,7 +906,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
   }
   // The pack the game named is an old copy in the data folder: moving it away is the fix, not switching a mod off.
   const stopStale = useMemo(
-    () => (dbStop?.pack && data.scan ? staleDataPacks(data.index, data.scan.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase()) : undefined),
+    () => (dbStop?.pack && data.scan ? staleDataPacks(data.index, data.scan.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase() && !toCompare(data.index, [w], data.scan!.packs).length) : undefined),
     [dbStop?.pack, data.scan, data.index]
   )
   const stopWhen = dbStop ? new Date(dbStop.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
@@ -1148,8 +1164,10 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           )}
           {staleHere.length > 0 && !stopStale && (
             <p className="callout warn small">
-              {tr(staleHere.length === 1 ? 'An old copy of a mod in this list is in the game’s data folder: {files}.' : '{n} old copies of mods in this list are in the game’s data folder: {files}.', { n: staleHere.length, files: staleHere.map((w) => w.pack.file).join(', ') })}{' '}
-              <button className="link" onClick={() => void moveStale(staleHere.map((w) => w.pack.path), false)}>{tr('Move to a backup folder')}</button>
+              {tn(staleHere.length, '{n} file in the game’s data folder loads instead of its Workshop version.', '{n} files in the game’s data folder load instead of their Workshop versions.')}{' '}
+              <button className="link" onClick={() => void moveStale(staleHere.map((w) => w.pack.path), false)}>{tr('Move to a backup folder')}</button>{' · '}
+              <button className="link" onClick={() => keepCopies(staleHere)}>{tr('Keep mine')}</button>
+              <CopyList copies={staleHere} />
             </p>
           )}
           {missingEntries.length > 0 && (

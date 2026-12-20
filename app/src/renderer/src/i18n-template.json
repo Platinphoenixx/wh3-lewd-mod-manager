@@ -401,6 +401,9 @@
   "{n} file has a format the app cannot read.": [
    "Modding.tsx"
   ],
+  "{n} file in the game’s data folder loads instead of its Workshop version.": [
+   "ProfileEditor.tsx"
+  ],
   "{n} file missing": [
    "Friends.tsx"
   ],
@@ -409,6 +412,9 @@
   ],
   "{n} files have a format the app cannot read.": [
    "Modding.tsx"
+  ],
+  "{n} files in the game’s data folder load instead of their Workshop versions.": [
+   "ProfileEditor.tsx"
   ],
   "{n} files missing": [
    "Friends.tsx"
@@ -635,6 +641,12 @@
    "Versions.tsx",
    "shared/setups.ts"
   ],
+  "{n} more are the very same files as on the Workshop: nothing to do.": [
+   "InstallView.tsx"
+  ],
+  "{n} more is the very same file as on the Workshop: nothing to do.": [
+   "InstallView.tsx"
+  ],
   "{n} more mod that fits {name}": [
    "shared/setups.ts"
   ],
@@ -693,12 +705,6 @@
   ],
   "{n} of your Workshop mods may be outdated: friends have other copies of them.": [
    "Friends.tsx"
-  ],
-  "{n} old copies are in the game’s data folder:": [
-   "ProfileEditor.tsx"
-  ],
-  "{n} old copies of mods in this list are in the game’s data folder: {files}.": [
-   "ProfileEditor.tsx"
   ],
   "{n} open": [
    "ProfileEditor.tsx"
@@ -1536,13 +1542,7 @@
   "an old copy in the game’s data folder.": [
    "ProfileEditor.tsx"
   ],
-  "An old copy is in the game’s data folder:": [
-   "ProfileEditor.tsx"
-  ],
   "an old copy of “{name}” in the game’s data folder.": [
-   "ProfileEditor.tsx"
-  ],
-  "An old copy of a mod in this list is in the game’s data folder: {files}.": [
    "ProfileEditor.tsx"
   ],
   "An update from the Workshop would overwrite your changes. Open your own pack to edit its events.": [
@@ -1616,6 +1616,9 @@
   ],
   "Ask {host} for them, then add them here.": [
    "Friends.tsx"
+  ],
+  "Ask again": [
+   "InstallView.tsx"
   ],
   "Asset packs": [
    "Stats.tsx"
@@ -2202,7 +2205,14 @@
   "Compared in alphabetical order. In a playset, its load order decides.": [
    "InstallView.tsx"
   ],
+  "Compared.": [
+   "ProfileEditor.tsx"
+  ],
+  "Comparing files in the data folder with the Workshop’s. The game starts right after.": [
+   "ProfileEditor.tsx"
+  ],
   "Comparing…": [
+   "InstallView.tsx",
    "Versions.tsx"
   ],
   "Confirm": [
@@ -2250,6 +2260,9 @@
    "Friends.tsx",
    "Modding.tsx",
    "Versions.tsx"
+  ],
+  "Copies in the data folder": [
+   "InstallView.tsx"
   ],
   "Copy": [
    "Author.tsx",
@@ -2960,6 +2973,9 @@
   "from “{name}”": [
    "ProfileEditor.tsx"
   ],
+  "from {a}": [
+   "LocalCopies.tsx"
+  ],
   "from {date}": [
    "InstallPanel.tsx"
   ],
@@ -3656,9 +3672,6 @@
   "It loads above the setup's mods of the same kind, so it shows in the game.": [
    "PlayWith.tsx"
   ],
-  "It loads instead of the current version and can stop the game while loading.": [
-   "ProfileEditor.tsx"
-  ],
   "It loads instead of the current version. Move it away and start again.": [
    "ProfileEditor.tsx"
   ],
@@ -3749,6 +3762,9 @@
   "Keep {look}": [
    "look.tsx"
   ],
+  "Keep all mine": [
+   "InstallView.tsx"
+  ],
   "Keep as it is": [
    "ProfileCheck.tsx"
   ],
@@ -3761,6 +3777,13 @@
   ],
   "Keep it there": [
    "look.tsx"
+  ],
+  "Keep mine": [
+   "InstallView.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Keep mine and play": [
+   "ProfileEditor.tsx"
   ],
   "Keep my list": [
    "Author.tsx"
@@ -3794,6 +3817,9 @@
   ],
   "kept": [
    "ProfileCheck.tsx"
+  ],
+  "Kept by you: {n}": [
+   "InstallView.tsx"
   ],
   "Key for {names}, shown only once:": [
    "Author.tsx"
@@ -4314,6 +4340,9 @@
   "mostly with {list}": [
    "Stats.tsx"
   ],
+  "Move all to a backup folder": [
+   "InstallView.tsx"
+  ],
   "Move it (saves disk space; an archive moves only when the playset uses all of it)": [
    "SettingsView.tsx"
   ],
@@ -4324,10 +4353,8 @@
    "App.tsx",
    "ProfileEditor.tsx"
   ],
-  "Move them to a backup folder": [
-   "InstallView.tsx"
-  ],
   "Move to a backup folder": [
+   "InstallView.tsx",
    "ProfileEditor.tsx"
   ],
   "Move to a backup folder and play": [
@@ -5142,8 +5169,8 @@
   "Okay": [
    "App.tsx"
   ],
-  "Old copies in the data folder load instead of the newer Workshop version.": [
-   "InstallView.tsx"
+  "Old copies can stop the game while loading. Your own changed ones you can keep: the app asks again only when the Workshop version is updated.": [
+   "ProfileEditor.tsx"
   ],
   "Older than the last big update": [
    "shared/check.ts"
@@ -5439,9 +5466,6 @@
   "Outdated or removed": [
    "CatalogView.tsx"
   ],
-  "Outdated packs": [
-   "InstallView.tsx"
-  ],
   "Outdated, replaced by {name}": [
    "shared/playwith.ts"
   ],
@@ -5616,7 +5640,6 @@
   ],
   "Play anyway": [
    "Friends.tsx",
-   "ProfileEditor.tsx",
    "Repair.tsx",
    "UnitsDialog.tsx"
   ],
@@ -6539,6 +6562,7 @@
    "SettingsView.tsx"
   ],
   "Show them": [
+   "LocalCopies.tsx",
    "Suggestions.tsx"
   ],
   "shown as": [
@@ -7403,6 +7427,9 @@
   "These dress the same units": [
    "shared/suggest.ts"
   ],
+  "These files load instead of the Workshop version. Old ones can stop the game; your own changed ones you can keep.": [
+   "InstallView.tsx"
+  ],
   "These mods have them and are installed": [
    "UnitsDialog.tsx"
   ],
@@ -8012,6 +8039,9 @@
    "PlayView.tsx",
    "shared/setups.ts"
   ],
+  "What you keep is asked about again only when the Workshop version is updated.": [
+   "InstallView.tsx"
+  ],
   "What you like, and what gets in your way.": [
    "FeedbackDialog.tsx"
   ],
@@ -8306,6 +8336,9 @@
   "You took {n} files out": [
    "RecipeMaker.tsx"
   ],
+  "Younger than the Workshop version: probably a changed file rather than a forgotten one.": [
+   "InstallView.tsx"
+  ],
   "Your answer, shown to the player in their app (optional)": [
    "ReviewView.tsx"
   ],
@@ -8561,6 +8594,9 @@
   "Yours": [
    "ProfilesView.tsx",
    "Translate.tsx"
+  ],
+  "yours from {a}, the Workshop's from {b}": [
+   "LocalCopies.tsx"
   ],
   "yours is {level}": [
    "Hints.tsx"

@@ -6,6 +6,7 @@ import { newsFor, withUserRules, type SharedRecord, type UserRule } from '@share
 import { catalogNames, updateNews } from '@shared/authors'
 import { subscriptionNews, type SubNewsSeen, type Subscription } from '@shared/feed'
 import { buildIndex, staleDataPacks, type CatalogIndex } from '@shared/match'
+import { toCompare } from '@shared/localcopies'
 import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
 import { PlayView } from './PlayView'
@@ -409,7 +410,7 @@ export function App() {
     // The pack the game named is an old copy in the data folder (Gorak: the LoversLab Compendium next to the Workshop
     // one): moving it away is the fix.
     const { scan: now, index: ix } = gameRef.current
-    const old = dbStop.pack && now && ix ? staleDataPacks(ix, now.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase()) : undefined
+    const old = dbStop.pack && now && ix ? staleDataPacks(ix, now.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase() && !toCompare(ix, [w], now.packs).length) : undefined // the same size: the Workshop's own file
     if (old) {
       const mod = old.modId ? ix!.mods.get(old.modId)?.name : undefined
       notify({

@@ -3,6 +3,8 @@ import { t, tn } from './i18n'
 import { harmlessNote, lastMajorUpdate } from '@shared/health'
 import { matchInstalled, parseTargetKey, staleDataPacks } from '@shared/match'
 import { resolveTarget, useData } from './data'
+import { askAgain, copyDates, keepCopies, useLocalCopies } from './LocalCopies'
+import type { LocalCopy } from '@shared/localcopies'
 import { packOwner } from './ReportDialog'
 import { groupFailures } from '@shared/report'
 import { ConflictList } from './ConflictList'
@@ -11,7 +13,15 @@ export function InstallView() {
   const data = useData()
   const scan = data.scan
   const result = useMemo(() => (scan ? matchInstalled(data.index, scan.packs) : null), [scan, data.index])
-  const stale = useMemo(() => (scan ? staleDataPacks(data.index, scan.packs) : []), [scan, data.index])
+  const copies = useMemo(() => (scan ? staleDataPacks(data.index, scan.packs) : []), [scan, data.index])
+  const { all: allCopies, open: stale, comparing } = useLocalCopies(copies)
+  const kept = allCopies.filter((c) => c.state === 'kept')
+  const same = allCopies.filter((c) => c.state === 'same').length
+  const moveAway = async (list: LocalCopy[]) => {
+    const r = await window.api.backupPacks(list.map((c) => c.pack.path))
+    data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : t('Nothing was moved.') })
+    data.rescan()
+  }
   const scripts = data.scripts
   // Messages the catalog knows as harmless are listed apart and not counted as errors, also where a mod has both
   // (DCH's own loader writes dozens of them): first told apart, then one entry per mod, its lines counted.
@@ -26,7 +36,7 @@ export function InstallView() {
   const [at, setAt] = useState<'stale' | 'scripts' | 'overlaps' | 'known' | 'unknown' | null>(null)
   if (!scan || !result) return <p className="content">{t('Scanning…')}</p>
   const points = [
-    { id: 'stale' as const, title: t('Outdated packs'), sub: stale.length ? tn(stale.length, '{n} pack in the data folder', '{n} packs in the data folder') : t('None'), state: stale.length ? 'w' : 'ok' },
+    { id: 'stale' as const, title: t('Copies in the data folder'), sub: comparing ? t('Comparing…') : stale.length ? tn(stale.length, '{n} pack in the data folder', '{n} packs in the data folder') : t('None'), state: stale.length ? 'w' : 'ok' },
     { id: 'scripts' as const, title: t('Script errors'), sub: !scripts?.written ? t('No game start yet') : real ? tn(real, '{n} in the last start', '{n} in the last start') : t('None in the last start'), state: real ? 'w' : 'ok' },
     { id: 'overlaps' as const, title: t('Overlaps'), sub: t('Between installed mods'), state: 'i' },
     { id: 'known' as const, title: t('Recognised mods'), sub: tn(result.known.size, '{n} mod', '{n} mods'), state: 'i' },
@@ -50,21 +60,31 @@ export function InstallView() {
       <div className="content check-main">
         {open === 'stale' && (
           <section>
-            <h1 className="question">{t('Outdated packs')}</h1>
-            <p className="lead">{t('Old copies in the data folder load instead of the newer Workshop version.')}</p>
+            <h1 className="question">{t('Copies in the data folder')}</h1>
+            <p className="lead">{t('These files load instead of the Workshop version. Old ones can stop the game; your own changed ones you can keep.')}</p>
             {stale.length ? (
               <>
-                {stale.map((w) => (
-                  <div key={w.pack.path} className="issue"><div className="h"><b className="mono">{w.pack.file}</b></div><p>{w.reason}</p></div>
+                {stale.map((c) => (
+                  <div key={c.pack.path} className="issue">
+                    <div className="h"><b className="mono">{c.pack.file}</b><span className="muted small">{copyDates(c)}</span></div>
+                    <p>{c.newer ? t('Younger than the Workshop version: probably a changed file rather than a forgotten one.') : c.reason}</p>
+                    <div className="row small"><a onClick={() => void moveAway([c])}>{t('Move to a backup folder')}</a> · <a onClick={() => keepCopies([c])}>{t('Keep mine')}</a></div>
+                  </div>
                 ))}
-                <button className="btn primary" onClick={async () => {
-                  const r = await window.api.backupPacks(stale.map((w) => w.pack.path))
-                  alert(r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : t('Nothing was moved.'))
-                  data.rescan()
-                }}>{t('Move them to a backup folder')}</button>
-                <p className="hint">{t('Nothing is deleted.')}</p>
+                <div className="row">
+                  <button className="btn primary" onClick={() => void moveAway(stale)}>{t('Move all to a backup folder')}</button>
+                  <button className="btn" onClick={() => keepCopies(stale)}>{t('Keep all mine')}</button>
+                </div>
+                <p className="hint">{t('Nothing is deleted.')} {t('What you keep is asked about again only when the Workshop version is updated.')}</p>
               </>
             ) : <p className="ok-text">✓ {t('None.')}</p>}
+            {same > 0 && <p className="muted small">{tn(same, '{n} more is the very same file as on the Workshop: nothing to do.', '{n} more are the very same files as on the Workshop: nothing to do.')}</p>}
+            {kept.length > 0 && (
+              <>
+                <h3>{tn(kept.length, 'Kept by you: {n}', 'Kept by you: {n}')} <a className="small" onClick={() => askAgain(kept)}>{t('Ask again')}</a></h3>
+                {kept.map((c) => <div key={c.pack.path} className="small"><b className="mono">{c.pack.file}</b> <span className="muted">{copyDates(c)}</span></div>)}
+              </>
+            )}
           </section>
         )}
         {open === 'scripts' && (

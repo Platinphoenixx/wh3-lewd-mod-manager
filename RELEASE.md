@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.7
+
+**Your own copies of mods stay yours**
+
+- Files in the game's data folder that load instead of a Workshop version: the app says nothing any more when both are the same file. About the others it asks once, with the new answer Keep mine, and again only when the Workshop version is updated. Until now it called each of them outdated and asked at every start.
+- The message names how many there are and lists them folded, with the dates of both files, instead of one long line of names.
+- Game check → Copies in the data folder: keep or move each file on its own, and see what you keep.
+
 ## Notes for 1.1.6
 
 **The official list of a campaign's author, on their character's page**

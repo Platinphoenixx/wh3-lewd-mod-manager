@@ -282,7 +282,7 @@ community contributions. App UI and catalog texts are English.
     the signature `dbStopLine`, which the build turns into a known issue from 3 players on, like script errors).
     When the pack the game named is an old copy in the data folder (`staleDataPacks`, a catalog `cleanup` rule: Gorak's
     LoversLab Compendium next to its Workshop version), card and banner say so and offer "Move it to a backup folder and play"
-    instead. ▶ Play first asks about old copies of the list's own mods (`staleFor` in `match.ts`, tested; a copy that works where the Workshop's file stops the game since 9.0 is the player's own repaired one: never stale, loaded instead of it, nothing to repair, `replacesOld`): "Move to a backup
+    instead. ▶ Play first asks about old copies of the list's own mods (`staleFor` in `match.ts`, tested; a copy that works where the Workshop's file stops the game since 9.0 is the player's own repaired one: never stale, loaded instead of it, nothing to repair, `replacesOld`; which of the others are a question: `shared/localcopies.ts`, tested – the same file as the Workshop's (same size, then the hashes) says nothing, *Keep mine* is remembered on this PC against exactly that Workshop file, localStorage `keptCopies`; `LocalCopies.tsx`; pressed while files are compared, ▶ Play goes on by itself): "Move to a backup
     folder and play" or "Play anyway"; the load order names them too. After moving, the start waits until the game's folder
     was read again without them (sessionStorage `playNowMoved`).
   - Game settings and players' hints (`renderer/src/Hints.tsx`, `src/shared/gamesettings.ts` + `src/main/gamesettings.ts`, tested;

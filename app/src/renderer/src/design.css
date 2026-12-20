@@ -1548,3 +1548,7 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .author-pics > div { width: 132px; cursor: default; }
 .author-pics > div img { display: block; width: 132px; height: 84px; object-fit: cover; object-position: 50% 25%; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
 .author-pics > div[class="cover"] img { box-shadow: 0 0 0 2px var(--accent); }
+
+/* Files in the data folder that load instead of a Workshop one: folded, a modder can have dozens. */
+.copy-list { margin-top: 6px; font-size: 12.5px; } .copy-list summary { cursor: pointer; color: var(--accent); width: max-content; }
+.copy-list ul { margin: 6px 0 0; padding: 0; list-style: none; max-height: 190px; overflow: auto; } .copy-list li { padding: 2px 0; } .copy-list b { font-weight: 600; overflow-wrap: anywhere; }
