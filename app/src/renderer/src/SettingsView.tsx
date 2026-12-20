@@ -81,8 +81,8 @@ export function SettingsView({ onSaved }: { onSaved(s: Settings): void }) {
         <p>{data.scan?.gamePath ?? t('Not found')}</p>
         <button
           onClick={async () => {
-            const dir = await window.api.pickFolder()
-            if (dir) await save({ ...settings, gamePath: dir })
+            await data.chooseGame()
+            setSettings(await window.api.getSettings())
           }}
         >
           {t('Choose folder…')}

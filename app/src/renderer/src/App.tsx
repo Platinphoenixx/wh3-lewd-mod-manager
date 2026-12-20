@@ -256,6 +256,25 @@ export function App() {
     rescan()
   }, [rescan])
 
+  // Players keep Steam anywhere: when the game is not found by itself, they point at it, here or where mods are installed.
+  const chooseGame = useCallback(async () => {
+    const r = await window.api.pickGame()
+    if (!r) return
+    if (!r.found) { notify({ id: 'no-game', kind: 'error', timeout: 0, text: t('There is no Total War: WARHAMMER III in that folder.'), actions: [{ label: t('Choose another folder…'), run: () => void chooseGameRef.current() }] }); return }
+    const next = { ...(await window.api.getSettings()), gamePath: r.found }
+    await window.api.saveSettings(next)
+    setSettings(next)
+    dismiss('no-game')
+    rescan()
+  }, [notify, dismiss, rescan])
+  const chooseGameRef = useRef(chooseGame)
+  chooseGameRef.current = chooseGame
+  const noGame = !!scan && !scan.gamePath
+  useEffect(() => {
+    if (noGame) notify({ id: 'no-game', kind: 'info', timeout: 0, text: t('The app did not find your game, so it cannot see which mods you have.'), actions: [{ label: t('Choose the game folder…'), run: () => void chooseGameRef.current() }] })
+    else dismiss('no-game')
+  }, [noGame, notify, dismiss])
+
   // The catalog is asked for again every two hours while the app stays open (main decides when it is due); a newer one
   // replaces the current one quietly.
   const generatedAt = catalog?.generatedAt
@@ -683,7 +702,7 @@ export function App() {
     document.documentElement.style.setProperty('--ex-accent', shade(exalted.color, 0.45))
   }
   const data: AppData = {
-    catalog: withStats ?? effective, index, scan, rescan, openMod: setOpenModId, blurImages, setBlurImages,
+    catalog: withStats ?? effective, index, scan, rescan, chooseGame, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
     notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, supporter, refreshSupporter, maintainerUser, openAuthor: setOpenAuthorId, openRecipe: (id) => openPlace({ tab: 'modding', 'modding.view': 'recipes', 'modding.recipe': `r:${id}` }),
     exalted: look === 'exalted' ? exalted : null

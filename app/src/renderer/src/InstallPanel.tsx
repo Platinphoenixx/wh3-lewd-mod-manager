@@ -223,6 +223,14 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
     </div>
   )
 
+  // Without the game nothing can be told apart: every mod would look missing, also those the player has.
+  if (data.scan && !data.scan.gamePath) return (
+    <div className="callout warn">
+      <p>{tr('The app did not find your game, so it cannot see which mods you have.')}</p>
+      <p><button className="primary" onClick={() => void data.chooseGame()}>{tr('Choose the game folder…')}</button></p>
+    </div>
+  )
+
   if (!items.length) return fixes.length && fixes.some((u) => !u.installed)
     ? <div className="install-panel callout">{fixGroup}{log.length > 0 && <ul className="small install-log">{log.map((l, n) => <li key={n}>{l}</li>)}</ul>}</div>
     : <p className="inst-done">✓ {tr('Everything in this playset is installed.')}</p>
@@ -277,7 +285,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
             return (
               <div key={rowKey(i)} className="inst-row">
                 {thumb(i)}
-                <div className="tx"><b>{i.entry.name}</b></div>
+                <div className="tx"><b>{i.entry.name}</b>{partOf(i) && <small>{partOf(i)}</small>}</div>
                 <span className={`st${pr ? ' go' : ''}`}>{pr ? `${pr.status}${pr.status === 'downloading' && pr.total ? ` ${Math.round(((pr.current ?? 0) / pr.total) * 100)} %` : ''}` : tr('Waiting')}</span>
                 <span className="acts" />
               </div>

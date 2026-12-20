@@ -8,7 +8,9 @@ community contributions. App UI and catalog texts are English.
 
 - `catalog/catalog.json` – the generated catalog the app reads; types in `catalog/schema.ts`.
 - `app/` – Electron 45 + electron-vite + React 19 + TypeScript.
-  - `src/main/` game/Workshop detection and pack scan (`game.ts`), catalog loading with an ETag update
+  - `src/main/` game/Workshop detection and pack scan (`game.ts`: Steam's own folders, then where the registry says Steam is, then
+    the usual library folders on every drive; without the game a card asks for its folder, and any folder of it or the library
+    above it will do, `gameFolderOf`; the install step lists nothing while the game is not found), catalog loading with an ETag update
     check every two hours, also while the app stays open (`catalog.ts`, `catalog:refresh`; a newer catalog replaces the shown one quietly), JSON storage of profiles/settings/rules/contributions in the app's userData (`store.ts`)
   - Look (2026-12, mocks/st1_home.png, st2_character.png): `design.css` over `styles.css` – Steel & Ember with Barlow
     (headings at 90 %) + Inter (Slaanesh and Exalted are palettes of it with their own ornaments in `design.css`, mocks/sk1–sk8: Slaanesh with silk, the game's Slaanesh mark and the motto in the title bar, the Daemonettes banner over the start page and rosette headings; Exalted in steel and gold with gold headings, steel cards with rivets and the author's war banner over their playsets – its works gallery is fixed, so `main` has its own layer above it), the menu at the bottom, the app's own title bar
@@ -573,7 +575,7 @@ community contributions. App UI and catalog texts are English.
     list adds that makes the player another character than the template's (MrDustV's pack that plays Miao Ying in ATB) sets
     `Profile.playAs`, which sharing the list uses. `importPlan` keeps the list
     as it was played (`Profile.imported`: its load order and exact packs, own mods pinned to their place): nothing is pulled in on
-    its account; only what the player adds later is placed by the rules and completed. Such a profile has two more tabs
+    its account, and of a mod only the packs it names are needed (`ResolvedEntry.asListed`); only what the player adds later is placed by the rules and completed. Such a profile has two more tabs
     (`renderer/src/ProfileCheck.tsx`): **Check** (`src/shared/check.ts`, tested) says what the catalog would warn about (conflict,
     does not start, outdated, missing requirement, load order, against the setup, older than the last big update), each with its
     reason and source, as hints, since the list runs for the player: change it, `Profile.keptPoints` ("Keep as it is"), or flag it.

@@ -1165,6 +1165,251 @@
           "note": "DCH loads these scripts itself, from folders of their own; the game tries them a second time and writes that it failed. Nothing is missing."
         }
       ]
+    },
+    {
+      "id": "dc-dovakin-reskin-series-death-hag-glade-captain-sister-of-twil",
+      "_note": "Was one entry for 18 independent Workshop items, so adding or importing one asked for all (player report 2026-12-20). Kept for playsets that name it; the mods are in part-19.json.",
+      "name": "DOVAKIN reskin series (now single mods)",
+      "authors": [
+        "DOVAKIN"
+      ],
+      "kind": "reskin",
+      "tags": [
+        "reskin",
+        "dovakin"
+      ],
+      "summary": "This entry stood for all of DOVAKIN's Workshop reskins. Each of them is a mod of its own in the catalog now: search for “DOVAKIN”.",
+      "packs": [
+        {
+          "file": "D's is Death Hag_Alternative.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Glade Captain_Alternative.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Sister of Twilight_Alternative.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Mage_Alternative.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Isabella_Alternative.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Aranessa_Alternative.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Aranessa_spike ver.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "D's is Repanse.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Warrior of Chaos.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Far east Celestial.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "DOVKIN Elves Reborn.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "DOVAKIN Chaos Warriors Reborn.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "DOVAKIN Humans Reborn.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Warrior of Tzeentch.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Warrior of Sigmar.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Knight of Lady.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Warrior of Wasteland.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "Sons of Gork.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/17490606462478296917/C3131916BB1A121A71DE7C819DB1FFB10AD3A8D5/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ]
+    },
+    {
+      "id": "dc-skaven-reskin-series-the-dreaded-thirteenth-spell-clan-kisle",
+      "_note": "As above: three independent Workshop items, now in part-19.json.",
+      "name": "The Dreaded Thirteenth Spell (now single mods)",
+      "authors": [
+        "VVModder"
+      ],
+      "kind": "reskin",
+      "tags": [
+        "reskin",
+        "skaven"
+      ],
+      "summary": "This entry stood for three Skaven reskins. Each of them is a mod of its own in the catalog now: search for “Thirteenth Spell”.",
+      "packs": [
+        {
+          "file": "vv_frostwhiskers_first.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "vv_skaven_iceguard.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "mar_Clan_test.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        }
+      ],
+      "images": [
+        {
+          "url": "https://images.steamusercontent.com/ugc/2031731627306769331/866E5F1BAA74DBD199FE8040FA35C87F5C1D2294/",
+          "kind": "cover",
+          "source": "steam"
+        }
+      ]
+    },
+    {
+      "id": "dc-nymeria-legendary-hero-lord-aranessa-reskin-rat-of-the-lake",
+      "_note": "The Aranessa reskin is a Workshop item of its own (part-19.json).",
+      "packs": [
+        {
+          "file": "alivia_dryad.pack",
+          "from": "steam",
+          "steamId": "3404717872"
+        },
+        {
+          "file": "alivia_aranessa.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        }
+      ]
+    },
+    {
+      "id": "dc-chinese-russian-french-korean-translation-packs",
+      "_note": "The two Workshop items are single entries in part-19.json.",
+      "packs": [
+        {
+          "file": "@kerb_Alarielle_Temptations_Bloom_steam_ru.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        },
+        {
+          "file": "@seu_miaoying_submod_extension_ru.pack",
+          "from": "steam",
+          "optional": true,
+          "note": "A mod of its own in the catalog now"
+        }
+      ]
+    },
+    {
+      "id": "dc-lazy-s-valkia-reskin",
+      "_note": "The blonde version is optional (Workshop page of the reskin: 'optionally blonde'; it needs the reskin and goes above it).",
+      "packs": [
+        {
+          "file": "li_valkia_first.pack",
+          "from": "steam",
+          "steamId": "2854943472"
+        },
+        {
+          "file": "li_valkia_blonde.pack",
+          "from": "steam",
+          "steamId": "2854968438",
+          "optional": true,
+          "note": "Optional: blonde hair; needs the reskin itself"
+        }
+      ]
+    },
+    {
+      "id": "steam-3628731426",
+      "_note": "One of the two versions (its install note says so).",
+      "packs": [
+        {
+          "file": "!bucket_bettervicmsg.pack",
+          "from": "steam",
+          "steamId": "3628731426",
+          "exclusiveGroup": "version",
+          "note": "All factions"
+        },
+        {
+          "file": "bucket_bettervicmsg_slaanussy.pack",
+          "from": "steam",
+          "steamId": "3629045053",
+          "exclusiveGroup": "version",
+          "note": "Slaanesh version (unlisted)"
+        }
+      ]
     }
   ],
   "external": [

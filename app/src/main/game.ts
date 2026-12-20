@@ -1,7 +1,8 @@
+import { execFile } from 'node:child_process'
 import { existsSync, realpathSync } from 'node:fs'
 import { open, readdir, readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { GameScan, InstalledPack } from '@shared/api'
 import { gameBuildFromManifest, gameUpdatedFromManifest } from '@shared/health'
 import { peProductVersion } from '@shared/pe'
@@ -48,17 +49,58 @@ export function steamRoots(): string[] {
   return out
 }
 
+/** The folder a `reg query … /v <name>` answer names (`    SteamPath    REG_SZ    d:/games/steam`). */
+export function parseRegPath(out: string): string | undefined {
+  return /\sREG_(?:EXPAND_)?SZ\s+(.+?)\s*$/m.exec(out)?.[1].replace(/\//g, '\\')
+}
+
+/** Where Windows says Steam is installed: players put it on any drive, under any name. Asked once per start. */
+let registry: Promise<string[]> | null = null
+function steamFromRegistry(): Promise<string[]> {
+  if (process.platform !== 'win32') return Promise.resolve([])
+  const ask = (key: string, value: string) => new Promise<string | undefined>((resolve) => {
+    execFile('reg', ['query', key, '/v', value], { windowsHide: true, timeout: 5000 }, (err, out) => resolve(err ? undefined : parseRegPath(out)))
+  })
+  return (registry ??= Promise.all([
+    ask('HKCU\\Software\\Valve\\Steam', 'SteamPath'), ask('HKLM\\SOFTWARE\\WOW6432Node\\Valve\\Steam', 'InstallPath')
+  ]).then((found) => found.filter((p): p is string => !!p && existsSync(join(p, 'steamapps')))))
+}
+
+/** The usual places of a Steam library on every drive: the last look before asking the player. */
+const USUAL = ['SteamLibrary', 'Steam', 'Games\\SteamLibrary', 'Games\\Steam', 'Program Files (x86)\\Steam', 'Program Files\\Steam']
+const usualPlaces = () => (process.platform === 'win32'
+  ? [...'CDEFGHIJKLMNOPQRSTUVWXYZ'].filter((d) => existsSync(`${d}:\\`)).flatMap((d) => USUAL.map((u) => `${d}:\\${u}`)) : [])
+
+/**
+ * The game's folder for the one a player picked: the folder itself, one inside it (its data folder), or one above it
+ * (the library, steamapps, common).
+ */
+export function gameFolderOf(dir: string, has: (path: string) => boolean = existsSync): string | undefined {
+  const up = [dir, dirname(dir), dirname(dirname(dir))]
+  const down = [[], ['common'], ['steamapps', 'common'], ['Steam', 'steamapps', 'common']].map((x) => join(dir, ...x, GAME_DIR))
+  return [...up, ...down].find((d) => has(join(d, 'Warhammer3.exe')))
+}
+
+const gameIn = (lib: string) => existsSync(join(lib, 'steamapps', 'common', GAME_DIR, 'Warhammer3.exe'))
+
 /** Every Steam library folder (the Steam folders and the libraries their libraryfolders.vdf lists). */
 export async function libraries(): Promise<string[]> {
   // WH3LMM_STEAM_LIBRARY: use only this Steam library (tests as a player with a fresh game and no Workshop items).
   if (process.env.WH3LMM_STEAM_LIBRARY) return [process.env.WH3LMM_STEAM_LIBRARY]
-  const libs = new Set<string>()
-  for (const root of steamRoots()) {
-    libs.add(root)
-    const vdf = join(root, 'steamapps', 'libraryfolders.vdf')
-    if (existsSync(vdf)) for (const p of parseLibraryFolders(await readFile(vdf, 'utf8'))) libs.add(p)
+  // Windows names one folder in several spellings (the registry's "d:/games/steam"): each counts once.
+  const libs = new Map<string, string>()
+  const add = (p: string) => {
+    const k = process.platform === 'win32' ? p.toLowerCase().replace(/[\\/]+$/, '') : p
+    if (!libs.has(k)) libs.set(k, p)
   }
-  return [...libs]
+  const withLibraries = async (root: string) => {
+    add(root)
+    const vdf = join(root, 'steamapps', 'libraryfolders.vdf')
+    if (existsSync(vdf)) for (const p of parseLibraryFolders(await readFile(vdf, 'utf8'))) add(p)
+  }
+  for (const root of [...steamRoots(), ...(await steamFromRegistry())]) await withLibraries(root)
+  if (![...libs.values()].some(gameIn)) for (const p of usualPlaces()) if (existsSync(join(p, 'steamapps'))) await withLibraries(p)
+  return [...libs.values()]
 }
 
 /** Pack names that ship with the game, from data/manifest.txt ("path<TAB>size<TAB>flag"). */

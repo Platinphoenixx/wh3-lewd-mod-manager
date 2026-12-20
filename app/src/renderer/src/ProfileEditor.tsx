@@ -226,7 +226,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const missingAll = resolved.entries.flatMap((e) => {
     if (goneMod(e.key)) return []
     const t = parseTargetKey(e.key)
-    const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [], e.exact)
+    const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [], e.exact, e.asListed)
     const downloads = lack.filter((p) => !(p.from === 'steam' && p.steamId)).map((p) => p.file)
     const first = !installed.has(e.key) ? { ...e, need: downloads }
       : lack.length ? { ...e, pack: lack[0].file, steamId: lack[0].steamId ?? (lack[0].from === 'steam' ? e.steamId : undefined), from: lack[0].from, need: downloads }

@@ -25,6 +25,8 @@ export interface AppData {
   /** The project's relay for sending without an account, or "" when none is set up. */
   relayUrl: string
   settings: Settings
+  /** Asks for the game's folder and looks again (when Steam's own entries did not lead to it). */
+  chooseGame(): Promise<void>
   /** Titles of installed Workshop items the catalog does not know (from the player's Steam client). */
   workshopDetails: Record<string, { title: string; updated: number; preview?: string }>
   /** Shows a message card; returns its id. */

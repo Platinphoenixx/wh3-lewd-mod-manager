@@ -116,6 +116,8 @@ export interface ResolvedEntry {
    * Beastmen's full version). Another installed version of the same pick-one group does not stand in for it.
    */
   exact?: string[]
+  /** `packs` is all of the mod the list loads (an imported list, kept as it was played): nothing else of it is missing. */
+  asListed?: boolean
   /** Set by the install step: the download packs of the mod still missing (all are fetched in one go). */
   need?: string[]
 }
@@ -476,7 +478,7 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     entries.sort((a, b) => (listed.get(a.key) ?? Infinity) - (listed.get(b.key) ?? Infinity))
     for (const e of entries) {
       const packs = profile.imported?.packs[e.key]
-      if (packs?.length) { e.pack = packs[0]; e.packs = packs }
+      if (packs?.length) { e.pack = packs[0]; e.packs = packs; e.asListed = true }
     }
   }
   const extras = allExtras.filter((k) => !listed.has(k))

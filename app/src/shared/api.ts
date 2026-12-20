@@ -388,6 +388,8 @@ export interface Api {
   sentTranslation(id: string): Promise<TranslationFile | null>
   /** Opens a folder picker; returns the chosen path or null. */
   pickFolder(title?: string): Promise<string | null>
+  /** The player points at the game's folder (or one in or above it); `found` is null when the game is not there. */
+  pickGame(): Promise<{ picked: string; found: string | null } | null>
   /** The files in the player's source folders (cached; force = look again). */
   localFiles(force?: boolean): Promise<LocalScan>
   installLocal(items: LocalMatch[]): Promise<InstallResult>

@@ -24,6 +24,7 @@ const api: Api = {
   creditTranslation: (t) => ipcRenderer.invoke('relay:translationCredit', t),
   sentTranslation: (id) => ipcRenderer.invoke('relay:getTranslation', id),
   pickFolder: (title) => ipcRenderer.invoke('dialog:pickFolder', title),
+  pickGame: () => ipcRenderer.invoke('dialog:pickGame'),
   localFiles: (force) => ipcRenderer.invoke('local:files', force),
   installLocal: (items) => ipcRenderer.invoke('local:install', items),
   listRules: () => ipcRenderer.invoke('rules:list'),

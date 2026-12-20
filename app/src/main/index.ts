@@ -23,7 +23,7 @@ import { catalogCheckDue, loadCatalog } from './catalog'
 import { initialWindow, keepWindowState, minSize } from './windowState'
 import { scanSourceFolders } from './localfiles'
 import type { LocalMatch, LocalScan } from '@shared/localfiles'
-import { scanGame } from './game'
+import { gameFolderOf, scanGame } from './game'
 import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
 import { eventPacks, moddingPicture, readEvents } from './modding'
@@ -577,6 +577,11 @@ ipcMain.handle('relay:translationCredit', async (_e, t: { language: string; cred
 ipcMain.handle('dialog:pickFolder', async (_e, title?: string) => {
   const r = await dialog.showOpenDialog({ properties: ['openDirectory'], title: typeof title === 'string' ? title : 'Choose the Total War WARHAMMER III folder' })
   return r.canceled ? null : r.filePaths[0]
+})
+// The player points at the game: any folder of it or the library it is in will do; `found` is the folder with the game.
+ipcMain.handle('dialog:pickGame', async (e) => {
+  const r = await dialog.showOpenDialog(BrowserWindow.fromWebContents(e.sender)!, { properties: ['openDirectory'], title: 'Choose the Total War WARHAMMER III folder' })
+  return r.canceled ? null : { picked: r.filePaths[0], found: gameFolderOf(r.filePaths[0]) ?? null }
 })
 
 // wh3lmm://workshop/<id> serves the preview image Steam puts next to a Workshop item's pack.

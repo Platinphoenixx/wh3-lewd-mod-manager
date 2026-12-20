@@ -1,0 +1,1075 @@
+{
+ "_comment": "Workshop items that stood together in one entry (a \"series\" from a Discord channel), so that adding or importing one asked for all of them (player report 2026-12-20). What each changes was read from its pack (model definitions, tables) 2026-12-20; the old entries stay for playsets that name them, without asking for anything.",
+ "mods": [
+  {
+   "id": "steam-3729594553",
+   "name": "D's is Death Hag (Alternative)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the Dark Elves' Death Hag.",
+   "tags": [
+    "reskin",
+    "dark elves",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3729594553",
+      "title": "D's is Death Hag_Alternative"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Death Hag_Alternative.pack",
+     "from": "steam",
+     "steamId": "3729594553"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3724771813",
+   "name": "D's is Glade Captain (Alternative)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the Wood Elves' Glade Captain.",
+   "tags": [
+    "reskin",
+    "wood elves",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3724771813",
+      "title": "D's is Glade Captain_Alternative"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Glade Captain_Alternative.pack",
+     "from": "steam",
+     "steamId": "3724771813"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3720019982",
+   "name": "D's is Sister of Twilight (Alternative)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the Sisters of Twilight, in battle and on the campaign map.",
+   "tags": [
+    "reskin",
+    "wood elves",
+    "sisters of twilight",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3720019982",
+      "title": "D's is Sister of Twilight_Alternative"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Sister of Twilight_Alternative.pack",
+     "from": "steam",
+     "steamId": "3720019982"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3718454296",
+   "name": "D's is Mage (Alternative)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the High Elves' Mage.",
+   "tags": [
+    "reskin",
+    "high elves",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3718454296",
+      "title": "D's is Mage_Alternative"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Mage_Alternative.pack",
+     "from": "steam",
+     "steamId": "3718454296"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3718979014",
+   "name": "D's is Isabella (Alternative)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Isabella von Carstein.",
+   "tags": [
+    "reskin",
+    "vampire counts",
+    "isabella",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3718979014",
+      "title": "D's is Isabella_Alternative"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Isabella_Alternative.pack",
+     "from": "steam",
+     "steamId": "3718979014"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3719229030",
+   "name": "D's is Aranessa (Alternative)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Aranessa Saltspite. The version with spike legs is a Workshop item of its own.",
+   "tags": [
+    "reskin",
+    "vampire coast",
+    "aranessa",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3719229030",
+      "title": "D's is Aranessa_Alternative"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Aranessa_Alternative.pack",
+     "from": "steam",
+     "steamId": "3719229030"
+    }
+   ],
+   "relations": [
+    {
+     "kind": "incompatible",
+     "target": {
+      "mod": "steam-3719229291"
+     },
+     "note": "Two versions of the same reskin: both replace the same model of Aranessa (read from the packs), so use one.",
+     "source": {
+      "type": "inferred"
+     }
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3719229291",
+   "name": "D's is Aranessa (spike legs)",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Aranessa Saltspite, the version with spike legs.",
+   "tags": [
+    "reskin",
+    "vampire coast",
+    "aranessa",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3719229291",
+      "title": "D's is Aranessa_spike ver."
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Aranessa_spike ver.pack",
+     "from": "steam",
+     "steamId": "3719229291"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3710620391",
+   "name": "D's is Repanse",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Repanse de Lyonesse.",
+   "tags": [
+    "reskin",
+    "bretonnia",
+    "repanse",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3710620391",
+      "title": "D's is Repanse"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "D's is Repanse.pack",
+     "from": "steam",
+     "steamId": "3710620391"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3698484974",
+   "name": "Warrior of Chaos",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the undivided Chaos Warriors, Chosen, Chaos Knights, Marauders, chariot crews and Aspiring Champions.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "warriors of chaos",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3698484974",
+      "title": "Warrior of Chaos"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Warrior of Chaos.pack",
+     "from": "steam",
+     "steamId": "3698484974"
+    }
+   ],
+   "factionLook": [
+    "warriors of chaos"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3379665020",
+   "name": "Warrior of Tzeentch",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Tzeentch's Chaos Warriors, Chosen, Chaos Knights, Marauders and Marauder Horsemen.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "tzeentch",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3379665020",
+      "title": "Warrior of Tzeentch"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Warrior of Tzeentch.pack",
+     "from": "steam",
+     "steamId": "3379665020"
+    }
+   ],
+   "factionLook": [
+    "tzeentch"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3440518844",
+   "name": "DOVAKIN Chaos Warriors Reborn",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "DOVAKIN's reskins of the Chaos Warriors, Chosen, Chaos Knights and Marauders of Khorne, Nurgle, Slaanesh and Tzeentch in one pack, which saves mod slots.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "khorne",
+    "nurgle",
+    "slaanesh",
+    "tzeentch",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3440518844",
+      "title": "DOVAKIN Chaos Warriors Reborn"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "DOVAKIN Chaos Warriors Reborn.pack",
+     "from": "steam",
+     "steamId": "3440518844"
+    }
+   ],
+   "factionLook": [
+    "khorne",
+    "nurgle",
+    "slaanesh",
+    "tzeentch"
+   ],
+   "contains": [
+    "steam-3379665020"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "relations": [
+    {
+     "kind": "incompatible",
+     "target": {
+      "mod": "ll-24568"
+     },
+     "note": "Both dress the Slaanesh Chaos Warriors, Chosen, Knights, Marauders and Hellstriders (the same 18 model definitions, read from the packs); this pack has the newer version of DOVAKIN's Warrior of Slaanesh.",
+     "source": {
+      "type": "inferred"
+     }
+    }
+   ],
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3648969512",
+   "name": "Warrior of Wasteland",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Norsca's Marauders, Marauder Champions, Horsemen, chariot crews and War Mammoth riders.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "norsca",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3648969512",
+      "title": "Warrior of Wasteland"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Warrior of Wasteland.pack",
+     "from": "steam",
+     "steamId": "3648969512"
+    }
+   ],
+   "factionLook": [
+    "norsca"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3684883112",
+   "name": "Sons of Gork",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the Greenskins' Orc Boyz, Big 'Uns, Arrer Boyz, Boar Boyz, Savage Orcs and Black Orcs.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "greenskins",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3684883112",
+      "title": "Sons of Gork"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Sons of Gork.pack",
+     "from": "steam",
+     "steamId": "3684883112"
+    }
+   ],
+   "factionLook": [
+    "greenskins"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3381165001",
+   "name": "Warrior of Sigmar",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of the Empire's state troops, knights, Outriders, Pistoliers, Huntsmen, Flagellants and artillery crews.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "empire",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3381165001",
+      "title": "Warrior of Sigmar"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Warrior of Sigmar.pack",
+     "from": "steam",
+     "steamId": "3381165001"
+    }
+   ],
+   "factionLook": [
+    "empire"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3412814098",
+   "name": "Knight of Lady",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Bretonnia's knights, Men-at-Arms, Peasant Bowmen, Yeomen, Battle Pilgrims and artillery crews.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "bretonnia",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3412814098",
+      "title": "Knight of Lady"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Knight of Lady.pack",
+     "from": "steam",
+     "steamId": "3412814098"
+    }
+   ],
+   "factionLook": [
+    "bretonnia"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3429217696",
+   "name": "Far east Celestial",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Grand Cathay's Jade Warriors, Celestial Dragon Guard, peasants, Nan-Gau gunners, Longma Riders and Sky-junk crews.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "cathay",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3429217696",
+      "title": "Far east Celestial"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Far east Celestial.pack",
+     "from": "steam",
+     "steamId": "3429217696"
+    }
+   ],
+   "factionLook": [
+    "cathay"
+   ],
+   "units": [
+    "cth_dragon_guard_crossbow",
+    "cth_dragon_guard_halberd",
+    "cth_iron_crane_gunners",
+    "cth_iron_hail_gunners",
+    "cth_jade_longma_rider",
+    "cth_jade_warrior",
+    "cth_jade_warrior_crossbow",
+    "cth_jade_warrior_crossbow_shield",
+    "cth_jade_warrior_halberd",
+    "cth_jade_warrior_lancer",
+    "cth_nan_gau_grenadiers",
+    "cth_nangau_crew",
+    "cth_nangau_grenadier",
+    "cth_peasant_archer",
+    "cth_peasant_long_spearman",
+    "cth_peasant_spearman",
+    "cth_sky_junk_gunner"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3440622100",
+   "name": "DOVAKIN Humans Reborn",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "DOVAKIN's reskins of the units of the Empire, Bretonnia, Kislev and Grand Cathay in one pack, which saves mod slots.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "empire",
+    "bretonnia",
+    "kislev",
+    "cathay",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3440622100",
+      "title": "DOVAKIN Humans Reborn"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "DOVAKIN Humans Reborn.pack",
+     "from": "steam",
+     "steamId": "3440622100"
+    }
+   ],
+   "factionLook": [
+    "empire",
+    "bretonnia",
+    "kislev",
+    "cathay"
+   ],
+   "units": [
+    "cth_dragon_guard_crossbow",
+    "cth_dragon_guard_halberd",
+    "cth_iron_crane_gunners",
+    "cth_iron_hail_gunners",
+    "cth_jade_longma_rider",
+    "cth_jade_warrior",
+    "cth_jade_warrior_crossbow",
+    "cth_jade_warrior_crossbow_shield",
+    "cth_jade_warrior_halberd",
+    "cth_jade_warrior_lancer",
+    "cth_nan_gau_grenadiers",
+    "cth_nangau_crew",
+    "cth_nangau_grenadier",
+    "cth_peasant_archer",
+    "cth_peasant_long_spearman",
+    "cth_peasant_spearman",
+    "cth_sky_junk_gunner"
+   ],
+   "contains": [
+    "steam-3381165001",
+    "steam-3429217696"
+   ],
+   "knownIssues": [
+    "It has its own version of the same Bretonnian units as Knight of Lady (read from the packs), so use one of the two."
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-3439800142",
+   "name": "DOVAKIN Elves Reborn",
+   "authors": [
+    "DOVAKIN"
+   ],
+   "kind": "reskin",
+   "summary": "DOVAKIN's reskins of the units of the High Elves, Dark Elves and Wood Elves in one pack, which saves mod slots.",
+   "tags": [
+    "general",
+    "beautification",
+    "reskin",
+    "high elves",
+    "dark elves",
+    "wood elves",
+    "dovakin"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3439800142",
+      "title": "DOVKIN Elves Reborn"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "DOVKIN Elves Reborn.pack",
+     "from": "steam",
+     "steamId": "3439800142"
+    }
+   ],
+   "factionLook": [
+    "high elves",
+    "dark elves",
+    "wood elves"
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   },
+   "suggestOnly": "A reskin of whole armies that the catalog has not compared with each list's own looks yet: a player adds it by choice."
+  },
+  {
+   "id": "steam-2979131790",
+   "name": "The Dreaded Thirteenth Spell. Katarin of Clan Kislev",
+   "authors": [
+    "VVModder"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin that turns Katarin into a Skaven.",
+   "tags": [
+    "reskin",
+    "kislev",
+    "katarin",
+    "skaven"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "2979131790",
+      "title": "The Dreaded Thirteenth Spell. A completely normal-regular Katarin of clan Kislev, yes-yes!"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "vv_frostwhiskers_first.pack",
+     "from": "steam",
+     "steamId": "2979131790"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-2979414362",
+   "name": "The Dreaded Thirteenth Spell. Ice Guards of Clan Kislev",
+   "authors": [
+    "VVModder"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin that turns Kislev's Ice Guards into Skaven.",
+   "tags": [
+    "reskin",
+    "kislev",
+    "ice guard",
+    "skaven"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "2979414362",
+      "title": "The Dreaded Thirteenth Spell. Clan Kislev. Ice Guards."
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "vv_skaven_iceguard.pack",
+     "from": "steam",
+     "steamId": "2979414362"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3238432277",
+   "name": "The Dreaded Thirteenth Spell. Elspeth von Ratten",
+   "authors": [
+    "VVModder"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin that turns Elspeth von Draken into a Skaven.",
+   "tags": [
+    "reskin",
+    "empire",
+    "elspeth",
+    "skaven"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3238432277",
+      "title": "The Dreaded Thirteenth Spell. Elspeth von Ratten."
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "mar_Clan_test.pack",
+     "from": "steam",
+     "steamId": "3238432277"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3406065086",
+   "name": "Aranessa reskin (Alivia)",
+   "authors": [
+    "Rat of the Lake"
+   ],
+   "kind": "reskin",
+   "summary": "A reskin of Aranessa Saltspite.",
+   "tags": [
+    "reskin",
+    "vampire coast",
+    "aranessa"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3406065086",
+      "title": "Aranessa reskin"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "alivia_aranessa.pack",
+     "from": "steam",
+     "steamId": "3406065086"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3760360240",
+   "name": "Alarielle, Temptation's Bloom - Russian translation",
+   "authors": [
+    "MaksvelPes"
+   ],
+   "kind": "translation",
+   "summary": "Russian translation of the Alarielle campaign.",
+   "tags": [
+    "translation",
+    "russian",
+    "alarielle"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3760360240",
+      "title": "Перевод Alarielle Temptations Bloom"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "@kerb_Alarielle_Temptations_Bloom_steam_ru.pack",
+     "from": "steam",
+     "steamId": "3760360240"
+    }
+   ],
+   "relations": [
+    {
+     "kind": "extends",
+     "target": {
+      "mod": "ll-42028"
+     },
+     "note": "Translates Alarielle, Temptation's Bloom (Steam 3644437727)",
+     "source": {
+      "type": "steam",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3760360240"
+     }
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  },
+  {
+   "id": "steam-3749585405",
+   "name": "SEU's Miao Ying Submod Extension - Russian translation",
+   "authors": [
+    "MaksvelPes"
+   ],
+   "kind": "translation",
+   "summary": "Russian translation of the Miao Ying extension; the one of Miao Ying - Keeper of Secrets form is built in.",
+   "tags": [
+    "translation",
+    "russian",
+    "miao ying"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3749585405",
+      "title": "Перевод @Seu Miaoying Submod Extension ru"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "@seu_miaoying_submod_extension_ru.pack",
+     "from": "steam",
+     "steamId": "3749585405"
+    }
+   ],
+   "relations": [
+    {
+     "kind": "extends",
+     "target": {
+      "mod": "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension"
+     },
+     "note": "Translates SEU's Miao Ying extension (Steam 3760606729)",
+     "source": {
+      "type": "steam",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3749585405"
+     }
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-20",
+    "confidence": "high",
+    "openQuestions": [
+     "Not launch-tested."
+    ]
+   }
+  }
+ ]
+}

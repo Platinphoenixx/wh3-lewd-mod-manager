@@ -2058,6 +2058,9 @@
   "Choose a Proton folder (it has a file called \"proton\")": [
    "SettingsView.tsx"
   ],
+  "Choose another folder…": [
+   "App.tsx"
+  ],
   "Choose another name: this is an installed mod.": [
    "Recipes.tsx"
   ],
@@ -2082,6 +2085,10 @@
   ],
   "Choose the file…": [
    "Friends.tsx"
+  ],
+  "Choose the game folder…": [
+   "App.tsx",
+   "InstallPanel.tsx"
   ],
   "Choose the version before: the one you uploaded last, or an older file.": [
    "Versions.tsx"
@@ -7234,6 +7241,10 @@
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": [
    "Author.tsx"
   ],
+  "The app did not find your game, so it cannot see which mods you have.": [
+   "App.tsx",
+   "InstallPanel.tsx"
+  ],
   "The app found nothing in this mod that starts them.": [
    "Modding.tsx"
   ],
@@ -7549,6 +7560,9 @@
   ],
   "There is already an event with this key.": [
    "EventEditor.tsx"
+  ],
+  "There is no Total War: WARHAMMER III in that folder.": [
+   "App.tsx"
   ],
   "These change her look and portrait until her first corruption stage.": [
    "PlayView.tsx"

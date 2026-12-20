@@ -69,9 +69,10 @@ export function installSourceFor(
  * Packs of a mod that the profile needs and that are not installed: the pack its template names, the mod's
  * packs that are neither optional nor a variant, and of a required pick-one group at least one. A mod with
  * only some of them (e.g. Kerberos' shared assets without the main ATB pack) is not installed. A named pack of a pick-one
- * group is there when any version of that group is installed.
+ * group is there when any version of that group is installed. `only`: the named packs are all there is to it (an imported
+ * list, which loads exactly the packs it names, whatever else the mod has).
  */
-export function missingPacks(mod: Mod | undefined, templatePacks: string | string[] | undefined, installed: { file: string }[], exact: string[] = []): PackRef[] {
+export function missingPacks(mod: Mod | undefined, templatePacks: string | string[] | undefined, installed: { file: string }[], exact: string[] = [], only = false): PackRef[] {
   const have = new Set(installed.map((p) => p.file.toLowerCase()))
   const strict = new Set(exact.map((p) => p.toLowerCase()))
   const out: PackRef[] = []
@@ -85,6 +86,7 @@ export function missingPacks(mod: Mod | undefined, templatePacks: string | strin
     const otherVersion = !strict.has(t.toLowerCase()) && !!ref?.exclusiveGroup && !!mod?.packs.some((p) => p.exclusiveGroup === ref.exclusiveGroup && have.has(p.file.toLowerCase()))
     if (!have.has(t.toLowerCase()) && !otherVersion) out.push(ref ?? { file: t, from: 'download' })
   }
+  if (only && listed.length) return out
   const groups = new Map<string, PackRef[]>()
   for (const p of mod?.packs ?? []) {
     if (p.optional) continue

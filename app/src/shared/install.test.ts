@@ -180,6 +180,12 @@ describe('LoversLab file choice', () => {
 })
 
 describe('missingPacks', () => {
+  it('asks an imported list only for the packs it names', () => {
+    const series = { id: 's', packs: ['a', 'b', 'c'].map((x) => ({ file: `${x}.pack`, from: 'steam', steamId: x })) } as unknown as Mod
+    expect(missingPacks(series, ['a.pack'], [{ file: 'a.pack' }], [], true)).toEqual([])
+    expect(missingPacks(series, ['a.pack', 'b.pack'], [{ file: 'a.pack' }], [], true).map((p) => p.file)).toEqual(['b.pack'])
+    expect(missingPacks(series, undefined, [{ file: 'a.pack' }], [], true)).toHaveLength(2)
+  })
   const atb = {
     ...mod('atb', {}),
     packs: [

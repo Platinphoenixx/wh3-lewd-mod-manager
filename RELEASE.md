@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.3
+
+**Small fixes**
+
+Bugfixes:
+- The app finds the game where Steam is installed on another drive or in another folder. Where it still cannot, a card asks for the game folder, and any folder of the game or the Steam library will do. Until then the install step no longer lists every mod as missing.
+- An imported mod list asks only for the files it names. A mod that stood in the catalog for a whole series (DOVAKIN's reskins, the Thirteenth Spell reskins and others) no longer asks for all of them: each is a mod of its own now.
+
 ## Notes for 1.2.2
 
 **Small fixes**
