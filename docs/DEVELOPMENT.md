@@ -82,7 +82,7 @@ community contributions. App UI and catalog texts are English.
     the relay checks it and keeps only their id, `community.author`; authors_layer sets `managedBy` while the key stands,
     `byMaker`) stands first, whatever its votes – a gold box on the character's page and the first of the start page's Community Playsets (mocks/f1) – and is theirs to edit like their other playsets; `setupEdits` `author`
     assigns one shared before; a list of the author whose campaign the character plays is the **official** one (`Preset.official`, decided by the
-    build: their key, and a campaign or progression mod of theirs in it that plays the character): a gold card above the sizes (`officialTiers`,
+    build: their key, and a campaign or progression mod of theirs in it that plays the character): a gold card above the sizes, *Everything* left out where it is smaller (`offeredTiers`,
     `OfficialSize`, mocks/of1), in no community view (`isShared`), straight to the review (`asIs`), recommended instead of the app's own size when its
     author ticks it (`Preset.recommended`, `setLook`); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
     shows what it adds to and leaves out of its template; "Use this setup" leads through the same choices.

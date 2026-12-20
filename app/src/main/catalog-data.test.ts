@@ -7,7 +7,7 @@ import { buildIndex, staleFor, targetKey } from '@shared/match'
 import { missingPacks } from '@shared/install'
 import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile } from '@shared/profile'
 import { isPickOne, suggestForProfile } from '@shared/suggest'
-import { guidedProfile, stepsFor, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
+import { guidedProfile, offeredTiers, stepsFor, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
 
 /**
  * Sanity checks on the real catalog/catalog.json: what a player gets from a template must work as it is.
@@ -202,4 +202,15 @@ describe('catalog', () => {
     }
     expect(bad).toEqual([])
   }, 60_000) // every size of every character: a few seconds here, longer on a slower build machine
+})
+
+describe('official lists', () => {
+  it("stand above the sizes of their character, without Everything where the official list is bigger", () => {
+    for (const s of subjectsOf(catalog, index).filter((x) => x.presets.some((p) => p.official))) {
+      const offered = offeredTiers(catalog, index, s)
+      expect(offered[0].id).toBe('official')
+      expect(offered.some((x) => x.id === 'full' || x.id === 'essentials')).toBe(true)
+      expect(offered.filter((x) => x.id === 'everything' && x.size < offered[0].size)).toEqual([])
+    }
+  })
 })

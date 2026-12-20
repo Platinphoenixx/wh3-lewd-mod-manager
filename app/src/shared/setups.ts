@@ -435,10 +435,20 @@ export const isShared = (p: Preset): boolean => p.origin === 'community' && !p.o
 /** A setup a mod author shared from their app with their key (the build makes it theirs while the key stands). */
 export const byMaker = (p: Preset): boolean => isShared(p) && !!p.managedBy?.length
 
-/** The official lists of a character's campaign as sizes: each as its author shared it, the biggest first. */
+/**
+ * What a character's page offers: the official lists, then the app's sizes. "Everything" (every lewd mod that fits) is left out
+ * where an official list is bigger: next to it the name would be wrong.
+ */
+export function offeredTiers(catalog: Catalog, index: CatalogIndex, subject: Subject): Tier[] {
+  const official = officialTiers(subject)
+  const most = Math.max(0, ...official.map((x) => x.size))
+  return [...official, ...tiersFor(catalog, index, subject).filter((x) => x.id !== 'everything' || x.size >= most)]
+}
+
+/** The official lists of a character's campaign as sizes: each as its author shared it, the biggest first; mods the catalog does not know yet count. */
 export function officialTiers(subject: Subject): Tier[] {
   return subject.presets.filter((p) => p.official).sort((a, b) => b.entries.length - a.entries.length)
-    .map((p) => ({ id: 'official', name: p.name, preset: p, extras: [], size: baseKeys(p).length, lines: p.pitch ? [p.pitch] : p.description ? [p.description] : p.highlights?.slice(0, 1) ?? [],
+    .map((p) => ({ id: 'official', name: p.name, preset: p, extras: [], size: new Set(baseKeys(p)).size + (p.community?.own?.length ?? 0), lines: p.pitch ? [p.pitch] : p.description ? [p.description] : p.highlights?.slice(0, 1) ?? [],
       proof: '', tested: false, recommended: !!p.recommended }))
 }
 

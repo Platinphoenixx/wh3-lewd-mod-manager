@@ -7,7 +7,7 @@ import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
-  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, officialTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
+  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
@@ -116,7 +116,7 @@ function OfficialSize({ ti, on, recommended, pin, onPick, onOpen }: { ti: Tier; 
         <p>{pin ?? ti.lines[0] ?? ''}</p>
         <p className="proof">
           <a onClick={(e) => { e.stopPropagation(); onOpen() }}>{t("What's in it")} ›</a>
-          {unknown > 0 && <span>{tn(unknown, '{n} more mod of it is not in the catalog yet', '{n} more mods of it are not in the catalog yet')}</span>}
+          {unknown > 0 && <span>{tn(unknown, '{n} of them is not in the catalog yet', '{n} of them are not in the catalog yet')}</span>}
           {p.votes && <span>▲ {p.votes.up} · ▼ {p.votes.down}</span>}
           {ran && <span className="ran">✓ {tn(ran.players, '{n} player: 1 h+ without a crash', '{n} players: 1 h+ without a crash')}</span>}
         </p>
@@ -136,7 +136,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const pinned = pin ? data.index.mods.get(pin.mod) : undefined
   // With a mod to play with: every size includes it (added where it is not part of the list), unless it conflicts.
   // The official list of the campaign's author stands first; recommended when they want it, else the app's own size is.
-  const sized = useMemo(() => [...officialTiers(subject), ...tiersFor(data.catalog, data.index, subject)].map((ti) => {
+  const sized = useMemo(() => offeredTiers(data.catalog, data.index, subject).map((ti) => {
     if (!pin) return { ti, has: false, conflicts: [] as string[] }
     const key = `mod:${pin.mod}`
     if (resolveProfile(data.catalog, data.index, ti.preset, { extras: ti.extras, removed: [] }).entries.some((e) => e.key === key)) return { ti, has: true, conflicts: [] }

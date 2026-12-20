@@ -635,17 +635,11 @@
    "Versions.tsx",
    "shared/setups.ts"
   ],
-  "{n} more mod of it is not in the catalog yet": [
-   "PlayView.tsx"
-  ],
   "{n} more mod that fits {name}": [
    "shared/setups.ts"
   ],
   "{n} more mod, recommended by its community": [
    "shared/setups.ts"
-  ],
-  "{n} more mods of it are not in the catalog yet": [
-   "PlayView.tsx"
   ],
   "{n} more mods that fit {name}, most used first": [
    "shared/setups.ts"
@@ -685,8 +679,14 @@
   "{n} of them are in mods you have installed": [
    "UnitsDialog.tsx"
   ],
+  "{n} of them are not in the catalog yet": [
+   "PlayView.tsx"
+  ],
   "{n} of them is in a mod you have installed": [
    "UnitsDialog.tsx"
+  ],
+  "{n} of them is not in the catalog yet": [
+   "PlayView.tsx"
   ],
   "{n} of your own": [
    "ProfileEditor.tsx"

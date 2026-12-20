@@ -4,7 +4,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { setTranslator } from './text'
 import {
-  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, officialTiers, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
+  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, offeredTiers, officialTiers, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -364,6 +364,8 @@ describe('ranking shared playsets', () => {
     const s = { key: 'P', name: 'P', presets: [p('template', { origin: 'tested' }), p('shared'), official] } as unknown as Subject
     expect(officialTiers(s)).toMatchObject([{ id: 'official', name: 'official', size: 2, extras: [], lines: ['All of it.'], recommended: false }])
     expect(officialTiers({ ...s, presets: [{ ...official, pitch: 'One line', recommended: true }] })).toMatchObject([{ lines: ['One line'], recommended: true }])
+    // Mods the catalog does not know yet count; two packs of one mod are one.
+    expect(officialTiers({ ...s, presets: [{ ...official, entries: [...entries, { pack: 'x2.pack', target: { mod: 'x' } } as Preset['entries'][number]], community: { own: ['Workshop item 1'] } }] })[0].size).toBe(3)
     expect(communityOf(s).map((x) => x.id)).toEqual(['shared'])
     expect(topPlaysets([s], 3).map((x) => x.preset.id)).toEqual(['shared'])
     expect(byMaker(official)).toBe(false)
