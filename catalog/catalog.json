@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T11:07:41+00:00",
+  "generatedAt": "2026-12-20T11:15:27+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-20T11:07:27+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -2326,7 +2326,7 @@
       ],
       "updated": "2026-11-05",
       "changesData": true,
-      "confirmed": "2026-11-15",
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -2459,6 +2459,7 @@
       ],
       "updated": "2026-04-13",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -2836,6 +2837,7 @@
       ],
       "updated": "2026-10-27",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -3186,6 +3188,7 @@
       ],
       "updated": "2026-08-05",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -3331,7 +3334,7 @@
       ],
       "updated": "2026-08-05",
       "changesData": false,
-      "confirmed": "2026-11-14",
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -3402,7 +3405,7 @@
       ],
       "updated": "2026-04-19",
       "changesData": true,
-      "confirmed": "2026-11-03",
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -3679,6 +3682,7 @@
       ],
       "updated": "2026-10-27",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -3809,6 +3813,7 @@
       ],
       "updated": "2026-04-13",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -3953,7 +3958,7 @@
       ],
       "updated": "2026-04-15",
       "changesData": false,
-      "confirmed": "2026-12-19",
+      "confirmed": "2026-12-20",
       "makers": [
         "endo"
       ],
@@ -4623,7 +4628,7 @@
       ],
       "updated": "2026-06-25",
       "changesData": false,
-      "confirmed": "2026-12-19",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -4813,6 +4818,7 @@
       ],
       "updated": "2025-03-26",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "added": "2026-11-17"
     },
     {
@@ -9120,7 +9126,7 @@
       ],
       "updated": "2026-12-09",
       "changesData": true,
-      "confirmed": "2026-11-15",
+      "confirmed": "2026-12-20",
       "makers": [
         "mrdustv"
       ],
@@ -9403,6 +9409,7 @@
       ],
       "updated": "2026-12-09",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-02"
     },
     {
@@ -13024,6 +13031,7 @@
       ],
       "updated": "2026-11-08",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -16067,6 +16075,7 @@
       ],
       "updated": "2026-09-28",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-17"
     },
     {
@@ -19994,7 +20003,7 @@
       },
       "updated": "2026-05-12",
       "changesData": false,
-      "confirmed": "2026-12-19",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -20095,7 +20104,7 @@
       },
       "updated": "2026-05-02",
       "changesData": false,
-      "confirmed": "2026-12-19",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -26949,7 +26958,7 @@
       },
       "updated": "2026-04-20",
       "changesData": true,
-      "confirmed": "2026-11-03",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -29276,6 +29285,7 @@
       ],
       "updated": "2026-10-03",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -31109,7 +31119,7 @@
       ],
       "updated": "2026-10-22",
       "changesData": true,
-      "confirmed": "2026-11-15",
+      "confirmed": "2026-12-20",
       "added": "2026-10-31"
     },
     {
@@ -31882,6 +31892,7 @@
       ],
       "updated": "2026-12-03",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -33409,6 +33420,7 @@
       ],
       "updated": "2026-11-01",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -34408,6 +34420,10 @@
         ]
       },
       "status": "stable",
+      "knownIssues": [
+        "Thirteen of its landmarks do not hand out their item (Golden Tulwars, Estragon's Crown, the Phoenix Stone …): the script for them, cle_iee_ancillary.lua, misses its last bracket, so the game leaves it out. Everything else works (read from the pack and seen in the game 9.0.6, 2026-12-20).",
+        "Script error reported by 6 players through the app, game 9.0.5, 9.0.6: script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'"
+      ],
       "authorPages": [
         {
           "site": "steam",
@@ -34422,11 +34438,9 @@
           "source": "steam"
         }
       ],
-      "knownIssues": [
-        "Script error reported by 6 players through the app, game 9.0.5, 9.0.6: script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'"
-      ],
       "updated": "2026-09-27",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -41850,7 +41864,7 @@
       ],
       "updated": "2026-12-19",
       "changesData": true,
-      "confirmed": "2026-11-14",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -41918,7 +41932,7 @@
       ],
       "updated": "2026-09-25",
       "changesData": true,
-      "confirmed": "2026-11-14",
+      "confirmed": "2026-12-20",
       "added": "2026-11-02"
     },
     {
@@ -44444,7 +44458,7 @@
       ],
       "updated": "2026-09-30",
       "changesData": false,
-      "confirmed": "2026-11-03",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -46778,7 +46792,7 @@
       ],
       "updated": "2026-12-19",
       "changesData": true,
-      "confirmed": "2026-12-19",
+      "confirmed": "2026-12-20",
       "makers": [
         "mrdustv"
       ],
@@ -47856,6 +47870,7 @@
       "recommendedFor": "ATB players who prefer Lyra's original portrait look; pick either the lion or the hair variant.",
       "updated": "2025-06-15",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "makers": [
         "readman"
       ],
@@ -48688,7 +48703,7 @@
       "description": "Replaces the flag of Alarielle's faction (Avelorn) with a new design in every place the game shows it: 8 image files, nothing else. It is meant for the late part of an **Alarielle, Temptation's Bloom** campaign. The pink and green versions replace the same 8 files, so only one of the three shows; the one loaded highest wins. Safe to add or remove mid-campaign. The Steam item is unlisted: Workshop search does not show it, but it can be subscribed through its link.",
       "recommendedFor": "Late Alarielle, Temptation's Bloom campaigns (from corruption stage 5).",
       "changesData": false,
-      "confirmed": "2026-11-14",
+      "confirmed": "2026-12-20",
       "makers": [
         "readman"
       ],
@@ -49433,7 +49448,7 @@
       "recommendedFor": "Alarielle runs that want to travel by ship.",
       "updated": "2025-12-14",
       "changesData": true,
-      "confirmed": "2026-12-19",
+      "confirmed": "2026-12-20",
       "makers": [
         "readman"
       ],
@@ -51391,6 +51406,7 @@
       ],
       "updated": "2025-09-09",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "knownIssues": [
         "The game stops while loading this mod: one of its data tables (land_units_to_unit_abilites_junctions) still has the format from before game 9.0 (launch test 2026-12-12, game 9.0.6). It needs an update for 9.0."
       ],
@@ -60315,6 +60331,7 @@
       ],
       "updated": "2026-10-24",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-11-02"
     },
     {
@@ -63766,7 +63783,7 @@
       ],
       "updated": "2026-10-01",
       "changesData": false,
-      "confirmed": "2026-11-15",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -64960,6 +64977,7 @@
       ],
       "updated": "2025-06-12",
       "changesData": true,
+      "confirmed": "2026-12-20",
       "added": "2026-12-01"
     },
     {
@@ -66460,6 +66478,7 @@
       ],
       "updated": "2026-12-08",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "added": "2026-12-11"
     },
     {
@@ -67265,7 +67284,7 @@
       ],
       "updated": "2026-10-09",
       "changesData": true,
-      "confirmed": "2026-11-14",
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {
@@ -67800,6 +67819,7 @@
       ],
       "updated": "2026-12-20",
       "changesData": false,
+      "confirmed": "2026-12-20",
       "added": "2026-11-01"
     },
     {

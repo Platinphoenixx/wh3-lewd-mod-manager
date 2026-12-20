@@ -207,7 +207,11 @@
    "PlayView.tsx"
   ],
   "{mod} is in “{playset}”.": [
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
+  ],
+  "{mod} is installed.": [
+   "Workshop.tsx"
   ],
   "{mod} is not installed. Get it first: the recipe is made from the published version.": [
    "RecipeMaker.tsx"
@@ -911,6 +915,9 @@
   "{n} stage looks, nothing to install": [
    "Suggestions.tsx"
   ],
+  "{n} subs": [
+   "Workshop.tsx"
+  ],
   "{n} suggested": [
    "Suggestions.tsx"
   ],
@@ -1327,7 +1334,8 @@
    "Author.tsx",
    "ModActions.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Workshop.tsx"
   ],
   "Add \"{name}\" to the key of {author}? Mods under that name become theirs too. The key stays the same.": [
    "Author.tsx"
@@ -1336,7 +1344,8 @@
    "shared/check.ts"
   ],
   "Add {mod} to": [
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
   ],
   "Add {n}": [
    "Suggestions.tsx"
@@ -1387,7 +1396,8 @@
    "UnitsDialog.tsx"
   ],
   "Add to playset": [
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
   ],
   "Add your first mod": [
    "AddMods.tsx"
@@ -1463,6 +1473,9 @@
   "All installed": [
    "ProfileEditor.tsx"
   ],
+  "All mods found so far are from before {version}.": [
+   "Workshop.tsx"
+  ],
   "All versions": [
    "Changelog.tsx"
   ],
@@ -1474,6 +1487,9 @@
   ],
   "Already in {mod}": [
    "shared/suggest.ts"
+  ],
+  "already in it": [
+   "Workshop.tsx"
   ],
   "already in this profile": [
    "shared/fit.ts"
@@ -1623,6 +1639,9 @@
   "Ask again": [
    "InstallView.tsx"
   ],
+  "Asking Steam…": [
+   "Workshop.tsx"
+  ],
   "Asset packs": [
    "Stats.tsx"
   ],
@@ -1700,6 +1719,9 @@
   "Based on": [
    "ShareDialog.tsx"
   ],
+  "Battle": [
+   "Workshop.tsx"
+  ],
   "Before": [
    "Versions.tsx"
   ],
@@ -1723,6 +1745,9 @@
   ],
   "Below {name}: that smaller mod changes one of its files.": [
    "shared/own.ts"
+  ],
+  "Best match": [
+   "Workshop.tsx"
   ],
   "Best rated playsets": [
    "Stats.tsx"
@@ -1859,7 +1884,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Workshop.tsx"
   ],
   "campaigns": [
    "shared/feed.ts"
@@ -2091,12 +2117,14 @@
    "Notices.tsx",
    "PlayerPlaysets.tsx",
    "ShareDialog.tsx",
-   "TitleBar.tsx"
+   "TitleBar.tsx",
+   "Workshop.tsx"
   ],
   "Close (Esc)": [
    "Author.tsx",
    "ModDetail.tsx",
-   "Versions.tsx"
+   "Versions.tsx",
+   "Workshop.tsx"
   ],
   "Close because…": [
    "ReviewView.tsx"
@@ -2450,6 +2478,9 @@
   ],
   "Does {mod} work with the community fix by {name}? Your answer decides whether others are offered it.": [
    "App.tsx"
+  ],
+  "Does it belong in the catalog? Suggest it": [
+   "Workshop.tsx"
   ],
   "Does it work for you?": [
    "Recipes.tsx"
@@ -3160,6 +3191,9 @@
   "Game, app and catalog version": [
    "ReportDialog.tsx"
   ],
+  "Gameplay": [
+   "Workshop.tsx"
+  ],
   "General": [
    "Hints.tsx"
   ],
@@ -3286,6 +3320,9 @@
   ],
   "Hide conflicting": [
    "ProfileEditor.tsx"
+  ],
+  "Hide mods from before {version}": [
+   "Workshop.tsx"
   ],
   "Hide the full list": [
    "ProfileEditor.tsx",
@@ -3465,6 +3502,9 @@
   "In community lists for the same character that do not clash with yours. Mods a setup for it warns against are never offered.": [
    "shared/suggest.ts"
   ],
+  "in it, switched off": [
+   "Workshop.tsx"
+  ],
   "In multiplayer, everyone should have the same setting.": [
    "SettingsView.tsx"
   ],
@@ -3475,7 +3515,9 @@
    "Recipes.tsx"
   ],
   "In the catalog": [
-   "ProfileEditor.tsx"
+   "CatalogView.tsx",
+   "ProfileEditor.tsx",
+   "Workshop.tsx"
   ],
   "In the catalog for less than 30 days, newest first.": [
    "CommunityView.tsx"
@@ -3532,6 +3574,9 @@
   "Include": [
    "ReportDialog.tsx"
   ],
+  "Include Steam Workshop": [
+   "CatalogView.tsx"
+  ],
   "Includes {mod}": [
    "PlayView.tsx"
   ],
@@ -3582,7 +3627,8 @@
    "CatalogView.tsx",
    "ModActions.tsx",
    "PlayView.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Workshop.tsx"
   ],
   "Installed on this PC": [
    "AddMods.tsx"
@@ -3607,6 +3653,9 @@
   ],
   "instead of {size}. Only your changes are in it, no file of the mod.": [
    "RecipeMaker.tsx"
+  ],
+  "Interface": [
+   "Workshop.tsx"
   ],
   "Invite a mod author": [
    "Author.tsx"
@@ -3832,7 +3881,8 @@
   ],
   "Kind": [
    "CatalogView.tsx",
-   "ContributeDialog.tsx"
+   "ContributeDialog.tsx",
+   "Workshop.tsx"
   ],
   "known and harmless": [
    "InstallView.tsx"
@@ -3882,6 +3932,9 @@
   ],
   "Last start stopped while loading": [
    "Start.tsx"
+  ],
+  "last update": [
+   "Workshop.tsx"
   ],
   "Last used": [
    "ProfilesView.tsx"
@@ -4004,7 +4057,8 @@
    "ModActions.tsx",
    "Recipes.tsx",
    "ReviewView.tsx",
-   "Translate.tsx"
+   "Translate.tsx",
+   "Workshop.tsx"
   ],
   "loads above": [
    "CommunityView.tsx"
@@ -4056,6 +4110,7 @@
   ],
   "Looks": [
    "PlayView.tsx",
+   "Workshop.tsx",
    "shared/setups.ts"
   ],
   "Looks & add-ons": [
@@ -4289,6 +4344,9 @@
   "mods in all": [
    "PlayView.tsx"
   ],
+  "mods in the catalog use it": [
+   "Workshop.tsx"
+  ],
   "Mods older than the last big game update": [
    "ReportDialog.tsx"
   ],
@@ -4336,6 +4394,9 @@
   ],
   "Most recommended mods": [
    "Stats.tsx"
+  ],
+  "Most subscribers": [
+   "Workshop.tsx"
   ],
   "Mostly until her first stage": [
    "Suggestions.tsx"
@@ -4514,7 +4575,8 @@
    "Friends.tsx"
   ],
   "New empty playset with it": [
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
   ],
   "New event": [
    "Modding.tsx"
@@ -4610,7 +4672,8 @@
   ],
   "Newest": [
    "AddMods.tsx",
-   "CatalogView.tsx"
+   "CatalogView.tsx",
+   "Workshop.tsx"
   ],
   "Newest version": [
    "ModDetail.tsx"
@@ -4740,7 +4803,8 @@
    "Modding.tsx"
   ],
   "No playsets yet.": [
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
   ],
   "No problems.": [
    "InstallView.tsx"
@@ -4825,6 +4889,9 @@
   ],
   "Nobody can get this mod any more: {why}.": [
    "PlayWith.tsx"
+  ],
+  "Nobody has checked this mod for the catalog: what it needs or conflicts with is not known here. Once it is installed, the app reads its files and tells you what it can see.": [
+   "Workshop.tsx"
   ],
   "Nobody has joined yet. Send them the code – they enter it on the start page under “Join with a code”.": [
    "Friends.tsx"
@@ -4927,6 +4994,9 @@
   ],
   "Not in a setup yet. You pick the one it goes into.": [
    "shared/playwith.ts"
+  ],
+  "not in the catalog": [
+   "Workshop.tsx"
   ],
   "Not in the catalog": [
    "InstallView.tsx"
@@ -5145,6 +5215,9 @@
   "of {n} mods on": [
    "ProfileEditor.tsx"
   ],
+  "of {n} ratings are good": [
+   "Workshop.tsx"
+  ],
   "Off": [
    "SettingsView.tsx"
   ],
@@ -5322,9 +5395,13 @@
   "Open on GitHub": [
    "Translate.tsx"
   ],
+  "Open on Steam": [
+   "Workshop.tsx"
+  ],
   "Open playset": [
    "ModActions.tsx",
-   "Start.tsx"
+   "Start.tsx",
+   "Workshop.tsx"
   ],
   "Open post": [
    "Hints.tsx",
@@ -5405,6 +5482,9 @@
   ],
   "order": [
    "Author.tsx"
+  ],
+  "Order": [
+   "Workshop.tsx"
   ],
   "other": [
    "ConflictList.tsx",
@@ -5771,6 +5851,9 @@
   ],
   "playsets, {n} shared by players": [
    "Stats.tsx"
+  ],
+  "Press Enter to search the Workshop.": [
+   "Workshop.tsx"
   ],
   "Prevent these crashes": [
    "SettingsView.tsx"
@@ -6267,6 +6350,9 @@
   "Search a mod…": [
    "ContributeDialog.tsx"
   ],
+  "Search now": [
+   "Workshop.tsx"
+  ],
   "Search the Steam Workshop for “{query}”": [
    "AddMods.tsx",
    "ProfileEditor.tsx"
@@ -6515,7 +6601,8 @@
   ],
   "Show": [
    "CatalogView.tsx",
-   "Modding.tsx"
+   "Modding.tsx",
+   "Workshop.tsx"
   ],
   "Show {n} more": [
    "InstallPanel.tsx",
@@ -6557,6 +6644,9 @@
   ],
   "Show it in the list": [
    "App.tsx"
+  ],
+  "Show more": [
+   "Workshop.tsx"
   ],
   "Show the first": [
    "ProfileEditor.tsx"
@@ -6731,7 +6821,14 @@
   "Steam failed.": [
    "InstallPanel.tsx",
    "ModActions.tsx",
-   "OwnMods.tsx"
+   "OwnMods.tsx",
+   "Workshop.tsx"
+  ],
+  "Steam finds nothing for that. It looks for whole words, so check the spelling.": [
+   "Workshop.tsx"
+  ],
+  "Steam lists {n} it needs: see its Steam page.": [
+   "Workshop.tsx"
   ],
   "Steam must be running; big downloads go on in Steam.": [
    "InstallPanel.tsx"
@@ -6781,6 +6878,9 @@
   "Story and corruption": [
    "PlayView.tsx"
   ],
+  "Straight from Steam, not checked by us.": [
+   "CatalogView.tsx"
+  ],
   "submod": [
    "Scene.tsx"
   ],
@@ -6802,7 +6902,8 @@
    "ImportDialog.tsx",
    "ModActions.tsx",
    "OwnMods.tsx",
-   "Scene.tsx"
+   "Scene.tsx",
+   "Workshop.tsx"
   ],
   "Subscribe to {name}": [
    "Scene.tsx"
@@ -6820,6 +6921,9 @@
    "Friends.tsx",
    "Scene.tsx"
   ],
+  "subscribers": [
+   "Workshop.tsx"
+  ],
   "Subscribing in Steam…": [
    "OwnMods.tsx"
   ],
@@ -6827,11 +6931,13 @@
    "ModActions.tsx"
   ],
   "Subscribing to {mod}…": [
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
   ],
   "Subscribing…": [
    "Friends.tsx",
-   "ModActions.tsx"
+   "ModActions.tsx",
+   "Workshop.tsx"
   ],
   "Subscriptions": [
    "CommunityView.tsx"
@@ -6925,7 +7031,8 @@
   ],
   "Switch on": [
    "ModActions.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Workshop.tsx"
   ],
   "Switch on again": [
    "ProfileEditor.tsx"
@@ -7639,6 +7746,9 @@
   "Try a save that has them before you upload.": [
    "Versions.tsx"
   ],
+  "Try again": [
+   "Workshop.tsx"
+  ],
   "Try it in the game": [
    "Modding.tsx"
   ],
@@ -7687,7 +7797,8 @@
    "ModDetail.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
-   "Versions.tsx"
+   "Versions.tsx",
+   "Workshop.tsx"
   ],
   "Units, lords and heroes": [
    "Stats.tsx"

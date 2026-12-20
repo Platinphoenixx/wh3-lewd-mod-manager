@@ -12,6 +12,7 @@ import type { Profile } from './profile'
 import type { DbStop } from './dbstop'
 import type { LaunchSnapshot } from './report'
 import type { SharedSetup } from './setups'
+import type { WorkshopQuery, WorkshopResult } from './workshop'
 
 /** A .pack file found in the game's data folder or a Workshop download folder. */
 export interface InstalledPack {
@@ -573,6 +574,8 @@ export interface Api {
   importTwmods(): Promise<ImportSource | null>
   /** Script errors of the last game start (lua_mod_log.txt). */
   scriptReport(): Promise<ScriptReport>
+  /** One page of a Workshop search, from the player's Steam client; nothing is subscribed. */
+  searchWorkshop(q: WorkshopQuery): Promise<WorkshopResult>
   /** Titles of Workshop items from the player's Steam client, cached; by item id. */
   workshopDetails(ids: string[]): Promise<Record<string, { title: string; updated: number; preview?: string }>>
 }

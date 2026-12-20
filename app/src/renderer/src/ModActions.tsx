@@ -13,7 +13,7 @@ import { t, tn } from './i18n'
 
 /** A playset changed outside the Playsets tab: the tab reads the list again, or its next change would bring the old one back. */
 export const PLAYSETS_CHANGED = 'wh3lmm:playsets'
-async function saveOutside(p: Profile): Promise<void> {
+export async function saveOutside(p: Profile): Promise<void> {
   await window.api.saveProfile(p)
   window.dispatchEvent(new Event(PLAYSETS_CHANGED))
 }
@@ -109,7 +109,7 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   const [profiles, setProfiles] = useState<Profile[] | null>(null)
   useEffect(() => {
     if (!open) return
-    window.api.listProfiles().then((l) => setProfiles([...l].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))), () => setProfiles([]))
+    window.api.listProfiles().then((l) => setProfiles(l.filter((p) => !p.friend).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))), () => setProfiles([]))
     const close = () => setOpen(false)
     window.addEventListener('click', close)
     return () => window.removeEventListener('click', close)

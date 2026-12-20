@@ -9,8 +9,10 @@
  *           in  { ids, again: true } → like { ids }, but each item is unsubscribed first (its files go) and then subscribed
  *               and downloaded again: what helps when Steam keeps an old copy (Play with friends). Only items Steam still
  *               shows on the Workshop: a removed or hidden one could not be subscribed again and is left alone.
+ *           in  { search: WorkshopQuery } → out { type: 'found', total, items, last } (the Mods tab's Workshop search; reads only)
  */
 import * as steamworks from 'steamworks.js'
+import { WORKSHOP_PAGE, type WorkshopItem, type WorkshopQuery } from '@shared/workshop'
 
 const APP_ID = 1142710
 const STATE_INSTALLED = 4
@@ -86,10 +88,30 @@ async function details(ids: string[]) {
     .map((i) => ({ id: String(i!.publishedFileId), title: i!.title, updated: i!.timeUpdated, preview: i!.previewUrl }))
 }
 
+/** One page of the Workshop as the player's own Steam client shows it: what their account hides stays hidden, unlisted items never come. */
+async function search(q: WorkshopQuery): Promise<{ total: number; items: WorkshopItem[]; last: boolean }> {
+  const client = steamworks.init(APP_ID)
+  // ISteamUGC query types: 11 by text, 12 by subscribers, 19 by last update. "Best match" of no words would be nothing.
+  const type = q.order === 'updated' ? 19 : q.order === 'subscribers' || !q.text ? 12 : 11
+  const r = await client.workshop.getAllItems(q.page, type, 2, APP_ID, APP_ID, {
+    includeLongDescription: true, ...(q.text ? { searchText: q.text } : {}), ...(q.kind ? { requiredTags: [q.kind] } : {})
+  })
+  const items = r.items.filter((i) => !!i && !!i.title && !i.banned).map((x) => {
+    const i = x!
+    return {
+      id: String(i.publishedFileId), title: i.title, description: i.description, updated: new Date(i.timeUpdated * 1000).toISOString().slice(0, 10),
+      subscribers: Number(i.statistics.numSubscriptions ?? 0), up: i.numUpvotes, down: i.numDownvotes, needs: i.numChildren, tags: i.tags.filter(Boolean),
+      ...(i.previewUrl?.startsWith('https://') ? { picture: i.previewUrl } : {})
+    }
+  })
+  return { total: r.totalResults, items, last: r.returnedResults === 0 || q.page * WORKSHOP_PAGE >= r.totalResults }
+}
+
 process.parentPort.once('message', async (e) => {
   const valid = (list: unknown) => ((list ?? []) as unknown[]).filter((x): x is string => typeof x === 'string' && /^\d{6,12}$/.test(x))
   try {
-    if (e.data?.details) post({ type: 'details', items: await details(valid(e.data.details)) })
+    if (e.data?.search) post({ type: 'found', ...(await search(e.data.search as WorkshopQuery)) })
+    else if (e.data?.details) post({ type: 'details', items: await details(valid(e.data.details)) })
     else post({ type: 'done', results: await run(valid(e.data?.ids), e.data?.again === true) })
   } catch (err) {
     // Typical causes: Steam not running, or the account does not own the game.

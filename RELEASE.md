@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.0
+
+**Search the Steam Workshop from the Mods tab**
+
+- Tick Include Steam Workshop next to the search and the Mods tab also shows what the Workshop has for your words, in a tab of its own beside the catalog. It is off until you tick it. Press Enter to search; sort by best match, subscribers or newest, and pick a kind.
+- Every mod there shows its picture, text, ratings and subscribers, can be subscribed to and added to a playset. Mods that are in the catalog open their page there.
+- These mods come straight from Steam and nobody has checked them, and the app says so. Once one is installed, the app reads its files like those of any other mod.
+- Steam has to run for it. Mods their authors took off the Workshop's search do not turn up; many lewd ones are only in the catalog.
+
+Bugfixes:
+- Add to playset no longer offers playsets you joined from a friend, which stay as their host has them.
+
 ## Notes for 1.1.7
 
 **Your own copies of mods stay yours**

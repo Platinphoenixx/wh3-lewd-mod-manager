@@ -137,6 +137,7 @@ const api: Api = {
   packFacts: (paths) => ipcRenderer.invoke('packs:facts', paths),
   installPaths: (paths) => ipcRenderer.invoke('install:paths', paths),
   pathForFile: (file) => webUtils.getPathForFile(file),
+  searchWorkshop: (q) => ipcRenderer.invoke('steam:search', q),
   workshopDetails: (ids) => ipcRenderer.invoke('steam:details', ids),
   importSources: () => ipcRenderer.invoke('import:sources'),
   importTwmods: () => ipcRenderer.invoke('import:twmods'),

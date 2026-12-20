@@ -1553,3 +1553,21 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 /* Files in the data folder that load instead of a Workshop one: folded, a modder can have dozens. */
 .copy-list { margin-top: 6px; font-size: 12.5px; } .copy-list summary { cursor: pointer; color: var(--accent); width: max-content; }
 .copy-list ul { margin: 6px 0 0; padding: 0; list-style: none; max-height: 190px; overflow: auto; } .copy-list li { padding: 2px 0; } .copy-list b { font-weight: 600; overflow-wrap: anywhere; }
+
+/* the Steam Workshop in the Mods tab (mocks/ws1–ws4) */
+.ws-check { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-size: 13.5px; color: var(--text-2); cursor: pointer; }
+.ws-check input { margin: 0; }
+.ws-tabs { display: flex; align-items: baseline; gap: 26px; margin: 0 2px 14px; border-bottom: 1px solid var(--edge); flex: none; }
+.ws-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; box-shadow: none; border-radius: 0; padding: 2px 0 8px; font: 600 17px var(--fd); color: var(--muted); cursor: pointer; }
+.ws-tabs button:hover { background: none; border-color: transparent; color: var(--text-2); }
+.ws-tabs button.on { color: var(--text); border-color: var(--accent); }
+.ws-tabs i { font: 500 12.5px var(--fb); margin-left: 7px; color: var(--muted); }
+.ws-tabs span { margin-left: auto; font-size: 12.5px; color: var(--muted); }
+.ws-grid .ws-note { grid-column: 1 / -1; margin: 6px 2px; }
+.ws-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+.ws-actions .btn { margin: 0; }
+.ws-facts { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 14px 0 16px; }
+.ws-facts b { display: block; font: 600 19px var(--fd); }
+.ws-facts small { color: var(--muted); font-size: 12px; }
+.ws-big { display: block; width: 100%; max-height: 330px; object-fit: contain; background: var(--bg); border-radius: 8px; margin: 14px 0; }
+.ws-text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }

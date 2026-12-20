@@ -38,7 +38,7 @@ import { redeemSupporter, supporterStatus } from './supporter'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
-import { subscribeWorkshop, workshopDetails } from './steam'
+import { searchWorkshop, subscribeWorkshop, workshopDetails } from './steam'
 import { markCopies, packHashes } from './packHash'
 import { markOldPacks, repairFailed, setRepair } from './repair'
 import { unitGaps } from './units'
@@ -485,6 +485,7 @@ ipcMain.handle('packs:facts', async (_e, paths: string[]) => {
   const known = new Set((await currentScan()).packs.map((p) => p.path))
   return packFacts(paths.filter((p) => known.has(p)))
 })
+ipcMain.handle('steam:search', (_e, q: unknown) => searchWorkshop(q))
 ipcMain.handle('steam:details', (_e, ids: string[]) => workshopDetails(ids.filter((x) => /^\d{6,12}$/.test(x))))
 ipcMain.handle('game:scan', () => currentScan())
 // Mod lists of other launchers on this PC; read only, never changed.

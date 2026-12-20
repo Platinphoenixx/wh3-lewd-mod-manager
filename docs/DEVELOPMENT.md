@@ -152,6 +152,13 @@ community contributions. App UI and catalog texts are English.
     or – the switch in the bar (`.view-toggle`), localStorage `modsDetails` = `side` – in a third column. The three-column views
     keep the window's height (`.camp` row `minmax(0, 1fr)`), so each column scrolls itself; a grid that scrolls itself
     needs `grid-auto-rows: max-content`, or its rows collapse.
+  - Steam Workshop in the Mods tab (`renderer/src/Workshop.tsx`, `src/shared/workshop.ts` tested; mocks/ws1–ws4): *Include Steam Workshop* next to
+    the search, off by default (localStorage `workshopSearch`), adds a tab beside the catalog's. The Steam worker asks the player's own client
+    (`searchWorkshop`, ISteamUGC text search, 50 items a page; no key, no server of ours): when the tab opens, on Enter and when a filter changes, never
+    per key, since each question shows the game as running for a moment. Steam looks for whole words and leaves out unlisted items (most hidden lewd
+    mods) and what the player's account hides. A mod of the catalog opens its page there; any other gets `WorkshopPage` with what Steam says and a note that
+    nobody checked it. Steam names only how many items a mod needs. No guess from its date
+    that it stops the game (of 76 such items read, 12 did): the scan knows once it is installed. *Add to playset* subscribes first, then adds it under its number (`steamId:…`). `WH3LMM_STEAM_FAKE=<file>.json` answers with that file's items (tests).
   - Community → Full Playsets (`renderer/src/PlayerPlaysets.tsx`, `src/shared/showcase.ts` tested; mocks/ct1–ct3): the lists as their players', by
     character (the most shared first, characters with one list together at the end, mod authors' lists in a section of their own on top). A card
     has who shared it ("A player" without a name), when, how far it was played (from turn 10 on), the mods' pictures that few other lists for the character

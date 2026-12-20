@@ -4,6 +4,8 @@ import { matchInstalled, targetKey } from '@shared/match'
 import { KIND_LABEL, useData } from './data'
 import { ModCover, withParents } from './ModCover'
 import { ModDetailBody } from './ModDetail'
+import { useNavState } from './nav'
+import { useWorkshop, WorkshopBody, WorkshopFilters, WorkshopGrid, WorkshopPage } from './Workshop'
 import { t } from './i18n'
 
 type Source = 'loverslab' | 'steam' | 'nexus' | 'discord'
@@ -90,6 +92,7 @@ const contentOf = (m: Mod): Content => (m.tags.includes('general') ? 'general' :
 const CONTENT_LABEL: Record<Content, string> = { lewd: 'Lewd mods', general: 'General mods' }
 
 const DETAILS_KEY = 'modsDetails'
+const WORKSHOP_KEY = 'workshopSearch'
 
 export function CatalogView() {
   const data = useData()
@@ -109,6 +112,18 @@ export function CatalogView() {
   const setDetails = (side: boolean) => {
     setBeside(side)
     try { localStorage.setItem(DETAILS_KEY, side ? 'side' : 'drawer') } catch { /* kept for this session only */ }
+  }
+
+  // The Steam Workshop next to the catalog: off until the player ticks it (per PC). Steam is asked only then, on Enter or when its tab opens.
+  const [include, setInclude] = useState(() => { try { return localStorage.getItem(WORKSHOP_KEY) === '1' } catch { return false } })
+  const [view, setView] = useNavState<'catalog' | 'workshop'>('mods.view', 'catalog')
+  const workshop = include && view === 'workshop'
+  const ws = useWorkshop(workshop, query)
+  const toggleWorkshop = (on: boolean) => {
+    setInclude(on)
+    setView(on ? 'workshop' : 'catalog')
+    ws.setItem(null)
+    try { localStorage.setItem(WORKSHOP_KEY, on ? '1' : '0') } catch { /* kept for this session only */ }
   }
 
   const installed = useMemo(() => (data.scan ? matchInstalled(data.index, data.scan.packs).known : new Map()), [data.scan, data.index])
@@ -158,7 +173,7 @@ export function CatalogView() {
     <div className={`camp mods${beside ? '' : ' wide'}`}>
       <aside className="roster">
         <div className="roster-head"><h2>{t('Mods')}</h2></div>
-        <div className="roster-list">
+        {workshop ? <WorkshopFilters ws={ws} /> : <div className="roster-list">
           <Facet title={t('Content')} values={contentCounts} selected={contents} onToggle={toggler(contents, setContents)} label={(c) => t(CONTENT_LABEL[c])} />
           <Facet title={t('Kind')} values={kindCounts} selected={kinds} onToggle={toggler(kinds, setKinds)} label={(k) => t(KIND_LABEL[k])} />
           <Facet title={t('Character')} values={charCounts} selected={chars} onToggle={toggler(chars, setChars)} label={(c) => c} />
@@ -170,15 +185,16 @@ export function CatalogView() {
             {flag(showOutdated, t('Outdated or removed'), setShowOutdated)}
           </div>
           {active > 0 && <div className="roster-foot"><a onClick={() => { setKinds(new Set()); setChars(new Set()); setSources(new Set()); setContents(new Set()) }}>{t('Clear filters ({n})', { n: active })}</a></div>}
-        </div>
+        </div>}
       </aside>
       <section className="mods-main">
         <div className="mods-bar">
-          <input className="search" type="search" placeholder={t('Name, author, character or pack file…')} value={query} onChange={(e) => setQuery(e.target.value)} />
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <input className="search" type="search" placeholder={t('Name, author, character or pack file…')} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && include && ws.search()} />
+          <label className="ws-check"><input type="checkbox" checked={include} onChange={(e) => toggleWorkshop(e.target.checked)} /> {t('Include Steam Workshop')}</label>
+          {!workshop && <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             <option value="updated">{t('Newest')}</option>
             <option value="name">{t('Name')}</option>
-          </select>
+          </select>}
           <div className="view-toggle" role="group" aria-label={t('Where a mod opens')}>
             <button className={beside ? '' : 'on'} aria-pressed={!beside} title={t('Details over the list')} onClick={() => setDetails(false)}>
               <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" className="frame" /><rect x="3" y="3" width="4" height="4" rx=".6" /><rect x="8" y="3" width="4" height="4" rx=".6" /><rect x="3" y="9" width="4" height="4" rx=".6" /><rect x="10.5" y="2" width="7.5" height="12" rx="1.2" className="over" /></svg>
@@ -187,10 +203,17 @@ export function CatalogView() {
               <svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1" y="1" width="18" height="14" rx="2" className="frame" /><rect x="3" y="3" width="3.5" height="4" rx=".6" /><rect x="7.5" y="3" width="3.5" height="4" rx=".6" /><rect x="3" y="9" width="3.5" height="4" rx=".6" /><rect x="7.5" y="9" width="3.5" height="4" rx=".6" /><line x1="12.6" y1="2" x2="12.6" y2="14" className="frame" /><rect x="14" y="3" width="3.5" height="1.6" rx=".5" /><rect x="14" y="6" width="3.5" height="1.2" rx=".5" /><rect x="14" y="8.5" width="3.5" height="1.2" rx=".5" /></svg>
             </button>
           </div>
-          <span className="muted small">{t('{a} of {b}', { a: result.length, b: prepared.length })}</span>
+          {!include && <span className="muted small">{t('{a} of {b}', { a: result.length, b: prepared.length })}</span>}
           <button className="btn" onClick={() => data.contribute({ type: 'new-mod' })}>{t('Missing a mod?')}</button>
         </div>
-        <div className="mods-grid">
+        {include && (
+          <div className="ws-tabs" role="tablist">
+            <button role="tab" aria-selected={!workshop} className={workshop ? '' : 'on'} onClick={() => setView('catalog')}>{t('In the catalog')}<i>{result.length}</i></button>
+            <button role="tab" aria-selected={workshop} className={workshop ? 'on' : ''} onClick={() => setView('workshop')}>Steam Workshop{ws.current && <i>{ws.total.toLocaleString('en-US')}</i>}</button>
+            {workshop && <span>{t('Straight from Steam, not checked by us.')}</span>}
+          </div>
+        )}
+        {workshop ? <WorkshopGrid ws={ws} beside={beside} /> : <div className="mods-grid">
           {result.map(({ m }) => {
             const isInstalled = installed.has(targetKey({ mod: m.id }))
             return (
@@ -209,14 +232,16 @@ export function CatalogView() {
               </article>
             )
           })}
-        </div>
-        {result.length === 0 && <p className="muted pad">{t('No mods match. Try fewer filters or another search.')}</p>}
+        </div>}
+        {!workshop && result.length === 0 && <p className="muted pad">{t('No mods match. Try fewer filters or another search.')}</p>}
       </section>
       {beside && (
         <aside className="side mods-side">
-          <div className="pad">{shownId ? <ModDetailBody key={shownId} id={shownId} /> : null}</div>
+          <div className="pad">{workshop ? (ws.catalogId ? <ModDetailBody key={ws.catalogId} id={ws.catalogId} /> : ws.shown ? <WorkshopBody key={ws.shown.id} item={ws.shown} /> : null)
+            : shownId ? <ModDetailBody key={shownId} id={shownId} /> : null}</div>
         </aside>
       )}
+      {workshop && !beside && ws.item && <WorkshopPage item={ws.item} onClose={() => ws.setItem(null)} />}
     </div>
   )
 }
