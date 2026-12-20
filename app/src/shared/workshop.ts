@@ -1,5 +1,6 @@
 import { targetKey, type CatalogIndex } from './match'
 import type { Profile } from './profile'
+import { say } from './text'
 
 /**
  * Searching the Steam Workshop from the Mods tab (only when the player switches it on): what is asked (main/steamWorker.ts asks the
@@ -25,6 +26,23 @@ export interface WorkshopQuery { text: string; order: WorkshopOrder; kind?: Work
 export interface WorkshopResult { ok: boolean; message?: string; total: number; items: WorkshopItem[]; /** Steam has no further page. */ last: boolean }
 
 export const WORKSHOP_PAGE = 50
+
+const CLOSED = 'Steam is not running. Start Steam, then try again.'
+export const STEAM_SILENT = 'Steam did not answer. Try again in a moment.'
+const STOPPED = /^The Steam helper stopped unexpectedly \(code (.*)\)\.$/
+export const steamStopped = (code: number): string => `The Steam helper stopped unexpectedly (code ${code}).`
+/** What went wrong with Steam, from the words its library gives main. */
+export function steamProblem(raw: string | undefined): string {
+  if (/IPC pipe|not running/i.test(raw ?? '')) return CLOSED
+  return `Steam: ${(raw ?? 'no answer').replace(/[.\s]+$/, '')}. Is Steam running and does this account own the game?`
+}
+/** The same in the player's language where it has words for it. */
+export function steamWords(message: string | undefined): string | undefined {
+  if (message === CLOSED) return say('Steam is not running. Start Steam, then try again.')
+  if (message === STEAM_SILENT) return say('Steam did not answer. Try again in a moment.')
+  const code = STOPPED.exec(message ?? '')?.[1]
+  return code === undefined ? message : say('The Steam helper stopped unexpectedly (code {code}).', { code })
+}
 /** Steam's own tags for the game, in the words the app uses. */
 export const WORKSHOP_KINDS: Record<WorkshopKind, string> = {
   graphical: 'Looks', units: 'Units', campaign: 'Campaign', battle: 'Battle', overhaul: 'Gameplay', ui: 'Interface'

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { utilityProcess, type WebContents } from 'electron'
 import { readJson, writeJson } from './store'
-import { validQuery, type WorkshopItem, type WorkshopResult } from '@shared/workshop'
+import { STEAM_SILENT, steamProblem, steamStopped, validQuery, type WorkshopItem, type WorkshopResult } from '@shared/workshop'
 
 export interface SubscribeResult {
   ok: boolean
@@ -35,9 +35,9 @@ export function subscribeWorkshop(ids: string[], sender: WebContents, again = fa
       if (msg?.type === 'progress') sender.send('steam:progress', msg)
       else if (msg?.type === 'done') finish({ ok: true, results: msg.results })
       else if (msg?.type === 'error')
-        finish({ ok: false, message: `Steam: ${msg.message}. Is Steam running and does this account own the game?`, results: [] })
+        finish({ ok: false, message: steamProblem(msg.message), results: [] })
     })
-    worker.on('exit', (code) => finish({ ok: false, message: `The Steam helper stopped unexpectedly (code ${code}).`, results: [] }))
+    worker.on('exit', (code) => finish({ ok: false, message: steamStopped(code), results: [] }))
     worker.postMessage({ ids, again })
   })
 }
@@ -64,13 +64,13 @@ export async function searchWorkshop(query: unknown): Promise<WorkshopResult> {
   }
   const r = await new Promise<WorkshopResult>((resolve) => {
     const worker = utilityProcess.fork(join(__dirname, 'steamWorker.js'), [], { serviceName: 'WH3 Steam worker' })
-    const timer = setTimeout(() => { resolve({ ok: false, message: 'Steam did not answer. Try again in a moment.', ...none }); worker.kill() }, SEARCH_TIMEOUT_MS)
+    const timer = setTimeout(() => { resolve({ ok: false, message: STEAM_SILENT, ...none }); worker.kill() }, SEARCH_TIMEOUT_MS)
     worker.on('message', (msg) => {
       clearTimeout(timer)
       resolve(msg?.type === 'found' ? { ok: true, total: msg.total, items: msg.items, last: msg.last }
-        : { ok: false, message: `Steam: ${msg?.message ?? 'no answer'}. Is Steam running and does this account own the game?`, ...none })
+        : { ok: false, message: steamProblem(msg?.message), ...none })
     })
-    worker.on('exit', (code) => { clearTimeout(timer); resolve({ ok: false, message: `The Steam helper stopped unexpectedly (code ${code}).`, ...none }) })
+    worker.on('exit', (code) => { clearTimeout(timer); resolve({ ok: false, message: steamStopped(code), ...none }) })
     worker.postMessage({ search: q })
   })
   if (found.size > 2000) found.clear()

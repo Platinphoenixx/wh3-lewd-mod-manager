@@ -5,6 +5,7 @@ import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
 import { installSourceFor } from '@shared/install'
 import { collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
 import { presetForProfile } from '@shared/authors'
+import { steamWords } from '@shared/workshop'
 import { useData } from './data'
 import { InstallPanel } from './InstallPanel'
 import { openPlace } from './nav'
@@ -58,7 +59,7 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
       setBusy(false)
       const done = r.results.filter((x) => x.status === 'installed').length
       data.notify({ id: `get-${mod.id}`, kind: r.ok && done === ids.length ? 'done' : 'error',
-        text: r.ok ? t(ids.length === 1 ? '{mod}: {done} of {n} Workshop item installed.' : '{mod}: {done} of {n} Workshop items installed.', { mod: mod.name, done, n: ids.length }) : r.message ?? t('Steam failed.') })
+        text: r.ok ? t(ids.length === 1 ? '{mod}: {done} of {n} Workshop item installed.' : '{mod}: {done} of {n} Workshop items installed.', { mod: mod.name, done, n: ids.length }) : steamWords(r.message) ?? t('Steam failed.') })
       data.rescan()
       return
     }

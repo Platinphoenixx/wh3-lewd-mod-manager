@@ -6,6 +6,7 @@ import {
   type CopyCheck, type FriendEntry, type FriendMember, type FriendPlayset, type ListChange
 } from '@shared/friends'
 import { templateOf, type Profile } from '@shared/profile'
+import { steamWords } from '@shared/workshop'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { BigArt } from './ModCover'
@@ -147,7 +148,7 @@ export function HostDialog({ profile, list, reading, missing, onChange, onClose 
     const r = await window.api.redownloadWorkshop([steamId])
     const ok = r.ok && r.results.every((x) => x.status === 'installed')
     setAgain((a) => ({ ...a, [steamId]: ok ? 'done' : 'failed' }))
-    if (!ok) data.notify({ kind: 'error', text: r.message ?? r.results.map((x) => x.error).filter(Boolean).join(' ') })
+    if (!ok) data.notify({ kind: 'error', text: steamWords(r.message) ?? r.results.map((x) => x.error).filter(Boolean).join(' ') })
     data.rescan()
   }
 
@@ -417,7 +418,7 @@ export function FriendNeeds({ profile }: { profile: Profile }) {
     setBusy(true)
     const r = await window.api.subscribeWorkshop(workshop.map((c) => c.entry.steamId!))
     setBusy(false)
-    if (!r.ok) data.notify({ kind: 'error', text: r.message ?? '' })
+    if (!r.ok) data.notify({ kind: 'error', text: steamWords(r.message) ?? '' })
     data.rescan()
   }
   const pick = async () => {

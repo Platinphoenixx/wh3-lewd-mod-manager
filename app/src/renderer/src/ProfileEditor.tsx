@@ -822,7 +822,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     }
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
-    data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.message })
+    data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.') : r.message })
   }
   // ▶ Play on the start page or in the bottom bar opens this playset and starts it here, once, when the game's folder has
   // been read; the event reaches this editor when it is already open.

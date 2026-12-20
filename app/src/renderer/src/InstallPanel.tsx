@@ -7,6 +7,7 @@ import { useData } from './data'
 import { ModCover, withParents } from './ModCover'
 import { t as tr, tn } from './i18n'
 import { findLocal, type LocalMatch, type LocalScan } from '@shared/localfiles'
+import { steamWords } from '@shared/workshop'
 
 interface Missing {
   entry: ResolvedEntry
@@ -130,7 +131,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
     setBusy('steam')
     const ids = [...new Set(steam.map((i) => (i.source as { id: string }).id))]
     const r = await window.api.subscribeWorkshop(ids)
-    note(r.ok ? tr('Steam: {done} of {n} installed.', { done: r.results.filter((x) => x.status === 'installed').length, n: ids.length }) : r.message ?? tr('Steam failed.'))
+    note(r.ok ? tr('Steam: {done} of {n} installed.', { done: r.results.filter((x) => x.status === 'installed').length, n: ids.length }) : steamWords(r.message) ?? tr('Steam failed.'))
     r.results.filter((x) => x.error).forEach((x) => note(tr('Workshop {id}: {error}', { id: x.id, error: x.error ?? '' })))
     // An item the Workshop no longer has: the catalog's source is broken (anonymous statistics, if on).
     r.results.filter((x) => x.status === 'failed' && /not on the Workshop any more/.test(x.error ?? '')).forEach((x) => {

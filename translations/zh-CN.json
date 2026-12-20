@@ -1462,6 +1462,8 @@
   "Start translating": "开始翻译",
   "Start typing a mod’s name": "开始输入模组名称",
   "Started by a script, but not in this mod or the game": "由脚本触发，但此模组和游戏中都不存在",
+  "Started with {n} mod.": "已启动，加载 {n} 个模组。",
+  "Started with {n} mods.": "已启动，加载 {n} 个模组。",
   "Starts the game with only this mod.": "仅使用此模组启动游戏。",
   "Starts the game with this mod and what it needs, {n} packs.": "使用此模组及其所需内容启动游戏，共 {n} 个 pack。",
   "State": "状态",
@@ -1469,8 +1471,10 @@
   "Status": "状态",
   "Steam Workshop": "Steam 创意工坊",
   "Steam Workshop · one click": "Steam 创意工坊 · 一键完成",
+  "Steam did not answer. Try again in a moment.": "Steam 没有响应。请稍后再试。",
   "Steam failed.": "Steam 操作失败。",
   "Steam finds nothing for that. It looks for whole words, so check the spelling.": "Steam 没有找到结果。它按完整单词搜索，请检查拼写。",
+  "Steam is not running. Start Steam, then try again.": "Steam 没有运行。请启动 Steam 后重试。",
   "Steam lists {n} it needs: see its Steam page.": "Steam 列出它需要 {n} 个物品：请查看其 Steam 页面。",
   "Steam must be running; big downloads go on in Steam.": "Steam 必须处于运行状态；大型下载会在 Steam 中继续进行。",
   "Steam: {done} of {n} installed.": "Steam：已安装 {done} / {n}。",
@@ -1574,6 +1578,7 @@
   "That this app was used today: its version, Windows or Linux, language, game version": "今天使用过本管理器：其版本、Windows 或 Linux、语言、游戏版本",
   "The Astrolabe look is now active on another PC; this one is back to Steel & Ember.": "星盘外观现已在另一台电脑上启用，本机恢复为“钢与余烬”。",
   "The LoversLab download leads to another site.": "LoversLab 的下载会跳转到其他网站。",
+  "The Steam helper stopped unexpectedly (code {code}).": "Steam 辅助进程意外停止（代码 {code}）。",
   "The Variant Selector in the campaign can switch back.": "可在战役中用 Variant Selector 切换回来。",
   "The app can repair it: ▶ Play asks before the game starts.": "管理器可以修复它：▶ 开始游戏会在启动前询问。",
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": "管理器无法读取 LoversLab、Nexus Mods 或成人创意工坊页面。如果你的模组只在那里发布，请在管理器的 LoversLab 页面申请邀请，即可获得密钥。",
@@ -2762,5 +2767,5 @@
   "✓ You are {names} ({n} mods).": "✓ 你是 {names}（{n} 个模组）。",
   "✕": "✕"
  },
- "updated": "2026-12-19"
+ "updated": "2026-12-20"
 }

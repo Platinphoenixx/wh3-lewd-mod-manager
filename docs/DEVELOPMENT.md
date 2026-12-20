@@ -345,7 +345,8 @@ community contributions. App UI and catalog texts are English.
   - Languages (`renderer/src/i18n.ts`, `Translate.tsx`, `main/translations.ts`): every text the app shows goes through
     `t('English text', { vars })` / `tn(n, one, many)`; a text is its own key, `mark()` marks texts in label tables that
     `t(TABLE[x])` shows. `app/scripts/i18n-template.mjs` collects them into `renderer/src/i18n-template.json` (the
-    translators' list) and `translations/template.json` (run it after changing texts; it names calls it cannot read).
+    translators' list) and `translations/template.json` (run it after changing texts; it names calls it cannot read). The first start
+    of a new version waits up to 2.5 s for the newest language file (`main.tsx`, localStorage `trVersion`), so its new texts are there at once.
     Settings → Language picks one of `translations/index.json` (next to the catalog; kept in userData/translations so the
     app starts in it offline, `Settings.language`); what a file lacks stays English. "Help translate" lists every text with
     a field (draft in userData/translations/draft-<lang>.json); Send goes to the relay (`/translation`, texts whose

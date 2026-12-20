@@ -209,7 +209,7 @@ export function CatalogView() {
         {include && (
           <div className="ws-tabs" role="tablist">
             <button role="tab" aria-selected={!workshop} className={workshop ? '' : 'on'} onClick={() => setView('catalog')}>{t('In the catalog')}<i>{result.length}</i></button>
-            <button role="tab" aria-selected={workshop} className={workshop ? 'on' : ''} onClick={() => setView('workshop')}>Steam Workshop{ws.current && <i>{ws.total.toLocaleString('en-US')}</i>}</button>
+            <button role="tab" aria-selected={workshop} className={workshop ? 'on' : ''} onClick={() => setView('workshop')}>{t('Steam Workshop')}{ws.current && <i>{ws.total.toLocaleString('en-US')}</i>}</button>
             {workshop && <span>{t('Straight from Steam, not checked by us.')}</span>}
           </div>
         )}

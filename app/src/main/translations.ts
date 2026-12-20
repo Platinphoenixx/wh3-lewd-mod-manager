@@ -52,7 +52,7 @@ export async function translationFile(language: string, catalogUrl?: string, fre
     await keep(name, got)
     return got
   }
-  return kept
+  return kept && { ...kept, offline: true }
 }
 
 /** What a player translated but has not sent yet (or sent and keeps working on). */

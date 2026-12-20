@@ -1449,6 +1449,8 @@
   "Start translating": "Übersetzung anfangen",
   "Start typing a mod’s name": "Tipp den Namen einer Mod",
   "Started by a script, but not in this mod or the game": "Von einem Skript ausgelöst, aber weder in dieser Mod noch im Spiel vorhanden",
+  "Started with {n} mod.": "Mit {n} Mod gestartet.",
+  "Started with {n} mods.": "Mit {n} Mods gestartet.",
   "Starts the game with only this mod.": "Startet das Spiel nur mit dieser Mod.",
   "Starts the game with this mod and what it needs, {n} packs.": "Startet das Spiel mit dieser Mod und dem, was sie braucht: {n} Packs.",
   "State": "Zustand",
@@ -1456,8 +1458,10 @@
   "Status": "Status",
   "Steam Workshop": "Steam Workshop",
   "Steam Workshop · one click": "Steam Workshop · ein Klick",
+  "Steam did not answer. Try again in a moment.": "Steam hat nicht geantwortet. Versuch es gleich noch einmal.",
   "Steam failed.": "Das hat mit Steam nicht geklappt.",
   "Steam finds nothing for that. It looks for whole words, so check the spelling.": "Steam findet dazu nichts. Es sucht nach ganzen Wörtern, prüf also die Schreibweise.",
+  "Steam is not running. Start Steam, then try again.": "Steam läuft nicht. Starte Steam und versuch es dann noch einmal.",
   "Steam lists {n} it needs: see its Steam page.": "Laut Steam braucht sie {n} weitere: siehe ihre Steam-Seite.",
   "Steam must be running; big downloads go on in Steam.": "Steam muss laufen; große Downloads laufen in Steam weiter.",
   "Steam: {done} of {n} installed.": "Steam: {done} von {n} installiert.",
@@ -1561,6 +1565,7 @@
   "That this app was used today: its version, Windows or Linux, language, game version": "Dass diese App heute benutzt wurde: ihre Version, Windows oder Linux, Sprache, Spielversion",
   "The Astrolabe look is now active on another PC; this one is back to Steel & Ember.": "Der Look Astrolabe ist jetzt auf einem anderen PC aktiv; dieser hier ist wieder bei Stahl & Glut.",
   "The LoversLab download leads to another site.": "Der LoversLab-Download führt auf eine andere Seite.",
+  "The Steam helper stopped unexpectedly (code {code}).": "Der Steam-Helfer wurde unerwartet beendet (Code {code}).",
   "The Variant Selector in the campaign can switch back.": "Mit dem Variant Selector in der Kampagne kannst du zurückwechseln.",
   "The app can repair it: ▶ Play asks before the game starts.": "Die App kann sie reparieren: ▶ Spielen fragt, bevor das Spiel startet.",
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": "LoversLab, Nexus Mods und Workshop-Seiten für Erwachsene kann die App nicht lesen. Wenn es deine Mods nur dort gibt, bitte auf der LoversLab-Seite der App um eine Einladung, dann bekommst du einen Schlüssel.",
@@ -2749,5 +2754,5 @@
   "✓ You are {names} ({n} mods).": "✓ Du bist {names} ({n} Mods).",
   "✕": "✕"
  },
- "updated": "2026-12-16"
+ "updated": "2026-12-20"
 }

@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.1
+
+**Small fixes**
+
+Bugfixes:
+- When Steam is closed, the app says so in plain words and in your language, wherever it needs Steam.
+- The message after ▶ Play is translated and counts one mod correctly.
+- In another language, the new texts of a version are there at its first start instead of the second.
+
 ## Notes for 1.2.0
 
 **Search the Steam Workshop from the Mods tab**

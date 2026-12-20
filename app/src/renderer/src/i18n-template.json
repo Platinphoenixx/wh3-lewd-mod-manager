@@ -6796,6 +6796,12 @@
   "Started by a script, but not in this mod or the game": [
    "Modding.tsx"
   ],
+  "Started with {n} mod.": [
+   "ProfileEditor.tsx"
+  ],
+  "Started with {n} mods.": [
+   "ProfileEditor.tsx"
+  ],
   "starts like a pack of {mod}, maybe a new upload or version": [
    "ReviewView.tsx"
   ],
@@ -6818,6 +6824,9 @@
   "status (outdated, broken, …)": [
    "ContributeDialog.tsx"
   ],
+  "Steam did not answer. Try again in a moment.": [
+   "shared/workshop.ts"
+  ],
   "Steam failed.": [
    "InstallPanel.tsx",
    "ModActions.tsx",
@@ -6826,6 +6835,9 @@
   ],
   "Steam finds nothing for that. It looks for whole words, so check the spelling.": [
    "Workshop.tsx"
+  ],
+  "Steam is not running. Start Steam, then try again.": [
+   "shared/workshop.ts"
   ],
   "Steam lists {n} it needs: see its Steam page.": [
    "Workshop.tsx"
@@ -6837,7 +6849,8 @@
    "Author.tsx",
    "CatalogView.tsx",
    "ModActions.tsx",
-   "Stats.tsx"
+   "Stats.tsx",
+   "Workshop.tsx"
   ],
   "Steam Workshop · one click": [
    "PlayView.tsx"
@@ -7476,6 +7489,9 @@
   ],
   "The setups": [
    "PlayWith.tsx"
+  ],
+  "The Steam helper stopped unexpectedly (code {code}).": [
+   "shared/workshop.ts"
   ],
   "The template as it is": [
    "PlayerPlaysets.tsx"

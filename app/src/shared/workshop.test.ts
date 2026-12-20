@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '@catalog/schema'
 import { buildIndex } from './match'
-import { catalogMod, goodShare, joined, kindOf, majorUpdate, plainText, stateIn, validQuery, workshopKey, type WorkshopItem } from './workshop'
+import { catalogMod, goodShare, joined, kindOf, majorUpdate, plainText, stateIn, steamProblem, steamStopped, steamWords, validQuery, workshopKey, type WorkshopItem } from './workshop'
 
 const mod = (id: string, steam: string) => ({ id, name: id, kind: 'reskin', authors: [], tags: [], packs: [], relations: [], sources: { steam: [{ id: steam }] }, curation: { confidence: 'high' } })
 const catalog = { mods: [mod('a', '111111')], external: [{ id: 'ext-mct', name: 'MCT', steamId: '222222' }], presets: [] } as unknown as Catalog
@@ -49,6 +49,20 @@ describe('next to the catalog', () => {
     expect(stateIn({ extras: [], removed: [] }, 'steamId:3')).toBe('new')
     expect(stateIn({ extras: [], removed: [] }, 'steamId:3', ['steamId:3'])).toBe('in')
     expect(stateIn({ extras: [], removed: ['steamId:3'] }, 'steamId:3', ['steamId:3'])).toBe('off')
+  })
+})
+
+describe('Steam’s trouble', () => {
+  it('says plainly that Steam is closed', () => {
+    const m = steamProblem('Cannot create IPC pipe to Steam client process.  Steam is probably not running.')
+    expect(m).toBe('Steam is not running. Start Steam, then try again.')
+    expect(steamWords(m)).toBe(m)
+  })
+  it('keeps any other reason', () => {
+    expect(steamProblem('ConnectToGlobalUser failed.')).toBe('Steam: ConnectToGlobalUser failed. Is Steam running and does this account own the game?')
+    expect(steamProblem(undefined)).toMatch(/^Steam: no answer\. /)
+    expect(steamWords(undefined)).toBeUndefined()
+    expect(steamWords(steamStopped(5))).toBe('The Steam helper stopped unexpectedly (code 5).')
   })
 })
 

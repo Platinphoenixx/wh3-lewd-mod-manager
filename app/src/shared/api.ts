@@ -106,7 +106,7 @@ export interface SteamProgress {
 /** A language players translated the app into (translations/index.json). */
 export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string; /** Who translated, by the names they gave. */ credits?: string[] }
 /** One language's texts, English → translated (translations/<language>.json). */
-export interface TranslationFile { language: string; name: string; strings: Record<string, string>; updated?: string }
+export interface TranslationFile { language: string; name: string; strings: Record<string, string>; updated?: string; /** The kept copy: the newest could not be fetched. */ offline?: boolean }
 
 /** Per-user settings, stored in the app's user-data folder. */
 export interface Settings {
@@ -443,7 +443,7 @@ export interface Api {
   /** Progress of running subscriptions; returns a function that stops listening. */
   onSteamProgress(cb: (p: SteamProgress) => void): () => void
   /** Writes the mod list for these installed packs (load order) and starts the game; the snapshot is kept for problem reports. */
-  launchGame(paths: string[], snapshot?: LaunchSnapshot): Promise<{ ok: boolean; message: string; modListPath?: string }>
+  launchGame(paths: string[], snapshot?: LaunchSnapshot): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number }>
   /** What the app started last (load order, template, versions). */
   lastLaunch(): Promise<LaunchSnapshot | null>
   /** Linux: the Proton the game would start with, or what is missing. Null on Windows (no Proton there). */

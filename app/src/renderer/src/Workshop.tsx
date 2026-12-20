@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { baseKeys, emptyProfile, templateOf, type Profile } from '@shared/profile'
 import { withMod } from '@shared/fit'
 import {
-  catalogMod, goodShare, joined, kindOf, majorUpdate, plainText, stateIn, WORKSHOP_KINDS, WORKSHOP_ORDERS, workshopKey,
+  catalogMod, goodShare, joined, kindOf, majorUpdate, plainText, stateIn, steamWords, WORKSHOP_KINDS, WORKSHOP_ORDERS, workshopKey,
   type WorkshopItem, type WorkshopKind, type WorkshopOrder
 } from '@shared/workshop'
 import { useData, type AppData } from './data'
@@ -39,13 +39,14 @@ export function useWorkshop(active: boolean, typed: string) {
     const r = await window.api.searchWorkshop({ ...q, page }).catch((e: Error) => ({ ok: false, message: e.message, total: 0, items: [] as WorkshopItem[], last: true }))
     if (mine !== run.current) return
     setBusy(false)
-    setState((s) => (r.ok ? { items: page === 1 ? r.items : joined(s.items, r.items), total: r.total, page, last: r.last } : { ...s, error: r.message ?? t('Steam failed.') }))
+    setState((s) => (r.ok ? { items: page === 1 ? r.items : joined(s.items, r.items), total: r.total, page, last: r.last } : { ...s, error: steamWords(r.message) ?? t('Steam failed.') }))
   }
   const now: Asked = { text: typed.trim(), order, ...(kind ? { kind } : {}) }
   const search = () => { if (!busy || !same(asked, now)) { setItem(null); void ask(now, 1) } }
-  // Opening the tab and changing a filter ask by themselves; words wait for Enter.
+  // Opening the tab and changing a filter ask by themselves; words wait for Enter. The first question keeps an open mod: the player
+  // came back to it (the mouse's back button).
   useEffect(() => {
-    if (active && (!asked || asked.kind !== kind || asked.order !== order || asked.text !== now.text)) search()
+    if (active && (!asked || asked.kind !== kind || asked.order !== order || asked.text !== now.text)) { if (asked) search(); else void ask(now, 1) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, kind, order])
 
@@ -56,7 +57,7 @@ export function useWorkshop(active: boolean, typed: string) {
     kind, setKind, order, setOrder, hideOld, setHideOld, major, items, total: state.total, error: state.error, busy, last: state.last, loaded: state.items.length,
     /** What is shown is the answer to what stands in the field. */
     current: !busy && !state.error && same(asked, now), waiting: !!asked && asked.text !== now.text,
-    search, more: () => { if (asked && !busy) void ask(asked, state.page + 1) },
+    search, more: () => { if (asked && !busy) void ask(asked, state.page + 1) }, // also after an error: the page that did not come
     item, setItem, shown, catalogId: shown && catalogMod(data.index, shown.id)
   }
 }
@@ -116,7 +117,7 @@ export function WorkshopGrid({ ws, beside }: { ws: Workshop; beside: boolean }) 
         )
       })}
       {ws.busy && <p className="ws-note muted">{t('Asking Steam…')}</p>}
-      {ws.error && <p className="ws-note danger">{ws.error} <button className="link" onClick={ws.search}>{t('Try again')}</button></p>}
+      {ws.error && <p className="ws-note danger">{ws.error} <button className="link" onClick={ws.more}>{t('Try again')}</button></p>}
       {!ws.busy && !ws.error && !ws.items.length && (
         <p className="ws-note muted">{ws.loaded ? t('All mods found so far are from before {version}.', { version: ws.major.name }) : t('Steam finds nothing for that. It looks for whole words, so check the spelling.')}</p>
       )}
@@ -158,7 +159,7 @@ export function WorkshopBody({ item }: { item: WorkshopItem }) {
     const r = await window.api.subscribeWorkshop([item.id]).catch((e: Error) => ({ ok: false, message: e.message, results: [] as { status: string; error?: string }[] }))
     setBusy(false)
     const done = r.ok && r.results[0]?.status === 'installed'
-    data.notify({ id, kind: done ? 'done' : 'error', text: done ? t('{mod} is installed.', { mod: item.title }) : r.results[0]?.error ?? r.message ?? t('Steam failed.') })
+    data.notify({ id, kind: done ? 'done' : 'error', text: done ? t('{mod} is installed.', { mod: item.title }) : r.results[0]?.error ?? steamWords(r.message) ?? t('Steam failed.') })
     if (r.ok) data.rescan()
     return done
   }
@@ -166,7 +167,7 @@ export function WorkshopBody({ item }: { item: WorkshopItem }) {
   return (
     <div className="mod-detail ws-mod">
       <h2>{item.title}</h2>
-      <p className="muted small">{['Steam Workshop', kind && t(WORKSHOP_KINDS[kind]), tool ? t('mods in the catalog use it') : t('not in the catalog')].filter(Boolean).join(' · ')}</p>
+      <p className="muted small">{[t('Steam Workshop'), kind && t(WORKSHOP_KINDS[kind]), tool ? t('mods in the catalog use it') : t('not in the catalog')].filter(Boolean).join(' · ')}</p>
       <div className="ws-actions">
         {have ? <span className="ok-text">✓ {t('Installed')}</span> : <button className="btn primary" disabled={busy} onClick={() => void get()}>{busy ? t('Subscribing…') : t('Subscribe')}</button>}
         <AddItem item={item} get={get} busy={busy} />

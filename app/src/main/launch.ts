@@ -14,6 +14,8 @@ export interface LaunchResult {
   ok: boolean
   message: string
   modListPath?: string
+  /** How many packs it started with (not said when the message has more to say: Proton). */
+  mods?: number
   /** The packs the app loaded a repair for (main/repair.ts). */
   repaired?: string[]
   /** The recipes it used for them (main/recipe.ts). */
@@ -94,5 +96,5 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     onExit?.(Date.now() - t0, code)
   })
   child.unref()
-  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, repaired: repairedPacks, recipes }
+  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, ...(via ? {} : { mods }), repaired: repairedPacks, recipes }
 }

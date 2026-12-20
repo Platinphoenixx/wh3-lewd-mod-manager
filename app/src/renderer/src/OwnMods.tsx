@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { InstalledPack } from '@shared/api'
 import { targetFor, targetKey, type CatalogIndex } from '@shared/match'
 import { workshopIdOf } from '@shared/findmod'
+import { steamWords } from '@shared/workshop'
 import { checkOwnMod, type FactsReport, type OrderedEntry, type OwnCheck } from '@shared/own'
 import { useData, type AppData } from './data'
 import { t as tr } from './i18n'
@@ -53,7 +54,7 @@ export function useOwnInstall() {
     const r = await window.api.subscribeWorkshop([id])
     setBusy(false)
     const res = r.results[0]
-    setMsg(r.ok ? (res?.error ?? (res?.status === 'installed' ? tr('Downloaded and switched on.') : tr('Steam: {status}', { status: res?.status ?? tr('no answer') }))) : r.message ?? tr('Steam failed.'))
+    setMsg(r.ok ? (res?.error ?? (res?.status === 'installed' ? tr('Downloaded and switched on.') : tr('Steam: {status}', { status: res?.status ?? tr('no answer') }))) : steamWords(r.message) ?? tr('Steam failed.'))
     if (!r.ok || res?.status !== 'installed') return false
     data.rescan()
     announceInstalled({ steamIds: [id] })

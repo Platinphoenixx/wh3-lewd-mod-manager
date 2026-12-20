@@ -34,13 +34,24 @@ for (const type of ['load', 'error']) {
   }, true)
 }
 
-// The player's language from the kept copy, so the first paint is already in it; a newer file is fetched for the next start.
+// The player's language from the kept copy, so the first paint is already in it; a newer file is fetched for the next start. The first
+// start of a new version waits for that file (2.5 s at most): the kept one lacks the version's new texts, which would stay English.
+const TR_VERSION = 'trVersion'
 async function language(): Promise<void> {
   try {
     const lang = (await window.api.getSettings()).language
     if (!lang) return
+    const mine = `${lang} ${await window.api.appVersion()}`
+    const fresh = window.api.translation(lang, true).catch(() => null)
+    if (localStorage.getItem(TR_VERSION) !== mine) {
+      const got = await Promise.race([fresh, new Promise<null>((r) => setTimeout(() => r(null), 2500))])
+      if (got) {
+        setTranslation(got)
+        if (!got.offline) localStorage.setItem(TR_VERSION, mine)
+        return
+      }
+    }
     setTranslation(await window.api.translation(lang))
-    void window.api.translation(lang, true)
   } catch {
     // English then
   }
