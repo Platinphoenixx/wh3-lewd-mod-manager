@@ -85,6 +85,14 @@ describe('match', () => {
     expect(status.map((s) => s.state)).toEqual(['installed', 'missing', 'other-version'])
   })
 
+  it("leaves the player's own repaired copy of a Workshop pack that stops the game alone", () => {
+    const steam = { file: 'fixed.pack', source: 'workshop', steamId: '9', path: 'w/fixed.pack', size: 1, mtime: 1 } as const
+    const mine = { file: 'Fixed.pack', source: 'data', path: 'd/fixed.pack', size: 1, mtime: 1 } as const
+    expect(staleDataPacks(index, [{ ...steam, old: 'repairable' }, mine])).toEqual([])
+    expect(staleDataPacks(index, [steam, mine])).toHaveLength(1)
+    expect(staleDataPacks(index, [{ ...steam, old: 'repairable' }, { ...mine, old: 'repairable' }])).toHaveLength(1)
+  })
+
   it('warns about data packs that shadow a Workshop copy', () => {
     const warnings = staleDataPacks(index, [
       pack('Alarielle_Temptation_Bloom.pack', 'workshop', '3644437727'),

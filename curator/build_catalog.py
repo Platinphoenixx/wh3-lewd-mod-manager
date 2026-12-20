@@ -22,6 +22,7 @@ import hashlib
 import heapq
 import html
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
@@ -286,7 +287,8 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
     rejected = {c.get("setupId") for c in store.get("rejected", []) if c.get("type") == "setup"}
     # A maintainer's correction of a shared setup (community.json "setupEdits"): its shown name and its character,
     # e.g. a list the app's import matched to the wrong character's template, or the mod author who shared it before
-    # the app sent their key along ("author": their id).
+    # the app sent their key along ("author": their id), or its real order, when the list came without the places of the
+    # packs the catalog did not know ("entries", "own", "ownAt", as the app sends them).
     edits = {e["setupId"]: e for e in store.get("setupEdits", [])}
     by_id = {p["id"]: p for p in presets}
     out = []
@@ -294,10 +296,35 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         if s["id"] in rejected:
             continue
         corrected = s["id"] in edits
-        s = s | {k: v for k, v in edits.get(s["id"], {}).items() if k in ("name", "playAs", "author") and v}
+        s = s | {k: v for k, v in edits.get(s["id"], {}).items() if k in ("name", "playAs", "author", "own", "ownAt", "entries") and v}
         reviewed = not s.get("review") or s["id"] in accepted
         entries = []
-        for e in s.get("entries", []):
+        own, top = [], 0
+
+        def learned(o, at):
+            """A pack the app did not know when the list was shared: its entries at `at`, how many there are; 0 = still unknown."""
+            sid = (re.fullmatch(r"Workshop item (\d+)", o) or [None, None])[1]
+            name = o if sid or o.lower() in pack_owner else copy_origin(o) or o
+            t = (steam_owner or {}).get(sid) if sid else pack_owner.get(name.lower()) if name.lower().endswith(".pack") else None
+            m = mods.get(t["mod"]) if t and "mod" in t else None
+            if not m:
+                own.append(o)
+                return 0
+            name = next((x["file"] for x in m.get("packs", []) if x["file"].lower() == name.lower()), name)
+            n = 0
+            for pack in [name] if not sid else [x["file"] for x in m.get("packs", []) if not x.get("optional") and not x.get("exclusiveGroup")] or [m["name"]]:
+                if not any(x["pack"].lower() == pack.lower() for x in entries):
+                    entries.insert(at + n, {"pack": pack, "target": t, **({"from": "steam", "steamId": sid} if sid else {"from": "download"})})
+                    n += 1
+            return n
+
+        # Where each of them stood in the list (`ownAt`: how many of the shared entries are above it; apps before 1.1.5 did
+        # not say, and community.json setupEdits can).
+        names, places = s.get("own") or [], s.get("ownAt") or []
+        waiting = list(zip(names, places)) if len(names) == len(places) else []
+        for i, e in enumerate(s.get("entries", [])):
+            while waiting and waiting[0][1] <= i:
+                learned(waiting.pop(0)[0], len(entries))
             # A placeholder the app knew that became a catalog mod since counts as that mod (its packs, not its name).
             e = e | ({"mod": (ext_to_mod or {})[e["mod"]]} if e.get("mod") in (ext_to_mod or {}) else {})
             t = {"mod": e["mod"]} if e.get("mod") in mods else {"external": e["mod"]} if e.get("mod") in external \
@@ -320,22 +347,14 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 src = "steam" if sid or (t and "steamId" in t) or (ref and ref.get("from") == "steam") else "download"
                 entries.append({"pack": pack, "from": src, **({"steamId": sid} if sid else {}), **({"target": t} if t else {})})
         # Workshop items and packs the app did not know when the list was shared, which the catalog knows now, become
-        # entries (on top, where the app puts what a player adds); the others stay own mods.
-        # A pack named like a copy ("x - Kopie.pack", "x (1).pack") counts as the original's mod and loads under its name.
-        own, top = [], 0
-        for o in s.get("own") or []:
-            sid = (re.fullmatch(r"Workshop item (\d+)", o) or [None, None])[1]
-            name = o if sid or o.lower() in pack_owner else copy_origin(o) or o
-            t = (steam_owner or {}).get(sid) if sid else pack_owner.get(name.lower()) if name.lower().endswith(".pack") else None
-            m = mods.get(t["mod"]) if t and "mod" in t else None
-            if not m:
-                own.append(o)
-                continue
-            name = next((x["file"] for x in m.get("packs", []) if x["file"].lower() == name.lower()), name)
-            for pack in [name] if not sid else [x["file"] for x in m.get("packs", []) if not x.get("optional") and not x.get("exclusiveGroup")] or [m["name"]]:
-                if not any(x["pack"].lower() == pack.lower() for x in entries):
-                    entries.insert(top, {"pack": pack, "target": t, **({"from": "steam", "steamId": sid} if sid else {"from": "download"})})
-                    top += 1
+        # entries where they stood (a list that does not say where: on top, where the app puts what a player adds); the
+        # others stay own mods. A pack named like a copy ("x - Kopie.pack", "x (1).pack") counts as the original's mod and
+        # loads under its name.
+        for o, _ in waiting:
+            learned(o, len(entries))
+        if len(names) != len(places):
+            for o in names:
+                top += learned(o, top)
         base = by_id.get(s.get("base") or "") if s.get("kind") != "collection" else None
         notes = shown_text(s.get("notes") or "", 1500)
         out.append({
@@ -570,7 +589,12 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
     suggested: dict[str, dict] = {}  # mods this makes from players' suggestions, by their link
     made: list[dict] = []
     problems: dict[str, list] = {}  # players' problem reports per mod, turned into a warning below from 3 on
-    for c in load(path).get("accepted", []):
+    authors_path = CURATOR / "authors.json"
+    # A Workshop mod an author named in a change of theirs (a conflict, a requirement) that the catalog did not know counts as suggested.
+    by_authors = [{"type": "new-mod", "links": [f"https://steamcommunity.com/sharedfiles/filedetails/?id={i}"], "name": f"Workshop item {i}",
+                   "url": e.get("url"), "accepted": e.get("date"), "named": True}
+                  for i, e in authors_layer.steam_ids(load(authors_path) if authors_path.exists() else {}).items()]
+    for c in load(path).get("accepted", []) + by_authors:
         src = {"type": "community", "url": c.get("url")}
         m = mods.get(c.get("modId") or "")
         if c["type"] == "rule" and m:
@@ -628,14 +652,15 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
                 "curation": {"lastChecked": c.get("accepted"), "confidence": "low",
                              "openQuestions": [f"Community suggestion, not reviewed in detail: {c.get('url')}"]},
                 **suggestion(c),
+                **({"_named": True} if c.get("named") else {}),
             }
             if links:
                 suggested[link_key(links[0])] = mods[mid]
             made.append(mods[mid])
     for m in made:
-        said = m["summary"]
-        m.update(kind=m["kind"] or "units", summary=said or "Suggested by the community.",
-                 description=(said + "\n\n" if said else "") + "*Suggested by a player; not reviewed yet.*")
+        said, named = m["summary"], m.pop("_named", False)
+        m.update(kind=m["kind"] or "units", summary=said or ("Named by the author of another mod." if named else "Suggested by the community."),
+                 description=(said + "\n\n" if said else "") + ("*Named by the author of another mod; not reviewed yet.*" if named else "*Suggested by a player; not reviewed yet.*"))
     # One player's report is no warning (it may be their setup); from 3 players who report problems since the mod's last
     # update, the mod gets a known issue with what they wrote. An update of the mod starts the count again.
     for mid, reps in problems.items():
@@ -1049,9 +1074,12 @@ def main():
     # so a correction made in a follow-up file is not lost unnoticed.
     field_src, overrides, pending_ops = {}, [], []
     not_mods = set(load(manual).get("notMods", {})) if manual.exists() else set()  # pages that are no mods
+    today = os.environ.get("WH3LMM_BUILD_DATE") or date.today().isoformat()
     for p in parts:
         d = load(p)
         name = Path(p).name
+        if (d.get("_from") or "") > today:
+            continue  # entries written for a later day (the file says why)
         for m in d.get("mods", []):
             if m["id"] in not_mods:
                 continue
@@ -2121,7 +2149,7 @@ def main():
     author_list = authors_layer.mark_makers(mods, presets + collections, author_data)
     author_report = []
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
-                                     rule_flags, author_report)
+                                     rule_flags, author_report, list(external.values()))
     unresolved += author_report
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
     # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.

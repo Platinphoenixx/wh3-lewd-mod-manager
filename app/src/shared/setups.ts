@@ -1,8 +1,8 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import type { CatalogIndex } from './match'
-import { isOwnKey } from './own'
+import { isOwnKey, placeOwnMods, type FactsReport } from './own'
 import { applyMoves } from './moves'
-import { activeProfile, baseKeys, candidates, conflictsIn, isLoose, resolveProfile, type Profile } from './profile'
+import { activeProfile, baseKeys, candidates, conflictsIn, everythingOn, isLoose, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
 import { say, sayN } from './text'
 
@@ -512,27 +512,45 @@ export interface SharedSetup {
   entries: { pack: string; mod?: string; steamId?: string }[]
   /** Packs the catalog does not know, by name only. */
   own: string[]
+  /** Where each of them stands: how many of `entries` are above it. Without this (apps before 1.1.5) their places are lost. */
+  ownAt?: number[]
+}
+
+/** What the player's disk says about the order: a mod the catalog does not know stands where its files put it. */
+export interface DiskFacts {
+  paths(key: string): string[]
+  facts: FactsReport
 }
 
 export function setupFromProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'off' | 'playAs' | 'moved'>,
-  words: Pick<SharedSetup, 'name' | 'shownAs' | 'far' | 'notes' | 'game' | 'catalog'>
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'off' | 'playAs' | 'moved' | 'pins'>,
+  words: Pick<SharedSetup, 'name' | 'shownAs' | 'far' | 'notes' | 'game' | 'catalog'>, disk?: DiskFacts
 ): SharedSetup {
   const entries: SharedSetup['entries'] = []
   const own: string[] = []
-  // Own mods (packs the catalog does not know) are placed by the editor, not by resolveProfile: taken from the extras.
+  const ownAt: number[] = []
+  // Own mods (packs the catalog does not know) are not placed by resolveProfile: they are taken from the extras and stand
+  // where the editor shows them (the same rules: their pins, else their files), so the list is shared as it is played.
   const ownName = (key: string) => (key.startsWith('steamId:') ? `Workshop item ${key.slice(8)}` : key.slice(key.indexOf(':') + 1))
   // Only what is switched on is shared, as it is played: mods the player dragged elsewhere stand where they put them (a
   // switched-off mod they were placed above counts by its place in the whole list, as in the editor).
   const played = activeProfile(profile)
-  for (const k of played.extras.filter(isOwnKey)) own.push(ownName(k))
-  const whole = resolveProfile(catalog, index, preset, { ...profile, removed: [] }).entries.map((e) => e.key)
-  for (const e of applyMoves(resolveProfile(catalog, index, preset, played).entries, profile.moved, whole)) {
-    const [kind, id] = [e.key.slice(0, e.key.indexOf(':')), e.key.slice(e.key.indexOf(':') + 1)]
+  const paths = (key: string) => disk?.paths(key) ?? []
+  const placed = (p: typeof played) => {
+    const list = resolveProfile(catalog, index, preset, p).entries
+    const order = placeOwnMods(list.map((e) => ({ key: e.key, name: e.name, paths: paths(e.key) })),
+      p.extras.filter(isOwnKey).map((k) => ({ key: k, name: ownName(k), paths: paths(k) })), disk?.facts ?? { packs: {}, overlaps: [] }, profile.pins ?? {})
+    return { order, byKey: new Map(list.map((e) => [e.key, e])) }
+  }
+  const whole = applyMoves(placed(everythingOn(profile)).order, profile.moved).map((e) => e.key)
+  const now = placed(played)
+  for (const { key } of applyMoves(now.order, profile.moved, whole)) {
+    const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)]
     if (kind !== 'mod' && kind !== 'external') {
-      if (!own.includes(ownName(e.key))) own.push(ownName(e.key))
+      if (!own.includes(ownName(key))) { own.push(ownName(key)); ownAt.push(entries.length) }
       continue
     }
+    const e = now.byKey.get(key)!
     // An entry that names no pack loads the mod's own packs (a pick-one choice stays the player's: then the mod's name).
     const fixed = kind === 'mod' ? (index.mods.get(id)?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
     for (const pack of e.packs?.length ? e.packs : e.pack ? [e.pack] : fixed.length ? fixed : [e.name]) {
@@ -540,7 +558,7 @@ export function setupFromProfile(
     }
   }
   // A playset that started empty or from a small collection builds on no template.
-  return { ...words, ...(isLoose(preset) ? {} : { base: preset.id }), playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own }
+  return { ...words, ...(isLoose(preset) ? {} : { base: preset.id }), playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own, ...(own.length ? { ownAt } : {}) }
 }
 
 /** Who shared a community playset: its maker (an Exalted author who manages it) or the name the player gave when sharing;

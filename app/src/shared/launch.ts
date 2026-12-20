@@ -1,5 +1,6 @@
 import type { Mod } from '@catalog/schema'
 import type { InstalledPack } from './api'
+import { replacesOld } from './match'
 
 /** Name of the mod list this app writes into the game folder (separate from other managers' files). */
 export const MOD_LIST_FILE = 'wh3lmm_mods.txt'
@@ -105,7 +106,10 @@ export function planLaunch(
   const missing: string[] = []
   for (const e of entries) {
     // A community fix's copy comes before the Workshop pack of the same name (the first line of a name wins).
-    const all = [...packsFor(e.key)].sort((a, b) => Number(!!b.fix) - Number(!!a.fix))
+    const here = packsFor(e.key)
+    // The player's own working copy of a pack whose Workshop file stops the game stands for it: nothing to repair.
+    const mine = new Set(here.filter((p) => replacesOld(p, here)).map((p) => p.file.toLowerCase()))
+    const all = here.filter((p) => !(p.source === 'workshop' && p.old && mine.has(p.file.toLowerCase()))).sort((a, b) => Number(!!b.fix) - Number(!!a.fix))
     // A template names the exact packs; other installed packs of the same mod (variants) stay out.
     const named = (e.packs ?? (e.pack ? [e.pack] : [])).map((p) => p.toLowerCase())
     const exact = named.length ? all.filter((p) => named.includes(p.file.toLowerCase())) : []

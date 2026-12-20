@@ -268,7 +268,9 @@ def refresh_steam() -> int:
     ids = {s for c in store["accepted"] if c.get("type") == "new-mod"
            for u in c.get("links") or [] for s in re.findall(r"filedetails/\?(?:[^ ]*&)?id=(\d+)", u)}
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import authors_layer  # noqa: E402
     import update  # noqa: E402 (only needed here)
+    ids |= set(authors_layer.steam_ids(load_authors()))  # mods an author named by their Workshop item
     known = update.load(update.CURATOR / "raw" / "steam_items.json", {})
     new = ids - set(known)
     if not new:

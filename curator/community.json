@@ -517,6 +517,581 @@
       "why": "The shared name was only the import's (“Imported: WH3 Mod Manager – preset “Alarielle””).",
       "issue": 38,
       "date": "2026-12-10"
+    },
+    {
+      "setupId": "bd3a32cb0eef",
+      "why": "MrDustV's own load order: the app he shared it with lost the places of the mods the catalog did not know, so this is the mod list his game was started with (2026-12-20, wh3lmm_mods.txt), with the four packs that start had left out in their places.",
+      "issue": 84,
+      "date": "2026-12-20",
+      "entries": [
+        {
+          "pack": "dka_ulrika_armor.pack",
+          "mod": "steam-3810929399",
+          "steamId": "3810929399"
+        },
+        {
+          "pack": "[LIG]prophetess.pack",
+          "mod": "steam-2875947979"
+        },
+        {
+          "pack": "[LIG]Handmaiden.pack",
+          "mod": "steam-2958844147",
+          "steamId": "2958844147"
+        },
+        {
+          "pack": "Fay Edit.pack",
+          "mod": "nx-340"
+        },
+        {
+          "pack": "D's is Masque.pack",
+          "mod": "nx-395"
+        },
+        {
+          "pack": "D's is Mage.pack",
+          "mod": "nx-352"
+        },
+        {
+          "pack": "D's is Glade Captain.pack",
+          "mod": "nx-357"
+        },
+        {
+          "pack": "dka_fantasyneferata.pack",
+          "mod": "steam-3810890110"
+        },
+        {
+          "pack": "@zeta_Khalida_reskin.pack",
+          "mod": "steam-2996322070",
+          "steamId": "2996322070"
+        },
+        {
+          "pack": "@endo_hellstrider.pack",
+          "mod": "steam-3688586949",
+          "steamId": "3688586949"
+        },
+        {
+          "pack": "@endo_ungor.pack",
+          "mod": "steam-3710146959",
+          "steamId": "3710146959"
+        },
+        {
+          "pack": "@endo_slaanesh_marauders_slaaneshy.pack",
+          "mod": "steam-3693788049",
+          "steamId": "3693788049"
+        },
+        {
+          "pack": "@endo_champion_slaanesh.pack",
+          "mod": "steam-3841499543",
+          "steamId": "3841499543"
+        },
+        {
+          "pack": "@endo_spellsinger.pack",
+          "mod": "steam-3707419547",
+          "steamId": "3707419547"
+        },
+        {
+          "pack": "@endo_druchii_anointed.pack",
+          "mod": "steam-3697128442",
+          "steamId": "3697128442"
+        },
+        {
+          "pack": "@endo_damsel.pack",
+          "mod": "steam-3702690266",
+          "steamId": "3702690266"
+        },
+        {
+          "pack": "!alshua_cultists_slaanesh_reskin.pack",
+          "mod": "steam-2821600897",
+          "steamId": "2821600897"
+        },
+        {
+          "pack": "Warrior of Cursed Blood.pack",
+          "mod": "steam-3831514487",
+          "steamId": "3831514487"
+        },
+        {
+          "pack": "@endo_norsca.pack",
+          "mod": "steam-3720584550",
+          "steamId": "3720584550"
+        },
+        {
+          "pack": "@endo_empire_skimpy.pack",
+          "mod": "steam-3650679678",
+          "steamId": "3650679678"
+        },
+        {
+          "pack": "@endo_sisters_of_twilight.pack",
+          "mod": "steam-3706296713",
+          "steamId": "3706296713"
+        },
+        {
+          "pack": "@endo_combined.pack",
+          "mod": "steam-3683061804",
+          "steamId": "3683061804"
+        },
+        {
+          "pack": "Seu_Reborn_workshop.pack",
+          "mod": "dc-seu-s-miao-ying-expanded-mod-seu-miaoying-submod-extension",
+          "steamId": "3760606729"
+        },
+        {
+          "pack": "!!li_progression_framework_workshop.pack",
+          "mod": "ll-23878",
+          "steamId": "3464018577"
+        },
+        {
+          "pack": "li_miaoying_progression_workshop.pack",
+          "mod": "ll-23878",
+          "steamId": "3471237645"
+        },
+        {
+          "pack": "!Readman_Alarielle_AAA.pack",
+          "mod": "steam-3497485581",
+          "steamId": "3497485581"
+        },
+        {
+          "pack": "zli_miaoying_reskins.pack",
+          "mod": "steam-3471883632",
+          "steamId": "3471883632"
+        },
+        {
+          "pack": "zli_katarin_reskins.pack",
+          "mod": "steam-3471883808",
+          "steamId": "3471883808"
+        },
+        {
+          "pack": "@@All_Loi_Variant_selector_steam.pack",
+          "mod": "ll-27230",
+          "steamId": "3503458514"
+        },
+        {
+          "pack": "MiaoYingCorrupted_Compendium_workshop.pack",
+          "mod": "ll-23876",
+          "steamId": "3705392682"
+        },
+        {
+          "pack": "zli_morathi_reskins.pack",
+          "mod": "steam-3471884231",
+          "steamId": "3471884231"
+        },
+        {
+          "pack": "!!!calm_nkari_reskin.pack",
+          "mod": "steam-3632214035",
+          "steamId": "3632214035"
+        },
+        {
+          "pack": "!!!!!!!!!!!!!!!!!Miao_Slaanesh_UI.pack",
+          "mod": "steam-3304325611",
+          "steamId": "3304325611"
+        },
+        {
+          "pack": "!!Readman_A_AAA_Lion3D_Overide.pack",
+          "mod": "steam-3499928880",
+          "steamId": "3499928880"
+        },
+        {
+          "pack": "li_katarin_progression_workshop.pack",
+          "mod": "ll-23966"
+        },
+        {
+          "pack": "!!wyccc_english_collection.pack",
+          "mod": "steam-3746989980",
+          "steamId": "3746989980"
+        },
+        {
+          "pack": "!Pcall_Listener_Fix.pack",
+          "mod": "steam-3812278307",
+          "steamId": "3812278307"
+        },
+        {
+          "pack": "!Readman_Alarielle_BBB.pack",
+          "mod": "steam-3497485732",
+          "steamId": "3497485732"
+        },
+        {
+          "pack": "!Readman_AA_SSS.pack",
+          "mod": "steam-3613426737",
+          "steamId": "3613426737"
+        },
+        {
+          "pack": "!Readman_Alarielle_CCC.pack",
+          "mod": "steam-3501984780",
+          "steamId": "3501984780"
+        },
+        {
+          "pack": "!Readman_Alarielle_WWW.pack",
+          "mod": "steam-3625969460",
+          "steamId": "3625969460"
+        },
+        {
+          "pack": "!Readman_Alarielle_MMM.pack",
+          "mod": "steam-3621087383",
+          "steamId": "3621087383"
+        },
+        {
+          "pack": "corrupted_landmarks.pack",
+          "mod": "ll-30462"
+        },
+        {
+          "pack": "Lin_AllInOne_en.pack",
+          "mod": "dc-lin-allinone-en-translation-lin-allinone-en-pack",
+          "steamId": "3718883838"
+        },
+        {
+          "pack": "Lin_Generic_Framework.pack",
+          "mod": "steam-3376886102",
+          "steamId": "3376886102"
+        },
+        {
+          "pack": "kerberos_mod_assets.pack",
+          "mod": "ll-42028",
+          "steamId": "3566908399"
+        },
+        {
+          "pack": "kerb_Azazel's_Realm_steam.pack",
+          "mod": "ll-27930",
+          "steamId": "3643871692"
+        },
+        {
+          "pack": "kerb_Alarielle_Temptations_Bloom_steam.pack",
+          "mod": "ll-42028",
+          "steamId": "3644437727"
+        },
+        {
+          "pack": "!Readman_Alarielle_UUU_Morathi_Ver.pack",
+          "mod": "steam-3557775008",
+          "steamId": "3557775008"
+        },
+        {
+          "pack": "!Readman_Alarielle_TTT.pack",
+          "mod": "steam-3508604193",
+          "steamId": "3508604193"
+        },
+        {
+          "pack": "!Readman_Alarielle_FFF.pack",
+          "mod": "steam-3536009143",
+          "steamId": "3536009143"
+        },
+        {
+          "pack": "!Readman_Alarielle_GGG.pack",
+          "mod": "steam-3592882054",
+          "steamId": "3592882054"
+        },
+        {
+          "pack": "!Readman_Alarielle_SSS.pack",
+          "mod": "steam-3623616009",
+          "steamId": "3623616009"
+        },
+        {
+          "pack": "!Readman_Miao_mym.pack",
+          "mod": "steam-3640040123",
+          "steamId": "3640040123"
+        },
+        {
+          "pack": "!ab_mixu_mods_variant_selector_submod.pack",
+          "mod": "steam-2985769307",
+          "steamId": "2985769307"
+        },
+        {
+          "pack": "@endo_cultist_of_slaanesh.pack",
+          "mod": "steam-3698854498",
+          "steamId": "3698854498"
+        },
+        {
+          "pack": "!!Cultist_Reborn.pack",
+          "mod": "steam-2860203054",
+          "steamId": "2860203054"
+        },
+        {
+          "pack": "!battle_weather_overhaul!.pack",
+          "mod": "steam-3368217482",
+          "steamId": "3368217482"
+        },
+        {
+          "pack": "!campaign_weather_overhaul!.pack",
+          "mod": "steam-2998630271",
+          "steamId": "2998630271"
+        },
+        {
+          "pack": "Chasslo_Landmarks_IEE.pack",
+          "mod": "steam-3079915520",
+          "steamId": "3079915520"
+        },
+        {
+          "pack": "!cr_immortal_empires_expanded.pack",
+          "mod": "steam-3007996493",
+          "steamId": "3007996493"
+        },
+        {
+          "pack": "_hv_reskin_lod.pack",
+          "mod": "steam-2856019044",
+          "steamId": "2856019044"
+        },
+        {
+          "pack": "MfHighElfSkills.pack",
+          "mod": "steam-3258529495",
+          "steamId": "3258529495"
+        },
+        {
+          "pack": "alshua_ellyrion.pack",
+          "mod": "steam-2965870624",
+          "steamId": "2965870624"
+        },
+        {
+          "pack": "Legendary High Elven Characters [LHEC]",
+          "mod": "ext-lhec"
+        },
+        {
+          "pack": "!max_traits.pack",
+          "mod": "steam-3029800597",
+          "steamId": "3029800597"
+        },
+        {
+          "pack": "!patched_UlrikHD_Morathi_cult_of_pleasure.pack",
+          "mod": "dc-cult-of-pleasure-mechanics-morathi-9-0-patch",
+          "steamId": "3240401070"
+        },
+        {
+          "pack": "@@@bettercameramod.pack",
+          "mod": "steam-2789858755",
+          "steamId": "2789858755"
+        },
+        {
+          "pack": "slaanesh_assaults_the_great_bastion.pack",
+          "mod": "steam-2851864965",
+          "steamId": "2851864965"
+        },
+        {
+          "pack": "@emp_wolf_girls.pack",
+          "mod": "steam-3813041953",
+          "steamId": "3813041953"
+        },
+        {
+          "pack": "@endo_slaanesh_devotee_slaaneshy.pack",
+          "mod": "steam-3687970389",
+          "steamId": "3687970389"
+        },
+        {
+          "pack": "@n_SlaaneshVassals_Non_Slaanesh_Factions.pack",
+          "mod": "ll-34542"
+        },
+        {
+          "pack": "@n_SlaaneshVictories.pack",
+          "mod": "ll-36630"
+        },
+        {
+          "pack": "@z_climate_test.pack",
+          "mod": "steam-2793731221"
+        },
+        {
+          "pack": "DarkElves_Primal_Instincts.pack",
+          "mod": "steam-3620891624",
+          "steamId": "3620891624"
+        },
+        {
+          "pack": "Lin_Corrupted_Drycha.pack",
+          "mod": "ll-27663",
+          "steamId": "3376933629"
+        },
+        {
+          "pack": "TLA_Allies.pack",
+          "mod": "steam-2790029103",
+          "steamId": "2790029103"
+        },
+        {
+          "pack": "ab_mixu_legendary_lords.pack",
+          "mod": "steam-2802810577",
+          "steamId": "2802810577"
+        },
+        {
+          "pack": "cpecific_traits_manager.pack",
+          "mod": "steam-2789862740",
+          "steamId": "2789862740"
+        },
+        {
+          "pack": "cth_yinyin_pol.pack",
+          "mod": "steam-2989226363",
+          "steamId": "2989226363"
+        },
+        {
+          "pack": "dust_alivia_heroes_merged_workshop.pack",
+          "mod": "steam-3832569070",
+          "steamId": "3832569070"
+        },
+        {
+          "pack": "dusts_corrupted_heroes_workshop.pack",
+          "mod": "dc-dust-s-corrupted-heroes-dch",
+          "steamId": "3815990781"
+        },
+        {
+          "pack": "kerb_Alarielle_corrupted_wef_units.pack",
+          "mod": "steam-3566849815",
+          "steamId": "3566849815"
+        },
+        {
+          "pack": "levie_model_rotate.pack",
+          "mod": "steam-2793127003",
+          "steamId": "2793127003"
+        },
+        {
+          "pack": "murranji_reinforcing_general_legendary_lord_defeat_traits.pack",
+          "mod": "steam-3559803702",
+          "steamId": "3559803702"
+        },
+        {
+          "pack": "OvN Lost World",
+          "mod": "ext-ovn-lost-world"
+        },
+        {
+          "pack": "spookys_def_expanded_variants_compilation.pack",
+          "mod": "steam-2860327071",
+          "steamId": "2860327071"
+        },
+        {
+          "pack": "Unique Faction UI",
+          "mod": "ext-unique-faction-ui"
+        },
+        {
+          "pack": "li_morathi_progression_workshop.pack",
+          "mod": "ll-23925",
+          "steamId": "3471237702"
+        },
+        {
+          "pack": "!marthvariantselector.pack",
+          "mod": "steam-2888171970",
+          "steamId": "2888171970"
+        },
+        {
+          "pack": "MIXER - Mixu's Unlocker",
+          "mod": "ext-mixu-unlocker"
+        },
+        {
+          "pack": "ab_mixu_legendary_lords_models.pack",
+          "mod": "steam-2802811244",
+          "steamId": "2802811244"
+        },
+        {
+          "pack": "Mod Configuration Tool (MCT)",
+          "mod": "ext-mct"
+        },
+        {
+          "pack": "Console Commands (Modding Tool) / PJ Console",
+          "mod": "ext-pj-console"
+        }
+      ],
+      "own": [
+        "!!dust_pulvis_atb_azr_compat.pack",
+        "Workshop item 3815556346",
+        "Workshop item 3820672770",
+        "Workshop item 3304559565",
+        "Workshop item 3237104792",
+        "Workshop item 2854510809",
+        "Workshop item 3562633421",
+        "Workshop item 3389821723",
+        "Workshop item 3858945327",
+        "Workshop item 3236567583",
+        "Workshop item 2858955442",
+        "Workshop item 3393553437",
+        "Workshop item 3399275388",
+        "Workshop item 3266001533",
+        "Workshop item 3358420691",
+        "Workshop item 3296016233",
+        "Workshop item 3349938809",
+        "Workshop item 2985441419",
+        "Workshop item 3827071605",
+        "Workshop item 3858946065",
+        "Workshop item 2978043725",
+        "Workshop item 2969242283",
+        "Workshop item 3770186754",
+        "Workshop item 3769967022",
+        "Workshop item 2917016624",
+        "Workshop item 3171476962",
+        "Workshop item 3708903145",
+        "Workshop item 2946827866",
+        "Workshop item 3166431714",
+        "Workshop item 3409050212",
+        "Workshop item 2987536840",
+        "Workshop item 3414597626",
+        "Workshop item 3617792711",
+        "Workshop item 3272857291",
+        "Workshop item 3152936834",
+        "Workshop item 2868353150",
+        "Workshop item 3795916051",
+        "Workshop item 2860703369",
+        "Workshop item 3360555384",
+        "Workshop item 3136882300",
+        "Workshop item 2999414952",
+        "Workshop item 3168575224",
+        "Workshop item 3811098873",
+        "Workshop item 3124377874",
+        "Workshop item 3822824376",
+        "Workshop item 3186635590",
+        "Workshop item 3613257817",
+        "Workshop item 3820876141",
+        "Workshop item 3828977752",
+        "Workshop item 3634536026",
+        "Workshop item 2790060946",
+        "Workshop item 2790444477",
+        "Workshop item 3790908242",
+        "Workshop item 3830590894",
+        "Workshop item 2962326909"
+      ],
+      "ownAt": [
+        0,
+        13,
+        21,
+        21,
+        25,
+        25,
+        25,
+        25,
+        29,
+        48,
+        61,
+        62,
+        62,
+        62,
+        62,
+        62,
+        62,
+        77,
+        91,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94,
+        94
+      ]
     }
   ],
   "rejected": [

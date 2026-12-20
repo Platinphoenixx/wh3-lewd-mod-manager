@@ -5,7 +5,7 @@ import { DEFAULTS, OTHER_APPS, type AuthorKeyInfo, type AuthorStatus, type Autho
 import wh3lmmIcon from './assets/wh3lmm-icon.png'
 import stellarisIcon from './assets/stellaris-icon.png'
 import makerLogo from './assets/maker-logo.png' // the app's maker (the catalog repository's owner): their own logo
-import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, type ModForm } from '@shared/authors'
+import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, targetOf, type ModForm } from '@shared/authors'
 import { templateOf, type Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
@@ -785,9 +785,9 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const ops = useMemo(() => opsFromForm(mod, form), [mod, form])
-  const name = (tg: ModTarget) => ('mod' in tg ? data.index.mods.get(tg.mod)?.name ?? tg.mod : 'external' in tg ? data.catalog.external.find((e) => e.id === tg.external)?.name ?? tg.external : JSON.stringify(tg))
+  const name = (tg: ModTarget) => ('mod' in tg ? data.index.mods.get(tg.mod)?.name ?? tg.mod : 'external' in tg ? data.catalog.external.find((e) => e.id === tg.external)?.name ?? tg.external : 'steamId' in tg ? t('Workshop item {id}, not in the catalog yet', { id: tg.steamId }) : tg.pack)
   const upd = (f: Partial<ModForm>) => setForm((x) => ({ ...x, ...f }))
-  const modNames = useMemo(() => new Map(data.catalog.mods.map((m) => [m.name, m.id])), [data.catalog])
+  const target = (text: string) => targetOf(data.catalog, data.index, text)
   const [newRel, setNewRel] = useState({ kind: 'requires', mod: '', note: '' })
   const [newLo, setNewLo] = useState({ side: 'below' as 'above' | 'below', mod: '' })
   const src = (tg: ModTarget, kind?: string) => {
@@ -855,10 +855,10 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
                 <select value={newRel.kind} onChange={(e) => setNewRel({ ...newRel, kind: e.target.value })}>
                   {['requires', 'recommends', 'optional', 'incompatible', 'supersedes'].map((k) => <option key={k} value={k}>{t(KINDS[k])}</option>)}
                 </select>
-                <input list="author-mod-names" value={newRel.mod} placeholder={t('mod name')} style={{ width: 280 }} onChange={(e) => setNewRel({ ...newRel, mod: e.target.value })} />
+                <input list="author-mod-names" value={newRel.mod} placeholder={t('mod name or Workshop link')} style={{ width: 280 }} onChange={(e) => setNewRel({ ...newRel, mod: e.target.value })} />
                 <input value={newRel.note} placeholder={t('why (optional)')} style={{ width: 220 }} onChange={(e) => setNewRel({ ...newRel, note: e.target.value })} />
-                <button disabled={!modNames.has(newRel.mod)} onClick={() => {
-                  upd({ relations: [...form.relations, { kind: newRel.kind, target: { mod: modNames.get(newRel.mod)! }, ...(newRel.note ? { note: newRel.note } : {}) }] })
+                <button disabled={!target(newRel.mod)} onClick={() => {
+                  upd({ relations: [...form.relations, { kind: newRel.kind, target: target(newRel.mod)!, ...(newRel.note ? { note: newRel.note } : {}) }] })
                   setNewRel({ kind: newRel.kind, mod: '', note: '' })
                 }}>{t('Add')}</button>
               </div>
@@ -875,8 +875,8 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
               ))}
               <div className="row">
                 <select value={newLo.side} onChange={(e) => setNewLo({ ...newLo, side: e.target.value as 'above' | 'below' })}><option value="above">{t('above')}</option><option value="below">{t('below')}</option></select>
-                <input list="author-mod-names" value={newLo.mod} placeholder={t('mod name')} style={{ width: 280 }} onChange={(e) => setNewLo({ ...newLo, mod: e.target.value })} />
-                <button disabled={!modNames.has(newLo.mod)} onClick={() => { upd({ loadOrder: [...form.loadOrder, { side: newLo.side, target: { mod: modNames.get(newLo.mod)! } }] }); setNewLo({ ...newLo, mod: '' }) }}>{t('Add')}</button>
+                <input list="author-mod-names" value={newLo.mod} placeholder={t('mod name or Workshop link')} style={{ width: 280 }} onChange={(e) => setNewLo({ ...newLo, mod: e.target.value })} />
+                <button disabled={!target(newLo.mod)} onClick={() => { upd({ loadOrder: [...form.loadOrder, { side: newLo.side, target: target(newLo.mod)! }] }); setNewLo({ ...newLo, mod: '' }) }}>{t('Add')}</button>
               </div>
             </>
           )}
@@ -931,7 +931,7 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
               <p className="small muted">{t('Your own support links are on your page (Your mods → Edit your page) and count for all your mods.')}</p>
             </>
           )}
-          <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
+          <datalist id="author-mod-names">{[...data.catalog.mods, ...data.catalog.external].map((m) => <option key={m.id} value={m.name} />)}</datalist>
         </section>
         <section className="author-box">
           <h3>{t('Your changes')}</h3>
@@ -1157,8 +1157,9 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
   const [why, setWhy] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const modNames = useMemo(() => new Map(data.catalog.mods.map((m) => [m.name, m.id])), [data.catalog])
-  const name = (tg?: ModTarget) => (!tg ? '' : 'mod' in tg ? data.index.mods.get(tg.mod)?.name ?? tg.mod : 'external' in tg ? data.catalog.external.find((e) => e.id === tg.external)?.name ?? tg.external : JSON.stringify(tg))
+  const target = (text: string) => targetOf(data.catalog, data.index, text)
+  const modOf = (text: string) => { const tg = target(text); return tg && 'mod' in tg ? data.index.mods.get(tg.mod) : undefined }
+  const name = (tg?: ModTarget) => (!tg ? '' : 'mod' in tg ? data.index.mods.get(tg.mod)?.name ?? tg.mod : 'external' in tg ? data.catalog.external.find((e) => e.id === tg.external)?.name ?? tg.external : 'steamId' in tg ? t('Workshop item {id}, not in the catalog yet', { id: tg.steamId }) : tg.pack)
   const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
   const ops: object[] = [
     ...(same(entries, preset.entries) ? [] : [{ setEntries: entries }]),
@@ -1215,7 +1216,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
               ))}
               <div className="row">
                 <input list="author-mod-names" value={add} placeholder={t('Add a mod (it goes on top, then move it)')} style={{ width: 360 }} onChange={(ev) => setAdd(ev.target.value)} />
-                <button disabled={!modNames.has(add)} onClick={() => { const m = data.index.mods.get(modNames.get(add)!)!; setEntries([...packsToAdd(m), ...entries]); setAdd('') }}>{t('Add')}</button>
+                <button disabled={!modOf(add)} onClick={() => { const m = modOf(add)!; setEntries([...packsToAdd(m), ...entries]); setAdd('') }}>{t('Add')}</button>
               </div>
             </>
           )}
@@ -1229,10 +1230,10 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
               {avoid.map((r, i) => <div key={i} className="author-row"><div>{name(r.target)}<div className="small muted">{r.note}</div></div><div><a onClick={() => setAvoid(avoid.filter((_, j) => j !== i))}>{t('Remove')}</a></div></div>)}
               <div className="row">
                 <select value={rec.kind} onChange={(ev) => setRec({ ...rec, kind: ev.target.value as 'recommends' | 'avoid' })}><option value="recommends">{t('recommend')}</option><option value="avoid">{t('leave out')}</option></select>
-                <input list="author-mod-names" value={rec.mod} placeholder={t('mod name')} style={{ width: 260 }} onChange={(ev) => setRec({ ...rec, mod: ev.target.value })} />
+                <input list="author-mod-names" value={rec.mod} placeholder={t('mod name or Workshop link')} style={{ width: 260 }} onChange={(ev) => setRec({ ...rec, mod: ev.target.value })} />
                 <input value={rec.note} placeholder={rec.kind === 'avoid' ? t('why (needed)') : t('why (optional)')} style={{ width: 240 }} onChange={(ev) => setRec({ ...rec, note: ev.target.value })} />
-                <button disabled={!modNames.has(rec.mod) || (rec.kind === 'avoid' && !rec.note.trim())} onClick={() => {
-                  const item = { target: { mod: modNames.get(rec.mod)! }, ...(rec.note.trim() ? { note: rec.note.trim() } : {}) }
+                <button disabled={!target(rec.mod) || (rec.kind === 'avoid' && !rec.note.trim())} onClick={() => {
+                  const item = { target: target(rec.mod)!, ...(rec.note.trim() ? { note: rec.note.trim() } : {}) }
                   if (rec.kind === 'avoid') setAvoid([...avoid, { ...item, note: rec.note.trim() }])
                   else setRecommends([...recommends, item])
                   setRec({ ...rec, mod: '', note: '' })
@@ -1247,7 +1248,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
               <div className="row">
                 <input list="author-mod-names" value={tip.mod} placeholder={t('about which mod')} style={{ width: 240 }} onChange={(ev) => setTip({ ...tip, mod: ev.target.value })} />
                 <input value={tip.text} placeholder={t('what players should know')} style={{ width: 320 }} onChange={(ev) => setTip({ ...tip, text: ev.target.value })} />
-                <button disabled={!modNames.has(tip.mod) || !tip.text.trim()} onClick={() => { setTips([...tips, { target: { mod: modNames.get(tip.mod)! }, text: tip.text.trim() }]); setTip({ mod: '', text: '' }) }}>{t('Add')}</button>
+                <button disabled={!target(tip.mod) || !tip.text.trim()} onClick={() => { setTips([...tips, { target: target(tip.mod)!, text: tip.text.trim() }]); setTip({ mod: '', text: '' }) }}>{t('Add')}</button>
               </div>
             </>
           )}
@@ -1268,7 +1269,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
               <label className="check"><input type="checkbox" checked={look.asIs} onChange={(ev) => setLook({ ...look, asIs: ev.target.checked })} /> {t('Play it as it is first: nothing is selected in the choices')}</label>
             </>
           )}
-          <datalist id="author-mod-names">{data.catalog.mods.map((m) => <option key={m.id} value={m.name} />)}</datalist>
+          <datalist id="author-mod-names">{[...data.catalog.mods, ...data.catalog.external].map((m) => <option key={m.id} value={m.name} />)}</datalist>
         </section>
         <section className="author-box">
           <h3>{t('Before you save')}</h3>

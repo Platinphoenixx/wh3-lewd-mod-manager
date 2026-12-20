@@ -1,0 +1,63 @@
+import type { InstalledPack } from './api'
+import { copyOrigin, targetFor, targetKey, type CatalogIndex } from './match'
+import { isOwnKey, ownKeyOf } from './own'
+import type { Profile } from './profile'
+
+/**
+ * A playset names a mod the catalog does not know by its Workshop item or pack file ("steamId:123", "pack:x.pack"). Once the
+ * catalog learns that mod, the pack on the PC belongs to the catalog's entry and the old name would stand for nothing: the
+ * mod would look as if it were missing and would not be loaded. So every playset is read with the names of today's catalog.
+ */
+export function learnedKey(index: CatalogIndex, key: string, packs: InstalledPack[] = []): string {
+  if (!isOwnKey(key)) return key
+  const here = packs.filter((p) => ownKeyOf(p) === key)
+  // What is on this PC counts as what the scan makes of it (a copy whose content differs stays the player's own).
+  for (const p of here) {
+    const t = targetFor(index, p)
+    if (t) return targetKey(t)
+  }
+  if (here.length) return key
+  const [steamId, file] = key.startsWith('steamId:') ? [key.slice(8), ''] : [undefined, key.slice(5)]
+  const t = steamId ? index.bySteamId.get(steamId) : copyOrigin(file) && !index.byPack.has(file.toLowerCase()) ? undefined
+    : targetFor(index, { file, source: 'data', path: '', size: 0, mtime: 0 })
+  return t ? targetKey(t) : key
+}
+
+/** The profile with the names of mods the catalog has learned since; the same object when there are none. */
+export function withLearned(index: CatalogIndex, profile: Profile, packs: InstalledPack[] = []): Profile {
+  const names = new Map<string, string>()
+  const named = [...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(profile.imported?.order ?? []), ...Object.keys(profile.pins ?? {})]
+  for (const k of named) {
+    if (names.has(k) || !isOwnKey(k)) continue
+    const now = learnedKey(index, k, packs)
+    if (now !== k) names.set(k, now)
+  }
+  if (!names.size) return profile
+  const of = (k: string) => names.get(k) ?? k
+  const list = (l: string[]) => [...new Set(l.map(of))]
+  const places = (m: Record<string, string | null>) => {
+    const out: Record<string, string | null> = {}
+    for (const [k, v] of Object.entries(m)) {
+      const at = v === null ? null : of(v)
+      if (at !== of(k) && !(of(k) in out)) out[of(k)] = at
+    }
+    return out
+  }
+  const { pins, moved, imported } = profile
+  const own = places(pins ?? {})
+  // A place the player chose for it as an own mod stays its place; an imported list has its order anyway.
+  const kept = imported ? {} : Object.fromEntries(Object.entries(own).filter(([k]) => !isOwnKey(k)))
+  const allMoved = { ...kept, ...places(moved ?? {}) }
+  const packsOf = { ...imported?.packs }
+  for (const [was, now] of names) if (was.startsWith('pack:') && !packsOf[now]) packsOf[now] = [was.slice(5)]
+  return {
+    ...profile,
+    extras: list(profile.extras), removed: list(profile.removed),
+    ...(profile.off ? { off: list(profile.off) } : {}),
+    ...(profile.forcedOff ? { forcedOff: list(profile.forcedOff) } : {}),
+    ...(profile.declined ? { declined: list(profile.declined) } : {}),
+    ...(pins ? { pins: Object.fromEntries(Object.entries(own).filter(([k]) => isOwnKey(k))) } : {}),
+    ...(Object.keys(allMoved).length ? { moved: allMoved } : {}),
+    ...(imported ? { imported: { ...imported, order: list(imported.order), packs: packsOf } } : {})
+  }
+}

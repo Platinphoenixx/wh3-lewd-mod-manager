@@ -170,6 +170,29 @@ describe('shared setups', () => {
     const moved = order({ extras: [], removed: [], moved: { [`mod:${last}`]: `mod:${plain[0]}` } }).entries.map((e) => e.mod)
     expect(moved[0]).toBe(last)
   })
+
+  it('says where the mods the catalog does not know stand: pinned, placed by their files, dragged, next to each other', () => {
+    const order = (p: Parameters<typeof setupFromProfile>[3], disk?: Parameters<typeof setupFromProfile>[5]) => {
+      const s = setupFromProfile(catalog, index, catalog.presets[0], p, { name: 'Mine' }, disk)
+      const all: string[] = []
+      s.entries.forEach((e, i) => { s.own.forEach((o, j) => { if (s.ownAt![j] === i) all.push(o) }); all.push(e.mod!) })
+      s.own.forEach((o, j) => { if (s.ownAt![j] === s.entries.length) all.push(o) })
+      expect(all).toHaveLength(s.entries.length + s.own.length)
+      return all
+    }
+    const [a, b] = ['steamId:123456789', 'pack:my_tweaks.pack']
+    const plain = order({ extras: [a, b], removed: [] })
+    const mods = plain.filter((k) => !/Workshop item|my_tweaks/.test(k))
+    expect(plain).toEqual([...mods, 'Workshop item 123456789', 'my_tweaks.pack']) // nothing known about them: at the bottom
+    // An imported list pins its own mods to what stood below them.
+    expect(order({ extras: [a, b], removed: [], pins: { [a]: b, [b]: `mod:${mods[1]}` } })).toEqual([mods[0], 'Workshop item 123456789', 'my_tweaks.pack', ...mods.slice(1)])
+    // Dragged in the load order.
+    expect(order({ extras: [a, b], removed: [], moved: { [b]: `mod:${mods[0]}` } })[0]).toBe('my_tweaks.pack')
+    // A small pack that changes a file of a bigger one goes above it, as the editor shows it.
+    const disk = { paths: (k: string) => [k], facts: { packs: Object.fromEntries([a, ...mods.map((m) => `mod:${m}`)].map((k) => [k, { files: k === a ? 1 : 9, dependencies: [] }])), overlaps: [{ a, b: `mod:${mods[1]}`, count: 1 }] } } as unknown as Parameters<typeof setupFromProfile>[5]
+    expect(order({ extras: [a], removed: [] }, disk)).toEqual([mods[0], 'Workshop item 123456789', ...mods.slice(1)])
+    expect(setupFromProfile(catalog, index, catalog.presets[0], { extras: [], removed: [] }, { name: 'Mine' }).ownAt).toBeUndefined()
+  })
 })
 
 describe('lords in the game\'s own campaign', () => {

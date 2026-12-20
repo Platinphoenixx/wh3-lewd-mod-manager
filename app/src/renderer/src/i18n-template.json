@@ -4214,7 +4214,7 @@
   "Mod list (top wins)": [
    "ProfilesView.tsx"
   ],
-  "mod name": [
+  "mod name or Workshop link": [
    "Author.tsx"
   ],
   "Mod name, Workshop link or .pack file": [
@@ -8165,6 +8165,9 @@
   ],
   "Workshop item {id}": [
    "AddMods.tsx"
+  ],
+  "Workshop item {id}, not in the catalog yet": [
+   "Author.tsx"
   ],
   "Workshop mod: view only": [
    "Modding.tsx"

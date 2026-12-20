@@ -130,6 +130,14 @@ describe('resolveProfile', () => {
     expect(r.entries.find((e) => e.key === 'mod:beasts')?.exact).toEqual(['full.pack'])
   })
 
+  it("keeps a mod's other main packs when a requirement names one of them (CCC names ATB's campaign pack, its assets stay)", () => {
+    const c = { ...catalog, mods: [...catalog.mods,
+      mod('story', { packs: [{ file: 'story.pack', from: 'steam' }, { file: 'assets.pack', from: 'steam' }, { file: 'extra.pack', from: 'download', optional: true }] }),
+      mod('art', { relations: [{ kind: 'requires', target: { mod: 'story' }, pack: 'story.pack', source: src }] })] }
+    const r = resolveProfile(c, buildIndex(c), preset, { extras: ['mod:story', 'mod:art'], removed: [] })
+    expect(r.entries.find((e) => e.key === 'mod:story')?.packs).toEqual(['story.pack', 'assets.pack'])
+  })
+
   it('applies a requirement tied to one of its own packs when that pack is loaded', () => {
     const c = { ...catalog, mods: [...catalog.mods,
       mod('seduce', { packs: [{ file: 'cth.pack', from: 'download', optional: true, note: 'Alarielle version' }, { file: 'kat.pack', from: 'download', optional: true, note: 'Katarin version' }],

@@ -1,6 +1,8 @@
 import type { AuthorProfile, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
 import type { Profile } from './profile'
 import type { AuthorOp } from './api'
+import { linkIn, modsOfLink } from './addmods'
+import type { CatalogIndex } from './match'
 import { say } from './text'
 
 /** Spellings of a name count as one: case, spaces and punctuation do not matter ("Kerberos" = "kerberos "). */
@@ -65,6 +67,22 @@ export function relatedNames(catalog: Catalog, names: string[]): { variants: { n
 export function modsOfAuthor(catalog: Catalog, author: { id: string; names: string[] }): Mod[] {
   const names = new Set(author.names.map(normName))
   return catalog.mods.filter((m) => m.makers?.includes(author.id) || (m.authors ?? []).some((a) => names.has(normName(a))))
+}
+
+/**
+ * The mod an author means by what they typed or pasted: a name of the catalog (a placeholder's too), or a link to the mod's
+ * page. A Workshop mod the catalog does not know yet goes by its number; the build takes it into the catalog then.
+ */
+export function targetOf(catalog: Catalog, index: CatalogIndex, text: string): ModTarget | null {
+  const q = text.trim()
+  if (!q) return null
+  const link = linkIn(q)
+  if (link?.steam) return index.bySteamId.get(link.steam) ?? { steamId: link.steam }
+  if (link) { const m = modsOfLink(catalog, link)[0]; return m ? { mod: m.id } : null }
+  const m = catalog.mods.find((x) => x.name === q)
+  if (m) return { mod: m.id }
+  const e = catalog.external.find((x) => x.name === q)
+  return e ? { external: e.id } : null
 }
 
 /** What an author can edit of a mod, as the editor holds it. */

@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.5
+
+**Playsets keep every mod, and shared ones their whole load order**
+
+- A shared playset keeps its whole load order. Until now the app lost the places of the mods the catalog did not know.
+- Mods of your own stay in your playsets when the catalog learns them. Until now such a mod looked as if it were not installed and was left out of the game without a word: if you play with Soil's units or the TDW buildings, check that both are in your load order.
+- Your own repaired copy of a mod is left alone. The app took it for an outdated one, moved it away and wanted to repair the Workshop file instead.
+- Mod authors can name any mod as a conflict or requirement, also by its Workshop link when the catalog does not know it yet.
+
+Bugfixes:
+- Readman's CCC in a playset made the app leave out the asset pack of Alarielle, Temptation's Bloom when the playset was installed or shared.
+
 ## Notes for 1.1.4
 
 **Libinde's Rebels: play Pulvis Libinde, and Soil and TDW from the Workshop**

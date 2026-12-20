@@ -86,7 +86,10 @@ community contributions. App UI and catalog texts are English.
     `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page, "Share yours" on the start page, where
     the player picks one of theirs by its picture; three fields, what it is and what it builds on under More options – a list of no character
     asks for both –, "turn 100" in the words counts as how far it was played: `farFromNotes`; `setupFromProfile`:
-    an entry that names no pack is shared with the mod's own packs; the build repairs setups app 0.1.0 shared with the mod's name).
+    an entry that names no pack is shared with the mod's own packs; the build repairs setups app 0.1.0 shared with the mod's name;
+    mods the catalog does not know go by name in `own`, and `ownAt` says where each stands – how many entries are above it –, placed
+    by the editor's own rules, for which the dialog reads the packs first; the build puts them there once the catalog knows them.
+    Apps before 1.1.5 sent no places: `community.json` `setupEdits` can give such a list its `entries`, `own` and `ownAt`).
     After a game session of 20 minutes or more, one card per profile and day asks "Did it work?" (`App.tsx`, relay `/vote`).
     A profile Play makes from a shared setup counts once per install (relay `/use` → `raw/uses.json` → `Preset.uses`, "N players
     use it"). Community → Playsets → "Shared by you" (only once something was shared) lists what this install shared (`userData/shared-setups.json`) with its votes, the
@@ -276,7 +279,7 @@ community contributions. App UI and catalog texts are English.
     the signature `dbStopLine`, which the build turns into a known issue from 3 players on, like script errors).
     When the pack the game named is an old copy in the data folder (`staleDataPacks`, a catalog `cleanup` rule: Gorak's
     LoversLab Compendium next to its Workshop version), card and banner say so and offer "Move it to a backup folder and play"
-    instead. ▶ Play first asks about old copies of the list's own mods (`staleFor` in `match.ts`, tested): "Move to a backup
+    instead. ▶ Play first asks about old copies of the list's own mods (`staleFor` in `match.ts`, tested; a copy that works where the Workshop's file stops the game since 9.0 is the player's own repaired one: never stale, loaded instead of it, nothing to repair, `replacesOld`): "Move to a backup
     folder and play" or "Play anyway"; the load order names them too. After moving, the start waits until the game's folder
     was read again without them (sessionStorage `playNowMoved`).
   - Game settings and players' hints (`renderer/src/Hints.tsx`, `src/shared/gamesettings.ts` + `src/main/gamesettings.ts`, tested;
@@ -388,7 +391,8 @@ community contributions. App UI and catalog texts are English.
     campaign or framework it builds on –, which version of a mod with versions it needs, and – only with a reason: a disputed flag, such
     an unsure source or 3+ shared setups using both – whether it works with a mod the catalog calls incompatible; at most 5 per mod, never twice), open flags, hints and fixes about their mods
     (decided through the relay like a maintainer would; a decision shows "by the mod's author"), their mods with Edit (about,
-    packs, needs/conflicts, load order, warnings, game settings, support links; `opsFromForm`) and New version… (link, version,
+    packs, needs/conflicts, load order, warnings, game settings, support links; `opsFromForm`; a mod is named by its name or a link to its
+    page, `targetOf` – a Workshop mod the catalog does not know goes by its number (`{steamId}`), and the build takes it in like a suggestion) and New version… (link, version,
     what changed, "works with the current game version" → `Mod.authorUpdate`, `Mod.confirmed`, a "New version" card for players
     with the mod in a profile, `updateNews`), their page (a few words, links) and the playsets managed by them. Every change is a
     GitHub issue labelled `author` that apply-contribution.yml applies at once (`curator/authors.json`); the build applies the
@@ -535,6 +539,10 @@ community contributions. App UI and catalog texts are English.
     found and installs it under the catalog's name (`local:install`, only files the last look found); copy by default,
     `sourceMove` moves loose packs and archives the profile uses whole. A one-file mod whose copy is older than the
     catalog's date is downloaded instead unless the player says otherwise (`preferNewer`).
+  - Mods the catalog learned (`src/shared/learned.ts`, tested): a playset names a mod the catalog does not know by its Workshop item or
+    file; main reads every playset with the names of today's catalog (`asKnown`), so the mod stays in it, on or off, where the player
+    put it. Apps up to 1.1.4 left such a mod out of the game without a word, so a batch of new entries waits a few days
+    after 1.1.5: a file in `curator/work` with `"_from": "<day>"` counts from that day on (`WH3LMM_BUILD_DATE` for tests).
   - Own mods (installed packs the catalog does not know): `src/shared/own.ts` keys them
     (`steamId:<id>` / `pack:<file>`), collects pack facts (dependencies, shared files, tables) and places
     them in a profile's load order with a reason; user moves are stored as `Profile.pins` (tested).

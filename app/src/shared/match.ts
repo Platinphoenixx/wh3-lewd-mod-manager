@@ -188,6 +188,14 @@ function globToRegExp(glob: string): RegExp {
  * so an old LoversLab copy of a mod that moved to Steam breaks it.
  */
 /**
+ * A copy in the data folder that works where the Workshop's stops the game since 9.0: the player's own repaired file (or one its
+ * author posted). It is neither outdated nor in need of a repair, and it is the one to load.
+ */
+export function replacesOld(p: InstalledPack, packs: InstalledPack[]): boolean {
+  return p.source === 'data' && !p.old && packs.some((w) => w.source === 'workshop' && !!w.old && w.file.toLowerCase() === p.file.toLowerCase())
+}
+
+/**
  * The outdated data-folder copies that matter for one list: those of its mods and those with the name of a pack it
  * starts. ▶ Play asks about them first; the card after a database stop offers to move the one the game named.
  */
@@ -215,7 +223,7 @@ export function staleDataPacks(index: CatalogIndex, packs: InstalledPack[]): Sta
   }
   for (const p of packs.filter((x) => x.source === 'data' && !x.fix)) {
     const name = p.file.toLowerCase()
-    if (workshopFiles.has(name) && deliberate(p)) continue
+    if (workshopFiles.has(name) && (deliberate(p) || replacesOld(p, packs))) continue
     if (workshopFiles.has(name)) {
       warnings.push({ pack: p, reason: say('Same file name as a subscribed Workshop item. The copy in the data folder wins and is probably outdated.') })
       continue

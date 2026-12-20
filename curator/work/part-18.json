@@ -1,0 +1,2210 @@
+{
+  "_comment": "The Workshop mods of MrDustV's big Pulvis list (issue #84) the catalog did not know, each subscribed and its pack read 2026-12-20 (names, pack headers, tables and scripts against the whole archive), and the two mods he names as conflicts of DCH (pages only). `_from`: apps up to 1.1.4 stop loading a player's own mod once the catalog knows it (fixed in 1.1.5), so these wait until most have updated.",
+  "_from": "2026-12-22",
+  "mods": [
+    {
+      "id": "steam-2969242283",
+      "name": "Map Replacer Framework (With Extra Assets)",
+      "authors": [
+        "Frodo45127"
+      ],
+      "kind": "framework",
+      "summary": "Framework for custom siege maps on the campaign map, with extra prefabs and buildings; on its own it only evens out the Empire's walls.",
+      "tags": [
+        "general",
+        "framework",
+        "maps"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2969242283",
+            "title": "Map Replacer Framework (With Extra Assets)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!!!!!!!!!!!!!!!!map_assets_and_replacer.pack",
+          "from": "steam",
+          "steamId": "2969242283"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3304559565",
+      "name": "Lily's Bretonnia Mod Compilation: All-in-one - 9.0",
+      "authors": [
+        "Zaylidin"
+      ],
+      "kind": "units",
+      "summary": "All of Lily's Bretonnia mods that are not graphical in one: the Bretonnia overhaul, its unit pack, foot Grail Knights, Repanse the Peasant Queen and more.",
+      "tags": [
+        "general",
+        "units",
+        "bretonnia",
+        "overhaul"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3304559565",
+            "title": "Lily's Bretonnia Mod Compilation: All-in-one - 9.0"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!!!!!Zayli_Complete_Mod_Compilation.pack",
+          "from": "steam",
+          "steamId": "3304559565"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3815556346",
+      "name": "Calm Slaanesh Daemon Reskin",
+      "authors": [
+        "Calm&NormalTime"
+      ],
+      "kind": "reskin",
+      "summary": "Reskins the Daemonettes and everything they ride, the Furies, Pleasureseekers and Champions of Slaanesh, gives their lords and heroes more variants, and adds two Daemonette units.",
+      "tags": [
+        "reskin",
+        "slaanesh",
+        "daemons of slaanesh",
+        "female units"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3815556346",
+            "title": "Calm Slaanesh Daemon Reskin"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!!!calm_daemonette_reskin.pack",
+          "from": "steam",
+          "steamId": "3815556346"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "steam-2888171970"
+          },
+          "note": "Shows the added variants of the lords and heroes, as its page suggests.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3815556346"
+          }
+        }
+      ],
+      "loadOrder": {
+        "below": [
+          {
+            "mod": "steam-3841499543"
+          }
+        ],
+        "note": "Both replace the Champions of Slaanesh; MrDustV's list has Endo's above it."
+      },
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3769967022",
+      "name": "Shiyama, the Soul Dragon (legendary hero)",
+      "authors": [
+        "言无Silence"
+      ],
+      "kind": "units",
+      "summary": "A legendary hero or lord for Grand Cathay who turns into a dragon, with the lores of Death and Dark Magic and an army of ancestral spirits to summon. Its texts are Chinese; the English patch is a mod of its own.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "grand cathay",
+        "chinese"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3769967022",
+            "title": "Legendary Hero/Lord: Shiyama, the Soul Dragon"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!xu_Shiyama1.0.pack",
+          "from": "steam",
+          "steamId": "3769967022"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3770186754",
+      "name": "Shiyama, the Soul Dragon (English)",
+      "authors": [
+        "言无Silence"
+      ],
+      "kind": "translation",
+      "summary": "English texts for Shiyama, the Soul Dragon.",
+      "tags": [
+        "general",
+        "translation",
+        "english",
+        "grand cathay"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3770186754",
+            "title": "[EN]Legendary Hero/Lord: Shiyama, the Soul Dragon"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!!!xu_Shiyama1.0.pack",
+          "from": "steam",
+          "steamId": "3770186754"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3769967022"
+          },
+          "note": "Translates it; useless alone.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3770186754"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2917016624",
+      "name": "High Elves Variants (All in one)",
+      "authors": [
+        "Kou"
+      ],
+      "kind": "reskin",
+      "summary": "More looks for High Elf lords and heroes in one pack: Archmages, Mages, Handmaidens, Loremasters and Nobles.",
+      "tags": [
+        "general",
+        "reskin",
+        "beautification",
+        "high elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2917016624",
+            "title": "High Elves Variants (All in one)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!hef_variants_kou.pack",
+          "from": "steam",
+          "steamId": "2917016624"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "steam-2888171970"
+          },
+          "note": "Lets you choose among the looks; the pack holds its files for it.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3171476962",
+      "name": "[SACRED] RANGED HERO - High Elf Mage",
+      "authors": [
+        "SacredLegion"
+      ],
+      "kind": "units",
+      "summary": "Gives High Elf Mages a magical ranged attack of their own, which two new skills make stronger.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "high elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3171476962",
+            "title": "[SACRED] RANGED HERO - High Elf Mage"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "[SACRED] RANGED HERO - High Elf Mage.pack",
+          "from": "steam",
+          "steamId": "3171476962"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3166431714",
+      "name": "[SACRED] RANGED HERO - Dark Elf Sorceress",
+      "authors": [
+        "SacredLegion"
+      ],
+      "kind": "units",
+      "summary": "Gives Dark Elf Sorceresses a magical ranged attack of their own, which two new skills make stronger.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "dark elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3166431714",
+            "title": "[SACRED] RANGED HERO - Dark Elf Sorceress"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "[SACRED] RANGED HERO - Dark Elf Sorceress.pack",
+          "from": "steam",
+          "steamId": "3166431714"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3409050212",
+      "name": "[SACRED] RANGED HERO - Wood Elf Spellsinger",
+      "authors": [
+        "SacredLegion"
+      ],
+      "kind": "units",
+      "summary": "Gives Wood Elf Spellsingers a magical ranged attack of their own, which two new skills make stronger.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "wood elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3409050212",
+            "title": "[SACRED] RANGED HERO - Wood Elf Spellsinger"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "[SACRED] RANGED HERO - Wood Elf Spellsinger.pack",
+          "from": "steam",
+          "steamId": "3409050212"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3236567583",
+      "name": "SCM's LCCP: 15 new factions for IEE",
+      "authors": [
+        "Team SCM"
+      ],
+      "kind": "campaign",
+      "summary": "15 new factions of 11 cultures with their own mechanics and models for the Immortal Empires Expanded map.",
+      "tags": [
+        "general",
+        "campaign",
+        "factions",
+        "iee"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3236567583",
+            "title": "SCM's LCCP, 15 new factions for IEE! (9.0)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!scm_lccp.pack",
+          "from": "steam",
+          "steamId": "3236567583"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3007996493"
+          },
+          "note": "Its page: does not work without Immortal Empires Expanded.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3236567583"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Listed as a required item.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3236567583"
+          }
+        }
+      ],
+      "campaigns": [
+        "IEE"
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3237104792",
+      "name": "[zeta0080] Elspeth, the Grave Rose",
+      "authors": [
+        "zeta0080"
+      ],
+      "kind": "reskin",
+      "summary": "Elspeth von Draken with long white hair and black high-heeled boots, with new portraits.",
+      "tags": [
+        "reskin",
+        "beautification",
+        "empire",
+        "elspeth von draken"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3237104792",
+            "title": "[zeta0080] Elspeth The Grave Rose"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "@zeta0080_Elspeth.pack",
+          "from": "steam",
+          "steamId": "3237104792"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3820672770",
+      "name": "Bretonnia On Foot",
+      "authors": [
+        "Cubitus"
+      ],
+      "kind": "units",
+      "summary": "Knights on foot and the infantry and pilgrims Bretonnia lacks, also in its garrisons.",
+      "tags": [
+        "general",
+        "units",
+        "bretonnia"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3820672770",
+            "title": "Bretonnia On Foot"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "Cubi_bretonnia_resurgence.pack",
+          "from": "steam",
+          "steamId": "3820672770"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2854510809",
+      "name": "Handsome Vlad von Carstein (grizzled)",
+      "authors": [
+        "Bonsai"
+      ],
+      "kind": "reskin",
+      "summary": "Vlad von Carstein with stubble and a grizzled face, the look from Warhammer II, with portraits and unit cards.",
+      "tags": [
+        "general",
+        "reskin",
+        "beautification",
+        "vampire counts"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2854510809",
+            "title": "Handsome Vlad von Carstein (Original Grizzled Version)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "HandsomeVladGrizzled.pack",
+          "from": "steam",
+          "steamId": "2854510809"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3562633421",
+      "name": "Isabella von Carstein reskin (伊莎贝拉美化)",
+      "authors": [
+        "混沌破龍斩"
+      ],
+      "kind": "reskin",
+      "summary": "A new model for Isabella von Carstein in black, with portraits.",
+      "tags": [
+        "reskin",
+        "beautification",
+        "vampire counts",
+        "isabella von carstein"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3562633421",
+            "title": "伊莎贝拉美化 (Isabella Reskin)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "Lin_Isabella_Black.pack",
+          "from": "steam",
+          "steamId": "3562633421"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3349938809",
+      "name": "Grand Cathay Expanded Hero Skill Trees",
+      "authors": [
+        "maffers"
+      ],
+      "kind": "units",
+      "summary": "More skills with their own specialisations for the Grand Cathay heroes; lords stay as they are. By the maker of the High Elves version.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "skills",
+        "grand cathay"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3349938809",
+            "title": "Grand Cathay Expanded Hero Skill Trees"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "MfCathaySkills.pack",
+          "from": "steam",
+          "steamId": "3349938809"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3393553437",
+      "name": "Khorne Expanded Hero Skill Trees",
+      "authors": [
+        "maffers"
+      ],
+      "kind": "units",
+      "summary": "More skills with their own specialisations for the Khorne heroes; lords stay as they are. By the maker of the High Elves version.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "skills",
+        "khorne"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3393553437",
+            "title": "Khorne Expanded Hero Skill Trees"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "MfKhorneSkills.pack",
+          "from": "steam",
+          "steamId": "3393553437"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3358420691",
+      "name": "Kislev Expanded Hero Skill Trees",
+      "authors": [
+        "maffers"
+      ],
+      "kind": "units",
+      "summary": "More skills with their own specialisations for the Kislev heroes; lords stay as they are. By the maker of the High Elves version.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "skills",
+        "kislev"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3358420691",
+            "title": "Kislev Expanded Hero Skill Trees"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "MfKislevSkills.pack",
+          "from": "steam",
+          "steamId": "3358420691"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3296016233",
+      "name": "Skaven Expanded Hero Skill Trees",
+      "authors": [
+        "maffers"
+      ],
+      "kind": "units",
+      "summary": "More skills with their own specialisations for the Skaven heroes; lords stay as they are. By the maker of the High Elves version.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "skills",
+        "skaven"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3296016233",
+            "title": "Skaven Expanded Hero Skill Trees"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "MfSkavenSkills.pack",
+          "from": "steam",
+          "steamId": "3296016233"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3399275388",
+      "name": "Slaanesh Expanded Hero Skill Trees",
+      "authors": [
+        "maffers"
+      ],
+      "kind": "units",
+      "summary": "More skills with their own specialisations for the Slaanesh heroes; lords stay as they are. By the maker of the High Elves version.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "skills",
+        "slaanesh"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3399275388",
+            "title": "Slaanesh Expanded Hero Skill Trees"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "MfSlaaneshSkills.pack",
+          "from": "steam",
+          "steamId": "3399275388"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3266001533",
+      "name": "Wood Elves Expanded Hero Skill Trees",
+      "authors": [
+        "maffers"
+      ],
+      "kind": "units",
+      "summary": "More skills with their own specialisations for the Wood Elf heroes; lords stay as they are. By the maker of the High Elves version.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "skills",
+        "wood elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3266001533",
+            "title": "Wood Elves Expanded Hero Skill Trees"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "MfWoodElfSkills.pack",
+          "from": "steam",
+          "steamId": "3266001533"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3708903145",
+      "name": "Vampire reskin",
+      "authors": [
+        "Andros"
+      ],
+      "kind": "reskin",
+      "summary": "New models for the Vampire heroes in the style of the von Carsteins, with a fourth variant and new pictures.",
+      "tags": [
+        "general",
+        "reskin",
+        "beautification",
+        "vampire counts"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3708903145",
+            "title": "Vampire reskin"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "VampireReskin.pack",
+          "from": "steam",
+          "steamId": "3708903145"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "steam-2888171970"
+          },
+          "note": "All four variants show only with it, says its page.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3708903145"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2946827866",
+      "name": "[LIG] Reskin - Sorceress",
+      "authors": [
+        "Less Is Good"
+      ],
+      "kind": "reskin",
+      "summary": "Sorceresses whose looks show their lore of magic; their colours no longer show the faction.",
+      "tags": [
+        "reskin",
+        "beautification",
+        "dark elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2946827866",
+            "title": "[LIG] Reskin - Sorceress"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "[LIG]Sorceress.pack",
+          "from": "steam",
+          "steamId": "2946827866"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2987536840",
+      "name": "Dynamic World",
+      "authors": [
+        "a70f"
+      ],
+      "kind": "utility",
+      "summary": "Gives every race its own forests, ruins and details on the campaign map. Looks only, works with running campaigns.",
+      "tags": [
+        "general",
+        "visual",
+        "campaign map"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2987536840",
+            "title": "Dynamic World"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "_living_world.pack",
+          "from": "steam",
+          "steamId": "2987536840"
+        }
+      ],
+      "knownIssues": [
+        "Not with forest overhauls or OvN Fimir: their trees clash (its page)."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2985441419",
+      "name": "Mixu's Mousillon",
+      "authors": [
+        "Mixu"
+      ],
+      "kind": "campaign",
+      "summary": "Two Mousillon factions: Mallobaude, the Black Knight, with his own heroes and mechanics, and the Red Duke's realm around him.",
+      "tags": [
+        "general",
+        "campaign",
+        "factions",
+        "bretonnia",
+        "vampire counts"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2985441419",
+            "title": "Mixu's Mousillon"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "ab_mixu_mousillon.pack",
+          "from": "steam",
+          "steamId": "2985441419"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Needed to play them in Immortal Empires.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2985441419"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3414597626",
+      "name": "Altdorf: custom siege map",
+      "authors": [
+        "&lt;&lt;FSF&gt;&gt;Ranger"
+      ],
+      "kind": "utility",
+      "summary": "A custom siege map for Altdorf in the campaign.",
+      "tags": [
+        "general",
+        "maps",
+        "siege"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3414597626",
+            "title": "Altdorf | Capital of the Empire"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "altdorf.pack",
+          "from": "steam",
+          "steamId": "3414597626"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "Its script only adds the map through the Map Replacer Framework.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3152936834",
+      "name": "Castle Couronne: custom siege map",
+      "authors": [
+        "&lt;&lt;FSF&gt;&gt;Ranger"
+      ],
+      "kind": "utility",
+      "summary": "A custom siege map for Couronne in the campaign.",
+      "tags": [
+        "general",
+        "maps",
+        "siege"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3152936834",
+            "title": "Castle Couronne | Capital of Bretonnia"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "castlecouronne.pack",
+          "from": "steam",
+          "steamId": "3152936834"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "Its script only adds the map through the Map Replacer Framework.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2868353150",
+      "name": "Castle Drachenfels: custom siege map",
+      "authors": [
+        "&lt;&lt;FSF&gt;&gt;Ranger"
+      ],
+      "kind": "utility",
+      "summary": "A custom siege map for Castle Drachenfels in the campaign.",
+      "tags": [
+        "general",
+        "maps",
+        "siege"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2868353150",
+            "title": "Castle Drachenfels | Now for the Campaign Maps"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "castledrachenfels.pack",
+          "from": "steam",
+          "steamId": "2868353150"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "Its script only adds the map through the Map Replacer Framework.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3136882300",
+      "name": "Hanyu Port: custom siege map",
+      "authors": [
+        "&lt;&lt;FSF&gt;&gt;Ranger"
+      ],
+      "kind": "utility",
+      "summary": "A custom siege map for Hanyu Port in the campaign.",
+      "tags": [
+        "general",
+        "maps",
+        "siege"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3136882300",
+            "title": "Hanyu Port | A custom Siege Map"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "hanyuport.pack",
+          "from": "steam",
+          "steamId": "3136882300"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "Its script only adds the map through the Map Replacer Framework.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3124377874",
+      "name": "Mordheim: custom siege map",
+      "authors": [
+        "&lt;&lt;FSF&gt;&gt;Ranger"
+      ],
+      "kind": "utility",
+      "summary": "A custom siege map for Mordheim in the campaign.",
+      "tags": [
+        "general",
+        "maps",
+        "siege"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3124377874",
+            "title": "Mordheim: City of the Damned"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "newmordheim.pack",
+          "from": "steam",
+          "steamId": "3124377874"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "Its script only adds the map through the Map Replacer Framework.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3186635590",
+      "name": "Walled Norscan Capitals",
+      "authors": [
+        "&lt;&lt;FSF&gt;&gt;Ranger"
+      ],
+      "kind": "utility",
+      "summary": "Two walled siege maps for Norsca's capitals, which otherwise use the maps of minor settlements.",
+      "tags": [
+        "general",
+        "maps",
+        "siege",
+        "norsca"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3186635590",
+            "title": "Walled Norscan Capitals"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "norscawalls.pack",
+          "from": "steam",
+          "steamId": "3186635590"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "Its script only adds the maps through the Map Replacer Framework.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3617792711",
+      "name": "BJG Core Library",
+      "authors": [
+        "BlackJackGear"
+      ],
+      "kind": "framework",
+      "summary": "Shared functions for BJG's mods; does nothing alone.",
+      "tags": [
+        "general",
+        "framework"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3617792711",
+            "title": "BJG Core Library - 9.X Update"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "bjg_core_lib.pack",
+          "from": "steam",
+          "steamId": "3617792711"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3272857291",
+      "name": "Abilities and Spells for Garrison Heroes",
+      "authors": [
+        "BlackJackGear"
+      ],
+      "kind": "units",
+      "summary": "Garrison heroes bring spells and abilities that grow with the settlement's tier.",
+      "tags": [
+        "general",
+        "units",
+        "garrison"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3272857291",
+            "title": "Abilities and Spells for Garrison Heroes - 9.X Update"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "bjg_garrison_abilities.pack",
+          "from": "steam",
+          "steamId": "3272857291"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3617792711"
+          },
+          "note": "All of BJG's mods need it since game 7.0.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3272857291"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3795916051",
+      "name": "Character Customizer",
+      "authors": [
+        "Tenzin Morrowind"
+      ],
+      "kind": "utility",
+      "summary": "Recruit a lord or hero of the type, background and look you want from a panel of its own, for 31 subcultures.",
+      "tags": [
+        "general",
+        "ui",
+        "heroes"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3795916051",
+            "title": "Character Customizer"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "customize_lord_english.pack",
+          "from": "steam",
+          "steamId": "3795916051"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "recommends",
+          "target": {
+            "external": "ext-mct"
+          },
+          "note": "Price and recruitment rules are set there.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3795916051"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2978043725",
+      "name": "Distinct Faction Towers",
+      "authors": [
+        "All is Dust"
+      ],
+      "kind": "utility",
+      "summary": "Every faction builds siege towers of its own look.",
+      "tags": [
+        "general",
+        "visual",
+        "siege"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2978043725",
+            "title": "Distinct Faction Towers"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "dust_faction_towers.pack",
+          "from": "steam",
+          "steamId": "2978043725"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2969242283"
+          },
+          "note": "The pack names it as needed; its towers use the framework's assets.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "knownIssues": [
+        "Not with the Tower Tier Models mod (its page)."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2860703369",
+      "name": "Manticore Mounts for Dark Elves",
+      "authors": [
+        "Master Fuch"
+      ],
+      "kind": "units",
+      "summary": "Manticore mounts for the Dark Elves' Masters, Sorceresses, Death Hags and Dreadlords.",
+      "tags": [
+        "general",
+        "units",
+        "dark elves",
+        "mounts"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2860703369",
+            "title": "Manticore Mounts for Dark Elves"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "fuch_darkelves_manticore.pack",
+          "from": "steam",
+          "steamId": "2860703369"
+        }
+      ],
+      "installNotes": [
+        "Can be added to a running campaign, but not taken out of it."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3360555384",
+      "name": "Fusion Wizard",
+      "authors": [
+        "DrSuppo"
+      ],
+      "kind": "utility",
+      "summary": "Fuse or salvage all items at once, with the whole inventory in view.",
+      "tags": [
+        "general",
+        "ui"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3360555384",
+            "title": "Fusion Wizard"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "fusion_wizard.pack",
+          "from": "steam",
+          "steamId": "3360555384"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2999414952",
+      "name": "Supreme Sorceress Variants",
+      "authors": [
+        "Kou"
+      ],
+      "kind": "reskin",
+      "summary": "More looks for the Supreme Sorceresses, with portraits.",
+      "tags": [
+        "general",
+        "reskin",
+        "beautification",
+        "dark elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2999414952",
+            "title": "Supreme Sorceress Variants"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "kou_def_supreme_sorcerers_variants.pack",
+          "from": "steam",
+          "steamId": "2999414952"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "steam-2888171970"
+          },
+          "note": "Its page names the Variant Selector as supported.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2999414952"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3168575224",
+      "name": "Lost & Found Cathay: Gate Master Longma",
+      "authors": [
+        "greenphoenix23"
+      ],
+      "kind": "units",
+      "summary": "The Gate Master can ride a Jade Longma.",
+      "tags": [
+        "general",
+        "units",
+        "grand cathay",
+        "mounts"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3168575224",
+            "title": "Lost & Found Cathay: Gate Master Longma"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "laf_gatemaster_longma.pack",
+          "from": "steam",
+          "steamId": "3168575224"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3811098873",
+      "name": "memreader Plus",
+      "authors": [
+        "Druwski"
+      ],
+      "kind": "framework",
+      "summary": "Lets other mods work with the game's memory and code; does nothing alone. For Windows and Proton.",
+      "tags": [
+        "general",
+        "framework"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3811098873",
+            "title": "memreader Plus (win64 / Proton)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "memreader_plus.pack",
+          "from": "steam",
+          "steamId": "3811098873"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2858955442",
+      "name": "Warhammer 3 LOD Distance Enhanced",
+      "authors": [
+        "Merwanor"
+      ],
+      "kind": "utility",
+      "summary": "Units keep their detailed models at a greater distance.",
+      "tags": [
+        "general",
+        "visual"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2858955442",
+            "title": "Warhammer 3 LOD Distance Enhanced"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "mer_lod_distance.pack",
+          "from": "steam",
+          "steamId": "2858955442"
+        }
+      ],
+      "installNotes": [
+        "It is a movie pack: while its file is there the game loads it, switched on or not."
+      ],
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "steam-2856019044"
+          }
+        ],
+        "note": "Both replace the same file (art.xml), only the upper one counts; MrDustV's list has this one above Improved LOD."
+      },
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3822824376",
+      "name": "No diplomatic penalties for having vassals",
+      "authors": [
+        "克利夫兰影歌"
+      ],
+      "kind": "utility",
+      "summary": "Other factions no longer hold your vassals against you. Works in running campaigns.",
+      "tags": [
+        "general",
+        "diplomacy"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3822824376",
+            "title": "No diplomatic penalties for having vassals (fixed)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "no_dip_penalties_for_vassals_update.pack",
+          "from": "steam",
+          "steamId": "3822824376"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3613257817",
+      "name": "Yuri's Return",
+      "authors": [
+        "Ostsmak"
+      ],
+      "kind": "campaign",
+      "summary": "Yuri Barkov, uncorrupted, as a playable legendary lord with a faction of his own, in the Chaos Wastes or in Kislev.",
+      "tags": [
+        "general",
+        "campaign",
+        "kislev"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3613257817",
+            "title": "Yuri's Return (Updated to 9.x)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "ost_yuri.pack",
+          "from": "steam",
+          "steamId": "3613257817"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Its start script stops without MIXER's functions.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3827071605",
+      "name": "Path of the Daemon Prince 3.0",
+      "authors": [
+        "DgBagé"
+      ],
+      "kind": "campaign",
+      "summary": "Reworks the Daemon Prince's campaign: he gives his lands to the gods, with new buildings, rituals and a tree of his own.",
+      "tags": [
+        "general",
+        "campaign",
+        "daemon prince",
+        "daemons of chaos"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3827071605",
+            "title": "Path of the Daemon Prince 3.0 - By DgBagé"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "path_of_the_daemon_prince_3.pack",
+          "from": "steam",
+          "steamId": "3827071605"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3820876141",
+      "name": "Aranessa reskin and small tweaks",
+      "authors": [
+        "EAT CAKES"
+      ],
+      "kind": "reskin",
+      "summary": "Aranessa Saltspite as a vampire with black hair, with new pictures; based on the reskin by Black Rabbit and SpeCt3r1995. Also makes her a little smaller and undead.",
+      "tags": [
+        "reskin",
+        "beautification",
+        "vampire coast",
+        "aranessa saltspite"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3820876141",
+            "title": "Aranessa reskin and small tweaks"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "podholmes_my_lovely_Aranessa.pack",
+          "from": "steam",
+          "steamId": "3820876141"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3828977752",
+      "name": "Port Settlements have Zone of Control on Sea",
+      "authors": [
+        "bushez"
+      ],
+      "kind": "utility",
+      "summary": "Ports control the sea next to them: armies have to take them before they can pass.",
+      "tags": [
+        "general",
+        "campaign"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3828977752",
+            "title": "Port Settlements have Zone of Control on Sea"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "settlement_sea_zoc.pack",
+          "from": "steam",
+          "steamId": "3828977752"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2790060946",
+      "name": "Singe's Skills for N'Kari",
+      "authors": [
+        "Singemeister"
+      ],
+      "kind": "units",
+      "summary": "Five more skills for N'Kari.",
+      "tags": [
+        "general",
+        "units",
+        "skills",
+        "slaanesh",
+        "n'kari"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2790060946",
+            "title": "Singe's Skills for N'Kari"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "singe_skills_wh_sla_nkari.pack",
+          "from": "steam",
+          "steamId": "2790060946"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3634536026",
+      "name": "Singe's Skills for the Masque",
+      "authors": [
+        "Singemeister"
+      ],
+      "kind": "units",
+      "summary": "Five more skills for the Masque, for Daemonettes above all.",
+      "tags": [
+        "general",
+        "units",
+        "skills",
+        "slaanesh",
+        "the masque of slaanesh"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3634536026",
+            "title": "Singe's Skills for the Masque"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "singe_skills_wh_sla_masque.pack",
+          "from": "steam",
+          "steamId": "3634536026"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3389821723",
+      "name": "Soboro Miao Ying, more revealing",
+      "authors": [
+        "100 men vs gorilla"
+      ],
+      "kind": "reskin",
+      "summary": "The soboro reskin of Miao Ying with a more revealing dress.",
+      "tags": [
+        "reskin",
+        "grand cathay",
+        "miao ying"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3389821723",
+            "title": "soboro miao ying"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "soboro miao ying.pack",
+          "from": "steam",
+          "steamId": "3389821723"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "nx-235"
+          },
+          "note": "The same files: the Workshop version of it.",
+          "source": {
+            "type": "inferred"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2790444477",
+      "name": "New Legendary Lord and Hero Artefacts",
+      "authors": [
+        "stompie5"
+      ],
+      "kind": "utility",
+      "summary": "Over 400 new artefacts for nearly every legendary lord and hero.",
+      "tags": [
+        "general",
+        "items"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2790444477",
+            "title": "New Legendary Lord and Hero Artefacts Warhammer 3 (9.0)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "stompies_new_artefacts.pack",
+          "from": "steam",
+          "steamId": "2790444477"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3790908242",
+      "name": "Nippon Expedition: The Jade Sea Fleet",
+      "authors": [
+        "potatopotato1"
+      ],
+      "kind": "campaign",
+      "summary": "A new Cathayan faction that lands in Nippon: 3 legendary lords, 5 legendary heroes, 30 units and a lore of its own. Moves some legendary lords of the game to Nippon (set in MCT).",
+      "tags": [
+        "general",
+        "campaign",
+        "factions",
+        "grand cathay",
+        "iee"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3790908242",
+            "title": "[New Faction]Nippon Expedition · The Jade Sea Fleet (Updated for 9.0!)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "nippon_expedition.pack",
+          "from": "steam",
+          "steamId": "3790908242"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-3007996493"
+          },
+          "note": "It plays on that map, and its tables name the map's factions and settlements.",
+          "source": {
+            "type": "inferred"
+          }
+        },
+        {
+          "kind": "recommends",
+          "target": {
+            "external": "ext-mct"
+          },
+          "note": "Switches the moved start positions off.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3790908242"
+          }
+        }
+      ],
+      "campaigns": [
+        "IEE"
+      ],
+      "installNotes": [
+        "3.1 GB. The English texts are machine-translated, says its page."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-3830590894",
+      "name": "Suzerain Court: Vassal Overhaul",
+      "authors": [
+        "Wyccc"
+      ],
+      "kind": "utility",
+      "summary": "Vassals carry out the policies you give them.",
+      "tags": [
+        "general",
+        "diplomacy"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3830590894",
+            "title": "Suzerain Court: Vassal Overhaul (Please subscribe to the English patch)"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "wyccc_vassal_overhaul.pack",
+          "from": "steam",
+          "steamId": "3830590894"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "recommends",
+          "target": {
+            "mod": "steam-3746989980"
+          },
+          "note": "The mod's own texts are Chinese; its page asks for the English patch.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3830590894"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2962326909",
+      "name": "Greater Garrisons",
+      "authors": [
+        "_Zevon"
+      ],
+      "kind": "units",
+      "summary": "Larger garrisons in all settlements; economic and military buildings add units of their own.",
+      "tags": [
+        "general",
+        "units",
+        "garrison"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2962326909",
+            "title": "Greater Garrisons"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "zrz_garrison.pack",
+          "from": "steam",
+          "steamId": "2962326909"
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "steam-2950121489",
+      "name": "OvN Lost Factions: Citadel of Dusk",
+      "authors": [
+        "Team OvN"
+      ],
+      "kind": "campaign",
+      "summary": "Althran Stormrider's Citadel of Dusk as a playable High Elf faction in Lustria, with its own mechanics and units.",
+      "tags": [
+        "general",
+        "campaign",
+        "factions",
+        "high elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "2950121489",
+            "title": "OvN Lost Factions: Citadel of Dusk"
+          }
+        ]
+      },
+      "packs": [],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Needed to play the faction, says its page.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2950121489"
+          }
+        }
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "steam-3641917122",
+      "name": "Araveena and Anarsis Bloodwrack: Deadwood Sentinels",
+      "authors": [
+        "Enzerquer02354"
+      ],
+      "kind": "campaign",
+      "summary": "Araveena as a legendary lord with the Deadwood Sentinels, and the Medusa Anarsis Bloodwrack as a legendary hero, updated for 9.0 by a player.",
+      "tags": [
+        "general",
+        "units",
+        "heroes",
+        "dark elves"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3641917122",
+            "title": "Araveena Custom Legendary Lord / Anarsis Bloodwrack Medusae Legendary Hero - Dark Elves - Deadwood Sentinels (Updated 9.0)"
+          }
+        ]
+      },
+      "packs": [],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2026-12-20",
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "dc-dust-s-corrupted-heroes-dch",
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2950121489"
+          },
+          "note": "MrDustV: they conflict. Both bring the Citadel of Dusk as a faction.",
+          "source": {
+            "type": "discord"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-3641917122"
+          },
+          "note": "MrDustV: they conflict. Both change the Deadwood Sentinels.",
+          "source": {
+            "type": "discord"
+          }
+        }
+      ]
+    }
+  ]
+}

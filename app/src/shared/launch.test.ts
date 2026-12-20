@@ -22,6 +22,18 @@ describe('whole editions of a mod', () => {
   })
 })
 
+describe("the player's own repaired copy", () => {
+  const old: InstalledPack = { ...ws('yinyin.pack', '29'), old: 'repairable' }
+  it('is loaded instead of the Workshop file that stops the game, so nothing is left to repair', () => {
+    const p = planLaunch([{ key: 'mod:yin', name: 'Yin-Yin' }], () => [old, data('yinyin.pack')])
+    expect(p.packs.map((x) => x.source)).toEqual(['data'])
+    expect(p.text).toBe('mod "yinyin.pack";\n')
+    // Both old, or only the Workshop's: as before.
+    expect(planLaunch([{ key: 'mod:yin', name: 'Yin-Yin' }], () => [old, { ...data('yinyin.pack'), old: 'repairable' }]).packs).toHaveLength(2)
+    expect(planLaunch([{ key: 'mod:yin', name: 'Yin-Yin' }], () => [old]).packs).toEqual([old])
+  })
+})
+
 describe('buildModList', () => {
   it('lists workshop folders, then packs in priority order', () => {
     expect(buildModList([ws('!!framework.pack', '1'), data('local.pack'), ws('reskin.pack', '2')])).toBe(

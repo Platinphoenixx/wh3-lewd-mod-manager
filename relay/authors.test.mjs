@@ -102,6 +102,7 @@ for (const bad of [[{ name: 'Painter' }], [{ name: '', role: 'Art' }], [{ name: 
 r = await call('/author/edit', { key, mod: 'll-1', note: 'ping @someone', ops: [
   { set: { field: 'status', value: 'stable' } },
   { addRelation: { kind: 'incompatible', target: { mod: 'll-3' }, note: 'Both change Avelorn.' } },
+  { addRelation: { kind: 'incompatible', target: { steamId: '2950121489' }, note: 'The same faction.' } }, // a Workshop mod the catalog does not know
   { update: { link: 'https://ll.test/1', version: '3.2', works: '9.0.5' } },
   { answer: { question: 'q-0123456789', value: 'no' } }
 ] })
@@ -111,7 +112,9 @@ assert.deepEqual(editIssue.labels.map((l) => l.name), ['author'])
 const data = JSON.parse(/```json\s*(\{[\s\S]*?\})\s*```/.exec(editIssue.body)[1])
 assert.equal(data.type, 'author')
 assert.equal(data.authorId, 'kerberos')
-assert.equal(data.ops.length, 4)
+assert.equal(data.ops.length, 5)
+assert.deepEqual(data.ops[2].addRelation.target, { steamId: '2950121489' })
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ addRelation: { kind: 'incompatible', target: { steamId: 'x1' } } }] })).status, 400)
 assert.ok(!editIssue.body.includes('@someone'), 'no mentions')
 // A question the catalog does not ask is refused.
 assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ answer: { question: 'q-ffffffffff', value: 'yes' } }] })).status, 400)

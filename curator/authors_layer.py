@@ -97,6 +97,35 @@ def target_key(t: dict) -> str:
     return f"mod:{t['mod']}" if "mod" in t else f"ext:{t.get('external')}"
 
 
+def steam_ids(data: dict) -> dict:
+    """Workshop items authors named by their number, because the catalog did not know them: item -> the first edit that did."""
+    out = {}
+
+    def walk(x, e):
+        if isinstance(x, dict):
+            if isinstance(x.get("target"), dict) and x["target"].get("steamId"):
+                out.setdefault(str(x["target"]["steamId"]), e)
+            for v in x.values():
+                walk(v, e)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v, e)
+    for e in data.get("edits", []):
+        walk(e.get("ops", []), e)
+    return out
+
+
+def named(edits: list, owner: dict) -> list:
+    """The edits with every Workshop item's number replaced by the mod (or placeholder) it belongs to (`owner`)."""
+    def walk(x):
+        if isinstance(x, list):
+            return [walk(v) for v in x]
+        if not isinstance(x, dict):
+            return x
+        return {k: owner.get(str(v["steamId"]), v) if k == "target" and isinstance(v, dict) and v.get("steamId") else walk(v) for k, v in x.items()}
+    return [{**e, "ops": walk(e.get("ops", []))} for e in edits]
+
+
 def same_target(a: dict, b: dict) -> bool:
     return target_key(a or {}) == target_key(b or {})
 
@@ -295,7 +324,7 @@ def apply_answer(m: dict, q: dict, value: str, src: dict) -> None:
                 r["source"] = src
 
 
-def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_flags: dict, report: list) -> None:
+def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_flags: dict, report: list, external: list | None = None) -> None:
     locked = {(l["mod"], l["field"]) for l in locks}
     asked = {}
     for m in mods.values():
@@ -323,7 +352,15 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
             changes.setdefault(p["id"], []).append({"date": (e.get("date") or "")[:10], "by": e.get("authorId"),
                                                     "summary": summary or ["Changed by its makers"], "before": before})
 
-    for e in sorted(data.get("edits", []), key=lambda e: (e.get("date") or "", e.get("issue") or 0)):
+    owner = {}  # Workshop item -> its mod, else the placeholder that names it
+    for x in external or []:
+        if x.get("steamId"):
+            owner[str(x["steamId"])] = {"external": x["id"]}
+    for m in mods.values():
+        for s in (m.get("sources") or {}).get("steam") or []:
+            if isinstance(s, dict) and m.get("kind") != "collection":
+                owner[str(s.get("id"))] = {"mod": m["id"]}
+    for e in sorted(named(data.get("edits", []), owner), key=lambda e: (e.get("date") or "", e.get("issue") or 0)):
         if e.get("preset"):
             p = by_preset.get(e["preset"])
             if not p:

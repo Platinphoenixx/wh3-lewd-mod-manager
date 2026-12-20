@@ -203,7 +203,7 @@ export function checkOp(op, ownMods) {
     const before = (field === 'knownIssues' || field === 'installNotes') && strings(op.set.before ?? [], 80, 600) ? { before: op.set.before } : {}
     return { set: { field, value: v, ...before } }
   }
-  const target = (t) => (t && typeof t.mod === 'string' && MOD_ID.test(t.mod) ? { mod: t.mod } : t && typeof t.external === 'string' && MOD_ID.test(t.external) ? { external: t.external } : null)
+  const target = (t) => (t && typeof t.mod === 'string' && MOD_ID.test(t.mod) ? { mod: t.mod } : t && typeof t.external === 'string' && MOD_ID.test(t.external) ? { external: t.external } : t && /^\d{6,12}$/.test(t.steamId ?? '') ? { steamId: t.steamId } : null)
   if (op.addRelation || op.removeRelation) {
     const r = op.addRelation ?? op.removeRelation
     const t = target(r.target)
@@ -270,7 +270,7 @@ export async function edit(request, env, github) {
   return { ok: true, url: issue.html_url, message: 'Saved – it reaches every player with the next catalog update.' }
 }
 
-const target = (t) => (t && typeof t.mod === 'string' && MOD_ID.test(t.mod) ? { mod: t.mod } : t && typeof t.external === 'string' && MOD_ID.test(t.external) ? { external: t.external } : null)
+const target = (t) => (t && typeof t.mod === 'string' && MOD_ID.test(t.mod) ? { mod: t.mod } : t && typeof t.external === 'string' && MOD_ID.test(t.external) ? { external: t.external } : t && /^\d{6,12}$/.test(t.steamId ?? '') ? { steamId: t.steamId } : null)
 const PACK = /^[^\\/:*?"<>|]{1,200}$/
 
 /** Checks one change to a playset; `full` = the author manages it, else only their own mods' entries. */

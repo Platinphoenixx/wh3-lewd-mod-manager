@@ -523,15 +523,16 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
       const dep = entries.find((x) => x.key === targetKey(r.target))
       if (!dep || listed.has(dep.key)) continue
       if (!dep.exact?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.exact = [...(dep.exact ?? []), r.pack]
-      // A template entry keeps its packs and gets the needed one too; an added mod loads just that version.
+      // A template entry keeps its packs and gets the needed one too; of an added mod with versions just that version loads.
       if (dep.origin === 'base') { if (!dep.packs?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.packs = [...(dep.packs ?? []), r.pack] }
-      // With an optional edition, the mod's main packs stay (Slaanesh Expanded's visuals need Total Warmaidens' Original
-      // Females Edition, which takes its models from the resource packs).
+      // With an optional edition or one of the main packs, the mod's other main packs stay (Slaanesh Expanded's visuals need Total
+      // Warmaidens' Original Females Edition, which takes its models from the resource packs; CCC names ATB's campaign pack, which
+      // needs ATB's assets).
       else {
         const t = parseTargetKey(dep.key)
         const packs = 'mod' in t ? index.mods.get(t.mod)?.packs ?? [] : []
-        const main = packs.some((p) => p.optional && p.file.toLowerCase() === r.pack!.toLowerCase()) ? packs.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
-        dep.packs = [...main, r.pack]
+        const main = packs.some((p) => (p.optional || !p.exclusiveGroup) && p.file.toLowerCase() === r.pack!.toLowerCase()) ? packs.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
+        dep.packs = [...new Map([...main, r.pack].map((p) => [p.toLowerCase(), p])).values()]
         dep.pack = dep.packs[0]
       }
     }

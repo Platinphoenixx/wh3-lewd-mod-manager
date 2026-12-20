@@ -7,6 +7,9 @@ import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, 
 import type { FileHint } from '@shared/install'
 import type { EventDraft } from '@shared/events'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayFeedback, type IdeaDecision, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
+import { buildIndex, type CatalogIndex } from '@shared/match'
+import { withLearned } from '@shared/learned'
+import type { Catalog } from '@catalog/schema'
 import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
@@ -539,9 +542,17 @@ ipcMain.handle('win:isMax', (e) => !!BrowserWindow.fromWebContents(e.sender)?.is
 ipcMain.handle('shell:openExternal', (_e, url: string) => {
   if (/^https?:\/\//.test(url)) return shell.openExternal(url)
 })
-ipcMain.handle('profiles:list', () => listProfiles())
-ipcMain.handle('profiles:save', (_e, p: Profile) => saveProfile(p))
-ipcMain.handle('profiles:delete', (_e, id: string) => deleteProfile(id))
+// Playsets are read with the names of today's catalog: a mod it has learned since stands for the player's own one (shared/learned.ts).
+let learned: { of: Catalog; index: CatalogIndex } | null = null
+const asKnown = async (profiles: Profile[]): Promise<Profile[]> => {
+  const catalog = await currentCatalog().catch(() => null)
+  if (!catalog) return profiles
+  if (learned?.of !== catalog) learned = { of: catalog, index: buildIndex(catalog) }
+  return profiles.map((p) => withLearned(learned!.index, p, lastScan?.packs))
+}
+ipcMain.handle('profiles:list', async () => asKnown(await listProfiles()))
+ipcMain.handle('profiles:save', async (_e, p: Profile) => asKnown(await saveProfile(p)))
+ipcMain.handle('profiles:delete', async (_e, id: string) => asKnown(await deleteProfile(id)))
 ipcMain.handle('settings:get', () => getSettings())
 ipcMain.handle('settings:save', (_e, s: Settings) => saveSettings(s))
 ipcMain.handle('i18n:list', async () => translationList((await getSettings()).catalogUrl))

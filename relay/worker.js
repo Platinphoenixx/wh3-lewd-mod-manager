@@ -237,6 +237,9 @@ async function setup(request, env) {
     ...(/^\d{6,12}$/.test(e?.steamId ?? '') ? { steamId: e.steamId } : {})
   }))
   const own = (Array.isArray(b.own) ? b.own : []).slice(0, 200).map((p) => str(p, 200, 'own pack'))
+  // Where each of them stands in the list: how many entries are above it, from top to bottom (apps before 1.1.5 do not say).
+  const ownAt = Array.isArray(b.ownAt) && own.length && b.ownAt.slice(0, 200).length === own.length
+    && b.ownAt.slice(0, 200).every((n, i, all) => Number.isInteger(n) && n >= (i ? all[i - 1] : 0) && n <= clean.length) ? b.ownAt.slice(0, 200) : undefined
   const name = plain(b.name, 120)
   if (!name) throw new UserError('name is missing.')
   // Sent by a mod author's app with their key: the setup is theirs (featured in Play, theirs to edit). A key that no
@@ -256,7 +259,7 @@ async function setup(request, env) {
     playAs: (Array.isArray(b.playAs) && !kind ? b.playAs : []).slice(0, 8).map((c) => plain(c, 60)).filter(Boolean),
     theme: (!kind && plain(b.theme, 60)) || undefined,
     game: optStr(b.game, 20), app: optStr(b.app, 20), catalog: optStr(b.catalog, 20),
-    entries: clean, own,
+    entries: clean, own, ownAt,
     ...(by ? { author: by.id } : {}),
     // A list of catalog mods only is shown after the next daily update; anything else waits for a maintainer.
     review: own.length > 0 || clean.some((e) => !e.mod)
@@ -270,7 +273,7 @@ async function setup(request, env) {
     // The whole list for the maintainer (the app's Review tab shows it against the catalog); public anyway once accepted.
     '```json', JSON.stringify({
       type: 'setup', setupId: entry.id, name: entry.name,
-      setup: { kind, base: entry.base, playAs: entry.playAs, theme: entry.theme, shownAs: entry.shownAs, far: entry.far, notes: entry.notes, game: entry.game, own, entries: clean.slice(0, 400) }
+      setup: { kind, base: entry.base, playAs: entry.playAs, theme: entry.theme, shownAs: entry.shownAs, far: entry.far, notes: entry.notes, game: entry.game, own, ownAt, entries: clean.slice(0, 400) }
     }), '```', '', '---', '*Sent from the app without a GitHub account.*'
   ].join('\n')
   const res = await fetch(`https://api.github.com/repos/${env.REPO}/issues`, {

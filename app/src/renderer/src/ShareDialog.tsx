@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { activeProfile, emptyProfile, isLoose, resolveProfile, templateOf, type Profile } from '@shared/profile'
+import { activeProfile, emptyProfile, everythingOn, isLoose, resolveProfile, templateOf, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
 import { farFromNotes, setupFromProfile, subjectsOf } from '@shared/setups'
-import { isOwnKey } from '@shared/own'
+import { isOwnKey, ownKeyOf, type FactsReport } from '@shared/own'
+import { matchInstalled } from '@shared/match'
 import { presetForProfile } from '@shared/authors'
 import { useData } from './data'
 import { useEscape } from './escape'
@@ -95,17 +96,41 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
     return best?.n ? best.s : undefined
   }, [loose, profile, subjects, data.index])
   const ownSubject = subjects.find((x) => x.key === subjectKey) ?? subjects.find((x) => x.presets.some((p) => p.id === profile?.presetId)) ?? (loose ? guess : subjects[0])
+  // Mods the catalog does not know stand where the load order shows them: their place follows from the packs on this PC.
+  const onDisk = useMemo(() => {
+    const m = new Map<string, string[]>()
+    if (!data.scan) return m
+    const { known, unknown } = matchInstalled(data.index, data.scan.packs)
+    for (const [k, packs] of known) m.set(k, packs.map((p) => p.path))
+    for (const p of unknown) m.set(ownKeyOf(p), [...(m.get(ownKeyOf(p)) ?? []), p.path])
+    return m
+  }, [data.scan, data.index])
+  const hasOwn = !!profile?.extras.some(isOwnKey)
+  const needed = useMemo(() => {
+    if (!profile || !preset || !hasOwn) return ''
+    const keys = [...resolveProfile(data.catalog, data.index, preset, everythingOn(profile)).entries.map((e) => e.key), ...profile.extras.filter(isOwnKey)]
+    return [...new Set(keys.flatMap((k) => onDisk.get(k) ?? []))].sort().join('\n')
+  }, [profile, preset, hasOwn, onDisk, data.catalog, data.index])
+  const [read, setRead] = useState<{ of: string; facts: FactsReport } | null>(null)
+  useEffect(() => {
+    if (!needed) return
+    let live = true
+    const done = (facts: FactsReport) => { if (live) setRead({ of: needed, facts }) }
+    window.api.packFacts(needed.split('\n')).then(done, () => done({ packs: {}, overlaps: [] }))
+    return () => { live = false }
+  }, [needed])
+  const reading = !!needed && read?.of !== needed
   const setup = useMemo(() => {
     if (!profile || !preset) return null
     const s = setupFromProfile(data.catalog, data.index, preset, profile, {
       name: name.trim(), shownAs: shownAs.trim() || undefined, far: far.trim() || farFromNotes(notes), notes: notes.trim() || undefined,
       game: data.scan?.gameVersion, catalog: data.catalog.generatedAt.slice(0, 10)
-    })
+    }, { paths: (k) => onDisk.get(k) ?? [], facts: reading || !read ? { packs: {}, overlaps: [] } : read.facts })
     if (kind === 'collection') return { ...s, kind, base: undefined, playAs: [], theme: undefined, far: undefined }
     if (chosen === preset) return s
     if (chosen) return { ...s, base: chosen.id, playAs: profile.playAs ?? chosen.playAs, theme: chosen.theme }
     return { ...s, base: undefined, playAs: ownSubject?.characters ?? s.playAs, theme: ownSubject?.kind === 'theme' ? ownSubject.name : undefined }
-  }, [profile, preset, kind, chosen, ownSubject, name, shownAs, far, notes, data])
+  }, [profile, preset, kind, chosen, ownSubject, name, shownAs, far, notes, data, onDisk, read, reading])
   // Compared by mod (or external) id with the chosen template: what the player added and left out.
   const diff = useMemo(() => {
     if (!setup || !chosen) return null
@@ -235,7 +260,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
             <div className="form-actions share-acts">
               {!given && <a onClick={build}>+ {t('Build a new one')}</a>}
               <button onClick={onClose}>{t('Cancel')}</button>
-              <button className="primary" disabled={!setup || !name.trim() || busy || (kind === 'playset' && !chosen && !ownSubject)} onClick={() => void send()}>{busy ? t('Sending…') : t('Share')}</button>
+              <button className="primary" disabled={!setup || !name.trim() || busy || reading || (kind === 'playset' && !chosen && !ownSubject)} onClick={() => void send()}>{busy ? t('Sending…') : t('Share')}</button>
             </div>
           </div>
         )}

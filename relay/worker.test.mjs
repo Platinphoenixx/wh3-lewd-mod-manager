@@ -111,6 +111,14 @@ assert.deepEqual(issues.at(-1).labels, ['setup'])
 assert.match(issues.at(-1).body, /my_tweaks\.pack/)
 assert.match(issues.at(-1).body, new RegExp(`"setupId":"${held.id}"`))
 assert.match(issues.at(-1).body, /"base":"readman-alarielle-early"/) // the whole list for the review
+// Where they stood in the list is kept; numbers that cannot be a place are left out.
+{
+  let n = 0
+  const send = async (x) => { const j = await (await from(`4.4.5.${n++}`)('POST', '/setup', { ...list, ...x })).json(); const k = `setup:${j.id}`, e = JSON.parse(store.get(k)); store.delete(k); return e }
+  assert.deepEqual((await send({ own: ['x.pack', 'y.pack'], ownAt: [0, 2] })).ownAt, [0, 2])
+  assert.match(issues.at(-1).body, /"ownAt":\[0,2\]/)
+  for (const ownAt of [[0], [2, 1], [0, 3], [0, 'x'], [-1, 0]]) assert.equal((await send({ own: ['x.pack', 'y.pack'], ownAt })).ownAt, undefined)
+}
 assert.equal((await s('POST', '/setup', { ...list, entries: [] })).status, 400)
 
 // A small collection is for no character and builds on no template.

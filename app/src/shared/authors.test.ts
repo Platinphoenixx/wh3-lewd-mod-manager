@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import type { Preset } from '@catalog/schema'
-import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, updateNews } from './authors'
+import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, targetOf, updateNews } from './authors'
+import { buildIndex } from './match'
 
 const mod = (id: string, extra: Partial<Mod> = {}) =>
   ({ id, name: id, authors: [], kind: 'reskin', summary: 'A summary text.', tags: [], sources: {}, packs: [{ file: `${id}.pack`, from: 'download' }],
@@ -13,6 +14,22 @@ describe('mod authors', () => {
     mod('a', { authors: ['Kerberos'] }), mod('b', { authors: ['kerberos '] }), mod('c', { authors: ['Kerberos 2'] }),
     mod('d', { authors: ['Habu', 'Kerberos'] }), mod('e', { authors: ['Someone'], makers: ['kerberos'] })
   ], { authors: [{ id: 'kerberos', name: 'Kerberos', names: ['Kerberos', 'Kerberos 2'], mods: 4, color: '#8e1f3a' }] })
+
+  it('takes a name or a link for the mod an author means, also one the catalog does not know', () => {
+    const c = catalog([mod('a', { name: 'Alpha', sources: { steam: [{ id: '11111111', title: 'A' }] } as Mod['sources'] }), mod('b', { sources: { loverslab: { fileId: '77' } } as Mod['sources'] })],
+      { external: [{ id: 'ext-x', name: 'Mixer', steamId: '22222222' }] as Catalog['external'] })
+    const of = (q: string) => targetOf(c, buildIndex(c), q)
+    const steam = (id: string) => `https://steamcommunity.com/workshop/filedetails/?id=${id}`
+    expect(of('Alpha')).toEqual({ mod: 'a' })
+    expect(of(steam('11111111'))).toEqual({ mod: 'a' })
+    expect(of('Mixer')).toEqual({ external: 'ext-x' })
+    expect(of(steam('22222222'))).toEqual({ external: 'ext-x' })
+    expect(of(` ${steam('2950121489')} `)).toEqual({ steamId: '2950121489' })
+    expect(of('https://www.loverslab.com/files/file/77-b/')).toEqual({ mod: 'b' })
+    expect(of('https://www.loverslab.com/files/file/78-c/')).toBeNull()
+    expect(of('Alph')).toBeNull()
+    expect(of('')).toBeNull()
+  })
 
   it('counts spellings of a name as one and finds similar ones', () => {
     const names = catalogNames(cat)
