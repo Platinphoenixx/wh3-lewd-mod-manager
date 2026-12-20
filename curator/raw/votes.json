@@ -46,8 +46,11 @@
   "up": 3
  },
  "community-bd3a32cb0eef": {
-  "down": 0,
-  "up": 3
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
+  "up": 4
  },
  "community-c281ff5b8eb0": {
   "down": 0,
@@ -151,14 +154,14 @@
   "up": 1
  },
  "readman-alarielle-early": {
-  "down": 8,
+  "down": 9,
   "reasons": {
-   "campaign": 4,
+   "campaign": 5,
    "content": 2,
    "other": 1,
    "start": 1
   },
-  "up": 144
+  "up": 146
  },
  "readman-alarielle-late": {
   "down": 0,
