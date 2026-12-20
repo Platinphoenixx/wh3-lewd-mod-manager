@@ -7,7 +7,7 @@ import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
-  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
+  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, officialTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
@@ -18,7 +18,7 @@ import { ShareDialog } from './ShareDialog'
 import { MadeBy, worksOf } from './Creators'
 import { FeaturedSetup, ManagedBy } from './Author'
 import { Locked } from './Stats'
-import { statsOn, subjectPlayers, tierPlayers } from '@shared/stats'
+import { setupPlayers, statsOn, subjectPlayers, tierPlayers } from '@shared/stats'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { keepStagesLabel, untilLabel } from './Suggestions'
 import { lookPoint, withFlag, type CheckPoint } from '@shared/check'
@@ -99,6 +99,32 @@ function setupTier(p: Preset): Tier {
   return { id: 'full', name: p.name, preset: p, extras: [], size: p.entries.length, lines: [], proof: '', tested: false, recommended: false }
 }
 
+/** The official list of the campaign's author, over the app's sizes (mocks/of1): their picture, their words, gold. */
+function OfficialSize({ ti, on, recommended, pin, onPick, onOpen }: { ti: Tier; on: boolean; recommended: boolean; pin?: string; onPick?(): void; onOpen(): void }) {
+  const data = useData()
+  const p = ti.preset
+  const a = data.catalog.authors?.find((x) => x.id === p.managedBy?.[0])
+  const name = a?.name ?? p.source.author ?? ''
+  const unknown = p.community?.own?.length ?? 0
+  const ran = statsOn(data.settings) ? setupPlayers(data.catalog.stats, p.id) : null
+  return (
+    <div className={`size official${on ? ' on' : ''}${onPick ? '' : ' dim'}`} title={p.description} onClick={onPick}>
+      <span className="ring" style={a?.picture ? { backgroundImage: `url("${a.picture}")` } : undefined}>{a?.picture ? null : name.slice(0, 1)}</span>
+      <div className="tx">
+        <div className="k">✦ {t("Official · {name}'s own list", { name })}{recommended && <span className="rec">{t('Recommended')}</span>}</div>
+        <div className="top"><b className="fd">{ti.name}</b><span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span></div>
+        <p>{pin ?? ti.lines[0] ?? ''}</p>
+        <p className="proof">
+          <a onClick={(e) => { e.stopPropagation(); onOpen() }}>{t("What's in it")} ›</a>
+          {unknown > 0 && <span>{tn(unknown, '{n} more mod of it is not in the catalog yet', '{n} more mods of it are not in the catalog yet')}</span>}
+          {p.votes && <span>▲ {p.votes.up} · ▼ {p.votes.down}</span>}
+          {ran && <span className="ran">✓ {tn(ran.players, '{n} player: 1 h+ without a crash', '{n} players: 1 h+ without a crash')}</span>}
+        </p>
+      </div>
+    </div>
+  )
+}
+
 /**
  * A character's page: the picture with the name, the sizes and Begin in the middle (no scrolling for the main
  * choice); the campaign in a few words and the setups players shared on the right.
@@ -109,7 +135,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const data = useData()
   const pinned = pin ? data.index.mods.get(pin.mod) : undefined
   // With a mod to play with: every size includes it (added where it is not part of the list), unless it conflicts.
-  const sized = useMemo(() => tiersFor(data.catalog, data.index, subject).map((ti) => {
+  // The official list of the campaign's author stands first; recommended when they want it, else the app's own size is.
+  const sized = useMemo(() => [...officialTiers(subject), ...tiersFor(data.catalog, data.index, subject)].map((ti) => {
     if (!pin) return { ti, has: false, conflicts: [] as string[] }
     const key = `mod:${pin.mod}`
     if (resolveProfile(data.catalog, data.index, ti.preset, { extras: ti.extras, removed: [] }).entries.some((e) => e.key === key)) return { ti, has: true, conflicts: [] }
@@ -120,14 +147,17 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
     return { ti: { ...ti, extras, size: r.entries.length }, has: false, conflicts }
   }), [data.catalog, data.index, subject, pin])
   const tiers = sized.filter((x) => !x.conflicts.length).map((x) => x.ti)
+  const own = tiers.filter((ti) => ti.id !== 'official') // the app's sizes: what the page says about the campaign comes from them
+  const theirs = tiers.find((ti) => ti.id === 'official' && ti.recommended)
+  const isRecommended = (ti: Tier) => (theirs ? ti === theirs : ti.recommended)
   const shared = communityOf(subject, ranOf(data.catalog))
   const favourite = pin ? undefined : favouriteOf(shared)
   // The community favourite stands next to the sizes and is chosen like one; Begin takes it as it was shared.
   const favTier = useMemo<Tier | undefined>(() => (favourite ? { ...setupTier(favourite), id: 'community' } : undefined), [favourite])
-  const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.find((x) => x.has)?.ti : undefined) ?? tiers.find((ti) => ti.recommended) ?? tiers[0])
+  const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.find((x) => x.has)?.ti : undefined) ?? tiers.find(isRecommended) ?? own[0] ?? tiers[0])
   const [more, setMore] = useState(false)
   const [sharing, setSharing] = useState(false)
-  const main = tiers.find((ti) => ti.recommended) ?? tiers[0]
+  const main = own.find((ti) => ti.recommended) ?? own[0] ?? tiers[0]
   const guide = main && guideFor(data.catalog.campaignGuides, main.preset)
   const late = lateListOf(subject)
   const desc = main?.preset.description ?? ''
@@ -184,10 +214,14 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
         </div>
         <div className="kicker">{t('How much do you want?')}</div>
         <div className="sizes">
-          {sized.map(({ ti, has, conflicts }) => (
+          {sized.filter((x) => x.ti.id === 'official').map(({ ti, has, conflicts }) => (
+            <OfficialSize key={ti.preset.id} ti={ti} on={chosen?.preset === ti.preset} recommended={isRecommended(ti)} onPick={conflicts.length ? undefined : () => setChosen(ti)} onOpen={() => onOpenSetup(ti.preset)}
+              pin={pinned && (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name }))} />
+          ))}
+          {sized.filter((x) => x.ti.id !== 'official').map(({ ti, has, conflicts }) => (
             <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
               <div className="top"><b className="fd">{ti.name}</b><span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span></div>
-              {ti.recommended && <div className="rec">{t('Recommended')}</div>}
+              {isRecommended(ti) && <div className="rec">{t('Recommended')}</div>}
               <p>{pinned ? (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name })) : ti.lines[0] ?? ''}</p>
               <p className="proof">{ti.proof}{!ti.extras.length && ti.preset.votes ? ` · ▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ''}</p>
               {(() => {
@@ -209,8 +243,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
         </div>
         <div className="go">
           {chosen && <button className="btn primary big play" onClick={() => onContinue(chosen)}>{t('Begin: {size}', { size: chosen.name })}</button>}
-          <span className="muted">{t('Next: a few choices with pictures, then install.')}</span>
-          {main && <a onClick={() => data.openProfile({ preset: main.preset.id })}>{t('Open in the editor')}</a>}
+          <span className="muted">{chosen?.id === 'official' && chosen.preset.asIs ? t('Next: a look at the list, then install.') : t('Next: a few choices with pictures, then install.')}</span>
+          {(chosen ?? main) && <a onClick={() => data.openProfile({ preset: (chosen ?? main)!.preset.id })}>{t('Open in the editor')}</a>}
         </div>
       </div>
       <aside className="cpage-side">
@@ -336,7 +370,7 @@ function SetupPage({ subject, setup, onBack, onHome, onContinue }: { subject: Su
   }
   return (
     <div className="content play">
-      <div className="play-crumbs"><a onClick={onHome}>{t('Start')}</a> › <a onClick={onBack}>{subject.name}</a> › {t('Shared setup')}</div>
+      <div className="play-crumbs"><a onClick={onHome}>{t('Start')}</a> › <a onClick={onBack}>{subject.name}</a> › {setup.official ? t('Official list') : t('Shared setup')}</div>
       <div className="play-head"><h2>{setup.name}</h2><Votes p={setup} /></div>
       <p className="small muted"><SetupFacts p={setup} /></p>
       {setup.community?.reviewed === false && <p className="small muted">{t('Not reviewed yet. It has mods the catalog does not know.')}</p>}
@@ -452,7 +486,8 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     return m?.tags.includes('general') ? [{ key: e.key, mod: m }] : []
   }), [base, data.index])
   const steps = useMemo(() => stepsFor(subject, picks, qol.length > 0, !!subject.vanilla && tier.id === 'essentials'), [subject, picks, qol, tier])
-  const [at, setAt] = useNavState('play.step', 0)
+  // The official list is played as its author shared it: straight to the review, the choices stay one click away.
+  const [at, setAt] = useNavState('play.step', () => (tier.id === 'official' && tier.preset.asIs ? steps.length - 1 : 0))
   // What is picked per choice: one key, or several where options go together (`PickOne.multi`).
   const [chosen, setChosen] = useState<Record<string, string[]>>({})
   const [dropped, setDropped] = useState<Set<string>>(new Set())

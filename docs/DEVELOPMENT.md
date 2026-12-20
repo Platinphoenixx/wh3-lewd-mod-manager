@@ -81,7 +81,10 @@ community contributions. App UI and catalog texts are English.
     than "worked" pulls it down), shown on the cards as "⚔ Played to turn N" and "N players: 1 h+ without a crash"; one a mod author shared as theirs (ShareDialog "Share as … ✦": main sends their stored key along,
     the relay checks it and keeps only their id, `community.author`; authors_layer sets `managedBy` while the key stands,
     `byMaker`) stands first, whatever its votes – a gold box on the character's page and the first of the start page's Community Playsets (mocks/f1) – and is theirs to edit like their other playsets; `setupEdits` `author`
-    assigns one shared before; the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
+    assigns one shared before; a list of the author whose campaign the character plays is the **official** one (`Preset.official`, decided by the
+    build: their key, and a campaign or progression mod of theirs in it that plays the character): a gold card above the sizes (`officialTiers`,
+    `OfficialSize`, mocks/of1), in no community view (`isShared`), straight to the review (`asIs`), recommended instead of the app's own size when its
+    author ticks it (`Preset.recommended`, `setLook`); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
     shows what it adds to and leaves out of its template; "Use this setup" leads through the same choices.
     `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page, "Share yours" on the start page, where
     the player picks one of theirs by its picture; three fields, what it is and what it builds on under More options – a list of no character

@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.1.6
+
+**The official list of a campaign's author, on their character's page**
+
+- When the author of a campaign shares their own playset for it, it now stands above the sizes on the character's page, marked as official, and no longer among the community's. The first one: MrDustV's Pulvis Rebels Max Playlist for Pulvis Libinde. It starts as the author plays it, without choices to go through; they stay one click away.
+- Mod authors can have their official list recommended instead of the size the app recommends (Your mods → the playset → Texts & look).
+
 ## Notes for 1.1.5
 
 **Playsets keep every mod, and shared ones their whole load order**

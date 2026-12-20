@@ -635,11 +635,17 @@
    "Versions.tsx",
    "shared/setups.ts"
   ],
+  "{n} more mod of it is not in the catalog yet": [
+   "PlayView.tsx"
+  ],
   "{n} more mod that fits {name}": [
    "shared/setups.ts"
   ],
   "{n} more mod, recommended by its community": [
    "shared/setups.ts"
+  ],
+  "{n} more mods of it are not in the catalog yet": [
+   "PlayView.tsx"
   ],
   "{n} more mods that fit {name}, most used first": [
    "shared/setups.ts"
@@ -4595,6 +4601,9 @@
   "Next: a few choices with pictures, then install.": [
    "PlayView.tsx"
   ],
+  "Next: a look at the list, then install.": [
+   "PlayView.tsx"
+  ],
   "Next: Install": [
    "AddMods.tsx",
    "ProfileEditor.tsx"
@@ -5114,6 +5123,15 @@
   ],
   "Offered as an add-on": [
    "PlayWith.tsx"
+  ],
+  "Official · {name}'s own list": [
+   "PlayView.tsx"
+  ],
+  "Official list": [
+   "PlayView.tsx"
+  ],
+  "Official lists of the campaigns' authors": [
+   "ProfilesView.tsx"
   ],
   "Often played together with your mods": [
    "shared/suggest.ts"
@@ -5823,6 +5841,9 @@
   ],
   "Recommend": [
    "Scene.tsx"
+  ],
+  "Recommend it on the character's page, instead of the size the app recommends": [
+   "Author.tsx"
   ],
   "Recommend it to other players": [
    "Scene.tsx"
@@ -7222,6 +7243,9 @@
   "The launch test was done with the old list. “launch-tested” comes back after the next test.": [
    "Author.tsx"
   ],
+  "The list of the author whose campaign it is, in the order they play it.": [
+   "ProfilesView.tsx"
+  ],
   "The LoversLab download leads to another site.": [
    "ModDetail.tsx"
   ],
@@ -7242,6 +7266,9 @@
   ],
   "The new reason, shown to players": [
    "ReviewView.tsx"
+  ],
+  "the official list": [
+   "PlayWith.tsx"
   ],
   "The other tabs still work. Please report it: the text below goes with the report.": [
    "PageGuard.tsx"
@@ -7993,6 +8020,9 @@
   ],
   "What you write is public on the catalog's GitHub. A maintainer decides; from 3 flags on, players see the rule as disputed.": [
    "FlagDialog.tsx"
+  ],
+  "What's in it": [
+   "PlayView.tsx"
   ],
   "What's new": [
    "Changelog.tsx"

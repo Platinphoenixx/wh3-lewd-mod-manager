@@ -68,9 +68,9 @@ function PresetDetail({ preset }: { preset: Preset }) {
         {covers.map((m) => <ModCover key={m.id} mods={[m]} onClick={() => data.openMod(m.id)} />)}
       </div>
       <h2>{preset.name}</h2>
-      <p className="small muted">{preset.kind === 'collection' ? t('A few mods that belong together, shared by a player. Add them to a playset, or start one with them.') : originNote(preset.origin ?? 'tested')}</p>
+      <p className="small muted">{preset.kind === 'collection' ? t('A few mods that belong together, shared by a player. Add them to a playset, or start one with them.') : originNote(groupOf(preset))}</p>
       <div className="badges">
-        <span className={`badge origin-${preset.origin}`}>{preset.kind === 'collection' ? t('Small collection') : originTitle(preset.origin ?? 'tested')}</span>
+        <span className={`badge origin-${preset.origin}`}>{preset.kind === 'collection' ? t('Small collection') : originTitle(groupOf(preset))}</span>
         {preset.kind !== 'collection' && <span className={`badge phase-${preset.phase}`}>{preset.phase === 'any' ? t('whole campaign') : preset.phase === 'early' ? t('early game') : t('late game')}</span>}
         <span className="badge">{tn(preset.entries.length, '{n} mod', '{n} mods')}</span>
         {guide?.campaigns?.map((c) => <span key={c} className="badge">{c}</span>)}
@@ -124,7 +124,12 @@ function PresetDetail({ preset }: { preset: Preset }) {
   )
 }
 
-const originTitle = (o: Preset['origin']): string => ({
+/** The official list of a campaign's author is no list of the players'. */
+type Group = Preset['origin'] | 'official'
+const groupOf = (p: Preset): Group => (p.official ? 'official' : p.origin ?? 'tested')
+
+const originTitle = (o: Group): string => ({
+  official: t("Official lists of the campaigns' authors"),
   tested: t('Tested by the community'),
   guide: t('Community guides'),
   derived: t('From mod pages'),
@@ -132,7 +137,8 @@ const originTitle = (o: Preset['origin']): string => ({
   vanilla: t("Lords in the game's own campaign")
 })[o]
 
-const originNote = (o: Preset['origin']): string => ({
+const originNote = (o: Group): string => ({
+  official: t('The list of the author whose campaign it is, in the order they play it.'),
   tested: t('A full list someone played with. The load order is tested.'),
   guide: t("A community guide's list. The order follows the guide and is not tested as a whole."),
   derived: t('Built from the mod page: the mod and everything it requires.'),
@@ -304,8 +310,8 @@ export function ProfilesView() {
             return item(pr.id, selected?.kind === 'profile' && selected.id === pr.id, base ? presetCover(data, base, pr) : [], pr.name,
               [count === null ? tn(pr.extras.length, '{n} extra', '{n} extras') : count ? tn(count, '{n} mod', '{n} mods') : t('empty'), when].filter(Boolean).join(' · '), () => setSelected({ kind: 'profile', id: pr.id }), { id: pr.id })
           })}
-          {(['tested', 'guide', 'derived', 'community', 'vanilla'] as const).map((origin) => {
-            const list = data.catalog.presets.filter((x) => (x.origin ?? 'tested') === origin)
+          {(['official', 'tested', 'guide', 'derived', 'community', 'vanilla'] as const).map((origin) => {
+            const list = data.catalog.presets.filter((x) => groupOf(x) === origin)
             if (!list.length) return null
             // The small collections stand above the long list of the game's own lords.
             return (

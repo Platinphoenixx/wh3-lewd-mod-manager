@@ -9,7 +9,7 @@ import { templateOf, type Profile } from '@shared/profile'
 import { authorSub, characterSub, factionSub, featuredKicker, matches, subCounts, subKey, subName, suggestedSubs, THEMES, type FeedContext, type FeedItem, type Subscription, type Why } from '@shared/feed'
 import { FACTIONS } from '@shared/suggest'
 import { catalogNames, normName } from '@shared/authors'
-import { byMaker, ranOf, sharedBy, subjectsOf, topPlaysets, type Subject } from '@shared/setups'
+import { byMaker, isShared, ranOf, sharedBy, subjectsOf, topPlaysets, type Subject } from '@shared/setups'
 import { statsOn } from '@shared/stats'
 import { useData } from './data'
 import { CreatorLink } from './Author'
@@ -287,7 +287,7 @@ export function FeaturedBanner({ mods }: { mods: Mod[] }) {
 export function CommunityPlaysets({ subjects, onShare }: { subjects: Subject[]; onShare(): void }) {
   const data = useData()
   const top = useMemo(() => topPlaysets(subjects, 3, ranOf(data.catalog)), [subjects, data.catalog])
-  const all = data.catalog.presets.filter((p) => p.origin === 'community').length
+  const all = data.catalog.presets.filter(isShared).length
   const line = (p: Preset) => [p.votes ? `▲ ${p.votes.up}` : '', p.uses && statsOn(data.settings) ? tn(p.uses, '{n} player', '{n} players') : ''].filter(Boolean).join(' · ') || t('new')
   // "Alarielle – Everything" under "Alarielle": only what the heading does not say.
   const rest = (s: Subject, p: Preset) => (p.name.startsWith(`${s.name} – `) ? p.name.slice(s.name.length + 3) : p.name === s.name ? tn(p.entries.length, '{n} mod', '{n} mods') : p.name)

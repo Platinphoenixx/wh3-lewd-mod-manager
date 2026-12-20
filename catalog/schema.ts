@@ -231,6 +231,12 @@ export interface Preset {
   pitch?: string;
   /** Its author asks to play the list as it is before adding to it: no choice in Play is selected at first. */
   asIs?: boolean;
+  /**
+   * The list of the author whose campaign the character plays, shared with their key: one of the sizes Play offers, marked
+   * as theirs, no community list (the build decides it). `recommended`: they want it recommended instead of the app's own size.
+   */
+  official?: true;
+  recommended?: boolean;
   /** The picture its makers chose for it (an https address); a character's tile and page show it first. */
   picture?: string;
   highlights?: string[];

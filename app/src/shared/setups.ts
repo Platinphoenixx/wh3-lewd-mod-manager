@@ -150,7 +150,7 @@ const rank = (m: Mod) => { const i = STORY.indexOf(m.kind); return i < 0 ? STORY
 /** Subjects with tested lists first, then guides, then lists built from a mod page. */
 const score = (s: Subject) => s.presets.reduce((n, p) => n + (p.origin === 'tested' ? 100 : p.origin === 'guide' ? 10 : 1), 0)
 
-export type TierId = 'essentials' | 'full' | 'extended' | 'everything' | 'community'
+export type TierId = 'essentials' | 'full' | 'extended' | 'everything' | 'community' | 'official'
 
 export interface Tier {
   id: TierId
@@ -429,8 +429,18 @@ export function favouriteOf(shared: Preset[]): Preset | undefined {
     .sort((a, b) => b.votes!.up - a.votes!.up || voteScore(b.votes) - voteScore(a.votes))[0]
 }
 
+/** A list players share: not the official one of a campaign's author, which is a size of its character's page. */
+export const isShared = (p: Preset): boolean => p.origin === 'community' && !p.official
+
 /** A setup a mod author shared from their app with their key (the build makes it theirs while the key stands). */
-export const byMaker = (p: Preset): boolean => p.origin === 'community' && !!p.managedBy?.length
+export const byMaker = (p: Preset): boolean => isShared(p) && !!p.managedBy?.length
+
+/** The official lists of a character's campaign as sizes: each as its author shared it, the biggest first. */
+export function officialTiers(subject: Subject): Tier[] {
+  return subject.presets.filter((p) => p.official).sort((a, b) => b.entries.length - a.entries.length)
+    .map((p) => ({ id: 'official', name: p.name, preset: p, extras: [], size: baseKeys(p).length, lines: p.pitch ? [p.pitch] : p.description ? [p.description] : p.highlights?.slice(0, 1) ?? [],
+      proof: '', tested: false, recommended: !!p.recommended }))
+}
 
 /**
  * How far the sharer played, in turns, from their own words: "turn 100 corruption stage 3", "160 turns", "Runde 80";
@@ -469,7 +479,7 @@ export const ranOf = (catalog: Catalog) => (p: Preset): number => Object.values(
 
 /** The setups players shared for a subject: the ones mod authors shared first, then what speaks most for them. */
 export function communityOf(subject: Subject, ran?: (p: Preset) => number): Preset[] {
-  return rankPlaysets(subject.presets.filter((p) => p.origin === 'community'), ran)
+  return rankPlaysets(subject.presets.filter(isShared), ran)
 }
 
 /** For the start page: the shared playsets that stand first, of each character or theme only its best. */

@@ -327,6 +327,7 @@ export function checkPlaysetOp(op, full, ownIds) {
       out.picture = l.picture
     }
     if (l.asIs !== undefined) out.asIs = l.asIs === true
+    if (l.recommended !== undefined) out.recommended = l.recommended === true // the size the character's page recommends (official lists)
     if (!Object.keys(out).length) throw new AuthorError('Nothing to change.')
     return { setLook: out }
   }

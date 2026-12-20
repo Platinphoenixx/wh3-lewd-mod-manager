@@ -2155,6 +2155,17 @@ def main():
             if pg.get("name") in aliases:
                 pg["name"] = aliases[pg["name"]]
     author_list = authors_layer.mark_makers(mods, presets + collections, author_data)
+    # A list shared with the key of the author who made the character's campaign is the official one: Play offers it as a size of
+    # its own, as it is (they can change that), and it is no community list.
+    for p in presets:
+        if p.get("origin") != "community" or not p.get("managedBy"):
+            continue
+        for mid in {(e.get("target") or {}).get("mod") for e in p["entries"]} & set(mods):
+            m = mods[mid]
+            if m.get("kind") in ("campaign", "progression") and set(m.get("makers") or []) & set(p["managedBy"]) \
+                    and {x["character"].lower() for x in m.get("playAs") or []} & {c.lower() for c in p.get("playAs") or []}:
+                p["official"] = p["asIs"] = True
+                break
     author_report = []
     # Mods a shared list had from the start and the catalog learned later: the day each came in (raw/first_seen.json; today for
     # a new one). From then on they are in the list, and whoever plays it already is asked first, as for a change by its makers.

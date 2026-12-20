@@ -4,7 +4,7 @@
  * card), what other players say about it, and the order.
  */
 import type { Catalog, Mod, Preset } from '@catalog/schema'
-import { byMaker, rankPlaysets, ranOf, setupDiff, turnsPlayed, type Subject } from './setups'
+import { byMaker, isShared, rankPlaysets, ranOf, setupDiff, turnsPlayed, type Subject } from './setups'
 import { say, sayN } from './text'
 
 export interface PlaysetCard {
@@ -49,7 +49,7 @@ const failed = (p: Preset): boolean => !!p.votes && p.votes.down > p.votes.up
 export function playsetShowcase(catalog: Catalog, subjects: Subject[]): { makers: PlaysetCard[]; groups: PlaysetGroup[] } {
   const mods = new Map(catalog.mods.map((m) => [m.id, m]))
   const presets = new Map(catalog.presets.map((p) => [p.id, p]))
-  const ranked = rankPlaysets(catalog.presets.filter((p) => p.origin === 'community'), ranOf(catalog))
+  const ranked = rankPlaysets(catalog.presets.filter(isShared), ranOf(catalog))
   const placed = ranked.map((preset) => {
     const subject = subjects.find((s) => s.presets.some((x) => x.id === preset.id))
     return { preset, subject, group: subject?.name ?? preset.theme ?? preset.playAs?.[0] ?? say('Other') }

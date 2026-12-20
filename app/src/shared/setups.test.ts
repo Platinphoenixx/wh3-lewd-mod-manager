@@ -4,7 +4,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { setTranslator } from './text'
 import {
-  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
+  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, officialTiers, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -357,6 +357,16 @@ describe('ranking shared playsets', () => {
       subject('B', [p('b1'), both]), subject('C', [both]), subject('D', [p('only', { origin: 'tested' })]), subject('E', [p('made', { managedBy: ['x'] })])]
     expect(topPlaysets(subjects, 3).map((x) => [x.subject.key, x.preset.id])).toEqual([['E', 'made'], ['A', 'a1'], ['B', 'both']])
     expect(topPlaysets(subjects, 1)).toHaveLength(1)
+  })
+  it("offers the official list of a campaign's author as a size, not among the community's", () => {
+    const entries = ['x', 'y'].map((m) => ({ pack: `${m}.pack`, target: { mod: m } })) as Preset['entries']
+    const official = p('official', { official: true, managedBy: ['x'], votes: { up: 30, down: 0 }, entries, description: 'All of it.' })
+    const s = { key: 'P', name: 'P', presets: [p('template', { origin: 'tested' }), p('shared'), official] } as unknown as Subject
+    expect(officialTiers(s)).toMatchObject([{ id: 'official', name: 'official', size: 2, extras: [], lines: ['All of it.'], recommended: false }])
+    expect(officialTiers({ ...s, presets: [{ ...official, pitch: 'One line', recommended: true }] })).toMatchObject([{ lines: ['One line'], recommended: true }])
+    expect(communityOf(s).map((x) => x.id)).toEqual(['shared'])
+    expect(topPlaysets([s], 3).map((x) => x.preset.id)).toEqual(['shared'])
+    expect(byMaker(official)).toBe(false)
   })
   it('takes the turn out of what the sharer wrote', () => {
     expect(farFromNotes('Played to turn 100, all stages work')).toBe('turn 100')

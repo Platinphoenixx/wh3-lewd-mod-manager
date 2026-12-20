@@ -20,7 +20,8 @@ const presets = [
   list('two', ['core', 'common', 'camp', 'b'], { community: { base: 'one' } }),
   list('broken', ['core', 'common'], { votes: { up: 0, down: 1 }, uses: 30 }),
   list('solo', ['c'], { playAs: ['Val'], community: {}, votes: { up: 9, down: 0 } }),
-  list('makers', ['core', 'c'], { managedBy: ['x'] })
+  list('makers', ['core', 'c'], { managedBy: ['x'] }),
+  list('official', ['core', 'b'], { managedBy: ['x'], official: true })
 ]
 const catalog = { mods, presets } as unknown as Catalog
 const subjects = [{ key: 'ala', name: 'Ala', presets: presets.filter((p) => p.playAs?.[0] === 'Ala') }] as unknown as Subject[]

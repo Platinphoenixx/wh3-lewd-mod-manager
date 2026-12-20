@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Settings, StatsLogEntry } from '@shared/api'
 import { brokenDownloads, modPlayers, statsOn } from '@shared/stats'
-import { subjectsOf, voteScore } from '@shared/setups'
+import { isShared, subjectsOf, voteScore } from '@shared/setups'
 import { templateOf } from '@shared/profile'
 import { catalogNames } from '@shared/authors'
 import { showable } from '@shared/feed'
@@ -275,7 +275,7 @@ export function CatalogNumbers() {
       authors: catalogNames(data.catalog).length,
       exalted: data.catalog.authors?.length ?? 0,
       playsets: data.catalog.presets.length,
-      shared: data.catalog.presets.filter((p) => p.origin === 'community').length,
+      shared: data.catalog.presets.filter(isShared).length,
       sources: count((m) => Object.keys(m.sources ?? {}).filter((k) => SOURCE_LABEL[k])),
       kinds: count((m) => (KIND_LABEL[m.kind] ? [m.kind] : []))
     }
@@ -316,7 +316,7 @@ export function CommunityNumbers() {
     const voted = data.catalog.presets.filter((p) => p.votes && p.votes.up + p.votes.down > 0)
     const mods = data.catalog.mods.filter(showable)
     return {
-      shared: data.catalog.presets.filter((p) => p.origin === 'community').length,
+      shared: data.catalog.presets.filter(isShared).length,
       up: voted.reduce((a, p) => a + p.votes!.up, 0),
       down: voted.reduce((a, p) => a + p.votes!.down, 0),
       lists: voted.length,

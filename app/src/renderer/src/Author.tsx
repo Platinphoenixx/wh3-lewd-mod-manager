@@ -6,6 +6,7 @@ import wh3lmmIcon from './assets/wh3lmm-icon.png'
 import stellarisIcon from './assets/stellaris-icon.png'
 import makerLogo from './assets/maker-logo.png' // the app's maker (the catalog repository's owner): their own logo
 import { authorByName, catalogNames, formOf, keepMine, modsOfAuthor, opsFromForm, presetForProfile, relatedNames, similarNames, takeOver, targetOf, type ModForm } from '@shared/authors'
+import { isShared } from '@shared/setups'
 import { templateOf, type Profile } from '@shared/profile'
 import { GAME_SETTINGS, levelLabel } from '@shared/gamesettings'
 import { useData } from './data'
@@ -564,7 +565,7 @@ export function AuthorView() {
           {others.length > 0 && (
             <section className="author-box">
               <h3>{t('Other playsets with your mods')}</h3>
-              <p className="small muted">{t('{guides} guides and templates, {shared} shared by players. You can change only your own mods in them: their files, take them out or add a note.', { guides: others.filter((p) => p.origin !== 'community').length, shared: others.filter((p) => p.origin === 'community').length })}</p>
+              <p className="small muted">{t('{guides} guides and templates, {shared} shared by players. You can change only your own mods in them: their files, take them out or add a note.', { guides: others.filter((p) => !isShared(p)).length, shared: others.filter(isShared).length })}</p>
               <div className="row"><button onClick={() => setOthersOpen(true)}>{t('Open')}</button></div>
             </section>
           )}
@@ -1149,7 +1150,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
   const [tips, setTips] = useState((preset.tips ?? []).map((x) => ({ target: x.target, text: x.text })))
   const [text, setText] = useState(preset.description ?? '')
   // How it presents itself: name, the line on its size card, its points, its picture.
-  const lookOf = (p: Preset) => ({ name: p.name, pitch: p.pitch ?? '', highlights: p.highlights ?? [], picture: p.picture ?? '', asIs: !!p.asIs })
+  const lookOf = (p: Preset) => ({ name: p.name, pitch: p.pitch ?? '', highlights: p.highlights ?? [], picture: p.picture ?? '', asIs: !!p.asIs, recommended: !!p.recommended })
   const [look, setLook] = useState(() => lookOf(preset))
   const [add, setAdd] = useState('')
   const [rec, setRec] = useState({ kind: 'recommends' as 'recommends' | 'avoid', mod: '', note: '' })
@@ -1267,6 +1268,7 @@ function PlaysetEditor({ preset, onClose }: { preset: Preset; onClose(): void })
                 <input value={look.picture} placeholder={t('Pick one above or give an address, https://…')} onChange={(ev) => setLook({ ...look, picture: ev.target.value })} />
               </div>
               <label className="check"><input type="checkbox" checked={look.asIs} onChange={(ev) => setLook({ ...look, asIs: ev.target.checked })} /> {t('Play it as it is first: nothing is selected in the choices')}</label>
+              {preset.official && <label className="check"><input type="checkbox" checked={look.recommended} onChange={(ev) => setLook({ ...look, recommended: ev.target.checked })} /> {t("Recommend it on the character's page, instead of the size the app recommends")}</label>}
             </>
           )}
           <datalist id="author-mod-names">{[...data.catalog.mods, ...data.catalog.external].map((m) => <option key={m.id} value={m.name} />)}</datalist>
@@ -1317,7 +1319,7 @@ function OwnEntries({ presets, mine, onClose }: { presets: Preset[]; mine: Set<s
             const ids = [...new Set(own.map((e) => (e.target as { mod: string }).mod))]
             return (
               <div key={p.id} className="own-playset">
-                <div><b>{p.name}</b> <span className="small muted">{p.origin === 'community' ? t('shared by a player') : p.source.author ? t('by {author}', { author: p.source.author }) : p.origin} · {tn(p.entries.length, '{n} entry', '{n} entries')}, {t('{n} yours', { n: own.length })}</span></div>
+                <div><b>{p.name}</b> <span className="small muted">{isShared(p) ? t('shared by a player') : p.source.author ? t('by {author}', { author: p.source.author }) : p.origin} · {tn(p.entries.length, '{n} entry', '{n} entries')}, {t('{n} yours', { n: own.length })}</span></div>
                 {ids.map((id) => {
                   const m = data.index.mods.get(id)
                   if (!m) return null

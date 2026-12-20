@@ -193,7 +193,7 @@ def apply_playset_op(p: dict, op: dict, mods: dict, author: str, src: dict, repo
             report.append(f"author edit #{issue}: {author} does not manage {p['id']}")
             return False
         for k, v in op["setLook"].items():
-            if k not in ("name", "pitch", "highlights", "picture", "asIs") or (k == "name" and not v):
+            if k not in ("name", "pitch", "highlights", "picture", "asIs", "recommended") or (k == "name" and not v):
                 continue
             if v:
                 p[k] = v

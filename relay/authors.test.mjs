@@ -153,10 +153,10 @@ assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ own
 r = await call('/author/playset', { key, preset: 'theirs', ops: [{ own: { mod: 'll-1', packs: ['a2.pack'] } }, { note: { mod: 'll-1', text: 'Default MCT options.' } }] })
 assert.equal(r.ok, true)
 // How a playset presents itself, in one they manage only.
-r = await call('/author/playset', { key, preset: 'mine', ops: [{ setLook: { name: 'Pulvis ', pitch: 'Four stories at once', highlights: ['One', ' ', 'Two'], picture: 'https://img.test/p.jpg', asIs: true, evil: 1 } }] })
+r = await call('/author/playset', { key, preset: 'mine', ops: [{ setLook: { name: 'Pulvis ', pitch: 'Four stories at once', highlights: ['One', ' ', 'Two'], picture: 'https://img.test/p.jpg', asIs: true, recommended: true, evil: 1 } }] })
 assert.equal(r.ok, true)
 ps = JSON.parse(/```json\s*(\{[\s\S]*?\})\s*```/.exec(gh.issues.at(-1).body)[1])
-assert.deepEqual(ps.ops, [{ setLook: { name: 'Pulvis', pitch: 'Four stories at once', highlights: ['One', 'Two'], picture: 'https://img.test/p.jpg', asIs: true } }])
+assert.deepEqual(ps.ops, [{ setLook: { name: 'Pulvis', pitch: 'Four stories at once', highlights: ['One', 'Two'], picture: 'https://img.test/p.jpg', asIs: true, recommended: true } }])
 for (const l of [{ name: '' }, { picture: 'http://x.test/a.png' }, { highlights: Array(6).fill('x') }, {}]) assert.equal((await call('/author/playset', { key, preset: 'mine', ops: [{ setLook: l }] })).status, 400)
 assert.equal((await call('/author/playset', { key, preset: 'theirs', ops: [{ setLook: { name: 'Mine now' } }] })).status, 400)
 // A mod's pictures; its title and text on the start page only while the page leads with it.

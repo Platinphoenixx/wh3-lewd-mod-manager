@@ -9,7 +9,7 @@ import { CatalogNumbers, CommunityNumbers, HistoryNumbers, StatsNumbers } from '
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
 import { favourites, featured, forYou, fromSubscriptions, newMods, subKey, subName, updatedMods, type Why } from '@shared/feed'
-import { byMaker, rankPlaysets, ranOf, sharedBy } from '@shared/setups'
+import { byMaker, isShared, rankPlaysets, ranOf, sharedBy } from '@shared/setups'
 import { CardRow, FeaturedMagazine, FeedCard, SubscriptionsDialog, useFeedContext, useNotForMe, useSubscriptions } from './Scene'
 import { PlayerPlaysets } from './PlayerPlaysets'
 import { Pic } from './Start'
@@ -49,7 +49,7 @@ export function CommunityView() {
     favourites: favourites(data.catalog, ctx.statsOn),
     forYou: forYou(data.catalog, ctx),
     fromSubs: fromSubscriptions(data.catalog, subs, day),
-    playsets: data.catalog.presets.filter((p) => p.origin === 'community').length,
+    playsets: data.catalog.presets.filter(isShared).length,
     collections: rankPlaysets(data.catalog.collections ?? [], ranOf(data.catalog))
   }), [data.catalog, day, ctx, subs])
   const featuredIds = new Set(lists.featured.map((m) => m.id))
