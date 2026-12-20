@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T13:37:49+00:00",
+  "generatedAt": "2026-12-20T13:42:39+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-20T13:33:41+00:00",
+      "fetchedAt": "2026-12-07T17:45:55+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -16084,9 +16084,24 @@
       "authors": [
         "Alex Zhao"
       ],
-      "tags": [],
+      "tags": [
+        "general",
+        "campaign"
+      ],
       "packs": [],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2793731221"
+          },
+          "note": "Its page: do not use both versions at the same time.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2796990765"
+          }
+        }
+      ],
       "sources": {
         "steam": [
           {
@@ -16105,11 +16120,11 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/87"
         ]
       },
-      "kind": "units",
-      "summary": "Suggested by the community.",
+      "kind": "utility",
+      "summary": "A faster version of Climate Adaptation: a faction slowly gets used to a region's unsuitable climate until the penalty is gone.",
       "playAs": [],
       "installNotes": [],
-      "description": "*Suggested by a player; not reviewed yet.*",
+      "description": "A faction gradually adapts to a region's unsuitable climate: the penalty shrinks every turn until it is gone, faster than in Climate Adaptation. When another faction takes or destroys the region, it starts over. Use only one of the two versions; mods that add new climate effects do not work with it.\n\nA normal (non-adult) mod; it was suggested by a player.",
       "authorPages": [
         {
           "site": "steam",
@@ -17467,7 +17482,11 @@
       "authors": [
         "Acephelos"
       ],
-      "tags": [],
+      "tags": [
+        "general",
+        "campaign",
+        "diplomacy"
+      ],
       "packs": [
         {
           "file": "ace_confederation_includes_treasury.pack",
@@ -17494,13 +17513,13 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/26"
         ]
       },
-      "kind": "units",
-      "summary": "Suggested by the community.",
+      "kind": "utility",
+      "summary": "When you confederate a faction, you also get its treasury and its items; both can be switched off.",
       "playAs": [],
       "installNotes": [
         "Pack: aceconfederationincludestreasury.pack\nIn my load order it loads below Endo Female Ungors and loads above 占领不降本."
       ],
-      "description": "*Suggested by a player; not reviewed yet.*",
+      "description": "Confederating a faction also brings its treasury and its ancillaries (items). Both are on by default.\n\nA normal (non-adult) mod; it was suggested by a player.",
       "authorPages": [
         {
           "site": "steam",
@@ -31901,7 +31920,11 @@
       "authors": [
         "bushez"
       ],
-      "tags": [],
+      "tags": [
+        "general",
+        "campaign",
+        "map"
+      ],
       "packs": [],
       "relations": [],
       "sources": {
@@ -31923,10 +31946,10 @@
         ]
       },
       "kind": "campaign",
-      "summary": "Suggested by the community.",
+      "summary": "Puts the four Realms of Chaos on the Immortal Empires map as land to conquer, with provinces, settlements and factions of their own (beta).",
       "playAs": [],
       "installNotes": [],
-      "description": "*Suggested by a player; not reviewed yet.*",
+      "description": "Beyond the northern edge of the Chaos Wastes lie the Blood God's Domain, the Garden of Nurgle, the Realm of Tzeentch and the Palace of Slaanesh, as real land on the Immortal Empires map with their own provinces, settlements and factions. The mod is a beta.\n\nA normal (non-adult) campaign mod; it was suggested by a player.",
       "support": [
         {
           "platform": "PayPal",
@@ -39998,7 +40021,10 @@
       "authors": [
         "The Samiii"
       ],
-      "tags": [],
+      "tags": [
+        "general",
+        "campaign"
+      ],
       "packs": [
         {
           "file": "many_more_ancillary30.pack",
@@ -40025,13 +40051,13 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/23"
         ]
       },
-      "kind": "units",
-      "summary": "Suggested by the community.",
+      "kind": "utility",
+      "summary": "Lords and heroes get 30 slots for ancillaries; its author says it may affect the AI too.",
       "playAs": [],
       "installNotes": [
         "Pack: manymoreancillary30.pack\nIn my load order it loads below Lazy's Corrupted Reskins Morathi and loads above Endo Female Hellstriders."
       ],
-      "description": "*Suggested by a player; not reviewed yet.*",
+      "description": "Gives lords and heroes 30 slots for ancillaries. Its author notes that it may also affect the AI; there are versions with 10, 15 and 20 slots on the Workshop.\n\nA normal (non-adult) mod; it was suggested by a player.",
       "authorPages": [
         {
           "site": "steam",
@@ -64983,7 +65009,10 @@
       "authors": [
         "Vaxar Kun"
       ],
-      "tags": [],
+      "tags": [
+        "general",
+        "utility"
+      ],
       "packs": [
         {
           "file": "!ab_mixu_mods_variant_selector_submod.pack",
@@ -64991,7 +65020,19 @@
           "steamId": "2985769307"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "steam-2888171970"
+          },
+          "note": "Its page: the only requirement is the Variant Selector itself.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2985769307"
+          }
+        }
+      ],
       "sources": {
         "steam": [
           {
@@ -65010,13 +65051,13 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/24"
         ]
       },
-      "kind": "units",
-      "summary": "Suggested by the community.",
+      "kind": "utility",
+      "summary": "Lets the Variant Selector change the looks of characters from Mixu's mods (Legendary Lords, Gnoblar Hordes, Shadowdancer, Mousillon).",
       "playAs": [],
       "installNotes": [
         "Pack: !abmixumodsvariantselectorsubmod.pack\nIn my load order it loads below Remove characters traits limit and loads above UI Slider."
       ],
-      "description": "*Suggested by a player; not reviewed yet.*",
+      "description": "Variant Selector support for Mixu's Legendary Lords, Gnoblar Hordes, Shadowdancer and Mousillon. Only the Variant Selector itself is needed, not all of those mods.\n\nA normal (non-adult) mod; it was suggested by a player.",
       "authorPages": [
         {
           "site": "steam",

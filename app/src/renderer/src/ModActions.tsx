@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
-import { installSourceFor } from '@shared/install'
+import { installSourceFor, isResource } from '@shared/install'
 import { collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
 import { presetForProfile } from '@shared/authors'
 import { steamWords } from '@shared/workshop'
@@ -64,6 +64,16 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
       return
     }
     setDialog(entries)
+  }
+
+  const page = mod.sources.loverslab?.url ?? mod.sources.nexus?.url
+  if (isResource(mod)) {
+    return (
+      <div className="mod-actions" onClick={(e) => e.stopPropagation()}>
+        {page && <button onClick={() => void window.api.openExternal(page)}>{t('Open its page')}</button>}
+        <span className="small muted">{t('Files for modders: nothing the game loads.')}</span>
+      </div>
+    )
   }
 
   return (

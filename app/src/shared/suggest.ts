@@ -2,6 +2,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
 import { baseKeys, conflictsIn, type Candidate, type Profile } from './profile'
 import { goneNeeds, unobtainable } from './gone'
+import { isResource } from './install'
 import { say } from './text'
 
 /**
@@ -180,7 +181,7 @@ export function suggestForProfile(
     const exempt = !!stage?.exempt?.includes(m.id)
     if (stage?.fromStart && !exempt) continue
     if (['abandoned', 'superseded'].includes(m.status ?? '')) continue
-    if (m.tags.includes('modder-resource')) continue // source files for modders (Blender models), nothing the game loads
+    if (isResource(m)) continue // source files for modders (Blender models), nothing the game loads
     // A mod that changes game data and was not updated since the last big game update often stops the game; it is only
     // offered once a launch test after that update confirmed it (the catalog's Mod.confirmed).
     if (heldBack(m)) continue

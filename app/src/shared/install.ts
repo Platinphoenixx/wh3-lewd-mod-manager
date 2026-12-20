@@ -290,5 +290,18 @@ export function pickDownloads(rows: DownloadRow[], archives?: string[]): Downloa
   return picked
 }
 
+/**
+ * Whether an archive without a pack means the catalog's source is broken: it is the one the catalog names for the mod, or the mod's
+ * downloads are named nowhere. A page can offer other files too (samples, pictures, Blender sources) that never held one.
+ */
+export function shouldHoldPack(file: string, packs: { from?: string; archive?: string }[]): boolean {
+  const downloads = packs.filter((p) => p.from !== 'steam')
+  const named = downloads.flatMap((p) => (p.archive ? [stem(p.archive)] : []))
+  return named.length ? named.includes(stem(rowFile(file))) : downloads.length > 0
+}
+
+/** Source files for modders (Blender models): nothing the game loads, so nothing to install. */
+export const isResource = (mod: { tags: string[] } | undefined): boolean => !!mod?.tags.includes('modder-resource')
+
 /** Whether a file the catalog names is not on the page at all: then the catalog's source is out of date. */
 export const missingOnPage = (rows: DownloadRow[], archives?: string[]): boolean => !!archives?.some((a) => !rowsOf(rows, a).length)

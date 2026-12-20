@@ -7,7 +7,7 @@ import { app, BrowserWindow, session, shell, type DownloadItem } from 'electron'
 import { createExtractorFromFile } from 'node-unrar-js'
 import { readJson, writeJson } from './store'
 import { sevenZip } from './sevenzip'
-import { catalogPackName, missingOnPage, pickDownloads, type DownloadRow, type FileHint, hintsLeft } from '@shared/install'
+import { catalogPackName, missingOnPage, pickDownloads, type DownloadRow, type FileHint, hintsLeft, shouldHoldPack } from '@shared/install'
 import type { PackRef } from '@catalog/schema'
 import type { LoversLabJob, LoversLabProgress } from '@shared/api'
 import { progressText } from '@shared/progress'
@@ -85,8 +85,10 @@ export async function installFile(file: string, dataPath: string, modId?: string
       await extract(file, temp)
       packs = await listPacks(temp)
       if (!packs.length) {
-        void noteDownload(modId, 'other', 'pack-missing')
-        return { ok: false, message: `${basename(file)} contains no .pack file.`, packs: [] }
+        const own = await packsOfMod(modId).catch(() => [])
+        if (shouldHoldPack(basename(file), own)) void noteDownload(modId, 'other', 'pack-missing')
+        const right = [...new Set(own.flatMap((p) => (p.from !== 'steam' ? [p.archive ?? p.file] : [])))].slice(0, 4)
+        return { ok: false, message: `${basename(file)} contains no .pack file.${right.length ? ` The mod's own files: ${right.join(', ')}.` : ''}`, packs: [] }
       }
     }
     const records = await readJson<InstalledRecord[]>('installed.json', [])

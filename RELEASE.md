@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.2
+
+**Small fixes**
+
+Bugfixes:
+- A mod's page no longer calls a download broken because players took another file of the page (samples, for example). The message then names the mod's own files.
+- Blender files for modders have a link to their page instead of a download button.
+
 ## Notes for 1.2.1
 
 **Small fixes**

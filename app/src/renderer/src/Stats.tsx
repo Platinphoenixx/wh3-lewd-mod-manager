@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Settings, StatsLogEntry } from '@shared/api'
 import { brokenDownloads, modPlayers, statsOn } from '@shared/stats'
+import { isResource } from '@shared/install'
 import { isShared, subjectsOf, voteScore } from '@shared/setups'
 import { templateOf } from '@shared/profile'
 import { catalogNames } from '@shared/authors'
@@ -122,7 +123,7 @@ export function ModStats({ mod }: { mod: string }) {
   const stats = data.catalog.stats
   if (!stats) return null
   const played = modPlayers(stats, mod)
-  const broken = brokenDownloads(stats, mod)
+  const broken = isResource(data.index.mods.get(mod)) ? [] : brokenDownloads(stats, mod)
   if (!played && !broken.length) return null
   if (!statsOn(data.settings)) return <div className="played-off"><Locked /></div>
   const more = played && Object.entries(stats.played.mods[mod] ?? {}).filter(([g]) => g !== played.game && g !== '?')
@@ -168,6 +169,7 @@ export function StatsNumbers() {
     )
   }
   if (!s) return <div className="stats-numbers"><h2>{t('The app in numbers')}</h2><p className="muted">{t('No numbers yet – they come with the daily catalog update.')}</p></div>
+  const broken = s.broken.filter((b) => !isResource(data.index.mods.get(b.mod)))
   const bars = (title: string, rec: Record<string, number>, label: (k: string) => string = (k) => k) => {
     const total = Object.values(rec).reduce((a, b) => a + b, 0) || 1
     return (
@@ -228,11 +230,11 @@ export function StatsNumbers() {
       {data.maintainer && <details className="maint-fold">
         <summary>
           <span className="forme">{t('Only for maintainers')}</span>
-          <span className="small muted">{tn(s.broken.length, '{n} broken download', '{n} broken downloads')} · {tn(s.gaps.length, '{n} Workshop mod the catalog does not know', '{n} Workshop mods the catalog does not know')}</span>
+          <span className="small muted">{tn(broken.length, '{n} broken download', '{n} broken downloads')} · {tn(s.gaps.length, '{n} Workshop mod the catalog does not know', '{n} Workshop mods the catalog does not know')}</span>
         </summary>
         <h3>{t('Broken downloads')}</h3>
-        {s.broken.length ? (
-          <table className="tbl"><tbody>{s.broken.map((b) => (
+        {broken.length ? (
+          <table className="tbl"><tbody>{broken.map((b) => (
             <tr key={b.mod + b.source + b.kind}><td><a onClick={() => data.openMod(b.mod)}>{data.index.mods.get(b.mod)?.name ?? b.mod}</a> · {SOURCE_NAME[b.source] ?? b.source} · {b.kind}</td><td className="n">{b.players}</td></tr>
           ))}</tbody></table>
         ) : <p className="small muted">{t('None.')}</p>}

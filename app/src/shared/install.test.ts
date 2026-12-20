@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { rowFile, archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, missingOnPage, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf } from './install'
+import { rowFile, archivesFor, catalogPackName, downloadHints, hintsLeft, installSourceFor, missingOnPage, neededParts, packsToFetch, missingPacks, packHints, pickDownloads, wantedPacks, discordServerOf, isResource, shouldHoldPack } from './install'
 
 function mod(id: string, sources: Mod['sources']): Mod {
   return { id, name: id, authors: [], kind: 'units', summary: '', tags: [], sources, packs: [], relations: [], curation: { lastChecked: '', confidence: 'high' } }
@@ -278,5 +278,21 @@ describe('Discord posts', () => {
   it('names the server of a post and how to join it', () => {
     expect(discordServerOf('https://discord.com/channels/965342581745668136/1004257551283662848/1437802218748379136')?.invite).toBe('https://discord.gg/W4qkrNwUMk')
     expect(discordServerOf('https://discord.com/channels/1/2/3')).toBeNull()
+  })
+})
+
+describe('an archive without a pack', () => {
+  const audio = [{ from: 'download', archive: 'Corrupted_Miao_Audio_Overhaul' }, { from: 'download', archive: 'Corrupted_Miao_Moans' }]
+  it('is a broken source when the catalog names it', () => {
+    expect(shouldHoldPack('corrupted_miao_moans.7z', audio)).toBe(true)
+    expect(shouldHoldPack('anything.zip', [{ from: 'download' }])).toBe(true)
+  })
+  it('is none when the page offers other files too, or holds no mod at all', () => {
+    expect(shouldHoldPack('example lines.7z', audio)).toBe(false)
+    expect(shouldHoldPack('Valkia_V0.915__.7z', [])).toBe(false)
+    expect(shouldHoldPack('x.zip', [{ from: 'steam' }])).toBe(false)
+  })
+  it('knows files for modders by their tag', () => {
+    expect([isResource({ tags: ['modder-resource'] }), isResource({ tags: [] }), isResource(undefined)]).toEqual([true, false, false])
   })
 })
