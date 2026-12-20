@@ -2156,15 +2156,22 @@ def main():
                 pg["name"] = aliases[pg["name"]]
     author_list = authors_layer.mark_makers(mods, presets + collections, author_data)
     # A list shared with the key of the author who made the character's campaign is the official one: Play offers it as a size of
-    # its own, as it is (they can change that), and it is no community list.
-    for p in presets:
+    # its own, as it is (they can change that), and it is no community list. Shared again under its name, only the newest is official
+    # (the older one stays in the catalog: players' playsets build on it).
+    setups_path = CURATOR / "raw" / "community_setups.json"
+    shared_at = {f"community-{x['id']}": x["at"] for x in (load(setups_path) if setups_path.exists() else [])}
+    newest = set()
+    for p in sorted(presets, key=lambda p: shared_at.get(p["id"]) or "", reverse=True):
         if p.get("origin") != "community" or not p.get("managedBy"):
             continue
         for mid in {(e.get("target") or {}).get("mod") for e in p["entries"]} & set(mods):
             m = mods[mid]
             if m.get("kind") in ("campaign", "progression") and set(m.get("makers") or []) & set(p["managedBy"]) \
                     and {x["character"].lower() for x in m.get("playAs") or []} & {c.lower() for c in p.get("playAs") or []}:
-                p["official"] = p["asIs"] = True
+                key = (tuple(p["managedBy"]), re.sub(r"\W+", "", p["name"].lower()))
+                if key not in newest:
+                    newest.add(key)
+                    p["official"] = p["asIs"] = True
                 break
     author_report = []
     # Mods a shared list had from the start and the catalog learned later: the day each came in (raw/first_seen.json; today for

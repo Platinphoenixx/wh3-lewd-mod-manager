@@ -154,7 +154,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const favourite = pin ? undefined : favouriteOf(shared)
   // The community favourite stands next to the sizes and is chosen like one; Begin takes it as it was shared.
   const favTier = useMemo<Tier | undefined>(() => (favourite ? { ...setupTier(favourite), id: 'community' } : undefined), [favourite])
-  const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.find((x) => x.has)?.ti : undefined) ?? tiers.find(isRecommended) ?? own[0] ?? tiers[0])
+  const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.filter((x) => x.has).map((x) => x.ti).sort((a, b) => a.size - b.size)[0] : undefined) ?? tiers.find(isRecommended) ?? own[0] ?? tiers[0])
   const [more, setMore] = useState(false)
   const [sharing, setSharing] = useState(false)
   const main = own.find((ti) => ti.recommended) ?? own[0] ?? tiers[0]

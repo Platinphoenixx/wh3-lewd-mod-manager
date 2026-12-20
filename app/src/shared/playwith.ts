@@ -2,7 +2,7 @@ import type { Catalog, Mod } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { missingDependencies, resolveProfile } from './profile'
 import { goneNeeds, goneWhy, unobtainable } from './gone'
-import { suggestedFor, tiersFor, type Subject, type Tier, type TierId } from './setups'
+import { offeredTiers, suggestedFor, type Subject, type Tier, type TierId } from './setups'
 import { say } from './text'
 import { linkIn, modsOfLink } from './addmods'
 
@@ -28,9 +28,9 @@ export interface Offer {
 
 export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Subject[]): SubjectFacts[] {
   return subjects.map((subject) => {
-    const tiers = tiersFor(catalog, index, subject)
+    const tiers = offeredTiers(catalog, index, subject)
     const has = new Map<string, TierId>()
-    for (const t of tiers) {
+    for (const t of [...tiers].sort((a, b) => a.size - b.size)) { // the smallest that has a mod counts
       for (const e of resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries) if (!has.has(e.key)) has.set(e.key, t.id)
     }
     const offers = new Map<string, Offer>()
@@ -45,7 +45,7 @@ export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Su
 }
 
 /** The list a mod is added to when no size has it: the full campaign, else the first size. */
-export const mainTier = (tiers: Tier[]) => tiers.find((t) => t.id === 'full') ?? tiers.find((t) => t.recommended) ?? tiers[0]
+export const mainTier = (tiers: Tier[]) => tiers.find((t) => t.id === 'full') ?? tiers.find((t) => t.recommended && t.id !== 'official') ?? tiers.find((t) => t.id !== 'official') ?? tiers[0]
 
 export interface PlayWithOption {
   subject: Subject
