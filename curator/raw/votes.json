@@ -23,7 +23,7 @@
  },
  "community-6d5644280430": {
   "down": 0,
-  "up": 3
+  "up": 4
  },
  "community-897a7c67bcd2": {
   "down": 0,
@@ -43,7 +43,7 @@
  },
  "community-a244ba6bbb90": {
   "down": 0,
-  "up": 2
+  "up": 3
  },
  "community-c2a7c651d78f": {
   "down": 1,
@@ -57,7 +57,7 @@
   "reasons": {
    "campaign": 1
   },
-  "up": 2
+  "up": 3
  },
  "community-cc4f603034cf": {
   "down": 0,
@@ -72,11 +72,11 @@
   "reasons": {
    "content": 1
   },
-  "up": 3
+  "up": 4
  },
  "community-f5823ff9e329": {
   "down": 0,
-  "up": 3
+  "up": 4
  },
  "community-fbe77e3ff203": {
   "down": 0,
@@ -107,8 +107,11 @@
   "up": 15
  },
  "dust-pulvis-corruption": {
-  "down": 0,
-  "up": 1
+  "down": 1,
+  "reasons": {
+   "other": 1
+  },
+  "up": 4
  },
  "kpw-alarielle": {
   "down": 0,
@@ -140,13 +143,14 @@
   "up": 1
  },
  "readman-alarielle-early": {
-  "down": 6,
+  "down": 7,
   "reasons": {
    "campaign": 4,
    "content": 1,
-   "other": 1
+   "other": 1,
+   "start": 1
   },
-  "up": 141
+  "up": 143
  },
  "readman-alarielle-late": {
   "down": 0,
@@ -157,7 +161,7 @@
   "reasons": {
    "content": 4
   },
-  "up": 35
+  "up": 36
  },
  "readman-miao-early": {
   "down": 6,
@@ -166,7 +170,7 @@
    "content": 2,
    "start": 2
   },
-  "up": 128
+  "up": 131
  },
  "readman-miao-late": {
   "down": 1,
@@ -204,7 +208,7 @@
    "campaign": 12,
    "content": 1
   },
-  "up": 37
+  "up": 38
  },
  "setup-beastmen": {
   "down": 0,
