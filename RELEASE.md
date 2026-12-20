@@ -31,7 +31,13 @@ release is all it takes for players to hear about it.
 
 - Files in the game's data folder that load instead of a Workshop version: the app says nothing any more when both are the same file. About the others it asks once, with the new answer Keep mine, and again only when the Workshop version is updated. Until now it called each of them outdated and asked at every start.
 - The message names how many there are and lists them folded, with the dates of both files, instead of one long line of names.
+- A size that is an author's own list says so on its card (Pulvis Libinde, Alarielle, Miao Ying and others).
 - Game check → Copies in the data folder: keep or move each file on its own, and see what you keep.
+
+Bugfixes:
+- An imported playset kept only one pack of a mod made of several when the catalog learned the mod.
+- A mod you had added and switched off stays off when the playset gets it itself.
+- Play with a mod names the official list, and What's in it → Use this setup goes straight to the review.
 
 ## Notes for 1.1.6
 

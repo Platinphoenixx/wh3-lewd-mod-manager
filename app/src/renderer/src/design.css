@@ -662,6 +662,7 @@ code { background: var(--panel-2); border-radius: 4px; }
 .cpage-main .size .top b { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cpage-main .size .num { margin-left: auto; color: var(--text-2); font-size: 13px; white-space: nowrap; }
 .cpage-main .size .rec { margin-left: 0; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.cpage-main .size .marks { display: flex; flex-wrap: wrap; gap: 2px 14px; } .cpage-main .size .by { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #d9b56a; }
 .cpage-main .size p { margin: 4px 0 0; color: var(--text-2); font-size: 13px; }
 .cpage-main .size p.proof { color: var(--muted); font-size: 12px; }
 .cpage-main .size.official { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; padding: 14px 18px; background: linear-gradient(100deg, color-mix(in srgb, #d9b56a 17%, var(--panel)), var(--panel) 62%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #d9b56a 75%, transparent), 0 6px 26px -14px #d9b56a; }

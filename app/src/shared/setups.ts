@@ -445,6 +445,16 @@ export function offeredTiers(catalog: Catalog, index: CatalogIndex, subject: Sub
   return [...official, ...tiersFor(catalog, index, subject).filter((x) => x.id !== 'everything' || x.size >= most)]
 }
 
+/** Whose list a size is, when it is the list its author plays (`tested`, "Readman / Kerberos" for two) and they keep it up to date with their key. */
+export function listAuthor(catalog: Catalog, tier: Tier): string | null {
+  const p = tier.preset
+  if (p.origin !== 'tested' || tier.extras.length || !p.managedBy?.length) return null
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
+  const names = (p.source.author ?? '').split('/').map((x) => x.trim()).filter(Boolean)
+    .map((n) => catalog.authors?.find((a) => p.managedBy!.includes(a.id) && [a.name, ...(a.names ?? [])].some((x) => same(x, n)))?.name)
+  return names.length && names.every(Boolean) ? names.join(' & ') : null
+}
+
 /** The official lists of a character's campaign as sizes: each as its author shared it, the biggest first; mods the catalog does not know yet count. */
 export function officialTiers(subject: Subject): Tier[] {
   return subject.presets.filter((p) => p.official).sort((a, b) => b.entries.length - a.entries.length)

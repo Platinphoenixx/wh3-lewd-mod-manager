@@ -4,7 +4,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { setTranslator } from './text'
 import {
-  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, offeredTiers, officialTiers, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
+  byMaker, communityOf, farFromNotes, topPlaysets, playsetScore, rankPlaysets, turnsPlayed, favouriteOf, guidedProfile, lateListOf, listAuthor, offeredTiers, officialTiers, setupDiff, setupFromProfile, stepsFor, subjectsOf, suggestedFor, tiersFor, voteLine, profileName, type Subject } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -369,6 +369,16 @@ describe('ranking shared playsets', () => {
     expect(communityOf(s).map((x) => x.id)).toEqual(['shared'])
     expect(topPlaysets([s], 3).map((x) => x.preset.id)).toEqual(['shared'])
     expect(byMaker(official)).toBe(false)
+  })
+  it("says whose list a size is, when they keep it up to date themselves", () => {
+    const c = { authors: [{ id: 'dust', name: 'MrDustV', names: ['MrDustV'] }, { id: 'kerb', name: 'Kerberos', names: ['Kerberos', 'Kerberos 2'] }] } as unknown as Catalog
+    const tier = (author: string, extra: Partial<Preset> = {}, extras: string[] = []) => ({ extras, preset: p('x', { origin: 'tested', managedBy: ['dust', 'kerb'], source: { type: 'discord', author }, ...extra }) }) as unknown as Parameters<typeof listAuthor>[1]
+    expect(listAuthor(c, tier('MrDustV'))).toBe('MrDustV')
+    expect(listAuthor(c, tier('mrdustv / Kerberos 2'))).toBe('MrDustV & Kerberos')
+    expect(listAuthor(c, tier('MrDustV / Somebody'))).toBeNull() // one of them has no key
+    expect(listAuthor(c, tier('MrDustV', {}, ['mod:a']))).toBeNull() // the app's own bigger size
+    expect(listAuthor(c, tier('MrDustV', { managedBy: undefined }))).toBeNull()
+    expect(listAuthor(c, tier('MrDustV', { origin: 'guide' }))).toBeNull()
   })
   it('takes the turn out of what the sharer wrote', () => {
     expect(farFromNotes('Played to turn 100, all stages work')).toBe('turn 100')

@@ -1,5 +1,5 @@
 import type { AuthorProfile, Catalog, Mod, ModTarget, Preset } from '@catalog/schema'
-import type { Profile } from './profile'
+import { baseKeys, type Profile } from './profile'
 import type { AuthorOp } from './api'
 import { linkIn, modsOfLink } from './addmods'
 import type { CatalogIndex } from './match'
@@ -198,9 +198,13 @@ export function presetForProfile(preset: Preset, profile: Pick<Profile, 'created
 }
 
 /** The player takes the makers' changes over: the playset as it is now. */
-export function takeOver<P extends Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'>>(profile: P, preset: Preset): P {
+export function takeOver<P extends Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'> & Partial<Pick<Profile, 'off' | 'removed'>>>(profile: P, preset: Preset): P {
   const { templateKept: _drop, ...rest } = profile
-  return { ...rest, templateSeen: (preset.authorChanges ?? []).at(-1)?.date ?? profile.templateSeen } as P
+  // A mod the player had added and switched off stays off when the list has it now: there `removed` says so.
+  const base = new Set(baseKeys(preset))
+  const off = (profile.off ?? []).filter((k) => base.has(k))
+  return { ...rest, ...(off.length ? { off: profile.off!.filter((k) => !base.has(k)), removed: [...new Set([...(profile.removed ?? []), ...off])] } : {}),
+    templateSeen: (preset.authorChanges ?? []).at(-1)?.date ?? profile.templateSeen } as P
 }
 
 /** The player keeps the list they play: the entries as they were, no question until the makers change it again. */

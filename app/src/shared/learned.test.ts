@@ -49,6 +49,15 @@ describe('mods the catalog learned after a playset was made', () => {
     expect(resolveProfile(catalog, index, EMPTY_PRESET, p).entries.map((e) => e.key)).toEqual(['mod:steam-11', 'mod:steam-13', 'mod:steam-12'])
   })
 
+  it('keeps every pack an imported list names of one mod, also from two Workshop items', () => {
+    const two = { ...mod('z', '21', 'z_main.pack'), sources: { steam: [{ id: '21' }, { id: '22' }] }, packs: [{ file: 'z_main.pack', from: 'steam', steamId: '21' }, { file: 'z_assets.pack', from: 'steam', steamId: '22' }] } as unknown as Mod
+    const cat = { ...catalog, mods: [...catalog.mods, two] } as Catalog, ix = buildIndex(cat)
+    const packsOf = (order: string[], packs: Record<string, string[]> = {}) => withLearned(ix, profile({ extras: order, imported: { source: 'x', at: '', order, packs } })).imported!.packs['mod:z']
+    expect(packsOf(['pack:z_main.pack', 'pack:z_assets.pack'])).toEqual(['z_main.pack', 'z_assets.pack'])
+    expect(packsOf(['mod:z', 'pack:z_assets.pack'], { 'mod:z': ['z_main.pack'] })).toEqual(['z_main.pack', 'z_assets.pack'])
+    expect(packsOf(['steamId:21', 'steamId:22'])).toEqual(['z_main.pack', 'z_assets.pack'])
+  })
+
   it('gives back the same profile when nothing was learned', () => {
     const p = profile({ extras: ['steamId:99', 'mod:steam-11'] })
     expect(withLearned(index, p)).toBe(p)

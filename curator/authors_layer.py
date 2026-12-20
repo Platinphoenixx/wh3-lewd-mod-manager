@@ -94,7 +94,7 @@ def qid(*parts) -> str:
 
 
 def target_key(t: dict) -> str:
-    return f"mod:{t['mod']}" if "mod" in t else f"ext:{t.get('external')}"
+    return f"mod:{t['mod']}" if "mod" in t else f"ext:{t['external']}" if "external" in t else f"steam:{t.get('steamId')}"
 
 
 def steam_ids(data: dict) -> dict:
@@ -115,15 +115,30 @@ def steam_ids(data: dict) -> dict:
     return out
 
 
-def named(edits: list, owner: dict) -> list:
-    """The edits with every Workshop item's number replaced by the mod (or placeholder) it belongs to (`owner`)."""
-    def walk(x):
+def named(edits: list, owner: dict, report: list) -> list:
+    """The edits with every Workshop item's number replaced by the mod (or placeholder) it belongs to (`owner`). What names an
+    item nothing in the catalog stands for (a Steam collection) is left out and reported."""
+    gone = object()
+
+    def walk(x, e):
         if isinstance(x, list):
-            return [walk(v) for v in x]
+            return [y for y in (walk(v, e) for v in x) if y is not gone]
         if not isinstance(x, dict):
             return x
-        return {k: owner.get(str(v["steamId"]), v) if k == "target" and isinstance(v, dict) and v.get("steamId") else walk(v) for k, v in x.items()}
-    return [{**e, "ops": walk(e.get("ops", []))} for e in edits]
+        out = {}
+        for k, v in x.items():
+            if k == "target" and isinstance(v, dict) and v.get("steamId"):
+                v = owner.get(str(v["steamId"]))
+                if not v:
+                    report.append(f"author edit #{e.get('issue')}: Workshop item {x['target']['steamId']} is no mod of the catalog")
+                    return gone
+            else:
+                v = walk(v, e)
+                if v is gone:
+                    return gone
+            out[k] = v
+        return out
+    return [{**e, "ops": walk(e.get("ops", []), e)} for e in edits]
 
 
 def same_target(a: dict, b: dict) -> bool:
@@ -371,6 +386,18 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
         late = {mid for ids in days.values() for mid in ids}
         p["entries"] = [x for x in p["entries"] if (x.get("target") or {}).get("mod") not in late]
         learned += [{"preset": pid, "date": day, "learned": set(ids)} for day, ids in days.items()]
+    edits = named(data.get("edits", []), owner, report)
+
+    def saw(e: dict, x: dict) -> bool:
+        """The maker's new load order has some of those mods: they saw them, so one that is not in it was taken out."""
+        return e["preset"] == x.get("preset") and any((y.get("target") or {}).get("mod") in e["learned"] for op in x.get("ops", []) for y in op.get("setEntries") or [])
+
+    def when(e: dict):
+        """Learned mods come after the changes of that day – but before the first one that was made with them in sight."""
+        day, n = (e.get("date") or "")[:10], e.get("issue") or 0
+        if "learned" in e:
+            n = min((x.get("issue") or 0 for x in edits if (x.get("date") or "")[:10] == day and saw(e, x)), default=float("inf"))
+        return day, n, "learned" not in e
 
     def learn(e: dict) -> None:
         p = by_preset[e["preset"]]
@@ -392,7 +419,7 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                 "summary": [f"{len(n)} mod{'s' if len(n) > 1 else ''} of the list the catalog did not know before "
                             f"{'are' if len(n) > 1 else 'is'} in it now: " + ", ".join(sorted(mods[m]['name'] for m in n)[:6]) + (f" and {len(n) - 6} more" if len(n) > 6 else "")]})
 
-    for e in sorted(named(data.get("edits", []), owner) + learned, key=lambda e: ((e.get("date") or "")[:10], "learned" in e, e.get("issue") or 0)):
+    for e in sorted(edits + learned, key=when):
         if "learned" in e:
             learn(e)
             continue

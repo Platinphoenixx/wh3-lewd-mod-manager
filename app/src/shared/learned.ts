@@ -49,7 +49,15 @@ export function withLearned(index: CatalogIndex, profile: Profile, packs: Instal
   const kept = imported ? {} : Object.fromEntries(Object.entries(own).filter(([k]) => !isOwnKey(k)))
   const allMoved = { ...kept, ...places(moved ?? {}) }
   const packsOf = { ...imported?.packs }
-  for (const [was, now] of names) if (was.startsWith('pack:') && !packsOf[now]) packsOf[now] = [was.slice(5)]
+  // The list's exact packs: each file it named of that mod, of a Workshop item all the mod has from it.
+  for (const was of imported?.order ?? []) {
+    const now = names.get(was)
+    if (!now) continue
+    const files = was.startsWith('pack:') ? [was.slice(5)] : (index.mods.get(now.slice(4))?.packs ?? []).filter((p) => p.steamId === was.slice(8)).map((p) => p.file)
+    const have = packsOf[now] ?? []
+    const all = [...have, ...files.filter((f) => !have.some((h) => h.toLowerCase() === f.toLowerCase()))]
+    if (all.length) packsOf[now] = all
+  }
   return {
     ...profile,
     extras: list(profile.extras), removed: list(profile.removed),

@@ -7,7 +7,7 @@ import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
-  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
+  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, listAuthor, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
@@ -96,7 +96,7 @@ export function PlayView() {
 
 /** A shared setup taken as it is: its own list is the template, nothing switched on yet; the choices come after. */
 function setupTier(p: Preset): Tier {
-  return { id: 'full', name: p.name, preset: p, extras: [], size: p.entries.length, lines: [], proof: '', tested: false, recommended: false }
+  return { id: p.official ? 'official' : 'full', name: p.name, preset: p, extras: [], size: p.entries.length, lines: [], proof: '', tested: false, recommended: false }
 }
 
 /** The official list of the campaign's author, over the app's sizes (mocks/of1): their picture, their words, gold. */
@@ -221,7 +221,12 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           {sized.filter((x) => x.ti.id !== 'official').map(({ ti, has, conflicts }) => (
             <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
               <div className="top"><b className="fd">{ti.name}</b><span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span></div>
-              {isRecommended(ti) && <div className="rec">{t('Recommended')}</div>}
+              {(isRecommended(ti) || listAuthor(data.catalog, ti)) && (
+                <div className="marks">
+                  {isRecommended(ti) && <span className="rec">{t('Recommended')}</span>}
+                  {listAuthor(data.catalog, ti) && <span className="by">✦ {t("{name}'s list", { name: listAuthor(data.catalog, ti)! })}</span>}
+                </div>
+              )}
               <p>{pinned ? (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name })) : ti.lines[0] ?? ''}</p>
               <p className="proof">{ti.proof}{!ti.extras.length && ti.preset.votes ? ` · ▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ''}</p>
               {(() => {

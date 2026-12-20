@@ -84,7 +84,7 @@ community contributions. App UI and catalog texts are English.
     assigns one shared before; a list of the author whose campaign the character plays is the **official** one (`Preset.official`, decided by the
     build: their key, and a campaign or progression mod of theirs in it that plays the character): a gold card above the sizes, *Everything* left out where it is smaller (`offeredTiers`,
     `OfficialSize`, mocks/of1), in no community view (`isShared`), straight to the review (`asIs`), recommended instead of the app's own size when its
-    author ticks it (`Preset.recommended`, `setLook`); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
+    author ticks it (`Preset.recommended`, `setLook`), of lists of one name only the newest; a tested list its author keeps up to date says whose it is (`listAuthor`); the community favourite (`favouriteOf`: the most "worked" votes, at least 10 and more than "didn't") stands as a fifth card next to the sizes and is chosen like one. A setup's page
     shows what it adds to and leaves out of its template; "Use this setup" leads through the same choices.
     `ShareDialog.tsx` shares a profile (Share… in the editor, "Share your setup" on a character's page, "Share yours" on the start page, where
     the player picks one of theirs by its picture; three fields, what it is and what it builds on under More options – a list of no character
@@ -546,8 +546,8 @@ community contributions. App UI and catalog texts are English.
     file; main reads every playset with the names of today's catalog (`asKnown`), so the mod stays in it, on or off, where the player
     put it. Apps up to 1.1.4 left such a mod out of the game without a word, so a batch of new entries waits a few days
     after 1.1.5: a file in `curator/work` with `"_from": "<day>"` counts from that day on (`WH3LMM_BUILD_DATE` for tests).
-    When the catalog learns mods a shared list had from the start, they come into the list that day (`came` in `apply_author_edits`): whoever
-    plays it is asked as for a change by its makers, and a load order its maker set before does not take them out again.
+    When the catalog learns mods a shared list had from the start, they come into the list that day (`came` in `apply_author_edits`; `raw/learned.json` keeps the day per list and mod): whoever
+    plays it is asked as for a change by its makers, and a load order its maker set before they saw them does not take them out again.
   - Own mods (installed packs the catalog does not know): `src/shared/own.ts` keys them
     (`steamId:<id>` / `pack:<file>`), collects pack facts (dependencies, shared files, tables) and places
     them in a profile's load order with a reason; user moves are stored as `Profile.pins` (tested).

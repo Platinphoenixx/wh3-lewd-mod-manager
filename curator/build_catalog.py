@@ -562,7 +562,6 @@ def community_externals(external: dict, mods: dict) -> dict:
     return out
 
 
-LEARNED_SINCE = "2026-12-21"  # mods of shared lists the catalog learned earlier went into those lists without a question
 PROBLEM_REPORTS = 3  # players' feedback "issues"/"broken" on a mod before it becomes a known issue
 
 
@@ -602,7 +601,8 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
     # A Workshop mod an author named in a change of theirs (a conflict, a requirement) that the catalog did not know counts as suggested.
     by_authors = [{"type": "new-mod", "links": [f"https://steamcommunity.com/sharedfiles/filedetails/?id={i}"], "name": f"Workshop item {i}",
                    "url": e.get("url"), "accepted": e.get("date"), "named": True}
-                  for i, e in authors_layer.steam_ids(load(authors_path) if authors_path.exists() else {}).items()]
+                  for i, e in authors_layer.steam_ids(load(authors_path) if authors_path.exists() else {}).items()
+                  if str(i) not in steam_collections()]
     for c in load(path).get("accepted", []) + by_authors:
         src = {"type": "community", "url": c.get("url")}
         m = mods.get(c.get("modId") or "")
@@ -2174,16 +2174,23 @@ def main():
                     p["official"] = p["asIs"] = True
                 break
     author_report = []
-    # Mods a shared list had from the start and the catalog learned later: the day each came in (raw/first_seen.json; today for
-    # a new one). From then on they are in the list, and whoever plays it already is asked first, as for a change by its makers.
-    seen_path = CURATOR / "raw" / "first_seen.json"
-    seen_days = load(seen_path) if seen_path.exists() else {}
+    # Mods a shared list had from the start and the catalog learned later: the day each came into the list (raw/learned.json: list ->
+    # mod -> day; "" for those that were in when the list first appeared here). From that day on they are in the list, and whoever
+    # plays it already is asked first, as for a change by its makers.
+    learned_path = CURATOR / "raw" / "learned.json"
+    days = load(learned_path) if learned_path.exists() else {}
     came = {}
     for p in presets + collections:
-        for mid in p.pop("_learned", []):
-            day = (seen_days.get(mid) or {}).get("added") or TODAY
-            if day >= LEARNED_SINCE and day > (p["source"].get("date") or ""):
+        late = p.pop("_learned", [])
+        if p.get("origin") != "community":
+            continue
+        new = p["id"] not in days
+        for mid in dict.fromkeys(late):
+            day = days.setdefault(p["id"], {}).setdefault(mid, "" if new else TODAY)
+            if day:
                 came.setdefault(p["id"], {}).setdefault(day, []).append(mid)
+        days.setdefault(p["id"], {})
+    learned_path.write_text(json.dumps(days, ensure_ascii=False, indent=1, sort_keys=True) + chr(10), "utf-8")
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
                                      rule_flags, author_report, list(external.values()), came)
     unresolved += author_report

@@ -1036,6 +1036,9 @@
   "{name}, you subscribed": [
    "shared/feed.ts"
   ],
+  "{name}'s list": [
+   "PlayView.tsx"
+  ],
   "{name}'s look": [
    "shared/playwith.ts",
    "shared/setups.ts"
@@ -5004,6 +5007,9 @@
   ],
   "Not started from the app yet": [
    "Start.tsx"
+  ],
+  "Not started: you left the playset while its files were being compared.": [
+   "ProfileEditor.tsx"
   ],
   "Not there?": [
    "ProfileEditor.tsx"

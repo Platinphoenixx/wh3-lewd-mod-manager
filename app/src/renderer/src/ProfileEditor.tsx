@@ -39,7 +39,6 @@ import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
 import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
-import { toCompare } from '@shared/localcopies'
 import { FriendNeeds, FriendPlay, HostDialog, useFriendStatus, useHostSync, usePackHashes } from './Friends'
 
 const groupTitle = (g: CandidateGroup): string => ({
@@ -762,6 +761,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     data.notify({ id: 'stale-before-play', kind: 'done', text: tr('Compared.') })
     void play()
   }, [comparing]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Another playset or tab was opened meanwhile: nothing starts behind the player's back, and the card says so.
+  useEffect(() => () => {
+    if (playCompared.current) data.notify({ id: 'stale-before-play', kind: 'info', text: tr('Not started: you left the playset while its files were being compared.') })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const play = async (anyway = false, friendReady = false) => {
     if (profile.friend && !friendReady) { setFriendPlaying(true); return }
     if (comparing && !anyway) {
@@ -905,10 +908,11 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
     data.notify({ kind: r.ok ? 'done' : 'error', text: r.message })
   }
   // The pack the game named is an old copy in the data folder: moving it away is the fix, not switching a mod off.
-  const stopStale = useMemo(
-    () => (dbStop?.pack && data.scan ? staleDataPacks(data.index, data.scan.packs).find((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase() && !toCompare(data.index, [w], data.scan!.packs).length) : undefined),
+  const stopWarning = useMemo(
+    () => (dbStop?.pack && data.scan ? staleDataPacks(data.index, data.scan.packs).filter((w) => w.pack.file.toLowerCase() === dbStop.pack!.toLowerCase()).slice(0, 1) : []),
     [dbStop?.pack, data.scan, data.index]
   )
+  const stopStale = useLocalCopies(stopWarning).all.find((c) => c.state === 'open' || c.state === 'kept') // not when it is the Workshop's very file
   const stopWhen = dbStop ? new Date(dbStop.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''
 
   const sourceOf = (key: string): string | undefined => {
