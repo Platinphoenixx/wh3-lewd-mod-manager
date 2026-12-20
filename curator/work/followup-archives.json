@@ -1467,6 +1467,12 @@
           }
         }
       ]
+    },
+    {
+      "id": "steam-3079915520",
+      "knownIssues+": [
+        "Thirteen of its landmarks do not hand out their item (Golden Tulwars, Estragon's Crown, the Phoenix Stone …): the script for them, cle_iee_ancillary.lua, misses its last bracket, so the game leaves it out. Everything else works (read from the pack and seen in the game 9.0.6, 2026-12-20)."
+      ]
     }
   ]
 }

@@ -2040,9 +2040,9 @@ def main():
         for f in m.get("fixes") or []:
             if (v := votes.get(f["id"])) and v["up"] + v["down"]:
                 f["votes"] = {"up": v["up"], "down": v["down"]}
+    pack_print = lambda p: hashlib.sha1("\n".join(sorted(e["pack"].lower() for e in p["entries"])).encode()).hexdigest()[:12]
     for p in presets:
-        fp = hashlib.sha1("\n".join(sorted(e["pack"].lower() for e in p["entries"])).encode()).hexdigest()[:12]
-        if (r := launch.get(p["id"])) and r.get("fingerprint") == fp:
+        if (r := launch.get(p["id"])) and r.get("fingerprint") == pack_print(p):
             p["launchTest"] = {"result": r["result"], "game": r["game"], "date": r["date"]}
 
     # When each mod last changed (newest date any of its sources gives; a Discord post by its message id) and whether
@@ -2207,6 +2207,12 @@ def main():
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
                                      rule_flags, author_report, list(external.values()), came, again)
     unresolved += author_report
+    # A launch test is for exactly the packs it started: a list that changed since (by its maker, or mods that came in) has none.
+    for p in presets:
+        if p.get("launchTest") and launch[p["id"]].get("fingerprint") != pack_print(p):
+            del p["launchTest"]
+        elif not p.get("launchTest") and p["entries"] and (r := launch.get(p["id"])) and r.get("fingerprint") == pack_print(p):
+            p["launchTest"] = {"result": r["result"], "game": r["game"], "date": r["date"]}
     # Every reference to a placeholder that became a mod (manual.json or a player's suggestion), wherever it was made
     # (shared setups name the placeholders the app knew): the catalog drops the placeholder, so nothing may point at it.
     def remap(t):
