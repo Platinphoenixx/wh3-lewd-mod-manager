@@ -3,14 +3,27 @@
   "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry hero__emissaryemm_arrogance_unbound_daemon_form (miaoyingcorrupted_compendium.pack)",
   "modId": null,
   "modName": "MiaoYingCorrupted_Compendium.pack",
-  "players": 32,
-  "reports": 38,
+  "players": 34,
+  "reports": 41,
   "games": [
    "9.0.5",
    "9.0.6"
   ],
   "first": "2026-11-21T00:04:02.547Z",
-  "last": "2026-12-12T11:25:44.723Z"
+  "last": "2026-12-18T22:04:59.216Z"
+ },
+ {
+  "signature": "mod:steam-3079915520 | script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'",
+  "modId": "steam-3079915520",
+  "modName": "Landmarks of Eternity-Immortal Empire Expanded edition (28 new landmarks)",
+  "players": 8,
+  "reports": 9,
+  "games": [
+   "9.0.5",
+   "9.0.6"
+  ],
+  "first": "2026-11-24T18:00:22.085Z",
+  "last": "2026-12-20T21:15:16.805Z"
  },
  {
   "signature": "mod:ll-24004 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry misao_heroes_issathwh3_main_lord_passive_soul_siphon (corrupted_valkia_compiled.pack)",
@@ -24,19 +37,6 @@
   ],
   "first": "2026-11-21T01:59:32.724Z",
   "last": "2026-12-10T03:01:22.850Z"
- },
- {
-  "signature": "mod:steam-3079915520 | script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'",
-  "modId": "steam-3079915520",
-  "modName": "Landmarks of Eternity-Immortal Empire Expanded edition (28 new landmarks)",
-  "players": 6,
-  "reports": 7,
-  "games": [
-   "9.0.5",
-   "9.0.6"
-  ],
-  "first": "2026-11-24T18:00:22.085Z",
-  "last": "2026-12-12T15:25:53.460Z"
  },
  {
   "signature": "mod:steam-3140200173 | failed to load mod: [script\\_lib\\mod\\vco.lua]",
@@ -74,6 +74,18 @@
   ],
   "first": "2026-11-21T07:00:51.792Z",
   "last": "2026-11-28T05:24:26.705Z"
+ },
+ {
+  "signature": "mod:dc-dust-s-corrupted-heroes-dch | failed to load mod file [script\\campaign\\mod\\citadel_of_dusk\\dust_dch_dusk_wards.lua], error is: cannot open dust_dch_dusk_wards: no such file or directory. will attempt to require() this file to generate a more meaningful error message:",
+  "modId": "dc-dust-s-corrupted-heroes-dch",
+  "modName": "Dust's Corrupted Heroes (DCH)",
+  "players": 3,
+  "reports": 3,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-19T21:59:22.311Z",
+  "last": "2026-12-20T00:36:58.162Z"
  },
  {
   "signature": "mod:ll-32374 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_fiends_of_slaanesh_0wh3_main_unit_passive_daemonic_instability_slaanesh (@soil_miaoying_corrupted_units.pack)",
@@ -158,6 +170,18 @@
   ],
   "first": "2026-12-10T11:58:58.533Z",
   "last": "2026-12-10T11:58:58.533Z"
+ },
+ {
+  "signature": "pack:@zema_ror_recruitment_unlimited.pack | script\\campaign\\mod\\c909_redo.lua:14: '(' expected near '{'",
+  "modId": null,
+  "modName": "@Zema_RoR_Recruitment_Unlimited.pack",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-19T23:31:05.338Z",
+  "last": "2026-12-19T23:31:05.338Z"
  },
  {
   "signature": "pack:unknown | drunkflamingo: [string \"script\\_lib\\mod\\tabletopcaps.lua\"]:903: attempt to concatenate local 'detailcontextid' (a nil value) (tabletopcaps)",

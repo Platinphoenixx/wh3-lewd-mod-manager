@@ -1,9 +1,11 @@
-# Catalog update 2026-12-14
+# Catalog update 2026-12-21
 
-LoversLab could not be read; its mods keep the versions and dates of the last run that worked.
+## New versions on LoversLab
+- Asrai XxX Compilation for Wood Elves: None → 1.0.1
 
 ## Updated on Steam
-- Radious Total War Mod - Part 3
+- Force AI Agent Embedding 9.x MOAR' FECTIVE' NOW
+- Readman Manic Minotaur Mayhem
+- Korean translation bundle for the corruption mods
 - Wyccc's English Patch Collection
-- Morathi Faction Overhaul: Seduction, Intrigue & Dark Magic
 
