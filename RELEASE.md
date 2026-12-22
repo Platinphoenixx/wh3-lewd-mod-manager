@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.6
+
+**Small fixes**
+
+Bugfixes:
+- An imported mod list shows its character's picture on the start page again, and "Share your setup" on the character's page offers it.
+- Sharing an imported list asks for a name instead of taking the file's, and suggests "A playset for a character".
+- A playset someone shared twice is listed only once.
+
 ## Notes for 1.2.5
 
 **An imported mod list is your own playset**
