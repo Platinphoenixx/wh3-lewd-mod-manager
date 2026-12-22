@@ -678,15 +678,20 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     () => (data.scan ? staleFor(data.index, data.scan.packs, order.map((o) => o.key), launch.packs.map((p) => p.file)) : []),
     [data.scan, data.index, order, launch]
   )
-  const { open: staleHere, comparing } = useLocalCopies(copiesHere)
+  const { open: openCopies, comparing } = useLocalCopies(copiesHere)
+  // Those the game stops on, although the Workshop's file is a current one: not a mod to switch off, and nothing to keep.
+  const stopCopies = useMemo(() => openCopies.filter((c) => c.stops), [openCopies])
+  const staleHere = useMemo(() => openCopies.filter((c) => !c.stops), [openCopies])
   // Mods from before game 9.0 the game stops on (main/repair.ts): ▶ Play asks, the load order shows and repairs them.
   // Who made what is in the list (the header's line and "Made by").
   const makers = useMemo(() => worksOf(data, order.map((o) => parseTargetKey(o.key))), [data, order])
   const keyOfLoaded = useMemo(() => new Map(order.flatMap((o) => o.paths.map((p) => [p, o.key] as const))), [order])
   const oldHere = useMemo(
-    () => oldMods(launch.packs, (p) => keyOfLoaded.get(p.path), (k) => order.find((o) => o.key === k)?.name ?? nameOf(data.catalog, data.index, k)),
-    [launch, keyOfLoaded, order, data.catalog, data.index]
+    () => oldMods(launch.packs.filter((p) => !stopCopies.some((c) => c.pack.path === p.path)), (p) => keyOfLoaded.get(p.path), (k) => order.find((o) => o.key === k)?.name ?? nameOf(data.catalog, data.index, k)),
+    [launch, stopCopies, keyOfLoaded, order, data.catalog, data.index]
   )
+  const stopCopiesOf = (key: string) => stopCopies.filter((c) => keyOfLoaded.get(c.pack.path) === key)
+  const stopCopiesText = tn(stopCopies.length, 'The game stops on {n} old copy in its data folder. The Workshop has a current version.', 'The game stops on {n} old copies in its data folder. The Workshop has current versions.')
   const oldOf = (key: string) => oldHere.find((m) => m.key === key)
   const repairedOf = (key: string) => launch.packs.filter((p) => p.repaired && keyOfLoaded.get(p.path) === key)
   // A community fix among these packs, and the packs of a mod that starts but has one nobody turned on yet.
@@ -770,6 +775,14 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (comparing && !anyway) {
       playCompared.current = true
       data.notify({ id: 'stale-before-play', kind: 'info', timeout: 0, text: tr('Comparing files in the data folder with the Workshop’s. The game starts right after.') })
+      return
+    }
+    if (stopCopies.length) {
+      data.notify({
+        id: 'stale-before-play', kind: 'error', timeout: 0,
+        text: <><b>{stopCopiesText}</b> {tr('The old copy loads first until it is moved away.')}<CopyList copies={stopCopies} /></>,
+        actions: [{ label: tr('Move to a backup folder and play'), run: () => void moveStale(stopCopies.map((c) => c.pack.path), true) }]
+      })
       return
     }
     if (staleHere.length && !anyway) {
@@ -1166,6 +1179,13 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
               </div>
             </div>
           )}
+          {stopCopies.length > 0 && !stopStale && (
+            <p className="callout warn small">
+              {stopCopiesText}{' '}
+              <button className="link" onClick={() => void moveStale(stopCopies.map((c) => c.pack.path), false)}>{tr('Move to a backup folder')}</button>
+              <CopyList copies={stopCopies} />
+            </p>
+          )}
           {staleHere.length > 0 && !stopStale && (
             <p className="callout warn small">
               {tn(staleHere.length, '{n} file in the game’s data folder loads instead of its Workshop version.', '{n} files in the game’s data folder load instead of their Workshop versions.')}{' '}
@@ -1264,8 +1284,14 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                             : !locked && <button className="link" onClick={() => switchOne(o.key)}>{tr('Switch it off')}</button>}
                         </div>
                       )}
+                      {on && stopCopiesOf(o.key).length > 0 && (
+                        <div className="small warn-text">
+                          {tr('An old copy in the game’s data folder loads instead of the Workshop version, and the game stops on it.')}{' '}
+                          <button className="link" onClick={() => void moveStale(stopCopiesOf(o.key).map((c) => c.pack.path), false)}>{tr('Move to a backup folder')}</button>
+                        </div>
+                      )}
                       {on && repairedOf(o.key).length > 0 && <div className="small muted">{repairedOf(o.key).map((p) => p.file).join(', ')} · {fixAt(repairedOf(o.key)) ? communityLine(fixAt(repairedOf(o.key))!.by) : tr('repaired for 9.0')}</div>}
-                      {stale.has(o.key) && !oldOf(o.key) && !repairedOf(o.key).length && (
+                      {stale.has(o.key) && !oldOf(o.key) && !stopCopiesOf(o.key).length && !repairedOf(o.key).length && (
                         <div className="small warn-text">
                           {tr('Changes game data and is older than the last major game update.')}{' '}
                           {major && o.key.startsWith('mod:') && (() => {
@@ -1359,7 +1385,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   })() : o.own ? o.own.reason : e?.origin === 'base' ? tr('The template keeps this order') : e?.origin === 'extra' ? tr('Placed by its load-order rules') : tr('Needed by {name}', { name: e?.requiredBy ?? '' })}</span>
                   {needs.length > 0 && <><span>{tr('Needed by')}</span><span>{needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ')}</span></>}
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
-                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? fixAt(repairedOf(o.key)) ? tr('Installed, repaired') : tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
+                  <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) && !stopCopiesOf(o.key).length ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : stopCopiesOf(o.key).length ? tr('Installed, but an old copy loads') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? fixAt(repairedOf(o.key)) ? tr('Installed, repaired') : tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
                 {on && !locked && oldOf(o.key) && (
                   <div className="side-repair">

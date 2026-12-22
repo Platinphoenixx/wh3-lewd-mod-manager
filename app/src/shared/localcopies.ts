@@ -16,6 +16,8 @@ export interface LocalCopy {
   state: 'open' | 'kept' | 'same' | 'comparing'
   /** The file is younger than the Workshop's: rather a changed one than a forgotten one. */
   newer: boolean
+  /** An old copy from before game 9.0 the game stops on, while the Workshop's file of that name is a current one: never kept. */
+  stops?: true
 }
 
 /** File (lower case path) → the Workshop files it was kept against (`stampOf`). */
@@ -46,9 +48,11 @@ export function localCopies(index: CatalogIndex, warnings: StaleWarning[], packs
     const twins = twinsOf(index, w, packs)
     const alike = couldBeSame(w.pack, twins)
     const mine = hashes[w.pack.path]
+    const stops = !!w.pack.old && !w.pack.repaired && twins.length > 0 && twins.every((t) => sameName(t, w.pack) && !t.old)
     const state = mine && alike.some((t) => hashes[t.path] === mine) ? 'same'
+      : stops ? 'open'
       : kept[w.pack.path.toLowerCase()] === stampOf(twins) ? 'kept'
       : pending && alike.some((t) => !mine || !hashes[t.path]) ? 'comparing' : 'open'
-    return { pack: w.pack, ...(w.modId ? { modId: w.modId } : {}), reason: w.reason, twins, state, newer: twins.length > 0 && twins.every((t) => w.pack.mtime > t.mtime) }
+    return { pack: w.pack, ...(w.modId ? { modId: w.modId } : {}), reason: w.reason, twins, state, newer: twins.length > 0 && twins.every((t) => w.pack.mtime > t.mtime), ...(stops ? { stops } : {}) }
   })
 }

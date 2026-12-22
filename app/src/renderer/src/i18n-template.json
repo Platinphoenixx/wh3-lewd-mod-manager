@@ -1555,6 +1555,9 @@
   "An idea, or what you think of the app": [
    "App.tsx"
   ],
+  "An old copy in the game’s data folder loads instead of the Workshop version, and the game stops on it.": [
+   "ProfileEditor.tsx"
+  ],
   "an old copy in the game’s data folder.": [
    "ProfileEditor.tsx"
   ],
@@ -3642,6 +3645,9 @@
   ],
   "Installed packs: {list}": [
    "ModDetail.tsx"
+  ],
+  "Installed, but an old copy loads": [
+   "ProfileEditor.tsx"
   ],
   "Installed, does not start since 9.0": [
    "ProfileEditor.tsx"
@@ -7384,6 +7390,15 @@
   "The game stopped while loading.": [
    "App.tsx"
   ],
+  "The game stops on {n} old copies in its data folder. The Workshop has current versions.": [
+   "ProfileEditor.tsx"
+  ],
+  "The game stops on {n} old copy in its data folder. The Workshop has a current version.": [
+   "ProfileEditor.tsx"
+  ],
+  "The game stops on it since 9.0. The Workshop has a current version.": [
+   "InstallView.tsx"
+  ],
   "The game stops with it as it is.": [
    "ProfileEditor.tsx"
   ],
@@ -7440,6 +7455,9 @@
   ],
   "The official list and {n} playsets from players": [
    "PlayerPlaysets.tsx"
+  ],
+  "The old copy loads first until it is moved away.": [
+   "ProfileEditor.tsx"
   ],
   "The other tabs still work. Please report it: the text below goes with the report.": [
    "PageGuard.tsx"

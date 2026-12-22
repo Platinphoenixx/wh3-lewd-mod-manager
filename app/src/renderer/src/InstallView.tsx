@@ -67,13 +67,13 @@ export function InstallView() {
                 {stale.map((c) => (
                   <div key={c.pack.path} className="issue">
                     <div className="h"><b className="mono">{c.pack.file}</b><span className="muted small">{copyDates(c)}</span></div>
-                    <p>{c.newer ? t('Younger than the Workshop version: probably a changed file rather than a forgotten one.') : c.reason}</p>
-                    <div className="row small"><a onClick={() => void moveAway([c])}>{t('Move to a backup folder')}</a> · <a onClick={() => keepCopies([c])}>{t('Keep mine')}</a></div>
+                    <p>{c.stops ? t('The game stops on it since 9.0. The Workshop has a current version.') : c.newer ? t('Younger than the Workshop version: probably a changed file rather than a forgotten one.') : c.reason}</p>
+                    <div className="row small"><a onClick={() => void moveAway([c])}>{t('Move to a backup folder')}</a>{!c.stops && <> · <a onClick={() => keepCopies([c])}>{t('Keep mine')}</a></>}</div>
                   </div>
                 ))}
                 <div className="row">
                   <button className="btn primary" onClick={() => void moveAway(stale)}>{t('Move all to a backup folder')}</button>
-                  <button className="btn" onClick={() => keepCopies(stale)}>{t('Keep all mine')}</button>
+                  {stale.some((c) => !c.stops) && <button className="btn" onClick={() => keepCopies(stale.filter((c) => !c.stops))}>{t('Keep all mine')}</button>}
                 </div>
                 <p className="hint">{t('Nothing is deleted.')} {t('What you keep is asked about again only when the Workshop version is updated.')}</p>
               </>

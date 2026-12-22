@@ -37,6 +37,20 @@ describe('copies in the data folder', () => {
     const edited = packs.map((p) => (p.path === 'D:/data/mine.pack' ? { ...p, size: 99, mtime: 30 } : p))
     expect(localCopies(index, staleDataPacks(index, edited), edited, {}, false, kept).find((c) => c.pack.file === 'mine.pack')?.state).toBe('kept')
   })
+  it('never keeps a copy the game stops on while the Workshop has a current one', () => {
+    const at = (path: string, more: Partial<InstalledPack>) => packs.map((p) => (p.path === path ? { ...p, ...more } : p))
+    const state = (list: InstalledPack[]) => {
+      const w = staleDataPacks(index, list)
+      const kept = Object.fromEntries(w.map((x) => [x.pack.path.toLowerCase(), stampOf(twinsOf(index, x, list))]))
+      const c = localCopies(index, w, list, hashes, true, kept).find((x) => x.pack.file === 'old.pack')
+      return c && [c.state, c.stops]
+    }
+    expect(state(packs)).toEqual(['kept', undefined])
+    expect(state(at('D:/data/old.pack', { old: 'broken' }))).toEqual(['open', true])
+    expect(state(at('D:/data/old.pack', { old: 'repairable' }))).toEqual(['open', true])
+    // The Workshop's own file is from before 9.0 as well: moving the copy away would not help.
+    expect(state(at('D:/data/old.pack', { old: 'broken' }).map((p) => (p.path === 'W:/9/old.pack' ? { ...p, old: 'broken' as const } : p)))).toEqual(['kept', undefined])
+  })
   it('tells a younger file from a forgotten one', () => {
     const c = localCopies(index, warnings, packs, hashes, false, {})
     expect(c.filter((x) => x.newer).map((x) => x.pack.file)).toEqual(['Same.pack', 'mine.pack'])
