@@ -36,6 +36,24 @@
       },
       {
         "target": {
+          "mod": "dc-dust-pulvis-atb-azr-compat"
+        },
+        "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
+      },
+      {
+        "target": {
+          "mod": "dc-dust-pulvis-atb-azr-compat"
+        },
+        "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
+      },
+      {
+        "target": {
+          "mod": "ll-24004"
+        },
+        "text": "Leave Corrupted Valkia switched off until the Valkia endgame starts: the mission tells you when to switch it on. Until then Azazel's Realm takes her off the map, so there is nothing of her to play (MrDustV, 2026-12-22)."
+      },
+      {
+        "target": {
           "mod": "steam-3236567583"
         },
         "text": "The big list is heavy: the first loading of a campaign took over four minutes and almost 20 GB of memory in our test (game 9.0.6), a turn over a minute. With 16 GB, take Full campaign."
@@ -104,6 +122,14 @@
           "mod": "nx-45"
         },
         "note": "Its Slaanesh Legion packs turn Azazel himself into a woman – her own model, portraits and Dechala's voice lines (read from the packs) – which runs against an Azazel campaign."
+      }
+    ],
+    "Pulvis Libinde": [
+      {
+        "target": {
+          "mod": "ll-24004"
+        },
+        "note": "Only for the Valkia endgame: the mission says when to switch it on. Until then Azazel's Realm takes Valkia off the map (MrDustV, 2026-12-22)."
       }
     ]
   },

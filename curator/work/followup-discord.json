@@ -728,7 +728,8 @@
         "When starting as an Alarielle-route faction (Morathi, N'Kari and others), Azazel is held in cryostasis and the Miao/Katarin/Azazel content begins only after Alarielle reaches corruption stage 6; playing Miao or Azazel directly is the tighter experience.",
         "The latest Alarielle, Temptation's Bloom (ATB) needs the Steam version of Azazel's Realm. Without ATB the Corrupted Avelorn technology never unlocks; Azazel's Realm does not require it.",
         "The play-as overwrite crashes the game at launch if the Corrupted Compendium itself is not enabled. With it enabled while playing Miao, Ensign Loi appears on turn 1 and the Emissary events do not run; for other lords it starts the Compendium at tier 2 once Miao is allied or vassalised through Azazel's quest.",
-        "Since the 2026-09-01 update, when playing Archaon Arbaal still joins him but starts wounded and Archaon no longer gets his starting province. Since 2026-09-25 any player faction gets the Lord of the Endtimes dilemma when the Valkia endgame crisis spawns."
+        "Since the 2026-09-01 update, when playing Archaon Arbaal still joins him but starts wounded and Archaon no longer gets his starting province. Since 2026-09-25 any player faction gets the Lord of the Endtimes dilemma when the Valkia endgame crisis spawns.",
+        "If Recruit Defeated Legendary Lords or the Archaon endgame confederated Azazel, none of the Azazel's Realm story runs in that campaign (its author, 2026-12-17)."
       ],
       "knownIssues+": [
         "The Compendium's play-as overwrite pack blocks the other Cathay legendary lords (Western Provinces, Celestial Court) from confederating and skews the Compendium when playing Miao Ying; use it only for Azazel campaigns (or factions that auto-confederate him).",
@@ -802,7 +803,9 @@
         "DCH replaces Alarielle's starting handmaiden Joespharilis and Imrik's starting mage Mikaela with its own versions; mods that edit those two may no longer apply.",
         "Court Unity confederation is blocked for Imrik, Teclis, Eltharion and Tyrion while DCH is active; it gives Caledor, Saphery, the Citadel of Dusk or Tiranoc instead. This is on purpose (agreed with ATB's author).",
         "Adults only: nudity, explicit content, captivity, coercion and body horror, says its author.",
-        "SFO: DCH only adds units, buildings and heroes, so it should work with SFO, but its units will be weak without a balance patch (untested, its author 2026-10-19)."
+        "SFO: DCH only adds units, buildings and heroes, so it should work with SFO, but its units will be weak without a balance patch (untested, its author 2026-10-19).",
+        "Playing Alarielle: do not wipe out N'Kari early. The mission “Purge the Slaaneshi Host” needs battles won against Slaanesh armies; its author plans to turn it into a quest battle (2026-12-22).",
+        "The game stops on dch_mistwalker_skaven (unit_purchasable_effects) while loading: switch off the standalone Citadel of Dusk, or another mod that changes the Mistwalkers' upgrades (its author, 2026-12-22)."
       ],
       "knownIssues+": [
         "Capturing a barracks in Morathi's territory can give the corrupted High Elf units before ATB stage 5; the author has a lock script and offered it to the ATB author (as of 2026-10-20).",
@@ -1353,6 +1356,12 @@
       "id": "ll-23876",
       "installNotes+": [
         "Playing Miao Ying, a scene on turn 1 shows that Lazy's Miao progression is working (the ATB author, 2026-11-22)."
+      ]
+    },
+    {
+      "id": "dc-dust-pulvis-atb-azr-compat",
+      "knownIssues+": [
+        "With ATB from before 2026-12-22 (22:20) the last stage of Alarielle's story makes her the leader of Pulvis' faction, keeps her old self and leaves her name blank. The ATB update fixes it; load a save from before that stage."
       ]
     }
   ]

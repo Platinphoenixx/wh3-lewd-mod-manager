@@ -426,7 +426,9 @@ def body_conflicts(mods):
     pairs = {}
     for r in load(path) if path.exists() else []:
         a, b = mods.get(r["a"]), mods.get(r["b"])
-        if a and b and (a.get("updated") or "") <= r["readA"] and (b.get("updated") or "") <= r["readB"]:
+        # `holds`: a newer version of the mod that by its own notes changed other units, so the pair stands although the new packs were not read.
+        holds = r.get("holds") or {}
+        if a and b and (a.get("updated") or "") <= max(r["readA"], holds.get(r["a"], "")) and (b.get("updated") or "") <= max(r["readB"], holds.get(r["b"], "")):
             pairs.setdefault((r["a"], r["b"]), []).append(r)
 
     def some_only(m, files):  # the mod can be loaded without any of these packs
