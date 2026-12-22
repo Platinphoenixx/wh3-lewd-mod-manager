@@ -1202,22 +1202,22 @@
         {
           "file": "@Slaanesh Legion.pack",
           "exclusiveGroup": "nx41-legion",
-          "note": "With futa models"
+          "note": "All Slaanesh units, with futa models"
         },
         {
           "file": "@Slaanesh Legion (no futa).pack",
           "exclusiveGroup": "nx41-legion",
-          "note": "Without futa models"
+          "note": "All Slaanesh units, without futa models"
         },
         {
           "file": "@Succubus.pack",
-          "exclusiveGroup": "nx41-succubus",
-          "note": "With futa models"
+          "exclusiveGroup": "nx41-legion",
+          "note": "Only Daemonettes, Keepers, lords and heroes, with futa models"
         },
         {
           "file": "@Succubus(no futa).pack",
-          "exclusiveGroup": "nx41-succubus",
-          "note": "Without futa models"
+          "exclusiveGroup": "nx41-legion",
+          "note": "Only Daemonettes, Keepers, lords and heroes, without futa models"
         }
       ],
       "requires": [
@@ -1235,7 +1235,7 @@
         "Changes skeletons and animations of Chaos Warriors and Chosen units, which can conflict with other mods."
       ],
       "notes": [
-        "Two downloads: Warmaidens of Dark Princess (all Slaanesh units) and Succubus Legion (Daemonettes, Keepers, lords and heroes; no human units). The Slaanesh Legion packs are also part of League of Evil Girls."
+        "Two downloads: Warmaidens of Dark Princess (all Slaanesh units) and Succubus Legion (Daemonettes, Keepers, lords and heroes; no human units). One pack of either is enough: the Slaanesh Legion packs hold everything the Succubus packs have (read from the packs). The Slaanesh Legion packs are also part of League of Evil Girls."
       ]
     },
     "42": {

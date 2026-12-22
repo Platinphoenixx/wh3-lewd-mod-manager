@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T10:36:47+00:00",
+  "generatedAt": "2026-12-22T12:52:37+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-22T10:35:55+00:00",
+      "fetchedAt": "2026-12-22T01:19:47+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -53636,7 +53636,8 @@
         {
           "file": "!Readman_Alarielle_ZZZ.pack",
           "from": "steam",
-          "steamId": "3800728255"
+          "steamId": "3800728255",
+          "exclusiveGroup": "zzz"
         },
         {
           "file": "!Readman_Alarielle_ZZZ_alt.pack",
@@ -53663,9 +53664,11 @@
             "external": "ext-mixu-unlocker"
           },
           "note": "Named as a dependency in the mod's pack (!b_mixer.pack)",
+          "condition": "only with !Readman_Alarielle_ZZZ.pack",
           "source": {
             "type": "inferred"
-          }
+          },
+          "whenPack": "!Readman_Alarielle_ZZZ.pack"
         }
       ],
       "curation": {
@@ -64323,25 +64326,25 @@
           "file": "@Slaanesh Legion.pack",
           "from": "download",
           "exclusiveGroup": "nx41-legion",
-          "note": "With futa models"
+          "note": "All Slaanesh units, with futa models"
         },
         {
           "file": "@Slaanesh Legion (no futa).pack",
           "from": "download",
           "exclusiveGroup": "nx41-legion",
-          "note": "Without futa models"
+          "note": "All Slaanesh units, without futa models"
         },
         {
           "file": "@Succubus.pack",
           "from": "download",
-          "exclusiveGroup": "nx41-succubus",
-          "note": "With futa models"
+          "exclusiveGroup": "nx41-legion",
+          "note": "Only Daemonettes, Keepers, lords and heroes, with futa models"
         },
         {
           "file": "@Succubus(no futa).pack",
           "from": "download",
-          "exclusiveGroup": "nx41-succubus",
-          "note": "Without futa models"
+          "exclusiveGroup": "nx41-legion",
+          "note": "Only Daemonettes, Keepers, lords and heroes, without futa models"
         }
       ],
       "relations": [
@@ -64364,7 +64367,21 @@
           "note": "These units look broken, in any load order: Fiends of Slaanesh, Spawn of Slaanesh, Daemon Prince of Slaanesh. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
           "source": {
             "type": "inferred"
-          }
+          },
+          "whenPack": "@Slaanesh Legion (no futa).pack",
+          "condition": "with @Slaanesh Legion (no futa).pack"
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "steam-2996698889"
+          },
+          "note": "These units look broken, in any load order: Fiends of Slaanesh, Spawn of Slaanesh, Daemon Prince of Slaanesh. One mod sets their bodies, the other animations made for other bodies (read from the packs)",
+          "source": {
+            "type": "inferred"
+          },
+          "whenPack": "@Slaanesh Legion.pack",
+          "condition": "with @Slaanesh Legion.pack"
         }
       ],
       "curation": {
@@ -64388,7 +64405,7 @@
         }
       ],
       "installNotes": [
-        "Two downloads: Warmaidens of Dark Princess (all Slaanesh units) and Succubus Legion (Daemonettes, Keepers, lords and heroes; no human units). The Slaanesh Legion packs are also part of League of Evil Girls."
+        "Two downloads: Warmaidens of Dark Princess (all Slaanesh units) and Succubus Legion (Daemonettes, Keepers, lords and heroes; no human units). One pack of either is enough: the Slaanesh Legion packs hold everything the Succubus packs have (read from the packs). The Slaanesh Legion packs are also part of League of Evil Girls."
       ],
       "updated": "2025-12-24",
       "changesData": true,
