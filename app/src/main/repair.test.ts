@@ -15,12 +15,12 @@ vi.mock('./store', () => ({
 // Recipes for packs of the test, as recipe.ts would find them: what they make is written by the test.
 const recipe = vi.hoisted(() => ({ id: 'r', game: '9.0.6', packs: [{ file: 'main.pack', size: 0 }, { file: 'assets.pack', size: 0 }], files: [], data: '' }))
 type Info = { by: string; stops?: boolean; votes?: { up: number; down: number } }
-const others = vi.hoisted(() => ({ list: [] as (typeof recipe)[], info: {} as Record<string, unknown>, proven: ['old-table.pack'] }))
+const others = vi.hoisted(() => ({ list: [] as (typeof recipe)[], info: {} as Record<string, unknown>, proven: ['old-table.pack'], own: [] as string[] }))
 vi.mock('./recipe', () => {
   type P = { file: string; size: number }
   const packsFor = (r: typeof recipe, packs: P[]) => { const own = packs.filter((p) => r.packs.some((x) => x.file === p.file && x.size === p.size)); return own.length === r.packs.length ? own : null }
   return {
-    packsFor, loadRecipes: async () => {}, tableIsEnough: (f: string) => others.proven.includes(f), recipeInfo: (id: string) => others.info[id],
+    packsFor, loadRecipes: async () => {}, tableIsEnough: (f: string) => others.proven.includes(f), needsRecipe: (f: string) => others.own.includes(f), recipeInfo: (id: string) => others.info[id],
     knownRecipe: (id: string) => [recipe, ...others.list].find((r) => r.id === id),
     applyRecipe: async (r: typeof recipe) => [{ path: 'script/fixed.lua', data: Buffer.from(r.id) }],
     fittingRecipes: async (packs: P[]) => [recipe, ...others.list].flatMap((r) => { const own = packsFor(r, packs); return own ? [{ recipe: r, packs: own }] : [] })
@@ -148,6 +148,24 @@ test('a mod with a recipe: one repair above its packs, and an earlier failed tab
   await repairFailed(s.filter((p) => p.repaired))
   await markOldPacks((s = scan()), dir)
   expect(s.map((p) => p.old)).toEqual(['broken', 'broken', undefined])
+})
+
+test('a mod with a recipe of the app\'s own: the table alone, repaired before there was one, counts no more', async () => {
+  game(1)
+  others.own = ['main.pack', 'assets.pack']
+  const main = pack([{ path: 'script/x.lua', data: Buffer.from('x') }], 'main.pack')
+  const assets = pack([{ path: `${T}/a`, data: table(0, rows) }], 'assets.pack')
+  const scan = async () => { const s = [{ ...main }, { ...assets }] as InstalledPack[]; await markOldPacks(s, dir); return s }
+  saved.set('repairs.json', JSON.stringify({ [assets.path]: { size: assets.size, mtime: assets.mtime } })) // app 0.8 to 1.0.1
+  recipe.packs = [{ file: 'main.pack', size: main.size }, { file: 'assets.pack', size: assets.size }]
+  expect((await scan()).map((p) => [p.old, p.repaired, p.recipe?.id])).toEqual([['repairable', undefined, 'r'], ['repairable', undefined, 'r']])
+  await setRepair(await scan(), true)
+  expect((await scan()).map((p) => [p.repaired, p.recipe?.id])).toEqual([[true, 'r'], [true, 'r']])
+  // Another version of the mod, which the recipe does not fit: the table alone is known not to be enough.
+  saved.delete('repairs.json')
+  recipe.packs[0].size++
+  expect((await scan()).map((p) => [p.old, p.recipe])).toEqual([[undefined, undefined], ['broken', undefined]])
+  others.own = []
 })
 
 test('community fixes: one that nobody rated gives way to the app\'s own repair of the table, a good one does not; a mod that starts is only offered it', async () => {

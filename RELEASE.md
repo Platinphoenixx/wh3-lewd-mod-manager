@@ -27,9 +27,10 @@ release is all it takes for players to hear about it.
 
 ## Notes for 1.2.8
 
-**Miao Alchemy: "Repair and play" plays**
+**Miao Alchemy: the right repair for everyone**
 
 Bugfixes:
+- Whoever had Miao Ying's Corrupting Alchemy repaired before 1.0.2 kept the first, too small repair, and the game closed while loading. The app now offers the full repair.
 - "Repair and play" for Miao Ying's Corrupting Alchemy no longer warns that the game would crash and offers to switch the mod off: the check for missing units looked at the mod as it was before the repair.
 
 ## Notes for 1.2.7

@@ -39,6 +39,8 @@ export function offerRecipes(c: Catalog): Catalog {
 }
 /** The launch tests showed that writing this pack's old table again is enough (Mod.repair). */
 export const tableIsEnough = (file: string): boolean => proven.has(file.toLowerCase())
+/** The app has a recipe of its own for this mod, because writing the old table again was not enough: whatever version of the pack it is. */
+export const needsRecipe = (file: string): boolean => BUNDLED.some((r) => r.packs.some((p) => p.file.toLowerCase() === file.toLowerCase()))
 /** What the catalog says about a community recipe. */
 export const recipeInfo = (id: string): CommunityRecipe | undefined => shared.find((r) => r.id === id)
 /** For tests and for a recipe that is being made or looked at (Modding → Recipes). */

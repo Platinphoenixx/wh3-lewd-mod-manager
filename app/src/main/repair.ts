@@ -4,7 +4,7 @@ import type { InstalledPack } from '@shared/api'
 import { REPAIR_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { rating } from '@shared/recipes'
-import { applyRecipe, fittingRecipes, knownRecipe, loadRecipes, packsFor, recipeInfo, tableIsEnough } from './recipe'
+import { applyRecipe, fittingRecipes, knownRecipe, loadRecipes, packsFor, needsRecipe, recipeInfo, tableIsEnough } from './recipe'
 import { readJson, writeJson } from './store'
 
 /**
@@ -108,7 +108,8 @@ async function gameWantsNew(dataPath: string): Promise<boolean> {
 /**
  * Marks the packs that stop the game (`old`) and those the player had repaired (`repaired`). Each file is looked at once. Of several repairs
  * for one pack the one the player uses stays; else the app's own comes first, then the best rated of the community's; a fix players do not
- * mostly say works gives way to the app writing the old table again, where the launch tests showed that this is enough.
+ * mostly say works gives way to the app writing the old table again, where the launch tests showed that this is enough. For a mod with a
+ * recipe of the app's own the table alone never counts: whoever repaired it before that recipe existed (app 0.8 to 1.0.1) is asked again.
  */
 export async function markOldPacks(packs: InstalledPack[], dataPath: string | null, catalogUrl?: string): Promise<void> {
   if (!dataPath || !packs.length) return
@@ -133,10 +134,10 @@ export async function markOldPacks(packs: InstalledPack[], dataPath: string | nu
   const fitting = await fittingRecipes(packs, undefined, inUse)
   if (!fitting.length && !packs.some((p) => next[p.path].old)) return
   const wantsNew = await gameWantsNew(dataPath)
-  const table = (p: InstalledPack) => wantsNew && next[p.path].old === 'repairable' && !triedOf(current(p)).includes('')
+  const table = (p: InstalledPack) => wantsNew && next[p.path].old === 'repairable' && !needsRecipe(p.file) && !triedOf(current(p)).includes('')
   const there = new Set(fitting.map((f) => f.recipe.id))
   // What the player uses: '' is the table, null nothing – also when the fix is gone (its sender took it back), so another can take its place.
-  const active = (p: InstalledPack): string | null => { const r = current(p); return !r || r.failed ? null : !r.recipe ? '' : there.has(r.recipe) ? r.recipe : null }
+  const active = (p: InstalledPack): string | null => { const r = current(p); return !r || r.failed ? null : !r.recipe ? (needsRecipe(p.file) ? null : '') : there.has(r.recipe) ? r.recipe : null }
   // The app's own recipes are for game 9.0; what a player shared says itself whether the game stops without it. A recipe is for all of its
   // packs or for none, so what speaks against it at one of them counts for the others too.
   const usable = fitting.filter((f) => recipeInfo(f.recipe.id) || wantsNew)
