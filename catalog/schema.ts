@@ -101,6 +101,8 @@ export interface ModRule {
   at: string;
   /** Game version it reached the main menu with. */
   game?: string;
+  /** Ids of its earlier versions, the newest first: what a player chose for one of them holds for it too. */
+  replaced?: string[];
 }
 
 /** A rule as the catalog has it. */

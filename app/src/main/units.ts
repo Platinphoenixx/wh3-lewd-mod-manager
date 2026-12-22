@@ -81,10 +81,10 @@ export async function unitGaps(list: InstalledPack[], installed: InstalledPack[]
   }
   // What rules take out of these tables lies on top, as at the start (modrules.ts).
   if (rules.length) {
-    const plan = await planRules(list, rules, dataPath)
-    const pieces = plan.pieces.filter((p) => isUnits(p.path))
+    // (Tables of a mod repaired by a recipe are the repair's, put in above: the mod's own must not hide them.)
+    const pieces = (await planRules(list, rules, dataPath)).pieces.filter((p) => isUnits(p.path) && !list.some((x) => x.path === p.from && x.repaired && x.recipe))
     const read = new Reader(new Set(pieces.flatMap((p) => [p.path, `db/${p.path.split('/')[1]}/data__`])))
-    const files = await Promise.all(pieces.map(async (p) => ({ path: p.path, data: await makePiece(p, read) })))
+    const files = (await Promise.all(pieces.map(async (p) => ({ path: p.path, data: await makePiece(p, read).catch(() => null) })))).filter((f) => f.data)
     if (files.length) loaded.unshift({ pack: list[0].path, file: 'rules', units: unitsIn(files) })
   }
   const gaps = missingUnits(loaded, Object.values(game.tables).flatMap((t) => t.has ?? []), data.map(asUnit))

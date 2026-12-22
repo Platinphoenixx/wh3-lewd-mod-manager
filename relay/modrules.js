@@ -50,7 +50,7 @@ export function cleanRule(b, plain) {
     const r = list(t.rows, 500).map((x) => ({ file: path(x?.file), keys: list(x?.keys, LIMITS.rows).map((k) => text(k, 600)) })).filter((x) => x.keys.length)
     const set = list(t.set, LIMITS.rows).map((x) => ({ file: path(x?.file), key: text(x?.key, 600), values: values(x?.values) }))
     const needs = list(t.needs, 100).map((n) => (PACK.test(n ?? '') ? n : bad('The rule is not readable.')))
-    const use = Object.entries(t.use && typeof t.use === 'object' ? t.use : {}).filter(([p]) => f.includes(p)).map(([p, from]) => [p, from === '' || PACK.test(from ?? '') ? from : bad('The rule is not readable.')])
+    const use = Object.entries(t.use && typeof t.use === 'object' ? t.use : {}).filter(([p]) => typeof p === 'string' && p.length <= 300 && f.some((x) => x === p || (x.endsWith('/') && p.toLowerCase().startsWith(x.toLowerCase())))).map(([p, from]) => [p, from === '' || PACK.test(from ?? '') ? from : bad('The rule is not readable.')])
     files += f.length
     rows += r.reduce((n, x) => n + x.keys.length, 0) + set.reduce((n, x) => n + Object.keys(x.values).length, 0)
     if (f.length) out.files = f
@@ -61,7 +61,7 @@ export function cleanRule(b, plain) {
     return out
   }).filter((t) => t.files || t.rows || t.set || t.needs)
   if (!take.length) bad('Mark what is to be taken out.')
-  const rule = { when: { mods, ...(b.when.any === true ? { any: true } : {}), ...(not.length ? { not } : {}) }, take, ...(b.solves === true && mods.length > 1 ? { solves: true } : {}) }
+  const rule = { when: { mods, ...(b.when.any === true ? { any: true } : {}), ...(not.length ? { not } : {}) }, take, ...(b.solves === true && mods.length === 2 && b.when.any !== true && !not.length && !mods.some((m) => m.packs) ? { solves: true } : {}) }
   if (files > LIMITS.files || rows > LIMITS.rows || JSON.stringify(rule).length > LIMITS.bytes) bad('Too much is marked for one rule. Mark whole folders or a whole table instead of single files and rows.')
   return rule
 }
@@ -77,10 +77,13 @@ export async function send(request, env, { github, hash, str, plain, safe, resol
   if (typeof b.game !== 'string' || !/^\d{1,2}(\.\d{1,5}){1,3}$/.test(b.game)) throw new RuleError('Test it in the game first.')
   const install = await hash(env, str(b.installId, 64, 'installId'))
   // The rule it takes the place of has to be the sender's own.
-  const before = ID.test(b.replaces ?? '') ? JSON.parse((await env.REPORTS.get(`modrule:${b.replaces}`)) ?? 'null') : null
+  // Its app may not know the last one (an answer that never arrived): the relay remembers which of a PC's rules became which.
+  const mine = ID.test(b.local ?? '') ? `modrule-of:${install}:${b.local}` : null
+  const last = (mine && (await env.REPORTS.get(mine))) || b.replaces
+  const before = ID.test(last ?? '') ? JSON.parse((await env.REPORTS.get(`modrule:${last}`)) ?? 'null') : null
   if (before && !(before.install === install || (author && before.author === author.id))) throw new RuleError('Only the app that shared this rule can change it.')
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12)
-  const entry = { id, at: new Date().toISOString(), install, by, ...(author ? { author: author.id } : {}), what, game: b.game, ...rule }
+  const entry = { id, at: new Date().toISOString(), install, by, ...(author ? { author: author.id } : {}), what, game: b.game, ...rule, ...(before ? { replaced: [before.id, ...(before.replaced ?? [])].slice(0, 60) } : {}) }
   const names = (l) => l.map((m) => safe(m.name)).join(rule.when.any ? ' or ' : ' + ')
   const lines = rule.take.flatMap((t) => [`${t.pack}:`, ...(t.files ?? []).map((f) => `- ${f}${t.use?.[f] !== undefined ? ` (instead: ${t.use[f] || 'the game’s own'})` : ''}`), ...(t.rows ?? []).flatMap((r) => r.keys.map((k) => `- ${r.file} · ${k}`)), ...(t.set ?? []).flatMap((s) => Object.entries(s.values).map(([f, v]) => `- changed: ${s.file} · ${s.key} · ${f} = ${v.length > 200 ? `${v.slice(0, 200)}…` : v || '(none)'}`)), ...(t.needs ?? []).map((n) => `- required pack ${n}`)])
   const body = [
@@ -95,7 +98,9 @@ export async function send(request, env, { github, hash, str, plain, safe, resol
   if (!res.ok) { await env.REPORTS.delete(`modrule:${id}`); throw new RuleError('The catalog repository did not accept it; please try again later.') }
   const issue = await res.json()
   await env.REPORTS.put(`modrule:${id}`, JSON.stringify({ ...entry, issue: issue.number }))
-  if (before) await close(env, github, before)
+  if (mine) await env.REPORTS.put(mine, id)
+  // The new one is there: when GitHub does not close the old one's issue now, the catalog still drops it (`replaced`, curator/mod_rules.py).
+  if (before) await close(env, github, before).catch(() => env.REPORTS.delete(`modrule:${before.id}`))
   return { ok: true, id, url: issue.html_url, message: 'Thank you – it applies to every player with these mods in a few minutes.' }
 }
 

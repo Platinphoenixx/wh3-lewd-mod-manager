@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import type { InstalledPack } from '@shared/api'
-import { foldFiles, ruleAsText, ruleFromText, ruleState, rulesFor, searchFor, valueFor, withoutSolved, type ModRule } from '@shared/modrules'
+import { choiceOf, foldFiles, loadedMods, ruleAsText, ruleFromText, ruleState, rulesFor, searchFor, valueFor, withoutSolved, type ModRule } from '@shared/modrules'
 vi.mock('electron', () => ({ app: { getPath: () => tmpdir() } }))
 vi.mock('./store', () => ({ readJson: async (_: string, f: unknown) => f, writeJson: async () => {} }))
 import { emptyTable, openAny, withoutRows } from './anytable'
 import { newLoc, openLoc, writeLoc } from './dbtable'
-import { checkRule, planRules, RULES_FOLDER, withRules } from './modrules'
+import { checkRule, planRules, RULES_FOLDER, ruleStop, withRules } from './modrules'
 import { readPackFile, readPackIndex } from './pack'
 import { buildPack } from './repair'
 
@@ -141,6 +141,54 @@ describe('a list with rules', () => {
     const r = await withRules([repair, { ...x, repaired: true }, y], [rule([{ pack: 'x.pack', files: ['tex/face.dds'] }])], game, data)
     expect([String(await top(r, 'tex/face.dds')), String(await top(r, 'script/x.lua'))]).toEqual(['game face', 'repaired()'])
   })
+  it('takes a pack that is there twice for one', async () => {
+    const own = pack('x.pack', { 'tex/face.dds': 'x face', 'tex/only.dds': 'x only' }, 'data')
+    const r = await withRules([own, x, y], [rule([{ pack: 'x.pack', files: ['tex/face.dds', 'tex/only.dds'] }])], game, data)
+    expect(String(await top(r, 'tex/face.dds'))).toBe('game face')
+    expect(await top(r, 'tex/only.dds')).toBeNull()
+    expect(r.map((p) => p.file)).toEqual(['!!!wh3lmm_rules.pack', 'wh3lmm_without_x.pack', 'y.pack'])
+    rmSync(own.path)
+  })
+  it('leaves a mod above alone, whatever somebody picked for the one below', async () => {
+    const skin = pack('skin.pack', { 'tex/face.dds': 'my face' })
+    const take = [{ pack: 'x.pack', files: ['tex/face.dds'], use: { 'tex/face.dds': '' } }]
+    expect(String(await top(await withRules([skin, x], [rule(take)], game, data), 'tex/face.dds'))).toBe('my face')
+    expect((await checkRule([skin, x], take, data)).idle).toEqual([{ pack: 'x.pack', path: 'tex/face.dds', by: 'skin.pack' }])
+  })
+  it('does not touch another mod\'s repair, and leaves nothing in the own one', async () => {
+    const P = `db/${T}/x`, other = pack('b.pack', { [P]: table([['b']], 0) })
+    const theirs = pack('wh3lmm_repair_b.pack', { [P]: table([['b', 'u', '*']]) }), own = pack('wh3lmm_repair_x.pack', { 'tex/only.dds': 'repaired only' })
+    const r = await withRules([own, { ...x, repaired: true }, theirs, { ...other, repaired: true }], [rule([{ pack: 'x.pack', files: [`db/${T}/`, 'tex/only.dds'] }])], game, data)
+    expect(await top(r, P)).toEqual(table([['b', 'u', '*']]))
+    expect(await top(r, 'tex/only.dds')).toBeNull()
+  })
+  it('starts without a rule it cannot apply, and says which', async () => {
+    const odd = pack('odd.pack', { [`db/${T}/odd`]: table([['a']], 77) })
+    const bad = { ...rule([{ pack: 'odd.pack', rows: [{ file: `db/${T}/odd`, keys: ['a'] }] }]), id: 'bad' }, good = { ...rule([{ pack: 'x.pack', files: ['tex/face.dds'] }]), id: 'good' }
+    const failed: string[] = []
+    const r = await withRules([odd, x], [bad, good], game, data, (l, why) => failed.push(...l.map((q) => `${q.id}: ${why}`)))
+    expect(failed).toEqual([`bad: db/${T}/odd could not be read`])
+    expect(String(await top(r, 'tex/face.dds'))).toBe('game face')
+    await expect(withRules([odd, x], [bad], game, data)).rejects.toThrow('could not be read')
+    expect(await withRules([odd, x], [bad], game, data, () => {})).toEqual([odd, x])
+    expect(existsSync(join(game, RULES_FOLDER))).toBe(false)
+  })
+  it('keeps a copy while only the rest of the list changes, and asks for the original no more', async () => {
+    const dx = pack('dx.pack', { 'tex/dx.dds': 'dx' }, 'data'), dz = pack('dz.pack', { 'tex/z.dds': 'z' }, 'workshop', ['dx.pack', 'else.pack'])
+    const rules = [rule([{ pack: 'dx.pack', files: ['tex/dx.dds'] }])]
+    const r = await withRules([dz, dx], rules, game, data)
+    expect(r.map((p) => p.file)).toEqual(['wh3lmm_without_dz.pack', 'wh3lmm_without_dx.pack'])
+    expect((await readPackIndex(r[0].path)).dependencies).toEqual(['else.pack'])
+    const again = await withRules([y, dz, dx], rules, game, data)
+    expect(again.map((p) => p.mtime).slice(1)).toEqual(r.map((p) => p.mtime))
+    rmSync(dx.path)
+  })
+  it('says whose table the game stopped on', async () => {
+    await withRules([x, y], [{ ...rule([{ pack: 'x.pack', files: [`db/${T}/x`] }]), id: 'r9' }], game, data)
+    const stop = { at: 1, pack: '!!!wh3lmm_rules.pack', table: T, badMods: [] }
+    expect(await ruleStop(game, stop)).toEqual({ ...stop, pack: 'x.pack', rules: ['r9'] })
+    expect(await ruleStop(game, { ...stop, pack: 'y.pack' })).toEqual({ ...stop, pack: 'y.pack' })
+  })
   it('checks a rule: what is gone, what it needs a copy for, what counts instead', async () => {
     const c = await checkRule([x, y], [{ pack: 'x.pack', files: ['tex/face.dds', 'tex/both.dds', 'tex/only.dds', 'tex/no.dds'], rows: [{ file: 'text/x.loc', keys: ['k1', 'k9'] }] }], data)
     expect(c.gone.map((g) => g.path)).toEqual(['tex/no.dds', 'text/x.loc · k9'])
@@ -167,6 +215,12 @@ describe('which rules apply', () => {
     expect([applies({ mods: [m('x', 1)] }), applies({ mods: [m('x', 2)] })]).toEqual([true, false])
     expect([applies({ mods: [m('x')] }, 'Y.pack'), applies({ mods: [m('x')] }, 'z.pack')]).toEqual([true, false])
     expect(applies({ mods: [] })).toBe(false)
+  })
+  it('knows a mod by every name it has, and an earlier version\'s choice', () => {
+    const loaded = loadedMods([{ file: 'New.pack', size: 1, steamId: '123456' }], () => ['mod:a', 'mod:a-old'])
+    const on = (key: string) => rulesFor([rule([{ pack: 'new.pack', files: ['a'] }], { when: { mods: [{ key, name: '' }] } })], loaded).length
+    expect(['mod:a', 'mod:a-old', 'steamId:123456', 'pack:new.pack', 'mod:b'].map(on)).toEqual([1, 1, 1, 1, 0])
+    expect([choiceOf({ ...rule([]), id: 'n', replaced: ['m', 'l'] }, { l: true, m: false }), choiceOf(rule([]), {})]).toEqual([false, undefined])
   })
   it('is on for a mod author\'s, off once most say it does not work, and as the player says', () => {
     const base = rule([{ pack: 'x.pack', files: ['a'] }])

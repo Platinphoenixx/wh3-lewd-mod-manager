@@ -43,7 +43,17 @@ export function ruleFromText(text: string): Pick<ModRule, 'when' | 'take' | 'wha
 export interface LoadedMod { key: string; packs: { file: string; size: number }[] }
 
 const low = (s: string) => s.toLowerCase()
-const isMod = (m: RuleMod, l: LoadedMod) => m.key === l.key && (!m.packs?.length || m.packs.every((p) => l.packs.some((x) => low(x.file) === low(p.file) && x.size === p.size)))
+/** What a start loads as `rulesFor` wants it: each pack under every key it may be named by – the mods it belongs to, its Workshop item, its file name. */
+export function loadedMods(packs: { file: string; size: number; steamId?: string }[], keysOf: (p: { file: string }) => Iterable<string>): LoadedMod[] {
+  const by = new Map<string, { file: string; size: number }[]>()
+  for (const p of packs) for (const k of new Set([...keysOf(p), `pack:${p.file}`, ...(p.steamId ? [`steamId:${p.steamId}`] : [])])) by.set(k, [...(by.get(k) ?? []), p])
+  return [...by].map(([key, l]) => ({ key, packs: l }))
+}
+/** The player's word on a rule; one on an earlier version of it holds on. */
+export const choiceOf = (r: ModRule, choices?: Record<string, boolean>): boolean | undefined => { for (const id of [r.id, ...(r.replaced ?? [])]) if (choices?.[id] !== undefined) return choices[id]; return undefined }
+/** Only for two mods, always: with a third mod or an exception the rule would not run in every list that has the two. */
+export const canSolve = (w: ModRule['when']): boolean => w.mods.length === 2 && !w.any && !w.not?.length && !w.mods.some((m) => m.packs?.length)
+const isMod = (m: RuleMod, l: LoadedMod) => low(m.key) === low(l.key) && (!m.packs?.length || m.packs.every((p) => l.packs.some((x) => low(x.file) === low(p.file) && x.size === p.size)))
 
 /** The rules whose mods are loaded together here, and that find something to take out of. */
 export function rulesFor<R extends ModRule>(rules: R[], loaded: LoadedMod[]): R[] {
@@ -71,8 +81,8 @@ export function ruleState(r: ModRule & { votes?: { up: number; down: number } },
 export function withoutSolved<C extends { mods: Mod[]; rules?: CommunityRule[] }>(catalog: C): C {
   const solved = new Set<string>()
   for (const r of catalog.rules ?? []) {
-    if (!r.solves || !r.author || ruleState(r, undefined, false) !== 'on' || r.when.any) continue
-    for (const a of r.when.mods) for (const b of r.when.mods) if (a !== b && !a.packs && !b.packs) solved.add(`${a.key}|${b.key}`)
+    if (!r.solves || !r.author || ruleState(r, undefined, false) !== 'on' || !canSolve(r.when)) continue
+    for (const a of r.when.mods) for (const b of r.when.mods) if (a !== b) solved.add(`${a.key}|${b.key}`)
   }
   if (!solved.size) return catalog
   return { ...catalog, mods: catalog.mods.map((m) => (m.relations.some((r) => r.kind === 'incompatible' && 'mod' in r.target && solved.has(`mod:${m.id}|mod:${r.target.mod}`))

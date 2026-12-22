@@ -7,7 +7,7 @@ import { isEmpty, ruleProblem, type ModRule, type MyRule, type RuleFiles, type R
 import { openAny } from './anytable'
 import { openLoc, readLoc } from './dbtable'
 import { launchGame } from './launch'
-import { findInGame, makePiece, planRules, Reader } from './modrules'
+import { findInGame, makePiece, planRules, Reader, TEST_RULE } from './modrules'
 import { cachedPackIndex, readPackFile, readPackFiles } from './pack'
 import { readJson, writeJson } from './store'
 
@@ -133,7 +133,7 @@ export async function rulePreview(scan: GameScan, paths: string[], pack: string,
 /** Starts the game with these packs, with or without the rule, and waits until it closes (as a recipe's test, recipeDesk.ts). */
 export async function testRule(paths: string[], take: RuleTake[], withIt: boolean, scan: GameScan, protonPath: string | undefined, stopSince: (t: number) => Promise<DbStop | undefined>): Promise<RuleTest> {
   const startedAt = Date.now()
-  const rule: ModRule = { id: 'test', when: { mods: [] }, take, what: '', by: '', at: '' }
+  const rule: ModRule = { id: TEST_RULE, when: { mods: [] }, take, what: '', by: '', at: '' }
   return new Promise((resolve) => {
     void launchGame(scan, paths, protonPath, true, (ranMs, code) => void (async () => {
       const stop = await stopSince(startedAt)
@@ -162,7 +162,7 @@ export async function shareRule(id: string, send: Send, extra: object): Promise<
   const r = (await myRules()).find((x) => x.id === id)
   if (!r) return { ok: false, message: 'Save the rule first.' }
   if (!r.tested) return { ok: false, message: 'Test it in the game first.' }
-  const got = await send('/mod-rule', { ...extra, when: r.when, take: r.take, ...(r.solves ? { solves: true } : {}), what: r.what, by: r.by, game: r.game, ...(r.shared ? { replaces: r.shared } : {}) })
+  const got = await send('/mod-rule', { ...extra, when: r.when, take: r.take, ...(r.solves ? { solves: true } : {}), what: r.what, by: r.by, game: r.game, local: r.id, ...(r.shared ? { replaces: r.shared } : {}) })
   if (got.ok && got.id) await saveMyRule({ ...r, shared: got.id, url: got.url })
   return got
 }

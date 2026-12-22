@@ -5,7 +5,7 @@ import { targetFor, targetKey } from '@shared/match'
 import { isOwnKey, ownKeyOf } from '@shared/own'
 import { nameOf as nameOfKey } from '@shared/profile'
 import {
-  canBeEmpty, countTakes, foldFiles, ruleAsText, ruleFromText, ruleKind, ruleProblem, RULES_FOR_ALL, searchFor, valueFor,
+  canBeEmpty, countTakes, foldFiles, ruleAsText, ruleFromText, canSolve, ruleKind, ruleProblem, RULES_FOR_ALL, searchFor, valueFor,
   type MyRule, type RuleCheck, type RuleFile, type RuleFiles, type RuleKind, type RuleMod, type RulePreview, type RuleTable, type RuleTake, type RuleTest
 } from '@shared/modrules'
 import { lineChanges } from '@shared/recipes'
@@ -212,6 +212,9 @@ export function RuleMaker({ id, onDone }: { id?: string; onDone(): void }) {
   const unsaved = useRef<MyRule | null>(null)
   useEffect(() => () => { if (unsaved.current) void window.api.saveMyRule(unsaved.current) }, [])
 
+  // What the rule does right now, for a test that ends after the maker went on marking.
+  const does = useRef('')
+  does.current = JSON.stringify([rule?.when, take])
   /** A change of what the rule does: its last test counts no longer. */
   const change = useCallback((f: (r: MyRule) => MyRule, same = false) => setRule((r) => { if (!r) return r; const n = f(r); return same ? n : { ...n, tested: undefined } }), [])
   const edit = useCallback((file: string, f: (m: Marks) => void) => {
@@ -268,7 +271,7 @@ export function RuleMaker({ id, onDone }: { id?: string; onDone(): void }) {
           <p className="muted">{t('No file of a mod is changed, and nothing of it is in the rule.')}</p>
           <div className="row"><button className="primary" onClick={() => setPicking('mods')}>{t('Choose the mods…')}</button><button onClick={() => setPicking('text')}>{t('Paste a rule…')}</button></div>
         </div>
-      ) : step === 'check' && !problem ? <CheckStep rule={rule} take={take} paths={list.paths} missing={list.missing} change={change} onBack={() => setStep('mark')} onShared={(x) => { unsaved.current = null; last.current = ''; void window.api.saveMyRule({ ...rule, ...x, take }).then(onDone) }} onUnmark={(l) => { for (const x of l) edit(x.pack, (m) => { m.files.delete(x.path); delete m.use[x.path] }) }} />
+      ) : step === 'check' && !problem ? <CheckStep rule={rule} take={take} paths={list.paths} missing={list.missing} change={change} stamp={() => does.current} onBack={() => setStep('mark')} onShared={(x) => { unsaved.current = null; last.current = ''; void window.api.saveMyRule({ ...rule, ...x, take }).then(onDone) }} onUnmark={(l) => { for (const x of l) edit(x.pack, (m) => { m.files.delete(x.path); delete m.use[x.path] }) }} />
         : current ? <Marking key={current.path} pack={current} packs={offered} q={q} setQ={setQ} hits={(p) => { const s = searchFor(q); return s ? read[p.file]?.files.filter((f) => s(f.path)).length : undefined }} files={read[current.file]} foreign={foreign} shared={(p) => read[p.file]?.files.filter((f) => foreign(p.file, f)).length} list={list.paths} marks={marks} edit={edit} onPack={(p) => setPack(p.path)} onMore={() => setPicking('pack')} next={problem ? undefined : () => setStep('check')} inUse={(p) => list.paths.includes(p.path)} />
           : <div className="rule-start"><p className="warn-text">{t('None of these mods is installed. Install the one you want to take something out of.')}</p></div>}
       {(picking === 'mods' || picking === 'not') && <ModPicker title={picking === 'mods' ? t('Which mod?') : t('Not when this mod is loaded')} taken={[...keys, ...(rule.when.not ?? []).map((m) => m.key)]} installedOnly={picking === 'mods'} onClose={() => setPicking(null)}
@@ -656,7 +659,7 @@ export function TakeList({ take }: { take: RuleTake[] }) {
   return <ul className="rule-takes">{(more ? all : all.slice(0, 12)).map((x) => <li key={x.pack + x.name} title={`${x.pack}: ${x.name}`}>{x.name.includes('/') && !x.name.endsWith('/') ? <>{nameOf(x.name)} <small>{dirOf(x.name)}</small></> : x.name}{x.note && <small> {x.note}</small>}</li>)}{all.length > 12 && !more && <li><a onClick={() => setMore(true)}>{t('{n} more', { n: all.length - 12 })}</a></li>}</ul>
 }
 
-function CheckStep({ rule, take, paths, missing, change, onBack, onShared, onUnmark }: { rule: MyRule; take: RuleTake[]; paths: string[]; missing: string[]; change(f: (r: MyRule) => MyRule, same?: boolean): void; onBack(): void; onShared(x: Pick<MyRule, 'by' | 'shared' | 'url'>): void; onUnmark(l: { pack: string; path: string }[]): void }) {
+function CheckStep({ rule, take, paths, missing, change, stamp, onBack, onShared, onUnmark }: { rule: MyRule; take: RuleTake[]; paths: string[]; missing: string[]; change(f: (r: MyRule) => MyRule, same?: boolean): void; stamp(): string; onBack(): void; onShared(x: Pick<MyRule, 'by' | 'shared' | 'url'>): void; onUnmark(l: { pack: string; path: string }[]): void }) {
   const data = useData()
   const me = data.author?.ok ? data.author.author : undefined
   const [check, setCheck] = useState<RuleCheck | null>(null)
@@ -667,9 +670,11 @@ function CheckStep({ rule, take, paths, missing, change, onBack, onShared, onUnm
   useEffect(() => { setCheck(null); setError(''); void window.api.checkRule(paths, take).then((r) => ('error' in r ? setError(r.error) : setCheck(r))) }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
   const start = async (withIt: boolean) => {
     setTest({ with: withIt, r: null })
+    const was = stamp()
     const r = await window.api.testRule(paths, take, withIt).catch((e) => ({ ok: false, menu: false, message: String((e as Error).message ?? e) }) as RuleTest)
     setTest({ with: withIt, r })
-    if (withIt && r.menu) change((x) => ({ ...x, tested: new Date().toISOString(), game: data.scan?.gameVersion, use: x.use ?? true }), true)
+    // Changed while the game ran: what was tested is not what the rule is now.
+    if (withIt && r.menu && stamp() === was) change((x) => ({ ...x, tested: new Date().toISOString(), game: data.scan?.gameVersion, use: x.use ?? true }), true)
   }
   const running = !!test && !test.r
   const files = check?.instead.reduce((n, i) => n + i.files + i.rows, 0) ?? 0
@@ -722,7 +727,7 @@ function CheckStep({ rule, take, paths, missing, change, onBack, onShared, onUnm
         <h4>{t('Share it')}</h4>
         <p className="muted">{t('Only names of files and rows and the values you typed are in it, nothing of the mods. It goes in right away, and players say whether it works.')}</p>
         <label>{t('What does it solve?')}<textarea rows={3} maxLength={300} value={rule.what} onChange={(e) => { const what = e.target.value; change((r) => ({ ...r, what }), true) }} placeholder={t('e.g. Miao Ying keeps her own face next to the Warmaidens packs.')} /></label>
-        {rule.when.mods.length > 1 && !rule.when.any && <label className="toggle"><input type="checkbox" checked={!!rule.solves} onChange={(e) => { const solves = e.target.checked || undefined; change((r) => ({ ...r, solves }), true) }} /> {t('With it these mods go together: the app no longer calls them a conflict')}</label>}
+        {canSolve(rule.when) && <label className="toggle"><input type="checkbox" checked={!!rule.solves} onChange={(e) => { const solves = e.target.checked || undefined; change((r) => ({ ...r, solves }), true) }} /> {t('With it these mods go together: the app no longer calls them a conflict')}</label>}
         {me ? <p className="muted">{t('Players see: {text}', { text: ruleLine(me.names[0]) })}</p> : <p className="muted">{t('Sharing is open to mod authors with a key for now (Settings → Mod author).')}</p>}
         <button className="primary wide" disabled={!canShare || sending} title={!rule.tested ? t('Test it in the game first.') : undefined} onClick={() => void share()}>{sending ? t('Sending…') : rule.shared ? t('Share the change') : t('Share the rule')}</button>
         <h4>{t('After an update of a mod')}</h4>

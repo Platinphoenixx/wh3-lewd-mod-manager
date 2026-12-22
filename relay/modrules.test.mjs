@@ -12,9 +12,10 @@ const env = {
   REPORTS: { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v) }, delete: async (k) => { store.delete(k) }, list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) }
 }
 const sent = []
-let next = 10
+let next = 10, failClose = false
 globalThis.fetch = async (url, init = {}) => {
   if (!init.method || init.method === 'GET') return new Response(JSON.stringify(keys))
+  if (failClose && init.method === 'PATCH') return new Response('{}', { status: 502 })
   sent.push({ url, method: init.method, stored: [...store.keys()].some((k) => k.startsWith('modrule:')), ...JSON.parse(init.body) })
   return new Response(JSON.stringify({ number: next++, html_url: 'https://github.com/owner/repo/issues/x' }), { status: 201 })
 }
@@ -54,9 +55,22 @@ for (const bad of [{ take: [{ pack: 'x.pack', set: [{ file: 'db/a/b', key: 'c', 
 assert.equal((await post('/mod-rule', { ...rule, installId: 'i9', key: KEY2, replaces: first })).ok, false)
 r = await post('/mod-rule', { ...rule, installId: 'i2', replaces: first, solves: true })
 assert.equal(r.ok, true, r.message)
-assert.equal(JSON.parse(store.get(`modrule:${r.id}`)).solves, true)
+assert.equal(JSON.parse(store.get(`modrule:${r.id}`)).solves, undefined) // with an exception, or a third mod, it does not run in every list that has the two
+assert.deepEqual(JSON.parse(store.get(`modrule:${r.id}`)).replaced, [first])
 assert.equal(store.has(`modrule:${first}`), false)
 assert.ok(sent.at(-1).method === 'PATCH' && sent.at(-1).url.endsWith('/issues/10') && sent.at(-1).state === 'closed')
+const two = { mods: rule.when.mods.map(({ packs, ...m }) => m) }
+// An answer that never arrived: the app sends it again without knowing the last one, and there is still only one. GitHub not closing the old issue does not matter.
+const second = r.id
+const a1 = await post('/mod-rule', { ...rule, when: two, installId: 'i2', local: 'abcdef012345', replaces: second, solves: true })
+failClose = true
+const a2 = await post('/mod-rule', { ...rule, when: two, installId: 'i2', local: 'abcdef012345', replaces: second, solves: true, take: [{ pack: 'x.pack', files: ['a/b/', 'c.dds'], use: { 'a/b/c.dds': '', 'z.dds': '' } }] })
+failClose = false
+assert.equal(a2.ok, true, a2.message)
+assert.deepEqual([...store.keys()].filter((k) => k.startsWith('modrule:')), [`modrule:${a2.id}`])
+r = a2
+assert.deepEqual(JSON.parse(store.get(`modrule:${r.id}`)).replaced, [a1.id, second, first])
+assert.deepEqual(JSON.parse(store.get(`modrule:${r.id}`)).take[0].use, { 'a/b/c.dds': '' }) // a pick below a marked folder counts
 assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i9', key: KEY2 })).ok, false)
 assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i2' })).ok, true)
 assert.ok(![...store.keys()].some((k) => k.startsWith('modrule:')))

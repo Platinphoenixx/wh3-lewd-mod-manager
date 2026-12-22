@@ -1401,6 +1401,12 @@
   "A rule by {name} was used: “{what}” Does it work for you?": [
    "App.tsx"
   ],
+  "A rule changed this table: {what}. You can turn it off at the mod in the load order.": [
+   "ProfileEditor.tsx"
+  ],
+  "A rule changed this table: you can turn it off at the mod in the load order.": [
+   "App.tsx"
+  ],
   "A rule leaves single files or rows of a mod out when certain mods are loaded together, so that they go together after all.": [
    "Recipes.tsx"
   ],
@@ -7999,6 +8005,9 @@
   "The game runs. Close it once you are in the main menu, or play a few turns first.": [
    "ModRules.tsx",
    "RecipeMaker.tsx"
+  ],
+  "The game started without a rule: “{what}”. {why}": [
+   "ProfileEditor.tsx"
   ],
   "The game starts once everything is in place.": [
    "Friends.tsx"

@@ -9,7 +9,7 @@ import { wineDrivePath } from '@shared/proton'
 import { WH3_APP_ID } from './game'
 import { protonFor } from './proton'
 import { withGuard } from './guard'
-import { withRules } from './modrules'
+import { TEST_RULE, withRules } from './modrules'
 import { withRepairs } from './repair'
 
 export interface LaunchResult {
@@ -22,6 +22,8 @@ export interface LaunchResult {
   repaired?: string[]
   /** The recipes it used for them (main/recipe.ts). */
   recipes?: string[]
+  /** Rules that could not be applied; the game started without them. */
+  rulesFailed?: { id: string; what: string; why: string }[]
 }
 
 /** One line per start in userData/launch.log (what was run, and on Linux with which Proton), for players' questions. */
@@ -49,8 +51,9 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
   }
   const repaired = packs.length - mods
   const before = packs.length
+  const rulesFailed: NonNullable<LaunchResult['rulesFailed']> = []
   try {
-    packs = await withRules(packs, rules, scan.gamePath, scan.dataPath)
+    packs = await withRules(packs, rules, scan.gamePath, scan.dataPath, rules.some((r) => r.id === TEST_RULE) ? undefined : (failed, why) => failed.forEach((r) => rulesFailed.push({ id: r.id, what: r.what, why })))
   } catch (e) {
     return { ok: false, message: `A rule could not be applied: ${(e as Error).message}` }
   }
@@ -87,7 +90,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     if (process.env.APPDIR && env.LD_LIBRARY_PATH?.includes(process.env.APPDIR)) delete env.LD_LIBRARY_PATH
     via = ` with ${p.proton}`
   }
-  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${mods} mods${repaired ? `, ${repaired} repaired` : ''}${rules.length ? `, rules ${rules.map((r) => r.id).join(' ')}` : ''}${guarded ? ', script guard' : ''})`)
+  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${mods} mods${repaired ? `, ${repaired} repaired` : ''}${rules.length ? `, rules ${rules.map((r) => { const f = rulesFailed.find((x) => x.id === r.id); return f ? `${r.id} left out (${f.why})` : r.id }).join(' ')}` : ''}${guarded ? ', script guard' : ''})`)
   const child = spawn(command, commandArgs, { cwd: scan.gamePath, detached: true, stdio: 'ignore', env })
   const started = await new Promise<string | null>((resolve) => {
     child.once('error', (e) => resolve(e.message))
@@ -105,5 +108,5 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     onExit?.(Date.now() - t0, code)
   })
   child.unref()
-  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, ...(via ? {} : { mods }), repaired: repairedPacks, recipes }
+  return { ok: true, message: `Started with ${mods} mods${via}.`, modListPath, ...(via ? {} : { mods }), repaired: repairedPacks, recipes, ...(rulesFailed.length ? { rulesFailed } : {}) }
 }

@@ -278,10 +278,13 @@ community contributions. App UI and catalog texts are English.
     takes the one whose table file's name sorts first, so the check says when a changed row does not count (`over`) and when two rows get one key (`twice`).
     Proven in the game 2026-12-22 (a changed value and text, empty table, .loc and script, single rows, the copy; wh3-dev-tools/rules_test). Any table can be read by its rows: `tables.json` (RPFM's schema, made by
     wh3-dev-tools/moddb/make_tables.mjs; make it anew when the game changes tables). The maker shows for each file what counts without it, both pictures (textures drawn by the graphics card,
-    `RulePicture.tsx`) or lines, rows with their names in the game and what they change, tests with and without the rule, and hands a rule on as text. `solves`: the catalog's conflicts between
-    its mods count no more (`withoutSolved`). A shared rule (relay `/mod-rule`, `relay/modrules.js` tested → issue labelled `recipe` + `accepted`, block type `mod-rule`, open while offered →
+    `RulePicture.tsx`) or lines, rows with their names in the game and what they change, tests with and without the rule, and hands a rule on as text. `solves`: the catalog's conflict between
+    its two mods counts no more (`withoutSolved`; only for exactly two mods without exceptions, `canSolve`). A shared rule (relay `/mod-rule`, `relay/modrules.js` tested → issue labelled `recipe` + `accepted`, block type `mod-rule`, open while offered →
     `curator/mod_rules.py`, `recipes/rules.json` → `Catalog.rules`) applies by itself in every playset with its mods, says so at the mod in the load order, and can be turned off there
-    (`Profile.ruleChoice`); rated after a session like a fix (`rule-<id>`). Friends get the host's rules with the playset. **Only mod authors with a key can make and share rules for now
+    (`Profile.ruleChoice`); rated after a session like a fix (`rule-<id>`). A changed rule is a new one that names its earlier versions (`replaced`): a player's choice for them holds on (`choiceOf`), and the
+    catalog drops them. A mod counts under every key a pack belongs to (`loadedMods`); keys of mods the catalog has learned since are mapped by the build. A rule that cannot be applied never keeps the game from
+    starting: it is left out and named (`LaunchResult.rulesFailed`, launch.log); a rule's test says it instead. Copies stay as long as their own pack and what goes from it are the same, and packs that require
+    a copied one ask for the original no more. A database stop on the pack on top names the mod and the rule (`ruleStop`). Friends get the host's rules with the playset (an app that knows none is told to update). **Only mod authors with a key can make and share rules for now
     (`RULES_FOR_ALL`, `FOR_ALL` in the relay); it is meant to be opened to everyone later**, then a rule without a key behind it is offered first (`ruleState`).
   - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
     gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time

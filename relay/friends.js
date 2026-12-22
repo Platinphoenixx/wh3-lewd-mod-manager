@@ -170,6 +170,8 @@ export async function get(request, env, { hash, str }) {
   if (!s) return { ok: false, found: false, message: 'No playset has this code. Check it with your friend – a code stops working when its host makes a new one.' }
   const me = await hash(env, str(b.installId, 64, 'installId'))
   const host = s.owner === me
+  // Apps before 1.3.1 do not say who they are; before 1.3.0 they would start without the host's rules, with other files than the host has.
+  if (!host && !b.app && unpacked(s.list).rules?.length) return { ok: false, message: 'This playset uses rules, which your app does not know yet. Update the app, then try again.' }
   const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template ?? undefined, rev: s.rev, at: s.at, missing: s.missing, ...unpacked(s.list), isHost: host }
   if (host) {
     const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ?').bind(code).all()

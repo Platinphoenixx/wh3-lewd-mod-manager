@@ -16,6 +16,8 @@ export interface DbStop {
   table?: string
   /** first_invalid_database_record – the entry's keys, as the game writes them. */
   record?: string
+  /** The rules that changed this table (main/modrules.ts): `pack` is then the mod's whose table it is. */
+  rules?: string[]
   /** The packs listed under BadMods. */
   badMods: string[]
 }

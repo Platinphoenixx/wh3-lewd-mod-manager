@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
-import { mkdir, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, open, readdir, readFile, rename, rm, stat, statfs, writeFile } from 'node:fs/promises'
 import { existsSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { InstalledPack } from '@shared/api'
 import { canBeEmpty, takesPath, type ModRule, type RuleCheck, type RuleTake } from '@shared/modrules'
-import { REPAIR_PREFIX } from '@shared/repair'
+import type { DbStop } from '@shared/dbstop'
+import { REPAIR_PREFIX, RULE_COPY_PREFIX } from '@shared/repair'
 import { emptyTable, openAny, withoutRows } from './anytable'
 import { newLoc, openLoc, writeLoc } from './dbtable'
 import { parseManifest } from './game'
@@ -19,6 +20,8 @@ import { copyPack } from './packwrite'
  */
 
 export const RULES_FOLDER = 'wh3lmm_rules'
+/** The id of a rule on its test: the start then says what is wrong with it instead of leaving it out. */
+export const TEST_RULE = 'test'
 const ON_TOP = '!!!wh3lmm_rules.pack'
 const NOTE = 'made.json'
 const low = (s: string) => s.toLowerCase()
@@ -36,13 +39,14 @@ export async function findInGame(dataPath: string | null, wanted: Set<string>): 
   const out = new Map<string, string>()
   if (!dataPath || !wanted.size) return out
   const todo = await gamePacks(dataPath)
+  const found = new Map<string, string[]>()
+  const all = [...todo]
   const work = async () => {
-    for (let p = todo.shift(); p; p = todo.shift()) {
-      const index = await readPackIndex(p).catch(() => null)
-      for (const f of index?.files ?? []) if (wanted.has(f.path)) out.set(f.path, p)
-    }
+    for (let p = todo.shift(); p; p = todo.shift()) found.set(p, ((await readPackIndex(p).catch(() => null))?.files ?? []).filter((f) => wanted.has(f.path)).map((f) => f.path))
   }
   await Promise.all([work(), work(), work(), work()])
+  // A few files are in two of them (the languages): always the first pack by name, so that the same rule gives the same file on every PC.
+  for (const p of all) for (const path of found.get(p) ?? []) if (!out.has(path)) out.set(path, p)
   return out
 }
 
@@ -63,14 +67,35 @@ type Piece = { path: string; from: string } & ({ kind: 'file' } | { kind: 'rows'
 export interface RulePlan extends RuleCheck {
   /** Goes on top: a file of a pack as it is, without some rows, or an empty one. */
   pieces: Piece[]
+  /** Which rules a path of the list is touched by, and which a pack's requirements: for the message when one cannot be applied. */
+  by: Map<string, Set<string>>
+  /** The pack a rule names for a path. */
+  whose: Map<string, string>
+  /** A pack could not be read just now: what comes out is not kept for the next start. */
+  unsure: boolean
+}
+type PlanRule = Pick<ModRule, 'take'> & { id?: string }
+
+/** A rule that cannot be applied. `ids`: the rules it is about; none when it has to do with the disk, not with a rule. */
+export class RuleFailure extends Error {
+  constructor(message: string, readonly ids?: Set<string>) { super(message) }
 }
 
+/** The game takes one pack per file name, the first of the list (shared/launch.ts): a second copy of a mod's pack is no other mod's. */
+const once = (list: InstalledPack[]) => { const seen = new Set<string>(); return list.filter((p) => !seen.has(low(p.file)) && !!seen.add(low(p.file))) }
 const isRepair = (p: InstalledPack) => low(p.file).startsWith(REPAIR_PREFIX)
 
-export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'take'>[], dataPath: string | null): Promise<RulePlan> {
-  const plan: RulePlan = { gone: [], idle: [], same: [], copies: [], over: [], twice: [], instead: [], size: 0, pieces: [] }
+export async function planRules(all: InstalledPack[], rules: PlanRule[], dataPath: string | null): Promise<RulePlan> {
+  const list = once(all)
+  const plan: RulePlan = { gone: [], idle: [], same: [], copies: [], over: [], twice: [], instead: [], size: 0, pieces: [], by: new Map(), whose: new Map(), unsure: false }
   const index = new Map<InstalledPack, Map<string, number>>()
-  for (const p of list) index.set(p, new Map((await cachedPackIndex(p.path).catch(() => ({ files: [] as { path: string; size: number }[] }))).files.map((f) => [f.path, f.size])))
+  const needed = new Map<InstalledPack, string[]>()
+  for (const p of list) {
+    const x = await cachedPackIndex(p.path).catch(() => null)
+    if (!x) plan.unsure = true
+    index.set(p, new Map((x?.files ?? []).map((f) => [f.path, f.size])))
+    needed.set(p, (x?.dependencies ?? []).map(low))
+  }
   const has = (p: InstalledPack, path: string) => index.get(p)!.has(path)
 
   const out = new Map<InstalledPack, Set<string>>()
@@ -79,29 +104,33 @@ export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'tak
   const needs = new Map<InstalledPack, Set<string>>()
   const use = new Map<string, string>()
   const add = <K, V>(m: Map<K, Set<V>>, k: K, v: V) => { const s = m.get(k); if (s) s.add(v); else m.set(k, new Set([v])) }
-  for (const t of rules.flatMap((r) => r.take)) {
+  for (const [t, id] of rules.flatMap((r) => r.take.map((t) => [t, r.id ?? ''] as const))) {
     const own = list.find((p) => low(p.file) === low(t.pack))
     if (!own) continue
+    const tell = (what: string) => { add(plan.by, what, id); if (!plan.whose.has(what)) plan.whose.set(what, own.file) }
     // A repaired mod is loaded with its repair right above it: what is taken out of the mod is taken out of that too.
-    const both = [own, ...(own.repaired ? list.filter(isRepair) : [])]
+    // Its own repair only (a recipe's is named after one of the recipe's packs), not another mod's.
+    const kin = new Set(list.filter((p) => p === own || (own.recipe && p.recipe?.id === own.recipe.id)).map((p) => low(REPAIR_PREFIX + p.file)))
+    const both = [own, ...(own.repaired ? list.filter((p) => kin.has(low(p.file))) : [])]
     const taken = takesPath(t.files ?? [])
-    for (const p of both) for (const path of index.get(p)!.keys()) if (taken(path)) add(out, p, path)
+    for (const p of both) for (const path of index.get(p)!.keys()) if (taken(path)) { add(out, p, path); tell(path) }
     for (const f of t.files ?? []) if (!(f.endsWith('/') ? [...index.get(own)!.keys()].some((x) => x.startsWith(low(f))) : both.some((p) => has(p, low(f))))) plan.gone.push({ pack: own.file, path: f })
     for (const r of t.rows ?? []) {
       const path = low(r.file)
       if (!both.some((p) => has(p, path))) { plan.gone.push({ pack: own.file, path: r.file }); continue }
-      for (const p of both) if (has(p, path)) { const m = rows.get(p) ?? new Map<string, Set<string>>(); rows.set(p, m); r.keys.forEach((k) => add(m, path, k)) }
+      for (const p of both) if (has(p, path)) { const m = rows.get(p) ?? new Map<string, Set<string>>(); rows.set(p, m); r.keys.forEach((k) => add(m, path, k)); tell(path) }
     }
     for (const s of t.set ?? []) {
       const path = low(s.file)
       if (!both.some((p) => has(p, path))) { plan.gone.push({ pack: own.file, path: s.file }); continue }
       for (const p of both) if (has(p, path)) {
+        tell(path)
         const files = sets.get(p) ?? new Map<string, Map<string, Record<string, string>>>(), of = files.get(path) ?? new Map<string, Record<string, string>>()
         sets.set(p, files.set(path, of.set(s.key, { ...s.values, ...of.get(s.key) }))) // of two rules for one value the first counts
       }
     }
     for (const [path, from] of Object.entries(t.use ?? {})) if (taken(low(path))) use.set(low(path), low(from))
-    if (t.needs?.length) { const d = (await cachedPackIndex(own.path)).dependencies.map(low); for (const n of t.needs) d.includes(low(n)) ? add(needs, own, low(n)) : plan.gone.push({ pack: own.file, path: n }) }
+    if (t.needs?.length) { tell(own.path); for (const n of t.needs) needed.get(own)!.includes(low(n)) ? add(needs, own, low(n)) : plan.gone.push({ pack: own.file, path: n }) }
   }
 
   const touched = new Set([...[...out.values()].flatMap((s) => [...s]), ...[...rows.values(), ...sets.values()].flatMap((m) => [...m.keys()])])
@@ -115,7 +144,8 @@ export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'tak
     const holders = list.filter((p) => has(p, path))
     const first = holders[0]
     const left = holders.filter((p) => !out.get(p)?.has(path))
-    const wish = use.get(path)
+    // Somebody's pick counts only where the marked file is the one that counts now: a mod above that has the file too stays as it is.
+    const wish = out.get(first)?.has(path) ? use.get(path) : undefined
     const picked = wish === undefined ? undefined : wish === '' ? null : holders.find((p) => low(p.file) === wish)
     const winner = picked ?? (picked === null && inGame.has(path) ? undefined : left[0])
     const keys = winner && rows.get(winner)?.get(path)
@@ -139,8 +169,19 @@ export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'tak
       plan.pieces.push({ path, from: first.path, kind: 'empty', ...(path.startsWith('db/') ? { game: inGame.get(`db/${tableOf(path)}/data__`) } : {}) })
       counts('-', 1)
     } else {
-      for (const p of holders) if (!isRepair(p)) add(drop, p, path)
+      for (const p of holders) add(drop, p, path)
       counts('-', 1)
+    }
+  }
+  // The game loads a pack another one requires from its data folder by itself, so the original would come back next to the copy: who requires it asks for it no more.
+  for (let todo = [...new Set([...drop.keys(), ...needs.keys()])]; todo.length;) {
+    const p = todo.pop()!
+    if (p.source !== 'data' && !list.some((q) => q !== p && dirname(q.path) === dirname(p.path))) continue
+    for (const q of list) if (q !== p && needed.get(q)!.includes(low(p.file)) && !needs.get(q)?.has(low(p.file))) {
+      if (!drop.has(q) && !needs.has(q)) todo.push(q)
+      add(needs, q, low(p.file))
+      for (const path of drop.get(p) ?? []) for (const id of plan.by.get(path) ?? []) add(plan.by, q.path, id)
+      for (const id of plan.by.get(p.path) ?? []) add(plan.by, q.path, id)
     }
   }
   for (const p of new Set([...drop.keys(), ...needs.keys()])) plan.copies.push({ pack: p.file, size: p.size, files: [...(drop.get(p) ?? [])].sort(), needs: [...(needs.get(p) ?? [])].sort() })
@@ -177,8 +218,8 @@ async function writeOnTop(path: string, plan: RulePlan): Promise<number> {
   try {
     let at = 28 + indexSize
     for (const p of plan.pieces) {
-      const data = await makePiece(p, read)
-      if (!data) throw new Error(`${p.path} could not be read`)
+      const data = await makePiece(p, read).catch(() => null)
+      if (!data) throw new RuleFailure(`${p.path} could not be read`, plan.by.get(p.path))
       for (let d = 0; d < data.length;) d += (await fh.write(data, d, data.length - d, at + d)).bytesWritten
       at += data.length
       sizes.push(data.length)
@@ -190,41 +231,89 @@ async function writeOnTop(path: string, plan: RulePlan): Promise<number> {
     head.writeUInt32LE(indexSize, 20)
     await fh.write(Buffer.concat([head, ...names.flatMap((n, i) => { const s = Buffer.alloc(5); s.writeUInt32LE(sizes[i]); return [s, n] })]), 0, 28 + indexSize, 0)
     await fh.sync()
-  } finally {
+  } catch (e) {
     await fh.close()
+    await rm(temp, { force: true }).catch(() => {})
+    throw e
   }
+  await fh.close()
   await rm(path, { force: true })
   await rename(temp, path)
   return (await stat(path)).size
 }
 
-const copyName = (file: string) => `wh3lmm_without_${file}`
-interface Made { sign: string; onTop: boolean; copies: string[] }
+const copyName = (file: string) => `${RULE_COPY_PREFIX}${file}`
+/** `sign` of a copy: what it is made from; it stays when only the rest of the list changes. `from`: whose tables lie on top, and by which rules. */
+interface Made { sign: string; onTop: boolean; copies: { pack: string; sign: string }[]; from?: Record<string, { pack: string; rules: string[] }> }
+const hashOf = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
+const GB = (n: number) => `${(n / 1024 ** 3).toFixed(1)} GB`
 
-/** The list with the rules applied. What was made for the last start is used again when nothing it is made from has changed. */
-export async function withRules(list: InstalledPack[], rules: ModRule[], gamePath: string, dataPath: string | null): Promise<InstalledPack[]> {
+/**
+ * The list with the rules applied. What was made for the last start is used again when nothing it is made from has changed. A rule that cannot be applied
+ * (a table of a format the app does not know yet, a pack it cannot copy, no room on the disk) never keeps the game from starting: `onFail` hears of it and
+ * the others go on. Without `onFail` it throws, as a rule's test wants it.
+ */
+export async function withRules(all: InstalledPack[], rules: ModRule[], gamePath: string, dataPath: string | null, onFail?: (failed: ModRule[], why: string) => void): Promise<InstalledPack[]> {
+  const list = once(all)
   const dir = join(gamePath, RULES_FOLDER)
-  if (!rules.length) { await rm(dir, { recursive: true, force: true }).catch(() => {}); return list }
+  for (let active = rules; active.length;) {
+    try {
+      return await apply(list, active, dir, dataPath)
+    } catch (e) {
+      if (!onFail) throw e
+      const ids = e instanceof RuleFailure ? e.ids : undefined
+      const failed = active.filter((r) => ids?.has(r.id))
+      onFail(failed.length ? failed : active, (e as Error).message)
+      active = failed.length ? active.filter((r) => !failed.includes(r)) : []
+    }
+  }
+  await rm(dir, { recursive: true, force: true }).catch(() => {})
+  return list
+}
+
+async function apply(list: InstalledPack[], rules: ModRule[], dir: string, dataPath: string | null): Promise<InstalledPack[]> {
   const manifest = dataPath ? await stat(join(dataPath, 'manifest.txt')).then((s) => `${s.size}:${s.mtimeMs}`).catch(() => '') : ''
-  // A repair is written anew at each start, so its size stands for it (and the mod's own file, which is in the list too).
-  const sign = createHash('sha256').update(JSON.stringify([3, manifest, rules.map((r) => r.take), list.map((p) => [p.file, p.size, isRepair(p) ? 0 : p.mtime])])).digest('hex')
+  // A repair is written anew at each start, so its content stands for it, not its time.
+  const facts = await Promise.all(list.map(async (p) => [p.file, p.size, isRepair(p) ? createHash('sha256').update(await readFile(p.path)).digest('hex') : p.mtime]))
+  const sign = hashOf([4, manifest, rules.map((r) => [r.id, r.take]), facts])
   const at = async (file: string): Promise<InstalledPack> => { const path = join(dir, file), s = await stat(path); return { file, source: 'workshop', path, size: s.size, mtime: s.mtimeMs } }
   const result = async (m: Made) => {
-    const copies = new Map(m.copies.map((f) => [low(f), copyName(f)]))
-    const rest = await Promise.all(list.map((p) => (copies.has(low(p.file)) ? at(copies.get(low(p.file))!) : p)))
+    const copies = new Set(m.copies.map((c) => low(c.pack)))
+    const rest = await Promise.all(list.map((p) => (copies.has(low(p.file)) ? at(copyName(p.file)) : p)))
     return m.onTop ? [await at(ON_TOP), ...rest] : rest
   }
   const before = await readFile(join(dir, NOTE), 'utf8').then((t) => JSON.parse(t) as Made).catch(() => null)
   if (before?.sign === sign) { const r = await result(before).catch(() => null); if (r) return r }
   const plan = await planRules(list, rules, dataPath)
-  await rm(dir, { recursive: true, force: true })
+  const packOf = (file: string) => list.find((p) => p.file === file)!
+  const copies = plan.copies.map((c) => ({ ...c, sign: hashOf([facts[list.indexOf(packOf(c.pack))], c.files, c.needs]) }))
+  const there = new Set((before?.copies ?? []).filter((b) => existsSync(join(dir, copyName(b.pack)))).map((b) => b.sign))
+  const kept = new Set(copies.filter((c) => there.has(c.sign)).map((c) => low(copyName(c.pack))))
   await mkdir(dir, { recursive: true })
-  const made: Made = { sign, onTop: plan.pieces.length > 0, copies: plan.copies.map((c) => c.pack) }
+  for (const f of await readdir(dir)) if (!kept.has(low(f))) await rm(join(dir, f), { recursive: true, force: true })
+  const todo = copies.filter((c) => !kept.has(low(copyName(c.pack))))
+  const wanted = plan.size + todo.reduce((n, c) => n + c.size, 0), free = await statfs(dir).then((s) => s.bavail * s.bsize, () => Infinity)
+  if (wanted > free) throw new RuleFailure(`not enough room on the game's drive: ${GB(wanted)} needed, ${GB(free)} free`)
+  const made: Made = { sign: plan.unsure ? '' : sign, onTop: plan.pieces.length > 0, copies: copies.map((c) => ({ pack: c.pack, sign: c.sign })), from: {} }
+  for (const p of plan.pieces) if (p.path.startsWith('db/')) made.from![p.path] = { pack: plan.whose.get(p.path) ?? '', rules: [...(plan.by.get(p.path) ?? [])] }
   if (made.onTop) await writeOnTop(join(dir, ON_TOP), plan)
-  for (const c of plan.copies) await copyPack(list.find((p) => low(p.file) === low(c.pack))!.path, join(dir, copyName(c.pack)), new Set(c.files), new Set(c.needs))
+  for (const c of todo) {
+    const from = packOf(c.pack)
+    await copyPack(from.path, join(dir, copyName(c.pack)), new Set(c.files), new Set(c.needs)).catch((e: NodeJS.ErrnoException) => {
+      throw e.code ? e : new RuleFailure(`${c.pack} could not be copied: ${e.message}`, new Set([...c.files.flatMap((f) => [...(plan.by.get(f) ?? [])]), ...(plan.by.get(from.path) ?? [])]))
+    })
+  }
   const r = await result(made)
   await writeFile(join(dir, NOTE), JSON.stringify(made), 'utf8')
   return r
+}
+
+/** A stop of the game on a table of the pack on top: whose table it is, and which rules changed it. */
+export async function ruleStop(gamePath: string | null, stop: DbStop): Promise<DbStop> {
+  if (!gamePath || low((stop.pack ?? '').replace(/^.*[\\/]/, '')) !== ON_TOP) return stop
+  const made = await readFile(join(gamePath, RULES_FOLDER, NOTE), 'utf8').then((t) => JSON.parse(t) as Made).catch(() => null)
+  const of = Object.entries(made?.from ?? {}).filter(([p]) => low(tableOf(p)) === low(stop.table ?? '')).map(([, x]) => x)
+  return of.length ? { ...stop, pack: of[0].pack, rules: [...new Set(of.flatMap((x) => x.rules))] } : stop
 }
 
 /** Rows with the same key in another mod's file of the table: the game takes the one whose file name sorts first, whatever the packs' order. */
@@ -243,7 +332,8 @@ async function preferred(list: InstalledPack[], piece: Piece & { kind: 'rows' },
   return out
 }
 
-export const checkRule = async (list: InstalledPack[], take: RuleTake[], dataPath: string | null): Promise<RuleCheck> => {
+export const checkRule = async (all: InstalledPack[], take: RuleTake[], dataPath: string | null): Promise<RuleCheck> => {
+  const list = once(all)
   const plan = await planRules(list, [{ take }], dataPath)
   // Rows that are no longer there, and tables that cannot be read: found by making those pieces once.
   const read = readerFor(plan)
@@ -259,16 +349,18 @@ export const checkRule = async (list: InstalledPack[], take: RuleTake[], dataPat
     for (const k of missing) plan.gone.push({ pack: file, path: `${p.path} · ${k}` })
   }
   // The same content is no reason for a rule: said, so that the modder can leave it out.
-  let size = plan.size
+  let size = 0
   for (const p of plan.pieces) {
+    if (p.kind === 'empty') continue
+    const b = await read.read(p.from, p.path)
+    size += b?.length ?? 0
     if (p.kind !== 'file') continue
     let first: InstalledPack | undefined
     for (const x of list) if ((await cachedPackIndex(x.path).catch(() => null))?.files.some((f) => f.path === p.path)) { first = x; break }
     if (!first || first.path === p.from) continue
-    const [a, b] = await Promise.all([read.read(first.path, p.path), read.read(p.from, p.path)])
-    size += (b?.length ?? 0) - (a?.length ?? 0) // the plan only knew the size of the marked file
+    const a = await read.read(first.path, p.path)
     if (a && b && a.equals(b)) plan.same.push({ pack: first.file, path: p.path })
   }
-  const { pieces: _, ...check } = plan
-  return { ...check, size: Math.max(0, size) }
+  const { pieces: _p, by: _b, whose: _w, unsure: _u, ...check } = plan
+  return { ...check, size }
 }

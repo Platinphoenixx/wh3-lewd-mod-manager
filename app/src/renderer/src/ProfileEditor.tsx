@@ -16,10 +16,10 @@ import { GameSettingsBox } from './Hints'
 import { CommunityFixNote, RepairDialog } from './Repair'
 import { UnitsDialog, type UnitTrouble } from './UnitsDialog'
 import { fitInProfile, withMod } from '@shared/fit'
-import { RuleDialog, ruleLine, ruleSays } from './ModRules'
+import { keyOfPack, RuleDialog, ruleLine, ruleSays } from './ModRules'
 import { communityLine } from './Recipes'
 import { oldMods, type OldMod } from '@shared/repair'
-import { rulesFor, ruleState, type CommunityRule, type ModRule, type MyRule } from '@shared/modrules'
+import { choiceOf, loadedMods as modsForRules, rulesFor, ruleState, type CommunityRule, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
@@ -669,18 +669,17 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   useEffect(() => void window.api.myRules().then((l) => setMyRules(l.filter((r) => r.use))).catch(() => {}), [])
   const [ruleShown, setRuleShown] = useState<ModRule | null>(null)
   const rules = useMemo(() => {
-    const by = new Map<string, { file: string; size: number }[]>()
-    for (const p of launch.packs) { const k = keyOfPath.get(p.path) ?? `pack:${p.file}`; by.set(k, [...(by.get(k) ?? []), p]) }
-    const loaded = [...by].map(([key, packs]) => ({ key, packs }))
+    const loaded = modsForRules(launch.packs, (p) => [keyOfPack(data, p as InstalledPack), ...[...installed].flatMap(([k, l]) => (l.some((x) => x.path === (p as InstalledPack).path) ? [k] : []))])
     if (profile.friend) return (profile.friend.rules ?? []).map((rule) => ({ rule, state: 'on' as const }))
-    const all: (CommunityRule & { mine?: boolean })[] = [...myRules.map((r) => ({ ...r, mine: true })), ...(data.catalog.rules ?? []).filter((r) => !myRules.some((m) => m.shared === r.id))]
-    return rulesFor(all, loaded).map((rule) => ({ rule: rule as ModRule & { mine?: boolean }, state: ruleState(rule, profile.ruleChoice?.[rule.id], !!rule.mine) }))
-  }, [launch, keyOfPath, myRules, data.catalog.rules, profile.friend, profile.ruleChoice])
+    const all: (CommunityRule & { mine?: boolean })[] = [...myRules.map((r) => ({ ...r, mine: true })), ...(data.catalog.rules ?? []).filter((r) => !myRules.some((m) => m.shared && (m.shared === r.id || r.replaced?.includes(m.shared))))]
+    return rulesFor(all, loaded).map((rule) => ({ rule: rule as ModRule & { mine?: boolean }, state: ruleState(rule, choiceOf(rule, profile.ruleChoice), !!rule.mine) }))
+  }, [launch, installed, data.index, myRules, data.catalog.rules, profile.friend, profile.ruleChoice])
   const rulesOn = rules.filter((r) => r.state === 'on').map((r) => r.rule)
   const startRules = profile.friend ? rulesOn : rulesOn.map((r) => r.id)
   const chooseRule = (id: string, on: boolean) => onChange({ ...profile, ruleChoice: { ...profile.ruleChoice, [id]: on } })
   /** The rules that take something out of this mod's packs. */
-  const rulesAt = (key: string) => rules.filter((r) => r.rule.take.some((x) => launch.packs.some((p) => p.file.toLowerCase() === x.pack.toLowerCase() && keyOfPath.get(p.path) === key)))
+  const takenHere = (key: string, x: RuleTake) => launch.packs.some((p) => p.file.toLowerCase() === x.pack.toLowerCase() && !!installed.get(key)?.some((q) => q.path === p.path))
+  const rulesAt = (key: string) => rules.filter((r) => r.rule.take.some((x) => takenHere(key, x)))
   // With each pack's hash, read once per file (the list waits for them, so friends compare whole files).
   const hostHashes = usePackHashes(profile.hosting || hostOpen ? launch.packs : [])
   const hostList = useMemo(
@@ -897,6 +896,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.') : r.message })
+    if (r.ok && r.rulesFailed?.length) data.notify({ id: 'rules-failed', kind: 'info', timeout: 0, text: tr('The game started without a rule: “{what}”. {why}', { what: r.rulesFailed.map((x) => x.what || tr('your rule')).join('”, “'), why: r.rulesFailed[0].why }) })
   }
   // ▶ Play on the start page or in the bottom bar opens this playset and starts it here, once, when the game's folder has
   // been read; the event reaches this editor when it is already open.
@@ -1230,6 +1230,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 </p>
               )}
               <p className="small muted">
+                {!!dbStop.rules?.length && <>{tr('A rule changed this table: {what}. You can turn it off at the mod in the load order.', { what: rules.filter((r) => dbStop.rules!.includes(r.rule.id)).map((r) => r.rule.what || tr('your rule')).join(', ') || tr('your rule') })} </>}
                 {tr("The game's report:")} {dbStop.table ? tr('table {name}', { name: tableLabel(dbStop.table) ?? '' }) : tr('no table named')}{dbStop.record ? <>, {tr('entry {id}', { id: dbStop.record ?? '' })}</> : null}
               </p>
               <div className="stop-actions">
@@ -1359,7 +1360,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         </div>
                       )}
                       {on && rulesAt(o.key).map(({ rule: r, state }) => {
-                        const mine = { ...r, take: r.take.filter((x) => launch.packs.some((p) => p.file.toLowerCase() === x.pack.toLowerCase() && keyOfPath.get(p.path) === o.key)) }
+                        const mine = { ...r, take: r.take.filter((x) => takenHere(o.key, x)) }
                         const why = r.what.trim().replace(/\.$/, '') || tr('your rule')
                         return (
                           <div key={r.id} className={`rule-note${state === 'on' ? '' : ' muted'}`}>

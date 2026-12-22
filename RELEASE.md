@@ -25,6 +25,20 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.1
+
+**Rules work in more playsets**
+
+- A rule is found for mods the catalog knows under more than one name (Community Beastmen, some of Lazy's packs), and goes on working when the catalog learns a mod.
+- A rule that cannot be applied no longer keeps the game from starting: the app leaves it out and tells you which one.
+
+Bugfixes:
+- A pack that is both in the data folder and on the Workshop counts once.
+- A rule never overrides another mod that loads above, or the app's repair of another mod.
+- Large copies of a pack are only written again when that pack changes.
+- "Share the change" replaces the old rule even when an answer got lost, and what you turned off stays off.
+- Playing with a friend whose app is older than 1.3.1: when rules are on, they are asked to update first.
+
 ## Notes for 1.3.0
 
 **Rules: mods that did not go together can**

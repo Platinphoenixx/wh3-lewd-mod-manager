@@ -418,7 +418,7 @@ export function App() {
     }
     saveLastStart(profileId, { at: startedAt, menu: false })
     // A pack the app had repaired and the game still stopped on has more faults: no more repair for this version of it.
-    const repaired = gameRef.current.scan?.packs.filter((p) => p.repaired && dbStop.pack && p.file.toLowerCase() === repairedName(dbStop.pack).toLowerCase()) ?? []
+    const repaired = gameRef.current.scan?.packs.filter((p) => p.repaired && !dbStop.rules?.length && dbStop.pack && p.file.toLowerCase() === repairedName(dbStop.pack).toLowerCase()) ?? []
     if (repaired.length) void window.api.repairFailed(repaired.map((p) => p.path)).then(rescan)
     const fix = repaired.find((p) => p.recipe?.by)?.recipe
     if (fix) notify({
@@ -475,6 +475,7 @@ export function App() {
           {mark.name
             ? t('Its database check failed on {pack} (“{mod}”) in {playset}.', { pack: dbStop.pack ?? '', mod: mark.name, playset: snap.profile.name })
             : t('Its database check failed on {pack}, a pack that is not in “{playset}”.', { pack: dbStop.pack ?? '', playset: snap.profile.name })}
+          {mark.rules?.length ? ` ${t('A rule changed this table: you can turn it off at the mod in the load order.')}` : ''}
           {mark.repaired ? ` ${t('The app had repaired it for 9.0, but it has more faults.')}` : mark.added ? ` ${t('You switched it on after the last start that worked.')}` : ''}
         </>
       ),

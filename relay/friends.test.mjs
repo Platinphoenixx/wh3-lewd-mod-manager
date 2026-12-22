@@ -111,7 +111,8 @@ assert.ok(!all.includes('host-pc') && !all.includes('friend-'))
 // The rules the host starts it with go along, checked like a shared rule; a playset without any stays as it was.
 const rule = { id: 'r1', when: { mods: [{ key: 'mod:some-mod', name: 'X' }] }, take: [{ pack: 'x.pack', files: ['a/b.dds'], secret: 1 }], what: 'w', by: 'Ann', at: '2026-12-22', author: 'ann' }
 const ruled = await call(create, { installId: 'host-2', host: 'Kai', name: 'x', list, rules: [rule] })
-const seen = await call(get, { installId: 'friend-2', code: ruled.code })
+const seen = await call(get, { installId: 'friend-2', app: '1.3.1', code: ruled.code })
+assert.match((await call(get, { installId: 'friend-3', code: ruled.code })).message, /Update the app/) // an app that does not know rules would start with other files
 assert.deepEqual(seen.rules, [{ id: 'r1', when: rule.when, take: [{ pack: 'x.pack', files: ['a/b.dds'] }], what: 'w', by: 'Ann', at: '2026-12-22' }])
 assert.equal(seen.list.length, list.length)
 await assert.rejects(call(create, { installId: 'host-3', host: 'Kai', name: 'x', list, rules: [{ ...rule, take: [{ pack: '../x.pack', files: ['a'] }] }] }))

@@ -12,7 +12,7 @@ from pathlib import Path
 
 FILE = Path(__file__).resolve().parent.parent / "recipes" / "rules.json"
 ID = re.compile(r"^[a-f0-9]{12}$")
-KEEP = ("id", "at", "by", "author", "what", "game", "when", "take", "solves")
+KEEP = ("id", "at", "by", "author", "what", "game", "when", "take", "solves", "replaced")
 PATH = re.compile(r"[\\\x00-\x1f]|(^|/)\.\.?(/|$)|^/")
 
 
@@ -53,13 +53,15 @@ def record(rid: str, issue=None, get=fetch) -> bool:
     if not ID.match(rid or ""):
         raise ValueError("unknown rule id")
     rows = load()
-    if any(r["id"] == rid for r in rows):
+    # A rule another one took the place of stays out, also while its issue is still open.
+    if any(r["id"] == rid or rid in r.get("replaced", []) for r in rows):
         return False
     sent = get(rid)
     if sent.get("id") != rid or (issue and sent.get("issue") not in (None, issue)):
         raise ValueError("another rule than the issue names")
     check(sent)
-    save([*rows, {**{k: sent[k] for k in KEEP if sent.get(k)}, **({"issue": issue} if issue else {})}])
+    old = {i for i in sent.get("replaced") or [] if isinstance(i, str)}
+    save([*(r for r in rows if r["id"] not in old), {**{k: sent[k] for k in KEEP if sent.get(k)}, **({"issue": issue} if issue else {})}])
     return True
 
 
@@ -71,17 +73,28 @@ def remove(rid: str) -> bool:
     return True
 
 
-def for_catalog(mods: dict, votes: dict, uses: dict, merged: dict | None = None) -> list[dict]:
-    """Catalog.rules: with the mods' names as the catalog has them now (merged ones under the entry they went into), votes and users."""
+def for_catalog(mods: dict, votes: dict, uses: dict, merged: dict | None = None, externals: dict | None = None, authors: set | None = None) -> list[dict]:
+    """Catalog.rules: with the mods' names as the catalog has them now (merged ones under the entry they went into, ones it has learned since under theirs), votes
+    and users. `authors`: who has a key now – a revoked key's rules are kept, but nobody stands for them any more (the apps do not switch them on by themselves)."""
     out = []
+    of_steam = {}
+    for mid, m in mods.items():
+        for s in (m.get("sources") or {}).get("steam") or []:
+            of_steam.setdefault(str(s.get("id")), []).append(mid)
     for r in load():
         row = json.loads(json.dumps(r))
         for m in [*row["when"]["mods"], *row["when"].get("not", [])]:
             kind, _, mid = m["key"].partition(":")
+            if kind == "steamId" and len(of_steam.get(mid, [])) == 1:
+                kind, mid = "mod", of_steam[mid][0]
+            elif kind == "external" and (externals or {}).get(mid) in mods:
+                kind, mid = "mod", externals[mid]
             if kind == "mod":
                 mid = (merged or {}).get(mid, mid)
                 m["key"] = f"mod:{mid}"
                 m["name"] = mods.get(mid, {}).get("name", m["name"])
+        if authors is not None and row.get("author") not in authors:
+            row.pop("author", None)
         v = votes.get(f"rule-{r['id']}") or {}
         if v.get("up", 0) + v.get("down", 0):
             row["votes"] = {"up": v["up"], "down": v["down"]}

@@ -2264,7 +2264,7 @@ def main():
 
     # Community fixes (recipes.py), last: their mods' names and dates are final now.
     fixes = recipes.for_catalog(mods, votes, uses, man.get("mergeMods", {}))
-    rules = mod_rules.for_catalog(mods, votes, uses, man.get("mergeMods", {}))
+    rules = mod_rules.for_catalog(mods, votes, uses, man.get("mergeMods", {}), ext_to_mod, {a["id"] for a in authors_layer.active(author_data)})
 
     catalog = {
         "schemaVersion": 1,

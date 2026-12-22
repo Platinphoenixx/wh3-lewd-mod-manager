@@ -2,9 +2,11 @@ import type { InstalledPack } from './api'
 
 /** The app's repair of "x.pack" is loaded as this + "x.pack" (main/repair.ts). */
 export const REPAIR_PREFIX = 'wh3lmm_repair_'
+/** A copy of "x.pack" without what a rule leaves out is loaded as this + "x.pack" (main/modrules.ts). */
+export const RULE_COPY_PREFIX = 'wh3lmm_without_'
 
-/** The mod's pack a file name in the game's report means: a repair stands for the pack it repairs. */
-export const repairedName = (file: string): string => (file.toLowerCase().startsWith(REPAIR_PREFIX) ? file.slice(REPAIR_PREFIX.length) : file)
+/** The mod's pack a file name in the game's report means: a repair, and a copy without what a rule leaves out, stand for the pack. */
+export const repairedName = (file: string): string => { for (const p of [RULE_COPY_PREFIX, REPAIR_PREFIX]) if (file.toLowerCase().startsWith(p)) file = file.slice(p.length); return file }
 
 export interface OldMod {
   key: string

@@ -46,7 +46,7 @@ import { unitGaps } from './units'
 import { recipeInfo } from './recipe'
 import { recipeVoteId } from '@shared/recipes'
 import { dropMyRule, myRules, ruleFiles, rulePreview, ruleTable, rulesById, saveMyRule, shareRule, testRule } from './ruleDesk'
-import { checkRule } from './modrules'
+import { checkRule, ruleStop } from './modrules'
 import { ruleVoteId, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
 import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type RecipeWords } from './recipeDesk'
 import {
@@ -286,10 +286,11 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
   const settings = await getSettings()
   const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
   const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
-    void dbStopSince(startedAt).then((dbStop) => !e.sender.isDestroyed() && e.sender.send('game:exited', { startedAt, ranMs, code, dbStop }))
+    void dbStopSince(startedAt).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then((dbStop) => !e.sender.isDestroyed() && e.sender.send('game:exited', { startedAt, ranMs, code, dbStop }))
   }, rules)
-  if (r.ok && rules.length && statsOn(settings)) void countRules(rules.map((x) => x.id))
-  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, ...(rules.length ? { rules: rules.map((x) => ({ id: x.id, what: x.what, by: x.by })) } : {}), repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
+  const used = rules.filter((x) => !r.rulesFailed?.some((f) => f.id === x.id))
+  if (r.ok && used.length && statsOn(settings)) void countRules(used.map((x) => x.id))
+  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, ...(used.length ? { rules: used.map((x) => ({ id: x.id, what: x.what, by: x.by })) } : {}), repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
   return r
 })
 /** "N players use it": once per install and rule, and only with the statistics on. */
@@ -480,7 +481,7 @@ const FRIEND_ACTIONS = ['create', 'update', 'renew', 'stop', 'get', 'status', 'l
 ipcMain.handle('friends:call', async (_e, action: string, body: object) => {
   if (!FRIEND_ACTIONS.includes(action)) return { ok: false, message: 'Unknown action.' }
   try {
-    return await relayJson(`/friends/${action}`, { ...body, installId: await installId() })
+    return await relayJson(`/friends/${action}`, { ...body, app: app.getVersion(), installId: await installId() })
   } catch (e) {
     return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
   }

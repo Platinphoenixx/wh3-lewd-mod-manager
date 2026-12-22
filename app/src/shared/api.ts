@@ -461,7 +461,7 @@ export interface Api {
   shareRule(id: string): Promise<RelayResult>
   withdrawRule(id: string): Promise<RelayResult>
   /** `rules`: the rules this start uses, by id (the player's own or the catalog's), or as a whole (a friend's host's). */
-  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[]): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number }>
+  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[]): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number; rulesFailed?: { id: string; what: string; why: string }[] }>
   /** What the app started last (load order, template, versions). */
   lastLaunch(): Promise<LaunchSnapshot | null>
   /** Linux: the Proton the game would start with, or what is missing. Null on Windows (no Proton there). */
