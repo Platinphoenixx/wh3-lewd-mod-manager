@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T01:36:24+00:00",
+  "generatedAt": "2026-12-22T01:46:54+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-22T01:35:38+00:00",
+      "fetchedAt": "2026-12-22T01:19:47+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -34132,8 +34132,26 @@
         "campaign",
         "map"
       ],
-      "packs": [],
-      "relations": [],
+      "packs": [
+        {
+          "file": "!!roc_realms_ie.pack",
+          "from": "steam",
+          "steamId": "3841038911"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Built on its start position.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841038911"
+          }
+        }
+      ],
       "sources": {
         "steam": [
           {
@@ -34155,8 +34173,21 @@
       "kind": "campaign",
       "summary": "Puts the four Realms of Chaos on the Immortal Empires map as land to conquer, with provinces, settlements and factions of their own (beta).",
       "playAs": [],
-      "installNotes": [],
-      "description": "Beyond the northern edge of the Chaos Wastes lie the Blood God's Domain, the Garden of Nurgle, the Realm of Tzeentch and the Palace of Slaanesh, as real land on the Immortal Empires map with their own provinces, settlements and factions. The mod is a beta.\n\nA normal (non-adult) campaign mod; it was suggested by a player.",
+      "installNotes": [
+        "Needs a new campaign: it changes the map and the start position. Immortal Empires only."
+      ],
+      "description": "Beyond the northern edge of the Chaos Wastes lie the Blood God's Domain, the Garden of Nurgle, the Realm of Tzeentch and the Palace of Slaanesh, as real land on the Immortal Empires map with their own provinces, settlements and factions. The mod is a beta. It needs a new campaign.\n\nA normal (non-adult) campaign mod; it was suggested by a player.",
+      "loadOrder": {
+        "above": [
+          {
+            "external": "ext-mixu-unlocker"
+          }
+        ],
+        "note": "Its start position must be the one the game uses."
+      },
+      "knownIssues": [
+        "Does not work with other mods that replace the Immortal Empires map or its start position (its page; there is no version for Immortal Empires Expanded)."
+      ],
       "support": [
         {
           "platform": "PayPal",
@@ -87902,12 +87933,28 @@
           "steamId": "3769967022"
         },
         {
+          "pack": "Climate Adaptation - Faster Version",
+          "target": {
+            "mod": "steam-2796990765"
+          },
+          "from": "steam",
+          "steamId": "2796990765"
+        },
+        {
           "pack": "MfCathaySkills.pack",
           "target": {
             "mod": "steam-3349938809"
           },
           "from": "steam",
           "steamId": "3349938809"
+        },
+        {
+          "pack": "ace_confederation_includes_treasury.pack",
+          "target": {
+            "mod": "steam-3004371352"
+          },
+          "from": "steam",
+          "steamId": "3004371352"
         },
         {
           "pack": "bjg_core_lib.pack",
@@ -87932,6 +87979,14 @@
           },
           "from": "steam",
           "steamId": "3360555384"
+        },
+        {
+          "pack": "many_more_ancillary30.pack",
+          "target": {
+            "mod": "steam-3383955137"
+          },
+          "from": "steam",
+          "steamId": "3383955137"
         },
         {
           "pack": "stompies_new_artefacts.pack",
@@ -88867,7 +88922,6 @@
           "Workshop item 2956418356",
           "Workshop item 2793720664",
           "Workshop item 2790055541",
-          "Workshop item 2796990765",
           "Workshop item 2853210761",
           "Workshop item 2981788795",
           "Workshop item 3625765898",
@@ -88892,7 +88946,6 @@
           "Workshop item 3665509970",
           "Workshop item 3665509805",
           "Workshop item 3665509551",
-          "Workshop item 3004371352",
           "Workshop item 3783180353",
           "Workshop item 3512774073",
           "Workshop item 3684044251",
@@ -88905,7 +88958,6 @@
           "Workshop item 2867229356",
           "Workshop item 2875623963",
           "Workshop item 2790016760",
-          "Workshop item 3383955137",
           "Workshop item 2854573864",
           "Workshop item 3795216517",
           "Workshop item 2902497963",
@@ -89848,7 +89900,7 @@
             }
           ],
           "summary": [
-            "7 mods of the list the catalog did not know before are in it now: Abilities and Spells for Garrison Heroes, BJG Core Library, Fusion Wizard, Grand Cathay Expanded Hero Skill Trees, New Legendary Lord and Hero Artefacts, Shiyama, the Soul Dragon (English) and 1 more"
+            "10 mods of the list the catalog did not know before are in it now: Abilities and Spells for Garrison Heroes, BJG Core Library, Climate Adaptation - Faster Version, Confederation Includes Treasury, Fusion Wizard, Grand Cathay Expanded Hero Skill Trees and 4 more"
           ]
         }
       ]
@@ -116493,6 +116545,14 @@
           }
         },
         {
+          "pack": "!!roc_realms_ie.pack",
+          "target": {
+            "mod": "steam-3841038911"
+          },
+          "from": "steam",
+          "steamId": "3841038911"
+        },
+        {
           "pack": "!b_mixer.pack",
           "from": "steam",
           "steamId": "2859968660",
@@ -117298,7 +117358,6 @@
         "base": "readman-alarielle-early",
         "game": "9.0.6",
         "own": [
-          "Workshop item 3841038911",
           "Workshop item 3244980225",
           "Workshop item 3617600622",
           "Workshop item 3679643805",
@@ -118617,7 +118676,7 @@
             }
           ],
           "summary": [
-            "2 mods of the list the catalog did not know before are in it now: Map Replacer Framework (With Extra Assets), New Legendary Lord and Hero Artefacts"
+            "3 mods of the list the catalog did not know before are in it now: Immortal Empires Realms of Chaos[BETA], Map Replacer Framework (With Extra Assets), New Legendary Lord and Hero Artefacts"
           ]
         }
       ]

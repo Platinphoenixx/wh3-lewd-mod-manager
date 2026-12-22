@@ -1430,6 +1430,12 @@ def main():
 
     unresolved, self_refs = [], []
     apply_community(mods, steam)
+    # A mod players suggested is known from here on too: a shared list that names it by its Workshop item or pack has it.
+    for m in mods.values():
+        for sid in [s["id"] for s in m.get("sources", {}).get("steam") or [] if m.get("kind") != "collection"]:
+            steam_owner.setdefault(sid, {"mod": m["id"]})
+        for x in m.get("packs") or []:
+            pack_owner.setdefault(x["file"].lower(), {"mod": m["id"]})
     apply_hints(mods)
     for ext, mid in merged_ext.items():
         if mid in mods and ext in external:

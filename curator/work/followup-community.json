@@ -481,7 +481,41 @@
         "map"
       ],
       "summary": "Puts the four Realms of Chaos on the Immortal Empires map as land to conquer, with provinces, settlements and factions of their own (beta).",
-      "description": "Beyond the northern edge of the Chaos Wastes lie the Blood God's Domain, the Garden of Nurgle, the Realm of Tzeentch and the Palace of Slaanesh, as real land on the Immortal Empires map with their own provinces, settlements and factions. The mod is a beta.\n\nA normal (non-adult) campaign mod; it was suggested by a player."
+      "description": "Beyond the northern edge of the Chaos Wastes lie the Blood God's Domain, the Garden of Nurgle, the Realm of Tzeentch and the Palace of Slaanesh, as real land on the Immortal Empires map with their own provinces, settlements and factions. The mod is a beta. It needs a new campaign.\n\nA normal (non-adult) campaign mod; it was suggested by a player.",
+      "packs": [
+        {
+          "file": "!!roc_realms_ie.pack",
+          "from": "steam",
+          "steamId": "3841038911"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mixu-unlocker"
+          },
+          "note": "Built on its start position.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3841038911"
+          }
+        }
+      ],
+      "loadOrder": {
+        "above": [
+          {
+            "external": "ext-mixu-unlocker"
+          }
+        ],
+        "note": "Its start position must be the one the game uses."
+      },
+      "installNotes": [
+        "Needs a new campaign: it changes the map and the start position. Immortal Empires only."
+      ],
+      "knownIssues": [
+        "Does not work with other mods that replace the Immortal Empires map or its start position (its page; there is no version for Immortal Empires Expanded)."
+      ]
     },
     {
       "id": "steam-2796990765",
