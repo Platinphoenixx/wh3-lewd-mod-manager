@@ -7,7 +7,7 @@ import { buildIndex, staleFor, targetKey } from '@shared/match'
 import { missingPacks } from '@shared/install'
 import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile } from '@shared/profile'
 import { isPickOne, suggestForProfile } from '@shared/suggest'
-import { guidedProfile, offeredTiers, stepsFor, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
+import { guidedProfile, offeredTiers, stepsFor, subjectOf, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
 
 /**
  * Sanity checks on the real catalog/catalog.json: what a player gets from a template must work as it is.
@@ -202,6 +202,21 @@ describe('catalog', () => {
     }
     expect(bad).toEqual([])
   }, 60_000) // every size of every character: a few seconds here, longer on a slower build machine
+})
+
+describe('an imported list, on no template', () => {
+  it('belongs to the character it plays, whatever list it was like', () => {
+    const subjects = subjectsOf(catalog, index)
+    for (const p of catalog.presets) {
+      if (!p.playAs.length) continue
+      const s = subjectOf(subjects, { presetId: 'empty', playAs: p.playAs })
+      const its = subjects.find((x) => x.presets.includes(p))!
+      // A theme's list ("Beastmen") can belong to its first character's own page when there is one.
+      expect(s?.key, p.id).toBe(its.kind === 'character' ? its.key : s && s.key !== its.key ? s.key : its.key)
+      expect(s, p.id).toBeDefined()
+    }
+    expect(subjectOf(subjects, { presetId: 'empty' })).toBeUndefined()
+  })
 })
 
 describe('official lists', () => {

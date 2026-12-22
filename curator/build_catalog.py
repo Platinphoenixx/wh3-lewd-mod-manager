@@ -371,7 +371,7 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
         base = by_id.get(s.get("base") or "") if s.get("kind") != "collection" else None
         notes = shown_text(s.get("notes") or "", 1500)
         out.append({
-            "id": f"community-{s['id']}", **({"kind": "collection"} if s.get("kind") == "collection" else {}), "name": undouble(shown_text(s["name"], 80)) or "Shared setup",
+            "id": f"community-{s['id']}", **({"kind": "collection"} if s.get("kind") == "collection" else {}), "name": shared_name(s, base),
             "playAs": s.get("playAs") or (base or {}).get("playAs", []),
             **({"theme": s.get("theme") or base.get("theme")} if s.get("theme") or (base or {}).get("theme") else {}),
             "phase": "any", "origin": "community",
@@ -700,6 +700,21 @@ AUTO_FLAGS, AUTO_VOTES, AUTO_SHARE = 5, 5, 0.8
 HINT_HIDE_REPORTS, HINT_AUTO_UP, HINT_AUTO_SHARE = 5, 5, 0.8
 # The game settings a hint may name, with their highest level (the app's shared/gamesettings.ts; the relay checks the same).
 HINT_SETTINGS = {"gfx_unit_quality": 3, "gfx_unit_size": 3, "gfx_texture_quality": 3}
+
+
+def shared_name(s: dict, base: dict | None) -> str:
+    """A shared setup's shown name. One still called after the file it was imported from ("Imported: default.twmods") is named after its character."""
+    name = undouble(shown_text(s["name"], 80))
+    who = (s.get("playAs") or (base or {}).get("playAs") or [None])[0]
+    return f"{who} (imported list)" if who and name.lower().startswith("imported: ") else name or "Shared setup"
+
+
+def known_harmless(m: dict, message: str) -> bool:
+    """A script error the mod's `harmlessScriptErrors` names (as the app's harmlessNote in shared/health.ts)."""
+    script = next(iter(re.findall(r"script[\\/][^\]:]+?\.lua", message, re.I)), "").replace("\\", "/").lower()
+    return bool(script) and any(
+        x["match"].lower() in message.lower() and (script.startswith(x["script"].lower()[:-1]) if x["script"].endswith("*") else script == x["script"].lower())
+        for x in m.get("harmlessScriptErrors") or [])
 
 
 def undouble(name: str) -> str:
@@ -1959,6 +1974,8 @@ def main():
         if any(d and d[:10] > e["last"][:10] for d in dates):
             continue
         message = e["signature"].split(" | ", 1)[-1]
+        if known_harmless(m, message):
+            continue
         games = f", game {', '.join(e['games'])}" if e.get("games") else ""
         if message.startswith("game stopped at loading: "):  # the game's database report (app/src/shared/dbstop.ts)
             m.setdefault("knownIssues", []).append(

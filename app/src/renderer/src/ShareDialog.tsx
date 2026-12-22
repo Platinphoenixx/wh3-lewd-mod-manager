@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { activeProfile, emptyProfile, everythingOn, isLoose, resolveProfile, templateOf, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import { farFromNotes, setupFromProfile, subjectsOf } from '@shared/setups'
+import { farFromNotes, setupFromProfile, subjectOf, subjectsOf } from '@shared/setups'
 import { isOwnKey, ownKeyOf, type FactsReport } from '@shared/own'
 import { matchInstalled } from '@shared/match'
 import { presetForProfile } from '@shared/authors'
@@ -13,6 +13,9 @@ import { t, tn } from './i18n'
 
 /** A small collection has at most this many mods; a longer list is a playset for a character. */
 const COLLECTION_MAX = 40
+
+/** A playset still called "New playset" or after the file it was imported from has no name yet: the player gives it one in the dialog. */
+const nameFor = (p: Profile): string => (/^Imported: /.test(p.name) || /^\d*$/.test(p.name.replace(t('New playset'), '').trim()) ? '' : p.name)
 
 /**
  * Shares a profile as a setup other players can install from Play (relay /setup). Only the mod list with its load
@@ -33,7 +36,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const [shownAs, setShownAs] = useState(() => localStorage.getItem('shareName') ?? '')
   const [far, setFar] = useState('')
   const [notes, setNotes] = useState('')
-  const [name, setName] = useState(given?.name ?? '')
+  const [name, setName] = useState(given ? nameFor(given) : '')
   const [busy, setBusy] = useState(false)
   // A mod author shares as themselves (mocks/f1): shown first on the character's page, theirs to change later.
   const me = data.author?.ok ? data.author.author : undefined
@@ -47,12 +50,10 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
     const base = templateOf(data.catalog, p.presetId)
     return base ? resolveProfile(data.catalog, data.index, presetForProfile(base, p).preset, p).entries.length + p.extras.filter(isOwnKey).length : 0
   }
-  // A playset still called "New playset" has no name yet: the player gives it one here.
-  const nameFor = (p: Profile) => (/^\d*$/.test(p.name.replace(t('New playset'), '').trim()) ? '' : p.name)
   useEffect(() => {
     if (given) return
     void window.api.listProfiles().then((list) => {
-      const mine = sortProfiles(list.filter((p) => !p.friend && (!presetIds || presetIds.includes(p.presetId))), 'used', used, []).map((p) => activeProfile(p)).filter((p) => sizeOf(p) > 1)
+      const mine = sortProfiles(list.filter((p) => !p.friend && (!presetIds || subjectOf(subjects, p)?.presets.some((x) => presetIds.includes(x.id)))), 'used', used, []).map((p) => activeProfile(p)).filter((p) => sizeOf(p) > 1)
       setProfiles(mine)
       setReady(true)
       if (mine[0]) { setId(mine[0].id); setName(nameFor(mine[0])) }
@@ -78,7 +79,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const modCount = useMemo(() => (profile && preset ? resolveProfile(data.catalog, data.index, preset, profile).entries.length : 0), [profile, preset, data])
   const small = modCount <= COLLECTION_MAX
   const [picked, setPicked] = useState<'playset' | 'collection' | null>(null)
-  const kind = picked ?? (loose && small ? 'collection' : 'playset')
+  const kind = picked ?? (loose && small && !profile?.playAs?.length ? 'collection' : 'playset')
   // What it builds on: the playset's own template (''), another template, or nothing – a list of its own, then shown
   // for the character or theme the player picks.
   const OWN = '__own'
@@ -95,7 +96,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
     const best = subjects.map((s) => ({ s, n: count(s) })).sort((a, b) => b.n - a.n)[0]
     return best?.n ? best.s : undefined
   }, [loose, profile, subjects, data.index])
-  const ownSubject = subjects.find((x) => x.key === subjectKey) ?? subjects.find((x) => x.presets.some((p) => p.id === profile?.presetId)) ?? (loose ? guess : subjects[0])
+  const ownSubject = subjects.find((x) => x.key === subjectKey) ?? (profile && subjectOf(subjects, profile)) ?? (loose ? guess : subjects[0])
   // Mods the catalog does not know stand where the load order shows them: their place follows from the packs on this PC.
   const onDisk = useMemo(() => {
     const m = new Map<string, string[]>()
@@ -177,7 +178,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
     </label>
   )
   const picOf = (p: Profile): { urls: string[]; first?: boolean } => {
-    const s = subjects.find((x) => x.presets.some((y) => y.id === p.presetId))
+    const s = subjectOf(subjects, p)
     if (s) { const urls = subjectPictures(data, s); return { urls, first: urls.chosen } }
     const base = templateOf(data.catalog, p.presetId)
     return { urls: base ? bigImages(playsetMods(data.index.mods, base, p)) : [] }

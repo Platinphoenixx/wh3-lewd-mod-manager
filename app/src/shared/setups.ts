@@ -146,6 +146,14 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
   return list
 }
 
+/** Whose playset it is: the character or theme of the template it builds on, or whom an own (imported) list plays (`Profile.playAs`). */
+export function subjectOf(subjects: Subject[], profile: Pick<Profile, 'presetId' | 'playAs'>): Subject | undefined {
+  const who = profile.playAs?.[0]
+  const plays = (s: Subject) => s.presets.some((p) => p.origin !== 'community' && p.playAs[0] === who)
+  return subjects.find((s) => s.presets.some((p) => p.id === profile.presetId))
+    ?? (who ? subjects.find((s) => s.name === who) ?? subjects.find(plays) ?? subjects.find((s) => s.characters.includes(who)) : undefined)
+}
+
 const rank = (m: Mod) => { const i = STORY.indexOf(m.kind); return i < 0 ? STORY.length : i }
 /** Subjects with tested lists first, then guides, then lists built from a mod page. */
 const score = (s: Subject) => s.presets.reduce((n, p) => n + (p.origin === 'tested' ? 100 : p.origin === 'guide' ? 10 : 1), 0)
@@ -488,10 +496,17 @@ export function playsetScore(p: Preset, ran = 0): number {
     - (p.votes && p.votes.down > p.votes.up ? 2 : 0)
 }
 
-/** Shared playsets in order: a maker's own first, then by `playsetScore`, the newest first among equals. */
+/** Shared playsets in order: a maker's own first, then by `playsetScore`, the newest first among equals. A list shared twice
+ * (same name, same packs in the same order) stands there once, where more speaks for it. */
 export function rankPlaysets(list: Preset[], ran: (p: Preset) => number = () => 0): Preset[] {
   const score = new Map(list.map((p) => [p.id, playsetScore(p, ran(p))]))
-  return [...list].sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || score.get(b.id)! - score.get(a.id)! || (b.source.date ?? '').localeCompare(a.source.date ?? ''))
+  const seen = new Set<string>()
+  return [...list]
+    .sort((a, b) => Number(byMaker(b)) - Number(byMaker(a)) || score.get(b.id)! - score.get(a.id)! || (b.source.date ?? '').localeCompare(a.source.date ?? ''))
+    .filter((p) => {
+      const same = JSON.stringify([p.name, p.playAs, p.entries.map((e) => e.pack), p.community?.own ?? []])
+      return !seen.has(same) && !!seen.add(same)
+    })
 }
 
 /** Players who had a shared playset running an hour or more without a crash (every game version). */

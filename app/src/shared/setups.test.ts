@@ -349,6 +349,11 @@ describe('ranking shared playsets', () => {
     expect(rankPlaysets(list).map((x) => x.id)).toEqual(['voted', 'far', 'none', 'bad'])
     expect(playsetScore(p('ran'), 8)).toBeGreaterThan(playsetScore(p('far', { community: { far: 'turn 100' } })))
   })
+  it('lists one shared twice only once, where more speaks for it', () => {
+    const packs = (...x: string[]) => x.map((pack) => ({ pack })) as Preset['entries']
+    const list = [p('a', { name: 'Mine', entries: packs('x', 'y') }), p('b', { name: 'Mine', entries: packs('x', 'y'), uses: 3 }), p('c', { name: 'Mine', entries: packs('y', 'x') }), p('d', { name: 'Other', entries: packs('x', 'y') })]
+    expect(rankPlaysets(list).map((x) => x.id)).toEqual(['b', 'c', 'd'])
+  })
   it('shows the start page the best of each character, a maker\'s first', () => {
     const subject = (key: string, presets: Preset[]) => ({ key, name: key, presets }) as unknown as Subject
     const both = p('both', { votes: { up: 4, down: 0 } })

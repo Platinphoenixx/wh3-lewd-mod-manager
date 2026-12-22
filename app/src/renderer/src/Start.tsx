@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { matchInstalled } from '@shared/match'
 import { resolveProfile, templateOf, type Profile } from '@shared/profile'
 import { sortProfiles, usedLabel } from '@shared/profileSort'
-import type { Subject } from '@shared/setups'
+import { subjectOf, type Subject } from '@shared/setups'
 import { useData } from './data'
 import { presetForProfile } from '@shared/authors'
 import type { LaunchSnapshot } from '@shared/report'
@@ -262,7 +262,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           <section>
             <h3 className="fd">{t('Your playsets')}</h3>
             {mine.filter((p) => p.id !== last?.id).slice(0, 3).map((p) => {
-              const s = subjects.find((x) => x.presets.some((y) => y.id === p.presetId))
+              const s = subjectOf(subjects, p)
               return (
                 <div key={p.id} className="start-row" onClick={() => data.openProfile({ profile: p.id }, 'order')}>
                   <Pic urls={s ? subjectPictures(data, s) : ownPictures(data, p)} first={s ? subjectPictures(data, s).chosen : false} letter={p.name.slice(0, 1)} />
@@ -316,7 +316,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
   const base = templateOf(data.catalog, profile.presetId)
   const preset = base && presetForProfile(base, profile).preset
   const pending = base ? presetForProfile(base, profile).pending : []
-  const s = subjects.find((x) => x.presets.some((y) => y.id === profile.presetId))
+  const s = subjectOf(subjects, profile)
   const stop = useDbStop(profile.id)
   // This playset's own last start (kept per playset when it starts and when the game closes); before 0.6 only the app's
   // very last start was kept, which counts when it was this playset's.
