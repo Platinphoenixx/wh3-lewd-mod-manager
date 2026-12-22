@@ -295,18 +295,6 @@
     },
     {
       "type": "flag",
-      "rule": "conflict|external:ext-landmarks-of-legend|mod:ll-42028",
-      "title": "Alarielle, Temptation's Bloom and Landmarks of Legend are both in the list",
-      "says": "According to the Korean list it collides with the Corrupted Landmarks (too many landmarks).",
-      "source": "LoversLab page",
-      "decision": "keep",
-      "answer": "Thank you. A few turns are not enough to tell: the Korean list warns that the landmarks pile up later in a campaign. The warning stays until more players report a long campaign with both.",
-      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/18",
-      "issue": 18,
-      "accepted": "2026-12-10"
-    },
-    {
-      "type": "flag",
       "rule": "conflict|mod:dc-dust-s-corrupted-heroes-dch|mod:steam-3829276482",
       "title": "Citadel of Dusk Standalone (Dust) and Dust's Corrupted Heroes (DCH) are both in the list",
       "says": "Dust's Corrupted Heroes contains the same faction since its 2026-10-30 update; use one of the two.",
@@ -569,6 +557,30 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/98",
       "issue": 98,
       "accepted": "2026-12-20"
+    },
+    {
+      "type": "flag",
+      "rule": "conflict|external:ext-landmarks-of-legend|mod:ll-42028",
+      "title": "Alarielle, Temptation's Bloom and Landmarks of Legend are both in the list",
+      "says": "According to the Korean list it collides with the Corrupted Landmarks (too many landmarks).",
+      "source": "LoversLab page",
+      "decision": "retire",
+      "answer": "Thank you. The warning is gone: the packs of both mods share no game files, you report a long campaign with both, and the only source for the warning was a list that called it too many landmarks.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/94",
+      "issue": 94,
+      "accepted": "2026-12-22"
+    },
+    {
+      "type": "flag",
+      "rule": "old|mod:dc-elspeth-stage-1-lazy|2026-09-24",
+      "title": "Elspeth Stage 1 (Lazy) (updated 2025-12-30, last big game update 2026-09-24)",
+      "says": "It changes game data and was not updated since “Lords of the End Times”. Such mods can stop the game after a patch; many still work.",
+      "source": "Update date · last major game update",
+      "decision": "retire",
+      "answer": "Thank you. The note is gone: it is a small reskin, and it runs on game 9.0.6 for you and for other players.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/95",
+      "issue": 95,
+      "accepted": "2026-12-22"
     }
   ],
   "setupEdits": [
