@@ -70,3 +70,17 @@ export function movedKeys(current: string[], recommended: string[], moved: Moves
     return b < 0 || below(current, a) !== below(recommended, b) || above(current, a) !== above(recommended, b)
   })
 }
+
+/**
+ * Where in `all` (the whole list, switched-off mods included) `key` has to go to become the `n`th loaded mod: an index for
+ * `moveTarget`. `loaded` is the list the numbers count. A number beyond either end means that end; null: it stands there already.
+ */
+export function indexForPlace(all: string[], loaded: string[], key: string, n: number): number | null {
+  const now = loaded.indexOf(key)
+  const place = Math.max(1, Math.min(loaded.length, Math.round(n)))
+  if (now < 0 || !Number.isFinite(place) || place === now + 1) return null
+  const rest = loaded.filter((k) => k !== key)
+  const below = rest[place - 1]
+  const at = below === undefined ? all.indexOf(rest[rest.length - 1]) + 1 : all.indexOf(below)
+  return at < 0 ? null : at
+}

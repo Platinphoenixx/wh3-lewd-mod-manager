@@ -451,7 +451,8 @@ community contributions. App UI and catalog texts are English.
     not pulled back in as a requirement, nor what only it needs; its row says who needs it with "Switch on again" and "Flag as
     wrong…" for the `requires` rule, the mod needing it says it may not work, a line above the list counts them). Add mods asks the
     same when removing ("Remove both" / "Remove anyway" / "Keep it"); a shared setup has the list as played.
-    Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png): `Profile.moved` keeps
+    Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png); a click on
+    its number makes it a field for another position (`PlaceField`, `indexForPlace`, tested; only loaded mods count; mocks/np1, np2): `Profile.moved` keeps
     the key it now sits above (`applyMoves` in `src/shared/moves.ts`, tested; a switched-off target counts by its place in the full
     list), on top of the recommended order; the launch list, the Check tab and a shared setup use it. The row reads "Moved by you",
     the side column says where the app would put it with "↺ Put back"; above the list "N mods moved by you", "↺ Back to the

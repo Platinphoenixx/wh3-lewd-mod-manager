@@ -5,7 +5,7 @@ import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@share
 import { activeProfile, baseKeys, candidates, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, resolveProfile, switched, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
-import { applyMoves, freezeMoves, movedKeys, moveTarget } from '@shared/moves'
+import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
 import { t as tr, tn } from './i18n'
@@ -487,6 +487,24 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     list.splice(target === null ? list.length : list.indexOf(target), 0, key)
     onChange({ ...profile, moved: settleMoves(list, [...new Set([...movedNow, key])]) })
   }
+  // A click on a mod's number makes it a field: the typed place counts like a drag, and the list goes along with the mod.
+  const [placing, setPlacing] = useState<string | null>(null)
+  const goAlong = useRef<string | null>(null)
+  const placeAt = (key: string, typed: string | null) => {
+    setPlacing(null)
+    goAlong.current = key
+    const to = typed?.trim() ? indexForPlace(orderAll.map((o) => o.key), loadedKeys, key, Number(typed)) : null
+    if (to !== null) dropTo(key, to)
+  }
+  useEffect(() => {
+    const key = goAlong.current
+    if (!key || placing) return
+    goAlong.current = null
+    const row = document.querySelector<HTMLElement>(`.order-layout tr[data-key="${CSS.escape(key)}"]`)
+    const box = row?.getBoundingClientRect()
+    if (box && (box.top < 90 || box.bottom > window.innerHeight - 110)) row!.scrollIntoView({ block: 'center' })
+    row?.querySelector<HTMLElement>('.place')?.focus({ preventScroll: true })
+  }, [placing, orderAll])
   const putBack = (key: string) => {
     const others = movedNow.filter((k) => k !== key)
     // Its place in the recommended order, everyone else where they stand now.
@@ -1260,7 +1278,11 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         title={on ? tr('Loaded. Switch off to leave it out of the game.') : e?.origin === 'dependency' ? tr('Comes with {name} and is switched on with it', { name: e.requiredBy ?? '' }) : tr('Switched off, not loaded')}
                         onClick={() => switchOne(o.key)} />}
                     </td>
-                    <td className="num">{on ? loadedKeys.indexOf(o.key) + 1 : ''}</td>
+                    <td className="num">
+                      {!on ? '' : locked ? loadedKeys.indexOf(o.key) + 1 : placing === o.key
+                        ? <PlaceField now={loadedKeys.indexOf(o.key) + 1} max={loadedKeys.length} onDone={(typed) => placeAt(o.key, typed)} onLeave={() => setPlacing(null)} />
+                        : <button className="place" title={tr('Type another position')} onClick={() => { setPicked(o.key); setPlacing(o.key) }}>{loadedKeys.indexOf(o.key) + 1}</button>}
+                    </td>
                     <td className="thumb">{(() => { const m = 'mod' in parseTargetKey(o.key) ? data.index.mods.get((parseTargetKey(o.key) as { mod: string }).mod) : undefined; return <ModCover mods={m ? withParents(data.index.mods, m) : []} placeholder={o.name.slice(0, 1)} /> })()}</td>
                     <td>
                       {'mod' in parseTargetKey(o.key) ? <a onClick={() => data.openMod((parseTargetKey(o.key) as { mod: string }).mod)}>{o.name}</a> : o.name}
@@ -1419,6 +1441,12 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   {!locked && <button className="btn" onClick={() => switchOne(o.key)}>{on ? tr('Switch off') : tr('Switch on')}</button>}
                   {!locked && (e?.origin === 'extra' || o.own) && <button className="btn ghost" onClick={() => toggleExtra(o.key)}>{tr('Remove')}</button>}
                 </div>
+                {!locked && o.own && (
+                  <div className="side-own">
+                    {o.own.pinned && <button className="link" title={tr('Let the app place it again')} onClick={() => unpin(o.key)}>{tr('auto')}</button>}
+                    <button className="link" title={tr('Suggest this mod and its place to the catalog')} onClick={() => share(o)}>{tr('share')}</button>
+                  </div>
+                )}
               </aside>
             )
           })()}
@@ -1434,5 +1462,25 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         </section>
       )}
     </div>
+  )
+}
+
+/** The number of a mod in the load order, being typed: Enter moves the mod there, Esc or leaving the field leaves it. */
+function PlaceField({ now, max, onDone, onLeave }: { now: number; max: number; onDone: (typed: string | null) => void; onLeave: () => void }) {
+  const [value, setValue] = useState(String(now))
+  return (
+    <>
+      <input className="place-field" value={value} inputMode="numeric" maxLength={4} autoFocus aria-label={tr('Position')}
+        onFocus={(ev) => ev.currentTarget.select()}
+        onChange={(ev) => setValue(ev.target.value.replace(/\D/g, ''))}
+        onKeyDown={(ev) => {
+          if (ev.key !== 'Enter' && ev.key !== 'Escape') return
+          ev.preventDefault()
+          ev.stopPropagation()
+          onDone(ev.key === 'Enter' ? value : null)
+        }}
+        onBlur={onLeave} />
+      <span className="place-tip">{tr('Position')} <b>1–{max}</b> · Enter</span>
+    </>
   )
 }

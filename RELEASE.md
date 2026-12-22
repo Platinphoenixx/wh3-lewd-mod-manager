@@ -25,6 +25,16 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.7
+
+**Type a mod's position**
+
+- In a playset's load order, click the number in front of a mod, type where it should go and press Enter. No more dragging through a hundred mods.
+
+Bugfixes:
+- An old copy in the game's data folder that the game stops on no longer makes the mod itself look broken: the list and Play offer to move the copy away.
+- The load order shows the mods' names in small windows again.
+
 ## Notes for 1.2.6
 
 **Small fixes**

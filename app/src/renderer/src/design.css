@@ -324,6 +324,13 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .order-summary .moved-count { color: var(--accent-2); margin-right: 4px; }
 .order-summary .moved-bar .btn { padding: 6px 14px; margin: 0; }
 .order-layout table.entries td.num { width: 32px; }
+/* the number is a button; clicked, it is a field for another position (mocks/np1, np2) */
+.order-layout td.num { position: relative; }
+.order-layout td.num .place { all: unset; cursor: text; color: inherit; font: inherit; border-bottom: 1px dotted transparent; }
+.order-layout td.num .place:hover, .order-layout td.num .place:focus-visible { color: var(--text); border-bottom-color: var(--muted); }
+.order-layout td.num .place-field { position: absolute; right: -5px; top: 50%; transform: translateY(-50%); width: 38px; height: 28px; box-sizing: border-box; margin: 0; padding: 0 6px; text-align: right; font: inherit; font-size: 13px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--prim); border-radius: 5px; outline: none; box-shadow: 0 0 10px var(--glow); }
+.order-layout td.num .place-tip { position: absolute; left: 3px; bottom: calc(50% + 34px); z-index: 5; white-space: nowrap; font-size: 12px; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--edge); border-radius: 5px; padding: 4px 8px; }
+.order-layout td.num .place-tip b { color: var(--text); }
 .order-layout table.entries td.thumb { width: 54px; }
 .order-layout table.entries td:nth-child(5) { width: 128px; }
 .order-layout table.entries td.state { width: 84px; }
@@ -331,6 +338,17 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .order-layout table.entries td:nth-child(4) { overflow: hidden; }
 .order-layout table.entries td:nth-child(4) .small { overflow: hidden; text-overflow: ellipsis; }
 .order-layout .who { white-space: normal; }
+/* small windows: the name keeps its room; what the last column has is in the one beside the list */
+.order-side .side-own { display: none; }
+@media (max-width: 1300px) {
+  .order-layout { grid-template-columns: minmax(0, 1fr) 270px; gap: 14px; }
+  .order-layout table.entries td.row-actions { display: none; }
+  .order-layout table.entries td:nth-child(5) { width: 88px; }
+  .order-layout table.entries td.state { width: 74px; white-space: normal; border-radius: 0 6px 6px 0; }
+  .order-side { padding: 14px; }
+  .order-side .btns { flex-wrap: wrap; }
+  .order-side .side-own { display: flex; gap: 12px; margin-top: 10px; font-size: 13px; }
+}
 
 /* ── Install: grouped by where the files come from ───────────────────────────────────── */
 .install-panel { margin-bottom: 18px; }
