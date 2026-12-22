@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.8
+
+**Miao Alchemy: "Repair and play" plays**
+
+Bugfixes:
+- "Repair and play" for Miao Ying's Corrupting Alchemy no longer warns that the game would crash and offers to switch the mod off: the check for missing units looked at the mod as it was before the repair.
+
 ## Notes for 1.2.7
 
 **Type a mod's position**

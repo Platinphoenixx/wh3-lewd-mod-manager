@@ -205,10 +205,11 @@ ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean, recipe?: s
   const packs = (await scanned(paths)).filter((p) => p.old || p.recipe)
   const one = typeof recipe === 'string' ? recipe : undefined
   await setRepair(packs, on, one)
+  await currentScan() // what asks next ("Repair and play": units:gaps) sees the mod as it will be loaded
   // "N players use it": once per install and fix, and only with the statistics on (like a shared setup's).
   if (on && statsOn(await getSettings())) for (const id of new Set(packs.flatMap((p) => one ?? p.recipe?.id ?? []))) if (recipeInfo(id)) void relay('/use', { setup: recipeVoteId(id), installId: await installId() })
 })
-ipcMain.handle('repair:failed', async (_e, paths: string[]) => repairFailed((await scanned(paths)).filter((p) => p.repaired)))
+ipcMain.handle('repair:failed', async (_e, paths: string[]) => { await repairFailed((await scanned(paths)).filter((p) => p.repaired)); await currentScan() })
 // Asked by ▶ Play before each start; a pack that cannot be read never keeps the game from starting.
 ipcMain.handle('units:gaps', async (_e, paths: string[]) => {
   const scan = lastScan ?? (await currentScan())
