@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.0
+
+**Rules: mods that did not go together can**
+
+- Mod authors can make rules now (Modding → Recipes → New rule): "when these mods are loaded together, leave these files or table rows of that one out". The game then takes another mod's version or its own.
+- A rule applies by itself in every playset with its mods. The load order says what is left out and why, and you can turn it off there. No file of a mod is changed.
+
 ## Notes for 1.2.9
 
 **Miao Alchemy: changed files are downloaded again**

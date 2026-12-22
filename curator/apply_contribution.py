@@ -32,7 +32,7 @@ COMMUNITY = Path(__file__).resolve().parent / "community.json"
 # Mod authors (issues the relay or the maintainer's app opened): their keys, pages and changes, applied without review.
 AUTHORS = Path(__file__).resolve().parent / "authors.json"
 AUTHOR_TYPES = {"author", "author-key", "author-profile"}
-TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint", "translation", "translation-credit", "recipe"} | AUTHOR_TYPES
+TYPES = {"rule", "feedback", "correction", "new-mod", "setup", "fix", "flag", "hint", "translation", "translation-credit", "recipe", "mod-rule"} | AUTHOR_TYPES
 # Hosts a suggested mod may link to and still be taken without review: the build reads its facts from them.
 TRUSTED_HOSTS = ("steamcommunity.com", "loverslab.com", "nexusmods.com")
 
@@ -79,7 +79,7 @@ def parse_block(body: str) -> dict:
             raise ValueError("an author's change needs its mod or playset and what changes")
         if data["type"] == "author-key" and (not data.get("names") or not data.get("keyHash")):
             raise ValueError("an author key needs the author's names and the key's hash")
-    elif data["type"] not in ("new-mod", "setup", "translation", "translation-credit", "recipe") and not data.get("modId"):
+    elif data["type"] not in ("new-mod", "setup", "translation", "translation-credit", "recipe", "mod-rule") and not data.get("modId"):
         raise ValueError("modId is missing")
     return data
 
@@ -117,6 +117,10 @@ def main() -> int:
     if data["type"] == "recipe":
         import recipes
         print(f"community fix {data['recipeId']}: {'taken in' if recipes.record(data['recipeId'], number) else 'already there'}")
+        return 0
+    if data["type"] == "mod-rule":
+        import mod_rules
+        print(f"rule {data.get('ruleId')}: {'taken in' if mod_rules.record(data.get('ruleId'), number) else 'already there'}")
         return 0
     if data["type"] == "translation":
         # The texts are on the relay (an issue would be too small for them); they go into translations/<language>.json.
@@ -238,6 +242,11 @@ def record_rejected(body: str, url: str, number) -> int:
         import recipes
         if recipes.remove(data["recipeId"]):
             print(f"community fix {data['recipeId']}: no longer offered")
+        return 0
+    if data["type"] == "mod-rule":
+        import mod_rules
+        if mod_rules.remove(data.get("ruleId")):
+            print(f"rule {data['ruleId']}: no longer offered")
         return 0
     store = json.loads(COMMUNITY.read_text("utf-8")) if COMMUNITY.exists() else {"accepted": []}
     if data["type"] == "hint":

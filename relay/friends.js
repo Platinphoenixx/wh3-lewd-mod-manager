@@ -16,6 +16,8 @@
  * The host is known by the salted hash of their app's install id only; so is each friend. A code cannot be guessed (32^8).
  */
 
+import { cleanRule } from './modrules.js'
+
 export class FriendsError extends Error {}
 /** A code nobody has (or one that expired): the worker counts these against the sender's limit, so codes cannot be tried out. */
 export class UnknownCode extends FriendsError {
@@ -42,6 +44,11 @@ function newCode() {
 }
 
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '')
+/** The host's rules go along in the list's column: { list, rules }. Older entries are the list alone. */
+const packed = (list, rules) => JSON.stringify(rules.length ? { list, rules } : list)
+const unpacked = (s) => { const v = JSON.parse(s); return Array.isArray(v) ? { list: v } : v }
+const cleanRules = (v) => (Array.isArray(v) ? v.slice(0, 40).map((r) => { try { return { id: text(r?.id, 40), ...cleanRule(r, text), what: text(r?.what, 300), by: text(r?.by, 40), at: text(r?.at, 40) } } catch { throw new FriendsError('A rule of this playset is not readable.') } }) : [])
+
 const int = (v) => (Number.isInteger(v) && v >= 0 && v < 1e13 ? v : undefined)
 
 /** The list as the host's app sends it: packs in load order (highest priority first) with what tells their versions apart
@@ -70,7 +77,7 @@ function cleanPlayset(b) {
     name: text(b.name, 120) || 'Playset',
     template: typeof b.template === 'string' && /^[a-z0-9][a-z0-9-]{1,119}$/.test(b.template) ? b.template : null,
     missing: int(b.missing) ?? 0,
-    list: JSON.stringify(cleanList(b.list))
+    list: packed(cleanList(b.list), cleanRules(b.rules))
   }
 }
 
@@ -163,7 +170,7 @@ export async function get(request, env, { hash, str }) {
   if (!s) return { ok: false, found: false, message: 'No playset has this code. Check it with your friend – a code stops working when its host makes a new one.' }
   const me = await hash(env, str(b.installId, 64, 'installId'))
   const host = s.owner === me
-  const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template ?? undefined, rev: s.rev, at: s.at, missing: s.missing, list: JSON.parse(s.list), isHost: host }
+  const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template ?? undefined, rev: s.rev, at: s.at, missing: s.missing, ...unpacked(s.list), isHost: host }
   if (host) {
     const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ?').bind(code).all()
     out.members = results.map(member).sort((x, y) => x.name.localeCompare(y.name))

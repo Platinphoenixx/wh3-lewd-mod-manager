@@ -1,5 +1,5 @@
 import type { InstalledPack } from './api'
-import type { Catalog } from '@catalog/schema'
+import type { Catalog, ModRule } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { importPlan, type ImportedMod } from './importlist'
 import { EMPTY_ID, type Profile } from './profile'
@@ -56,6 +56,8 @@ export interface FriendPlayset {
   /** Packs the host's own list still misses (0: the host is ready). */
   missing: number
   list: FriendEntry[]
+  /** The rules the host starts it with (shared/modrules.ts): friends need the same files in the game. */
+  rules?: ModRule[]
   isHost: boolean
   members?: FriendMember[]
   joined?: boolean
@@ -70,6 +72,7 @@ export interface FriendLink {
   rev: number
   /** The host's list as last taken over. */
   list: FriendEntry[]
+  rules?: ModRule[]
   /** The list at the last start of the game: the changes since are shown before the next one. */
   played?: FriendEntry[]
   /** The name the player gave themselves for the host's list of friends. */
@@ -235,14 +238,14 @@ export function normFriendCode(v: string): string | null {
  * The profile for a friend's playset: their list as an imported one (its order and exact packs, nothing pulled in), linked to
  * the code. `keep` is the profile it replaces when the host changed the list: its id, its last start and the player's name stay.
  */
-export function friendProfile(catalog: Catalog, index: CatalogIndex, s: Pick<FriendPlayset, 'code' | 'host' | 'name' | 'rev' | 'list' | 'template'>, me: string, id: string, keep?: Profile, at = new Date().toISOString()): Profile {
+export function friendProfile(catalog: Catalog, index: CatalogIndex, s: Pick<FriendPlayset, 'code' | 'host' | 'name' | 'rev' | 'list' | 'template' | 'rules'>, me: string, id: string, keep?: Profile, at = new Date().toISOString()): Profile {
   const host = s.host || say('your friend')
   const plan = importPlan(catalog, index, { label: say("{host}'s playset", { host }), mods: importedMods(s.list) }, at, s.template === EMPTY_ID)
   return {
     id,
     name: s.name,
     ...plan,
-    friend: { code: s.code, host, name: s.name, rev: s.rev, list: s.list, played: keep?.friend?.played ?? s.list, me },
+    friend: { code: s.code, host, name: s.name, rev: s.rev, list: s.list, ...(s.rules?.length ? { rules: s.rules } : {}), played: keep?.friend?.played ?? s.list, me },
     createdAt: keep?.createdAt ?? at,
     updatedAt: at
   }

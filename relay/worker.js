@@ -30,6 +30,7 @@
  *   POST /translation/credit   the install that sent translations into a language says under which name they are credited, later
  *                       too: an issue (label translation) for a maintainer; taking the name away needs nobody's yes
  *   POST /recipe, /recipe/withdraw; GET /recipe?id=…   community fixes as recipes (recipes.js)
+ *   POST /mod-rule, /mod-rule/withdraw; GET /mod-rule?id=…   rules for mods that do not go together as they are (modrules.js)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
@@ -51,6 +52,7 @@
 import * as authors from './authors.js'
 import * as friends from './friends.js'
 import * as recipes from './recipes.js'
+import * as modrules from './modrules.js'
 import * as stats from './stats.js'
 import * as supporter from './supporter.js'
 
@@ -85,6 +87,9 @@ export default {
       if (request.method === 'POST' && url.pathname === '/recipe') return await recipeCall(request, env, recipes.send)
       if (request.method === 'POST' && url.pathname === '/recipe/withdraw') return await recipeCall(request, env, recipes.withdraw)
       if (request.method === 'GET' && url.pathname === '/recipe') { const { status, ...r } = await recipes.get(env, url); return json(r, status ?? 200) }
+      if (request.method === 'POST' && url.pathname === '/mod-rule') return await recipeCall(request, env, modrules.send)
+      if (request.method === 'POST' && url.pathname === '/mod-rule/withdraw') return await recipeCall(request, env, modrules.withdraw)
+      if (request.method === 'GET' && url.pathname === '/mod-rule') { const { status, ...r } = await modrules.get(env, url); return json(r, status ?? 200) }
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
       if (request.method === 'POST' && url.pathname === '/supporter/check') return await supporterCall(request, env, supporter.check)
@@ -95,7 +100,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await dailyExport(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError || e instanceof recipes.RecipeError
+      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError || e instanceof recipes.RecipeError || e instanceof modrules.RuleError
       if (!user) console.error(e)
       return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
@@ -692,7 +697,7 @@ async function exportTranslation(request, env, url) {
   return json({ ok: true, translation: t })
 }
 
-/** Community fixes (recipes.js). */
+/** Community fixes (recipes.js) and rules (modrules.js). */
 async function recipeCall(request, env, run) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   return json(await run(request, env, { github, hash, str, plain, safe, listAll, resolveKey: authors.resolveKey }))

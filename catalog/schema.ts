@@ -54,6 +54,55 @@ export interface Catalog {
    * recipes/<id>.json next to the catalog; the app fetches only those for mods the player has.
    */
   recipes?: CommunityRecipe[];
+  /** Rules for mods that do not go together as they are (Modding → Recipes; curator/mod_rules.py). They hold only names, so they are here as a whole. */
+  rules?: CommunityRule[];
+}
+
+/** A mod a rule is about: its key as profiles use it ("mod:…", "external:…", "steamId:…", "pack:…"). */
+export interface RuleMod {
+  key: string;
+  name: string;
+  /** Only for this version: packs of it by name and size. Without: any version. */
+  packs?: { file: string; size: number }[];
+}
+
+export interface RuleRows { file: string; keys: string[] }
+
+/** What is taken out of one pack. */
+export interface RuleTake {
+  pack: string;
+  /** Paths as the pack has them, with "/"; one that ends in "/" means everything below it, also what an update adds. */
+  files?: string[];
+  /** Rows of a table (by their key) or texts of a .loc file. */
+  rows?: RuleRows[];
+  /** Whose version counts instead, where it is not simply the next one: path → a pack's name, or "" for the game's own. */
+  use?: Record<string, string>;
+  /** Packs it declares as required and shall not any more (the game loads those from its data folder by itself). */
+  needs?: string[];
+}
+
+export interface ModRule {
+  id: string;
+  /** "any": one of `mods` is enough. */
+  when: { mods: RuleMod[]; any?: boolean; not?: RuleMod[] };
+  take: RuleTake[];
+  /** With it the mods go together: the catalog's conflicts between them count no more. */
+  solves?: boolean;
+  /** What it solves, in the words of who made it. */
+  what: string;
+  by: string;
+  /** Made with this mod author's key (AuthorProfile id). */
+  author?: string;
+  at: string;
+  /** Game version it reached the main menu with. */
+  game?: string;
+}
+
+/** A rule as the catalog has it. */
+export interface CommunityRule extends ModRule {
+  issue?: number;
+  votes?: { up: number; down: number };
+  uses?: number;
 }
 
 /** How many files of each kind a recipe changes. Tables and texts cannot run anything; the rest is looked at first. */

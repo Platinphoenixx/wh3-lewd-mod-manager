@@ -29,6 +29,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import authors_layer
+import mod_rules
 import recipes
 import scene
 
@@ -2263,6 +2264,7 @@ def main():
 
     # Community fixes (recipes.py), last: their mods' names and dates are final now.
     fixes = recipes.for_catalog(mods, votes, uses, man.get("mergeMods", {}))
+    rules = mod_rules.for_catalog(mods, votes, uses, man.get("mergeMods", {}))
 
     catalog = {
         "schemaVersion": 1,
@@ -2290,6 +2292,7 @@ def main():
         **({"authors": author_list} if author_list else {}),
         **({"scene": scene_list} if scene_list else {}),
         **({"recipes": fixes} if fixes else {}),
+        **({"rules": rules} if rules else {}),
         # Anonymous statistics (fetch_community.py, numbers from 5 players on): shown to players who share them.
         **({"stats": load(CURATOR / "raw" / "stats.json")} if (CURATOR / "raw" / "stats.json").exists() else {}),
     }

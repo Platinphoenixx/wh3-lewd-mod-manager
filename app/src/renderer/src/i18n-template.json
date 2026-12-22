@@ -397,7 +397,11 @@
    "Versions.tsx"
   ],
   "{n} file": [
+   "ModRules.tsx",
    "SettingsView.tsx"
+  ],
+  "{n} file found": [
+   "ModRules.tsx"
   ],
   "{n} file has a format the app cannot read.": [
    "Modding.tsx"
@@ -408,8 +412,15 @@
   "{n} file missing": [
    "Friends.tsx"
   ],
+  "{n} file shared": [
+   "ModRules.tsx"
+  ],
   "{n} files": [
+   "ModRules.tsx",
    "SettingsView.tsx"
+  ],
+  "{n} files found": [
+   "ModRules.tsx"
   ],
   "{n} files have a format the app cannot read.": [
    "Modding.tsx"
@@ -419,6 +430,15 @@
   ],
   "{n} files missing": [
    "Friends.tsx"
+  ],
+  "{n} files shared": [
+   "ModRules.tsx"
+  ],
+  "{n} folder": [
+   "ModRules.tsx"
+  ],
+  "{n} folders": [
+   "ModRules.tsx"
   ],
   "{n} hidden – show it again": [
    "CommunityView.tsx"
@@ -448,9 +468,11 @@
    "Modding.tsx"
   ],
   "{n} interface file": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} interface files": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} item · one click": [
@@ -468,6 +490,12 @@
   "{n} kept": [
    "PlayView.tsx"
   ],
+  "{n} line is not in this pack:": [
+   "ModRules.tsx"
+  ],
+  "{n} lines are not in this pack:": [
+   "ModRules.tsx"
+  ],
   "{n} lord": [
    "Start.tsx"
   ],
@@ -476,6 +504,27 @@
   ],
   "{n} LoversLab downloads": [
    "shared/suggest.ts"
+  ],
+  "{n} marked": [
+   "ModRules.tsx"
+  ],
+  "{n} marked entries are no longer in the pack": [
+   "ModRules.tsx"
+  ],
+  "{n} marked entry is no longer in the pack": [
+   "ModRules.tsx"
+  ],
+  "{n} marked file does not count anyway": [
+   "ModRules.tsx"
+  ],
+  "{n} marked file is the same without the rule": [
+   "ModRules.tsx"
+  ],
+  "{n} marked files are the same without the rule": [
+   "ModRules.tsx"
+  ],
+  "{n} marked files do not count anyway": [
+   "ModRules.tsx"
   ],
   "{n} min": [
    "App.tsx"
@@ -559,6 +608,12 @@
   "{n} mod to install": [
    "Start.tsx"
   ],
+  "{n} model or material": [
+   "ModRules.tsx"
+  ],
+  "{n} models and materials": [
+   "ModRules.tsx"
+  ],
   "{n} mods": [
    "AddMods.tsx",
    "Author.tsx",
@@ -637,6 +692,7 @@
    "ImportDialog.tsx"
   ],
   "{n} more": [
+   "ModRules.tsx",
    "Modding.tsx",
    "Recipes.tsx",
    "Versions.tsx",
@@ -689,6 +745,12 @@
   "{n} not installed": [
    "ProfileEditor.tsx"
   ],
+  "{n} of {all} files marked": [
+   "ModRules.tsx"
+  ],
+  "{n} of {all} rows marked": [
+   "ModRules.tsx"
+  ],
   "{n} of them are in mods you have installed": [
    "UnitsDialog.tsx"
   ],
@@ -711,13 +773,16 @@
    "ProfileEditor.tsx"
   ],
   "{n} other file": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} other files": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} pack": [
    "InstallView.tsx",
+   "ModRules.tsx",
    "SettingsView.tsx"
   ],
   "{n} pack in the data folder": [
@@ -725,6 +790,7 @@
   ],
   "{n} packs": [
    "InstallView.tsx",
+   "ModRules.tsx",
    "SettingsView.tsx"
   ],
   "{n} packs in the data folder": [
@@ -745,8 +811,14 @@
   "{n} picked": [
    "PlayView.tsx"
   ],
+  "{n} picture": [
+   "ModRules.tsx"
+  ],
   "{n} picture names a folder on somebody’s PC": [
    "Versions.tsx"
+  ],
+  "{n} pictures": [
+   "ModRules.tsx"
   ],
   "{n} pictures name a folder on somebody’s PC": [
    "Versions.tsx"
@@ -870,6 +942,12 @@
   "{n} repaired mods run again": [
    "App.tsx"
   ],
+  "{n} required pack": [
+   "ModRules.tsx"
+  ],
+  "{n} required packs": [
+   "ModRules.tsx"
+  ],
   "{n} rite was removed": [
    "Versions.tsx"
   ],
@@ -877,18 +955,28 @@
    "Versions.tsx"
   ],
   "{n} row": [
+   "ModRules.tsx",
    "Recipes.tsx"
+  ],
+  "{n} row marked": [
+   "ModRules.tsx"
   ],
   "{n} rows": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
+  "{n} rows marked": [
+   "ModRules.tsx"
+  ],
   "{n} script": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} script was removed": [
    "Versions.tsx"
   ],
   "{n} scripts": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} scripts were removed": [
@@ -899,6 +987,12 @@
   ],
   "{n} skills were removed": [
    "Versions.tsx"
+  ],
+  "{n} sound": [
+   "ModRules.tsx"
+  ],
+  "{n} sounds": [
+   "ModRules.tsx"
   ],
   "{n} special case: the template uses these mods together": [
    "ProfileEditor.tsx"
@@ -925,10 +1019,12 @@
    "ProfileEditor.tsx"
   ],
   "{n} table": [
+   "ModRules.tsx",
    "Recipes.tsx",
    "Versions.tsx"
   ],
   "{n} tables": [
+   "ModRules.tsx",
    "Recipes.tsx",
    "Versions.tsx"
   ],
@@ -945,15 +1041,19 @@
    "Versions.tsx"
   ],
   "{n} text": [
+   "ModRules.tsx",
    "ReviewView.tsx"
   ],
   "{n} text file": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} text files": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "{n} texts": [
+   "ModRules.tsx",
    "ReviewView.tsx"
   ],
   "{n} times": [
@@ -1071,6 +1171,15 @@
   "{p}% of players: it worked": [
    "PlayView.tsx"
   ],
+  "{pack} is loaded as a copy without them": [
+   "ModRules.tsx"
+  ],
+  "{pack} loads above and has them too": [
+   "ModRules.tsx"
+  ],
+  "{pack} loads above and has this file too, so this one does not count now.": [
+   "ModRules.tsx"
+  ],
   "{part} (one of {n})": [
    "shared/install.ts"
   ],
@@ -1088,6 +1197,9 @@
   ],
   "{up} of {n} say it works": [
    "shared/showcase.ts"
+  ],
+  "{what} left out: {why}": [
+   "ProfileEditor.tsx"
   ],
   "{who} without it": [
    "PlayWith.tsx"
@@ -1249,6 +1361,15 @@
   ],
   "A recipe cannot do that: for players they stay in the mod.": [
    "RecipeMaker.tsx"
+  ],
+  "A rule by {name} was used: “{what}” Does it work for you?": [
+   "App.tsx"
+  ],
+  "A rule leaves single files or rows of a mod out when certain mods are loaded together, so that they go together after all.": [
+   "Recipes.tsx"
+  ],
+  "A rule leaves single files or table rows of a mod out, whenever the mods you choose are loaded together. The game then takes what it would without them: another mod’s version, or its own.": [
+   "ModRules.tsx"
   ],
   "A rule you flagged as wrong is out of the catalog now. Thank you!": [
    "shared/community.ts"
@@ -1444,6 +1565,9 @@
   "adult, sign-in needed": [
    "ModDetail.tsx"
   ],
+  "After an update of a mod": [
+   "ModRules.tsx"
+  ],
   "Against this setup": [
    "shared/check.ts"
   ],
@@ -1473,17 +1597,32 @@
   "All colours": [
    "EventEditor.tsx"
   ],
+  "All files": [
+   "ModRules.tsx"
+  ],
   "All installed": [
    "ProfileEditor.tsx"
   ],
   "All mods found so far are from before {version}.": [
    "Workshop.tsx"
   ],
+  "all of these": [
+   "ModRules.tsx"
+  ],
+  "All rows": [
+   "ModRules.tsx"
+  ],
   "All versions": [
    "Changelog.tsx"
   ],
+  "all: {from}": [
+   "ModRules.tsx"
+  ],
   "Alpha": [
    "Modding.tsx"
+  ],
+  "already {pack}, it loads above": [
+   "ModRules.tsx"
   ],
   "Already fixed in the newest version": [
    "ReviewView.tsx"
@@ -1573,6 +1712,9 @@
   "An update from the Workshop would overwrite your changes. Open your own pack to edit its events.": [
    "Modding.tsx"
   ],
+  "and": [
+   "ModRules.tsx"
+  ],
   "and {n} more": [
    "Creators.tsx"
   ],
@@ -1600,6 +1742,12 @@
   "another event…": [
    "EventEditor.tsx"
   ],
+  "Another pack of this list": [
+   "ModRules.tsx"
+  ],
+  "Another pack…": [
+   "ModRules.tsx"
+  ],
   "Another program has the pack open (the game, for example). Close it and save again.": [
    "EventEditor.tsx"
   ],
@@ -1608,6 +1756,15 @@
   ],
   "Answered #{n}.": [
    "ReviewView.tsx"
+  ],
+  "any of these": [
+   "ModRules.tsx"
+  ],
+  "any version": [
+   "ModRules.tsx"
+  ],
+  "Anything else": [
+   "ModRules.tsx"
   ],
   "app {v}": [
    "Stats.tsx"
@@ -1626,6 +1783,12 @@
   ],
   "Apply this choice": [
    "Suggestions.tsx"
+  ],
+  "are loaded": [
+   "ModRules.tsx"
+  ],
+  "are loaded together": [
+   "ModRules.tsx"
   ],
   "are not in the catalog, so the app cannot fetch them for them.": [
    "Friends.tsx"
@@ -1777,6 +1940,9 @@
   "Bold": [
    "EventEditor.tsx"
   ],
+  "Both are the same: taking it out changes nothing.": [
+   "ModRules.tsx"
+  ],
   "Both packs hold the same files: nothing is repaired.": [
    "Recipes.tsx"
   ],
@@ -1846,6 +2012,12 @@
   ],
   "Built on {name}": [
    "ProfileEditor.tsx"
+  ],
+  "but not": [
+   "ModRules.tsx"
+  ],
+  "but not with…": [
+   "ModRules.tsx"
   ],
   "by": [
    "ModDetail.tsx",
@@ -1976,6 +2148,9 @@
   "Changes nothing for others until a maintainer decides.": [
    "ProfileCheck.tsx"
   ],
+  "Changes the game’s": [
+   "ModRules.tsx"
+  ],
   "Character": [
    "CatalogView.tsx"
   ],
@@ -1992,6 +2167,9 @@
   "Check": [
    "Modding.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Check & share": [
+   "ModRules.tsx"
   ],
   "Check again": [
    "Hints.tsx"
@@ -2028,9 +2206,11 @@
    "Friends.tsx"
   ],
   "Checking…": [
+   "ModRules.tsx",
    "SettingsView.tsx"
   ],
   "Checks": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Choice": [
@@ -2053,6 +2233,9 @@
   ],
   "Choose a folder with mod downloads": [
    "SettingsView.tsx"
+  ],
+  "Choose a mod…": [
+   "ModRules.tsx"
   ],
   "Choose a pack…": [
    "RecipeMaker.tsx",
@@ -2080,6 +2263,12 @@
   "Choose Proton folder…": [
    "SettingsView.tsx"
   ],
+  "Choose single rows…": [
+   "ModRules.tsx"
+  ],
+  "Choose single texts…": [
+   "ModRules.tsx"
+  ],
   "Choose subscriptions": [
    "CommunityView.tsx"
   ],
@@ -2095,6 +2284,12 @@
   "Choose the game folder…": [
    "App.tsx",
    "InstallPanel.tsx"
+  ],
+  "Choose the mods the rule is for.": [
+   "ModRules.tsx"
+  ],
+  "Choose the mods…": [
+   "ModRules.tsx"
   ],
   "Choose the version before: the one you uploaded last, or an older file.": [
    "Versions.tsx"
@@ -2136,6 +2331,7 @@
   "Close (Esc)": [
    "Author.tsx",
    "ModDetail.tsx",
+   "ModRules.tsx",
    "Versions.tsx",
    "Workshop.tsx"
   ],
@@ -2302,12 +2498,18 @@
    "Modding.tsx",
    "Versions.tsx"
   ],
+  "Copied. Somebody else can paste it under New rule.": [
+   "ModRules.tsx"
+  ],
   "Copies in the data folder": [
    "InstallView.tsx"
   ],
   "Copy": [
    "Author.tsx",
    "Versions.tsx"
+  ],
+  "Copy as text": [
+   "ModRules.tsx"
   ],
   "Copy code": [
    "Friends.tsx"
@@ -2416,6 +2618,12 @@
   "Delete this event…": [
    "EventEditor.tsx"
   ],
+  "Delete this rule?": [
+   "Recipes.tsx"
+  ],
+  "Delete…": [
+   "Recipes.tsx"
+  ],
   "description": [
    "ContributeDialog.tsx"
   ],
@@ -2485,6 +2693,9 @@
   ],
   "DLC: {name}": [
    "PlayWith.tsx"
+  ],
+  "Do not take it out as a whole": [
+   "ModRules.tsx"
   ],
   "Does {mod} work with the community fix by {name}? Your answer decides whether others are offered it.": [
    "App.tsx"
@@ -2618,6 +2829,9 @@
   "e.g. Alarielle, Miao Ying": [
    "ContributeDialog.tsx"
   ],
+  "e.g. Miao Ying keeps her own face next to the Warmaidens packs.": [
+   "ModRules.tsx"
+  ],
   "e.g. Played to turn 100, all stages work (no links)": [
    "ShareDialog.tsx"
   ],
@@ -2731,6 +2945,9 @@
   "Everything in {size}": [
    "shared/setups.ts"
   ],
+  "everything in it, also what an update adds": [
+   "ModRules.tsx"
+  ],
   "Everything in this playset is installed.": [
    "InstallPanel.tsx"
   ],
@@ -2739,6 +2956,9 @@
   ],
   "Everything is translated.": [
    "Translate.tsx"
+  ],
+  "Everything marked is there": [
+   "ModRules.tsx"
   ],
   "Exalted": [
    "Author.tsx",
@@ -2815,9 +3035,11 @@
    "ConflictList.tsx"
   ],
   "File": [
+   "ModRules.tsx",
    "ProfileEditor.tsx"
   ],
   "Files": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "files / packs": [
@@ -2950,6 +3172,9 @@
   "for a mod of {size}. Put together on your PC from your own copy.": [
    "Recipes.tsx"
   ],
+  "For all marked files shown": [
+   "ModRules.tsx"
+  ],
   "For catalog maintainers. A GitHub token that may edit the issues of {repo} adds the Review tab. It is stored encrypted on this PC and sent only to GitHub.": [
    "SettingsView.tsx"
   ],
@@ -2968,14 +3193,24 @@
   "For modders": [
    "Recipes.tsx"
   ],
+  "for somebody who shall try it first": [
+   "ModRules.tsx"
+  ],
   "For the players who share statistics": [
    "Stats.tsx"
+  ],
+  "For this the app loads a copy of the pack from its own folder ({size}). The mod’s file stays as it is.": [
+   "ModRules.tsx"
   ],
   "For up to {n} mods; this playset has {m}.": [
    "ShareDialog.tsx"
   ],
+  "For which version of the mod?": [
+   "ModRules.tsx"
+  ],
   "For you": [
-   "CommunityView.tsx"
+   "CommunityView.tsx",
+   "ModRules.tsx"
   ],
   "For your character": [
    "ProfileEditor.tsx"
@@ -3161,6 +3396,7 @@
    "PlayView.tsx"
   ],
   "Game {version}": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Game check": [
@@ -3542,6 +3778,9 @@
   "in the catalog now": [
    "CommunityView.tsx"
   ],
+  "In the game": [
+   "ModRules.tsx"
+  ],
   "in the game’s data folder": [
    "RecipeMaker.tsx",
    "Versions.tsx"
@@ -3564,6 +3803,9 @@
   "In the setups of {n} characters. Who do you want to play?": [
    "PlayWith.tsx"
   ],
+  "In this pack": [
+   "ModRules.tsx"
+  ],
   "in this playset": [
    "AddMods.tsx",
    "ProfileEditor.tsx"
@@ -3574,6 +3816,9 @@
   ],
   "in this profile, switched off": [
    "shared/fit.ts"
+  ],
+  "In this rule": [
+   "ModRules.tsx"
   ],
   "In use": [
    "Recipes.tsx"
@@ -3674,6 +3919,9 @@
   "instead of {size}. Only your changes are in it, no file of the mod.": [
    "RecipeMaker.tsx"
   ],
+  "instead: {from}": [
+   "ModRules.tsx"
+  ],
   "Interface": [
    "Workshop.tsx"
   ],
@@ -3685,6 +3933,9 @@
    "ContributeDialog.tsx",
    "Hints.tsx",
    "ImportDialog.tsx"
+  ],
+  "is loaded": [
+   "ModRules.tsx"
   ],
   "is not in the catalog, so the app cannot fetch it for them.": [
    "Friends.tsx"
@@ -3744,6 +3995,9 @@
   "It is put into the pack when you save.": [
    "EventEditor.tsx"
   ],
+  "It is written once per player, and again when a mod changes.": [
+   "ModRules.tsx"
+  ],
   "It loads above the setup's mods of the same kind, so it shows in the game.": [
    "PlayWith.tsx"
   ],
@@ -3764,6 +4018,9 @@
   ],
   "It shows up within a day.": [
    "ShareDialog.tsx"
+  ],
+  "It still looks wrong": [
+   "App.tsx"
   ],
   "It was true once but is out of date": [
    "FlagDialog.tsx",
@@ -3899,8 +4156,14 @@
   "Kept by you: {n}": [
    "InstallView.tsx"
   ],
+  "Key": [
+   "ModRules.tsx"
+  ],
   "Key for {names}, shown only once:": [
    "Author.tsx"
+  ],
+  "Key or text; commas for one or the other": [
+   "ModRules.tsx"
   ],
   "key, e.g. my_event_1": [
    "EventEditor.tsx"
@@ -4044,6 +4307,7 @@
    "Start.tsx"
   ],
   "line {n}": [
+   "ModRules.tsx",
    "Modding.tsx",
    "Recipes.tsx"
   ],
@@ -4081,6 +4345,7 @@
   "Loading…": [
    "BugDialog.tsx",
    "ModActions.tsx",
+   "ModRules.tsx",
    "Recipes.tsx",
    "ReviewView.tsx",
    "Translate.tsx",
@@ -4101,6 +4366,9 @@
   ],
   "Look around in Mods": [
    "AddMods.tsx"
+  ],
+  "Look at it yourself": [
+   "ModRules.tsx"
   ],
   "Look inside": [
    "PlayView.tsx",
@@ -4255,6 +4523,9 @@
   "Make it the cover": [
    "Author.tsx"
   ],
+  "Make one…": [
+   "Recipes.tsx"
+  ],
   "maker of {mod}": [
    "Author.tsx"
   ],
@@ -4281,6 +4552,33 @@
   ],
   "Many still work. If the game crashes, check these first (marked below).": [
    "ProfileEditor.tsx"
+  ],
+  "Mark": [
+   "ModRules.tsx"
+  ],
+  "Mark {n} file": [
+   "ModRules.tsx"
+  ],
+  "Mark {n} files": [
+   "ModRules.tsx"
+  ],
+  "Mark all {n} shown": [
+   "ModRules.tsx"
+  ],
+  "Mark more": [
+   "ModRules.tsx"
+  ],
+  "Mark the {n} shown": [
+   "ModRules.tsx"
+  ],
+  "Mark what is to be taken out.": [
+   "ModRules.tsx"
+  ],
+  "Marked": [
+   "ModRules.tsx"
+  ],
+  "Marked rows are taken out, the others stay as the mod has them.": [
+   "ModRules.tsx"
   ],
   "Maximize": [
    "TitleBar.tsx"
@@ -4316,6 +4614,9 @@
   ],
   "Missions": [
    "Versions.tsx"
+  ],
+  "Mod": [
+   "ModRules.tsx"
   ],
   "mod author": [
    "PlayerPlaysets.tsx"
@@ -4359,6 +4660,9 @@
   "Models and animations": [
    "Versions.tsx"
   ],
+  "Models and materials": [
+   "ModRules.tsx"
+  ],
   "mods": [
    "ShareDialog.tsx"
   ],
@@ -4375,6 +4679,9 @@
   ],
   "Mods older than the last big game update": [
    "ReportDialog.tsx"
+  ],
+  "Mods that come along because the chosen ones need them. For any other mod, add it to the condition above.": [
+   "ModRules.tsx"
   ],
   "Mods that fit the ones you have.": [
    "ProfileCheck.tsx"
@@ -4507,11 +4814,15 @@
    "ShareDialog.tsx"
   ],
   "Name or file…": [
+   "ModRules.tsx",
    "Modding.tsx",
    "Versions.tsx"
   ],
   "Name, author, character or pack file…": [
    "CatalogView.tsx"
+  ],
+  "Name, key or value; commas for one or the other": [
+   "ModRules.tsx"
   ],
   "Named in a script": [
    "Modding.tsx"
@@ -4656,6 +4967,18 @@
   "New playset with this mod…": [
    "ModActions.tsx"
   ],
+  "new row": [
+   "ModRules.tsx"
+  ],
+  "New rows": [
+   "ModRules.tsx"
+  ],
+  "New rule": [
+   "ModRules.tsx"
+  ],
+  "New rule…": [
+   "Modding.tsx"
+  ],
   "New supporter code": [
    "Author.tsx"
   ],
@@ -4772,6 +5095,15 @@
   "No event found that follows.": [
    "Modding.tsx"
   ],
+  "No file of a mod is changed, and nothing of it is in the rule.": [
+   "ModRules.tsx"
+  ],
+  "No file on your PC is changed. The app loads the other version on top.": [
+   "ModRules.tsx"
+  ],
+  "No files here.": [
+   "ModRules.tsx"
+  ],
   "No folders to look in (Settings → Files you already have).": [
    "InstallPanel.tsx"
   ],
@@ -4803,6 +5135,9 @@
   "No mod of that name in the catalog.": [
    "PlayWith.tsx"
   ],
+  "No mods chosen yet": [
+   "Recipes.tsx"
+  ],
   "No mods match. Try fewer filters or another search.": [
    "CatalogView.tsx"
   ],
@@ -4828,6 +5163,9 @@
   "No playsets yet.": [
    "ModActions.tsx",
    "Workshop.tsx"
+  ],
+  "No preview": [
+   "RulePicture.tsx"
   ],
   "No problems.": [
    "InstallView.tsx"
@@ -4941,6 +5279,9 @@
    "PlayView.tsx",
    "Suggestions.tsx"
   ],
+  "None of these mods is installed. Install the one you want to take something out of.": [
+   "ModRules.tsx"
+  ],
   "None of your installed mods brings events.": [
    "Modding.tsx"
   ],
@@ -4996,6 +5337,9 @@
   "Not downloaded": [
    "Friends.tsx"
   ],
+  "Not finished": [
+   "Recipes.tsx"
+  ],
   "Not for me": [
    "Scene.tsx"
   ],
@@ -5036,6 +5380,7 @@
   ],
   "not installed": [
    "ModDetail.tsx",
+   "ModRules.tsx",
    "ProfileEditor.tsx"
   ],
   "Not installed": [
@@ -5043,6 +5388,12 @@
   ],
   "Not installed, but the mod needs it: {names}": [
    "RecipeMaker.tsx"
+  ],
+  "Not installed, but the mods need it: {names}": [
+   "ModRules.tsx"
+  ],
+  "not loaded with this list": [
+   "ModRules.tsx"
   ],
   "not looked at yet": [
    "SettingsView.tsx"
@@ -5114,16 +5465,23 @@
    "Translate.tsx"
   ],
   "Not tried in the game yet": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Not tried with this mod yet.": [
    "PlayWith.tsx"
+  ],
+  "not used in your playsets": [
+   "Recipes.tsx"
   ],
   "Not visible with {mod}": [
    "PlayView.tsx"
   ],
   "Not visible with {mod}, which has its own models for her": [
    "PlayView.tsx"
+  ],
+  "Not when this mod is loaded": [
+   "ModRules.tsx"
   ],
   "Not with": [
    "PlayView.tsx"
@@ -5155,6 +5513,13 @@
   "Notes for players": [
    "CommunityView.tsx"
   ],
+  "nothing": [
+   "ModRules.tsx"
+  ],
+  "Nothing": [
+   "ModRules.tsx",
+   "RulePicture.tsx"
+  ],
   "Nothing – a list of my own": [
    "ShareDialog.tsx"
   ],
@@ -5163,6 +5528,9 @@
   ],
   "Nothing changed yet.": [
    "Author.tsx"
+  ],
+  "Nothing changes with this rule.": [
+   "ModRules.tsx"
   ],
   "Nothing else changes": [
    "shared/setups.ts"
@@ -5174,6 +5542,7 @@
    "Modding.tsx"
   ],
   "Nothing found.": [
+   "ModRules.tsx",
    "Modding.tsx",
    "Scene.tsx",
    "Translate.tsx",
@@ -5190,6 +5559,12 @@
   ],
   "Nothing is sent while statistics are off.": [
    "Stats.tsx"
+  ],
+  "nothing marked yet": [
+   "Recipes.tsx"
+  ],
+  "Nothing marked yet.": [
+   "ModRules.tsx"
   ],
   "Nothing more to suggest.": [
    "Suggestions.tsx"
@@ -5229,11 +5604,17 @@
   "Nothing was removed that a save could miss": [
    "Versions.tsx"
   ],
+  "nothing, only this mod has it": [
+   "ModRules.tsx"
+  ],
   "Now": [
    "Versions.tsx"
   ],
   "Numbers are only shown from 5 players on. A random install number stands for this PC; the server keeps only a scrambled form of it and throws away what is older than 90 days.": [
    "Stats.tsx"
+  ],
+  "of": [
+   "ModRules.tsx"
   ],
   "of {n} mods on": [
    "ProfileEditor.tsx"
@@ -5333,11 +5714,17 @@
   "One of these is probably too old": [
    "UnitsDialog.tsx"
   ],
+  "One path per line, as RPFM copies them. A folder marks everything in it.": [
+   "ModRules.tsx"
+  ],
   "one playset each so far": [
    "PlayerPlaysets.tsx"
   ],
   "One window works through the list with your LoversLab account. Off: one window per mod, you click the download.": [
    "SettingsView.tsx"
+  ],
+  "Only": [
+   "ModRules.tsx"
   ],
   "only {condition}": [
    "ModDetail.tsx"
@@ -5354,8 +5741,17 @@
   "Only for maintainers": [
    "Stats.tsx"
   ],
+  "Only for you": [
+   "Recipes.tsx"
+  ],
   "Only links and what you write here are sent, no files. Once a maintainer accepts it, players get it offered with this mod.": [
    "ContributeDialog.tsx"
+  ],
+  "Only mod authors can share rules for now.": [
+   "ModRules.tsx"
+  ],
+  "Only names of files and rows are in it, nothing of the mods. It goes in right away, and players say whether it works.": [
+   "ModRules.tsx"
   ],
   "Only on this PC. Authors without a key have no picture yet.": [
    "look.tsx"
@@ -5369,8 +5765,17 @@
   "Only texts worth a look (same as the English, links, addresses)": [
    "ReviewView.tsx"
   ],
+  "Only this mod has the file. It is gone in a copy of the pack that the app loads instead ({size}); usually it is enough to take out what names it.": [
+   "ModRules.tsx"
+  ],
+  "Only this pack has {files}. Players need {size} more on their disk; the mod’s own file stays as it is.": [
+   "ModRules.tsx"
+  ],
   "Only this text and a random id of this installation are sent. From 3 players on, the catalog shows the stop as a known problem of the mod.": [
    "ProfileEditor.tsx"
+  ],
+  "only this version": [
+   "ModRules.tsx"
   ],
   "Only to try another catalog: the address of its catalog.json.": [
    "SettingsView.tsx"
@@ -5494,6 +5899,9 @@
   ],
   "Optional. Where most players take one option, it is ticked.": [
    "Suggestions.tsx"
+  ],
+  "or": [
+   "ModRules.tsx"
   ],
   "Or a different look": [
    "PlayView.tsx"
@@ -5623,6 +6031,9 @@
    "Author.tsx",
    "InstallView.tsx"
   ],
+  "Packs it requires": [
+   "ModRules.tsx"
+  ],
   "Packs that change the same files": [
    "ReportDialog.tsx"
   ],
@@ -5632,8 +6043,23 @@
   "Parchment": [
    "look.tsx"
   ],
+  "Part of a name or folder; commas for one or the other": [
+   "ModRules.tsx"
+  ],
   "partly installed": [
    "InstallPanel.tsx"
+  ],
+  "Paste a list of files": [
+   "ModRules.tsx"
+  ],
+  "Paste a list…": [
+   "ModRules.tsx"
+  ],
+  "Paste a rule": [
+   "ModRules.tsx"
+  ],
+  "Paste a rule…": [
+   "ModRules.tsx"
   ],
   "Paste a Steam Workshop link": [
    "OwnMods.tsx"
@@ -5721,6 +6147,9 @@
   ],
   "Pictures (the first is the cover)": [
    "Author.tsx"
+  ],
+  "Pictures and textures": [
+   "ModRules.tsx"
   ],
   "Pictures from the mods in this campaign": [
    "PlayView.tsx"
@@ -5848,6 +6277,9 @@
   "Players see:": [
    "RecipeMaker.tsx"
   ],
+  "Players see: {text}": [
+   "ModRules.tsx"
+  ],
   "players today": [
    "Stats.tsx"
   ],
@@ -5952,8 +6384,12 @@
    "ConflictList.tsx"
   ],
   "Reading the pack…": [
+   "ModRules.tsx",
    "Modding.tsx",
    "OwnMods.tsx"
+  ],
+  "Reading the table…": [
+   "ModRules.tsx"
   ],
   "Reading your files…": [
    "Friends.tsx"
@@ -5971,6 +6407,7 @@
    "ReviewView.tsx"
   ],
   "Recipes": [
+   "ModRules.tsx",
    "Modding.tsx",
    "RecipeMaker.tsx",
    "Recipes.tsx"
@@ -6056,6 +6493,7 @@
    "Author.tsx",
    "CommunityView.tsx",
    "EventEditor.tsx",
+   "ModRules.tsx",
    "PlayView.tsx",
    "ProfileEditor.tsx",
    "SettingsView.tsx"
@@ -6148,6 +6586,9 @@
   "Replaces {names} in this list": [
    "shared/suggest.ts"
   ],
+  "Replaces a file of the game": [
+   "ModRules.tsx"
+  ],
   "Report": [
    "Hints.tsx"
   ],
@@ -6179,6 +6620,9 @@
   ],
   "Required DLC": [
    "ProfilesView.tsx"
+  ],
+  "required pack": [
+   "ModRules.tsx"
   ],
   "requirements": [
    "ContributeDialog.tsx"
@@ -6252,10 +6696,19 @@
   "Rites": [
    "Versions.tsx"
   ],
+  "Row": [
+   "ModRules.tsx"
+  ],
+  "rows": [
+   "ModRules.tsx"
+  ],
   "Rule": [
    "CommunityView.tsx",
    "ContributeDialog.tsx",
    "ReviewView.tsx"
+  ],
+  "Rule by {name}": [
+   "ModRules.tsx"
   ],
   "rule changed": [
    "CommunityView.tsx"
@@ -6272,6 +6725,9 @@
   "rule retired: enough players agreed": [
    "CommunityView.tsx"
   ],
+  "Rules in the app": [
+   "Recipes.tsx"
+  ],
   "Running campaigns": [
    "Versions.tsx"
   ],
@@ -6280,6 +6736,9 @@
   ],
   "Same as {host}'s": [
    "Friends.tsx"
+  ],
+  "Same file in another mod here": [
+   "ModRules.tsx"
   ],
   "Same file name as a subscribed Workshop item. The copy in the data folder wins and is probably outdated.": [
    "shared/match.ts"
@@ -6326,6 +6785,9 @@
   "Save the repaired files as a pack…": [
    "Recipes.tsx"
   ],
+  "Save the rule first.": [
+   "ModRules.tsx"
+  ],
   "Save to the pack": [
    "EventEditor.tsx"
   ],
@@ -6365,6 +6827,7 @@
    "ConflictList.tsx"
   ],
   "Scripts": [
+   "ModRules.tsx",
    "Recipes.tsx",
    "Versions.tsx"
   ],
@@ -6420,6 +6883,9 @@
   "Selected": [
    "ProfileEditor.tsx"
   ],
+  "Selected file": [
+   "ModRules.tsx"
+  ],
   "Send": [
    "Author.tsx",
    "BugDialog.tsx",
@@ -6464,6 +6930,7 @@
   "Sending…": [
    "BugDialog.tsx",
    "FeedbackDialog.tsx",
+   "ModRules.tsx",
    "ReportDialog.tsx",
    "ShareDialog.tsx",
    "Translate.tsx"
@@ -6537,10 +7004,14 @@
    "ShareDialog.tsx"
   ],
   "Share it": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Share one from a playset of yours": [
    "CommunityView.tsx"
+  ],
+  "Share the change": [
+   "ModRules.tsx"
   ],
   "Share the fix": [
    "RecipeMaker.tsx"
@@ -6550,6 +7021,9 @@
   ],
   "Share the link to your fix or patched version. Once a maintainer checks it, everyone sees it here.": [
    "PlayWith.tsx"
+  ],
+  "Share the rule": [
+   "ModRules.tsx"
   ],
   "Share this collection": [
    "ShareDialog.tsx"
@@ -6626,11 +7100,18 @@
   "Shares no files with the other mods of this profile, so its position does not matter.": [
    "shared/own.ts"
   ],
+  "Sharing is open to mod authors with a key for now (Settings → Mod author).": [
+   "ModRules.tsx"
+  ],
+  "Shift-click marks everything in between, the box of a folder what is in it.": [
+   "ModRules.tsx"
+  ],
   "show": [
    "ProfileEditor.tsx"
   ],
   "Show": [
    "CatalogView.tsx",
+   "ModRules.tsx",
    "Modding.tsx",
    "Workshop.tsx"
   ],
@@ -6657,6 +7138,9 @@
    "Creators.tsx",
    "Scene.tsx",
    "ShareDialog.tsx"
+  ],
+  "Show all {n} files found": [
+   "ModRules.tsx"
   ],
   "Show all {n} matches": [
    "AddMods.tsx",
@@ -6730,6 +7214,9 @@
   "Since 9.0 one form of text search in mod scripts makes the game crash some time later. When a mod in your playset uses it, the app loads a small script that prevents this.": [
    "SettingsView.tsx"
   ],
+  "Size": [
+   "ModRules.tsx"
+  ],
   "Skills": [
    "Versions.tsx"
   ],
@@ -6762,6 +7249,9 @@
   "Somebody from the community has repaired it.": [
    "Repair.tsx"
   ],
+  "Somebody sent you a rule as text (Check & share → Copy as text)? Paste it here.": [
+   "ModRules.tsx"
+  ],
   "Something does not work?": [
    "FeedbackDialog.tsx"
   ],
@@ -6781,6 +7271,7 @@
    "ProfilesView.tsx"
   ],
   "Sounds": [
+   "ModRules.tsx",
    "Versions.tsx"
   ],
   "source": [
@@ -6838,8 +7329,14 @@
   "Starts the game with only this mod.": [
    "RecipeMaker.tsx"
   ],
+  "Starts the game with these mods and what they need, {n} packs.": [
+   "ModRules.tsx"
+  ],
   "Starts the game with this mod and what it needs, {n} packs.": [
    "RecipeMaker.tsx"
+  ],
+  "Starts the game with this mod.": [
+   "ModRules.tsx"
   ],
   "State": [
    "ProfileEditor.tsx"
@@ -6929,6 +7426,9 @@
   ],
   "Straight from Steam, not checked by us.": [
    "CatalogView.tsx"
+  ],
+  "Struck out: {from}. Green: this pack.": [
+   "ModRules.tsx"
   ],
   "submod": [
    "Scene.tsx"
@@ -7118,6 +7618,7 @@
    "ProfileEditor.tsx"
   ],
   "Tables": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "Take {mod} out of “{playset}”?": [
@@ -7132,8 +7633,14 @@
   "Take it back": [
    "Recipes.tsx"
   ],
+  "Take it back…": [
+   "Recipes.tsx"
+  ],
   "Take it out of this playset": [
    "ProfileEditor.tsx"
+  ],
+  "Take it over": [
+   "ModRules.tsx"
   ],
   "Take it over from the WH3 Mod Manager or the game’s launcher.": [
    "AddMods.tsx"
@@ -7141,10 +7648,22 @@
   "Take out": [
    "Author.tsx"
   ],
+  "Take out of": [
+   "ModRules.tsx"
+  ],
+  "Take out the whole file": [
+   "ModRules.tsx"
+  ],
+  "Take out the whole table": [
+   "ModRules.tsx"
+  ],
   "Take the changes over": [
    "Author.tsx"
   ],
   "Take this fix out": [
+   "Recipes.tsx"
+  ],
+  "Take this rule back? Players no longer get it, and it stays here for you.": [
    "Recipes.tsx"
   ],
   "Taken back – it goes from the app within a few hours.": [
@@ -7155,6 +7674,9 @@
   ],
   "Taken out. It is gone from the app in a few hours.": [
    "Recipes.tsx"
+  ],
+  "Taking them out changes nothing: {files}": [
+   "ModRules.tsx"
   ],
   "Technologies": [
    "Versions.tsx"
@@ -7175,14 +7697,20 @@
    "ProfileEditor.tsx"
   ],
   "Test again": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Test it in the game": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Test it in the game first.": [
+   "ModRules.tsx",
    "RecipeMaker.tsx",
    "Recipes.tsx"
+  ],
+  "Test without the rule": [
+   "ModRules.tsx"
   ],
   "Tested by the community": [
    "ProfilesView.tsx"
@@ -7201,6 +7729,9 @@
    "Scene.tsx",
    "Versions.tsx"
   ],
+  "Text": [
+   "ModRules.tsx"
+  ],
   "Text (one or two sentences)": [
    "Author.tsx"
   ],
@@ -7211,6 +7742,7 @@
    "ConflictList.tsx"
   ],
   "Texts": [
+   "ModRules.tsx",
    "Versions.tsx"
   ],
   "Texts & look": [
@@ -7233,6 +7765,9 @@
   ],
   "Thank you – every player with this mod can use your fix in a few minutes.": [
    "Recipes.tsx"
+  ],
+  "Thank you – it applies to every player with these mods in a few minutes.": [
+   "ModRules.tsx"
   ],
   "Thank you – it changes scripts or the user interface, so a maintainer looks at it first.": [
    "Recipes.tsx"
@@ -7263,6 +7798,9 @@
   ],
   "The app cannot read LoversLab, Nexus Mods or adult Workshop pages. If your mods are only there, ask for an invite on the app’s LoversLab page and you get a key.": [
    "Author.tsx"
+  ],
+  "The app cannot read this table by its rows. It can be taken out as a whole.": [
+   "ModRules.tsx"
   ],
   "The app did not find your game, so it cannot see which mods you have.": [
    "App.tsx",
@@ -7302,6 +7840,9 @@
   ],
   "The app now counts a few things anonymously": [
    "App.tsx"
+  ],
+  "The app only sees that the game starts, not whether everything looks right.": [
+   "ModRules.tsx"
   ],
   "The app reads each pack and places it in the load order.": [
    "OwnMods.tsx"
@@ -7364,6 +7905,12 @@
   "The data still has the old format.": [
    "Repair.tsx"
   ],
+  "The game always loads this kind of pack by itself, above everything else. A rule cannot take anything out of it.": [
+   "ModRules.tsx"
+  ],
+  "The game closed before its main menu": [
+   "ModRules.tsx"
+  ],
   "The game did not reach the main menu": [
    "RecipeMaker.tsx"
   ],
@@ -7389,13 +7936,20 @@
   "The game itself.": [
    "Modding.tsx"
   ],
+  "The game loads these packs from its data folder by itself, whether they are in the list or not. Mark one, and this mod no longer asks for it.": [
+   "ModRules.tsx"
+  ],
   "The game named": [
    "ProfileEditor.tsx"
   ],
   "The game picks it by itself (“generate” is on).": [
    "Modding.tsx"
   ],
+  "The game runs without the rule, to compare.": [
+   "ModRules.tsx"
+  ],
   "The game runs. Close it once you are in the main menu, or play a few turns first.": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "The game starts once everything is in place.": [
@@ -7405,6 +7959,7 @@
    "App.tsx"
   ],
   "The game still stops: {table}": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "The game stopped on {pack} at your last start ({when})": [
@@ -7433,6 +7988,9 @@
   ],
   "The game would crash while loading": [
    "UnitsDialog.tsx"
+  ],
+  "the game’s own": [
+   "ModRules.tsx"
   ],
   "The game's own campaign": [
    "shared/setups.ts"
@@ -7491,6 +8049,9 @@
   "The pack has another name: players’ lists and mods that need it look for the old one.": [
    "Versions.tsx"
   ],
+  "The pack on top gets large: {size}": [
+   "ModRules.tsx"
+  ],
   "The pack was changed since. There is nothing to take back.": [
    "EventEditor.tsx"
   ],
@@ -7534,11 +8095,17 @@
    "PlayWith.tsx",
    "ProfileEditor.tsx"
   ],
+  "The rule goes on working while the marked files are still there under the same names.": [
+   "ModRules.tsx"
+  ],
   "The rule stays, with a new reason.": [
    "ReviewView.tsx"
   ],
   "The rule works in your app now (Community → My rules).": [
    "ContributeDialog.tsx"
+  ],
+  "the same as the game’s": [
+   "ModRules.tsx"
   ],
   "The same for Stellaris: one playset around Lustful Void.": [
    "OtherApps.tsx"
@@ -7573,6 +8140,9 @@
   "The version now": [
    "Versions.tsx"
   ],
+  "The whole table is taken out.": [
+   "ModRules.tsx"
+  ],
   "Their mods": [
    "Author.tsx"
   ],
@@ -7603,11 +8173,17 @@
   "There is a fix for this mod.": [
    "ProfileEditor.tsx"
   ],
+  "There is a rule for this: {why}": [
+   "ProfileEditor.tsx"
+  ],
   "There is already an event with this key.": [
    "EventEditor.tsx"
   ],
   "There is no Total War: WARHAMMER III in that folder.": [
    "App.tsx"
+  ],
+  "these are left out:": [
+   "ModRules.tsx"
   ],
   "These change her look and portrait until her first corruption stage.": [
    "PlayView.tsx"
@@ -7677,6 +8253,12 @@
   "This code is active on another PC.": [
    "look.tsx"
   ],
+  "This file could not be read.": [
+   "ModRules.tsx"
+  ],
+  "This is no rule.": [
+   "ModRules.tsx"
+  ],
   "This is probably too old": [
    "UnitsDialog.tsx"
   ],
@@ -7712,6 +8294,7 @@
   ],
   "This pack is not installed any more.": [
    "EventEditor.tsx",
+   "ModRules.tsx",
    "Versions.tsx"
   ],
   "This page is not in the catalog. Download its file and drop it here.": [
@@ -7778,6 +8361,9 @@
   "Too many files changed for a recipe.": [
    "Recipes.tsx"
   ],
+  "Too much is marked for one rule. Mark whole folders or a whole table instead of single files and rows.": [
+   "ModRules.tsx"
+  ],
   "Too much is new in it for a recipe: it holds only small changes, no models, pictures or whole mods.": [
    "Recipes.tsx"
   ],
@@ -7834,13 +8420,21 @@
    "Modding.tsx"
   ],
   "Turn off": [
+   "ProfileEditor.tsx",
    "Stats.tsx"
   ],
   "Turn on": [
+   "ProfileEditor.tsx",
    "Stats.tsx"
   ],
   "Turn statistics off?": [
    "Stats.tsx"
+  ],
+  "Turned off: {why}": [
+   "ProfileEditor.tsx"
+  ],
+  "Two mods that get in each other’s way?": [
+   "ModRules.tsx"
   ],
   "Type another position": [
    "ProfileEditor.tsx"
@@ -7897,6 +8491,18 @@
   "unlisted": [
    "ModDetail.tsx"
   ],
+  "Unmark": [
+   "ModRules.tsx"
+  ],
+  "Unmark all {n} shown": [
+   "ModRules.tsx"
+  ],
+  "Unmark the {n} shown": [
+   "ModRules.tsx"
+  ],
+  "Unmark them": [
+   "ModRules.tsx"
+  ],
   "Unsubscribe": [
    "Scene.tsx"
   ],
@@ -7948,8 +8554,14 @@
   "Use auto-detection": [
    "SettingsView.tsx"
   ],
+  "Use it": [
+   "ProfileEditor.tsx"
+  ],
   "Use it here": [
    "look.tsx"
+  ],
+  "Use it in my playsets": [
+   "ModRules.tsx"
   ],
   "Use it now": [
    "look.tsx"
@@ -7994,6 +8606,9 @@
   "used {n} weeks ago": [
    "shared/profileSort.ts"
   ],
+  "used in your playsets": [
+   "Recipes.tsx"
+  ],
   "used today": [
    "shared/profileSort.ts"
   ],
@@ -8001,6 +8616,7 @@
    "shared/profileSort.ts"
   ],
   "User interface": [
+   "ModRules.tsx",
    "Recipes.tsx"
   ],
   "User names and folders are removed. Nothing is sent unless you send it.": [
@@ -8071,6 +8687,7 @@
    "UnitsDialog.tsx"
   ],
   "Waiting for the game…": [
+   "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
   "Waiting for you": [
@@ -8108,6 +8725,9 @@
   "What changed (optional, players see it)": [
    "Author.tsx"
   ],
+  "What counts instead": [
+   "ModRules.tsx"
+  ],
   "What did you do, what happened, and what did you expect?": [
    "BugDialog.tsx"
   ],
@@ -8125,6 +8745,9 @@
   ],
   "What does it do?": [
    "ContributeDialog.tsx"
+  ],
+  "What does it solve?": [
+   "ModRules.tsx"
   ],
   "what follows": [
    "Versions.tsx"
@@ -8162,6 +8785,9 @@
   ],
   "What it changes": [
    "Repair.tsx"
+  ],
+  "What it does": [
+   "ProfileEditor.tsx"
   ],
   "What it fixes": [
    "Recipes.tsx"
@@ -8207,6 +8833,9 @@
   ],
   "What the catalog would warn about. Your list stays as it is unless you change it.": [
    "ProfileCheck.tsx"
+  ],
+  "What the mod changes": [
+   "ModRules.tsx"
   ],
   "What the playset is and how to play it (shown on its page)": [
    "Author.tsx"
@@ -8261,8 +8890,14 @@
   "Whatever is chosen": [
    "Modding.tsx"
   ],
+  "When": [
+   "ModRules.tsx"
+  ],
   "When you change the playset, their app takes the change over before they start the game.": [
    "Friends.tsx"
+  ],
+  "Whenever these mods are loaded together in one of them. Each playset can turn it off.": [
+   "ModRules.tsx"
   ],
   "Where a mod opens": [
    "CatalogView.tsx"
@@ -8284,7 +8919,8 @@
    "ProfileEditor.tsx"
   ],
   "Which mod?": [
-   "Hints.tsx"
+   "Hints.tsx",
+   "ModRules.tsx"
   ],
   "Which of these do you want?": [
    "shared/setups.ts"
@@ -8365,17 +9001,38 @@
   "with game {v}": [
    "Stats.tsx"
   ],
+  "With it these mods go together: the app no longer calls them a conflict": [
+   "ModRules.tsx"
+  ],
   "With none picked, the game's look stays.": [
    "PlayView.tsx"
   ],
   "With the recipe the game reaches the main menu": [
    "RecipeMaker.tsx"
   ],
+  "With the rule the game reaches the main menu": [
+   "ModRules.tsx"
+  ],
   "With what it needs: {list}.": [
    "ModActions.tsx"
   ],
+  "without": [
+   "ModRules.tsx"
+  ],
   "Without it": [
    "PlayWith.tsx"
+  ],
+  "Without it the game takes": [
+   "ModRules.tsx"
+  ],
+  "Without it the game takes…": [
+   "ModRules.tsx"
+  ],
+  "Without the rule it reaches the main menu too": [
+   "ModRules.tsx"
+  ],
+  "Without the rule the game does not reach its main menu": [
+   "ModRules.tsx"
   ],
   "work in progress": [
    "Author.tsx"
@@ -8767,11 +9424,18 @@
   "Your repaired version": [
    "RecipeMaker.tsx"
   ],
+  "your rule": [
+   "ProfileEditor.tsx"
+  ],
   "Your rule": [
+   "ModRules.tsx",
    "shared/community.ts"
   ],
   "Your rule: {note}": [
    "shared/community.ts"
+  ],
+  "Your rules": [
+   "Recipes.tsx"
   ],
   "Your setup “{name}” is in Play now. Other players can find it there.": [
    "shared/community.ts"

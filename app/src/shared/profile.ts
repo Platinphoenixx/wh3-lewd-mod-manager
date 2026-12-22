@@ -51,6 +51,8 @@ export interface Profile {
    */
   templateSeen?: string
   templateKept?: { date: string; entries: PresetEntry[] }
+  /** Rules that take something out of its mods (shared/modrules.ts): what the player said about them, by id. */
+  ruleChoice?: Record<string, boolean>
   /** Rule ids the player flagged as wrong → the day it was sent. */
   flagged?: Record<string, string>
   /** Play with friends: a playset taken over from a friend's code; it follows theirs (its list is `imported`, kept locked). */

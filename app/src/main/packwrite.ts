@@ -158,3 +158,51 @@ export async function changePack(target: string, changes: PackChange[], stamp: s
 
 /** A stored file's content. */
 export const contentOf = (c: PackChange): Buffer | null => (c.data && c.compressed ? unpackData(c.data) : c.data)
+
+/**
+ * A copy of a pack without some of its files (`files`: paths as the index has them, lower case with "/") and without some of the packs it declares as
+ * required. Everything else is byte for byte the same; the pack itself is only read.
+ */
+export async function copyPack(from: string, to: string, files: Set<string>, needs: Set<string>): Promise<void> {
+  const src = await open(from, 'r')
+  const temp = `${to}.new`
+  try {
+    const old = await layout(src)
+    const keep = old.entries.filter((e) => !files.has(e.raw.replace(/\\/g, '/').toLowerCase()))
+    const deps = old.deps.toString('latin1').split('\0').slice(0, -1).filter((d) => !needs.has(Buffer.from(d, 'latin1').toString('utf8').toLowerCase()))
+    const depBytes = Buffer.from(deps.map((d) => `${d}\0`).join(''), 'latin1')
+    const index = Buffer.concat(keep.map((e) => {
+      const b = Buffer.alloc(old.stamps ? 9 : 5)
+      b.writeUInt32LE(e.size)
+      if (old.stamps) b.writeUInt32LE(e.stamp, 4)
+      b[b.length - 1] = e.compressed ? 1 : 0
+      return Buffer.concat([b, Buffer.from(`${e.raw}\0`, 'utf8')])
+    }))
+    const head = Buffer.from(old.head)
+    head.writeUInt32LE(deps.length, 8)
+    head.writeUInt32LE(depBytes.length, 12)
+    head.writeUInt32LE(keep.length, 16)
+    head.writeUInt32LE(index.length, 20)
+    const out = await open(temp, 'w')
+    try {
+      let at = 0
+      const put = async (b: Buffer) => { let d = 0; while (d < b.length) d += (await out.write(b, d, b.length - d, at + d)).bytesWritten; at += b.length }
+      await put(Buffer.concat([head, depBytes, index]))
+      for (let i = 0; i < keep.length; i++) {
+        const start = keep[i].offset
+        let size = keep[i].size
+        while (i + 1 < keep.length && keep[i + 1].offset === start + size) size += keep[++i].size
+        for (let done = 0; done < size; done += CHUNK) await put(await read(src, start + done, Math.min(CHUNK, size - done)))
+      }
+      await out.sync()
+    } finally {
+      await out.close()
+    }
+  } catch (err) {
+    await rm(temp, { force: true }).catch(() => {})
+    throw err
+  } finally {
+    await src.close()
+  }
+  await rename(temp, to)
+}

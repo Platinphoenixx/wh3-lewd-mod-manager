@@ -45,6 +45,9 @@ import { markOldPacks, repairFailed, setRepair } from './repair'
 import { unitGaps } from './units'
 import { recipeInfo } from './recipe'
 import { recipeVoteId } from '@shared/recipes'
+import { dropMyRule, myRules, ruleFiles, rulePreview, ruleTable, rulesById, saveMyRule, shareRule, testRule } from './ruleDesk'
+import { checkRule } from './modrules'
+import { ruleVoteId, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
 import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type RecipeWords } from './recipeDesk'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
@@ -211,10 +214,11 @@ ipcMain.handle('repair:set', async (_e, paths: string[], on: boolean, recipe?: s
 })
 ipcMain.handle('repair:failed', async (_e, paths: string[]) => { await repairFailed((await scanned(paths)).filter((p) => p.repaired)); await currentScan() })
 // Asked by ▶ Play before each start; a pack that cannot be read never keeps the game from starting.
-ipcMain.handle('units:gaps', async (_e, paths: string[]) => {
+ipcMain.handle('units:gaps', async (_e, paths: string[], ruleIds: (string | ModRule)[] = []) => {
   const scan = lastScan ?? (await currentScan())
+  const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
   const byPath = new Map(scan.packs.map((p) => [p.path, p]))
-  return scan.dataPath ? unitGaps(paths.flatMap((p) => byPath.get(p) ?? []), scan.packs, scan.dataPath).catch(() => []) : []
+  return scan.dataPath ? unitGaps(paths.flatMap((p) => byPath.get(p) ?? []), scan.packs, scan.dataPath, rules).catch(() => []) : []
 })
 // Modding (main/modding.ts, modedit.ts): the installed packs and those the modder picked in the dialog; only local ones are written.
 const PICKED = 'modding-packs.json' // the last packs opened from a folder
@@ -277,13 +281,47 @@ ipcMain.handle('packs:hash', async (_e, paths: string[]) => {
 })
 ipcMain.handle('steam:redownload', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender, true))
 // The snapshot of what was started is kept for problem reports; the renderer hears when the game closes.
-ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot) => {
+ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot, ruleIds: (string | ModRule)[] = []) => {
   const startedAt = Date.now()
   const settings = await getSettings()
+  const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
   const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
     void dbStopSince(startedAt).then((dbStop) => !e.sender.isDestroyed() && e.sender.send('game:exited', { startedAt, ranMs, code, dbStop }))
-  })
-  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
+  }, rules)
+  if (r.ok && rules.length && statsOn(settings)) void countRules(rules.map((x) => x.id))
+  if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, ...(rules.length ? { rules: rules.map((x) => ({ id: x.id, what: x.what, by: x.by })) } : {}), repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
+  return r
+})
+/** "N players use it": once per install and rule, and only with the statistics on. */
+async function countRules(ids: string[]): Promise<void> {
+  const told = new Set(await readJson<string[]>('rules-used.json', []))
+  const shared = new Set(((await currentCatalog().catch(() => null))?.rules ?? []).map((r) => r.id))
+  const fresh = ids.filter((id) => shared.has(id) && !told.has(id))
+  if (!fresh.length) return
+  for (const id of fresh) void relay('/use', { setup: ruleVoteId(id), installId: await installId() })
+  await writeJson('rules-used.json', [...told, ...fresh])
+}
+// Modding → Recipes → Rules (ruleDesk.ts): packs of the last scan only.
+const scanNow = async () => lastScan ?? (await currentScan())
+ipcMain.handle('rule:files', async (_e, paths: string[], pack: string) => ruleFiles(await scanNow(), paths, pack).catch(failed))
+ipcMain.handle('rule:table', async (_e, pack: string, file: string) => ((await scanNow()).packs.some((p) => p.path === pack) ? ruleTable(await scanNow(), pack, file).catch(failed) : { error: 'This pack is not installed any more.' }))
+ipcMain.handle('rule:preview', async (_e, paths: string[], pack: string, file: string, use?: string) => rulePreview(await scanNow(), paths, pack, file, use).catch(failed))
+ipcMain.handle('rule:check', async (_e, paths: string[], take: RuleTake[]) => { const scan = await scanNow(); return checkRule(paths.flatMap((x) => scan.packs.find((p) => p.path === x) ?? []), take, scan.dataPath).catch(failed) })
+ipcMain.handle('rule:test', async (_e, paths: string[], take: RuleTake[], withIt: boolean) => testRule(paths, take, withIt, await currentScan(), (await getSettings()).protonPath, dbStopSince))
+ipcMain.handle('rule:mine', () => myRules())
+ipcMain.handle('rule:save', (_e, r: MyRule) => saveMyRule(r))
+ipcMain.handle('rule:drop', (_e, id: string) => dropMyRule(id))
+ipcMain.handle('rule:share', async (_e, id: string) => {
+  const key = await storedAuthorKey()
+  return shareRule(id, async (path, body) => (await relayJson(path, body)) as never, { app: app.getVersion(), installId: await installId(), ...(key ? { key } : {}) })
+    .catch((e) => ({ ok: false, message: `Could not reach the relay: ${(e as Error).message}` }))
+})
+ipcMain.handle('rule:withdraw', async (_e, id: string) => {
+  const key = await storedAuthorKey()
+  const mine = (await myRules()).find((r) => r.id === id)
+  if (!mine?.shared) return { ok: true, message: '' }
+  const r = await relay('/mod-rule/withdraw', { id: mine.shared, installId: await installId(), ...(key ? { key } : {}) })
+  if (r.ok) { const { shared: _s, url: _u, ...rest } = mine; await saveMyRule(rest) }
   return r
 })
 // Modding → Recipes (recipeDesk.ts): packs of the last scan or picked by the modder, nothing else of the PC.

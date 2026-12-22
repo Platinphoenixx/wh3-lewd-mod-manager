@@ -4,6 +4,7 @@ import { formOf, isChanged, newForm, nextKey, plain, startCommand, type EventFor
 import { targetFor, targetKey } from '@shared/match'
 import { resolveTarget, useData, type AppData } from './data'
 import { EventEditor } from './EventEditor'
+import { mayMakeRules, RuleMaker } from './ModRules'
 import { Recipes, useRecipePlace } from './Recipes'
 import { Versions } from './Versions'
 import { EventColors, GameText, pictureUrl } from './EventText'
@@ -68,6 +69,9 @@ export function ModdingView() {
     await load()
   }
 
+  // A rule is made on the whole page: long lists of files want the room.
+  if (view === 'recipes' && recipe.startsWith('rule') && scan && mayMakeRules(data)) return <RuleMaker key={recipe} id={recipe.slice(5) || undefined} onDone={() => setRecipe('')} />
+
   return (
     <div className="comm2 mdg">
       <header className="comm2-head">
@@ -77,7 +81,7 @@ export function ModdingView() {
           <a className={view === 'versions' ? 'on' : ''} onClick={() => setView('versions')}>{t('Compare versions')}</a>
           <a className={view === 'recipes' ? 'on' : ''} onClick={() => { setView('recipes'); setRecipe('') }}>{t('Recipes')} <span className="beta">{t('Alpha')}</span></a>
         </nav>
-        {view === 'recipes' && !recipe && <div className="comm2-actions"><button className="primary" onClick={() => setRecipe('new')}>+ {t('Make a recipe…')}</button></div>}
+        {view === 'recipes' && !recipe && <div className="comm2-actions"><button className="primary" onClick={() => setRecipe('new')}>+ {t('Make a recipe…')}</button>{mayMakeRules(data) && <button className="primary" onClick={() => setRecipe('rule')}>+ {t('New rule…')}</button>}</div>}
         {view === 'events' && <div className="comm2-actions">
           {report && !report.editable && <span className="ro" title={t('An update from the Workshop would overwrite your changes. Open your own pack to edit its events.')}>{t('Workshop mod: view only')}</span>}
           {report?.undo && <button onClick={() => void undo()}>{t('Undo the last save')}</button>}

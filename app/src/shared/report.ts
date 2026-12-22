@@ -38,6 +38,8 @@ export interface LaunchSnapshot {
   repaired?: string[]
   /** Community fixes it used (ids of Catalog.recipes): the app asks how each of them works. */
   recipes?: string[]
+  /** Rules that took something out of its packs (shared/modrules.ts). */
+  rules?: { id: string; what: string; by: string }[]
 }
 
 /** Base entries whose order differs from the template: everything outside the longest run that kept it. */
@@ -134,6 +136,7 @@ export function buildReport(r: ReportInput, short = false): string {
     const lines = [
       ...s.entries.filter((e) => e.origin === 'extra').map((e) => `+ added    ${e.name}${e.source ? ` (${e.source})` : ''}`),
       ...s.removed.map((n) => `- removed  ${n}`),
+      ...(s.rules ?? []).map((r) => `- rule  ${r.what || r.id} (${r.by || 'their own'})`),
       ...s.entries.filter((e) => moved.has(e.key)).map((e) => `~ moved    ${e.name}`),
       ...s.entries.filter((e) => e.origin === 'own').map((e) => `+ own mod  ${e.name}${e.source ? ` (${e.source})` : ''} – not in the catalog`)
     ]

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import type { Catalog, CommunityRecipe } from '@catalog/schema'
-import { rateRecipe, voteOf } from './Recipes'
+import { withoutSolved } from '@shared/modrules'
+import { rateRecipe, rateRule, ruleVoteOf, voteOf } from './Recipes'
 import { DEFAULTS, SUPPORT_URL, type AuthorStatus, type GameScan, type ScriptReport, type Settings } from '@shared/api'
 import { newsFor, withUserRules, type SharedRecord, type UserRule } from '@shared/community'
 import { catalogNames, updateNews } from '@shared/authors'
@@ -401,6 +402,7 @@ export function App() {
   // that got to the main menu (the script log was written) becomes the profile's last good start.
   // The game's folder and the catalog as they are now, for the card after a stop (the listener is set up once).
   const recipesRef = useRef<CommunityRecipe[]>([])
+  const rulesRef = useRef<{ id: string }[]>([])
   const gameRef = useRef<{ scan: GameScan | null; index: CatalogIndex | null }>({ scan: null, index: null })
   useEffect(() => window.api.onGameExited(async ({ startedAt, dbStop }) => {
     const snap = await window.api.lastLaunch().catch(() => null)
@@ -571,6 +573,21 @@ export function App() {
         actions: [{ label: `▲ ${t('It works')}`, run: () => void rateRecipe(notify, id, true) }, { label: `▼ ${t('It doesn’t')}`, run: why }, { label: t('Not now'), run: () => {} }]
       })
     }
+    // The same for a shared rule that took something out of its mods; one at a time.
+    const rule = (snap.rules ?? []).find((r) => rulesRef.current.some((x) => x.id === r.id) && !ruleVoteOf(r.id))
+    if (rule) {
+      const no = () => notify({
+        id: `rate-rule:${rule.id}`, kind: 'info', timeout: 0, text: t('What went wrong?'),
+        actions: [
+          { label: t('Crash at start'), run: () => void rateRule(notify, rule.id, false, 'start') }, { label: t('Crash in the campaign'), run: () => void rateRule(notify, rule.id, false, 'campaign') },
+          { label: t('It still looks wrong'), run: () => void rateRule(notify, rule.id, false, 'content') }, { label: t('Other'), run: () => void rateRule(notify, rule.id, false, 'other') }
+        ]
+      })
+      notify({
+        id: `rate-rule:${rule.id}`, kind: 'info', timeout: 0, text: t('A rule by {name} was used: “{what}” Does it work for you?', { name: rule.by, what: rule.what }),
+        actions: [{ label: `▲ ${t('It works')}`, run: () => void rateRule(notify, rule.id, true) }, { label: `▼ ${t('It doesn’t')}`, run: no }, { label: t('Not now'), run: () => {} }]
+      })
+    }
   }), [notify])
 
   const saveRules = useCallback((next: UserRule[]) => {
@@ -580,7 +597,8 @@ export function App() {
 
   // The user's own rules are merged into the catalog, so every view (profiles, options, load order) respects them.
   recipesRef.current = catalog?.recipes ?? []
-  const effective = useMemo(() => (catalog ? withUserRules(catalog, rules) : null), [catalog, rules])
+  rulesRef.current = catalog?.rules ?? []
+  const effective = useMemo(() => (catalog ? withUserRules(withoutSolved(catalog), rules) : null), [catalog, rules])
   const index = useMemo(() => (effective ? buildIndex(effective) : null), [effective])
   gameRef.current = { scan, index }
   // The statistics' public numbers fresh from the relay every two hours (the catalog brings them once a day).

@@ -1,3 +1,4 @@
+import type { ModRule } from '@shared/modrules'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mod } from '@catalog/schema'
 import type { InstalledPack, SteamProgress } from '@shared/api'
@@ -75,8 +76,8 @@ export function usePackHashes(packs: InstalledPack[]): { hashes: Record<string, 
 
 // ——— The host ———————————————————————————————————————————————————————————————————————————————————————
 
-export function HostDialog({ profile, list, reading, missing, onChange, onClose }: {
-  profile: Profile; list: FriendEntry[]; reading: boolean; missing: number; onChange(p: Profile): void; onClose(): void
+export function HostDialog({ profile, list, rules, reading, missing, onChange, onClose }: {
+  profile: Profile; list: FriendEntry[]; rules: ModRule[]; reading: boolean; missing: number; onChange(p: Profile): void; onClose(): void
 }) {
   useEscape(onClose)
   const data = useData()
@@ -88,7 +89,7 @@ export function HostDialog({ profile, list, reading, missing, onChange, onClose 
   const [copied, setCopied] = useState(false)
   const [again, setAgain] = useState<Record<string, 'running' | 'done' | 'failed'>>({})
   const code = profile.hosting?.code
-  const body = (host = name.trim()) => ({ host, name: profile.name, template: profile.presetId, missing, list })
+  const body = (host = name.trim()) => ({ host, name: profile.name, template: profile.presetId, missing, list, ...(rules.length ? { rules } : {}) })
 
   const make = async (host: string) => {
     setBusy(true)
@@ -244,10 +245,10 @@ export function HostDialog({ profile, list, reading, missing, onChange, onClose 
  * Keeps a shared playset's code up to date: every change of the list (and of the versions installed) is sent a few seconds
  * after it settles. Once per code, a friend's report that the host's Workshop copy looks outdated becomes a message card.
  */
-export function useHostSync(profile: Profile, list: FriendEntry[], missing: number, ready: boolean, latest: () => Profile, onChange: (p: Profile) => void) {
+export function useHostSync(profile: Profile, list: FriendEntry[], rules: ModRule[], missing: number, ready: boolean, latest: () => Profile, onChange: (p: Profile) => void) {
   const data = useData()
   const host = profile.hosting
-  const payload = JSON.stringify({ host: myName(), name: profile.name, template: profile.presetId, missing, list })
+  const payload = JSON.stringify({ host: myName(), name: profile.name, template: profile.presetId, missing, list, ...(rules.length ? { rules } : {}) })
   useEffect(() => {
     if (!host || !ready || !list.length || payload === host.sent) return
     const id = setTimeout(async () => {
@@ -483,7 +484,7 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
       if (r.ok) {
         const s = r as unknown as FriendPlayset
         now = s.list
-        if (s.rev !== f.rev || JSON.stringify(s.list) !== JSON.stringify(f.list) || s.name !== f.name) {
+        if (s.rev !== f.rev || JSON.stringify(s.list) !== JSON.stringify(f.list) || JSON.stringify(s.rules ?? []) !== JSON.stringify(f.rules ?? []) || s.name !== f.name) {
           const next = friendProfile(data.catalog, data.index, { ...s, code: f.code }, f.me, profile.id, profile)
           onChange({ ...next, name: profile.name === f.name ? s.name : profile.name })
         }

@@ -268,6 +268,19 @@ community contributions. App UI and catalog texts are English.
     never put into a size by itself), from 3 "doesn't", and more than "works", it is no longer offered. A recipe without `stops` is for a mod that starts but
     has a fault: offered at the mod in the load order, never asked about at ▶ Play. End-to-end test without anything leaving the PC:
     wh3-dev-tools/app_test/recipes.
+  - Rules for mods that do not go together as they are (Modding → Recipes → New rule, Alpha; `renderer/src/ModRules.tsx`, `src/shared/modrules.ts`,
+    `src/main/modrules.ts`, `ruleDesk.ts`, `anytable.ts`, tested; mocks/ru1–ru4): "when these mods are loaded together (all or any of them, but not with …, in any or only this
+    version), take these files, folders, table rows, texts or required packs out of that pack". A rule holds only names, nothing of a mod. No pack is changed: before a start
+    (after the repairs, before the guard) `withRules` works out what the game would load without them – the next pack of the list that has the path, or the one the modder picked (`use`),
+    else the game's own file, else an empty table (in the game's version of it), text file or script – and puts that into `<game>/wh3lmm_rules/!!!wh3lmm_rules.pack` on top. A file only that
+    pack has and a pack it declares as required are only gone in a copy of the pack (`copyPack`), loaded in its place. Same files and rules, same bytes; kept until something changes.
+    Proven in the game 2026-12-22 (empty table, .loc and script, single rows, the copy; wh3-dev-tools/rules_test). Any table can be read by its rows: `tables.json` (RPFM's schema, made by
+    wh3-dev-tools/moddb/make_tables.mjs; make it anew when the game changes tables). The maker shows for each file what counts without it, both pictures (textures drawn by the graphics card,
+    `RulePicture.tsx`) or lines, rows with their names in the game and what they change, tests with and without the rule, and hands a rule on as text. `solves`: the catalog's conflicts between
+    its mods count no more (`withoutSolved`). A shared rule (relay `/mod-rule`, `relay/modrules.js` tested → issue labelled `recipe` + `accepted`, block type `mod-rule`, open while offered →
+    `curator/mod_rules.py`, `recipes/rules.json` → `Catalog.rules`) applies by itself in every playset with its mods, says so at the mod in the load order, and can be turned off there
+    (`Profile.ruleChoice`); rated after a session like a fix (`rule-<id>`). Friends get the host's rules with the playset. **Only mod authors with a key can make and share rules for now
+    (`RULES_FOR_ALL`, `FOR_ALL` in the relay); it is meant to be opened to everyone later**, then a rule without a key behind it is offered first (`ruleState`).
   - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
     gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time
     later. Each start reads the scripts of the list's packs (once per file, userData/script-guard.json); when one holds such a call, a

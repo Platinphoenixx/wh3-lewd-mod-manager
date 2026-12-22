@@ -3,10 +3,12 @@ import type { CommunityRecipe, RecipeKinds } from '@catalog/schema'
 import type { EventPack, InstalledPack } from '@shared/api'
 import type { ContributionStatus } from '@shared/community'
 import { targetFor, targetKey } from '@shared/match'
+import { isEmpty, ruleVoteId, type MyRule } from '@shared/modrules'
 import { byRating, offered, rating, recipeVoteId, type MyRecipe, type RecipeInside } from '@shared/recipes'
 import { useData, type AppData } from './data'
 import { t, tn } from './i18n'
 import { useNavState } from './nav'
+import { mayMakeRules, ruleLine, takesLine } from './ModRules'
 import { RecipeMaker } from './RecipeMaker'
 import { Changes, size } from './Versions'
 
@@ -31,6 +33,13 @@ export const answered = (m: string): string => {
   return i < 0 ? m : t(RECIPE_TEXTS[i])
 }
 
+/** How a rule works for this player: like a fix, counted once per player. */
+export async function rateRule(notify: AppData['notify'], id: string, worked: boolean, reason?: 'start' | 'campaign' | 'content' | 'other'): Promise<void> {
+  const r = await window.api.sendVote({ setup: ruleVoteId(id), worked, reason })
+  if (r.ok) try { localStorage.setItem(`ruleVote:${id}`, worked ? 'up' : 'down') } catch { /* only for this session */ }
+  notify({ kind: r.ok ? 'done' : 'error', text: r.message })
+}
+export const ruleVoteOf = (id: string): string | null => { try { return localStorage.getItem(`ruleVote:${id}`) } catch { return null } }
 export const voteOf = (id: string): 'up' | 'down' | null => { try { return localStorage.getItem(`recipeVote:${id}`) as 'up' | 'down' | null } catch { return null } }
 /** How a fix works for this player: counted once per player, the last answer. */
 export async function rateRecipe(notify: AppData['notify'], id: string, worked: boolean, reason?: 'start' | 'campaign' | 'content' | 'other'): Promise<void> {
@@ -103,6 +112,17 @@ function Overview({ open }: { open(place: string): void }) {
       void window.api.contributionStatus(l.flatMap((x) => (x.url ? [x.url] : []))).then(setStates).catch(() => {})
     })
   }, [])
+  const [rules, setRules] = useState<MyRule[]>([])
+  useEffect(() => void window.api.myRules().then(setRules), [])
+  const inApp = catalog.rules ?? []
+  const othersRules = inApp.filter((r) => !rules.some((m) => m.shared === r.id))
+  const removeRule = async (r: MyRule) => {
+    if (!confirm(r.shared ? t('Take this rule back? Players no longer get it, and it stays here for you.') : t('Delete this rule?'))) return
+    if (!r.shared) { setRules(await window.api.dropMyRule(r.id)); return }
+    const x = await window.api.withdrawRule(r.id)
+    data.notify({ kind: x.ok ? 'done' : 'error', text: answered(x.message) })
+    setRules(await window.api.myRules())
+  }
   const shared = catalog.recipes ?? []
   // One line per fix: the packs it repairs stand together.
   const here = useMemo(() => {
@@ -131,6 +151,21 @@ function Overview({ open }: { open(place: string): void }) {
     <div className="mdg-packs rc">
       <h2 className="fd">{t('Fix a mod for everyone')}</h2>
       <p className="muted rc-intro">{t('Got a broken mod running again? Turn your repair into a recipe. It holds only what you changed; each player’s app puts the repair together from their own copy of the mod. When the mod gets an update, the recipe ends by itself.')}</p>
+      {(rules.length > 0 || mayMakeRules(data)) && <><h3 className="fd">{t('Your rules')}</h3>
+        {!rules.length ? <p className="muted">{t('A rule leaves single files or rows of a mod out when certain mods are loaded together, so that they go together after all.')} <a onClick={() => open('rule')}>{t('Make one…')}</a></p> : <div className="rc-rows">
+          {rules.map((r) => {
+            const s = inApp.find((x) => x.id === r.shared)
+            return <Row key={r.id} name={r.when.mods.map((m) => m.name).join(' + ') || t('No mods chosen yet')} sub={line(r.what, isEmpty(r.take) ? t('nothing marked yet') : takesLine(r.take))}
+              state={s ? t('In the app') : r.shared ? t('On its way') : r.tested ? t('Only for you') : t('Not finished')} tone={s ? 'ok-text' : undefined}
+              note={line(s && ratingLine(s), s?.uses && tn(s.uses, '{n} player uses it', '{n} players use it'), !s && (r.use ? t('used in your playsets') : t('not used in your playsets')))}>
+              {mayMakeRules(data) && <button onClick={() => open(`rule:${r.id}`)}>{t('Open')}</button>}
+              <button className="link" onClick={() => void removeRule(r)}>{r.shared ? t('Take it back…') : t('Delete…')}</button>
+            </Row>
+          })}
+        </div>}</>}
+      {othersRules.length > 0 && <><h3 className="fd">{t('Rules in the app')}</h3><div className="rc-rows">
+        {othersRules.map((r) => <Row key={r.id} name={r.when.mods.map((m) => m.name).join(' + ')} sub={line(r.what, takesLine(r.take))} state={ruleLine(r.by)} note={line(ratingLine(r), r.uses && tn(r.uses, '{n} player uses it', '{n} players use it'))} />)}
+      </div></>}
       {mine.length > 0 && <><h3 className="fd">{t('Your recipes')}</h3><div className="rc-rows">
         {mine.map((m) => {
           const { again, ...s } = stateOf(m)

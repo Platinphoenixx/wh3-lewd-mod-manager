@@ -2,7 +2,9 @@ import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { InstalledPack, UnitGap } from '@shared/api'
 import { missingUnits, whoHas, type PackUnits, type UnitPack } from '@shared/units'
+import type { ModRule } from '@shared/modrules'
 import { rowsByKey } from './keytables'
+import { makePiece, planRules, Reader } from './modrules'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { applyRecipe, knownRecipe, packsFor } from './recipe'
 import { readJson, writeJson } from './store'
@@ -57,7 +59,7 @@ async function read(paths: string[]): Promise<Map<string, PackUnits>> {
 }
 
 /** Before a start: units the list names that neither it nor the game has, with the packs that may be too old or that have them. */
-export async function unitGaps(list: InstalledPack[], installed: InstalledPack[], dataPath: string): Promise<UnitGap[]> {
+export async function unitGaps(list: InstalledPack[], installed: InstalledPack[], dataPath: string, rules: Pick<ModRule, 'take'>[] = []): Promise<UnitGap[]> {
   const own = join(dataPath, 'db.pack')
   const data = installed.filter((p) => p.source === 'data')
   const units = await read([own, ...list.map((p) => p.path), ...data.map((p) => p.path)])
@@ -76,6 +78,14 @@ export async function unitGaps(list: InstalledPack[], installed: InstalledPack[]
       if (files) loaded.push({ pack: p.path, file: `repair of ${p.file}`, units: unitsIn(files) })
     }
     loaded.push(asUnit(p))
+  }
+  // What rules take out of these tables lies on top, as at the start (modrules.ts).
+  if (rules.length) {
+    const plan = await planRules(list, rules, dataPath)
+    const pieces = plan.pieces.filter((p) => isUnits(p.path))
+    const read = new Reader(new Set(pieces.flatMap((p) => [p.path, `db/${p.path.split('/')[1]}/data__`])))
+    const files = await Promise.all(pieces.map(async (p) => ({ path: p.path, data: await makePiece(p, read) })))
+    if (files.length) loaded.unshift({ pack: list[0].path, file: 'rules', units: unitsIn(files) })
   }
   const gaps = missingUnits(loaded, Object.values(game.tables).flatMap((t) => t.has ?? []), data.map(asUnit))
   if (!gaps.length) return []

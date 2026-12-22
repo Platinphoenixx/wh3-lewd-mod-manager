@@ -16,8 +16,10 @@ import { GameSettingsBox } from './Hints'
 import { CommunityFixNote, RepairDialog } from './Repair'
 import { UnitsDialog, type UnitTrouble } from './UnitsDialog'
 import { fitInProfile, withMod } from '@shared/fit'
+import { RuleDialog, ruleLine, takesLine } from './ModRules'
 import { communityLine } from './Recipes'
 import { oldMods, type OldMod } from '@shared/repair'
+import { rulesFor, ruleState, type CommunityRule, type ModRule, type MyRule } from '@shared/modrules'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
@@ -661,6 +663,24 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   )
   // Play with friends: the packs this playset starts with, as friends get them (in load order, with their versions).
   const keyOfPath = useMemo(() => new Map([...installed].flatMap(([k, ps]) => ps.map((p) => [p.path, k] as const))), [installed])
+  // Rules for mods that do not go together as they are (shared/modrules.ts): the catalog's and the player's own, where their mods are loaded here.
+  // A friend's playset has its host's, and nothing to choose: both need the same files in the game.
+  const [myRules, setMyRules] = useState<MyRule[]>([])
+  useEffect(() => void window.api.myRules().then((l) => setMyRules(l.filter((r) => r.use))).catch(() => {}), [])
+  const [ruleShown, setRuleShown] = useState<ModRule | null>(null)
+  const rules = useMemo(() => {
+    const by = new Map<string, { file: string; size: number }[]>()
+    for (const p of launch.packs) { const k = keyOfPath.get(p.path) ?? `pack:${p.file}`; by.set(k, [...(by.get(k) ?? []), p]) }
+    const loaded = [...by].map(([key, packs]) => ({ key, packs }))
+    if (profile.friend) return (profile.friend.rules ?? []).map((rule) => ({ rule, state: 'on' as const }))
+    const all: (CommunityRule & { mine?: boolean })[] = [...myRules.map((r) => ({ ...r, mine: true })), ...(data.catalog.rules ?? []).filter((r) => !myRules.some((m) => m.shared === r.id))]
+    return rulesFor(all, loaded).map((rule) => ({ rule: rule as ModRule & { mine?: boolean }, state: ruleState(rule, profile.ruleChoice?.[rule.id], !!rule.mine) }))
+  }, [launch, keyOfPath, myRules, data.catalog.rules, profile.friend, profile.ruleChoice])
+  const rulesOn = rules.filter((r) => r.state === 'on').map((r) => r.rule)
+  const startRules = profile.friend ? rulesOn : rulesOn.map((r) => r.id)
+  const chooseRule = (id: string, on: boolean) => onChange({ ...profile, ruleChoice: { ...profile.ruleChoice, [id]: on } })
+  /** The rules that take something out of this mod's packs. */
+  const rulesAt = (key: string) => rules.filter((r) => r.rule.take.some((x) => launch.packs.some((p) => p.file.toLowerCase() === x.pack.toLowerCase() && keyOfPath.get(p.path) === key)))
   // With each pack's hash, read once per file (the list waits for them, so friends compare whole files).
   const hostHashes = usePackHashes(profile.hosting || hostOpen ? launch.packs : [])
   const hostList = useMemo(
@@ -762,7 +782,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const skipUnits = useRef(false)
   const [playAfterOn, setPlayAfterOn] = useState<string[] | null>(null)
   const unitTrouble = async (): Promise<UnitTrouble | null> => {
-    const gaps = await window.api.unitGaps(launch.packs.map((p) => p.path)).catch(() => [])
+    const gaps = await window.api.unitGaps(launch.packs.map((p) => p.path), startRules).catch(() => [])
     if (!gaps.length) return null
     const all = new Map((data.scan?.packs ?? []).map((p) => [p.path, p]))
     const modsOf = (paths: string[], note?: (key: string) => string) => {
@@ -874,7 +894,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       })),
       removed: profile.removed.map((k) => nameOf(data.catalog, data.index, k))
     }
-    const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot)
+    const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.') : r.message })
   }
@@ -987,7 +1007,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
     return () => data.setTabCount('profiles', null)
   }, [missing, data.setTabCount])
   // Play with friends: a shared playset's changes go to its code; a friend's app tells the host whether it is ready.
-  useHostSync(profile, hostList, notReady.length, !!data.scan && facts !== null && !hostHashes.pending, () => latest.current, onChange)
+  useHostSync(profile, hostList, rulesOn, notReady.length, !!data.scan && facts !== null && !hostHashes.pending, () => latest.current, onChange)
   useFriendStatus(profile, friendHashes.hashes, friendHashes.pending)
   // Leaving a friend's playset or deleting a shared one ends the link on the relay too.
   const remove = () => {
@@ -1030,7 +1050,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         </div>
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
-      {hostOpen && <HostDialog profile={profile} list={hostList} reading={hostHashes.pending} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
+      {ruleShown && <RuleDialog rule={ruleShown} onClose={() => setRuleShown(null)} />}
+      {hostOpen && <HostDialog profile={profile} list={hostList} rules={rulesOn} reading={hostHashes.pending} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
       {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onAgain={(m) => void downloadAgain(m)} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
       {units && <UnitsDialog trouble={units} onAdd={() => addAndPlay(units.has.map((m) => m.key))} onInstall={() => { setUnits(null); goTo('install') }} onOff={() => { setUnits(null); offAndStart(units.mods.map((m) => m.key).filter(Boolean)) }}
         onAnyway={() => { setUnits(null); skipUnits.current = true; skipOld.current = true; void play(true) }} onAgain={() => { setUnits(null); data.rescan() }} onClose={() => setUnits(null)} />}
@@ -1337,6 +1358,18 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                           <button className="link" onClick={() => void moveStale(stopCopiesOf(o.key).map((c) => c.pack.path), false)}>{tr('Move to a backup folder')}</button>
                         </div>
                       )}
+                      {on && rulesAt(o.key).map(({ rule: r, state }) => {
+                        const mine = { ...r, take: r.take.filter((x) => launch.packs.some((p) => p.file.toLowerCase() === x.pack.toLowerCase() && keyOfPath.get(p.path) === o.key)) }
+                        const why = r.what.trim().replace(/\.$/, '') || tr('your rule')
+                        return (
+                          <div key={r.id} className={`rule-note${state === 'on' ? '' : ' muted'}`}>
+                            {state === 'on' ? tr('{what} left out: {why}', { what: takesLine(mine.take), why }) : state === 'off' ? tr('Turned off: {why}', { why }) : tr('There is a rule for this: {why}', { why })}
+                            {' · '}{r.by ? ruleLine(r.by) : tr('your rule')}
+                            <button className="link" onClick={() => setRuleShown(r)}>{tr('What it does')}</button>
+                            {!locked && <button className="link" onClick={() => chooseRule(r.id, state !== 'on')}>{state === 'on' ? tr('Turn off') : state === 'off' ? tr('Turn on') : tr('Use it')}</button>}
+                          </div>
+                        )
+                      })}
                       {on && repairedOf(o.key).length > 0 && <div className="small muted">{repairedOf(o.key).map((p) => p.file).join(', ')} · {fixAt(repairedOf(o.key)) ? communityLine(fixAt(repairedOf(o.key))!.by) : tr('repaired for 9.0')}</div>}
                       {stale.has(o.key) && !oldOf(o.key) && !stopCopiesOf(o.key).length && !repairedOf(o.key).length && (
                         <div className="small warn-text">

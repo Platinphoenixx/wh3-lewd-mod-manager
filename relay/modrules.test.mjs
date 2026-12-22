@@ -1,0 +1,61 @@
+// Tests the rules of the relay with an in-memory KV and a fake GitHub: node relay/modrules.test.mjs
+import assert from 'node:assert/strict'
+import { sha256 } from './authors.js'
+import worker from './worker.js'
+
+const store = new Map()
+const KEY = 'wh3lmm-author-AAAA-BBBB-CCCC-DDDD-EEEE', KEY2 = 'wh3lmm-author-BBBB-BBBB-CCCC-DDDD-EEEE'
+const issueOf = async (n, id, name, key) => ({ number: n, state: 'open', user: { login: 'owner' }, body: '```json\n' + JSON.stringify({ type: 'author-key', authorId: id, names: [name], keyHash: await sha256(key) }) + '\n```' })
+const keys = [await issueOf(1, 'ann', 'Ann', KEY), await issueOf(2, 'bob', 'Bob', KEY2)]
+const env = {
+  REPO: 'owner/repo', GITHUB_TOKEN: 'gh', EXPORT_TOKEN: 'export', SALT: 'salt', LIMITER: { limit: async () => ({ success: true }) },
+  REPORTS: { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v) }, delete: async (k) => { store.delete(k) }, list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) }
+}
+const sent = []
+let next = 10
+globalThis.fetch = async (url, init = {}) => {
+  if (!init.method || init.method === 'GET') return new Response(JSON.stringify(keys))
+  sent.push({ url, method: init.method, stored: [...store.keys()].some((k) => k.startsWith('modrule:')), ...JSON.parse(init.body) })
+  return new Response(JSON.stringify({ number: next++, html_url: 'https://github.com/owner/repo/issues/x' }), { status: 201 })
+}
+const post = async (path, body) => { const r = await worker.fetch(new Request('https://relay.test' + path, { method: 'POST', headers: { 'cf-connecting-ip': '1.1.1.1' }, body: JSON.stringify(body) }), env); return { status: r.status, ...(await r.json()) } }
+const rule = {
+  installId: 'i1', key: KEY, what: 'Miao Ying keeps her own face', game: '9.0.6',
+  when: { mods: [{ key: 'mod:ll-23878', name: 'Lazy Miao' }, { key: 'mod:nx-22', name: 'Warmaidens', packs: [{ file: '@reskin1.pack', size: 5 }] }], not: [{ key: 'steamId:123456789', name: 'Other' }], secret: 1 },
+  take: [{ pack: '@reskin1.pack', files: ['variantmeshes/a/', 'variantmeshes/b.dds'], use: { 'variantmeshes/b.dds': '', 'not/marked.dds': 'x.pack' } }, { pack: 'x y.pack', rows: [{ file: 'db/variants_tables/cth', keys: ['a|b'] }], needs: ['old.pack'] }]
+}
+
+let r = await post('/mod-rule', { ...rule, key: undefined })
+assert.equal(r.message, 'Only mod authors can share rules for now.') // to be opened later
+r = await post('/mod-rule', { ...rule, key: KEY.replace('AAAA', 'ZZZZ') })
+assert.equal(r.ok, false)
+r = await post('/mod-rule', { ...rule, by: 'Somebody else' })
+assert.equal(r.ok, true, r.message)
+assert.deepEqual([sent[0].labels, sent[0].stored], [['recipe', 'accepted'], true])
+assert.ok(sent[0].body.includes('- variantmeshes/b.dds (instead: the game’s own)') && sent[0].body.includes('"type":"mod-rule"'))
+const first = r.id
+const got = await (await worker.fetch(new Request(`https://relay.test/mod-rule?id=${first}`), env)).json()
+assert.deepEqual([got.rule.by, got.rule.author, got.rule.issue, got.rule.install], ['Ann', 'ann', 10, undefined])
+assert.deepEqual(got.rule.when, { mods: rule.when.mods, not: rule.when.not }) // nothing else of what was sent
+assert.deepEqual(got.rule.take[0], { pack: '@reskin1.pack', files: ['variantmeshes/a/', 'variantmeshes/b.dds'], use: { 'variantmeshes/b.dds': '' } })
+
+for (const bad of [{ when: { mods: [] } }, { when: {} }, { when: { mods: [{ key: 'x', name: 'x' }] } }, { take: [] }, { take: [{ pack: 'x.pack' }] }, { take: [{ pack: '../x.pack', files: ['a'] }] }, { take: [{ pack: 'x.pack', files: ['../a'] }] }, { take: [{ pack: 'x.pack', files: ['a\\b'] }] },
+  { take: [{ pack: 'x.pack', files: ['a'] }, { pack: 'X.pack', files: ['b'] }] }, { take: [{ pack: 'x.pack', files: ['a'], use: { a: 'c:/x' } }] }, { take: [{ pack: 'x.pack', files: Array.from({ length: 4001 }, (_, i) => `f/${i}`) }] }, { what: 'no' }, { game: 'x' }]) {
+  const n = sent.length
+  assert.equal((await post('/mod-rule', { ...rule, ...bad })).ok, false, JSON.stringify(bad).slice(0, 90))
+  assert.equal(sent.length, n)
+}
+
+// A change takes the place of the rule before; only its sender's, on any of their PCs.
+assert.equal((await post('/mod-rule', { ...rule, installId: 'i9', key: KEY2, replaces: first })).ok, false)
+r = await post('/mod-rule', { ...rule, installId: 'i2', replaces: first, solves: true })
+assert.equal(r.ok, true, r.message)
+assert.equal(JSON.parse(store.get(`modrule:${r.id}`)).solves, true)
+assert.equal(store.has(`modrule:${first}`), false)
+assert.ok(sent.at(-1).method === 'PATCH' && sent.at(-1).url.endsWith('/issues/10') && sent.at(-1).state === 'closed')
+assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i9', key: KEY2 })).ok, false)
+assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i2' })).ok, true)
+assert.ok(![...store.keys()].some((k) => k.startsWith('modrule:')))
+assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i2' })).ok, true) // twice is fine
+assert.equal((await worker.fetch(new Request(`https://relay.test/mod-rule?id=${r.id}`), env)).status, 404)
+console.log('ok')

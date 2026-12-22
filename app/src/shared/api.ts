@@ -1,3 +1,4 @@
+import type { ModRule, MyRule, RuleCheck, RuleFiles, RulePreview, RuleTable, RuleTake, RuleTest } from './modrules'
 import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
 import type { EventDraft, EventReport } from './events'
 import type { CompareReport } from './packdiff'
@@ -410,7 +411,8 @@ export interface Api {
   /** Repairs these packs' old table at every start from now on (`on`), or loads them as they are again; the app scans again after it. */
   repairPacks(paths: string[], on: boolean, recipe?: string): Promise<void>
   /** Units the list (in load order) names that nobody has; empty when all is fine or it cannot be told. */
-  unitGaps(paths: string[]): Promise<UnitGap[]>
+  /** `rules`: ids of the rules the start would use. */
+  unitGaps(paths: string[], rules?: (string | ModRule)[]): Promise<UnitGap[]>
   /** Modding → Recipes: makes one from the mod's packs and the modder's repaired version (kept as the draft, "draft" below). */
   makeRecipe(originals: string[], fixed: string): Promise<RecipeDraft | { error: string }>
   /** Starts the game with these packs and the draft; answers when the game has closed. */
@@ -447,7 +449,19 @@ export interface Api {
   /** Progress of running subscriptions; returns a function that stops listening. */
   onSteamProgress(cb: (p: SteamProgress) => void): () => void
   /** Writes the mod list for these installed packs (load order) and starts the game; the snapshot is kept for problem reports. */
-  launchGame(paths: string[], snapshot?: LaunchSnapshot): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number }>
+  /** Modding → Recipes → Rules (main/ruleDesk.ts). `paths`: the list the rule is made for, in load order. */
+  ruleFiles(paths: string[], pack: string): Promise<RuleFiles | { error: string }>
+  ruleTable(pack: string, file: string): Promise<RuleTable | { error: string }>
+  rulePreview(paths: string[], pack: string, file: string, use?: string): Promise<RulePreview | { error: string }>
+  checkRule(paths: string[], take: RuleTake[]): Promise<RuleCheck | { error: string }>
+  testRule(paths: string[], take: RuleTake[], withIt: boolean): Promise<RuleTest>
+  myRules(): Promise<MyRule[]>
+  saveMyRule(r: MyRule): Promise<MyRule[]>
+  dropMyRule(id: string): Promise<MyRule[]>
+  shareRule(id: string): Promise<RelayResult>
+  withdrawRule(id: string): Promise<RelayResult>
+  /** `rules`: the rules this start uses, by id (the player's own or the catalog's), or as a whole (a friend's host's). */
+  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[]): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number }>
   /** What the app started last (load order, template, versions). */
   lastLaunch(): Promise<LaunchSnapshot | null>
   /** Linux: the Proton the game would start with, or what is missing. Null on Windows (no Proton there). */
