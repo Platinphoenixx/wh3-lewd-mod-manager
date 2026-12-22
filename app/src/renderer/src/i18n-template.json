@@ -1028,6 +1028,12 @@
   "{name} overrides {n} of its files": [
    "OwnMods.tsx"
   ],
+  "{name} was downloaded again and can be repaired now.": [
+   "ProfileEditor.tsx"
+  ],
+  "{name} was downloaded again, but it is still not the version the app can repair. Its author may have changed it.": [
+   "ProfileEditor.tsx"
+  ],
   "{name}, {n} mod": [
    "shared/showcase.ts"
   ],
@@ -2536,6 +2542,10 @@
   ],
   "Download from {source} failed for {n} players lately": [
    "Stats.tsx"
+  ],
+  "Download it again": [
+   "ProfileEditor.tsx",
+   "Repair.tsx"
   ],
   "Download it again here": [
    "Friends.tsx"
@@ -6847,6 +6857,12 @@
   "Steam did not answer. Try again in a moment.": [
    "shared/workshop.ts"
   ],
+  "Steam did not download it again.": [
+   "ProfileEditor.tsx"
+  ],
+  "Steam downloads {name} again. This can take a while.": [
+   "ProfileEditor.tsx"
+  ],
   "Steam failed.": [
    "InstallPanel.tsx",
    "ModActions.tsx",
@@ -7295,6 +7311,10 @@
   ],
   "The app subscribes to them for you.": [
    "Friends.tsx"
+  ],
+  "The app’s repair is made for the files on the Workshop. Yours are different: changed on this PC, copied from elsewhere or not up to date. Downloaded again, the mod can be repaired.": [
+   "ProfileEditor.tsx",
+   "Repair.tsx"
   ],
   "The Astrolabe look is now active on another PC; this one is back to Steel & Ember.": [
    "App.tsx"
@@ -8588,6 +8608,9 @@
   ],
   "Your file is not the same as {host}'s.": [
    "Friends.tsx"
+  ],
+  "your files differ from the Workshop’s": [
+   "Repair.tsx"
   ],
   "Your fix": [
    "Recipes.tsx"

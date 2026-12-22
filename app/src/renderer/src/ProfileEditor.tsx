@@ -17,7 +17,7 @@ import { CommunityFixNote, RepairDialog } from './Repair'
 import { UnitsDialog, type UnitTrouble } from './UnitsDialog'
 import { fitInProfile, withMod } from '@shared/fit'
 import { communityLine } from './Recipes'
-import { oldMods } from '@shared/repair'
+import { oldMods, type OldMod } from '@shared/repair'
 import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
@@ -721,6 +721,29 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     await window.api.repairPacks(packs.map((p) => p.path), on)
     data.rescan()
   }
+  // Files the app's repair is not made for (OldMod.again): Steam is asked for them once more, then the mod can be repaired.
+  const triedAgain = useRef<string | null>(null)
+  const [loadingAgain, setLoadingAgain] = useState(false)
+  const downloadAgain = async (mods: OldMod[]) => {
+    setAskOld(false)
+    setLoadingAgain(true)
+    data.notify({ id: 'again', kind: 'info', timeout: 0, text: tr('Steam downloads {name} again. This can take a while.', { name: mods.map((m) => m.name).join(', ') }) })
+    const r = await window.api.redownloadWorkshop([...new Set(mods.flatMap((m) => m.again ?? []))]).catch(() => ({ ok: false, message: undefined, results: [] }))
+    setLoadingAgain(false)
+    const failed = r.results.find((x) => x.status !== 'installed')
+    if (!r.ok || failed) { data.notify({ id: 'again', kind: 'error', timeout: 0, text: `${tr('Steam did not download it again.')} ${r.message ?? failed?.error ?? ''}` }); data.rescan(); return }
+    triedAgain.current = mods[0].key
+    data.rescan()
+  }
+  useEffect(() => {
+    const key = triedAgain.current
+    if (!key) return
+    triedAgain.current = null
+    const m = oldOf(key)
+    data.notify(m?.again
+      ? { id: 'again', kind: 'error', timeout: 0, text: tr('{name} was downloaded again, but it is still not the version the app can repair. Its author may have changed it.', { name: m.name }) }
+      : { id: 'again', kind: 'done', text: tr('{name} was downloaded again and can be repaired now.', { name: m?.name ?? '' }) })
+  }, [data.scan]) // eslint-disable-line react-hooks/exhaustive-deps
   const repairAndPlay = async () => {
     setAskOld(false)
     await repair(oldHere.filter((m) => m.state === 'repairable').flatMap((m) => m.packs), true)
@@ -1008,7 +1031,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
       {hostOpen && <HostDialog profile={profile} list={hostList} reading={hostHashes.pending} missing={notReady.length} onChange={onChange} onClose={() => setHostOpen(false)} />}
-      {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
+      {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onAgain={(m) => void downloadAgain(m)} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
       {units && <UnitsDialog trouble={units} onAdd={() => addAndPlay(units.has.map((m) => m.key))} onInstall={() => { setUnits(null); goTo('install') }} onOff={() => { setUnits(null); offAndStart(units.mods.map((m) => m.key).filter(Boolean)) }}
         onAnyway={() => { setUnits(null); skipUnits.current = true; skipOld.current = true; void play(true) }} onAgain={() => { setUnits(null); data.rescan() }} onClose={() => setUnits(null)} />}
       {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => setFriendPlaying(false)} />}
@@ -1303,7 +1326,9 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                           {tr('The game does not start with it since 9.0.')}{' '}
                           {oldOf(o.key)!.state === 'repairable'
                             ? !locked && <button className="link" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{tr('Repair it')}</button>
-                            : !locked && <button className="link" onClick={() => switchOne(o.key)}>{tr('Switch it off')}</button>}
+                            : !locked && (oldOf(o.key)!.again
+                              ? <button className="link" disabled={loadingAgain} onClick={() => void downloadAgain([oldOf(o.key)!])}>{tr('Download it again')}</button>
+                              : <button className="link" onClick={() => switchOne(o.key)}>{tr('Switch it off')}</button>)}
                         </div>
                       )}
                       {on && stopCopiesOf(o.key).length > 0 && (
@@ -1414,7 +1439,9 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                     <p className="small muted">{oldOf(o.key)!.state === 'repairable'
                       ? oldOf(o.key)!.packs.some((p) => p.recipe?.by) ? tr('The game stops with it as it is.') : oldOf(o.key)!.packs.some((p) => p.recipe) ? tr('The app has a tested repair for it and puts it together from your own copy.')
                         : tr('One of its data tables has the old format. The app can write it again from your own copy.')
+                      : oldOf(o.key)!.again ? tr('The app’s repair is made for the files on the Workshop. Yours are different: changed on this PC, copied from elsewhere or not up to date. Downloaded again, the mod can be repaired.')
                       : tr('One of its data tables has the old format, and more is wrong with it. It needs an update by its author.')}</p>
+                    {oldOf(o.key)!.again && <button className="primary" disabled={loadingAgain} onClick={() => void downloadAgain([oldOf(o.key)!])}>{tr('Download it again')}</button>}
                     {oldOf(o.key)!.state === 'repairable' && fixAt(oldOf(o.key)!.packs) && <CommunityFixNote {...fixAt(oldOf(o.key)!.packs)!} />}
                     {oldOf(o.key)!.state === 'repairable' && <button className="primary" onClick={() => void repair(oldOf(o.key)!.packs, true)}>{fixAt(oldOf(o.key)!.packs) ? tr('Repair it') : tr('Repair for 9.0')}</button>}
                   </div>

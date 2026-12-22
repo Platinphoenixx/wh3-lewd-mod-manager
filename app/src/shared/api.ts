@@ -41,6 +41,8 @@ export interface InstalledPack {
    * fix and who sent it (Catalog.recipes has the rest). Without `old` the mod starts, and the repair is for a fault in the game.
    */
   recipe?: { id: string; game: string; by?: string }
+  /** The app has a repair for this mod, but this file is not the one it was made from: changed on this PC, a copy from elsewhere or not up to date. */
+  differs?: true
   path: string
   size: number
   mtime: number

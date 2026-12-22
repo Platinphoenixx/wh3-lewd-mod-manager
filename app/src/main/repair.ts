@@ -4,7 +4,7 @@ import type { InstalledPack } from '@shared/api'
 import { REPAIR_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { rating } from '@shared/recipes'
-import { applyRecipe, fittingRecipes, knownRecipe, loadRecipes, packsFor, needsRecipe, recipeInfo, tableIsEnough } from './recipe'
+import { applyRecipe, fittingRecipes, knownRecipe, loadRecipes, packsFor, needsRecipe, notForRecipe, recipeInfo, tableIsEnough } from './recipe'
 import { readJson, writeJson } from './store'
 
 /**
@@ -132,6 +132,8 @@ export async function markOldPacks(packs: InstalledPack[], dataPath: string | nu
   const inUse = new Set(packs.flatMap((p) => { const r = current(p); return r?.recipe && !r.failed ? [r.recipe] : [] }))
   await loadRecipes(packs, inUse, catalogUrl).catch(() => {})
   const fitting = await fittingRecipes(packs, undefined, inUse)
+  // The recipe is for the files the Workshop has: with others here, downloading them again helps (a fix kit players passed around changes them in place).
+  for (const p of notForRecipe(packs, new Set(fitting.flatMap((f) => f.packs)))) p.differs = true
   if (!fitting.length && !packs.some((p) => next[p.path].old)) return
   const wantsNew = await gameWantsNew(dataPath)
   const table = (p: InstalledPack) => wantsNew && next[p.path].old === 'repairable' && !needsRecipe(p.file) && !triedOf(current(p)).includes('')

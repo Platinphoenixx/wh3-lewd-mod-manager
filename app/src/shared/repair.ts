@@ -12,6 +12,8 @@ export interface OldMod {
   packs: InstalledPack[]
   /** "repairable": the app can write its old table again; "broken": it has more faults (or the repair did not help). */
   state: 'repairable' | 'broken'
+  /** Its files are not the ones the app's repair is for: these Workshop items have to be downloaded again. */
+  again?: string[]
 }
 
 /**
@@ -26,6 +28,8 @@ export function oldMods(packs: InstalledPack[], keyOf: (p: InstalledPack) => str
     const m = out.get(key) ?? { key, name: nameOf(key), packs: [], state: 'repairable' as const }
     m.packs.push(p)
     if (p.old === 'broken') m.state = 'broken'
+    const again = packs.filter((x) => x.differs && x.steamId && keyOf(x) === key).map((x) => x.steamId!)
+    if (again.length) m.again = [...new Set(again)]
     out.set(key, m)
   }
   return [...out.values()]

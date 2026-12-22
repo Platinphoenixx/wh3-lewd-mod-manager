@@ -41,6 +41,14 @@ export function offerRecipes(c: Catalog): Catalog {
 export const tableIsEnough = (file: string): boolean => proven.has(file.toLowerCase())
 /** The app has a recipe of its own for this mod, because writing the old table again was not enough: whatever version of the pack it is. */
 export const needsRecipe = (file: string): boolean => BUNDLED.some((r) => r.packs.some((p) => p.file.toLowerCase() === file.toLowerCase()))
+/** Of the Workshop packs of a mod with such a recipe, those that are not the files it is for: by size, else all of them (the content differs). */
+export function notForRecipe(packs: InstalledPack[], fitting: Set<InstalledPack>): InstalledPack[] {
+  return BUNDLED.flatMap((r) => {
+    const own = packs.filter((p) => p.source === 'workshop' && !fitting.has(p) && r.packs.some((x) => x.file.toLowerCase() === p.file.toLowerCase()))
+    const other = own.filter((p) => !r.packs.some((x) => sameFile(p, x)))
+    return other.length ? other : own.length === r.packs.length ? own : []
+  })
+}
 /** What the catalog says about a community recipe. */
 export const recipeInfo = (id: string): CommunityRecipe | undefined => shared.find((r) => r.id === id)
 /** For tests and for a recipe that is being made or looked at (Modding → Recipes). */

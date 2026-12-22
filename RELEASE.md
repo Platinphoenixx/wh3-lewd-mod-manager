@@ -25,6 +25,12 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.2.9
+
+**Miao Alchemy: changed files are downloaded again**
+
+- The app's repair fits the files on the Workshop. When yours are different (a fix kit changed them, or they were copied from elsewhere), the app now says so and has Steam download the mod again instead of telling you to switch it off.
+
 ## Notes for 1.2.8
 
 **Miao Alchemy: the right repair for everyone**

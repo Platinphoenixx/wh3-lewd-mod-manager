@@ -250,7 +250,7 @@ community contributions. App UI and catalog texts are English.
     repair above: `repairs.json` (with the recipe's id, so a table repair that failed before does not count), one pack above the first of
     the recipe's packs. Made by wh3-dev-tools/alchemy/make_recipe.mjs from the original packs and the tested repair, only with the
     author's permission (wikuwi allowed fixes). The catalog only names the recipe (`raw/old_tables.json` `recipe` → `Mod.recipe`), because it also reaches
-    older apps: one that has the recipe sets `Mod.repair` when it loads the catalog (`offerRecipes`), any other says the mod does not start. For its packs the table alone never counts (`needsRecipe`): who had it repaired before the recipe existed is offered the recipe. Miao Alchemy's uses the unit
+    older apps: one that has the recipe sets `Mod.repair` when it loads the catalog (`offerRecipes`), any other says the mod does not start. For its packs the table alone never counts (`needsRecipe`): who had it repaired before the recipe existed is offered the recipe. When the Workshop files here are others than the recipe is for (`InstalledPack.differs`, `OldMod.again`: a fix kit passed around on Discord rewrites them), row, side column and ▶ Play offer to download them again. Miao Alchemy's uses the unit
     names of Soil's merged pack, so it requires that one, which in turn requires Azazel's Realm.
   - Recipes, community fixes (Modding → Recipes, marked Alpha; `renderer/src/Recipes.tsx`, `RecipeMaker.tsx`, `src/shared/recipes.ts`, `src/main/recipe.ts`,
     `recipeMake.ts`, `recipeDesk.ts`, tested; mocks/rc1–rc4): a modder picks the mod as published and their repaired version (the whole mod or only

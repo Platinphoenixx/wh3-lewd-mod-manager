@@ -20,7 +20,7 @@ vi.mock('./recipe', () => {
   type P = { file: string; size: number }
   const packsFor = (r: typeof recipe, packs: P[]) => { const own = packs.filter((p) => r.packs.some((x) => x.file === p.file && x.size === p.size)); return own.length === r.packs.length ? own : null }
   return {
-    packsFor, loadRecipes: async () => {}, tableIsEnough: (f: string) => others.proven.includes(f), needsRecipe: (f: string) => others.own.includes(f), recipeInfo: (id: string) => others.info[id],
+    packsFor, loadRecipes: async () => {}, tableIsEnough: (f: string) => others.proven.includes(f), needsRecipe: (f: string) => others.own.includes(f), notForRecipe: (packs: InstalledPack[]) => packs.filter((p) => p.source === 'workshop' && others.own.includes(p.file)), recipeInfo: (id: string) => others.info[id],
     knownRecipe: (id: string) => [recipe, ...others.list].find((r) => r.id === id),
     applyRecipe: async (r: typeof recipe) => [{ path: 'script/fixed.lua', data: Buffer.from(r.id) }],
     fittingRecipes: async (packs: P[]) => [recipe, ...others.list].flatMap((r) => { const own = packsFor(r, packs); return own ? [{ recipe: r, packs: own }] : [] })
@@ -164,7 +164,12 @@ test('a mod with a recipe of the app\'s own: the table alone, repaired before th
   // Another version of the mod, which the recipe does not fit: the table alone is known not to be enough.
   saved.delete('repairs.json')
   recipe.packs[0].size++
-  expect((await scan()).map((p) => [p.old, p.recipe])).toEqual([[undefined, undefined], ['broken', undefined]])
+  let s = await scan()
+  expect(s.map((p) => [p.old, p.recipe, p.differs])).toEqual([[undefined, undefined, undefined], ['broken', undefined, undefined]]) // the player's own files in the data folder
+  s = s.map((p, i) => ({ ...p, old: undefined, source: 'workshop', steamId: String(i + 1) }))
+  await markOldPacks(s, dir)
+  expect(s.map((p) => p.differs)).toEqual([true, true])
+  expect(oldMods(s, () => 'mod:x', () => 'X').map((m) => [m.state, m.again])).toEqual([['broken', ['1', '2']]])
   others.own = []
 })
 
