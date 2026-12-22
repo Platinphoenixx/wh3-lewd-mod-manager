@@ -270,11 +270,13 @@ community contributions. App UI and catalog texts are English.
     wh3-dev-tools/app_test/recipes.
   - Rules for mods that do not go together as they are (Modding → Recipes → New rule, Alpha; `renderer/src/ModRules.tsx`, `src/shared/modrules.ts`,
     `src/main/modrules.ts`, `ruleDesk.ts`, `anytable.ts`, tested; mocks/ru1–ru4): "when these mods are loaded together (all or any of them, but not with …, in any or only this
-    version), take these files, folders, table rows, texts or required packs out of that pack". A rule holds only names, nothing of a mod. No pack is changed: before a start
+    version), take these files, folders, table rows, texts or required packs out of that pack, or give single values of its rows another one" (`RuleTake.set`: field → value, the row's key included, the text of a .loc entry). A rule holds only names and the values its maker typed, nothing of a mod. No pack is changed: before a start
     (after the repairs, before the guard) `withRules` works out what the game would load without them – the next pack of the list that has the path, or the one the modder picked (`use`),
     else the game's own file, else an empty table (in the game's version of it), text file or script – and puts that into `<game>/wh3lmm_rules/!!!wh3lmm_rules.pack` on top. A file only that
     pack has and a pack it declares as required are only gone in a copy of the pack (`copyPack`), loaded in its place. Same files and rules, same bytes; kept until something changes.
-    Proven in the game 2026-12-22 (empty table, .loc and script, single rows, the copy; wh3-dev-tools/rules_test). Any table can be read by its rows: `tables.json` (RPFM's schema, made by
+    A changed value is written into the mod's own file of the table, everything else byte for byte (`withoutRows`; checked with every value of 1,603 tables of the game); of two mods' rows with one key the game
+    takes the one whose table file's name sorts first, so the check says when a changed row does not count (`over`) and when two rows get one key (`twice`).
+    Proven in the game 2026-12-22 (a changed value and text, empty table, .loc and script, single rows, the copy; wh3-dev-tools/rules_test). Any table can be read by its rows: `tables.json` (RPFM's schema, made by
     wh3-dev-tools/moddb/make_tables.mjs; make it anew when the game changes tables). The maker shows for each file what counts without it, both pictures (textures drawn by the graphics card,
     `RulePicture.tsx`) or lines, rows with their names in the game and what they change, tests with and without the rule, and hands a rule on as text. `solves`: the catalog's conflicts between
     its mods count no more (`withoutSolved`). A shared rule (relay `/mod-rule`, `relay/modrules.js` tested → issue labelled `recipe` + `accepted`, block type `mod-rule`, open while offered →

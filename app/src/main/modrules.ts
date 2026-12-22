@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import type { InstalledPack } from '@shared/api'
 import { canBeEmpty, takesPath, type ModRule, type RuleCheck, type RuleTake } from '@shared/modrules'
 import { REPAIR_PREFIX } from '@shared/repair'
-import { emptyTable, withoutRows } from './anytable'
+import { emptyTable, openAny, withoutRows } from './anytable'
 import { newLoc, openLoc, writeLoc } from './dbtable'
 import { parseManifest } from './game'
 import { cachedPackIndex, locateFiles, readAt, readPackIndex, type FileAt } from './pack'
@@ -59,7 +59,7 @@ export class Reader {
 
 // ---- what a list becomes -------------------------------------------------------------------------------------------------
 
-type Piece = { path: string; from: string } & ({ kind: 'file' } | { kind: 'rows'; keys: string[] } | { kind: 'empty'; game?: string })
+type Piece = { path: string; from: string } & ({ kind: 'file' } | { kind: 'rows'; keys: string[]; set: Map<string, Record<string, string>> } | { kind: 'empty'; game?: string })
 export interface RulePlan extends RuleCheck {
   /** Goes on top: a file of a pack as it is, without some rows, or an empty one. */
   pieces: Piece[]
@@ -68,13 +68,14 @@ export interface RulePlan extends RuleCheck {
 const isRepair = (p: InstalledPack) => low(p.file).startsWith(REPAIR_PREFIX)
 
 export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'take'>[], dataPath: string | null): Promise<RulePlan> {
-  const plan: RulePlan = { gone: [], idle: [], same: [], copies: [], instead: [], size: 0, pieces: [] }
+  const plan: RulePlan = { gone: [], idle: [], same: [], copies: [], over: [], twice: [], instead: [], size: 0, pieces: [] }
   const index = new Map<InstalledPack, Map<string, number>>()
   for (const p of list) index.set(p, new Map((await cachedPackIndex(p.path).catch(() => ({ files: [] as { path: string; size: number }[] }))).files.map((f) => [f.path, f.size])))
   const has = (p: InstalledPack, path: string) => index.get(p)!.has(path)
 
   const out = new Map<InstalledPack, Set<string>>()
   const rows = new Map<InstalledPack, Map<string, Set<string>>>()
+  const sets = new Map<InstalledPack, Map<string, Map<string, Record<string, string>>>>()
   const needs = new Map<InstalledPack, Set<string>>()
   const use = new Map<string, string>()
   const add = <K, V>(m: Map<K, Set<V>>, k: K, v: V) => { const s = m.get(k); if (s) s.add(v); else m.set(k, new Set([v])) }
@@ -91,11 +92,19 @@ export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'tak
       if (!both.some((p) => has(p, path))) { plan.gone.push({ pack: own.file, path: r.file }); continue }
       for (const p of both) if (has(p, path)) { const m = rows.get(p) ?? new Map<string, Set<string>>(); rows.set(p, m); r.keys.forEach((k) => add(m, path, k)) }
     }
+    for (const s of t.set ?? []) {
+      const path = low(s.file)
+      if (!both.some((p) => has(p, path))) { plan.gone.push({ pack: own.file, path: s.file }); continue }
+      for (const p of both) if (has(p, path)) {
+        const files = sets.get(p) ?? new Map<string, Map<string, Record<string, string>>>(), of = files.get(path) ?? new Map<string, Record<string, string>>()
+        sets.set(p, files.set(path, of.set(s.key, { ...s.values, ...of.get(s.key) }))) // of two rules for one value the first counts
+      }
+    }
     for (const [path, from] of Object.entries(t.use ?? {})) if (taken(low(path))) use.set(low(path), low(from))
     if (t.needs?.length) { const d = (await cachedPackIndex(own.path)).dependencies.map(low); for (const n of t.needs) d.includes(low(n)) ? add(needs, own, low(n)) : plan.gone.push({ pack: own.file, path: n }) }
   }
 
-  const touched = new Set([...[...out.values()].flatMap((s) => [...s]), ...[...rows.values()].flatMap((m) => [...m.keys()])])
+  const touched = new Set([...[...out.values()].flatMap((s) => [...s]), ...[...rows.values(), ...sets.values()].flatMap((m) => [...m.keys()])])
   const inGame = await findInGame(dataPath, new Set([...touched, ...[...touched].filter((p) => p.startsWith('db/')).map((p) => `db/${tableOf(p)}/data__`)]))
   const drop = new Map<InstalledPack, Set<string>>()
   const instead = new Map<string, { files: number; rows: number }>()
@@ -110,16 +119,18 @@ export async function planRules(list: InstalledPack[], rules: Pick<ModRule, 'tak
     const picked = wish === undefined ? undefined : wish === '' ? null : holders.find((p) => low(p.file) === wish)
     const winner = picked ?? (picked === null && inGame.has(path) ? undefined : left[0])
     const keys = winner && rows.get(winner)?.get(path)
-    if (winner === first && !keys) {
+    const set = winner && sets.get(winner)?.get(path)
+    if (winner === first && !keys && !set) {
       const by = nameOf(first)
-      for (const p of holders) if (p !== first && !isRepair(p) && (out.get(p)?.has(path) || rows.get(p)?.has(path))) plan.idle.push({ pack: p.file, path, by })
+      for (const p of holders) if (p !== first && !isRepair(p) && (out.get(p)?.has(path) || rows.get(p)?.has(path) || sets.get(p)?.has(path))) plan.idle.push({ pack: p.file, path, by })
       continue
     }
     if (winner) {
-      plan.pieces.push(keys ? { path, from: winner.path, kind: 'rows', keys: [...keys].sort() } : { path, from: winner.path, kind: 'file' })
+      plan.pieces.push(keys || set ? { path, from: winner.path, kind: 'rows', keys: [...(keys ?? [])].sort(), set: set ?? new Map() } : { path, from: winner.path, kind: 'file' })
       plan.size += index.get(winner)!.get(path)!
       if (winner !== first) counts(nameOf(winner), 1)
       if (keys) counts('', 0, keys.size)
+      if (set) counts('=', 0, [...set].reduce((n, [k, v]) => n + (keys?.has(k) ? 0 : Object.keys(v).length), 0))
     } else if (inGame.has(path)) {
       plan.pieces.push({ path, from: inGame.get(path)!, kind: 'file' })
       plan.size += index.get(first)!.get(path)! // about: the game's own is of the same kind
@@ -148,10 +159,10 @@ export async function makePiece(p: Piece, read: Reader): Promise<Buffer | null> 
     if (!p.path.startsWith('db/')) return Buffer.from('-- taken out by a rule\n')
     return emptyTable(b, p.game ? await read.read(p.game, `db/${tableOf(p.path)}/data__`) : null)
   }
-  if (!loc) return withoutRows(tableOf(p.path), b, p.keys)?.data ?? null
+  if (!loc) return withoutRows(tableOf(p.path), b, p.keys, p.set)?.data ?? null
   const f = openLoc(p.path, b)
   const keys = new Set(p.keys)
-  return f && writeLoc({ ...f, texts: f.texts.filter((x) => !keys.has(x.key)) })
+  return f && writeLoc({ ...f, texts: f.texts.filter((x) => !keys.has(x.key)).map((x) => { const v = p.set.get(x.key)?.text; return v === undefined ? x : { ...x, text: v } }) })
 }
 const readerFor = (plan: RulePlan) => new Reader(new Set(plan.pieces.flatMap((p) => [p.path, ...(p.kind === 'empty' && p.path.startsWith('db/') ? [`db/${tableOf(p.path)}/data__`] : [])])))
 
@@ -196,7 +207,7 @@ export async function withRules(list: InstalledPack[], rules: ModRule[], gamePat
   if (!rules.length) { await rm(dir, { recursive: true, force: true }).catch(() => {}); return list }
   const manifest = dataPath ? await stat(join(dataPath, 'manifest.txt')).then((s) => `${s.size}:${s.mtimeMs}`).catch(() => '') : ''
   // A repair is written anew at each start, so its size stands for it (and the mod's own file, which is in the list too).
-  const sign = createHash('sha256').update(JSON.stringify([2, manifest, rules.map((r) => r.take), list.map((p) => [p.file, p.size, isRepair(p) ? 0 : p.mtime])])).digest('hex')
+  const sign = createHash('sha256').update(JSON.stringify([3, manifest, rules.map((r) => r.take), list.map((p) => [p.file, p.size, isRepair(p) ? 0 : p.mtime])])).digest('hex')
   const at = async (file: string): Promise<InstalledPack> => { const path = join(dir, file), s = await stat(path); return { file, source: 'workshop', path, size: s.size, mtime: s.mtimeMs } }
   const result = async (m: Made) => {
     const copies = new Map(m.copies.map((f) => [low(f), copyName(f)]))
@@ -216,6 +227,22 @@ export async function withRules(list: InstalledPack[], rules: ModRule[], gamePat
   return r
 }
 
+/** Rows with the same key in another mod's file of the table: the game takes the one whose file name sorts first, whatever the packs' order. */
+async function preferred(list: InstalledPack[], piece: Piece & { kind: 'rows' }, pack: string): Promise<RuleCheck['over']> {
+  const folder = `db/${tableOf(piece.path)}/`
+  const out: RuleCheck['over'] = []
+  for (const p of list) {
+    const files = ((await cachedPackIndex(p.path).catch(() => null))?.files ?? []).filter((f) => f.path.startsWith(folder) && f.path < piece.path).map((f) => f.path)
+    const read = files.length ? new Reader(new Set(files)) : null
+    for (const f of files) {
+      const b = await read!.read(p.path, f)
+      const keys = new Set((b && openAny(tableOf(f), b))?.rows.map((r) => r.key))
+      for (const k of piece.set.keys()) if (keys.has(k)) out.push({ pack, path: `${piece.path} · ${k}`, by: `${p.file} (${f.slice(folder.length)})` })
+    }
+  }
+  return out
+}
+
 export const checkRule = async (list: InstalledPack[], take: RuleTake[], dataPath: string | null): Promise<RuleCheck> => {
   const plan = await planRules(list, [{ take }], dataPath)
   // Rows that are no longer there, and tables that cannot be read: found by making those pieces once.
@@ -224,7 +251,11 @@ export const checkRule = async (list: InstalledPack[], take: RuleTake[], dataPat
     if (p.kind !== 'rows') continue
     const file = list.find((x) => x.path === p.from)!.file
     const b = await read.read(p.from, p.path)
-    const missing = !b ? p.keys : p.path.endsWith('.loc') ? (() => { const k = new Set(openLoc(p.path, b)?.texts.map((x) => x.key)); return p.keys.filter((x) => !k.has(x)) })() : withoutRows(tableOf(p.path), b, p.keys)?.missing ?? p.keys
+    const all = [...p.keys, ...p.set.keys()]
+    const made = b && !p.path.endsWith('.loc') ? withoutRows(tableOf(p.path), b, p.keys, p.set) : null
+    const missing = b && p.path.endsWith('.loc') ? (() => { const k = new Set(openLoc(p.path, b)?.texts.map((x) => x.key)); return all.filter((x) => !k.has(x)) })() : made?.missing ?? all
+    for (const k of made?.twice ?? []) plan.twice.push({ pack: file, path: `${p.path} · ${k}` })
+    if (p.set.size && p.path.startsWith('db/')) plan.over.push(...(await preferred(list, p, file)))
     for (const k of missing) plan.gone.push({ pack: file, path: `${p.path} · ${k}` })
   }
   // The same content is no reason for a rule: said, so that the modder can leave it out.

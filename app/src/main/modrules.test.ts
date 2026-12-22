@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import type { InstalledPack } from '@shared/api'
-import { foldFiles, ruleAsText, ruleFromText, ruleState, rulesFor, searchFor, withoutSolved, type ModRule } from '@shared/modrules'
+import { foldFiles, ruleAsText, ruleFromText, ruleState, rulesFor, searchFor, valueFor, withoutSolved, type ModRule } from '@shared/modrules'
 vi.mock('electron', () => ({ app: { getPath: () => tmpdir() } }))
 vi.mock('./store', () => ({ readJson: async (_: string, f: unknown) => f, writeJson: async () => {} }))
 import { emptyTable, openAny, withoutRows } from './anytable'
@@ -44,11 +44,48 @@ describe('tables by row', () => {
     const b = table([['a', 'u', '*'], ['b', 'u', '*'], ['a', 'u', '*']])
     expect(openAny(T, b)?.rows.map((r) => r.key)).toHaveLength(3)
     const key = openAny(T, b)!.rows[0].key
-    expect(withoutRows(T, b, [key, 'nobody'])).toEqual({ data: table([['b', 'u', '*']]), missing: ['nobody'] })
+    expect(withoutRows(T, b, [key, 'nobody'])).toEqual({ data: table([['b', 'u', '*']]), missing: ['nobody'], twice: [] })
     expect(withoutRows(T, b, [])!.data).toEqual(b)
     expect(withoutRows('no_such_table_tables', b, [key])).toBeNull()
     expect(emptyTable(table([['a', 'u']], 0), table([['a', 'u', '*']]))).toEqual(table([])) // the version the game wants
     expect(emptyTable(b)).toEqual(table([]))
+  })
+})
+
+describe('other values in a row', () => {
+  // caravan_contracts_tables v0: s o o f f b i, key: the first
+  const C = 'caravan_contracts_tables'
+  const row = (key: string, sold: string | null, rate: number, off: boolean, max: number) => { const f = Buffer.alloc(8); f.writeFloatLE(rate); f.writeFloatLE(2, 4); const m = Buffer.alloc(4); m.writeInt32LE(max); return Buffer.concat([str(key), sold === null ? Buffer.from([0]) : Buffer.concat([Buffer.from([1]), str(sold)]), Buffer.from([0]), f, Buffer.from([off ? 1 : 0]), m]) }
+  const file = (...rows: Buffer[]) => Buffer.concat([Buffer.from([1]), num(rows.length), ...rows])
+  const b = file(row('a', 'jade', 1.15, false, 5), row('b', null, 1, true, 6))
+  it('writes only what was changed', () => {
+    expect(openAny(C, b)?.rows[0].values).toEqual(['a', 'jade', '', '1.15', '2', 'no', '5'])
+    const r = withoutRows(C, b, [], new Map<string, Record<string, string>>([['a', { resource_sold: '', cargo_to_resource_sold_rate: '1,5', irrevocable: 'yes', max_cargo: '-7' }]]))!
+    expect(r).toEqual({ data: file(row('a', null, 1.5, true, -7), row('b', null, 1, true, 6)), missing: [], twice: [] })
+    // every value written as it is read gives the same file
+    expect(withoutRows(C, b, [], new Map(openAny(C, b)!.rows.map((q) => [q.key, Object.fromEntries(openAny(C, b)!.fields.map((f, i) => [f, q.values[i]]))])))!.data).toEqual(b)
+  })
+  it('says what is not there, does not fit, or gives a name twice', () => {
+    const r = withoutRows(C, b, ['b'], new Map<string, Record<string, string>>([['a', { max_cargo: 'many', nothing: '1' }], ['z', { max_cargo: '1' }], ['b', { max_cargo: '1' }]]))!
+    expect(r).toEqual({ data: file(row('a', 'jade', 1.15, false, 5)), missing: ['a · max_cargo', 'a · nothing', 'z'], twice: [] })
+    expect(withoutRows(C, b, [], new Map([['a', { key: 'b' }]]))!.twice).toEqual(['a'])
+    expect(withoutRows(C, b, [], new Map([['a', { key: 'c' }]]))!.twice).toEqual([])
+  })
+  it('takes only values a field can hold', () => {
+    expect([valueFor('i', ' 12 '), valueFor('i', '1.5'), valueFor('h', '40000'), valueFor('H', ''), valueFor('i', ''), valueFor('f', '1,5'), valueFor('f', 'x'), valueFor('b', 'yes'), valueFor('b', '1'), valueFor('s', 'a b '), valueFor('c', '00FF00aa')])
+      .toEqual(['12', null, null, '', null, '1.5', null, 'yes', null, 'a b ', '00ff00aa'])
+  })
+  it('in a list: the value of the mod, next to a row taken out; a text; and who wins anyway', async () => {
+    const m = pack('m.pack', { [`db/${C}/m`]: b, 'text/m.loc': loc({ k1: 'one', k2: 'two' }) })
+    const take: ModRule['take'] = [{ pack: 'm.pack', rows: [{ file: `db/${C}/m`, keys: ['b'] }], set: [{ file: `db/${C}/m`, key: 'a', values: { max_cargo: '9' } }, { file: 'text/m.loc', key: 'k2', values: { text: 'zwei' } }] }]
+    const r = await withRules([m], [rule(take), { ...rule([{ pack: 'm.pack', set: [{ file: `db/${C}/m`, key: 'a', values: { max_cargo: '10', irrevocable: 'yes' } }] }]), id: 'r2' }], game, data)
+    expect(await top(r, `db/${C}/m`)).toEqual(file(row('a', 'jade', 1.15, true, 9)))
+    expect(openLoc('x', (await top(r, 'text/m.loc'))!)!.texts.map((t) => t.text)).toEqual(['one', 'zwei'])
+    const first = pack('first.pack', { [`db/${C}/!first`]: file(row('a', null, 1, false, 1)) }), last = pack('last.pack', { [`db/${C}/z`]: file(row('a', null, 1, false, 1)) })
+    const c = await checkRule([last, m, first], take, data)
+    expect(c.over).toEqual([{ pack: 'm.pack', path: `db/${C}/m · a`, by: 'first.pack (!first)' }])
+    expect([c.gone, c.twice, c.instead]).toEqual([[], [], [{ from: '', files: 0, rows: 1 }, { from: '=', files: 0, rows: 2 }]])
+    expect((await checkRule([m], [{ pack: 'm.pack', set: [{ file: `db/${C}/m`, key: 'q', values: { max_cargo: '1' } }] }], data)).gone).toEqual([{ pack: 'm.pack', path: `db/${C}/m · q` }])
   })
 })
 

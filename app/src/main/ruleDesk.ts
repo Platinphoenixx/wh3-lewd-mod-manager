@@ -65,7 +65,7 @@ export async function ruleTable(scan: GameScan, pack: string, file: string): Pro
   if (file.endsWith('.loc')) {
     const f = openLoc(file, b)
     if (!f) return none('This file could not be read.')
-    return { fields: ['key', 'text'], keyed: true, rows: f.texts.slice(0, ROWS).map((x) => ({ key: x.key, values: [x.key, x.text] })) }
+    return { fields: ['key', 'text'], kinds: 'ss', keys: [0], keyed: true, rows: f.texts.slice(0, ROWS).map((x) => ({ key: x.key, values: [x.key, x.text] })) }
   }
   const table = file.split('/')[1]
   const t = openAny(table, b)
@@ -82,7 +82,7 @@ export async function ruleTable(scan: GameScan, pack: string, file: string): Pro
   // The game's row in the order of this file's fields: a table may have changed its format since.
   const place = t.fields.map((f) => game?.fields.indexOf(f) ?? -1)
   return {
-    fields: t.fields, keyed: t.keys.length > 0,
+    fields: t.fields, kinds: t.kinds, keys: t.keys, keyed: t.keys.length > 0,
     rows: t.rows.slice(0, ROWS).map((r) => {
       const o = theirs.get(r.key)
       const n = name(t.keys.map((k) => r.values[k]))

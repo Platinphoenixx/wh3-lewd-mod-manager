@@ -5,7 +5,7 @@ import { targetFor, targetKey } from '@shared/match'
 import { isOwnKey, ownKeyOf } from '@shared/own'
 import { nameOf as nameOfKey } from '@shared/profile'
 import {
-  canBeEmpty, countTakes, foldFiles, ruleAsText, ruleFromText, ruleKind, ruleProblem, RULES_FOR_ALL, searchFor,
+  canBeEmpty, countTakes, foldFiles, ruleAsText, ruleFromText, ruleKind, ruleProblem, RULES_FOR_ALL, searchFor, valueFor,
   type MyRule, type RuleCheck, type RuleFile, type RuleFiles, type RuleKind, type RuleMod, type RulePreview, type RuleTable, type RuleTake, type RuleTest
 } from '@shared/modrules'
 import { lineChanges } from '@shared/recipes'
@@ -36,18 +36,22 @@ export const RULE_TEXTS = [
 export const saidRule = (m: string): string => { const i = RULE_TEXTS.indexOf(m); return i < 0 ? m : t(RULE_TEXTS[i]) }
 
 /** The marks of one pack while the rule is made. Folders are kept as their files as soon as the pack is read. */
-interface Marks { files: Set<string>; rows: Map<string, Set<string>>; use: Record<string, string>; needs: Set<string> }
-const noMarks = (): Marks => ({ files: new Set(), rows: new Map(), use: {}, needs: new Set() })
-const isBlank = (m: Marks | undefined) => !m || !(m.files.size || m.needs.size || [...m.rows.values()].some((s) => s.size))
+type Values = Map<string, Record<string, string>>
+interface Marks { files: Set<string>; rows: Map<string, Set<string>>; /** Other values: file → row → field. */ set: Map<string, Values>; use: Record<string, string>; needs: Set<string> }
+const noMarks = (): Marks => ({ files: new Set(), rows: new Map(), set: new Map(), use: {}, needs: new Set() })
+const countValues = (v?: Values) => [...(v?.values() ?? [])].reduce((n, x) => n + Object.keys(x).length, 0)
+const isBlank = (m: Marks | undefined) => !m || !(m.files.size || m.needs.size || m.set.size || [...m.rows.values()].some((s) => s.size))
 const fromTake = (take: RuleTake[]): Record<string, Marks> => Object.fromEntries(take.map((x) => [x.pack, {
-  files: new Set(x.files), rows: new Map((x.rows ?? []).map((r) => [r.file, new Set(r.keys)])), use: { ...x.use }, needs: new Set(x.needs)
+  files: new Set(x.files), rows: new Map((x.rows ?? []).map((r) => [r.file, new Set(r.keys)])),
+  set: (x.set ?? []).reduce((m, s) => m.set(s.file, (m.get(s.file) ?? new Map()).set(s.key, { ...s.values })), new Map<string, Values>()), use: { ...x.use }, needs: new Set(x.needs)
 }]))
 function toTake(marks: Record<string, Marks>, all: Record<string, RuleFiles>): RuleTake[] {
   return Object.entries(marks).filter(([, m]) => !isBlank(m)).sort(([a], [b]) => a.localeCompare(b)).map(([pack, m]) => {
     const files = all[pack] ? foldFiles(m.files, all[pack].files.map((f) => f.path)) : [...m.files].sort()
     const rows = [...m.rows].filter(([f, k]) => k.size && !m.files.has(f)).map(([file, k]) => ({ file, keys: [...k].sort() }))
+    const set = [...m.set].filter(([f]) => !m.files.has(f)).sort(([a], [b]) => a.localeCompare(b)).flatMap(([file, v]) => [...v].sort(([a], [b]) => a.localeCompare(b)).map(([key, values]) => ({ file, key, values })))
     const use = Object.fromEntries(Object.entries(m.use).filter(([p]) => m.files.has(p)))
-    return { pack, ...(files.length ? { files } : {}), ...(rows.length ? { rows } : {}), ...(Object.keys(use).length ? { use } : {}), ...(m.needs.size ? { needs: [...m.needs].sort() } : {}) }
+    return { pack, ...(files.length ? { files } : {}), ...(rows.length ? { rows } : {}), ...(set.length ? { set } : {}), ...(Object.keys(use).length ? { use } : {}), ...(m.needs.size ? { needs: [...m.needs].sort() } : {}) }
   })
 }
 
@@ -64,16 +68,23 @@ function kindsOf(paths: string[]): string {
   }
   return KINDS.flatMap(([k]) => (n.has(k) ? [word[k](n.get(k)!)] : [])).join(', ')
 }
-/** "6 files, 1 row" – what a rule takes out. */
-export function takesLine(take: RuleTake[]): string {
+/** "6 files, 1 row, 2 changed values" – what a rule takes out and changes; `out`: only what it takes out. */
+export function takesLine(take: RuleTake[], out = false): string {
   const n = countTakes(take)
   return [
     n.folders > 0 && tn(n.folders, '{n} folder', '{n} folders'), n.files > 0 && tn(n.files, '{n} file', '{n} files'), n.rows > 0 && tn(n.rows, '{n} row', '{n} rows'),
-    n.needs > 0 && tn(n.needs, '{n} required pack', '{n} required packs')
+    n.needs > 0 && tn(n.needs, '{n} required pack', '{n} required packs'),
+    !out && n.values > 0 && tn(n.values, '{n} changed value', '{n} changed values')
   ].filter(Boolean).join(', ')
 }
-/** Whose version counts: "" the game's, "-" nobody's. */
-const whose = (from: string, path?: string) => (from === '' ? t('the game’s own') : from === '-' ? (!path || canBeEmpty(path) ? t('nothing') : t('nothing, only this mod has it')) : from)
+/** "6 files left out: …", at the mod in the load order. */
+export function ruleSays(take: RuleTake[], why: string): string {
+  const what = takesLine(take, true), n = countTakes(take).values
+  const values = tn(n, '{n} value', '{n} values')
+  return !n ? t('{what} left out: {why}', { what, why }) : what ? t('{what} left out, {values} changed: {why}', { what, values, why }) : t('{values} changed: {why}', { values, why })
+}
+/** Whose version counts: "" the game's, "-" nobody's, "=" a value of the rule. */
+const whose = (from: string, path?: string) => (from === '=' ? t('what the rule sets') : from === '' ? t('the game’s own') : from === '-' ? (!path || canBeEmpty(path) ? t('nothing') : t('nothing, only this mod has it')) : from)
 
 // ---- long lists: only the rows on screen are drawn ------------------------------------------------------------------------
 
@@ -204,7 +215,7 @@ export function RuleMaker({ id, onDone }: { id?: string; onDone(): void }) {
   /** A change of what the rule does: its last test counts no longer. */
   const change = useCallback((f: (r: MyRule) => MyRule, same = false) => setRule((r) => { if (!r) return r; const n = f(r); return same ? n : { ...n, tested: undefined } }), [])
   const edit = useCallback((file: string, f: (m: Marks) => void) => {
-    setMarks((x) => { const o = x[file] ?? noMarks(); const m: Marks = { files: new Set(o.files), rows: new Map(o.rows), use: { ...o.use }, needs: new Set(o.needs) }; f(m); return { ...x, [file]: m } })
+    setMarks((x) => { const o = x[file] ?? noMarks(); const m: Marks = { files: new Set(o.files), rows: new Map(o.rows), set: new Map(o.set), use: { ...o.use }, needs: new Set(o.needs) }; f(m); return { ...x, [file]: m } })
     change((r) => r)
   }, [change])
 
@@ -253,7 +264,7 @@ export function RuleMaker({ id, onDone }: { id?: string; onDone(): void }) {
       {!rule.when.mods.length ? (
         <div className="rule-start">
           <h3 className="fd">{t('Two mods that get in each other’s way?')}</h3>
-          <p>{t('A rule leaves single files or table rows of a mod out, whenever the mods you choose are loaded together. The game then takes what it would without them: another mod’s version, or its own.')}</p>
+          <p>{t('A rule leaves single files or table rows of a mod out, or changes single values, whenever the mods you choose are loaded together. For what is left out the game takes another mod’s version, or its own.')}</p>
           <p className="muted">{t('No file of a mod is changed, and nothing of it is in the rule.')}</p>
           <div className="row"><button className="primary" onClick={() => setPicking('mods')}>{t('Choose the mods…')}</button><button onClick={() => setPicking('text')}>{t('Paste a rule…')}</button></div>
         </div>
@@ -323,7 +334,7 @@ function Marking({ pack, packs, q, setQ, hits, files, shared, foreign, list, mar
   const [paste, setPaste] = useState(false)
   const anchor = useRef<string | null>(null)
   const all = useMemo(() => files?.files ?? [], [files])
-  const isMarked = (f: RuleFile) => m.files.has(f.path) || !!m.rows.get(f.path)?.size
+  const isMarked = (f: RuleFile) => m.files.has(f.path) || !!m.rows.get(f.path)?.size || m.set.has(f.path)
   const fits = useCallback((f: RuleFile, v: View): boolean => v === 'all' || (v === 'shared' ? foreign(pack.file, f) : v === 'game' ? !!f.game : v !== 'marked' && v !== 'needs' && ruleKind(f.path) === v), [foreign, pack.file])
   const counts = useMemo(() => { const c = new Map<View, number>(); for (const v of ['shared', 'game', ...KINDS.map((k) => k[0])] as View[]) c.set(v, all.filter((f) => fits(f, v)).length); return c }, [all, fits])
   // It opens where conflicts are; a pack without any shows what replaces the game, else everything.
@@ -343,7 +354,7 @@ function Marking({ pack, packs, q, setQ, hits, files, shared, foreign, list, mar
     return out
   }, [found])
   const selected = all.find((f) => f.path === at)
-  const set = (paths: string[], on: boolean) => edit(pack.file, (x) => { for (const p of paths) { if (on) { x.files.add(p); x.rows.delete(p) } else { x.files.delete(p); x.rows.delete(p); delete x.use[p] } } })
+  const set = (paths: string[], on: boolean) => edit(pack.file, (x) => { for (const p of paths) { x.set.delete(p); if (on) { x.files.add(p); x.rows.delete(p) } else { x.files.delete(p); x.rows.delete(p); delete x.use[p] } } })
   const click = (f: RuleFile, shift: boolean) => {
     const on = !m.files.has(f.path)
     const a = shift && anchor.current ? lines.findIndex((l) => !isDir(l) && l.file.path === anchor.current) : -1
@@ -361,7 +372,7 @@ function Marking({ pack, packs, q, setQ, hits, files, shared, foreign, list, mar
     } else if (e.key === ' ' && selected) { e.preventDefault(); click(selected, e.shiftKey) } else if (e.key === 'Enter' && selected && hasRows(selected.path)) { e.preventDefault(); setRows(selected.path) }
   }
   const allOn = found.length > 0 && found.every((f) => m.files.has(f.path))
-  const total = m.files.size + [...m.rows].filter(([f, k]) => k.size && !m.files.has(f)).length
+  const total = m.files.size + new Set([...[...m.rows].filter(([, k]) => k.size).map(([f]) => f), ...m.set.keys()].filter((f) => !m.files.has(f))).size
   const filter = (v: View, name: string, n: number | undefined) => <button key={v} className={view === v && !rows ? 'on' : ''} disabled={!n && v !== 'all'} onClick={() => { setRows(null); setView(v) }}><b>{name}</b><em>{n?.toLocaleString('en') ?? ''}</em></button>
   /** What counts without it, as long as nothing else is marked: another mod's version below this one, the game's, or nothing. */
   const without = (f: RuleFile): { from: string; idle?: boolean; choices: string[] } => {
@@ -380,7 +391,7 @@ function Marking({ pack, packs, q, setQ, hits, files, shared, foreign, list, mar
         <h4>{t('Take out of')}</h4>
         {packs.map((p) => {
           const x = marks[p.file]
-          const n = x ? x.files.size + [...x.rows.values()].reduce((k, s) => k + s.size, 0) + x.needs.size : 0
+          const n = x ? x.files.size + [...x.rows.values()].reduce((k, s) => k + s.size, 0) + x.needs.size + [...x.set.values()].reduce((k, v) => k + v.size, 0) : 0
           return <button key={p.path} className={p === pack ? 'on' : ''} onClick={() => onPack(p)}><b title={p.file}>{p.file}</b><em>{n ? t('{n} marked', { n }) : ''}</em><small>{[hits(p) !== undefined && tn(hits(p)!, '{n} file found', '{n} files found'), size(p.size), !!shared(p) && tn(shared(p)!, '{n} file shared', '{n} files shared'), !inUse(p) && t('not loaded with this list')].filter(Boolean).join(' · ')}</small></button>
         })}
         <button className="more" onClick={onMore}>+ {t('Another pack…')}</button>
@@ -417,7 +428,7 @@ function Marking({ pack, packs, q, setQ, hits, files, shared, foreign, list, mar
                   const n = l.files.filter((f) => m.files.has(f.path)).length
                   return <div className="line dir"><Box on={n === l.files.length} some={n > 0} label={l.dir} onClick={() => set(l.files.map((f) => f.path), n !== l.files.length)} /><span className="nm" title={l.dir}><bdi>{l.dir || '/'}</bdi></span><span className="r">{l.files.length}</span><span /></div>
                 }
-                const f = l.file, w = without(f), on = m.files.has(f.path), some = m.rows.get(f.path)?.size
+                const f = l.file, w = without(f), on = m.files.has(f.path), some = (m.rows.get(f.path)?.size ?? 0) + (m.set.get(f.path)?.size ?? 0)
                 return (
                   <div className={`line${f.path === at ? ' sel' : ''}`} onClick={() => setAt(f.path)} onDoubleClick={() => hasRows(f.path) && setRows(f.path)}>
                     <Box on={on} some={!!some} label={f.path} onClick={(e) => click(f, e.shiftKey)} />
@@ -435,7 +446,7 @@ function Marking({ pack, packs, q, setQ, hits, files, shared, foreign, list, mar
       <aside className="r">
         {selected && files && !rows && <Look pack={pack} file={selected} list={list} use={m.use[selected.path]} onRows={hasRows(selected.path) ? () => setRows(selected.path) : undefined} />}
         <h4>{t('In this rule')}</h4>
-        <InRule marks={marks} onDrop={(file, what) => edit(file, (x) => { if (what === 'files') { x.files.clear(); x.use = {} } else if (what === 'needs') x.needs.clear(); else x.rows.delete(what) })} />
+        <InRule marks={marks} onDrop={(file, what) => edit(file, (x) => { if (what === 'files') { x.files.clear(); x.use = {} } else if (what === 'needs') x.needs.clear(); else if (what.startsWith('=')) x.set.delete(what.slice(1)); else x.rows.delete(what) })} />
         <button className="primary wide" disabled={!next} onClick={next}>{t('Check & share')}</button>
         <p className="muted">{t('No file on your PC is changed. The app loads the other version on top.')}</p>
       </aside>
@@ -451,6 +462,7 @@ function InRule({ marks, onDrop }: { marks: Record<string, Marks>; onDrop?(file:
   const lines = Object.entries(marks).flatMap(([pack, m]) => [
     ...(m.files.size ? [{ pack, what: 'files', title: [...m.files].some((f) => f.endsWith('/')) ? takesLine([{ pack, files: [...m.files] }]) : kindsOf([...m.files]) }] : []),
     ...[...m.rows].filter(([f, k]) => k.size && !m.files.has(f)).map(([f, k]) => ({ pack, what: f, title: f.endsWith('.loc') ? `${tn(k.size, '{n} text', '{n} texts')} · ${nameOf(f)}` : `${tn(k.size, '{n} row', '{n} rows')} · ${f.split('/')[1].replace(/_tables$/, '')}` })),
+    ...[...m.set].filter(([f]) => !m.files.has(f)).map(([f, v]) => ({ pack, what: `=${f}`, title: `${tn(countValues(v), '{n} changed value', '{n} changed values')} · ${f.endsWith('.loc') ? nameOf(f) : f.split('/')[1].replace(/_tables$/, '')}` })),
     ...(m.needs.size ? [{ pack, what: 'needs', title: tn(m.needs.size, '{n} required pack', '{n} required packs') }] : [])
   ])
   if (!lines.length) return <p className="muted">{t('Nothing marked yet.')}</p>
@@ -538,12 +550,23 @@ function Rows({ pack, file, marks, edit, onBack }: { pack: InstalledPack; file: 
   useEffect(() => { void window.api.ruleTable(pack.path, file).then((r) => setTb('fields' in r ? r : { fields: [], keyed: false, rows: [], error: r.error })) }, [pack.path, file])
   const whole = marks.files.has(file)
   const on = marks.rows.get(file) ?? new Set<string>()
+  const mine = marks.set.get(file)
   const changesOf = useCallback((r: RuleTable['rows'][number]) => (r.game && tb ? tb.fields.flatMap((f, i) => (r.values[i] !== r.game![i] ? [{ f, a: r.game![i], b: r.values[i] }] : [])) : null), [tb])
   const loc = file.endsWith('.loc')
   const search = useMemo(() => searchFor(q), [q])
-  const found = useMemo(() => (tb?.rows ?? []).map((r, i) => ({ r, i })).filter(({ r }) => (only === 'all' || (only === 'marked' ? on.has(r.key) : only === 'new' ? !r.game : !!r.game && !!changesOf(r)?.length)) && (!search || search(`${r.name ?? ''} ${r.values.join(' ')}`))), [tb, only, search, changesOf, only === 'marked' ? on : null]) // eslint-disable-line react-hooks/exhaustive-deps
+  const found = useMemo(() => (tb?.rows ?? []).map((r, i) => ({ r, i })).filter(({ r }) => (only === 'all' || (only === 'marked' ? on.has(r.key) || !!mine?.has(r.key) : only === 'new' ? !r.game : !!r.game && !!changesOf(r)?.length)) && (!search || search(`${r.name ?? ''} ${r.values.join(' ')}`))), [tb, only, search, changesOf, only === 'marked' ? on : null, only === 'marked' ? mine : null]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!tb) return <div className="m"><p className="muted">{t('Reading the table…')}</p></div>
-  const set = (keys: string[], add: boolean) => edit((m) => { const s = new Set(m.rows.get(file)); if (m.files.delete(file)) tb.rows.forEach((r) => s.add(r.key)); for (const k of keys) { if (add) s.add(k); else s.delete(k) } if (s.size) m.rows.set(file, s); else m.rows.delete(file) })
+  /** Another value for one field; the mod's own takes the change back. */
+  const put = (r: RuleTable['rows'][number], i: number, value: string) => edit((m) => {
+    const all: Values = new Map(m.set.get(file)), v = { ...all.get(r.key) }
+    if (value === r.values[i]) delete v[tb.fields[i]]; else v[tb.fields[i]] = value
+    if (Object.keys(v).length) all.set(r.key, v); else all.delete(r.key)
+    if (all.size) m.set.set(file, all); else m.set.delete(file)
+  })
+  const set = (keys: string[], add: boolean) => edit((m) => {
+    const left: Values = new Map(m.set.get(file)); keys.forEach((k) => left.delete(k)); if (left.size) m.set.set(file, left); else m.set.delete(file)
+    const s = new Set(m.rows.get(file)); if (m.files.delete(file)) tb.rows.forEach((r) => s.add(r.key)); for (const k of keys) { if (add) s.add(k); else s.delete(k) } if (s.size) m.rows.set(file, s); else m.rows.delete(file)
+  })
   const click = (i: number, shift: boolean) => {
     const k = tb.rows[i].key
     const a = shift && anchor.current !== null ? found.findIndex((x) => x.i === anchor.current) : -1, b = found.findIndex((x) => x.i === i)
@@ -562,27 +585,49 @@ function Rows({ pack, file, marks, edit, onBack }: { pack: InstalledPack; file: 
   return (
     <div className="m">
       <div className="where"><a onClick={onBack}>← {t('Files')}</a><b>{loc ? nameOf(file) : file.split('/')[1].replace(/_tables$/, '')}</b><small>{loc ? file : nameOf(file)}</small>
-        <button className="end" onClick={() => { edit((m) => { if (!m.files.delete(file)) { m.files.add(file); m.rows.delete(file) } }) }}>{whole ? t('Do not take it out as a whole') : loc ? t('Take out the whole file') : t('Take out the whole table')}</button></div>
+        <button className="end" onClick={() => { edit((m) => { if (!m.files.delete(file)) { m.files.add(file); m.rows.delete(file); m.set.delete(file) } }) }}>{whole ? t('Do not take it out as a whole') : loc ? t('Take out the whole file') : t('Take out the whole table')}</button></div>
       {tb.error || !tb.keyed ? <p className="warn-text">{saidRule(tb.error ?? 'The app cannot read this table by its rows. It can be taken out as a whole.')}</p> : <>
         <div className="find"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={loc ? t('Key or text; commas for one or the other') : t('Name, key or value; commas for one or the other')} autoFocus />
           <button disabled={!found.length} onClick={() => set(found.map((x) => x.r.key), !allOn)}>{allOn ? tn(found.length, 'Unmark the {n} shown', 'Unmark all {n} shown') : tn(found.length, 'Mark the {n} shown', 'Mark all {n} shown')}</button></div>
-        <div className="flt">{tab('all', t('All rows'), tb.rows.length)}{!loc && tab('changed', t('Changes the game’s'), n.changed)}{!loc && tab('new', t('New rows'), n.fresh)}{on.size > 0 && tab('marked', t('Marked'), on.size)}</div>
+        <div className="flt">{tab('all', t('All rows'), tb.rows.length)}{!loc && tab('changed', t('Changes the game’s'), n.changed)}{!loc && tab('new', t('New rows'), n.fresh)}{on.size + (mine?.size ?? 0) > 0 && tab('marked', t('Marked'), on.size + (mine?.size ?? 0))}</div>
         <div className="line rows head"><span /><span>{loc ? t('Key') : t('Row')}</span>{!loc && <span>{t('In the game')}</span>}<span>{loc ? t('Text') : t('What the mod changes')}</span></div>
         {!found.length && <p className="muted none">{t('Nothing found.')}</p>}
         <Long items={found} onKey={onKey} at={found.findIndex((x) => x.i === at)} render={({ r, i }) => {
-          const ch = changesOf(r)
+          const ch = changesOf(r), own = Object.entries(mine?.get(r.key) ?? {}).map(([f, b]) => ({ f, a: r.values[tb.fields.indexOf(f)], b }))
           return (
             <div className={`line rows${loc ? ' loc' : ''}${i === at ? ' sel' : ''}`} onClick={() => setAt(i)}>
-              <Box on={whole || on.has(r.key)} label={r.key} onClick={(e) => click(i, e.shiftKey)} /><span className="nm" title={r.key}>{r.key.replace(/\|/g, ' · ')}</span>
+              <Box on={whole || on.has(r.key)} some={own.length > 0} label={r.key} onClick={(e) => click(i, e.shiftKey)} /><span className="nm" title={r.key}>{r.key.replace(/\|/g, ' · ')}</span>
               {!loc && <span title={r.name}>{r.name ?? ''}</span>}
-              <span>{loc ? r.values[1] : !ch ? <em>{t('new row')}</em> : !ch.length ? <em>{t('the same as the game’s')}</em> : ch.slice(0, 3).map((c, k) => <span key={k} className="ch"><small>{c.f}</small> <del>{c.a || '–'}</del> → {c.b || '–'}</span>)}</span>
+              <span>{own.length ? own.slice(0, 3).map((c) => <span key={c.f} className="ch own">{!loc && <small>{c.f}</small>} <del>{c.a || '–'}</del> → {c.b || '–'}</span>) : loc ? r.values[1] : !ch ? <em>{t('new row')}</em> : !ch.length ? <em>{t('the same as the game’s')}</em> : ch.slice(0, 3).map((c, k) => <span key={k} className="ch"><small>{c.f}</small> <del>{c.a || '–'}</del> → {c.b || '–'}</span>)}</span>
             </div>
           )
         }} />
-        {sel && !loc && <div className="fields">{tb.fields.map((f, i) => { const d = sel.game && sel.game[i] !== sel.values[i]; return <span key={f + i} className={d ? 'd' : ''}><small>{f}</small> {d && <del>{sel.game![i] || '–'}</del>} {sel.values[i] || '–'}</span> })}</div>}
-        <div className="foot"><span>{whole ? t('The whole table is taken out.') : t('{n} of {all} rows marked', { n: on.size.toLocaleString('en'), all: tb.rows.length.toLocaleString('en') })}</span><span className="tip">{t('Marked rows are taken out, the others stay as the mod has them.')}</span></div>
+        {sel && <div className="fields">{tb.fields.map((f, i) => (loc && !i ? null : <Field key={`${sel.key}|${i}`} name={f} kind={tb.kinds?.[i]} value={sel.values[i]} game={sel.game?.[i]} now={mine?.get(sel.key)?.[f]} isKey={!!tb.keys?.includes(i)} locked={whole || on.has(sel.key)} onPut={(v) => put(sel, i, v)} />))}</div>}
+        <div className="foot"><span>{whole ? t('The whole table is taken out.') : t('{n} of {all} rows marked', { n: on.size.toLocaleString('en'), all: tb.rows.length.toLocaleString('en') })}</span><span className="tip">{sel ? (whole || on.has(sel.key) ? t('This row is taken out. Unmark it to change its values instead.') : t('Click a value to change it.')) : t('Marked rows are taken out. Click a row to change single values in it.')}</span></div>
       </>}
     </div>
+  )
+}
+
+/** One value of a row: a click makes it a field. */
+function Field({ name, kind, value, game, now, isKey, locked, onPut }: { name: string; kind?: string; value: string; game?: string; now?: string; isKey: boolean; locked: boolean; onPut(v: string): void }) {
+  const [typed, setTyped] = useState<string | null>(null)
+  const [wrong, setWrong] = useState(false)
+  const own = now !== undefined
+  const keep = (v: string, leave: boolean) => { const ok = valueFor(kind!, v); if (ok !== null) { onPut(ok); setTyped(null) } else if (leave) setTyped(null); else setWrong(true) }
+  if (typed !== null) {
+    return (
+      <span className="edit"><small>{name}</small> <input autoFocus size={Math.max(8, Math.min(60, typed.length + 2))} className={wrong ? 'wrong' : ''} value={typed} spellCheck={false} onFocus={(e) => e.target.select()} onChange={(e) => { setTyped(e.target.value); setWrong(false) }} onBlur={() => keep(typed, true)}
+        onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') keep(typed, false); else if (e.key === 'Escape') { e.preventDefault(); setTyped(null) } }} />
+        {game !== undefined && game !== typed && <a onMouseDown={(e) => { e.preventDefault(); keep(game, true) }}>{t('the game’s: {value}', { value: game || '–' })}</a>}
+        {wrong ? <em className="warn-text">{/[hilHpP]/.test(kind!) ? t('A whole number belongs here.') : /[fd]/.test(kind!) ? t('A number belongs here.') : t('This value does not fit here.')}</em> : isKey && <em>{t('This is what the row is found by: with another one, the row of the old name counts as the game or another mod has it.')}</em>}</span>
+    )
+  }
+  const open = () => { if (kind === 'b') onPut((now ?? value) === 'yes' ? 'no' : 'yes'); else { setWrong(false); setTyped(now ?? value) } }
+  const differs = game !== undefined && game !== value
+  return (
+    <span className={own ? 'own' : differs ? 'd' : ''}><small>{name}</small> {own ? <del>{value || '–'}</del> : differs && <del>{game || '–'}</del>} {locked || !name || !kind ? value || '–' : <button className="val" title={t('Change it')} onClick={open}>{(now ?? value) || '–'}</button>}
+      {own && !locked && <a title={t('As the mod has it')} onClick={() => onPut(value)}>↺</a>}</span>
   )
 }
 
@@ -592,16 +637,18 @@ function Rows({ pack, file, marks, edit, onBack }: { pack: InstalledPack; file: 
 export function RuleWords({ rule, take }: { rule: Pick<MyRule, 'when'>; take: RuleTake[] }) {
   const names = (l: RuleMod[], word: string) => l.map((m, i) => <span key={m.key}>{i > 0 && (i === l.length - 1 ? ` ${word} ` : ', ')}<b>{m.name}</b></span>)
   const { mods, any, not } = rule.when
+  const out = take.filter((x) => takesLine([x], true)), changed = take.filter((x) => x.set?.length)
+  const of = (l: RuleTake[], what: (x: RuleTake) => string) => l.map((x, i) => <span key={x.pack}>{i > 0 && (i === l.length - 1 ? ` ${t('and')} ` : ', ')}<b>{what(x)}</b> {t('of')} {x.pack}</span>)
   return (
     <p className="rule-say">
-      {t('When')} {names(mods, any ? t('or') : t('and'))} {mods.length > 1 && !any ? t('are loaded together') : t('is loaded')}{not?.length ? <> {t('without')} {names(not, t('or'))}</> : null}, {t('these are left out:')}{' '}
-      {take.map((x, i) => <span key={x.pack}>{i > 0 && (i === take.length - 1 ? ` ${t('and')} ` : ', ')}<b>{takesLine([x])}</b> {t('of')} {x.pack}</span>)}.
+      {t('When')} {names(mods, any ? t('or') : t('and'))} {mods.length > 1 && !any ? t('are loaded together') : t('is loaded')}{not?.length ? <> {t('without')} {names(not, t('or'))}</> : null}, {out.length > 0 && <>{t('these are left out:')} {of(out, (x) => takesLine([x], true))}</>}{out.length > 0 && changed.length > 0 && '; '}{changed.length > 0 && <>{t('these are changed:')} {of(changed, (x) => tn(countTakes([x]).values, '{n} value', '{n} values'))}</>}.
     </p>
   )
 }
 const allTakes = (take: RuleTake[]) => take.flatMap((x) => [
   ...(x.files ?? []).map((f) => ({ pack: x.pack, name: f, note: x.use?.[f] !== undefined ? t('instead: {from}', { from: whose(x.use[f]) }) : f.endsWith('/') ? t('everything in it, also what an update adds') : '' })),
-  ...(x.rows ?? []).flatMap((r) => r.keys.map((k) => ({ pack: x.pack, name: `${r.file} · ${k.replace(/\|/g, ' · ')}`, note: '' }))), ...(x.needs ?? []).map((n) => ({ pack: x.pack, name: n, note: t('required pack') }))
+  ...(x.rows ?? []).flatMap((r) => r.keys.map((k) => ({ pack: x.pack, name: `${r.file} · ${k.replace(/\|/g, ' · ')}`, note: '' }))),
+  ...(x.set ?? []).flatMap((s) => Object.entries(s.values).map(([f, v]) => ({ pack: x.pack, name: `${s.file} · ${s.key.replace(/\|/g, ' · ')}${s.file.endsWith('.loc') ? '' : ` · ${f}`}`, note: `→ ${v || '–'}` }))), ...(x.needs ?? []).map((n) => ({ pack: x.pack, name: n, note: t('required pack') }))
 ])
 export function TakeList({ take }: { take: RuleTake[] }) {
   const all = allTakes(take)
@@ -645,11 +692,13 @@ function CheckStep({ rule, take, paths, missing, change, onBack, onShared, onUnm
         {error && <p className="warn-text">{saidRule(error)}</p>}
         {check && <>
           <h3 className="fd">{t('What counts instead')}</h3>
-          <div className="instead">{check.instead.map((i) => <div key={i.from}><span>{[i.files > 0 && tn(i.files, '{n} file', '{n} files'), i.rows > 0 && tn(i.rows, '{n} row', '{n} rows')].filter(Boolean).join(', ')}</span><b className="ok-text">{whose(i.from)}</b></div>)}{!check.instead.length && <p className="warn-text">{t('Nothing changes with this rule.')}</p>}</div>
+          <div className="instead">{check.instead.map((i) => <div key={i.from}><span>{[i.files > 0 && tn(i.files, '{n} file', '{n} files'), i.rows > 0 && (i.from === '=' ? tn(i.rows, '{n} value', '{n} values') : tn(i.rows, '{n} row', '{n} rows'))].filter(Boolean).join(', ')}</span><b className="ok-text">{whose(i.from)}</b></div>)}{!check.instead.length && <p className="warn-text">{t('Nothing changes with this rule.')}</p>}</div>
           <h3 className="fd">{t('Checks')}</h3>
           <ul className="ck">
             {check.gone.length ? line(false, tn(check.gone.length, '{n} marked entry is no longer in the pack', '{n} marked entries are no longer in the pack'), check.gone.slice(0, 4).map((g) => g.path).join(', ')) : line(true, t('Everything marked is there'))}
             {check.idle.length > 0 && line(false, tn(check.idle.length, '{n} marked file does not count anyway', '{n} marked files do not count anyway'), t('{pack} loads above and has them too', { pack: [...new Set(check.idle.map((i) => i.by))].join(', ') }))}
+            {check.twice.length > 0 && line(false, tn(check.twice.length, '{n} changed row now has the name of another row of its table', '{n} changed rows now have the name of another row of their table'), check.twice.slice(0, 4).map((g) => g.path).join(', '))}
+            {check.over.length > 0 && line(false, tn(new Set(check.over.map((o) => o.path)).size, '{n} changed row does not count', '{n} changed rows do not count'), t('{pack} has the same row, and the game takes that one', { pack: [...new Set(check.over.map((i) => i.by))].join(', ') }))}
             {check.same.length > 0 && line(false, <>{tn(check.same.length, '{n} marked file is the same without the rule', '{n} marked files are the same without the rule')} <a onClick={() => onUnmark(check.same)}>{t('Unmark them')}</a></>, t('Taking them out changes nothing: {files}', { files: check.same.slice(0, 3).map((x) => nameOf(x.path)).join(', ') + (check.same.length > 3 ? ' …' : '') }))}
             {check.copies.map((c) => <li key={c.pack} className="w">{t('{pack} is loaded as a copy without them', { pack: c.pack })}<small>{t('Only this pack has {files}. Players need {size} more on their disk; the mod’s own file stays as it is.', { files: [...c.files, ...c.needs].slice(0, 3).map(nameOf).join(', ') + (c.files.length + c.needs.length > 3 ? ' …' : ''), size: size(c.size) })}</small></li>)}
             {check.size > 100 * 1024 * 1024 && line(false, t('The pack on top gets large: {size}', { size: size(check.size) }), t('It is written once per player, and again when a mod changes.'))}
@@ -671,7 +720,7 @@ function CheckStep({ rule, take, paths, missing, change, onBack, onShared, onUnm
         <p className="muted">{t('Whenever these mods are loaded together in one of them. Each playset can turn it off.')}</p>
         <p><a onClick={() => void navigator.clipboard.writeText(ruleAsText({ ...rule, take })).then(() => data.notify({ kind: 'done', text: t('Copied. Somebody else can paste it under New rule.') }))}>{t('Copy as text')}</a> <span className="muted">{t('for somebody who shall try it first')}</span></p>
         <h4>{t('Share it')}</h4>
-        <p className="muted">{t('Only names of files and rows are in it, nothing of the mods. It goes in right away, and players say whether it works.')}</p>
+        <p className="muted">{t('Only names of files and rows and the values you typed are in it, nothing of the mods. It goes in right away, and players say whether it works.')}</p>
         <label>{t('What does it solve?')}<textarea rows={3} maxLength={300} value={rule.what} onChange={(e) => { const what = e.target.value; change((r) => ({ ...r, what }), true) }} placeholder={t('e.g. Miao Ying keeps her own face next to the Warmaidens packs.')} /></label>
         {rule.when.mods.length > 1 && !rule.when.any && <label className="toggle"><input type="checkbox" checked={!!rule.solves} onChange={(e) => { const solves = e.target.checked || undefined; change((r) => ({ ...r, solves }), true) }} /> {t('With it these mods go together: the app no longer calls them a conflict')}</label>}
         {me ? <p className="muted">{t('Players see: {text}', { text: ruleLine(me.names[0]) })}</p> : <p className="muted">{t('Sharing is open to mod authors with a key for now (Settings → Mod author).')}</p>}

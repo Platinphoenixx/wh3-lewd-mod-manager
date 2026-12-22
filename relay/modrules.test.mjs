@@ -22,7 +22,7 @@ const post = async (path, body) => { const r = await worker.fetch(new Request('h
 const rule = {
   installId: 'i1', key: KEY, what: 'Miao Ying keeps her own face', game: '9.0.6',
   when: { mods: [{ key: 'mod:ll-23878', name: 'Lazy Miao' }, { key: 'mod:nx-22', name: 'Warmaidens', packs: [{ file: '@reskin1.pack', size: 5 }] }], not: [{ key: 'steamId:123456789', name: 'Other' }], secret: 1 },
-  take: [{ pack: '@reskin1.pack', files: ['variantmeshes/a/', 'variantmeshes/b.dds'], use: { 'variantmeshes/b.dds': '', 'not/marked.dds': 'x.pack' } }, { pack: 'x y.pack', rows: [{ file: 'db/variants_tables/cth', keys: ['a|b'] }], needs: ['old.pack'] }]
+  take: [{ pack: '@reskin1.pack', files: ['variantmeshes/a/', 'variantmeshes/b.dds'], use: { 'variantmeshes/b.dds': '', 'not/marked.dds': 'x.pack' } }, { pack: 'x y.pack', rows: [{ file: 'db/variants_tables/cth', keys: ['a|b'] }], set: [{ file: 'db/variants_tables/cth', key: 'c', values: { scale: '1.15', super_low_poly_filename: '' }, other: 1 }], needs: ['old.pack'] }]
 }
 
 let r = await post('/mod-rule', { ...rule, key: undefined })
@@ -39,7 +39,11 @@ assert.deepEqual([got.rule.by, got.rule.author, got.rule.issue, got.rule.install
 assert.deepEqual(got.rule.when, { mods: rule.when.mods, not: rule.when.not }) // nothing else of what was sent
 assert.deepEqual(got.rule.take[0], { pack: '@reskin1.pack', files: ['variantmeshes/a/', 'variantmeshes/b.dds'], use: { 'variantmeshes/b.dds': '' } })
 
-for (const bad of [{ when: { mods: [] } }, { when: {} }, { when: { mods: [{ key: 'x', name: 'x' }] } }, { take: [] }, { take: [{ pack: 'x.pack' }] }, { take: [{ pack: '../x.pack', files: ['a'] }] }, { take: [{ pack: 'x.pack', files: ['../a'] }] }, { take: [{ pack: 'x.pack', files: ['a\\b'] }] },
+assert.deepEqual(got.rule.take[1].set, [{ file: 'db/variants_tables/cth', key: 'c', values: { scale: '1.15', super_low_poly_filename: '' } }])
+assert.ok(sent[0].body.includes('- changed: db/variants_tables/cth · c · scale = 1.15'))
+
+for (const bad of [{ take: [{ pack: 'x.pack', set: [{ file: 'db/a/b', key: 'c', values: {} }] }] }, { take: [{ pack: 'x.pack', set: [{ file: '../b', key: 'c', values: { a: '1' } }] }] }, { take: [{ pack: 'x.pack', set: [{ file: 'db/a/b', key: 'c', values: { a: 1 } }] }] }, { take: [{ pack: 'x.pack', set: [{ file: 'db/a/b', key: 'c', values: { 'a b': '`' } }] }] },
+  { when: { mods: [] } }, { when: {} }, { when: { mods: [{ key: 'x', name: 'x' }] } }, { take: [] }, { take: [{ pack: 'x.pack' }] }, { take: [{ pack: '../x.pack', files: ['a'] }] }, { take: [{ pack: 'x.pack', files: ['../a'] }] }, { take: [{ pack: 'x.pack', files: ['a\\b'] }] },
   { take: [{ pack: 'x.pack', files: ['a'] }, { pack: 'X.pack', files: ['b'] }] }, { take: [{ pack: 'x.pack', files: ['a'], use: { a: 'c:/x' } }] }, { take: [{ pack: 'x.pack', files: Array.from({ length: 4001 }, (_, i) => `f/${i}`) }] }, { what: 'no' }, { game: 'x' }]) {
   const n = sent.length
   assert.equal((await post('/mod-rule', { ...rule, ...bad })).ok, false, JSON.stringify(bad).slice(0, 90))

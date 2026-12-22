@@ -16,7 +16,7 @@ import { GameSettingsBox } from './Hints'
 import { CommunityFixNote, RepairDialog } from './Repair'
 import { UnitsDialog, type UnitTrouble } from './UnitsDialog'
 import { fitInProfile, withMod } from '@shared/fit'
-import { RuleDialog, ruleLine, takesLine } from './ModRules'
+import { RuleDialog, ruleLine, ruleSays } from './ModRules'
 import { communityLine } from './Recipes'
 import { oldMods, type OldMod } from '@shared/repair'
 import { rulesFor, ruleState, type CommunityRule, type ModRule, type MyRule } from '@shared/modrules'
@@ -1363,7 +1363,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         const why = r.what.trim().replace(/\.$/, '') || tr('your rule')
                         return (
                           <div key={r.id} className={`rule-note${state === 'on' ? '' : ' muted'}`}>
-                            {state === 'on' ? tr('{what} left out: {why}', { what: takesLine(mine.take), why }) : state === 'off' ? tr('Turned off: {why}', { why }) : tr('There is a rule for this: {why}', { why })}
+                            {state === 'on' ? ruleSays(mine.take, why) : state === 'off' ? tr('Turned off: {why}', { why }) : tr('There is a rule for this: {why}', { why })}
                             {' · '}{r.by ? ruleLine(r.by) : tr('your rule')}
                             <button className="link" onClick={() => setRuleShown(r)}>{tr('What it does')}</button>
                             {!locked && <button className="link" onClick={() => chooseRule(r.id, state !== 'on')}>{state === 'on' ? tr('Turn off') : state === 'off' ? tr('Turn on') : tr('Use it')}</button>}

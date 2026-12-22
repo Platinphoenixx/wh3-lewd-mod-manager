@@ -1,8 +1,8 @@
-import type { CommunityRule, Mod, ModRule, RuleMod, RuleTake } from '@catalog/schema'
+import type { CommunityRule, Mod, ModRule, RuleMod, RuleSet, RuleTake } from '@catalog/schema'
 
 /**
  * Rules for mods that do not go together as they are (Modding → Recipes → Rules; mocks/ru1–ru4): "when these mods are loaded together, take
- * these files or rows out of that pack". A rule holds only names, nothing of a mod. No pack is changed: before a start the app loads what the
+ * these files or rows out of that pack", or give single values of its rows another one. A rule holds only names and the values its maker typed, nothing of a mod. No pack is changed: before a start the app loads what the
  * game would take without them in a small pack of its own on top (main/modrules.ts).
  */
 
@@ -13,7 +13,7 @@ import type { CommunityRule, Mod, ModRule, RuleMod, RuleTake } from '@catalog/sc
  */
 export const RULES_FOR_ALL = false
 
-export type { CommunityRule, ModRule, RuleMod, RuleRows, RuleTake } from '@catalog/schema'
+export type { CommunityRule, ModRule, RuleMod, RuleRows, RuleSet, RuleTake } from '@catalog/schema'
 
 /** On this PC only (userData/my-rules.json). `shared`: the id it has in the catalog. */
 export interface MyRule extends ModRule {
@@ -32,7 +32,7 @@ export const ruleAsText = (r: ModRule): string => JSON.stringify({ wh3lmmRule: 1
 export function ruleFromText(text: string): Pick<ModRule, 'when' | 'take' | 'what' | 'by' | 'solves'> | null {
   try {
     const x = JSON.parse(text) as { wh3lmmRule?: number; when: ModRule['when']; take: RuleTake[]; what?: string; by?: string; solves?: boolean }
-    const ok = x.wh3lmmRule === 1 && Array.isArray(x.when?.mods) && x.when.mods.every((m) => typeof m.key === 'string' && typeof m.name === 'string') && Array.isArray(x.take) && x.take.every((t) => /^[^\\/]+\.pack$/i.test(t.pack))
+    const ok = x.wh3lmmRule === 1 && Array.isArray(x.when?.mods) && x.when.mods.every((m) => typeof m.key === 'string' && typeof m.name === 'string') && Array.isArray(x.take) && x.take.every((t) => /^[^\\/]+\.pack$/i.test(t.pack) && (t.set ?? []).every((s) => typeof s.file === 'string' && typeof s.key === 'string' && Object.values(s.values).every((v) => typeof v === 'string')))
     return ok && !ruleProblem(x) ? { when: x.when, take: x.take, what: String(x.what ?? ''), by: String(x.by ?? ''), ...(x.solves ? { solves: true } : {}) } : null
   } catch {
     return null
@@ -81,17 +81,20 @@ export function withoutSolved<C extends { mods: Mod[]; rules?: CommunityRule[] }
 
 export const ruleVoteId = (id: string): string => `rule-${id}`
 
-export interface TakeCount { files: number; folders: number; rows: number; needs: number }
+export interface TakeCount { files: number; folders: number; rows: number; needs: number; values: number }
 export function countTakes(take: RuleTake[]): TakeCount {
-  const n = { files: 0, folders: 0, rows: 0, needs: 0 }
+  const n = { files: 0, folders: 0, rows: 0, needs: 0, values: 0 }
   for (const t of take) {
     for (const f of t.files ?? []) f.endsWith('/') ? n.folders++ : n.files++
     for (const r of t.rows ?? []) n.rows += r.keys.length
     n.needs += t.needs?.length ?? 0
+    n.values += valuesOf(t.set ?? [])
   }
   return n
 }
-export const isEmpty = (take: RuleTake[]): boolean => { const n = countTakes(take); return !(n.files + n.folders + n.rows + n.needs) }
+export const isEmpty = (take: RuleTake[]): boolean => { const n = countTakes(take); return !(n.files + n.folders + n.rows + n.needs + n.values) }
+const valuesOf = (set: RuleSet[]) => set.reduce((n, s) => n + Object.keys(s.values).length, 0)
+
 
 /** Is this path taken out by these entries (files, or a folder above it)? */
 export function takesPath(files: Iterable<string>): (path: string) => boolean {
@@ -142,8 +145,26 @@ export function searchFor(text: string): ((s: string) => boolean) | null {
 export interface RuleFile { path: string; size: number; game?: true; others?: { pack: string; above: boolean }[] }
 /** `movie`: a pack of the kind the game always loads itself; nothing can lie above it. */
 export interface RuleFiles { pack: string; size: number; files: RuleFile[]; needs: string[]; movie?: true }
-/** The rows of a table or .loc file. `game`: the game's own row of that key, when it has one. */
-export interface RuleTable { fields: string[]; keyed: boolean; rows: { key: string; name?: string; values: string[]; game?: string[] }[]; error?: string }
+/**
+ * A value as a table's field can hold it, or null. `kind`: the field's type as main/anytable.ts names them. Fractions may have a comma; "" is "none" where
+ * the field may be missing.
+ */
+export function valueFor(kind: string, typed: string): string | null {
+  const v = typed.trim()
+  if (/[swoq]/.test(kind)) return typed.length <= 4000 && !/[\u0000-\u001f`]/.test(typed) ? typed : null
+  if (kind === 'b') return v === 'yes' || v === 'no' ? v : null
+  if (/[HpP]/.test(kind) && !v) return ''
+  if (/[hilHpP]/.test(kind)) {
+    if (!/^-?\d{1,19}$/.test(v)) return null
+    const n = BigInt(v), top = 1n << (/h/i.test(kind) ? 15n : /[ip]/.test(kind) ? 31n : 63n)
+    return n >= -top && n < top ? String(n) : null
+  }
+  if (/[fd]/.test(kind)) { const n = v.replace(',', '.'); return /^-?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(n) && Math.abs(Number(n)) < 3e38 ? String(Number(n)) : null }
+  return /^[0-9a-f]{8}$/i.test(v) ? v.toLowerCase() : null
+}
+
+/** The rows of a table or .loc file. `kinds`: a letter per field (`valueFor`), `keys`: which fields are the key. `game`: the game's own row of that key, when it has one. */
+export interface RuleTable { fields: string[]; kinds?: string; keys?: number[]; keyed: boolean; rows: { key: string; name?: string; values: string[]; game?: string[] }[]; error?: string }
 /** What the checks of a rule found (main/modrules.ts `checkRule`). */
 export interface RuleCheck {
   /** Marked, but no longer in the pack. */
@@ -152,7 +173,11 @@ export interface RuleCheck {
   idle: { pack: string; path: string; by: string }[]
   /** Only this pack has it, and it can be no empty file: the app loads a copy of the pack without it. */
   copies: { pack: string; size: number; files: string[]; needs: string[] }[]
-  /** What counts instead. */
+  /** Another mod has a row with the same key in a table file the game prefers, so a changed value does not count. */
+  over: { pack: string; path: string; by: string }[]
+  /** Changed so that two rows of the file would have the same key. */
+  twice: { pack: string; path: string }[]
+  /** What counts instead ("=": a value the rule sets). */
   instead: { from: string; files: number; rows: number }[]
   /** Marked, but what counts instead holds the same: nothing changes. */
   same: { pack: string; path: string }[]
@@ -169,7 +194,7 @@ export interface RuleTest { ok: boolean; menu: boolean; message: string; stop?: 
 export function ruleProblem(r: Pick<ModRule, 'when' | 'take'>): string | null {
   if (!r.when.mods.length) return 'Choose the mods the rule is for.'
   if (isEmpty(r.take)) return 'Mark what is to be taken out.'
-  const files = r.take.reduce((n, t) => n + (t.files?.length ?? 0), 0), rows = r.take.reduce((n, t) => n + (t.rows ?? []).reduce((m, x) => m + x.keys.length, 0), 0)
+  const files = r.take.reduce((n, t) => n + (t.files?.length ?? 0), 0), rows = r.take.reduce((n, t) => n + (t.rows ?? []).reduce((m, x) => m + x.keys.length, 0) + valuesOf(t.set ?? []), 0)
   if (r.when.mods.length + (r.when.not?.length ?? 0) > RULE_LIMITS.mods || r.take.length > RULE_LIMITS.packs || files > RULE_LIMITS.files || rows > RULE_LIMITS.rows || JSON.stringify(r).length > RULE_LIMITS.bytes) return 'Too much is marked for one rule. Mark whole folders or a whole table instead of single files and rows.'
   return null
 }

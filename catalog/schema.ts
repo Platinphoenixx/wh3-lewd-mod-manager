@@ -68,13 +68,18 @@ export interface RuleMod {
 
 export interface RuleRows { file: string; keys: string[] }
 
-/** What is taken out of one pack. */
+/** Other values for one row of a table (by its key), or another text for a key of a .loc file (`{ text: … }`). */
+export interface RuleSet { file: string; key: string; values: Record<string, string> }
+
+/** What is taken out of one pack, or changed in it. */
 export interface RuleTake {
   pack: string;
   /** Paths as the pack has them, with "/"; one that ends in "/" means everything below it, also what an update adds. */
   files?: string[];
   /** Rows of a table (by their key) or texts of a .loc file. */
   rows?: RuleRows[];
+  /** Values of its rows that are to be others: field → value, as the app shows them ("yes"/"no", "" for none). */
+  set?: RuleSet[];
   /** Whose version counts instead, where it is not simply the next one: path → a pack's name, or "" for the game's own. */
   use?: Record<string, string>;
   /** Packs it declares as required and shall not any more (the game loads those from its data folder by itself). */

@@ -1,6 +1,6 @@
 /**
  * Rules for mods that do not go together as they are (Modding → Recipes → Rules): "when these mods are loaded together, take these files or rows out of
- * that pack". A rule holds only names, nothing of a mod and nothing that could run.
+ * that pack, or change single values in it". A rule holds only names and values, nothing of a mod and nothing that could run.
  *
  *   POST /mod-rule            {when, take, solves?, what, game, key, installId, replaces?}
  *                             → kept in KV and filed as a GitHub issue (labels `recipe` and `accepted`, like a community fix: the issue stays open while
@@ -35,6 +35,12 @@ export function cleanRule(b, plain) {
   const mods = list(b.when?.mods, LIMITS.mods).map(mod), not = list(b.when?.not, LIMITS.mods).map(mod)
   if (!mods.length) bad('Choose the mods the rule is for.')
   let files = 0, rows = 0
+  // Other values for a row: field → what its maker typed.
+  const values = (v) => {
+    const all = v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v) : []
+    if (!all.length || all.length > 100) bad('The rule is not readable.')
+    return Object.fromEntries(all.map(([f, x]) => (/^[\w&]{1,80}$/.test(f) && f !== '__proto__' ? [f, text(x, 4000)] : bad('The rule is not readable.'))))
+  }
   const seen = new Set()
   const take = list(b.take, LIMITS.packs).map((t) => {
     if (!PACK.test(t?.pack ?? '') || seen.has(t.pack.toLowerCase())) bad('The rule is not readable.')
@@ -42,16 +48,18 @@ export function cleanRule(b, plain) {
     const out = { pack: t.pack }
     const f = list(t.files, LIMITS.files).map(path)
     const r = list(t.rows, 500).map((x) => ({ file: path(x?.file), keys: list(x?.keys, LIMITS.rows).map((k) => text(k, 600)) })).filter((x) => x.keys.length)
+    const set = list(t.set, LIMITS.rows).map((x) => ({ file: path(x?.file), key: text(x?.key, 600), values: values(x?.values) }))
     const needs = list(t.needs, 100).map((n) => (PACK.test(n ?? '') ? n : bad('The rule is not readable.')))
     const use = Object.entries(t.use && typeof t.use === 'object' ? t.use : {}).filter(([p]) => f.includes(p)).map(([p, from]) => [p, from === '' || PACK.test(from ?? '') ? from : bad('The rule is not readable.')])
     files += f.length
-    rows += r.reduce((n, x) => n + x.keys.length, 0)
+    rows += r.reduce((n, x) => n + x.keys.length, 0) + set.reduce((n, x) => n + Object.keys(x.values).length, 0)
     if (f.length) out.files = f
     if (r.length) out.rows = r
+    if (set.length) out.set = set
     if (use.length) out.use = Object.fromEntries(use)
     if (needs.length) out.needs = needs
     return out
-  }).filter((t) => t.files || t.rows || t.needs)
+  }).filter((t) => t.files || t.rows || t.set || t.needs)
   if (!take.length) bad('Mark what is to be taken out.')
   const rule = { when: { mods, ...(b.when.any === true ? { any: true } : {}), ...(not.length ? { not } : {}) }, take, ...(b.solves === true && mods.length > 1 ? { solves: true } : {}) }
   if (files > LIMITS.files || rows > LIMITS.rows || JSON.stringify(rule).length > LIMITS.bytes) bad('Too much is marked for one rule. Mark whole folders or a whole table instead of single files and rows.')
@@ -74,9 +82,9 @@ export async function send(request, env, { github, hash, str, plain, safe, resol
   const id = crypto.randomUUID().replace(/-/g, '').slice(0, 12)
   const entry = { id, at: new Date().toISOString(), install, by, ...(author ? { author: author.id } : {}), what, game: b.game, ...rule }
   const names = (l) => l.map((m) => safe(m.name)).join(rule.when.any ? ' or ' : ' + ')
-  const lines = rule.take.flatMap((t) => [`${t.pack}:`, ...(t.files ?? []).map((f) => `- ${f}${t.use?.[f] !== undefined ? ` (instead: ${t.use[f] || 'the game’s own'})` : ''}`), ...(t.rows ?? []).flatMap((r) => r.keys.map((k) => `- ${r.file} · ${k}`)), ...(t.needs ?? []).map((n) => `- required pack ${n}`)])
+  const lines = rule.take.flatMap((t) => [`${t.pack}:`, ...(t.files ?? []).map((f) => `- ${f}${t.use?.[f] !== undefined ? ` (instead: ${t.use[f] || 'the game’s own'})` : ''}`), ...(t.rows ?? []).flatMap((r) => r.keys.map((k) => `- ${r.file} · ${k}`)), ...(t.set ?? []).flatMap((s) => Object.entries(s.values).map(([f, v]) => `- changed: ${s.file} · ${s.key} · ${f} = ${v.length > 200 ? `${v.slice(0, 200)}…` : v || '(none)'}`)), ...(t.needs ?? []).map((n) => `- required pack ${n}`)])
   const body = [
-    `**Rule** by ${safe(by)}${author ? ' (mod author)' : ''}: ${safe(what)}`, '', `When loaded: ${names(rule.when.mods)}${rule.when.not ? `, but not with ${rule.when.not.map((m) => safe(m.name)).join(', ')}` : ''}. Left out:`, '',
+    `**Rule** by ${safe(by)}${author ? ' (mod author)' : ''}: ${safe(what)}`, '', `When loaded: ${names(rule.when.mods)}${rule.when.not ? `, but not with ${rule.when.not.map((m) => safe(m.name)).join(', ')}` : ''}. Left out or changed:`, '',
     '```text', ...lines.slice(0, 150), ...(lines.length > 150 ? [`… ${lines.length - 150} more`] : []), '```', '',
     'It is offered in the app. This issue stays open as long as it is: close it to take the rule out.', '',
     '```json', JSON.stringify({ type: 'mod-rule', ruleId: id, by: safe(by) }), '```', '', '---', '*Sent from the app without a GitHub account.*'

@@ -1,7 +1,7 @@
 """Rules for mods that do not go together as they are (the app's Modding → Recipes → Rules; relay/modrules.js).
 
 An accepted rule is read from the relay and kept in recipes/rules.json; the build puts all of them into the catalog (Catalog.rules) with how
-players rate them. A rule holds only names of files and rows. Its issue stays open as long as it is offered; closing it takes the rule out.
+players rate them. A rule holds only names of files and rows, and values its maker typed. Its issue stays open as long as it is offered; closing it takes the rule out.
 """
 
 import json
@@ -23,10 +23,12 @@ def check(r: dict) -> None:
     if not r["take"] or len(json.dumps(r)) > 600_000:
         raise ValueError("it takes nothing out, or is too large")
     for t in r["take"]:
-        if not re.fullmatch(r"[^\\/\x00-\x1f]{1,150}\.pack", t["pack"], re.I) or not (t.get("files") or t.get("rows") or t.get("needs")):
+        if not re.fullmatch(r"[^\\/\x00-\x1f]{1,150}\.pack", t["pack"], re.I) or not (t.get("files") or t.get("rows") or t.get("set") or t.get("needs")):
             raise ValueError("a pack in it is not readable")
-        if any(PATH.search(p) for p in [*t.get("files", []), *(x["file"] for x in t.get("rows", []))]):
+        if any(PATH.search(p) for p in [*t.get("files", []), *(x["file"] for x in [*t.get("rows", []), *t.get("set", [])])]):
             raise ValueError("a path in it is not readable")
+        if not all(isinstance(x.get("key"), str) and x.get("values") and all(isinstance(v, str) for v in x["values"].values()) for x in t.get("set", [])):
+            raise ValueError("a changed value in it is not readable")
 
 
 def load() -> list[dict]:

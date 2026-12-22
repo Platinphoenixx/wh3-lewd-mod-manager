@@ -1662,6 +1662,14 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .rule .flt a { color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; padding-bottom: 2px; } .rule .flt a.on { color: var(--text); border-color: var(--accent); } .rule .flt span { font-weight: 400; }
 .rule .fields { max-height: 118px; overflow-y: auto; display: flex; flex-wrap: wrap; gap: 3px 16px; padding: 9px 12px; border-radius: 6px; background: var(--panel); font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; scrollbar-width: thin; }
 .rule .fields .d { color: var(--ok); }
+.rule .fields { max-height: 150px; }
+.rule .fields .own, .rule .line .ch.own { color: var(--accent); }
+.rule .fields .val { min-width: 0; margin: 0; padding: 0 2px; border: 0; background: none; box-shadow: none; color: inherit; font: inherit; line-height: inherit; text-align: left; overflow-wrap: anywhere; white-space: normal; transform: none; border-bottom: 1px dotted var(--muted); border-radius: 0; cursor: text; }
+.rule .fields .val + a { margin-left: 5px; cursor: pointer; }
+.rule .fields .val:hover { background: var(--hover); color: var(--text); }
+.rule .fields .edit { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.rule .fields .edit input { width: auto; max-width: 100%; padding: 3px 8px; font-size: 12.5px; } .rule .fields .edit input.wrong { box-shadow: inset 0 0 0 1.5px var(--warn); }
+.rule .fields em { font-style: normal; color: var(--muted); } .rule .fields em.warn-text { color: var(--warn); }
 .rule-grid > .r, .rule-check > .r { background: var(--panel); box-shadow: -1px 0 0 var(--edge); padding: 16px 20px 22px; overflow: hidden auto; scrollbar-width: thin; }
 .rule .r h4:not(:first-child) { margin-top: 20px; }
 .rule .r p { margin: 0 0 8px; line-height: 1.5; }

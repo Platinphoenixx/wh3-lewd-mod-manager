@@ -316,6 +316,24 @@
    "Recipes.tsx",
    "Versions.tsx"
   ],
+  "{n} changed row does not count": [
+   "ModRules.tsx"
+  ],
+  "{n} changed row now has the name of another row of its table": [
+   "ModRules.tsx"
+  ],
+  "{n} changed rows do not count": [
+   "ModRules.tsx"
+  ],
+  "{n} changed rows now have the name of another row of their table": [
+   "ModRules.tsx"
+  ],
+  "{n} changed value": [
+   "ModRules.tsx"
+  ],
+  "{n} changed values": [
+   "ModRules.tsx"
+  ],
   "{n} changes not saved yet": [
    "Author.tsx"
   ],
@@ -1074,6 +1092,12 @@
   "{n} units were removed": [
    "Versions.tsx"
   ],
+  "{n} value": [
+   "ModRules.tsx"
+  ],
+  "{n} values": [
+   "ModRules.tsx"
+  ],
   "{n} waiting for review": [
    "App.tsx"
   ],
@@ -1171,6 +1195,9 @@
   "{p}% of players: it worked": [
    "PlayView.tsx"
   ],
+  "{pack} has the same row, and the game takes that one": [
+   "ModRules.tsx"
+  ],
   "{pack} is loaded as a copy without them": [
    "ModRules.tsx"
   ],
@@ -1198,8 +1225,14 @@
   "{up} of {n} say it works": [
    "shared/showcase.ts"
   ],
+  "{values} changed: {why}": [
+   "ModRules.tsx"
+  ],
+  "{what} left out, {values} changed: {why}": [
+   "ModRules.tsx"
+  ],
   "{what} left out: {why}": [
-   "ProfileEditor.tsx"
+   "ModRules.tsx"
   ],
   "{who} without it": [
    "PlayWith.tsx"
@@ -1347,6 +1380,9 @@
   "A newer mod replaces it.": [
    "shared/check.ts"
   ],
+  "A number belongs here.": [
+   "ModRules.tsx"
+  ],
   "a player": [
    "Hints.tsx"
   ],
@@ -1368,7 +1404,7 @@
   "A rule leaves single files or rows of a mod out when certain mods are loaded together, so that they go together after all.": [
    "Recipes.tsx"
   ],
-  "A rule leaves single files or table rows of a mod out, whenever the mods you choose are loaded together. The game then takes what it would without them: another mod’s version, or its own.": [
+  "A rule leaves single files or table rows of a mod out, or changes single values, whenever the mods you choose are loaded together. For what is left out the game takes another mod’s version, or its own.": [
    "ModRules.tsx"
   ],
   "A rule you flagged as wrong is out of the catalog now. Thank you!": [
@@ -1395,6 +1431,9 @@
   ],
   "A table still has the format from before game 9.0: the game stops while loading.": [
    "Versions.tsx"
+  ],
+  "A whole number belongs here.": [
+   "ModRules.tsx"
   ],
   "A yes or no changes the catalog right away. You are never asked twice.": [
    "Author.tsx"
@@ -1799,6 +1838,9 @@
   "as {who}": [
    "Start.tsx"
   ],
+  "As the mod has it": [
+   "ModRules.tsx"
+  ],
   "ask {host} for the file and drop it into the install step.": [
    "Friends.tsx"
   ],
@@ -2115,6 +2157,9 @@
   "Change": [
    "Hints.tsx"
   ],
+  "Change it": [
+   "ModRules.tsx"
+  ],
   "Change it in every list at once": [
    "Author.tsx"
   ],
@@ -2314,6 +2359,9 @@
   ],
   "Click “Check now”. The app reads your profile and the pages of your mods in the catalog.": [
    "Author.tsx"
+  ],
+  "Click a value to change it.": [
+   "ModRules.tsx"
   ],
   "Close": [
    "BugDialog.tsx",
@@ -4577,7 +4625,7 @@
   "Marked": [
    "ModRules.tsx"
   ],
-  "Marked rows are taken out, the others stay as the mod has them.": [
+  "Marked rows are taken out. Click a row to change single values in it.": [
    "ModRules.tsx"
   ],
   "Maximize": [
@@ -5750,7 +5798,7 @@
   "Only mod authors can share rules for now.": [
    "ModRules.tsx"
   ],
-  "Only names of files and rows are in it, nothing of the mods. It goes in right away, and players say whether it works.": [
+  "Only names of files and rows and the values you typed are in it, nothing of the mods. It goes in right away, and players say whether it works.": [
    "ModRules.tsx"
   ],
   "Only on this PC. Authors without a key have no picture yet.": [
@@ -7998,6 +8046,9 @@
   "The game's report:": [
    "ProfileEditor.tsx"
   ],
+  "the game’s: {value}": [
+   "ModRules.tsx"
+  ],
   "The last game start": [
    "BugDialog.tsx"
   ],
@@ -8182,6 +8233,9 @@
   "There is no Total War: WARHAMMER III in that folder.": [
    "App.tsx"
   ],
+  "these are changed:": [
+   "ModRules.tsx"
+  ],
   "these are left out:": [
    "ModRules.tsx"
   ],
@@ -8265,6 +8319,9 @@
   "This is the Linux version. If something does not work, please tell us.": [
    "SettingsView.tsx"
   ],
+  "This is what the row is found by: with another one, the row of the old name counts as the game or another mod has it.": [
+   "ModRules.tsx"
+  ],
   "This issue has no readable data.": [
    "ReviewView.tsx"
   ],
@@ -8314,6 +8371,12 @@
   ],
   "This recipe could not be loaded. Try again when you are online.": [
    "Recipes.tsx"
+  ],
+  "This row is taken out. Unmark it to change its values instead.": [
+   "ModRules.tsx"
+  ],
+  "This value does not fit here.": [
+   "ModRules.tsx"
   ],
   "this version": [
    "Changelog.tsx"
@@ -8839,6 +8902,9 @@
   ],
   "What the playset is and how to play it (shown on its page)": [
    "Author.tsx"
+  ],
+  "what the rule sets": [
+   "ModRules.tsx"
   ],
   "what the statistics show – players without a crash, how many use a setup, the app in numbers, broken downloads – is for the players who share them.": [
    "Stats.tsx"
