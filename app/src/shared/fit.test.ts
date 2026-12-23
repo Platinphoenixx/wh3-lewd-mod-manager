@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
 import { fitInProfile, missingNeeds, withMod } from './fit'
-import type { Profile } from './profile'
+import { EMPTY_PRESET, type Profile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -17,6 +17,7 @@ const catalog: Catalog = {
   mods: [
     mod('atb', { kind: 'campaign', playAs: [{ character: 'Alarielle' }] }),
     mod('katarin-campaign', { kind: 'progression', playAs: [{ character: 'Katarin' }] }),
+    mod('katarin-more', { kind: 'campaign', playAs: [{ character: 'Katarin' }] }),
     mod('lyra', { relations: [{ kind: 'requires', target: { mod: 'lyra-assets' }, source: src }] }),
     mod('lyra-assets', { kind: 'assets' }),
     mod('clash', { relations: [{ kind: 'incompatible', target: { mod: 'atb' }, source: src }] }),
@@ -55,6 +56,15 @@ describe('fit of a catalog mod in a profile', () => {
     expect(fitInProfile(catalog, index, preset, profile(), 'mod:katarin-campaign')).toMatchObject({ state: 'other-story', canAdd: false })
     expect(fitInProfile(catalog, index, preset, profile(), 'mod:broken')).toMatchObject({ state: 'stops', canAdd: false })
     expect(fitInProfile(catalog, index, preset, profile(), 'mod:old')).toMatchObject({ state: 'outdated', text: 'outdated: new replaces it' })
+  })
+
+  it('lets the player add any campaign to a list of their own, saying whose it is', () => {
+    const own = (extras: string[], playAs?: string[]) => profile({ presetId: 'empty', extras, ...(playAs ? { playAs } : {}) })
+    const fit = (p: Profile) => fitInProfile(catalog, index, EMPTY_PRESET, p, 'mod:katarin-campaign')
+    expect(fit(own([]))).toMatchObject({ state: 'fits', canAdd: true })
+    expect(fit(own(['mod:atb'], ['Alarielle']))).toMatchObject({ state: 'other-story', canAdd: true, text: 'Katarin’s campaign; this list plays Alarielle' })
+    expect(fit(own(['mod:atb'])).text).toBe('Katarin’s campaign; this list plays Alarielle')
+    expect(fit(own(['mod:atb', 'mod:katarin-more'], ['Alarielle']))).toMatchObject({ state: 'fits', canAdd: true })
   })
 
   it('lets the player add what the setup avoids, saying so', () => {

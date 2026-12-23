@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.2
+
+**Add any campaign to your own list**
+
+- "Add to playset" no longer turns down another character's campaign for an empty or imported playset. It says whose campaign it is, and you decide.
+- An imported list counts every character whose campaign it holds, not only the one it was made for.
+
 ## Notes for 1.3.1
 
 **Rules work in more playsets**

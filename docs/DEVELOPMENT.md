@@ -173,7 +173,8 @@ community contributions. App UI and catalog texts are English.
     needs in one go) or Download (an install dialog with `InstallPanel` for LoversLab/Nexus/Discord); "+ N it needs"
     (`missingNeeds`), and "Add to profile ▾" with how the mod fits each profile (`fitInProfile` in `src/shared/fit.ts`, tested:
     in / switched off / fits + what comes along / avoided by the setup / conflict / alternative / another character's campaign /
-    does not start / outdated); "New profile with this mod…" opens Play's page for it.
+    does not start / outdated; an empty or imported playset takes any character's campaign, the note says whose it is);
+    "New profile with this mod…" opens Play's page for it.
   - Closing (`renderer/src/escape.ts`): Esc closes the topmost of picture → mod page → dialog (`useEscape`, not while typing in a
     field); the mod page's close button sits at its top left ("← Close") and a large picture has "Close picture" below it, so nobody
     hits the window's own × in the corner by mistake.

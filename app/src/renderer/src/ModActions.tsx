@@ -161,12 +161,12 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
             <div key={p.id} className="add-profile-row">
               <div className="add-profile-name">
                 <div>{p.name}</div>
-                <div className={`small ${fit.state === 'in' ? 'ok-text' : fit.state === 'fits' || fit.state === 'off' ? 'muted' : fit.state === 'avoided' ? 'warn-text' : 'danger'}`}
+                <div className={`small ${fit.state === 'in' ? 'ok-text' : fit.state === 'fits' || fit.state === 'off' ? 'muted' : fit.canAdd ? 'warn-text' : 'danger'}`}
                   title={fit.adds.length ? t('Comes along: {list}', { list: fit.adds.join(', ') }) : undefined}>
                   {fit.state === 'in' ? '✓ ' : ''}{fit.text}
                 </div>
               </div>
-              {fit.canAdd && <button onClick={() => void add(p)}>{fit.state === 'avoided' ? t('Add anyway') : fit.state === 'off' ? t('Switch on') : t('Add')}</button>}
+              {fit.canAdd && <button onClick={() => void add(p)}>{fit.state === 'avoided' || fit.state === 'other-story' ? t('Add anyway') : fit.state === 'off' ? t('Switch on') : t('Add')}</button>}
             </div>
           ))}
           <div className="add-profile-row">

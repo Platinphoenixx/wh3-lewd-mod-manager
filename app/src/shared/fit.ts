@@ -1,6 +1,6 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
-import { activeProfile, candidates, everythingOn, nameOf, resolveProfile, type Profile } from './profile'
+import { activeProfile, candidates, everythingOn, isLoose, nameOf, resolveProfile, type Profile } from './profile'
 import { goneNames, goneNeeds, goneWhy, unobtainable } from './gone'
 import { say, sayN } from './text'
 
@@ -37,14 +37,19 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
   if (gone.length) return { state: 'gone', text: say('needs {mods}, which nobody can get any more ({why})', { mods: goneNames(gone), why: goneWhy(gone[0]) }), canAdd: false, adds: [] }
   const avoid = (preset.avoid ?? []).find((a) => targetKey(a.target) === key)
   const c = candidates(catalog, index, preset, profile).find((x) => x.key === key)
-  const characters = new Set([...preset.playAs, ...(profile.playAs ?? [])].map(norm))
+  // A list of the player's own (empty or imported) has no setup that says whom it plays: the campaigns in it count too, and
+  // one more is the player's choice – the note says whose it is.
+  const loose = isLoose(preset)
+  const inList = loose ? all.entries.flatMap((e) => (e.key.startsWith('mod:') ? [index.mods.get(e.key.slice(4))] : [])) : []
+  const played = [...preset.playAs, ...(profile.playAs ?? [])]
+  const characters = new Set([...played, ...inList.flatMap((m) => (m && STORY_KINDS.includes(m.kind) ? (m.playAs ?? []).map((p) => p.character) : []))].map(norm))
   const otherStory = !!mod && STORY_KINDS.includes(mod.kind) && !!mod.playAs?.length && !mod.playAs.some((p) => characters.has(norm(p.character)))
   if (c?.conflicts.length) {
     const mods = names(c.conflicts).join(', ')
     return { state: otherStory ? 'other-story' : 'conflict', canAdd: false, adds: [],
       text: otherStory ? say('another character’s campaign; conflicts with {mods}', { mods }) : say('conflicts with {mods}', { mods }) }
   }
-  if (otherStory) return { state: 'other-story', text: say('another character’s campaign'), canAdd: false, adds: [] }
+  if (otherStory && !loose) return { state: 'other-story', text: say('another character’s campaign'), canAdd: false, adds: [] }
   if (c?.alternativeTo.length) {
     return { state: 'alternative', canAdd: false, adds: [], text: say('an alternative to {mods}: use only one', { mods: names(c.alternativeTo).join(', ') }) }
   }
@@ -56,6 +61,10 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
   const along = adds.length ? [sayN(adds.length, '+ {n} it needs comes along', '+ {n} it needs come along')] : []
   const bad = (preset.avoid ?? []).find((a) => c?.addsDependencies.includes(targetKey(a.target)))
   if (!avoid && bad) return { state: 'avoided', canAdd: true, adds, text: [say('needs {mod}, which the setup avoids: {why}', { mod: nameOf(catalog, index, targetKey(bad.target)), why: bad.note }), ...along].join(' · ') }
+  if (otherStory && characters.size) {
+    const text = say('{character}’s campaign; this list plays {played}', { character: mod!.playAs![0].character, played: played[0] ?? inList.find((m) => m && STORY_KINDS.includes(m.kind) && m.playAs?.length)!.playAs![0].character })
+    return { state: 'other-story', canAdd: true, adds, text: [text, ...along].join(' · ') }
+  }
   if (avoid) return { state: 'avoided', canAdd: true, adds, text: [say('the setup avoids it: {why}', { why: avoid.note }), ...along].join(' · ') }
   return { state: 'fits', canAdd: true, adds, text: [say('fits'), ...along].join(' · ') }
 }
