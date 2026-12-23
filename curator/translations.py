@@ -87,7 +87,7 @@ def merge(sent: dict, url: str = "", number=None, today: str | None = None, cred
             strings[en] = tr.strip()
     current.update({
         "language": language,
-        "name": (sent.get("name") or current.get("name") or language)[:40],
+        "name": (current.get("name") or sent.get("name") or language)[:40],  # the first send names it; after that only a maintainer does
         "strings": strings,
         "updated": today or date.today().isoformat(),
     })
