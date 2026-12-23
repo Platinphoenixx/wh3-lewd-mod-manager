@@ -1,0 +1,42 @@
+{
+ "_comment": "The one Workshop mod of the shared list \"Miao Ying – 23\" (issue #108) the catalog did not know, subscribed and its pack read 2026-12-23. Its ability table is from before 9.0; with the app's repair the whole list reached the main menu.",
+ "mods": [
+  {
+   "id": "steam-3353361654",
+   "name": "Miao Ying The Broken (overpowered)",
+   "authors": [
+    "Supramaister"
+   ],
+   "kind": "units",
+   "suggestOnly": true,
+   "summary": "Makes Miao Ying far stronger in battle, in human and in dragon form: health, damage, speed and new abilities.",
+   "description": "Turns Miao Ying into a one-woman army. In human form she is a hard-to-kill spellcaster, in dragon form she hits very hard; both get far more health, a barrier, faster movement and extra abilities such as regeneration. It only changes her values in battle, nothing about her looks or her campaign.\n\nIt was made before game 9.0 and stops the game as it is; the app can repair it.",
+   "tags": [
+    "general",
+    "miao ying",
+    "grand cathay",
+    "overpowered"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3353361654",
+      "title": "Miao Ying The Broken (overpowered)"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "Miao_Ying_The_Broken.pack",
+     "from": "steam",
+     "steamId": "3353361654"
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-23",
+    "confidence": "high"
+   }
+  }
+ ]
+}
