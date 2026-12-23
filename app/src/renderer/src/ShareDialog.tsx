@@ -76,7 +76,11 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   // A playset for a character, or a small collection: a few mods that belong together, for any playset (Community →
   // Collections). One that started empty is a collection unless its player says otherwise.
   const loose = !!preset && isLoose(preset)
-  const modCount = useMemo(() => (profile && preset ? resolveProfile(data.catalog, data.index, preset, profile).entries.length : 0), [profile, preset, data])
+  const modCount = useMemo(() => {
+    if (!profile || !preset) return 0
+    const played = activeProfile(profile) // what is shared, the mods the catalog does not know included
+    return resolveProfile(data.catalog, data.index, preset, played).entries.length + played.extras.filter(isOwnKey).length
+  }, [profile, preset, data])
   const small = modCount <= COLLECTION_MAX
   const [picked, setPicked] = useState<'playset' | 'collection' | null>(null)
   const kind = picked ?? (loose && small && !profile?.playAs?.length ? 'collection' : 'playset')
