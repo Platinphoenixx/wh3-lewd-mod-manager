@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.3
+
+**When the game crashes, the app helps you find out why**
+
+- After a crash a card says so and names the mods that are new or updated since the playset last ran without a crash.
+- *Copy for Discord* copies versions, what is new and the whole load order, ready to ask for help; *Crash report…* adds where it happened and what you did last.
+- Game check → Last start shows the crash again later, and can switch the newly added mods off and start the game.
+
+Bugfixes:
+- After a crash without a script error the app said "Game closed. No script errors.", as if nothing had happened.
+- Switching off a mod that another one needs only through one of its packs asks first, instead of the mod coming straight back.
+
 ## Notes for 1.3.2
 
 **Add any campaign to your own list**

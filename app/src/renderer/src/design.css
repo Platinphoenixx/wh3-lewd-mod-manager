@@ -1701,3 +1701,11 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .rule-paste { width: min(640px, 92vw); } .rule-paste textarea { width: 100%; font-size: 12px; }
 .rule-note { margin-top: 3px; font-size: 12.5px; color: var(--text-2); } .rule-note .link { margin: 0 0 0 8px; font-size: 12.5px; }
 @media (max-width: 1300px) { .rule-grid { grid-template-columns: 216px minmax(0, 1fr) 270px; } .rule-grid > .m { padding: 12px 14px 0; } .rule .line { grid-template-columns: 30px minmax(0, 1fr) 62px 150px; } .rule-check { grid-template-columns: minmax(0, 1fr) 320px; } .rule .foot .tip { display: none; } }
+
+/* After a crash (mocks/cr1–cr3): what is new since the last good run on the card, and the report. */
+.crash-new { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.75; }
+.crash-new b { color: var(--text); }
+.crash-new .muted { font-size: 12px; }
+.crash-report { width: min(1120px, 96vw); }
+.crash-report textarea { width: 100%; box-sizing: border-box; resize: none; margin-top: 8px; }
+.crash-report .report-text { height: 470px; max-height: 62vh; overflow: auto; }

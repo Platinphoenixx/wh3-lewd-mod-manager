@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
-import { activeProfile, baseKeys, candidates, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, resolveProfile, switched, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
+import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, resolveProfile, switched, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
 import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget } from '@shared/moves'
@@ -396,6 +396,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Switches in the load order: a template mod switched off goes to `removed`, an added or own mod to `off`; a mod that
   // only comes along as a requirement is switched with the mods that need it. Switching off what others need asks first.
   const loadedKeys = order.map((o) => o.key)
+  // What needs a mod, also only through one of its packs (`whenPack`: Lazy's Miao progression and its reskins) – the same rule that would
+  // bring the mod straight back.
+  const packsOf = defaultPacksOf(data.index, preset.playAs, new Map(resolvedAll.entries.flatMap((e) => (e.packs?.length ? [[e.key, e.packs] as const] : []))))
+  const needersOf = (loaded: string[], key: string) => dependentsOf(data.index, loaded, key, packsOf)
   const isOn = (key: string) => loadedKeys.includes(key)
   const [asking, setAsking] = useState<{ key: string; dependents: string[] } | null>(null)
   // "Switch off anyway" keeps a mod off that loaded mods need (Profile.forcedOff): the catalog can be wrong about it.
@@ -405,14 +409,14 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   const switchOne = (key: string) => {
     if (isOn(key)) {
-      const dependents = dependentsOf(data.index, loadedKeys, key)
+      const dependents = needersOf(loadedKeys, key)
       if (dependents.length) return setAsking({ key, dependents })
       return switchKeys([key], false)
     }
     // A requirement switched off together with what needs it comes back with that mod (not one switched off anyway).
     if (byKeyAll.get(key)?.origin === 'dependency' && !profile.forcedOff?.includes(key)) {
       const all = orderAll.map((o) => o.key)
-      const needers = dependentsOf(data.index, all, key).filter((k) => !isOn(k))
+      const needers = needersOf(all, key).filter((k) => !isOn(k))
       return switchKeys(needers.length ? needers : [key], true)
     }
     switchKeys([key], true)
@@ -422,7 +426,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Asked first when loaded mods need it: take them out too, or take it out anyway (Profile.forcedOff).
   const takeOut = (key: string, how: 'with' | 'anyway' = 'with') => {
     const base = new Set(baseKeys(preset))
-    const gone = how === 'with' ? [key, ...dependentsOf(data.index, loadedKeys, key)] : [key]
+    const gone = how === 'with' ? [key, ...needersOf(loadedKeys, key)] : [key]
     const { [key]: _, ...variants } = profile.variants ?? {}
     const forcedOff = how === 'anyway' ? [...new Set([...(profile.forcedOff ?? []), key])] : profile.forcedOff?.filter((k) => !gone.includes(k))
     onChange({
@@ -773,7 +777,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     setAskOld(false)
     skipOld.current = true
     if (!keys.length) { void play(); return }
-    switchKeys([...new Set(keys.flatMap((k) => [k, ...dependentsOf(data.index, loadedKeys, k)]))], false)
+    switchKeys([...new Set(keys.flatMap((k) => [k, ...needersOf(loadedKeys, k)]))], false)
     setPlayAfterOff(keys)
   }
   // Units the list names that nobody has (main/units.ts): the game would close without a word while loading.
@@ -913,7 +917,14 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (data.scan.packs.some((p) => p.source === 'data' && moved.includes(p.file))) return
     sessionStorage.removeItem('playNowMoved')
     sessionStorage.removeItem('playNow')
-    if (order.length) void play() // nothing in it yet: the start would be the game without mods
+    const off = (JSON.parse(sessionStorage.getItem('playNowOff') ?? '[]') as string[]).filter((k) => loadedKeys.includes(k))
+    sessionStorage.removeItem('playNowOff')
+    if (off.length) {
+      const more = [...new Set(off.flatMap((k) => needersOf(loadedKeys, k)))].filter((k) => !off.includes(k))
+      if (more.length && !confirm(`${tn(more.length, 'This also switches off {n} mod that needs them:', 'This also switches off {n} mods that need them:')}\n\n${more.slice(0, 15).map((k) => byKey.get(k)?.name ?? k).join('\n')}${more.length > 15 ? `\n${tr('…and {n} more', { n: more.length - 15 })}` : ''}\n\n${tr('A campaign started with them may miss them.')}`)) return
+      offAndPlay(off)
+    }
+    else if (order.length) void play() // nothing in it yet: the start would be the game without mods
     else goTo('choices')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.id, data.scan, playAsked])
@@ -924,9 +935,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const stopOld = dbStop?.key ? oldOf(dbStop.key) : undefined
   const [playAfterOff, setPlayAfterOff] = useState<string[] | null>(null)
   const [stopReported, setStopReported] = useState(false)
-  const offAndPlay = (key: string) => {
-    switchKeys([key, ...dependentsOf(data.index, loadedKeys, key)], false)
-    setPlayAfterOff([key])
+  const offAndPlay = (keys: string[]) => {
+    switchKeys([...new Set(keys.flatMap((k) => [k, ...needersOf(loadedKeys, k)]))], false)
+    setPlayAfterOff(keys)
   }
   // Plays once the profile without it is in place.
   useEffect(() => {
@@ -945,7 +956,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   useEffect(() => {
     if (dbStop?.act !== 'off-play') return
     saveDbStop({ ...dbStop, act: undefined })
-    if (dbStop.key && isOn(dbStop.key)) offAndPlay(dbStop.key)
+    if (dbStop.key && isOn(dbStop.key)) offAndPlay([dbStop.key])
   }, [dbStop?.act])
   const reportStop = async () => {
     if (!dbStop) return
@@ -1115,7 +1126,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         return (
           <AddMods profile={profile} preset={preset} entries={resolved.entries} options={options} inList={inList} own={own} catalog={cat} installed={installed} coverOf={coverOf}
             onImport={(p) => { setView(null); onChange({ ...p, id: profile.id, createdAt: profile.createdAt }) }}
-            onAdd={(k) => addExtras([k])} onRemove={takeOut} neededBy={(k) => names(dependentsOf(data.index, loadedKeys, k))} onNext={missingEntries.length ? () => goTo('install') : undefined} />
+            onAdd={(k) => addExtras([k])} onRemove={takeOut} neededBy={(k) => names(needersOf(loadedKeys, k))} onNext={missingEntries.length ? () => goTo('install') : undefined} />
         )
       })()}
       {view === 'choices' && !loose && (
@@ -1236,7 +1247,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
               <div className="stop-actions">
                 {stopStale && <button className="primary" onClick={() => { clearDbStop(profile.id); void moveStale([stopStale.pack.path], true) }}>{tr('Move it to a backup folder and play')}</button>}
                 {!stopStale && stopOld?.state === 'repairable' && !locked && <button className="primary" onClick={() => void repair(stopOld.packs, true).then(() => { skipOld.current = true; void play() })}>{tr('Repair it and play')}</button>}
-                {!stopStale && dbStop.key && !locked && <button className={stopOld?.state === 'repairable' ? undefined : 'primary'} onClick={() => offAndPlay(dbStop.key!)}>{tr('Switch it off and play')}</button>}
+                {!stopStale && dbStop.key && !locked && <button className={stopOld?.state === 'repairable' ? undefined : 'primary'} onClick={() => offAndPlay([dbStop.key!])}>{tr('Switch it off and play')}</button>}
                 <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? tr('Reported. Thank you!') : tr('Report it to the catalog')}</button>
                 <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? tr('Keep it on') : tr('Hide this')}</button>
               </div>
@@ -1449,7 +1460,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             const tk = parseTargetKey(o.key)
             const m = 'mod' in tk ? data.index.mods.get(tk.mod) : undefined
             const isInstalled = friendMissing ? !friendMissing.has(o.key) : installed.has(o.key) && !incomplete.has(o.key)
-            const needs = dependentsOf(data.index, order.map((x) => x.key), o.key)
+            const needs = needersOf(order.map((x) => x.key), o.key)
             return (
               <aside className="order-side">
                 <div className="kicker">{tr('Selected')}</div>

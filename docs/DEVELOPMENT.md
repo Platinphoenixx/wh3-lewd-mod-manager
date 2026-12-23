@@ -314,6 +314,12 @@ community contributions. App UI and catalog texts are English.
     instead. ▶ Play first asks about old copies of the list's own mods (`staleFor` in `match.ts`, tested; a copy that works where the Workshop's file stops the game since 9.0 is the player's own repaired one: never stale, loaded instead of it, nothing to repair, `replacesOld`; which of the others are a question: `shared/localcopies.ts`, tested – the same file as the Workshop's (same size, then the hashes) says nothing, *Keep mine* is remembered on this PC against exactly that Workshop file, localStorage `keptCopies`; one from before 9.0 that stops the game while the Workshop's file is a current one – `stops` – can only be moved away, and its mod is not said to be broken; `LocalCopies.tsx`; pressed while files are compared, ▶ Play goes on by itself): "Move to a backup
     folder and play" or "Play anyway"; the load order names them too. After moving, the start waits until the game's folder
     was read again without them (sessionStorage `playNowMoved`).
+  - Crashes that name no mod (`src/shared/crash.ts` tested, `renderer/src/CrashReport.tsx`; mocks/cr1–cr3): `runEnd` tells from the exit code (Windows
+    only; under Proton it is the wrapper's) or a new `crash_report/*.mdmp` whether the game crashed or was ended from outside. Each run is kept as
+    `lastRun` (localStorage), and one of ten minutes or more that closed normally as `goodRun:<playset>`; `freshSince` compares the two: mods added, and
+    mods whose files have another size. The card (*Copy for Discord*, *Crash report…*) and Game check → Last start show it; "Switch the added ones off
+    and play" (`offAndPlayNow`) names what goes off with them first. The report is English whatever the app's language, without user names and folders; the
+    app sends nothing. Test: wh3-dev-tools/app_test/crash (a stand-in for the game that ends as told).
   - Game settings and players' hints (`renderer/src/Hints.tsx`, `src/shared/gamesettings.ts` + `src/main/gamesettings.ts`, tested;
     mocks/k1–k3): `Mod.gameSettings` (a setting of the game's `preferences.script.txt` and its lowest level, e.g. Total Warmaidens III:
     `gfx_unit_quality` 3 = Unit Detail Ultra, its author on Nexus) is checked in the install step ("Game settings this list needs") and,

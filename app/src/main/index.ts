@@ -14,10 +14,11 @@ import type { Catalog } from '@catalog/schema'
 import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
-import { crashed, parseBadModsReport, type DbStop } from '@shared/dbstop'
+import { parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
 import type { Contribution, NewsSeen, SharedRecord, UserRule } from '@shared/community'
 import type { Profile } from '@shared/profile'
+import { runEnd } from '@shared/crash'
 import { repairedNames, type LaunchSnapshot } from '@shared/report'
 import type { SharedSetup } from '@shared/setups'
 import { catalogCheckDue, loadCatalog } from './catalog'
@@ -287,8 +288,8 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
   const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
   const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
     void dbStopSince(startedAt).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then(async (dbStop) => {
-      const crash = crashed(code, startedAt, await crashDumps())
-      if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, crashed: crash })
+      const end = runEnd(process.platform === 'win32' ? code : null, startedAt, await crashDumps()) // under Proton the code is the wrapper's
+      if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, end })
     })
   }, rules)
   const used = rules.filter((x) => !r.rulesFailed?.some((f) => f.id === x.id))

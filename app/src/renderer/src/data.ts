@@ -1,3 +1,4 @@
+import type { LastRun } from '@shared/crash'
 import { createContext, useContext } from 'react'
 import type { Catalog, ExternalMod, Mod, ModTarget } from '@catalog/schema'
 import type { AuthorStatus, GameScan, ScriptReport, Settings } from '@shared/api'
@@ -37,6 +38,8 @@ export interface AppData {
   scripts: ScriptReport | null
   /** Opens the problem report for one failing script (index into scripts.failed). */
   openReport(failure: number): void
+  /** Opens the crash report for a run (CrashReport.tsx). */
+  openCrash(run: LastRun): void
   /** Opens a profile (or a template) in the full editor on the Profiles tab, at one of its steps. */
   openProfile(target: { profile: string } | { preset: string }, view?: 'choices' | 'install' | 'order'): void
   /** What openProfile asked for last; the Profiles tab selects it. */

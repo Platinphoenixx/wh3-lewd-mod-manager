@@ -33,10 +33,12 @@ import { openPlace, useBackForwardKeys, useNavState } from './nav'
 import { BugDialog } from './BugDialog'
 import { FeedbackDialog } from './FeedbackDialog'
 import { noteError, OPEN_BUG_EVENT, reportBug } from './bugs'
-import { markFor } from '@shared/dbstop'
+import { freshSince, GOOD_RUN_MS, runMods, type LastRun } from '@shared/crash'
+import { dbStopLine, markFor } from '@shared/dbstop'
 import { repairedName } from '@shared/repair'
 import { supportAsked, supportDue, type SupportAsk, type SupportState } from '@shared/support'
-import { clearDbStop, lastGoodStart, saveDbStop, saveGoodStart, saveLastStart } from './dbstopStore'
+import { CrashReportDialog, crashText, freshText, ranText } from './CrashReport'
+import { clearDbStop, goodRun, lastGoodStart, saveDbStop, saveGoodRun, saveGoodStart, saveLastRun, saveLastStart } from './dbstopStore'
 import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
@@ -205,6 +207,7 @@ export function App() {
   }), [])
   const [scripts, setScripts] = useState<ScriptReport | null>(null)
   const [reportFor, setReportFor] = useState<number | null>(null)
+  const [crashFor, setCrashFor] = useState<LastRun | null>(null)
 
   useEffect(() => {
     const check = () => window.api.maintainerStatus().then((s) => {
@@ -488,14 +491,53 @@ export function App() {
     })
   }), [notify, openProfile, rescan])
 
-  useEffect(() => window.api.onGameExited(async ({ startedAt, dbStop, crashed }) => {
+  useEffect(() => window.api.onGameExited(async ({ startedAt, ranMs, code, dbStop, end }) => {
     const s = await window.api.scriptReport().catch(() => null)
     setScripts(s)
     const reached = !!s?.written && s.written >= startedAt // else the game did not get far enough to write its log
     const real = reached ? realFailures(s.failed) : []
+    // How this run went, for Game check and the crash report: what is new since the playset last ran without a crash.
+    const snap = await window.api.lastLaunch().catch(() => null)
+    let run: LastRun | null = null
+    if (snap?.at === startedAt) {
+      const mods = runMods(snap.entries, gameRef.current.scan?.packs ?? [])
+      const good = goodRun(snap.profile.id)
+      run = {
+        at: startedAt, ranMs, ...(end ? { end } : {}), profile: snap.profile, game: { version: snap.game.version, build: snap.game.build }, mods,
+        ...(snap.rules?.length ? { rules: snap.rules.map((x) => x.what || x.id) } : {}), ...(dbStop ? { stop: dbStopLine(dbStop) } : {}),
+        ...(real.length ? { scriptErrors: groupFailures(real).length } : {}), ...(good ? { since: good.at, fresh: freshSince(mods, good) } : {})
+      }
+      saveLastRun(run)
+      if (!end && !dbStop && code === 0 && reached && ranMs >= GOOD_RUN_MS) saveGoodRun(snap.profile.id, { at: startedAt, mods })
+    }
     // A crash without a script error (Mia, 2026-12-23: in a battle) said "Game closed. No script errors." in green.
-    if (crashed && !real.length) {
-      if (!dbStop) notify({ kind: 'error', timeout: 0, text: t('The game crashed or was ended. It left no hint which mod it was.') })
+    if (end && !real.length) {
+      if (dbStop) return // its own card names the pack
+      const r = run
+      const fresh = r?.fresh ?? []
+      notify({
+        id: 'crash', kind: 'error', timeout: 0, title: end === 'crash' ? t('The game crashed') : t('The game did not close normally'),
+        text: (
+          <>
+            {r ? t('After {time}, without a hint which mod it was.', { time: ranText(r) }) : t('It left no hint which mod it was.')}
+            {fresh.length > 0 && (
+              <ul className="crash-new">
+                <li className="muted">{t('New since it last ran without a crash:')}</li>
+                {fresh.slice(0, 4).map((f) => <li key={f.key}><b>{f.name}</b> <span className="muted">{freshText(f)}</span></li>)}
+                {fresh.length > 4 && <li className="muted">{t('…and {n} more', { n: fresh.length - 4 })}</li>}
+              </ul>
+            )}
+          </>
+        ),
+        actions: r ? [
+          { label: t('Copy for Discord'), primary: true, run: () => {
+            const c = catalogRef.current
+            if (c) void crashText({ catalog: c, scan: gameRef.current.scan }, r).then((x) => navigator.clipboard.writeText(x))
+              .then(() => notify({ kind: 'done', text: t('Copied. Paste it on Discord and say what you did last.') }), () => setCrashFor(r))
+          } },
+          { label: t('Crash report…'), run: () => setCrashFor(r) }
+        ] : []
+      })
       return
     }
     if (!reached) return
@@ -729,7 +771,7 @@ export function App() {
   const data: AppData = {
     catalog: withStats ?? effective, index, scan, rescan, chooseGame, openMod: setOpenModId, blurImages, setBlurImages,
     rules, saveRules, contribute: setContributing, contribRepo: settings.contribRepo || DEFAULTS.contribRepo, relayUrl: settings.relayUrl || DEFAULTS.relayUrl, settings, workshopDetails,
-    notify, setTabCount, scripts, openReport: setReportFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, supporter, refreshSupporter, maintainerUser, openAuthor: setOpenAuthorId, openRecipe: (id) => openPlace({ tab: 'modding', 'modding.view': 'recipes', 'modding.recipe': `r:${id}` }),
+    notify, setTabCount, scripts, openReport: setReportFor, openCrash: setCrashFor, openProfile, focus, goTab: setTab, author, maintainer: !!maintainer, supporter, refreshSupporter, maintainerUser, openAuthor: setOpenAuthorId, openRecipe: (id) => openPlace({ tab: 'modding', 'modding.view': 'recipes', 'modding.recipe': `r:${id}` }),
     exalted: look === 'exalted' ? exalted : null
   }
 
@@ -788,6 +830,7 @@ export function App() {
         {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
+        {crashFor && <CrashReportDialog run={crashFor} onClose={() => setCrashFor(null)} />}
         {nameless && <ShareNameDialog shares={nameless} onClose={() => setNameless(null)} />}
         {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
         {bugOpen && <BugDialog onClose={() => setBugOpen(false)} />}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crashed, culpritOf, dbStopLine, markFor, parseBadModsReport, tableLabel } from './dbstop'
+import { culpritOf, dbStopLine, markFor, parseBadModsReport, tableLabel } from './dbstop'
 
 // As the game writes it (Miaoying(tit).pack alone, game 9.0.5).
 const REPORT = [
@@ -53,15 +53,5 @@ describe('database stop', () => {
     expect(dbStopLine(parseBadModsReport(REPORT, 1)!)).toBe(
       'Game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_cth_cha_storm_dragon_1wh_main_character_abilities_miao_bolt (Miaoying(tit).pack)'
     )
-  })
-})
-
-describe('a game that crashed', () => {
-  it('tells a crash from a normal end', () => {
-    expect(crashed(0, 100, [])).toBe(false)
-    expect(crashed(0, 100, [99])).toBe(false) // a dump of an earlier start
-    expect(crashed(null, 100, [])).toBe(false)
-    expect(crashed(3221226505, 100, [])).toBe(true)
-    expect(crashed(0, 100, [50, 101])).toBe(true)
   })
 })

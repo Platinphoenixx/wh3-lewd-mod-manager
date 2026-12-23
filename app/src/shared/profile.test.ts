@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { activeProfile, candidates, dependentsOf, everythingOn, neededButOff, resolveProfile, switched, type Profile } from './profile'
+import { activeProfile, candidates, defaultPacksOf, dependentsOf, everythingOn, neededButOff, resolveProfile, switched, type Profile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -237,6 +237,13 @@ describe('switching mods off in the load order', () => {
     expect(dependentsOf(ix, loaded, 'mod:lyra-assets').sort()).toEqual(['mod:lyra', 'mod:lyra-patch'])
     expect(dependentsOf(ix, loaded, 'mod:lyra')).toEqual(['mod:lyra-patch'])
     expect(dependentsOf(ix, loaded, 'mod:framework')).toEqual([])
+  })
+
+  it('also names what needs a mod only through one of its packs', () => {
+    const c = { ...catalog, mods: [...catalog.mods, mod('miao', { packs: [{ file: 'miao.pack', from: 'steam' }], relations: [{ kind: 'requires', target: { mod: 'lyra-assets' }, condition: 'only with miao.pack', whenPack: 'miao.pack', source: src }] })] }
+    const ix = buildIndex(c)
+    expect(dependentsOf(ix, ['mod:miao', 'mod:lyra-assets'], 'mod:lyra-assets', defaultPacksOf(ix))).toEqual(['mod:miao'])
+    expect(dependentsOf(ix, ['mod:miao', 'mod:lyra-assets'], 'mod:lyra-assets', () => ['other.pack'])).toEqual([])
   })
 
   it('keeps a mod off that a loaded mod needs when the player says so, and what only it needed with it', () => {

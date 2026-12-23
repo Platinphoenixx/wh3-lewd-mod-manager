@@ -2,6 +2,12 @@
  * game's folder has been read. The event reaches an editor that is already open, which would not mount again. */
 export const PLAY_NOW_EVENT = 'wh3lmm:play-now'
 
+/** The same, with these mods (and what needs them) switched off first: "Switch the added ones off and play" after a crash. */
+export function offAndPlayNow(profileId: string, keys: string[]): void {
+  sessionStorage.setItem('playNowOff', JSON.stringify(keys))
+  playNow(profileId)
+}
+
 export function playNow(profileId: string, moved?: string[]): void {
   sessionStorage.setItem('playNow', profileId)
   if (moved) sessionStorage.setItem('playNowMoved', JSON.stringify(moved))

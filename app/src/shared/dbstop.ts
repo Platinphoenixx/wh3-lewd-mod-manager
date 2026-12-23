@@ -36,13 +36,6 @@ export function parseBadModsReport(text: string, at: number): DbStop | null {
   return { at, pack, table: get('first_invalid_database_table'), record: get('first_invalid_database_record'), badMods }
 }
 
-/**
- * Whether a game that has closed crashed: Windows gives a game that quit normally the code 0, and one that crashed leaves a memory dump
- * (crash_report/*.mdmp) written since the start. No code (null) alone says nothing.
- */
-export const crashed = (code: number | null | undefined, startedAt: number, dumps: number[]): boolean =>
-  (typeof code === 'number' && code !== 0) || dumps.some((at) => at >= startedAt)
-
 /** The table's name as the game's tools show it (without "_tables"). */
 export const tableLabel = (table?: string): string | undefined => table?.replace(/_tables$/i, '')
 

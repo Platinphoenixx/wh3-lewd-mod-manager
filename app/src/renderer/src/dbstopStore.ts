@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { GoodRun, LastRun } from '@shared/crash'
 import type { DbStopMark } from '@shared/dbstop'
 
 /**
@@ -42,6 +43,21 @@ export function useLastStart(profileId: string): LastStart | undefined {
     return () => window.removeEventListener(DBSTOP_EVENT, on)
   }, [profileId])
   return s
+}
+
+/** The last game the app started, however it ended (shared/crash.ts), and per playset its last run without a crash. */
+export const lastRun = () => read<LastRun>('lastRun')
+export const saveLastRun = (r: LastRun) => write('lastRun', r)
+export const goodRun = (profileId: string) => read<GoodRun>(`goodRun:${profileId}`)
+export const saveGoodRun = (profileId: string, r: GoodRun) => write(`goodRun:${profileId}`, r)
+export function useLastRun(): LastRun | undefined {
+  const [r, setR] = useState(lastRun)
+  useEffect(() => {
+    const on = () => setR(lastRun())
+    window.addEventListener(DBSTOP_EVENT, on)
+    return () => window.removeEventListener(DBSTOP_EVENT, on)
+  }, [])
+  return r
 }
 
 export const lastGoodStart = (profileId: string) => read<string[]>(GOOD(profileId))

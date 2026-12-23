@@ -4,6 +4,7 @@
    "InstallView.tsx"
   ],
   "…and {n} more": [
+   "App.tsx",
    "ConflictList.tsx",
    "ProfileEditor.tsx"
   ],
@@ -550,8 +551,14 @@
   "{n} min": [
    "App.tsx"
   ],
+  "{n} minute": [
+   "CrashReport.tsx"
+  ],
   "{n} minute ago": [
    "Friends.tsx"
+  ],
+  "{n} minutes": [
+   "CrashReport.tsx"
   ],
   "{n} minutes ago": [
    "Friends.tsx"
@@ -569,6 +576,7 @@
    "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
+   "CrashReport.tsx",
    "Friends.tsx",
    "ImportDialog.tsx",
    "InstallView.tsx",
@@ -639,6 +647,7 @@
    "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
+   "CrashReport.tsx",
    "Friends.tsx",
    "ImportDialog.tsx",
    "InstallView.tsx",
@@ -1315,6 +1324,9 @@
   "A button, a download, a text, a list: something here does not work as it should.": [
    "BugDialog.tsx"
   ],
+  "A campaign started with them may miss them.": [
+   "ProfileEditor.tsx"
+  ],
   "A changed hint counts as not checked until a maintainer looks again.": [
    "Hints.tsx"
   ],
@@ -1578,6 +1590,7 @@
    "shared/suggest.ts"
   ],
   "added": [
+   "CrashReport.tsx",
    "Friends.tsx"
   ],
   "Added {n} mod": [
@@ -1612,6 +1625,9 @@
   ],
   "adult, sign-in needed": [
    "ModDetail.tsx"
+  ],
+  "After {time}, without a hint which mod it was.": [
+   "App.tsx"
   ],
   "After an update of a mod": [
    "ModRules.tsx"
@@ -1940,6 +1956,7 @@
    "ShareDialog.tsx"
   ],
   "Battle": [
+   "CrashReport.tsx",
    "Workshop.tsx"
   ],
   "Before": [
@@ -1981,6 +1998,9 @@
   ],
   "Between installed mods": [
    "InstallView.tsx"
+  ],
+  "Between turns": [
+   "CrashReport.tsx"
   ],
   "Big game update since your last start": [
    "Start.tsx"
@@ -2115,6 +2135,9 @@
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
    "Workshop.tsx"
+  ],
+  "Campaign map": [
+   "CrashReport.tsx"
   ],
   "campaigns": [
    "shared/feed.ts"
@@ -2355,6 +2378,7 @@
    "ContributeDialog.tsx"
   ],
   "Choose…": [
+   "CrashReport.tsx",
    "ShareDialog.tsx"
   ],
   "Claim your mods yourself": [
@@ -2415,6 +2439,9 @@
   ],
   "Closed #{n}.": [
    "ReviewView.tsx"
+  ],
+  "Closed normally after {time}": [
+   "InstallView.tsx"
   ],
   "closed: {reason}": [
    "CommunityView.tsx"
@@ -2550,10 +2577,14 @@
   ],
   "Copied": [
    "BugDialog.tsx",
+   "CrashReport.tsx",
    "FeedbackDialog.tsx",
    "Friends.tsx",
    "Modding.tsx",
    "Versions.tsx"
+  ],
+  "Copied. Paste it on Discord and say what you did last.": [
+   "App.tsx"
   ],
   "Copied. Somebody else can paste it under New rule.": [
    "ModRules.tsx"
@@ -2575,6 +2606,8 @@
    "Modding.tsx"
   ],
   "Copy for Discord": [
+   "App.tsx",
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Copy for sending": [
@@ -2633,6 +2666,16 @@
   ],
   "Crash in the campaign": [
    "App.tsx"
+  ],
+  "Crash report": [
+   "CrashReport.tsx"
+  ],
+  "Crash report…": [
+   "App.tsx",
+   "InstallView.tsx"
+  ],
+  "Crashed after {time}": [
+   "InstallView.tsx"
   ],
   "Create author key": [
    "Author.tsx"
@@ -3427,6 +3470,7 @@
    "Start.tsx"
   ],
   "Full load order": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Full Playsets": [
@@ -3499,6 +3543,7 @@
    "Stats.tsx"
   ],
   "Game, app and catalog version": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Gameplay": [
@@ -3891,6 +3936,7 @@
    "Modding.tsx"
   ],
   "Include": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Include Steam Workshop": [
@@ -4054,6 +4100,12 @@
   ],
   "It is written once per player, and again when a mod changes.": [
    "ModRules.tsx"
+  ],
+  "It left no hint which mod it was.": [
+   "App.tsx"
+  ],
+  "It left no hint which mod it was. The script log shows no error.": [
+   "InstallView.tsx"
   ],
   "It loads above the setup's mods of the same kind, so it shows in the game.": [
    "PlayWith.tsx"
@@ -4267,6 +4319,9 @@
   "last looked {when}": [
    "SettingsView.tsx"
   ],
+  "Last start": [
+   "InstallView.tsx"
+  ],
   "Last start {date}": [
    "Start.tsx"
   ],
@@ -4337,6 +4392,9 @@
   "Less": [
    "PlayView.tsx"
   ],
+  "less than a minute": [
+   "CrashReport.tsx"
+  ],
   "Let the app place it again": [
    "ProfileEditor.tsx"
   ],
@@ -4392,6 +4450,9 @@
   ],
   "Loaded. Switch off to leave it out of the game.": [
    "ProfileEditor.tsx"
+  ],
+  "Loading a campaign or a battle": [
+   "CrashReport.tsx"
   ],
   "Loading catalog…": [
    "App.tsx"
@@ -4550,6 +4611,7 @@
    "shared/suggest.ts"
   ],
   "Main menu / loading": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Main menu only": [
@@ -5036,6 +5098,12 @@
   "New rule…": [
    "Modding.tsx"
   ],
+  "New since it last ran without a crash ({day})": [
+   "InstallView.tsx"
+  ],
+  "New since it last ran without a crash:": [
+   "App.tsx"
+  ],
   "New supporter code": [
    "Author.tsx"
   ],
@@ -5449,6 +5517,9 @@
   "Not installed, but the mods need it: {names}": [
    "ModRules.tsx"
   ],
+  "not known yet": [
+   "CrashReport.tsx"
+  ],
   "not loaded with this list": [
    "ModRules.tsx"
   ],
@@ -5663,6 +5734,9 @@
   ],
   "nothing, only this mod has it": [
    "ModRules.tsx"
+  ],
+  "Nothing.": [
+   "InstallView.tsx"
   ],
   "Now": [
    "Versions.tsx"
@@ -5985,6 +6059,7 @@
   ],
   "Other": [
    "App.tsx",
+   "CrashReport.tsx",
    "ReportDialog.tsx",
    "shared/showcase.ts"
   ],
@@ -6822,6 +6897,7 @@
    "PlayView.tsx"
   ],
   "Save as file…": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Save changes": [
@@ -6852,6 +6928,7 @@
    "Author.tsx"
   ],
   "Saved": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Saved changes reach every player with the next catalog update, usually within an hour. They are public as GitHub issues.": [
@@ -7478,6 +7555,9 @@
   "Stop using it": [
    "Recipes.tsx"
   ],
+  "Stopped while loading": [
+   "InstallView.tsx"
+  ],
   "Story and corruption": [
    "PlayView.tsx"
   ],
@@ -7642,6 +7722,12 @@
   ],
   "Switch on again": [
    "ProfileEditor.tsx"
+  ],
+  "Switch the {n} added ones off and play": [
+   "InstallView.tsx"
+  ],
+  "Switch the added one off and play": [
+   "InstallView.tsx"
   ],
   "Switch them on again": [
    "ProfileEditor.tsx"
@@ -7968,8 +8054,20 @@
   "The game closed before its main menu": [
    "ModRules.tsx"
   ],
-  "The game crashed or was ended. It left no hint which mod it was.": [
+  "The game closed normally after {time}.": [
+   "InstallView.tsx"
+  ],
+  "The game crashed": [
    "App.tsx"
+  ],
+  "The game crashed after {time}": [
+   "InstallView.tsx"
+  ],
+  "The game did not close normally": [
+   "App.tsx"
+  ],
+  "The game did not close normally after {time}": [
+   "InstallView.tsx"
   ],
   "The game did not reach the main menu": [
    "RecipeMaker.tsx"
@@ -8027,6 +8125,9 @@
   ],
   "The game stopped on {pack} at your last start ({when})": [
    "ProfileEditor.tsx"
+  ],
+  "The game stopped while loading": [
+   "InstallView.tsx"
   ],
   "The game stopped while loading.": [
    "App.tsx"
@@ -8176,6 +8277,12 @@
   "The same for Stellaris: one playset around Lustful Void.": [
    "OtherApps.tsx"
   ],
+  "The script log shows errors in {n} mod.": [
+   "InstallView.tsx"
+  ],
+  "The script log shows errors in {n} mods.": [
+   "InstallView.tsx"
+  ],
   "the setup avoids it: {why}": [
    "shared/fit.ts"
   ],
@@ -8310,6 +8417,12 @@
    "Hints.tsx",
    "ImportDialog.tsx"
   ],
+  "This also switches off {n} mod that needs them:": [
+   "ProfileEditor.tsx"
+  ],
+  "This also switches off {n} mods that need them:": [
+   "ProfileEditor.tsx"
+  ],
   "This app": [
    "BugDialog.tsx"
   ],
@@ -8421,6 +8534,9 @@
   "Title, text or key…": [
    "Modding.tsx"
   ],
+  "To ask for help on Discord. User names and folders are removed. Nothing is sent by the app.": [
+   "CrashReport.tsx"
+  ],
   "To be credited as: {name}": [
    "ReviewView.tsx"
   ],
@@ -8435,6 +8551,9 @@
   ],
   "Token works": [
    "SettingsView.tsx"
+  ],
+  "Too long for one Discord message: if Discord does not make a file of it by itself, save it as a file and attach that.": [
+   "CrashReport.tsx"
   ],
   "Too many files changed for a recipe.": [
    "Recipes.tsx"
@@ -8600,6 +8719,9 @@
   "Update date · last major game update": [
    "shared/check.ts"
   ],
+  "updated": [
+   "CrashReport.tsx"
+  ],
   "Updated": [
    "CommunityView.tsx",
    "Scene.tsx",
@@ -8607,6 +8729,9 @@
   ],
   "updated {date}": [
    "Scene.tsx"
+  ],
+  "updated {day}": [
+   "CrashReport.tsx"
   ],
   "Updated by its makers": [
    "Author.tsx"
@@ -8806,6 +8931,9 @@
   "What counts instead": [
    "ModRules.tsx"
   ],
+  "What did you do last? e.g. selected a lord": [
+   "CrashReport.tsx"
+  ],
   "What did you do, what happened, and what did you expect?": [
    "BugDialog.tsx"
   ],
@@ -8848,6 +8976,9 @@
   ],
   "What is it?": [
    "ShareDialog.tsx"
+  ],
+  "What is new since it last ran": [
+   "CrashReport.tsx"
   ],
   "What is sent with it": [
    "BugDialog.tsx"
@@ -8988,6 +9119,7 @@
    "FeedbackDialog.tsx"
   ],
   "Where did it happen?": [
+   "CrashReport.tsx",
    "ReportDialog.tsx"
   ],
   "Where is the fix? One link per line (Discord post, LoversLab, Steam Workshop, Nexus Mods, Mega, Google Drive)": [

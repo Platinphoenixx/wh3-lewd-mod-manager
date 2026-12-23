@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { t, tn } from './i18n'
 import { harmlessNote, lastMajorUpdate } from '@shared/health'
 import { matchInstalled, parseTargetKey, staleDataPacks } from '@shared/match'
@@ -6,6 +6,9 @@ import { resolveTarget, useData } from './data'
 import { askAgain, copyDates, keepCopies, useLocalCopies } from './LocalCopies'
 import type { LocalCopy } from '@shared/localcopies'
 import { packOwner } from './ReportDialog'
+import { freshText, ranText, shortDay } from './CrashReport'
+import { useLastRun } from './dbstopStore'
+import { offAndPlayNow } from './playnow'
 import { groupFailures } from '@shared/report'
 import { ConflictList } from './ConflictList'
 
@@ -23,6 +26,12 @@ export function InstallView() {
     data.rescan()
   }
   const scripts = data.scripts
+  const run = useLastRun()
+  // A friend's playset keeps its host's list; a playset that is gone has nothing to switch.
+  const [canSwitch, setCanSwitch] = useState(false)
+  useEffect(() => {
+    if (run) void window.api.listProfiles().then((l) => setCanSwitch(l.some((p) => p.id === run.profile.id && !p.friend)), () => setCanSwitch(false))
+  }, [run])
   // Messages the catalog knows as harmless are listed apart and not counted as errors, also where a mod has both
   // (DCH's own loader writes dozens of them): first told apart, then one entry per mod, its lines counted.
   const [failures, quiet] = useMemo(() => {
@@ -33,15 +42,17 @@ export function InstallView() {
   const harmless = useMemo(() => groupFailures(quiet), [quiet])
   const real = failures.length
   const major = lastMajorUpdate(data.catalog.gameUpdates, scan?.gameUpdated)
-  const [at, setAt] = useState<'stale' | 'scripts' | 'overlaps' | 'known' | 'unknown' | null>(null)
+  const [at, setAt] = useState<'run' | 'stale' | 'scripts' | 'overlaps' | 'known' | 'unknown' | null>(null)
   if (!scan || !result) return <p className="content">{t('Scanning…')}</p>
   const points = [
+    ...(run ? [{ id: 'run' as const, title: t('Last start'), sub: run.end ? t('Crashed after {time}', { time: ranText(run) }) : run.stop ? t('Stopped while loading') : t('Closed normally after {time}', { time: ranText(run) }), state: run.end || run.stop ? 'w' : 'ok' }] : []),
     { id: 'stale' as const, title: t('Copies in the data folder'), sub: comparing ? t('Comparing…') : stale.length ? tn(stale.length, '{n} pack in the data folder', '{n} packs in the data folder') : t('None'), state: stale.length ? 'w' : 'ok' },
     { id: 'scripts' as const, title: t('Script errors'), sub: !scripts?.written ? t('No game start yet') : real ? tn(real, '{n} in the last start', '{n} in the last start') : t('None in the last start'), state: real ? 'w' : 'ok' },
     { id: 'overlaps' as const, title: t('Overlaps'), sub: t('Between installed mods'), state: 'i' },
     { id: 'known' as const, title: t('Recognised mods'), sub: tn(result.known.size, '{n} mod', '{n} mods'), state: 'i' },
     { id: 'unknown' as const, title: t('Not in the catalog'), sub: tn(result.unknown.length, '{n} pack', '{n} packs'), state: 'i' }
   ]
+  const added = (run?.fresh ?? []).filter((f) => f.what === 'added').map((f) => f.key)
   const open = at ?? points.find((x) => x.state === 'w')?.id ?? 'stale'
   const icon = { ok: '✓', w: '!', i: '≡' } as Record<string, string>
   return (
@@ -58,6 +69,34 @@ export function InstallView() {
         </div>
       </aside>
       <div className="content check-main">
+        {open === 'run' && run && (
+          <section>
+            <h1 className="question">{t('Last start')}</h1>
+            <p className="lead">{run.profile.name} · {new Date(run.at).toLocaleString()}</p>
+            {run.end || run.stop ? (
+              <div className="issue">
+                <div className="h">
+                  <b>{run.end === 'ended' ? t('The game did not close normally after {time}', { time: ranText(run) }) : run.stop ? t('The game stopped while loading') : t('The game crashed after {time}', { time: ranText(run) })}</b>
+                  <button className="btn primary" onClick={() => data.openCrash(run)}>{t('Crash report…')}</button>
+                </div>
+                {run.stop ? <div className="why mono">{run.stop}</div>
+                  : <p>{run.scriptErrors ? tn(run.scriptErrors, 'The script log shows errors in {n} mod.', 'The script log shows errors in {n} mods.') : t('It left no hint which mod it was. The script log shows no error.')}</p>}
+              </div>
+            ) : <p className="ok-text">✓ {t('The game closed normally after {time}.', { time: ranText(run) })}</p>}
+            {(run.end || run.stop) && run.since && run.fresh && (
+              <>
+                <h3>{t('New since it last ran without a crash ({day})', { day: shortDay(run.since) })}</h3>
+                {!run.fresh.length && <p className="muted">{t('Nothing.')}</p>}
+                {run.fresh.map((f) => <div key={f.key} className="issue quiet"><div className="h"><b>{f.name}</b><span className="why">{[f.source, freshText(f)].filter(Boolean).join(' · ')}</span></div></div>)}
+                {added.length > 0 && canSwitch && (
+                  <div className="row" style={{ marginTop: 14 }}>
+                    <button className="btn" onClick={() => { data.openProfile({ profile: run.profile.id }, 'order'); offAndPlayNow(run.profile.id, added) }}>{tn(added.length, 'Switch the added one off and play', 'Switch the {n} added ones off and play')}</button>
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
         {open === 'stale' && (
           <section>
             <h1 className="question">{t('Copies in the data folder')}</h1>

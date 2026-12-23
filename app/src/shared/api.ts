@@ -11,6 +11,7 @@ import type { FactsReport } from './own'
 import type { ImportSource } from './importlist'
 import type { Profile } from './profile'
 import type { DbStop } from './dbstop'
+import type { RunEnd } from './crash'
 import type { LaunchSnapshot } from './report'
 import type { SharedSetup } from './setups'
 import type { WorkshopQuery, WorkshopResult } from './workshop'
@@ -471,7 +472,7 @@ export interface Api {
    * `code`: the game's exit code (0 = the player quit it; null when it was ended by a signal). `dbStop`: the game's own
    * report when it stopped while loading its database (written during this start).
    */
-  onGameExited(cb: (e: { startedAt: number; ranMs: number; code?: number | null; dbStop?: DbStop; crashed?: boolean }) => void): () => void
+  onGameExited(cb: (e: { startedAt: number; ranMs: number; code?: number | null; dbStop?: DbStop; end?: RunEnd }) => void): () => void
   appVersion(): Promise<string>
   /** When this build was made (local time) and from which commit; set by electron.vite.config.ts. */
   appBuild(): Promise<{ date: string; commit: string }>
