@@ -597,6 +597,18 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/101",
       "issue": 101,
       "accepted": "2026-12-22"
+    },
+    {
+      "type": "flag",
+      "rule": "conflict|mod:steam-3149445431|mod:steam-3683061804",
+      "title": "Audio Mixer and [Endo] Combined Faction Reskins are both in the list",
+      "says": "The game allows only one merged soundbank, so Endo's combined pack and other audio mods cannot work together.",
+      "source": "Discord post",
+      "decision": "change",
+      "answer": "Only voices are affected: both packs bring their own version of the same 50 voice events (read from the packs) and the game keeps one of the two, so some units of the other mod stay silent – with Endo's pack Empire and Bretonnia units, says its author. The game runs with both. If you need Audio Mixer for another mod, load it above and expect a few missing voices.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/92",
+      "issue": 92,
+      "accepted": "2026-12-23"
     }
   ],
   "setupEdits": [
@@ -1779,6 +1791,13 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/10",
       "issue": 10,
       "date": "2026-11-23"
+    },
+    {
+      "type": "setup",
+      "setupId": "57eee209d4f2",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/96",
+      "issue": 96,
+      "date": "2026-12-23"
     }
   ]
 }
