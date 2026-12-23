@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, readdirSync } from 'node:fs'
-import { readFile, stat, writeFile } from 'node:fs/promises'
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { homedir, release as osRelease } from 'node:os'
 import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -14,7 +14,7 @@ import type { Catalog } from '@catalog/schema'
 import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
-import { parseBadModsReport, type DbStop } from '@shared/dbstop'
+import { crashed, parseBadModsReport, type DbStop } from '@shared/dbstop'
 import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
 import type { Contribution, NewsSeen, SharedRecord, UserRule } from '@shared/community'
 import type { Profile } from '@shared/profile'
@@ -286,7 +286,10 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
   const settings = await getSettings()
   const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
   const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
-    void dbStopSince(startedAt).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then((dbStop) => !e.sender.isDestroyed() && e.sender.send('game:exited', { startedAt, ranMs, code, dbStop }))
+    void dbStopSince(startedAt).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then(async (dbStop) => {
+      const crash = crashed(code, startedAt, await crashDumps())
+      if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, crashed: crash })
+    })
   }, rules)
   const used = rules.filter((x) => !r.rulesFailed?.some((f) => f.id === x.id))
   if (r.ok && used.length && statsOn(settings)) void countRules(used.map((x) => x.id))
@@ -358,10 +361,19 @@ ipcMain.handle('recipe:save', async (e, id: string, name: string) => {
 })
 // The game's report when it stopped while loading its database – only one written since the app started it.
 // WH3LMM_CRASH_DIR points the tests at another folder.
-async function dbStopSince(since: number): Promise<DbStop | undefined> {
+async function crashDir(): Promise<string | null> {
   // On Linux the game writes it inside its Proton prefix.
   const appData = gameAppData(lastScan ?? (await currentScan()), app.getPath('appData'))
-  const dir = process.env.WH3LMM_CRASH_DIR || (appData && join(appData, 'The Creative Assembly', 'Warhammer3', 'crash_report'))
+  return process.env.WH3LMM_CRASH_DIR || (appData && join(appData, 'The Creative Assembly', 'Warhammer3', 'crash_report')) || null
+}
+/** When the game wrote its memory dumps (ms): one written since a start means that start crashed. */
+async function crashDumps(): Promise<number[]> {
+  const dir = await crashDir()
+  const files = dir ? (await readdir(dir).catch(() => [])).filter((f) => /\.mdmp$/i.test(f)) : []
+  return Promise.all(files.map((f) => stat(join(dir!, f)).then((s) => s.mtimeMs, () => 0)))
+}
+async function dbStopSince(since: number): Promise<DbStop | undefined> {
+  const dir = await crashDir()
   if (!dir) return undefined
   const file = join(dir, 'bad_mods_report.txt')
   try {

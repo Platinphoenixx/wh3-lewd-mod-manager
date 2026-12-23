@@ -488,11 +488,17 @@ export function App() {
     })
   }), [notify, openProfile, rescan])
 
-  useEffect(() => window.api.onGameExited(async ({ startedAt }) => {
+  useEffect(() => window.api.onGameExited(async ({ startedAt, dbStop, crashed }) => {
     const s = await window.api.scriptReport().catch(() => null)
     setScripts(s)
-    if (!s?.written || s.written < startedAt) return // the game did not get far enough to write its log
-    const real = realFailures(s.failed)
+    const reached = !!s?.written && s.written >= startedAt // else the game did not get far enough to write its log
+    const real = reached ? realFailures(s.failed) : []
+    // A crash without a script error (Mia, 2026-12-23: in a battle) said "Game closed. No script errors." in green.
+    if (crashed && !real.length) {
+      if (!dbStop) notify({ kind: 'error', timeout: 0, text: t('The game crashed or was ended. It left no hint which mod it was.') })
+      return
+    }
+    if (!reached) return
     if (!real.length) {
       const known = s.failed.length - real.length
       notify({ kind: 'done', text: known ? tn(known, 'Game closed. No script errors, only {n} known harmless message.', 'Game closed. No script errors, only {n} known harmless messages.') : t('Game closed. No script errors.') })
