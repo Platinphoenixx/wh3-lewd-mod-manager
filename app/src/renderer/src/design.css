@@ -301,12 +301,13 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .order-side .pic img { width: 100%; height: 100%; object-fit: cover; }
 .order-side h3 { font-size: 20px; margin: 0 0 4px; line-height: 1.2; overflow-wrap: anywhere; }
 .order-side .by { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
-.order-side .kv2 { display: grid; grid-template-columns: 84px 1fr; gap: 6px 10px; font-size: 13px; margin-bottom: 14px; }
+.order-side .kv2 { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 6px 10px; font-size: 13px; overflow-wrap: anywhere; margin-bottom: 14px; }
 .order-side .kv2 span:nth-child(odd) { color: var(--muted); }
 .order-side .kv2 .file { overflow-wrap: anywhere; color: var(--text-2); }
 .order-side .by a { color: var(--accent-2); cursor: pointer; white-space: nowrap; }
-/* one row of buttons: they share the column's width and never wrap */
-.order-side .btns { display: flex; flex-wrap: nowrap; gap: 6px; }
+/* the buttons share the column's width; taking the mod out has a line of its own */
+.order-side .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.order-side .btns .btn.out { flex-basis: 100%; }
 .order-side .btns .btn { flex: 1 1 auto; padding: 7px 8px; font-size: 13px; white-space: nowrap; min-width: 0; }
 /* the switch in the list, in the look's colour */
 .switch.on { background: var(--prim) !important; box-shadow: 0 0 10px var(--glow); }
@@ -334,7 +335,17 @@ h1, h2, h3, .fd, .size b, .get-stats b, .tb-name { font-variant-numeric: lining-
 .order-layout table.entries td.thumb { width: 54px; }
 .order-layout table.entries td:nth-child(5) { width: 128px; }
 .order-layout table.entries td.state { width: 84px; }
-.order-layout table.entries td.row-actions { width: 70px; white-space: nowrap; }
+.order-layout table.entries td.row-actions { width: 82px; white-space: normal; }
+.order-layout td.row-actions .link:last-child { margin-right: 0; }
+.order-layout td.row-actions .link.quiet { opacity: 0; }
+.order-layout tr:is(:hover, .picked) td.row-actions .link.quiet, .order-layout td.row-actions .link.quiet:focus-visible { opacity: 1; }
+.taken-out { position: relative; }
+.taken-pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; width: min(400px, 70vw); background: var(--panel-2); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 14px 34px rgba(0, 0, 0, .5); padding: 8px 0; }
+.taken-pop .list { display: block; max-height: 320px; overflow-y: auto; }
+.taken-pop .r { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 7px 16px; font-size: 13.5px; }
+.taken-pop .r + .r, .taken-pop .all { border-top: 1px solid var(--edge); }
+.taken-pop .r .link { white-space: nowrap; }
+.taken-pop .all { display: block; padding: 9px 16px 5px; font-size: 13px; }
 .order-layout table.entries td:nth-child(4) { overflow: hidden; }
 .order-layout table.entries td:nth-child(4) .small { overflow: hidden; text-overflow: ellipsis; }
 .order-layout .who { white-space: normal; }

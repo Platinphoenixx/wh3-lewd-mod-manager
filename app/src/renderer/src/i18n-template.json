@@ -15,7 +15,8 @@
    "ProfileEditor.tsx"
   ],
   "“Anyway” is for when the catalog is wrong about it. The other mod may not work, or the game may stop while loading.": [
-   "AddMods.tsx"
+   "AddMods.tsx",
+   "ProfileEditor.tsx"
   ],
   "“It worked” for {n} list": [
    "Stats.tsx"
@@ -1061,6 +1062,9 @@
   "{n} take donations": [
    "Creators.tsx"
   ],
+  "{n} taken out": [
+   "ProfileEditor.tsx"
+  ],
   "{n} takes donations": [
    "Creators.tsx"
   ],
@@ -1196,7 +1200,8 @@
    "PlayView.tsx"
   ],
   "{names} and {n} more": [
-   "AddMods.tsx"
+   "AddMods.tsx",
+   "ProfileEditor.tsx"
   ],
   "{names} needs it and would not work without it.": [
    "AddMods.tsx"
@@ -4214,7 +4219,8 @@
   ],
   "Keep it": [
    "AddMods.tsx",
-   "EventEditor.tsx"
+   "EventEditor.tsx",
+   "ProfileEditor.tsx"
   ],
   "Keep it on": [
    "ProfileEditor.tsx"
@@ -4984,6 +4990,9 @@
    "shared/playwith.ts"
   ],
   "Needs {names}, which you switched off: it may not work.": [
+   "ProfileEditor.tsx"
+  ],
+  "Needs {names}, which you took out: it may not work.": [
    "ProfileEditor.tsx"
   ],
   "Needs {pack} (installed, not in this playset)": [
@@ -6487,7 +6496,16 @@
   "Publish it as usual, then tell the app here. Players who have it in a profile get a short note.": [
    "Author.tsx"
   ],
+  "Put all back": [
+   "ProfileEditor.tsx"
+  ],
+  "put back": [
+   "ProfileEditor.tsx"
+  ],
   "Put back": [
+   "ProfileEditor.tsx"
+  ],
+  "Put back…": [
    "ProfileEditor.tsx"
   ],
   "Put the code in your Steam profile’s summary or in the description of one of your public Workshop items.": [
@@ -6627,17 +6645,24 @@
    "EventEditor.tsx",
    "ModRules.tsx",
    "PlayView.tsx",
-   "ProfileEditor.tsx",
    "SettingsView.tsx"
   ],
   "Remove {mod}": [
    "shared/check.ts"
   ],
+  "Remove all {n}": [
+   "ProfileEditor.tsx"
+  ],
   "Remove anyway": [
-   "AddMods.tsx"
+   "AddMods.tsx",
+   "ProfileEditor.tsx"
   ],
   "Remove both": [
-   "AddMods.tsx"
+   "AddMods.tsx",
+   "ProfileEditor.tsx"
+  ],
+  "Remove from this playset": [
+   "ProfileEditor.tsx"
   ],
   "Remove it": [
    "shared/check.ts"

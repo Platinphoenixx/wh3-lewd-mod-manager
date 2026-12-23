@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
-import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, resolveProfile, switched, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
+import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
-import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget } from '@shared/moves'
+import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget, placesWithout } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
+import { useEscape } from './escape'
 import { t as tr, tn } from './i18n'
 import { playNow, PLAY_NOW_EVENT } from './playnow'
 import { ConflictList } from './ConflictList'
@@ -187,7 +188,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const resolvedAll = useMemo(() => resolveProfile(data.catalog, data.index, preset, everythingOn(profile)), [data.catalog, data.index, preset, profile])
   const suggestions = useMemo(() => suggestForProfile(data.catalog, data.index, preset, profile, options, { decided: true }), [data.catalog, data.index, preset, profile, options])
   // Choices the player turned down stay away; pick-one choices go to "Decide", single suggestions to "Add more".
-  const declined = new Set(profile.declined ?? [])
+  const declined = new Set([...(profile.declined ?? []), ...(profile.takenOut ?? [])])
   const entries = [...suggestions.lewd, ...suggestions.general]
   const picks = entries.filter(isPickOne).filter((p) => !p.pick.some((s) => declined.has(s.key)))
   // A look choice where the list already changes the look by stage has its answer selected: nothing to decide.
@@ -317,13 +318,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       delete moved[a.key] // the list's own order decides again
       return onChange({ ...profile, moved, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above) } })
     }
-    if (a.type === 'remove') {
-      onChange({
-        ...profile,
-        extras: profile.extras.filter((k) => k !== a.key),
-        removed: baseKeys(preset).includes(a.key) && !profile.removed.includes(a.key) ? [...profile.removed, a.key] : profile.removed
-      })
-    }
+    if (a.type === 'remove') onChange(takeModsOut(profile, new Set(baseKeys(preset)), [a.key]))
   }
   const flagSent = (rule: string) => {
     setFlagging(null)
@@ -391,7 +386,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (add.length) onChange({ ...profile, extras: [...profile.extras, ...add], removed: profile.removed.filter((k) => !add.includes(k)) })
   }
   const toggleBase = (key: string) =>
-    onChange({ ...profile, removed: profile.removed.includes(key) ? profile.removed.filter((k) => k !== key) : [...profile.removed, key] })
+    onChange({ ...profile, removed: profile.removed.includes(key) ? profile.removed.filter((k) => k !== key) : [...profile.removed, key], takenOut: profile.takenOut?.filter((k) => k !== key) })
 
   // Switches in the load order: a template mod switched off goes to `removed`, an added or own mod to `off`; a mod that
   // only comes along as a requirement is switched with the mods that need it. Switching off what others need asks first.
@@ -401,11 +396,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const packsOf = defaultPacksOf(data.index, preset.playAs, new Map(resolvedAll.entries.flatMap((e) => (e.packs?.length ? [[e.key, e.packs] as const] : []))))
   const needersOf = (loaded: string[], key: string) => dependentsOf(data.index, loaded, key, packsOf)
   const isOn = (key: string) => loadedKeys.includes(key)
-  const [asking, setAsking] = useState<{ key: string; dependents: string[] } | null>(null)
+  const [asking, setAsking] = useState<{ key: string; dependents: string[]; remove?: boolean } | null>(null)
   // "Switch off anyway" keeps a mod off that loaded mods need (Profile.forcedOff): the catalog can be wrong about it.
   const switchKeys = (keys: string[], on: boolean, anyway = false) => {
     setAsking(null)
-    onChange(switched(profile, new Set(baseKeys(preset)), keys, on, anyway))
+    const all = on ? withNeeds(data.index, keys, loadedKeys, orderAll.map((o) => o.key).filter((k) => !isOn(k)), profile.forcedOff, packsOf) : keys
+    onChange(switched(profile, new Set(baseKeys(preset)), all, on, anyway))
   }
   const switchOne = (key: string) => {
     if (isOn(key)) {
@@ -423,25 +419,41 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   // "Add mods": an added mod leaves the playset (what another mod still needs comes back as its requirement); a mod of the
   // collection it started from is switched off, with the mods that need it when the player agrees.
-  // Asked first when loaded mods need it: take them out too, or take it out anyway (Profile.forcedOff).
+  // Asked first when loaded mods need it: take them out too, or take it out anyway (Profile.forcedOff). The load order's "remove"
+  // does the same for every mod, the template's included; "Put back…" above the list brings them back (Profile.takenOut).
   const takeOut = (key: string, how: 'with' | 'anyway' = 'with') => {
+    setAsking(null)
     const base = new Set(baseKeys(preset))
+    const all = orderAll.map((o) => o.key)
     const gone = how === 'with' ? [key, ...needersOf(loadedKeys, key)] : [key]
-    const { [key]: _, ...variants } = profile.variants ?? {}
-    const forcedOff = how === 'anyway' ? [...new Set([...(profile.forcedOff ?? []), key])] : profile.forcedOff?.filter((k) => !gone.includes(k))
+    // What a switched-off mod still needs would stay in the list on its account: it stays out all the same.
+    const held = how === 'anyway' ? gone : gone.filter((g) => needersOf(all, g).some((k) => !gone.includes(k)))
+    const plain = takeModsOut(profile, base, gone)
+    const next = held.length ? takeModsOut(plain, base, held, true) : plain
+    // Mods moved next to one that goes (with what only came along for it) keep their place.
+    const stays = new Set([...resolveProfile(data.catalog, data.index, preset, everythingOn(next)).entries.map((e) => e.key), ...next.extras])
+    const leaves = all.filter((k) => !stays.has(k))
+    if (picked && leaves.includes(picked)) setPicked(all.slice(all.indexOf(picked) + 1).find((k) => stays.has(k)) ?? null)
     onChange({
-      ...profile,
-      extras: profile.extras.filter((k) => !gone.includes(k)),
-      removed: [...new Set([...profile.removed, ...gone.filter((k) => base.has(k))])],
-      off: profile.off?.filter((k) => !gone.includes(k)),
-      ...(forcedOff ? { forcedOff } : {}),
-      ...(profile.variants ? { variants } : {})
+      ...next,
+      ...(next.moved ? { moved: placesWithout(next.moved, all, leaves) } : {}),
+      ...(next.pins ? { pins: placesWithout(next.pins, all, leaves) } : {})
     })
   }
+  const askTakeOut = (key: string) => {
+    const dependents = needersOf(loadedKeys, key)
+    if (!dependents.length) return takeOut(key)
+    setPicked(key)
+    setAsking({ key, dependents, remove: true })
+  }
+  // What the player took out; one that is in the list again (added anew, or needed by a mod added since) is not out.
+  const takenOut = locked ? [] : (profile.takenOut ?? []).filter((k) => !orderAll.some((o) => o.key === k))
+  const bringBack = (keys: string[]) => onChange(putModsBack(profile, new Set(baseKeys(preset)), withNeeds(data.index, keys, loadedKeys, takenOut, profile.forcedOff, packsOf)))
   // A friend's playset shows what its host loads; the template's other mods are no switches there.
   const offCount = locked ? 0 : orderAll.filter((o) => !isOn(o.key)).length
   // Mods switched off anyway that loaded mods still need, and for each loaded mod what of that it needs.
   const offNeeded = useMemo(() => locked ? new Map<string, string[]>() : neededButOff(data.index, loadedKeys, profile.forcedOff), [data.index, loadedKeys.join('|'), profile.forcedOff, locked])
+  const offListed = [...offNeeded.keys()].filter((k) => !takenOut.includes(k))
   const needsOff = new Map<string, string[]>()
   for (const [k, by] of offNeeded) for (const b of by) needsOff.set(b, [...(needsOff.get(b) ?? []), k])
   const names = (keys: string[]) => keys.map((k) => nameOf(data.catalog, data.index, k)).join(', ')
@@ -1049,6 +1061,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             {preset.id !== EMPTY_ID && <span>{tr('Built on {name}', { name: preset.name })}</span>}
             {active.extras.length > 0 && !locked && !loose && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
             {offCount > 0 && <span>{tn(offCount, '{n} switched off', '{n} switched off')}</span>}
+            {takenOut.length > 0 && <span>{tn(takenOut.length, '{n} taken out', '{n} taken out')}</span>}
           </div>
           {view !== 'credits' && <MakersLine preset={preset} works={makers} onOpen={() => goTo('credits')} />}
         </div>
@@ -1284,16 +1297,17 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             <p className="callout warn small">
               {tn(offNeeded.size, '{n} mod is off although another one needs it:', '{n} mods are off although others need them:')}{' '}
               {[...offNeeded].map(([k, by]) => tr('{mod} ({by} needs it)', { mod: nameOf(data.catalog, data.index, k), by: names(by) })).join(', ')}.{' '}
-              <button className="link" onClick={() => { const k = [...offNeeded.keys()][0]; setPicked(k); document.querySelector(`tr[data-key="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}>{offNeeded.size === 1 ? tr('Show it') : tr('Show the first')}</button>
-              {' · '}<button className="link" onClick={() => switchKeys([...offNeeded.keys()], true)}>{offNeeded.size === 1 ? tr('Switch it on again') : tr('Switch them on again')}</button>
+              {offListed.length > 0 && <button className="link" onClick={() => { const k = offListed[0]; setPicked(k); document.querySelector(`tr[data-key="${CSS.escape(k)}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }}>{offNeeded.size === 1 ? tr('Show it') : tr('Show the first')}</button>}
+              {offListed.length > 0 && ' · '}<button className="link" onClick={() => switchKeys([...offNeeded.keys()], true)}>{offNeeded.size === 1 ? tr('Switch it on again') : tr('Switch them on again')}</button>
             </p>
           )}
           <p className="small order-summary">
             <span>{locked ? tn(order.length, '{n} mod', '{n} mods') : <><b>{order.length}</b> {tr('of {n} mods on', { n: orderAll.length })}</>} · <span className="muted">{tr('Higher in the list wins')}</span></span>
             {offCount > 0 && !locked && <>
               <span className="muted">{tr('{n} switched off (not loaded or installed)', { n: offCount })}</span>
-              <button className="link" onClick={() => onChange({ ...profile, removed: [], off: [], forcedOff: [] })}>{tr('Switch all on')}</button>
+              <button className="link" onClick={() => onChange(everythingOn(profile))}>{tr('Switch all on')}</button>
             </>}
+            {takenOut.length > 0 && <TakenOut keys={takenOut} nameOf={(k) => (isOwnKey(k) ? ownName(data, k, installed.get(k) ?? []) : nameOf(data.catalog, data.index, k))} onBack={bringBack} />}
             {movedNow.length > 0 && !locked && (
               <span className="moved-bar">
                 <span className="moved-count">{tn(movedNow.length, '{n} mod moved by you', '{n} mods moved by you')}</span>
@@ -1417,9 +1431,21 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         </div>
                       )}
                       {on && needsOff.has(o.key) && (
-                        <div className="small warn-text">{tr('Needs {names}, which you switched off: it may not work.', { names: names(needsOff.get(o.key)!) })}</div>
+                        <div className="small warn-text">{needsOff.get(o.key)!.every((k) => takenOut.includes(k)) ? tr('Needs {names}, which you took out: it may not work.', { names: names(needsOff.get(o.key)!) }) : tr('Needs {names}, which you switched off: it may not work.', { names: names(needsOff.get(o.key)!) })}</div>
                       )}
-                      {ask && (
+                      {ask?.remove && (
+                        <div className="ask-box">
+                          <b>{ask.dependents.length > 3 ? tr('{names} and {n} more', { names: names(ask.dependents.slice(0, 2)), n: ask.dependents.length - 2 }) : names(ask.dependents)}</b>{' '}
+                          {ask.dependents.length === 1 ? tr('needs this mod and would not work without it.') : tr('need this mod and would not work without it.')}
+                          <div className="ask-row">
+                            <button className="primary" onClick={() => setAsking(null)}>{tr('Keep it')}</button>
+                            <button onClick={() => takeOut(ask.key, 'with')}>{ask.dependents.length === 1 ? tr('Remove both') : tr('Remove all {n}', { n: ask.dependents.length + 1 })}</button>
+                            <button onClick={() => takeOut(ask.key, 'anyway')}>{tr('Remove anyway')}</button>
+                          </div>
+                          <span className="ask-why">{tr('“Anyway” is for when the catalog is wrong about it. The other mod may not work, or the game may stop while loading.')}</span>
+                        </div>
+                      )}
+                      {ask && !ask.remove && (
                         <div className="ask-box">
                           <b>{names(ask.dependents)}</b> {ask.dependents.length === 1 ? tr('needs this mod and would not work without it.') : tr('need this mod and would not work without it.')}
                           <div className="ask-row">
@@ -1445,7 +1471,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                           <button className="link" title={tr('Suggest this mod and its place to the catalog')} onClick={() => share(o)}>{tr('share')}</button>
                         </>
                       )}
-                      {!locked && (e?.origin === 'extra' || o.own) && <button className="link" title={tr('Take it out of this playset')} onClick={() => toggleExtra(o.key)}>{tr('remove')}</button>}
+                      {!locked && <button className={`link${on && e?.origin !== 'extra' && !o.own ? ' quiet' : ''}`} title={tr('Take it out of this playset')} onClick={() => askTakeOut(o.key)}>{tr('remove')}</button>}
                     </td>
                   </tr>
                 )
@@ -1511,7 +1537,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 <div className="btns">
                   {movedNow.includes(o.key) && <button className="btn" title={tr('Back to the place the app recommends')} onClick={() => putBack(o.key)}>↺ {tr('Put back')}</button>}
                   {!locked && <button className="btn" onClick={() => switchOne(o.key)}>{on ? tr('Switch off') : tr('Switch on')}</button>}
-                  {!locked && (e?.origin === 'extra' || o.own) && <button className="btn ghost" onClick={() => toggleExtra(o.key)}>{tr('Remove')}</button>}
+                  {!locked && <button className="btn ghost out" onClick={() => askTakeOut(o.key)}>{tr('Remove from this playset')}</button>}
                 </div>
                 {!locked && o.own && (
                   <div className="side-own">
@@ -1554,5 +1580,32 @@ function PlaceField({ now, max, onDone, onLeave }: { now: number; max: number; o
         onBlur={onLeave} />
       <span className="place-tip">{tr('Position')} <b>1–{max}</b> · Enter</span>
     </>
+  )
+}
+
+/** Above the load order: how many mods the player took out of the playset, and the list that puts them back. */
+function TakenOut({ keys, nameOf: name, onBack }: { keys: string[]; nameOf(key: string): string; onBack(keys: string[]): void }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLSpanElement>(null)
+  useEscape(() => setOpen(false), open)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('mousedown', away)
+    return () => document.removeEventListener('mousedown', away)
+  }, [open])
+  return (
+    <span className="taken-out" ref={box}>
+      <span className="muted">{tn(keys.length, '{n} taken out', '{n} taken out')}</span>{' '}
+      <button className="link" aria-expanded={open} onClick={() => setOpen(!open)}>{tr('Put back…')} ▾</button>
+      {open && (
+        <span className="taken-pop">
+          <span className="list">
+            {keys.map((k) => <span className="r" key={k}><span>{name(k)}</span><button className="link" onClick={() => onBack([k])}>{tr('put back')}</button></span>)}
+          </span>
+          {keys.length > 1 && <span className="all"><button className="link" onClick={() => onBack(keys)}>{tr('Put all back')}</button></span>}
+        </span>
+      )}
+    </span>
   )
 }

@@ -38,6 +38,15 @@ export function applyMoves<T extends { key: string }>(entries: T[], moved: Moves
   return list
 }
 
+/** Places that point at mods which leave the list (`gone`): each then means the next mod below in `list` that stays (null = bottom). */
+export function placesWithout(places: Moves, list: string[], gone: string[]): Moves {
+  const next = (t: string | null): string | null => {
+    if (t === null || !gone.includes(t)) return t
+    return list.slice(list.indexOf(t) + 1).find((k) => !gone.includes(k)) ?? null
+  }
+  return Object.fromEntries(Object.entries(places).filter(([k]) => !gone.includes(k)).map(([k, t]) => [k, next(t)]))
+}
+
 /**
  * The moves that keep `list` exactly as it stands: every key of `keys` sits above the entry now below it. Taken after each drag
  * or put-back, so a mod moved earlier stays where it is when the neighbour it was placed above moves away.

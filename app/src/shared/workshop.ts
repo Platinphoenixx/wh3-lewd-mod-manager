@@ -83,9 +83,9 @@ export function workshopKey(index: CatalogIndex, id: string): string {
 
 export type ItemState = 'in' | 'off' | 'new'
 /** Whether a playset has the item: added by the player, or in the list it was made from (`base`). */
-export function stateIn(p: Pick<Profile, 'extras' | 'off' | 'removed'>, key: string, base: string[] = []): ItemState {
+export function stateIn(p: Pick<Profile, 'extras' | 'off' | 'removed' | 'takenOut'>, key: string, base: string[] = []): ItemState {
   if (p.extras.includes(key)) return p.off?.includes(key) ? 'off' : 'in'
-  return !base.includes(key) ? 'new' : p.removed.includes(key) ? 'off' : 'in'
+  return !base.includes(key) || p.takenOut?.includes(key) ? 'new' : p.removed.includes(key) ? 'off' : 'in'
 }
 
 /** An item's description without Steam's markup: pictures and videos go, links keep their words. */

@@ -22,6 +22,11 @@ export interface Profile {
    * not loaded; a template mod among them is in `removed` too, an added one in `off`.
    */
   forcedOff?: string[]
+  /**
+   * Mods the player took out of the playset, not only off: the load order no longer lists them, only "Put back…" does. A template mod
+   * among them is in `removed` too, one that loaded mods still need in `forcedOff`; one that is in the list again anyway counts no more.
+   */
+  takenOut?: string[]
   /** Positions the user chose for own mods: own key → key of the entry it sits above (null = bottom). */
   pins?: Record<string, string | null>
   /** Mods the player dragged to another place in the load order: key → key of the entry it sits above (null = bottom);
@@ -202,13 +207,54 @@ export function activeProfile<P extends Pick<Profile, 'extras' | 'removed' | 'of
 }
 
 /** The profile with everything switched on: what the load order view lists, the switched-off mods in their places. */
-export function everythingOn<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>(profile: P): P {
-  return { ...profile, removed: [], off: [], forcedOff: [] }
+export function everythingOn<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut'>>(profile: P): P {
+  const out = new Set(profile.takenOut ?? [])
+  return { ...profile, removed: profile.removed.filter((k) => out.has(k)), off: [], forcedOff: (profile.forcedOff ?? []).filter((k) => out.has(k)) }
+}
+
+/** Taken out of the playset: gone from the load order, too. `anyway`: loaded mods need it and stay (it is not pulled back in). */
+export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants'>>(profile: P, base: Set<string>, keys: string[], anyway = false): P {
+  const gone = new Set(keys)
+  const without = (l: string[] | undefined) => (l ?? []).filter((k) => !gone.has(k))
+  // A playset that started empty is put together by adding and removing: there only what stays out against a need is remembered.
+  const noted = keys.filter((k) => anyway || base.has(k) || (base.size > 0 && profile.extras.includes(k)))
+  const forcedOff = [...without(profile.forcedOff), ...(anyway ? keys : [])]
+  const takenOut = [...without(profile.takenOut), ...noted]
+  return {
+    ...profile,
+    extras: without(profile.extras),
+    removed: [...without(profile.removed), ...keys.filter((k) => base.has(k))],
+    ...(profile.off ? { off: without(profile.off) } : {}),
+    ...(forcedOff.length || profile.forcedOff ? { forcedOff } : {}),
+    ...(takenOut.length || profile.takenOut ? { takenOut } : {}),
+    // The version chosen for an added mod goes with it; a template mod's is there again when it is put back.
+    ...(profile.variants ? { variants: Object.fromEntries(Object.entries(profile.variants).filter(([k]) => !gone.has(k) || base.has(k))) } : {})
+  }
+}
+
+/**
+ * Mods switched on or put back (`keys`) with what they need of the mods that are off or out (`off`): a template mod is not pulled in
+ * as a requirement, so it would be missing without a word. What the player keeps off against a need (`forcedOff`) stays off and is named.
+ */
+export function withNeeds(index: CatalogIndex, keys: string[], loaded: string[], off: string[], forcedOff: string[] | undefined, packsOf?: PacksOf): string[] {
+  const needs = missingDependencies(index, keys, new Set([...loaded, ...keys, ...(forcedOff ?? []).filter((k) => !keys.includes(k))]), packsOf)
+  return [...keys, ...[...needs.keys()].filter((k) => off.includes(k))]
+}
+
+/** Back in the playset and switched on: a template mod in its place, any other as an added one. */
+export function putModsBack<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut'>>(profile: P, base: Set<string>, keys: string[]): P {
+  const back = new Set(keys)
+  const without = (l: string[] | undefined) => (l ?? []).filter((k) => !back.has(k))
+  const added = keys.filter((k) => !base.has(k) && !profile.extras.includes(k))
+  return {
+    ...profile, extras: [...profile.extras, ...added], removed: without(profile.removed), takenOut: without(profile.takenOut),
+    ...(profile.off ? { off: without(profile.off) } : {}), ...(profile.forcedOff ? { forcedOff: without(profile.forcedOff) } : {})
+  }
 }
 
 /** Switched off or on in the load order: a template mod goes to `removed`, an added one to `off`; `anyway` keeps a mod
  * off that loaded mods need (`forcedOff`). Switching on undoes all three. */
-export function switched<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff'>>(profile: P, base: Set<string>, keys: string[], on: boolean, anyway = false): P {
+export function switched<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut'>>(profile: P, base: Set<string>, keys: string[], on: boolean, anyway = false): P {
   const put = (list: string[] | undefined, k: string, yes: boolean) => (yes ? (list ?? []).includes(k) ? list ?? [] : [...(list ?? []), k] : (list ?? []).filter((x) => x !== k))
   let { removed, off, forcedOff } = profile
   for (const k of keys) {
@@ -216,7 +262,7 @@ export function switched<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 
     else if (profile.extras.includes(k)) off = put(off, k, !on)
     if (on || anyway) forcedOff = put(forcedOff, k, !on)
   }
-  return { ...profile, removed, off, ...(forcedOff?.length || profile.forcedOff ? { forcedOff } : {}) }
+  return { ...profile, removed, off, ...(forcedOff?.length || profile.forcedOff ? { forcedOff } : {}), ...(profile.takenOut ? { takenOut: profile.takenOut.filter((k) => !keys.includes(k)) } : {}) }
 }
 
 /**
@@ -590,6 +636,7 @@ export function withCollection(index: CatalogIndex, preset: Preset, profile: Pro
     removed: profile.removed.filter((k) => !keys.includes(k)),
     ...(profile.off ? { off: profile.off.filter((k) => !keys.includes(k)) } : {}),
     ...(profile.forcedOff ? { forcedOff: profile.forcedOff.filter((k) => !keys.includes(k)) } : {}),
+    ...(profile.takenOut ? { takenOut: profile.takenOut.filter((k) => !keys.includes(k)) } : {}),
     ...(Object.keys(variants).length ? { variants } : {}),
     updatedAt: new Date().toISOString()
   }

@@ -77,6 +77,7 @@ export function withMod(profile: Profile, key: string): Profile {
     removed: profile.removed.filter((k) => k !== key),
     off: profile.off?.filter((k) => k !== key),
     ...(profile.forcedOff ? { forcedOff: profile.forcedOff.filter((k) => k !== key) } : {}),
+    ...(profile.takenOut ? { takenOut: profile.takenOut.filter((k) => k !== key) } : {}),
     updatedAt: new Date().toISOString()
   }
 }

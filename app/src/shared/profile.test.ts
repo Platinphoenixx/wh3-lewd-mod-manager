@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { activeProfile, candidates, defaultPacksOf, dependentsOf, everythingOn, neededButOff, resolveProfile, switched, type Profile } from './profile'
+import { activeProfile, candidates, defaultPacksOf, dependentsOf, everythingOn, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Profile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -283,5 +283,60 @@ describe('switching mods off in the load order', () => {
     const loaded = resolveProfile(c, ix, preset, activeProfile(added)).entries.map((e) => e.key)
     expect(loaded).not.toContain('mod:lyra')
     expect(neededButOff(ix, loaded, added.forcedOff).get('mod:lyra')).toEqual(['mod:addon2'])
+  })
+})
+
+describe('taking mods out of a playset', () => {
+  const base = new Set(['mod:atb', 'mod:framework'])
+  type P = Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants'>
+  const p0: P = { extras: ['mod:lyra', 'mod:atb-es'], removed: [], variants: { 'mod:lyra': { g: 'a.pack' } } }
+  const listed = (p: P) => resolveProfile(catalog, index, preset, everythingOn(p)).entries.map((e) => e.key).sort()
+  const loaded = (p: P) => resolveProfile(catalog, index, preset, activeProfile(p)).entries.map((e) => e.key).sort()
+
+  it('takes a template mod off the list, not only off, and puts it back', () => {
+    const p1 = takeModsOut(p0, base, ['mod:framework'])
+    expect(p1).toMatchObject({ removed: ['mod:framework'], takenOut: ['mod:framework'] })
+    expect(listed(p1)).toEqual(['mod:atb', 'mod:atb-es', 'mod:lyra', 'mod:lyra-assets'])
+    const p2 = putModsBack(p1, base, ['mod:framework'])
+    expect(loaded(p2)).toEqual(loaded(p0))
+    expect(p2.takenOut).toEqual([])
+  })
+
+  it('leaves it out when everything else is switched on, and lists one that is only off', () => {
+    const p = switched(takeModsOut(p0, base, ['mod:framework']), base, ['mod:atb'], false)
+    expect(listed(p)).toEqual(['mod:atb', 'mod:atb-es', 'mod:lyra', 'mod:lyra-assets'])
+    expect(loaded(p)).not.toContain('mod:atb')
+    expect(loaded(everythingOn(p))).toEqual(listed(p))
+  })
+
+  it('takes an added mod out with its chosen version, and brings it back as an added one', () => {
+    const p1 = takeModsOut(p0, base, ['mod:lyra'])
+    expect(p1).toMatchObject({ extras: ['mod:atb-es'], removed: [], takenOut: ['mod:lyra'], variants: {} })
+    expect(listed(p1)).toEqual(['mod:atb', 'mod:atb-es', 'mod:framework'])
+    expect(putModsBack(p1, base, ['mod:lyra']).extras).toEqual(['mod:atb-es', 'mod:lyra'])
+  })
+
+  it('keeps one out that a loaded mod needs when the player says so', () => {
+    const p1 = takeModsOut(p0, base, ['mod:lyra-assets'], true)
+    expect(p1).toMatchObject({ forcedOff: ['mod:lyra-assets'], takenOut: ['mod:lyra-assets'] })
+    expect(listed(p1)).toEqual(['mod:atb', 'mod:atb-es', 'mod:framework', 'mod:lyra'])
+    expect(loaded(p1)).toEqual(listed(p1))
+    expect(loaded(putModsBack(p1, base, ['mod:lyra-assets']))).toContain('mod:lyra-assets')
+  })
+
+  it('forgets that it was out once it is switched off again later: then it is listed', () => {
+    const back = { ...takeModsOut(p0, base, ['mod:framework']), removed: [] } // brought back by another way
+    expect(listed(switched(back, base, ['mod:framework'], false))).toContain('mod:framework')
+  })
+
+  it('brings along what a mod needs of those that are off, not what the player keeps off', () => {
+    const off = ['mod:lyra-assets', 'mod:framework']
+    expect(withNeeds(index, ['mod:lyra'], ['mod:atb'], off, [])).toEqual(['mod:lyra', 'mod:lyra-assets'])
+    expect(withNeeds(index, ['mod:lyra'], ['mod:atb'], off, ['mod:lyra-assets'])).toEqual(['mod:lyra'])
+    expect(withNeeds(index, ['mod:lyra'], ['mod:atb', 'mod:lyra-assets'], [], [])).toEqual(['mod:lyra'])
+  })
+
+  it('remembers nothing for a playset that started empty', () => {
+    expect(takeModsOut({ extras: ['mod:lyra'], removed: [] } as P, new Set(), ['mod:lyra'])).toEqual({ extras: [], removed: [] })
   })
 })

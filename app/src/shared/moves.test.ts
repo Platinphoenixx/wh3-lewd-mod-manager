@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget, type Moves } from './moves'
+import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget, type Moves, placesWithout } from './moves'
 
 const list = (...keys: string[]) => keys.map((key) => ({ key }))
 const keys = (l: { key: string }[]) => l.map((e) => e.key)
@@ -53,5 +53,12 @@ describe('moves in a load order', () => {
     const next = now.filter((k) => k !== 'b').concat('b')
     moved = freezeMoves(next, ['d', 'b'])
     expect(keys(applyMoves(list(...rec), moved))).toEqual(['a', 'd', 'c', 'b'])
+  })
+})
+
+describe('places next to a mod that leaves', () => {
+  it('hold on to the next one below that stays', () => {
+    const list = ['a', 'b', 'c', 'd']
+    expect(placesWithout({ a: 'b', x: 'd', b: 'c', y: null, z: 'a' }, list, ['b', 'd'])).toEqual({ a: 'c', x: null, y: null, z: 'a' })
   })
 })

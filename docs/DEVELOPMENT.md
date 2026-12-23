@@ -476,6 +476,10 @@ community contributions. App UI and catalog texts are English.
     not pulled back in as a requirement, nor what only it needs; its row says who needs it with "Switch on again" and "Flag as
     wrong…" for the `requires` rule, the mod needing it says it may not work, a line above the list counts them). Add mods asks the
     same when removing ("Remove both" / "Remove anyway" / "Keep it"); a shared setup has the list as played.
+    *remove* on every row (a template mod's shows under the pointer) and in the side column takes a mod out altogether (mocks/rt1–rt3;
+    `Profile.takenOut` on top of `removed`/`forcedOff`, `takeModsOut`/`putModsBack`, tested): the load order no longer lists it, *Switch all on* and a
+    change by the template's makers leave it out, "N taken out · Put back…" above the list brings it back. When loaded mods need it the app asks (Keep it / Remove
+    all N / Remove anyway); one that only switched-off mods need stays out without a question, and says so once they are on. A playset that started empty remembers none.
     Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png); a click on
     its number makes it a field for another position (`PlaceField`, `indexForPlace`, tested; only loaded mods count; mocks/np1, np2): `Profile.moved` keeps
     the key it now sits above (`applyMoves` in `src/shared/moves.ts`, tested; a switched-off target counts by its place in the full

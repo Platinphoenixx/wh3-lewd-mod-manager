@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.4
+
+**Take mods out of a playset for good**
+
+- Every mod in a playset's load order now has *remove*, also the ones that came with the app's own playsets. Until now those could only be switched off and stayed in the list.
+- *Put back…* above the list brings removed mods back, one by one or all at once. Nothing is deleted from your PC and nothing is unsubscribed on Steam.
+- When other mods need the one you remove, the app asks first: keep it, remove them all, or remove it anyway.
+- Removed mods stay out when the playset's makers change their list, and *Switch all on* leaves them out too.
+
+Bugfixes:
+- Switching a mod of a playset back on also switches on what it needs, instead of leaving that off without a word.
+
 ## Notes for 1.3.3
 
 **When the game crashes, the app helps you find out why**
