@@ -607,7 +607,8 @@ community contributions. App UI and catalog texts are English.
   - `src/shared/importlist.ts`: mod lists of the CA launcher (`Launcher/20190104-moddata.dat`, `.twmods`)
     and the WH3 Mod Manager (`wh3mm/config.json`: up to 2.32 `gameToCurrentPreset`/`gameToPresets`, from 2.33 `configVersion` 3 with
     `games.wh3.currentPreset`/`presets`, mods only by pack name and enabled unless `isEnabled: false`; `withWorkshopIds` takes their
-    Workshop ids from the installed packs) become a playset of their own on no template (tested; since 1.2.5 – on the closest template
+    Workshop ids from the installed packs; the order is worked out as it does it – by character code, its user's rules, fixed places among the mods that are on, checked
+    against a player's list –, "always enabled" mods are in every preset, and `used_mods.txt` in the game's folder is its last start, `parseUsedMods`) become a playset of their own on no template (tested; since 1.2.5 – on the closest template
     every template mod the list lacks stood switched off in it; the closest template only gives `Profile.playAs`, and `asOwnList` turns a
     playset imported before into its own list when main reads it); a campaign or submod the
     list adds that makes the player another character than the template's (MrDustV's pack that plays Miao Ying in ATB) sets

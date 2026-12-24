@@ -57,6 +57,7 @@ export function ImportDialog({ onClose, onCreate }: { onClose(): void; onCreate(
             <p>
               {t('{n} mods: {known} in the catalog, {own} of your own.', { n: chosen.mods.length, known: keys.length - own, own })}{' '}
               {t('It becomes a playset of its own, with exactly these mods.')}{' '}
+              {t('What you change in the other launcher later does not come along: import it again then.')}{' '}
               {template && !isLoose(template) && <>{t('It plays {who}, like {list}.', { who: (plan.playAs ?? template.playAs).join(', '), list: template.name })}</>}
             </p>
             <button className="primary" onClick={create}>{t('Create playset')}</button>

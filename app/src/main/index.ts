@@ -15,7 +15,7 @@ import { statsOn } from '@shared/stats'
 import { dropPendingStats, forgetStats, noteStats, publicStats, sendDailyStats, statsLog } from './stats'
 import { parseLuaLog } from '@shared/health'
 import { parseBadModsReport, type DbStop } from '@shared/dbstop'
-import { parseCaModdata, parseTwmods, parseWh3mm, withWorkshopIds, type ImportSource } from '@shared/importlist'
+import { parseCaModdata, parseTwmods, parseUsedMods, parseWh3mm, wh3mmNames, withWorkshopIds, type ImportSource } from '@shared/importlist'
 import type { Contribution, NewsSeen, SharedRecord, UserRule } from '@shared/community'
 import type { Profile } from '@shared/profile'
 import { runEnd } from '@shared/crash'
@@ -554,7 +554,15 @@ ipcMain.handle('import:sources', async () => {
     if (mods.length) out.push({ id: 'ca:current', label: 'CA launcher – current mod list', mods })
   } catch { /* no CA launcher data */ }
   try {
-    out.push(...parseWh3mm(await readFile(join(app.getPath('appData'), 'wh3mm', 'config.json'), 'utf8')))
+    const config = await readFile(join(app.getPath('appData'), 'wh3mm', 'config.json'), 'utf8')
+    const [current, ...presets] = parseWh3mm(config)
+    // The file of its last start stands next to the current list: the newer of the two it can write.
+    const used = (await Promise.all((scan.gamePath ? ['used_mods.txt', 'my_mods.txt'] : []).map(async (f) => {
+      const path = join(scan.gamePath!, f)
+      try { return { at: (await stat(path)).mtimeMs, text: await readFile(path, 'utf8') } } catch { return null }
+    }))).filter((x) => x !== null).sort((a, b) => b.at - a.at)[0]
+    const last = used && parseUsedMods(used.text, wh3mmNames(config))
+    out.push(...(current ? [current] : []), ...(last ? [last] : []), ...presets)
   } catch { /* no WH3 Mod Manager */ }
   return withWorkshopIds(out, scan.packs)
 })

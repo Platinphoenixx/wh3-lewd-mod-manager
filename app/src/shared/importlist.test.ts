@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { asOwnList, importPlan, parseCaModdata, parseTwmods, parseWh3mm, profileFromImport, withWorkshopIds } from './importlist'
+import { asOwnList, importPlan, parseCaModdata, parseTwmods, parseUsedMods, parseWh3mm, profileFromImport, wh3mmNames, withWorkshopIds } from './importlist'
 import { EMPTY_PRESET, resolveProfile, type Profile } from './profile'
 import { planLaunch } from './launch'
 import { listedFiles } from './apart'
@@ -131,6 +131,45 @@ describe('mod list import', () => {
     const mine = { ...old, presetId: 'empty' } as Profile
     expect(asOwnList(cat, mine)).toBe(mine)
     expect(asOwnList(cat, { ...old, imported: undefined })).toEqual({ ...old, imported: undefined })
+  })
+})
+
+describe('the order of the WH3 Mod Manager', () => {
+  // A player's list as it stands on their screenshot, 2026-12-23; six mods have a place of their own.
+  const shown = ['groovy_mct', '!b_mixer', '!!!!!MinorTierFiveFourAll', 'li_miaoying_progression_workshop', 'kerberos_mod_assets', '!!!!Chop_Menubar_5_Chopped', '!!li_progression_framework_workshop', '!BSE_Compilation_Chop', 'kerb_Azazel\'s_Realm_steam', '!Readman_Alarielle_AAA', '!Readman_Alarielle_BBB', '!Readman_Alarielle_TTT', '!alshua_cultists_slaanesh_reskin', '!audio_mixer', '!better_recruitment_ui', '!dust_atb_play_as_miao_override', '!max_traits', '400_percent_more_ammo', '@Soil_Corrupted_Units_Merged_Workshop', '@z_confederation_penalty', 'Autoresolve_redone', 'Lin_Corrupted_Fay', 'Lin_Generic_Framework', 'MiaoYingCorrupted_Compendium_workshop', 'QueBatAutResv1', 'Seu_Reborn_workshop', 'Slaanesh Cult Building Slaanesh Corruption 50', 'TLA_upgrade_brt', 'WH3_Tech-tree_Combination_decky', '_hv_reskin_lod', 'cheat_menu_90', 'corrupted_landmarks', 'cpecific_traits_manager', 'kerb_Alarielle_Temptations_Bloom_steam', 'kerb_Alarielle_corrupted_wef_units', 'li_katarin_first', '@com_4SP_dump_jz', 'li_katarin_progression_workshop', 'li_morathi_first', 'li_morathi_progression_workshop', 'li_morathi_second', 'magic_item_drop_100', 'ngshmod_global_progression_standard', 'pj_console', 'player_technology_benefits_x2', 'sar_skills_unlock', 'sm0_recruit_defeated', 'tdw_corrupted_buildings_merged_workshop', 'twwh3-memreader', 'van_devtools', 'zli_katarin_reskins', 'zli_miaoying_reskins', 'zli_morathi_reskins'].map((n) => n + '.pack')
+  const fixed = [0, 1, 3, 4, 8, 36]
+  const entries = shown.map((name, i) => (fixed.includes(i) ? { name, loadOrder: i } : { name })).reverse()
+  const config = (x: object) => JSON.stringify({ configVersion: 3, ...x })
+  const packs = (s?: { mods: { pack: string }[] } | null) => s?.mods.map((m) => m.pack)
+
+  it('is by character code, capitals before "_" and small letters, with the fixed places among the mods that are on', () => {
+    const off = [{ name: '!!!!aaa.pack', isEnabled: false }, { name: 'zzz.pack', isEnabled: false }]
+    expect(packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods: [...off, ...entries] } } } }))[0])).toEqual(shown)
+  })
+
+  it('takes a missing place, two on one place and a place past the end as it does', () => {
+    const mods = [{ name: 'c.pack', loadOrder: null }, { name: 'z.pack', loadOrder: 1 }, { name: 'y.pack', loadOrder: 1 }, { name: 'a.pack' }, { name: 'x.pack', loadOrder: 99 }]
+    expect(packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods } } } }))[0])).toEqual(['a.pack', 'z.pack', 'y.pack', 'c.pack', 'x.pack'])
+  })
+
+  it('follows its own rules, moving the mod a rule is about', () => {
+    const loadOrderRules = [{ before: 'd.pack', after: 'b.pack', subjectPackName: 'd.pack' }, { before: 'e.pack', after: 'a.pack', subjectPackName: 'a.pack' }, { before: 'gone.pack', after: 'a.pack', subjectPackName: 'a.pack' }]
+    const mods = ['a', 'b', 'c', 'd', 'e'].map((n) => ({ name: `${n}.pack` }))
+    expect(packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods }, loadOrderRules } } }))[0])).toEqual(['d.pack', 'b.pack', 'c.pack', 'e.pack', 'a.pack'])
+  })
+
+  it('has mods set to "always enabled" on in every preset, and a name only once', () => {
+    const wh3 = { currentPreset: { mods: [{ name: 'b.pack' }] }, presets: [{ name: 'P', mods: [{ name: 'b.pack' }, { name: 'b.pack' }] }, { name: 'empty', mods: [] }] }
+    const s = parseWh3mm(config({ games: { wh3 }, alwaysEnabledModNames: ['cheat.pack'] }))
+    expect(s.map(packs)).toEqual([['b.pack'], ['b.pack', 'cheat.pack']])
+    expect(packs(parseWh3mm(config({ games: { wh3 }, alwaysEnabledModNames: ['cheat.pack'], canDisableAlwaysEnabledMods: true }))[1])).toEqual(['b.pack'])
+  })
+
+  it('reads the list of its last start, without the packs it made for it', () => {
+    const json = config({ games: { wh3: { currentPreset: { mods: [{ name: 'B.pack' }, { name: "kerb_Azazel's.pack" }] } } } })
+    const text = 'add_working_directory "D:\\w\\1";\nmod "kerb_Azazel\'s.pack";\r\n  MOD "B.pack";\nmod "B.pack";\nadd_working_directory "whmm_flows";\nmod "made.pack";'
+    expect(packs(parseUsedMods(text, wh3mmNames(json)))).toEqual(["kerb_Azazel's.pack", 'B.pack'])
+    expect(parseUsedMods('', new Set())).toBeNull()
   })
 })
 

@@ -54,31 +54,79 @@ export function parseCaModdata(json: string): ImportedMod[] {
  * it says `isEnabled: false` – so its Workshop id comes from the installed packs (`withWorkshopIds`).
  */
 export function parseWh3mm(json: string): ImportSource[] {
-  type Mm = { name: string; path?: string; workshopId?: string; isEnabled?: boolean; loadOrder?: number }
+  type Mm = { name: string; path?: string; workshopId?: string; isEnabled?: boolean; loadOrder?: number | null }
   type Preset = { name?: string; mods?: Mm[] }
+  type Rule = { before: string; after: string; subjectPackName?: string }
   const c = JSON.parse(json) as {
     gameToCurrentPreset?: { wh3?: Preset }; gameToPresets?: { wh3?: Preset[] }
-    games?: { wh3?: { currentPreset?: Preset; presets?: Preset[] } }
+    games?: { wh3?: { currentPreset?: Preset; presets?: Preset[]; loadOrderRules?: Rule[] } }
+    alwaysEnabledModNames?: string[]; canDisableAlwaysEnabledMods?: boolean
   }
   const slim = !!c.games?.wh3
   const current = slim ? c.games!.wh3!.currentPreset : c.gameToCurrentPreset?.wh3
   const presets = (slim ? c.games!.wh3!.presets : c.gameToPresets?.wh3) ?? []
   const enabled = (m: Mm) => (slim ? m.isEnabled !== false : !!m.isEnabled)
-  // Its array is in no particular order: mods load by name, and one with a `loadOrder` goes to that place.
+  // Its array is in no particular order. As it does itself: mods load by name – by character code, so "TLA" comes before "_hv" and "cheat" –,
+  // its user's rules move the mod they are about, and one with a `loadOrder` (its place among the mods that are on) goes there.
   const inOrder = (list: Mm[]) => {
-    const key = (m: Mm) => m.name.toLowerCase()
-    const out = list.filter((m) => m.loadOrder === undefined).sort((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))
-    for (const m of list.filter((x) => x.loadOrder !== undefined).sort((a, b) => a.loadOrder! - b.loadOrder!)) out.splice(m.loadOrder!, 0, m)
+    const free = list.filter((m) => m.loadOrder == null).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    byRules(free, c.games?.wh3?.loadOrderRules ?? [])
+    const fixed = list.filter((m) => m.loadOrder != null).sort((a, b) => a.loadOrder! - b.loadOrder!)
+    const out: Mm[] = []
+    while (free.length || fixed.length) {
+      if (fixed.length && (!free.length || fixed[0].loadOrder! <= out.length)) out.push(fixed.shift()!)
+      else out.push(free.shift()!)
+    }
     return out
   }
-  const mods = (p: Preset) =>
-    inOrder((p.mods ?? []).filter((m) => m.name && enabled(m))).map((m) => ({ pack: m.name, steamId: m.workshopId || (m.path ? workshopIdOf(m.path) : undefined) }))
+  const mods = (p: Preset, always: string[] = []) => {
+    const seen = new Set<string>()
+    const on = (p.mods ?? []).filter((m) => m?.name && enabled(m) && !seen.has(m.name) && !!seen.add(m.name))
+    // Mods set to "always enabled" are on with every preset, whether it names them or not.
+    const plus = always.filter((name) => !seen.has(name)).map((name): Mm => ({ name }))
+    return inOrder([...on, ...plus]).map((m) => ({ pack: m.name, steamId: m.workshopId || (m.path ? workshopIdOf(m.path) : undefined) }))
+  }
   const out: ImportSource[] = []
   if (current) out.push({ id: 'wh3mm:current', label: 'WH3 Mod Manager – current mod list', mods: mods(current) })
+  const always = c.canDisableAlwaysEnabledMods ? [] : c.alwaysEnabledModNames ?? []
   for (const [i, p] of presets.entries()) {
-    out.push({ id: `wh3mm:${i}`, label: `WH3 Mod Manager – preset “${p.name || i + 1}”`, mods: mods(p) })
+    if (!p) continue
+    out.push({ id: `wh3mm:${i}`, label: `WH3 Mod Manager – preset “${p.name || i + 1}”`, mods: p.mods?.length ? mods(p, always) : [] })
   }
   return out.filter((s) => s.mods.length)
+}
+
+/** Its users' rules ("A loads before B"): the mod a rule is about moves next to the other one when it stands on the wrong side. */
+function byRules(list: { name: string }[], rules: { before: string; after: string; subjectPackName?: string }[]): void {
+  const at = (name: string) => list.findIndex((m) => m.name.toLowerCase() === name.toLowerCase())
+  for (let round = 0; round <= rules.length; round++) {
+    let changed = false
+    for (const r of rules) {
+      if (!r?.before || !r.after) continue
+      const [b, a] = [at(r.before), at(r.after)]
+      if (b < 0 || a < 0 || b < a) continue
+      const movesDown = r.subjectPackName?.toLowerCase() === r.after.toLowerCase()
+      const [m] = list.splice(movesDown ? a : b, 1)
+      list.splice(movesDown ? at(r.before) + 1 : at(r.after), 0, m)
+      changed = true
+    }
+    if (!changed) return
+  }
+}
+
+/**
+ * The list the WH3 Mod Manager last started the game with (`used_mods.txt` in the game's folder, `my_mods.txt` when it could not write that):
+ * exactly what the game got, in its order, also with rules mods bring along. Packs it made itself for that start are left out (`its`: the
+ * names its config knows).
+ */
+export function parseUsedMods(text: string, its?: Set<string>): ImportSource | null {
+  const names = [...new Set([...text.matchAll(/^\s*mod\s+"([^"]+)"\s*;/gim)].map((m) => m[1]))].filter((n) => !its || its.has(n.toLowerCase()))
+  return names.length ? { id: 'wh3mm:used', label: 'WH3 Mod Manager – last game start', mods: names.map((pack) => ({ pack, steamId: undefined })) } : null
+}
+
+/** Every pack name in its config, on or off (lower case). */
+export function wh3mmNames(json: string): Set<string> {
+  return new Set([...json.matchAll(/"([^"\\/]+\.pack)"/gi)].map((m) => m[1].toLowerCase()))
 }
 
 /**

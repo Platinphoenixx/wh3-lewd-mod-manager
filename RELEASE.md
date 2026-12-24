@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.6
+
+**Lists from the WH3 Mod Manager keep its exact order**
+
+- Mods without a fixed place were sorted without regard to capital letters, so "TLA…" or "Miao…" came in at another place than in the WH3 Mod Manager. The import now sorts as it does, follows its load order rules and has your "always enabled" mods in every preset.
+- New in the import: *last game start*, the list the WH3 Mod Manager last started the game with, exactly as the game got it.
+- Lists imported before keep the order they came with: import them again to get the right one.
+
 ## Notes for 1.3.5
 
 **Imported lists load exactly as they were played**
