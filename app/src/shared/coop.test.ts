@@ -50,11 +50,20 @@ describe('the logs of both PCs', () => {
     expect(coopText(c)).toContain("Only on Alarielle's PC: give(2)")
     expect(compareCoop(log(head('avelorn'), ...b), log(head('miao'), ...same)).first?.only).toBe('b')
   })
-  it('tells a command with other values and another order from a missing one', () => {
+  it('tells a command with other values from a missing one', () => {
     const v = [...same]; v[4] = C(2, 'give(9)')
-    expect(compareCoop(a, log(head('miao'), ...v)).first).toMatchObject({ only: 'both', what: 'give(2)', other: 'give(9)' })
+    expect(compareCoop(a, log(head('miao'), ...v)).first).toMatchObject({ only: 'both', what: 'give(2)', other: 'give(9)', at: 'a.lua:1' })
+    expect(compareCoop(log(head('avelorn'), ...v), log(head('miao'), ...same)).first).toMatchObject({ what: 'give(9)', other: 'give(2)' })
+  })
+  it('another order within a turn is no difference, another turn is', () => {
     const o = [...same]; [o[1], o[2]] = [o[2], o[1]]
-    expect(compareCoop(a, log(head('miao'), ...o)).first?.what).toMatch(/^another order: /)
+    expect(compareCoop(a, log(head('miao'), ...o)).same).toBe(8)
+    expect(compareCoop(a, log(head('miao'), ...o)).first).toBeUndefined()
+    const late = [S(1), 'D\t1\tavelorn\tscene_1\t0', S(2), C(2, 'lock(1)'), C(2, 'give(2)'), 'B\t2\tfought', S(3), C(3, 'x(3)')]
+    expect(compareCoop(a, log(head('miao'), ...late)).first).toMatchObject({ turn: 1, only: 'a', what: 'lock(1)' })
+  })
+  it('counts how often a command was given', () => {
+    expect(compareCoop(a, log(head('miao'), ...same.slice(0, 5), C(2, 'give(2)'), ...same.slice(5))).first).toMatchObject({ turn: 2, only: 'b', what: 'give(2)' })
   })
   it('names the faction whose state differs', () => {
     const b = [...same]; b[6] = S(3, '4000/1/2/14')

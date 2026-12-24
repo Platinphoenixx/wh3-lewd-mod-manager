@@ -119,24 +119,43 @@ function stateDifference(a: string, b: string): { what: string; other: string } 
   return { what: 'no such faction', other: [...m].find(([k]) => !seen.has(k))?.[1] ?? '' }
 }
 
-/** Two stretches of play line by line: the first line that is not the same, or null. The one that ends earlier only counts as far as it goes. */
-function firstDifference(a: CoopLine[], b: CoopLine[]): { index: number; diff: CoopDifference } | null {
-  const n = Math.min(a.length, b.length)
-  for (let i = 0; i < n; i++) {
-    const x = a[i], y = b[i]
-    if (keyOf(x) === keyOf(y)) continue
-    const before = i ? words(a[i - 1]) : undefined
-    const turn = Math.min(x.turn, y.turn)
-    if (x.kind === 'S' && y.kind === 'S') return { index: i, diff: { turn, only: 'both', ...stateDifference(x.what, y.what), before } }
-    // The line that comes later on the other PC is not what is missing there.
-    const inB = b.slice(i, i + 400).findIndex((l) => keyOf(l) === keyOf(x))
-    const inA = a.slice(i, i + 400).findIndex((l) => keyOf(l) === keyOf(y))
-    if (inB < 0 && inA < 0 && x.kind === y.kind && x.at === y.at) return { index: i, diff: { turn, ...(x.at ? { at: x.at } : {}), only: 'both', what: x.what, other: y.what, before } }
-    const mine = inB < 0 || (inA >= 0 && inA <= inB)
-    const l = inB < 0 ? x : inA < 0 ? y : mine ? y : x
-    return { index: i, diff: { turn, ...(l.at ? { at: l.at } : {}), only: inB < 0 ? 'a' : inA < 0 ? 'b' : 'both', what: inB >= 0 && inA >= 0 ? `another order: ${l.what}` : l.what, before } }
+/**
+ * Two stretches of play, turn by turn: the first thing only one PC has or that has other values there, or null. The order within a turn does
+ * not count: a scene answered a moment earlier puts what a script does a few seconds later behind it, on one PC as on the other (seen in the
+ * game, 2026-12-24). In the last turn of a log, what comes after the last thing both have is only where that log ends.
+ */
+function firstDifference(a: CoopLine[], b: CoopLine[]): { same: number; diff: CoopDifference | null } {
+  const turnsOf = (l: CoopLine[]) => l.reduce((m, x) => m.set(x.turn, [...(m.get(x.turn) ?? []), x]), new Map<number, CoopLine[]>())
+  const ta = turnsOf(a), tb = turnsOf(b)
+  const endA = a[a.length - 1]?.turn ?? 0, endB = b[b.length - 1]?.turn ?? 0
+  let same = 0
+  for (const turn of [...new Set([...ta.keys(), ...tb.keys()])].sort((x, y) => x - y)) {
+    if (turn > Math.min(endA, endB)) break
+    const la = ta.get(turn) ?? [], lb = tb.get(turn) ?? []
+    // Which lines have a counterpart on the other PC.
+    const left = new Map<string, number[]>()
+    lb.forEach((l, i) => left.set(keyOf(l), [...(left.get(keyOf(l)) ?? []), i]))
+    const okB = new Set<number>()
+    const okA = new Set(la.flatMap((l, i) => { const j = left.get(keyOf(l))?.shift(); if (j === undefined) return []; okB.add(j); return [i] }))
+    const lone = (l: CoopLine[], ok: Set<number>, otherEnds: boolean) => {
+      const until = otherEnds ? Math.max(-1, ...ok) : l.length
+      return l.flatMap((x, i) => (ok.has(i) || i > until ? [] : [{ x, i }]))
+    }
+    const onlyA = lone(la, okA, turn === endB), onlyB = lone(lb, okB, turn === endA)
+    const first = [onlyA[0] && { ...onlyA[0], pc: 'a' as const }, onlyB[0] && { ...onlyB[0], pc: 'b' as const }].filter((x) => !!x).sort((x, y) => x.i - y.i)[0]
+    if (!first) { same += okA.size; continue }
+    const { x, i, pc } = first
+    const mine = pc === 'a' ? la : lb, ok = pc === 'a' ? okA : okB
+    const before = mine.slice(0, i).findLast((_, k) => ok.has(k))
+    const base = { turn, ...(x.at ? { at: x.at } : {}), ...(before ? { before: words(before) } : {}) }
+    same += [...ok].filter((k) => k < i).length
+    // The same place in the script (or the state of the factions) with other values there.
+    const twin = (pc === 'a' ? onlyB : onlyA).find((o) => o.x.kind === x.kind && o.x.at === x.at && (x.kind !== 'C' || o.x.what.split('(')[0] === x.what.split('(')[0]))?.x
+    if (!twin) return { same, diff: { ...base, only: pc, what: x.what } }
+    const [va, vb] = pc === 'a' ? [x.what, twin.what] : [twin.what, x.what]
+    return { same, diff: { ...base, only: 'both', ...(x.kind === 'S' ? stateDifference(va, vb) : { what: va, other: vb }) } }
   }
-  return null
+  return { same, diff: null }
 }
 
 /** The logs of both PCs: up to which turn the campaign was the same, and what was the first thing that was not. */
@@ -151,8 +170,8 @@ export function compareCoop(a: CoopSession[], b: CoopSession[]): CoopComparison 
     if (x[i].turn !== y[i].turn || x[i].start !== y[i].start) break
     const la = x[i].lines.filter(counts), lb = y[i].lines.filter(counts)
     const d = firstDifference(la, lb)
-    same += d ? d.index : Math.min(la.length, lb.length)
-    first = d?.diff
+    same += d.same
+    first = d.diff ?? undefined
   }
   const last = Math.max(...[...x, ...y].flatMap((s) => [s.turn, ...s.lines.map((l) => l.turn)]))
   const from = Math.min(x[0].turn, y[0].turn)
