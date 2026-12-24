@@ -119,7 +119,7 @@ community contributions. App UI and catalog texts are English.
     switches, no dragging, no Choices/Check/Ideas; *Make a copy* for an own one, *Leave*). It loads exactly the host's files
     (`compareCopies`, by name and Workshop item), not what the catalog would match. ▶ Play first runs `FriendPlay`: the
     host's current list (changes since the last start, `listChanges`), Workshop items missing here subscribed, older or
-    differing ones downloaded again (`redownloadWorkshop`: the Steam worker unsubscribes, waits for the files to go, subscribes
+    differing ones downloaded again (`redownloadWorkshop`: the Steam worker unsubscribes and ends, since Steam removes files only once nothing counts as the game; the app waits for them to go, then subscribes
     again – only items Steam still shows as public or unlisted, so a removed or hidden mod is never lost), then the game starts once everything is in place; what still differs is named, with *Play anyway*. Each friend's
     app reports its name, readiness and differing copies (`/friends/status`, `useFriendStatus`); the host's dialog lists them,
     and a copy that is newer at a friend's (or differs after their download) offers *Download it again here*, also as a card

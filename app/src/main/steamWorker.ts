@@ -6,8 +6,8 @@
  * Messages: in  { ids: string[] }
  *           out { type: 'progress', id, status, current?, total? } … { type: 'done', results } | { type: 'error', message }
  *           in  { details: string[] } → out { type: 'details', items: { id, title, updated, preview? }[] }
- *           in  { ids, again: true } → like { ids }, but each item is unsubscribed first (its files go) and then subscribed
- *               and downloaded again: what helps when Steam keeps an old copy (Play with friends). Only items Steam still
+ *           in  { remove: ids } → unsubscribes, so that Steam removes the files once this process has ended (steam.ts then subscribes
+ *               again: what helps when files were changed on this PC or Steam keeps an old copy). Only items Steam still
  *               shows on the Workshop: a removed or hidden one could not be subscribed again and is left alone.
  *           in  { search: WorkshopQuery } → out { type: 'found', total, items, last } (the Mods tab's Workshop search; reads only)
  */
@@ -22,33 +22,47 @@ const STATE_DOWNLOAD_PENDING = 32
 const POLL_MS = 1000
 const ITEM_TIMEOUT_MS = 10 * 60 * 1000
 
-type Status = 'subscribed' | 'downloading' | 'installed' | 'failed'
+type Status = 'subscribed' | 'downloading' | 'installed' | 'failed' | 'removed'
 interface Result { id: string; status: Status; folder?: string; error?: string }
 
 const post = (msg: unknown) => process.parentPort.postMessage(msg)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function run(ids: string[], again = false): Promise<Result[]> {
+/**
+ * Unsubscribes, so that Steam removes the files. It does so only "after the game quits" (Steam's documentation of UnsubscribeItem), and this
+ * process counts as the game while it runs: subscribing again right here left the old files where they were. So this ends first (steam.ts).
+ */
+async function remove(ids: string[]): Promise<Result[]> {
+  const client = steamworks.init(APP_ID)
+  const results: Result[] = []
+  for (const id of ids) {
+    const item = BigInt(id)
+    // Only an item Steam still shows can be subscribed again: a removed or hidden one would be lost for good, so it stays.
+    const found = await client.workshop.getItems([item]).then((r) => r.items[0], () => undefined)
+    // Public (0) or unlisted (3), not banned: anyone can subscribe to it again. Friends-only or private ones stay too.
+    if (!found || !found.timeUpdated || found.banned || ![0, 3].includes(found.visibility)) {
+      results.push({ id, status: 'failed', error: 'kept as it is: Steam does not show the item on the Workshop (removed, hidden, or Steam is offline)' })
+      post({ type: 'progress', id, status: 'failed' })
+      continue
+    }
+    try {
+      await client.workshop.unsubscribe(item)
+      results.push({ id, status: 'removed' })
+      post({ type: 'progress', id, status: 'removing' })
+    } catch (e) {
+      results.push({ id, status: 'failed', error: (e as Error).message })
+      post({ type: 'progress', id, status: 'failed' })
+    }
+  }
+  return results
+}
+
+async function run(ids: string[]): Promise<Result[]> {
   const client = steamworks.init(APP_ID)
   const results: Result[] = []
   for (const id of ids) {
     const item = BigInt(id)
     try {
-      if (again) {
-        // Only an item Steam still shows can be subscribed again: a removed or hidden one would be lost for good, so it stays.
-        const found = await client.workshop.getItems([item]).then((r) => r.items[0], () => undefined)
-        // Public (0) or unlisted (3), not banned: anyone can subscribe to it again. Friends-only or private ones stay too.
-        if (!found || !found.timeUpdated || found.banned || ![0, 3].includes(found.visibility)) {
-          results.push({ id, status: 'failed', error: 'kept as it is: Steam does not show the item on the Workshop (removed, hidden, or Steam is offline)' })
-          post({ type: 'progress', id, status: 'failed' })
-          continue
-        }
-        await client.workshop.unsubscribe(item)
-        post({ type: 'progress', id, status: 'removing' })
-        // Steam removes the files in its own time; give it a moment before subscribing again.
-        const since = Date.now()
-        while (client.workshop.state(item) & STATE_INSTALLED && Date.now() - since < 20_000) await sleep(POLL_MS)
-      }
       await client.workshop.subscribe(item)
       post({ type: 'progress', id, status: 'subscribed' })
       client.workshop.download(item, true)
@@ -112,7 +126,7 @@ process.parentPort.once('message', async (e) => {
   try {
     if (e.data?.search) post({ type: 'found', ...(await search(e.data.search as WorkshopQuery)) })
     else if (e.data?.details) post({ type: 'details', items: await details(valid(e.data.details)) })
-    else post({ type: 'done', results: await run(valid(e.data?.ids), e.data?.again === true) })
+    else post({ type: 'done', results: e.data?.remove ? await remove(valid(e.data.remove)) : await run(valid(e.data?.ids)) })
   } catch (err) {
     // Typical causes: Steam not running, or the account does not own the game.
     post({ type: 'error', message: (err as Error).message })

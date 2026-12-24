@@ -43,7 +43,7 @@ import { redeemSupporter, supporterStatus } from './supporter'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
-import { searchWorkshop, subscribeWorkshop, workshopDetails } from './steam'
+import { searchWorkshop, itemFolder, redownloadWorkshop, subscribeWorkshop, workshopDetails } from './steam'
 import { markCopies, packHashes } from './packHash'
 import { markOldPacks, repairFailed, setRepair } from './repair'
 import { unitGaps } from './units'
@@ -284,7 +284,7 @@ ipcMain.handle('packs:hash', async (_e, paths: string[]) => {
   const ok = new Set(scan.packs.map((p) => p.path))
   return packHashes(paths.filter((p) => ok.has(p)))
 })
-ipcMain.handle('steam:redownload', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender, true))
+ipcMain.handle('steam:redownload', async (e, ids: string[]) => redownloadWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), itemFolder((lastScan ?? (await currentScan())).packs), e.sender))
 // Continue campaign (saves.ts): the game's saves, only read. WH3LMM_SAVES points the tests at another folder.
 async function savesHere() {
   const scan = lastScan ?? (await currentScan())

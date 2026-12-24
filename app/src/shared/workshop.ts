@@ -36,10 +36,13 @@ export function steamProblem(raw: string | undefined): string {
   if (/IPC pipe|not running/i.test(raw ?? '')) return CLOSED
   return `Steam: ${(raw ?? 'no answer').replace(/[.\s]+$/, '')}. Is Steam running and does this account own the game?`
 }
+/** Steam did not remove the files although the item was unsubscribed (main/steam.ts). */
+export const STEAM_KEPT = 'steam-kept-the-files'
 /** The same in the player's language where it has words for it. */
 export function steamWords(message: string | undefined): string | undefined {
   if (message === CLOSED) return say('Steam is not running. Start Steam, then try again.')
   if (message === STEAM_SILENT) return say('Steam did not answer. Try again in a moment.')
+  if (message === STEAM_KEPT) return say('Steam kept the old files. Close the app, unsubscribe on Steam, wait until the folder is gone, then subscribe again.')
   const code = STOPPED.exec(message ?? '')?.[1]
   return code === undefined ? message : say('The Steam helper stopped unexpectedly (code {code}).', { code })
 }

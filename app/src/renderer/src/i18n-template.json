@@ -1224,7 +1224,7 @@
   "{name} was downloaded again and can be repaired now.": [
    "ProfileEditor.tsx"
   ],
-  "{name} was downloaded again, but it is still not the version the app can repair. Its author may have changed it.": [
+  "{name} was downloaded again, but its files are still not the ones the app’s repair is for. Close the app, unsubscribe on Steam, wait until the mod’s folder is gone, then subscribe again.": [
    "ProfileEditor.tsx"
   ],
   "{name}, {n} mod": [
@@ -7903,6 +7903,9 @@
    "Workshop.tsx"
   ],
   "Steam is not running. Start Steam, then try again.": [
+   "shared/workshop.ts"
+  ],
+  "Steam kept the old files. Close the app, unsubscribe on Steam, wait until the folder is gone, then subscribe again.": [
    "shared/workshop.ts"
   ],
   "Steam lists {n} it needs: see its Steam page.": [

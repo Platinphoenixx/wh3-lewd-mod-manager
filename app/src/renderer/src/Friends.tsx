@@ -151,7 +151,7 @@ export function HostDialog({ profile, list, rules, reading, missing, onChange, o
     const r = await window.api.redownloadWorkshop([steamId])
     const ok = r.ok && r.results.every((x) => x.status === 'installed')
     setAgain((a) => ({ ...a, [steamId]: ok ? 'done' : 'failed' }))
-    if (!ok) data.notify({ kind: 'error', text: steamWords(r.message) ?? r.results.map((x) => x.error).filter(Boolean).join(' ') })
+    if (!ok) data.notify({ kind: 'error', text: steamWords(r.message) ?? r.results.map((x) => steamWords(x.error)).filter(Boolean).join(' ') })
     data.rescan()
   }
 

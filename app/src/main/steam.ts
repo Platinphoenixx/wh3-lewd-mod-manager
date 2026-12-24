@@ -1,8 +1,8 @@
-import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readdir, readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { utilityProcess, type WebContents } from 'electron'
 import { readJson, writeJson } from './store'
-import { STEAM_SILENT, steamProblem, steamStopped, validQuery, type WorkshopItem, type WorkshopResult } from '@shared/workshop'
+import { STEAM_KEPT, STEAM_SILENT, steamProblem, steamStopped, validQuery, type WorkshopItem, type WorkshopResult } from '@shared/workshop'
 
 export interface SubscribeResult {
   ok: boolean
@@ -14,32 +14,68 @@ export interface SubscribeResult {
  * Subscribes to Workshop items through the Steam worker process. Progress messages are forwarded
  * to the window as 'steam:progress' events.
  */
-export function subscribeWorkshop(ids: string[], sender: WebContents, again = false): Promise<SubscribeResult> {
+export function subscribeWorkshop(ids: string[], sender: WebContents): Promise<SubscribeResult> {
+  return ask({ ids }, sender)
+}
+
+/** One question to the worker, which ends after its answer: Steam takes it for the game as long as it runs. */
+function ask(message: { ids: string[] } | { remove: string[] }, sender: WebContents): Promise<SubscribeResult> {
   // WH3LMM_STEAM_FAKE=1 (tests): Steam is not asked; every item counts as downloaded, nothing changes in any account.
   if (process.env.WH3LMM_STEAM_FAKE) {
-    for (const id of ids) {
-      if (again) sender.send('steam:progress', { id, status: 'removing' })
-      sender.send('steam:progress', { id, status: 'installed' })
-    }
-    return new Promise((r) => setTimeout(() => r({ ok: true, results: ids.map((id) => ({ id, status: 'installed' })) }), 1500))
+    const [ids, status] = 'remove' in message ? [message.remove, 'removed'] : [message.ids, 'installed']
+    for (const id of ids) sender.send('steam:progress', { id, status: status === 'removed' ? 'removing' : status })
+    return new Promise((r) => setTimeout(() => r({ ok: true, results: ids.map((id) => ({ id, status })) }), 700))
   }
   return new Promise((resolve) => {
     const worker = utilityProcess.fork(join(__dirname, 'steamWorker.js'), [], { serviceName: 'WH3 Steam worker' })
-    let settled = false
-    const finish = (r: SubscribeResult) => {
-      if (settled) return
-      settled = true
-      resolve(r)
-    }
+    let answer: SubscribeResult | undefined
+    const finish = (r: SubscribeResult) => { answer ??= r }
     worker.on('message', (msg) => {
       if (msg?.type === 'progress') sender.send('steam:progress', msg)
       else if (msg?.type === 'done') finish({ ok: true, results: msg.results })
       else if (msg?.type === 'error')
         finish({ ok: false, message: steamProblem(msg.message), results: [] })
     })
-    worker.on('exit', (code) => finish({ ok: false, message: steamStopped(code), results: [] }))
-    worker.postMessage({ ids, again })
+    // Only once it has ended: until then Steam removes nothing.
+    worker.on('exit', (code) => resolve(answer ?? { ok: false, message: steamStopped(code), results: [] }))
+    worker.postMessage(message)
   })
+}
+
+/** What Steam is given to remove an item's files once nothing counts as the game any more. */
+const REMOVE_MS = 60_000
+
+/**
+ * Downloads items afresh, for files that were changed on this PC or that Steam keeps in an old version: unsubscribes, waits until Steam has
+ * removed the packs (`folderOf`: the item's folder), subscribes again. Whatever happens in between, what was unsubscribed is subscribed again.
+ */
+export async function redownloadWorkshop(ids: string[], folderOf: (id: string) => string | undefined, sender: WebContents, call = ask, wait = REMOVE_MS): Promise<SubscribeResult> {
+  const gone = await call({ remove: ids }, sender)
+  if (!gone.ok) return gone
+  const removed = gone.results.filter((r) => r.status === 'removed').map((r) => r.id)
+  const kept = new Set(removed)
+  const until = Date.now() + (process.env.WH3LMM_STEAM_FAKE ? 0 : wait)
+  for (;;) {
+    for (const id of [...kept]) {
+      const dir = folderOf(id)
+      const files = dir ? await readdir(dir).catch(() => []) : []
+      if (!files.some((f) => /\.pack$/i.test(f))) kept.delete(id)
+    }
+    if (!kept.size || Date.now() >= until) break
+    await new Promise((r) => setTimeout(r, Math.min(500, wait)))
+  }
+  if (process.env.WH3LMM_STEAM_FAKE) kept.clear()
+  const back = removed.length ? await call({ ids: removed }, sender) : { ok: true, results: [] }
+  return {
+    ...back,
+    results: [...gone.results.filter((r) => r.status !== 'removed'), ...back.results.map((r) => (r.status === 'installed' && kept.has(r.id) ? { id: r.id, status: 'failed', error: STEAM_KEPT } : r))]
+  }
+}
+
+/** The folder of an installed Workshop item, from the last scan's packs. */
+export const itemFolder = (packs: { path: string; source: string; steamId?: string }[]) => (id: string): string | undefined => {
+  const p = packs.find((x) => x.source === 'workshop' && x.steamId === id)
+  return p && dirname(p.path)
 }
 
 export type WorkshopDetails = Record<string, { title: string; updated: number; preview?: string }>

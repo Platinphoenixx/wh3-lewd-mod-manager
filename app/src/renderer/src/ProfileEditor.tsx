@@ -45,6 +45,7 @@ import { compareCopies, friendCandidates, friendList, importedMods } from '@shar
 import { keyForImported } from '@shared/importlist'
 import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
 import { CoopAfter, CoopDialog, coopCode } from './Coop'
+import { steamWords } from '@shared/workshop'
 import { FriendNeeds, FriendPlay, HostDialog, useFriendStatus, useHostSync, usePackHashes } from './Friends'
 
 const groupTitle = (g: CandidateGroup): string => ({
@@ -787,7 +788,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const r = await window.api.redownloadWorkshop([...new Set(mods.flatMap((m) => m.again ?? []))]).catch(() => ({ ok: false, message: undefined, results: [] }))
     setLoadingAgain(false)
     const failed = r.results.find((x) => x.status !== 'installed')
-    if (!r.ok || failed) { data.notify({ id: 'again', kind: 'error', timeout: 0, text: `${tr('Steam did not download it again.')} ${r.message ?? failed?.error ?? ''}` }); data.rescan(); return }
+    if (!r.ok || failed) { data.notify({ id: 'again', kind: 'error', timeout: 0, text: `${tr('Steam did not download it again.')} ${steamWords(r.message ?? failed?.error) ?? ''}` }); data.rescan(); return }
     triedAgain.current = mods[0].key
     data.rescan()
   }
@@ -797,7 +798,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     triedAgain.current = null
     const m = oldOf(key)
     data.notify(m?.again
-      ? { id: 'again', kind: 'error', timeout: 0, text: tr('{name} was downloaded again, but it is still not the version the app can repair. Its author may have changed it.', { name: m.name }) }
+      ? { id: 'again', kind: 'error', timeout: 0, text: tr('{name} was downloaded again, but its files are still not the ones the app’s repair is for. Close the app, unsubscribe on Steam, wait until the mod’s folder is gone, then subscribe again.', { name: m.name }) }
       : { id: 'again', kind: 'done', text: tr('{name} was downloaded again and can be repaired now.', { name: m?.name ?? '' }) })
   }, [data.scan]) // eslint-disable-line react-hooks/exhaustive-deps
   const repairAndPlay = async () => {
