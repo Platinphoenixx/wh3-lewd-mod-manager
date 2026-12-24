@@ -15,6 +15,14 @@
         "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
       }
     ],
+    "Morathi": [
+      {
+        "target": {
+          "mod": "ll-42028"
+        },
+        "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
+      }
+    ],
     "Pulvis Libinde": [
       {
         "target": {
@@ -27,6 +35,12 @@
           "mod": "dc-dust-pulvis-atb-azr-compat"
         },
         "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
+      },
+      {
+        "target": {
+          "mod": "ll-42028"
+        },
+        "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
       },
       {
         "target": {

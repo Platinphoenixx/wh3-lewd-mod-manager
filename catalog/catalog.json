@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T00:31:49+00:00",
+  "generatedAt": "2026-12-24T01:01:14+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -8773,6 +8773,7 @@
         "Vaeri's skill tree was reworked for 9.0 and skill points of old saves can be partly refunded or lost (CA changed the parameters of cm:remove_skill_point). readmans_old_vaeri.pack (shared on Discord 2026-09-27, no guarantee) may restore her old skills on a save that has not passed more turns.",
         "Selecting or fighting the starting Slaanesh army near Gaean Vale (in the Morathi start, the army that spawns next to Gaen Vale) can freeze or crash the game; the author cannot reproduce it reliably and the cause is unknown (still reported 2026-11-01, though one player says it no longer happens).",
         "In a campaign as Miao Ying (Readman's and KPW's Miao lists include ATB) ATB can fire dilemmas meant for the AI Alarielle faction. The mod's author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" for this and has not tested it himself (author on Discord, 2026-12-02).",
+        "On Morathi's path (also as Pulvis) the game can crash at the end of the first turn, when the battle between Alarielle and the Slaanesh army near Gaean Vale comes up. It is DirectX that fails, and it depends on the PC; setting Porthole Quality to 2D (graphics settings, Advanced) avoids it (MrDustV on Discord, 2026-12-23).",
         "3.0 needs a new save",
         "Crash 'first invalid database record is a high elf unit': force Corrupted Landmarks to update (delete local file, resubscribe)",
         "A campaign that reached stage 7 before the 2026-12-07 ATB update cannot complete the Great Ritual of Nagash end mission, because the corrupted Alarielle is not the faction leader there; load a save from before stage 7.",
@@ -80041,6 +80042,14 @@
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
         }
       ],
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
+        }
+      ],
       "managedBy": [
         "kerberos",
         "readman"
@@ -81839,6 +81848,12 @@
         },
         {
           "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
+        },
+        {
+          "target": {
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
@@ -82888,6 +82903,14 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ]
     },
@@ -86163,6 +86186,14 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ]
     },
@@ -91285,6 +91316,12 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ],
       "avoid": [
@@ -109495,6 +109532,14 @@
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
         }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
+        }
       ]
     },
     {
@@ -111729,6 +111774,14 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ]
     },
@@ -115059,6 +115112,12 @@
         },
         {
           "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
+        },
+        {
+          "target": {
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
@@ -116217,6 +116276,12 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         },
         {
           "target": {

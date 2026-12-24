@@ -17,7 +17,8 @@
     {
       "id": "ll-42028",
       "knownIssues+": [
-        "In a campaign as Miao Ying (Readman's and KPW's Miao lists include ATB) ATB can fire dilemmas meant for the AI Alarielle faction. The mod's author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" for this and has not tested it himself (author on Discord, 2026-12-02)."
+        "In a campaign as Miao Ying (Readman's and KPW's Miao lists include ATB) ATB can fire dilemmas meant for the AI Alarielle faction. The mod's author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" for this and has not tested it himself (author on Discord, 2026-12-02).",
+        "On Morathi's path (also as Pulvis) the game can crash at the end of the first turn, when the battle between Alarielle and the Slaanesh army near Gaean Vale comes up. It is DirectX that fails, and it depends on the PC; setting Porthole Quality to 2D (graphics settings, Advanced) avoids it (MrDustV on Discord, 2026-12-23)."
       ]
     },
     {
