@@ -1,27 +1,38 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { EventPack } from '@shared/api'
+import { firstPicks, type ModifiedReport } from '@shared/modified'
 import { onlyData, type RecipeDraft, type RecipeTest } from '@shared/recipes'
 import { testList } from '@shared/recipetest'
 import { useData } from './data'
 import { t, tn } from './i18n'
-import { answered, communityLine, installedFor, kilobytes, kindsLine, modOfPack, modSize, othersOf, titleOfPack, WhatChanges } from './Recipes'
+import { ChangeGroups, day, originOf, Out } from './Modified'
+import { answered, communityLine, installedFor, kilobytes, kindsLine, modOfPack, othersOf, titleOfPack } from './Recipes'
 import { Chooser, size } from './Versions'
 
+/** What was ticked last for two files, while the app is open. */
+const ticks = new Map<string, string[]>()
+type Slot = 'old' | 'new' | 'base'
+
 /**
- * Modding → Recipes → Make a recipe (mocks/rc2): the mod as published and the modder's repaired version become a recipe, which is tried in the
- * game – only one that reached the main menu can be shared. One that changes only tables and texts, or comes with a mod author's key, is
- * offered right away; anything else waits for a maintainer (the relay decides that itself, relay/recipes.js).
+ * Modding → Recipes → Make a recipe (mocks/rc2, mc2, mc3): the original next to the modder's own version, every change to tick or leave; the ticked
+ * ones become a recipe, which is tried in the game – only one that reached the main menu can be shared. One that changes only tables and texts, or
+ * comes with a mod author's key, is offered right away; anything else waits for a maintainer (the relay decides that itself, relay/recipes.js).
+ * `copy`: one of the modder's changed copies in the data folder (Modified.tsx).
  */
-export function RecipeMaker({ modId, picked, onDone }: { modId?: string; picked: EventPack[]; onDone(): void }) {
+export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; copy?: string; picked: EventPack[]; onDone(): void }) {
   const data = useData()
   const { catalog, index, scan } = data
   const installed = useMemo(() => scan?.packs ?? [], [scan])
-  const [pair, setPair] = useState<{ old?: string; new?: string }>(() => ({
-    old: modId ? installedFor(data, modId).sort((a, b) => Number(!!b.old) - Number(!!a.old) || b.size - a.size)[0]?.path : undefined
+  const twin = (path?: string) => { const file = path?.split(/[\\/]/).pop()!.toLowerCase(); return file ? installed.find((p) => p.source === 'workshop' && p.path !== path && p.file.toLowerCase() === file)?.path : undefined }
+  const [pair, setPair] = useState<Partial<Record<Slot, string>>>(() => ({
+    old: copy ? twin(copy) : modId ? installedFor(data, modId).sort((a, b) => Number(!!b.old) - Number(!!a.old) || b.size - a.size)[0]?.path : undefined, new: copy
   }))
-  const [choosing, setChoosing] = useState<'old' | 'new' | null>(null)
+  const [choosing, setChoosing] = useState<Slot | null>(null)
+  const [report, setReport] = useState<ModifiedReport | null>(null)
+  const [picks, setPicks] = useState<string[] | null>(null)
   const [draft, setDraft] = useState<RecipeDraft | null>(null)
   const [error, setError] = useState('')
+  const [tooMuch, setTooMuch] = useState('')
   const [busy, setBusy] = useState(false)
   const [test, setTest] = useState<RecipeTest | 'running' | null>(null)
   const [what, setWhat] = useState('')
@@ -32,27 +43,60 @@ export function RecipeMaker({ modId, picked, onDone }: { modId?: string; picked:
   const run = useRef(0)
   const original = installed.find((p) => p.path === pair.old)
   const mod = modOfPack(data, original) ?? (modId ? index.mods.get(modId) : undefined)
+  const origin = original && originOf(data, original)
+  const updated = origin?.updated
+  const originals = () => [pair.old!, ...othersOf(data, pair.old!).filter((p) => p !== pair.new)]
+  const pairKey = `${pair.old}|${pair.new}|${pair.base ?? ''}`
 
+  useEffect(() => {
+    setReport(null)
+    setPicks(null)
+    setDraft(null)
+    setError('')
+    if (!pair.old || !pair.new) return
+    let gone = false
+    void window.api.modifiedReport(originals(), pair.new, updated, pair.base).catch((e) => ({ error: String((e as Error).message ?? e) })).then((r) => {
+      if (gone) return
+      if ('error' in r) { setError(r.error); return }
+      const ids = new Set(r.files.flatMap((f) => f.changes.map((c) => c.id)))
+      setReport(r)
+      setPicks(ticks.get(pairKey)?.filter((i) => ids.has(i)) ?? firstPicks(r))
+    })
+    return () => { gone = true }
+  }, [pairKey, updated]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The recipe follows the ticks, a moment after the last one.
   useEffect(() => {
     const n = ++run.current
     setDraft(null)
-    setError('')
+    setTooMuch('')
     setTest(null)
-    if (!pair.old || !pair.new) return
+    setBusy(false)
+    if (!picks) return
+    ticks.set(pairKey, picks)
+    if (!picks.length) return
     setBusy(true)
-    void window.api.makeRecipe([pair.old, ...othersOf(data, pair.old).filter((p) => p !== pair.new)], pair.new).catch((e) => ({ error: String((e as Error).message ?? e) })).then((r) => {
-      if (n !== run.current) return
-      setBusy(false)
-      if ('error' in r) { setError(r.error); return }
-      setDraft(r)
-      setStops(r.stops || !!mod?.stopsGame)
-    })
-  }, [pair.old, pair.new])
+    const timer = window.setTimeout(() => {
+      void window.api.makeRecipe(originals(), pair.new!, { ids: picks, updated, base: pair.base }).catch((e) => ({ error: String((e as Error).message ?? e) })).then((r) => {
+        if (n !== run.current) return
+        setBusy(false)
+        if ('error' in r) { setTooMuch(r.error); return }
+        setDraft(r)
+        setStops(r.stops || !!mod?.stopsGame)
+      })
+    }, 350)
+    return () => window.clearTimeout(timer)
+  }, [picks]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const on = useMemo(() => new Set(picks ?? []), [picks])
+  const pick = (ids: string[], yes: boolean) => setPicks((p) => { const s = new Set(p ?? []); for (const i of ids) { if (yes) s.add(i); else s.delete(i) } return [...s] })
 
   const inside = draft?.inside
   const list = useMemo(() => {
     const own = inside ? installed.filter((p) => inside.packs.some((x) => x.file.toLowerCase() === p.file.toLowerCase() && x.size === p.size)) : []
-    return testList(catalog, index, installed, mod?.id, own)
+    // The original is tried, not the modder's copy of it in the data folder.
+    const files = new Set(own.map((p) => p.file.toLowerCase()))
+    return testList(catalog, index, installed.filter((p) => own.includes(p) || !files.has(p.file.toLowerCase())), mod?.id, own)
   }, [inside, installed, mod, catalog, index])
   const start = async () => {
     const n = run.current
@@ -76,56 +120,79 @@ export function RecipeMaker({ modId, picked, onDone }: { modId?: string; picked:
   const box = (side: 'old' | 'new') => {
     const path = pair[side]
     const p = installed.find((x) => x.path === path)
+    const file = report?.[side === 'old' ? 'original' : 'copy'] ?? p
+    const where = !path ? '' : p ? (p.source === 'workshop' ? t('Workshop') : t('in the game’s data folder')) : path.replace(/[\\/][^\\/]+$/, '')
+    const when = side === 'new' ? file && t('Saved {day}', { day: day(file.mtime) }) : updated !== undefined && (origin?.by ? t('Updated {day} by {name}', { day: day(updated), name: origin.by }) : t('Updated {day}', { day: day(updated) }))
     return (
       <button className="ver" onClick={() => setChoosing(side)}>
-        <small>{side === 'old' ? t('The mod as published') : t('Your repaired version')}</small>
+        <small>{side === 'old' ? t('Original') : t('Your copy')}</small>
         <b>{path ? path.split(/[\\/]/).pop() : t('Choose a pack…')}</b>
-        {path && <span>{[p && new Date(p.mtime).toLocaleDateString(), p && size(p.size), p ? (p.source === 'workshop' ? t('Workshop') : t('in the game’s data folder')) : path.replace(/[\\/][^\\/]+$/, '')].filter(Boolean).join(' · ')}</span>}
+        {when && <span className="when">{when}</span>}
+        {path && <span>{[where, file && size(file.size)].filter(Boolean).join(' · ')}</span>}
       </button>
     )
   }
+  const late = !!report && updated !== undefined && updated > report.copy.mtime
   const data_ = !!inside && onlyData(inside.kinds)
   const direct = data_ || !!me
+  const title = original ? titleOfPack(data, original) : mod?.name
+  const save = async () => {
+    const x = await window.api.saveRepaired('draft', `${(title ?? 'mod').replace(/[^\p{L}\p{N} _-]/gu, '').trim()} - my changes.pack`)
+    if (x) data.notify({ kind: x.error ? 'error' : 'done', text: x.error ? answered(x.error) : t('Saved: {path}', { path: x.path! }) })
+  }
+  const CHOOSE: Record<Slot, string> = { old: t('The original mod'), new: t('Your changed copy'), base: t('The version you started from') }
   return (
-    <div className={`mdg-vs rc${draft ? ' two' : ''}`}>
+    <div className={`mdg-vs rc${report?.files.length ? ' two' : ''}`}>
       <div className="m">
         <a className="rc-back" onClick={onDone}>← {t('Recipes')}</a>
-        <div className="pair">{box('old')}<span className="arrow">→</span>{box('new')}</div>
-        {modId && !pair.old && <p className="muted hint">{t('{mod} is not installed. Get it first: the recipe is made from the published version.', { mod: mod?.name ?? modId })} <a onClick={() => data.openMod(modId)}>{t('See the mod')}</a></p>}
-        {pair.old && !pair.new && <p className="muted hint">{t('Repair the mod in RPFM as usual and save it under another name – the whole mod, or a pack with only the files you changed. Then choose it here.')}</p>}
+        <h2 className="fd">{title ?? t('Make a recipe')}</h2>
+        <div className="pair">{box('old')}<span className="arrow">→</span>{box('new')}
+          {origin?.page && <p className="mc-links"><Out url={origin.page.url}>{origin.page.label}</Out>{origin.notes && <Out url={origin.notes}>{t('Change notes')}</Out>}</p>}</div>
+        {origin?.newer && <p className="warn-text hint">{t('There is a newer version from {day}, which Steam has not downloaded yet. A recipe fits one version only: let Steam update the mod first.', { day: day(origin.newer) })}</p>}
+        {modId && !pair.old && <p className="muted hint">{t('{mod} is not installed. Get it first: a recipe is made from the original.', { mod: mod?.name ?? modId })} <a onClick={() => data.openMod(modId)}>{t('See the mod')}</a></p>}
+        {!pair.new && pair.old && <p className="muted hint">{t('Change the mod in RPFM and save it under another name: the whole mod, or a pack with only the files you changed. Then choose it here.')}</p>}
+        {!pair.old && !modId && <p className="muted hint">{t('Choose your changed copy of a mod and the original. You see every change and decide which ones go into the recipe.')}</p>}
         {error && <p className="warn-text">{answered(error)}</p>}
-        {busy && <p className="muted">{t('Making the recipe…')}</p>}
-        {inside && <WhatChanges r={inside} />}
+        {pair.old && pair.new && !report && !error && <p className="muted">{t('Comparing…')}</p>}
+        {report && !report.files.length && <p>{t('Your copy holds the same files as the original.')}</p>}
+        {report && late && !pair.base && <p className="hint mc-late">{t('The original was updated after you saved your copy. Some differences can be the author’s work, not yours: check the ticks.')} {t('If you still have the version you started from, the app can tell for certain.')} <a onClick={() => setChoosing('base')}>{t('Choose that version…')}</a></p>}
+        {pair.base && <p className="hint mc-late">{t('You started from {file}.', { file: pair.base.split(/[\\/]/).pop()! })} <a onClick={() => setPair({ ...pair, base: undefined })}>{t('Undo')}</a></p>}
+        {report && picks && <ChangeGroups r={report} picked={on} onPick={pick} />}
+        {report && report.lacks.length > 0 && <details className="mc-lacks"><summary>{tn(report.lacks.length, 'The original has {n} file that your copy does not have. It stays in the mod.', 'The original has {n} files that your copy does not have. They stay in the mod.')}</summary>
+          <p className="muted">{t('A recipe cannot take files out.')}</p><ul>{report.lacks.slice(0, 200).map((f) => <li key={f}>{f}</li>)}</ul></details>}
       </div>
-      {inside && (
+      {!!report?.files.length && (
         <aside className="r">
           <h3>{t('The recipe')}</h3>
-          <p className="rc-size"><b>{kilobytes(inside.size)}</b> {t('instead of {size}. Only your changes are in it, no file of the mod.', { size: modSize(inside) })}</p>
-          <h3>{t('Checks')}</h3>
-          <ul className="ck">
-            {data_ ? <li>{t('Only tables and texts')}</li> : <li className="w">{t('It changes more than tables and texts')}<small>{kindsLine(inside.kinds)}</small></li>}
-            <li>{t('Gives exactly your repaired files')}</li>
-            {draft!.removed.length > 0 && <li className="w">{tn(draft!.removed.length, 'You took {n} file out', 'You took {n} files out')}<small>{t('A recipe cannot do that: for players they stay in the mod.')}</small></li>}
-            {list.missing.length > 0 && <li className="w">{t('Not installed, but the mod needs it: {names}', { names: list.missing.join(', ') })}</li>}
-            {passed ? <li>{t('With the recipe the game reaches the main menu')}{inside.game && <small>{t('Game {version}', { version: inside.game })}</small>}</li>
-              : result ? <li className="w">{!result.ok ? answered(result.message) : result.stop ? t('The game still stops: {table}', { table: [result.stop.pack, result.stop.table].filter(Boolean).join(', ') }) : t('The game did not reach the main menu')}</li>
+          {!picks?.length ? <p>{t('Tick at least one change.')}</p> : busy ? <p className="muted">{t('Making the recipe…')}</p> : tooMuch ? <p className="warn-text">{answered(tooMuch)}</p> : inside && <>
+            <p className="rc-size"><b>{kilobytes(inside.size)}</b> {tn(picks.length, 'with {n} change. Nothing else of the mod is in it.', 'with {n} changes. Nothing else of the mod is in it.')}</p>
+            <ul className="ck">
+              {data_ ? <li>{t('Only tables and texts')}</li> : <li className="w">{t('It changes more than tables and texts')}<small>{kindsLine(inside.kinds)}</small></li>}
+              {list.missing.length > 0 && <li className="w">{t('Not installed, but the mod needs it: {names}', { names: list.missing.join(', ') })}</li>}
+              {passed ? <li>{t('With the recipe the game reaches the main menu')}{inside.game && <small>{t('Game {version}', { version: inside.game })}</small>}</li>
+                : result ? <li className="w">{!result.ok ? answered(result.message) : result.stop ? t('The game still stops: {table}', { table: [result.stop.pack, result.stop.table].filter(Boolean).join(', ') }) : t('The game did not reach the main menu')}</li>
                 : <li className="p">{running ? t('The game runs. Close it once you are in the main menu, or play a few turns first.') : t('Not tried in the game yet')}</li>}
-          </ul>
-          <div className="row"><button className={passed ? undefined : 'primary'} disabled={running} onClick={() => void start()}>{running ? t('Waiting for the game…') : passed ? t('Test again') : t('Test it in the game')}</button></div>
-          {!passed && !running && <p className="foot">{list.paths.length === 1 ? t('Starts the game with only this mod.') : t('Starts the game with this mod and what it needs, {n} packs.', { n: list.paths.length })}</p>}
-          <h3>{t('Share it')}</h3>
-          <p className="foot">{direct ? t('It goes in right away. Players rate it after playing; a fix that fails for most of them is no longer offered.')
-            : t('Scripts and interface files could do more than repair a mod, so a maintainer looks at them before players get the fix.')}</p>
-          <label>{t('What did you fix?')}<textarea rows={3} maxLength={600} value={what} onChange={(e) => setWhat(e.target.value)} placeholder={t('e.g. Runs with game 9.0 again. Played 20 turns, the new units work.')} /></label>
-          <label className="toggle"><input type="checkbox" checked={stops} onChange={(e) => setStops(e.target.checked)} /> {t('The game stops without this fix')}</label>
-          {!me && <label>{t('Your name')}<input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>}
-          <p className="foot">{t('Players see:')} {communityLine(me ? me.names[0] : name.trim() || '…')}</p>
-          <div className="row"><button className="primary" disabled={!passed || sending || what.trim().length < 8 || (!me && !name.trim())} title={passed ? undefined : t('Test it in the game first.')} onClick={() => void share()}>{direct ? t('Share the fix') : t('Send for review')}</button></div>
+              {result?.asks && <li className="w">{t('{pack} asks for this mod by its file name, so the game loaded your copy as well. Move it out of the data folder for a clean test.', { pack: result.asks })}</li>}
+            </ul>
+            <div className="row"><button className={passed ? undefined : 'primary'} disabled={running} onClick={() => void start()}>{running ? t('Waiting for the game…') : passed ? t('Test again') : t('Test it in the game')}</button></div>
+            {!passed && !running && <p className="foot">{list.paths.length === 1 ? t('Starts the game with only this mod.') : t('Starts the game with this mod and what it needs, {n} packs.', { n: list.paths.length })}</p>}
+            <h3>{t('Share it')}</h3>
+            <p className="foot">{direct ? t('It goes in right away. Players rate it after playing; a fix that fails for most of them is no longer offered.')
+              : t('Scripts and interface files could do more than repair a mod, so a maintainer looks at them before players get the fix.')}</p>
+            <label>{t('What did you fix?')}<textarea rows={3} maxLength={600} value={what} onChange={(e) => setWhat(e.target.value)} placeholder={t('e.g. Runs with game 9.0 again. Played 20 turns, the new units work.')} /></label>
+            <label className="toggle"><input type="checkbox" checked={stops} onChange={(e) => setStops(e.target.checked)} /> {t('The game stops without this fix')}</label>
+            {!me && <label>{t('Your name')}<input value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></label>}
+            <p className="foot">{t('Players see:')} {communityLine(me ? me.names[0] : name.trim() || '…')}</p>
+            <div className="row"><button className="primary" disabled={!passed || sending || what.trim().length < 8 || (!me && !name.trim())} title={passed ? undefined : t('Test it in the game first.')} onClick={() => void share()}>{direct ? t('Share the fix') : t('Send for review')}</button></div>
+            <h3>{t('Or keep it to yourself')}</h3>
+            <p className="foot">{t('Your ticked changes as a pack of their own. Load it above the original instead of your whole copy.')}</p>
+            <div className="row"><button onClick={() => void save()}>{t('Save as a pack…')}</button></div>
+          </>}
         </aside>
       )}
       {choosing && (
-        <Chooser side={choosing} title={choosing === 'old' ? t('The mod as published') : t('Your repaired version')} other={pair[choosing === 'old' ? 'new' : 'old']} picked={picked}
-          onPick={(p) => { setPair({ ...pair, [choosing]: p }); setChoosing(null) }} onClose={() => setChoosing(null)} />
+        <Chooser side={choosing === 'new' ? 'new' : 'old'} title={CHOOSE[choosing]} other={choosing === 'new' ? pair.old : pair.new} picked={picked}
+          onPick={(p) => { setPair(choosing === 'base' ? { ...pair, base: p } : { ...pair, base: undefined, [choosing]: p, ...(choosing === 'new' && !pair.old ? { old: twin(p) } : {}) }); setChoosing(null) }} onClose={() => setChoosing(null)} />
       )}
     </div>
   )

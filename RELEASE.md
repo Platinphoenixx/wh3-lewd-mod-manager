@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.8
+
+**Turn your own fixes into recipes, change by change**
+
+- Modding → Recipes now lists *Your modified copies*: mods in your data folder that differ from the original, with the date of the author's last update and a link to the mod's page.
+- *Compare* shows every single change: old and new values, texts and script lines. Tick what goes into the recipe.
+- When the author updated the mod after you made your copy, the app sorts out what probably came with the update, so your recipe does not undo it. Choose the version you started from, and it knows for certain.
+- Not for sharing? Save the ticked changes as a pack of your own.
+
+Bugfixes:
+- Testing a recipe loads the original mod, not your changed copy from the data folder.
+
 ## Notes for 1.3.7
 
 **Load orders are exact down to the last pack**

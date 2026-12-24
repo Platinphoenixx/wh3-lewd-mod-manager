@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process'
 import { appendFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app } from 'electron'
-import type { GameScan } from '@shared/api'
+import type { GameScan, InstalledPack } from '@shared/api'
 import type { ModRule } from '@shared/modrules'
 import { buildModList, MOD_LIST_FILE } from '@shared/launch'
 import { wineDrivePath } from '@shared/proton'
@@ -36,8 +36,9 @@ async function logLaunch(text: string): Promise<void> {
  * starts the game with it. Only packs found by the given scan are used. On Linux the game runs through Proton, started
  * the way Steam starts it (`protonPath`: the player's own choice of Proton, else Steam's). `guard`: the script in front of the
  * game's broken string.find (guard.ts) when the list needs it. `rules`: what is taken out of its packs (modrules.ts).
+ * `instead`: packs loaded from another place or under another name (a recipe's test, recipeDesk.ts).
  */
-export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, guard = true, onExit?: (ranMs: number, code: number | null) => void, rules: ModRule[] = []): Promise<LaunchResult> {
+export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, guard = true, onExit?: (ranMs: number, code: number | null) => void, rules: ModRule[] = [], instead?: Map<string, InstalledPack>): Promise<LaunchResult> {
   if (!scan.gamePath) return { ok: false, message: 'The game folder was not found. Choose it in Settings.' }
   const byPath = new Map(scan.packs.map((p) => [p.path, p]))
   let packs = packPaths.map((p) => byPath.get(p)).filter((p) => !!p)
@@ -60,6 +61,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
   const ruled = packs.length - before
   // Without the guard the list still starts as it always did, so a failure here is only noted.
   if (guard) packs = await withGuard(packs, scan.gamePath).catch(async (e) => { await logLaunch(`script guard: ${(e as Error).message}`); return packs })
+  if (instead?.size) packs = packs.map((p) => instead.get(p.path) ?? p)
   const guarded = packs.length > mods + repaired + ruled
   const linux = process.platform !== 'win32'
   const modListPath = join(scan.gamePath, MOD_LIST_FILE)

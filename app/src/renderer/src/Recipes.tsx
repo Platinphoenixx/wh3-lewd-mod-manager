@@ -9,6 +9,7 @@ import { useData, type AppData } from './data'
 import { t, tn } from './i18n'
 import { useNavState } from './nav'
 import { mayMakeRules, ruleLine, takesLine } from './ModRules'
+import { ModifiedCopies } from './Modified'
 import { RecipeMaker } from './RecipeMaker'
 import { Changes, size } from './Versions'
 
@@ -20,7 +21,7 @@ import { Changes, size } from './Versions'
 
 /** What main and the relay answer. */
 export const RECIPE_TEXTS = [
-  'Both packs hold the same files: nothing is repaired.', 'Too many files changed for a recipe.', 'The recipe does not give your files back.',
+  'Both packs hold the same files: nothing is repaired.', 'Nothing is ticked.', 'Too many files changed for a recipe.', 'The recipe does not give your files back.',
   'Too much is new in it for a recipe: it holds only small changes, no models, pictures or whole mods.', 'This recipe could not be loaded. Try again when you are online.',
   'The mod is not on this PC in the version the recipe is for.', 'Choose another name: this is an installed mod.', 'Test it in the game first.',
   'Thank you – every player with this mod can use your fix in a few minutes.', 'Thank you – it changes scripts or the user interface, so a maintainer looks at it first.',
@@ -79,11 +80,12 @@ export function othersOf(data: AppData, path: string): string[] {
   return all.filter((p) => p !== own && ((own.steamId && p.steamId === own.steamId) || (key(own) && key(p) === key(own)))).map((p) => p.path)
 }
 
-/** '' for the overview, "new" or "new:<mod id>" while a recipe is made, "r:<id>" while one is looked at. */
+/** '' for the overview, "new", "new:<mod id>" or "copy:<path of the modder's copy>" while a recipe is made, "r:<id>" while one is looked at. */
 export const useRecipePlace = () => useNavState<string>('modding.recipe', '')
 
 export function Recipes({ place, setPlace, picked }: { place: string; setPlace(p: string): void; /** Packs opened from a folder. */ picked: EventPack[] }) {
   if (place.startsWith('new')) return <RecipeMaker key={place} modId={place.slice(4) || undefined} picked={picked} onDone={() => setPlace('')} />
+  if (place.startsWith('copy:')) return <RecipeMaker key={place} copy={place.slice(5)} picked={picked} onDone={() => setPlace('')} />
   if (place.startsWith('r:')) return <Inside key={place} id={place.slice(2)} onBack={() => setPlace('')} />
   return <Overview open={setPlace} />
 }
@@ -151,6 +153,7 @@ function Overview({ open }: { open(place: string): void }) {
     <div className="mdg-packs rc">
       <h2 className="fd">{t('Fix a mod for everyone')}</h2>
       <p className="muted rc-intro">{t('Got a broken mod running again? Turn your repair into a recipe. It holds only what you changed; each player’s app puts the repair together from their own copy of the mod. When the mod gets an update, the recipe ends by itself.')}</p>
+      <ModifiedCopies open={(c) => open(`copy:${c.path}`)} />
       {(rules.length > 0 || mayMakeRules(data)) && <><h3 className="fd">{t('Your rules')}</h3>
         {!rules.length ? <p className="muted">{t('A rule leaves single files or rows of a mod out when certain mods are loaded together, so that they go together after all.')} <a onClick={() => open('rule')}>{t('Make one…')}</a></p> : <div className="rc-rows">
           {rules.map((r) => {

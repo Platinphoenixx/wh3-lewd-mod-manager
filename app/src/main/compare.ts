@@ -12,7 +12,7 @@ import { inspectPack } from './repair'
 /** Modding → Compare versions: two versions of a pack, file by file and row by row (shared/packdiff.ts tells it). */
 
 /** Files that are new, gone, or hold something else. Files of the same size are compared byte for byte. */
-async function fileChanges(oldPath: string, newPath: string): Promise<FileChanges> {
+export async function fileChanges(oldPath: string, newPath: string): Promise<FileChanges> {
   const a = await locateFiles(oldPath, () => true), b = await locateFiles(newPath, () => true)
   const changed: string[] = []
   const x = await open(oldPath, 'r')

@@ -132,8 +132,8 @@ export async function makeRecipe(originals: string[], fixed: string, game: strin
   return { recipe, removed: removed.length > sources[0].size / 2 ? [] : removed, stops }
 }
 
-/** What a recipe changes. With the mod on this PC down to the row and the line, else only its files. */
-export async function lookInside(r: Recipe, scan: GameScan, packs?: InstalledPack[]): Promise<RecipeInside> {
+/** What a recipe changes. With the mod on this PC down to the row and the line, else only its files. `names`: also what they are called in the game. */
+export async function lookInside(r: Recipe, scan: GameScan, packs?: InstalledPack[], names = true): Promise<RecipeInside> {
   const paths = r.files.map((f) => String(f[0]))
   const out: RecipeInside = {
     id: r.id, game: r.game, packs: r.packs, kinds: kindsOf(paths), size: JSON.stringify(r).length, safe: onlyData(kindsOf(paths)), here: false,
@@ -158,6 +158,7 @@ export async function lookInside(r: Recipe, scan: GameScan, packs?: InstalledPac
       out.tables.push(t)
     } else if (kind === 'scripts' || kind === 'ui') out.scripts.push({ path: f.path, hunks: lineChanges(old?.toString('utf8') ?? '', f.data.toString('utf8')).slice(0, 400) })
   }
+  if (!names) return out
   // The comparison of two versions tells units, events and texts by name: two small packs with the changed files, and the mod's texts for the names.
   const dir = await mkdtemp(join(tmpdir(), 'wh3lmm-recipe-'))
   try {

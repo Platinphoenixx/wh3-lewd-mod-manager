@@ -83,8 +83,9 @@ export interface RecipeInside {
   diff?: PackDiff
 }
 /** A recipe being made: what it changes, and what else the modder should know. */
-export interface RecipeDraft { inside: RecipeInside; removed: string[]; stops: boolean }
-export interface RecipeTest { ok: boolean; menu: boolean; message: string; stop?: { pack?: string; table?: string } }
+export interface RecipeDraft { inside: RecipeInside; stops: boolean }
+/** `asks`: a pack of the list that asks for the mod by its file name, so the game loaded the modder's own copy too. */
+export interface RecipeTest { ok: boolean; menu: boolean; message: string; stop?: { pack?: string; table?: string }; asks?: string }
 
 /** Two versions of a script, line by line: the places that differ. */
 export function lineChanges(a: string, b: string): ScriptLines['hunks'] {

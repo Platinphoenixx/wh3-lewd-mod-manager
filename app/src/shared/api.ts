@@ -1,5 +1,6 @@
 import type { ModRule, MyRule, RuleCheck, RuleFiles, RulePreview, RuleTable, RuleTake, RuleTest } from './modrules'
 import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
+import type { ModifiedReport, ModifiedSummary } from './modified'
 import type { EventDraft, EventReport } from './events'
 import type { CompareReport } from './packdiff'
 import type { LocalMatch, LocalScan } from './localfiles'
@@ -414,8 +415,11 @@ export interface Api {
   /** Units the list (in load order) names that nobody has; empty when all is fine or it cannot be told. */
   /** `rules`: ids of the rules the start would use. */
   unitGaps(paths: string[], rules?: (string | ModRule)[]): Promise<UnitGap[]>
-  /** Modding → Recipes: makes one from the mod's packs and the modder's repaired version (kept as the draft, "draft" below). */
-  makeRecipe(originals: string[], fixed: string): Promise<RecipeDraft | { error: string }>
+  /** Modding → Recipes: a changed copy against the mod's packs (the one it is of first). `updated`: when the original was (ms); `base`: the version the copy was made from. */
+  modifiedSummary(originals: string[], copy: string, updated?: number): Promise<ModifiedSummary | { error: string }>
+  modifiedReport(originals: string[], copy: string, updated?: number, base?: string): Promise<ModifiedReport | { error: string }>
+  /** Makes a recipe from the ticked changes of the copy (kept as the draft, "draft" below). */
+  makeRecipe(originals: string[], fixed: string, picks: { ids: string[]; updated?: number; base?: string }): Promise<RecipeDraft | { error: string }>
   /** Starts the game with these packs and the draft; answers when the game has closed. */
   testRecipe(paths: string[]): Promise<RecipeTest>
   shareRecipe(w: { mod?: string; modName: string; by: string; what: string; stops: boolean; original?: string; fixed?: string }, asAuthor?: boolean): Promise<RelayResult & { waiting?: boolean }>

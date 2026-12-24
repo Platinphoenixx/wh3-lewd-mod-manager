@@ -262,6 +262,13 @@ community contributions. App UI and catalog texts are English.
     `recipes/<id>.json` and `recipes/index.json` → `Catalog.recipes`; the rule for the kinds is the same in those three places. The issue stays open while the
     fix is offered: closing it (a maintainer, or the sender's *Take it back*) takes it out. No mod author is asked, since it fits exactly one version of the
     mod (name, size, then every file's hash) and ends with the mod's next update (`ended`: the mod is newer than the recipe).
+    A recipe is made from picked changes (`src/shared/modified.ts`, `src/main/modified.ts`, `renderer/src/Modified.tsx`, tested; mocks/mc1–mc3): the original next to the
+    modder's own copy, value by value of a row, text by text, script by lines, anything else as a whole file; only what is ticked goes in (`withPicked` puts those changes into the
+    original's files, all of a file's changes give the modder's file byte for byte). *Your modified copies* on the overview lists the packs in the data folder that differ from the Workshop
+    file of the same name (`modifiedCopies`), with when the author last updated the original (`originOf`: Steam's timeupdated of the installed version, else the catalog's date) and links to
+    its page and change notes. An original updated after the copy was saved holds things the copy lacks: these are "probably from the update" and not ticked (`whoseIs`); with the version the
+    modder started from it is certain, and a place both changed stands apart. The test loads the original under another name (`besideCopies`), since the game would take the copy in the data
+    folder first. Any choice of changes can be checked on real versions with wh3-dev-tools/scripts/probes/zz_modified.test.ts; the pages with app_test/modified.
     The app downloads only recipes for packs on the PC (checked against the hash in the catalog, kept in userData/recipes). Of several for one pack
     the one in use stays, else the app's own comes first, then the best rated; one that players do not mostly say works gives way to the app's own repair of
     the old table where the launch tests showed that this is enough (`tableIsEnough`). After 20 minutes with a community fix the app asks about that fix alone

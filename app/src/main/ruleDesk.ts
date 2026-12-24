@@ -57,6 +57,18 @@ const namer = (table: string, texts: Map<string, string>) => {
   }
 }
 
+/** Buildings have a name per culture, with its key behind the building's: the first of them does. */
+const BUILDING = /^(building_culture_variants_name_.+)wh\d?_(?:main|dlc\d+|twa\d+|pro\d+)_[a-z]{3}_[a-z_]+$/
+/** Names a row of any table by the texts of the game and of these packs. */
+export async function rowNamer(scan: GameScan, packs: string[]): Promise<(table: string, values: string[]) => string | undefined> {
+  gameNames ??= namesOfGame(scan.dataPath)
+  const texts = new Map(await gameNames)
+  for (const pack of packs) for (const f of await readPackFiles(pack, (p) => p.endsWith('.loc')).catch(() => [])) for (const [k, v] of f.data ? readLoc(f.data) : []) if (v) texts.set(k, v)
+  for (const [k, v] of texts) { const own = BUILDING.exec(k)?.[1]; if (own && !texts.has(own)) texts.set(own, v) }
+  const by = new Map<string, ReturnType<typeof namer>>()
+  return (table, values) => { let n = by.get(table); if (!n) by.set(table, (n = namer(table, texts))); return n(values) }
+}
+
 const ROWS = 20_000
 export async function ruleTable(scan: GameScan, pack: string, file: string): Promise<RuleTable> {
   const none = (error: string): RuleTable => ({ fields: [], keyed: false, rows: [], error })
@@ -70,10 +82,8 @@ export async function ruleTable(scan: GameScan, pack: string, file: string): Pro
   const table = file.split('/')[1]
   const t = openAny(table, b)
   if (!t) return none('The app cannot read this table by its rows. It can be taken out as a whole.')
-  gameNames ??= namesOfGame(scan.dataPath)
-  const texts = new Map(await gameNames)
-  for (const f of await readPackFiles(pack, (p) => p.endsWith('.loc')).catch(() => [])) for (const [k, v] of f.data ? readLoc(f.data) : []) if (v) texts.set(k, v)
-  const name = namer(table, texts)
+  const named = await rowNamer(scan, [pack])
+  const name = (values: string[]) => named(table, values)
   const own = `db/${table}/data__`
   const at = (await findInGame(scan.dataPath, new Set([own]))).get(own)
   const g = at && (await readPackFile(at, own))

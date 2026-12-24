@@ -49,7 +49,8 @@ import { recipeVoteId } from '@shared/recipes'
 import { dropMyRule, myRules, ruleFiles, rulePreview, ruleTable, rulesById, saveMyRule, shareRule, testRule } from './ruleDesk'
 import { checkRule, ruleStop } from './modrules'
 import { ruleVoteId, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
-import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type RecipeWords } from './recipeDesk'
+import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type Picks, type RecipeWords } from './recipeDesk'
+import { modifiedReport, modifiedSummary } from './modified'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -331,10 +332,14 @@ ipcMain.handle('rule:withdraw', async (_e, id: string) => {
 })
 // Modding → Recipes (recipeDesk.ts): packs of the last scan or picked by the modder, nothing else of the PC.
 const failed = (e: unknown) => ({ error: String((e as Error).message ?? e) })
-ipcMain.handle('recipe:make', async (_e, originals: string[], fixed: string) => {
-  for (const p of [...originals, fixed]) if (!(await readable(p))) return { error: 'This pack is not installed any more.' }
-  return draftRecipe(originals, fixed, lastScan ?? (await currentScan())).catch(failed)
-})
+const gonePack = async (paths: (string | undefined)[]) => { for (const p of paths) if (p !== undefined && !(await readable(p))) return { error: 'This pack is not installed any more.' }; return null }
+ipcMain.handle('recipe:make', async (_e, originals: string[], fixed: string, picks: Picks) =>
+  (await gonePack([...originals, fixed, picks.base])) ?? draftRecipe(originals, fixed, lastScan ?? (await currentScan()), picks).catch(failed))
+// The modder's changed copy against the original (modified.ts): what the list says about it, and every change.
+ipcMain.handle('modified:summary', async (_e, originals: string[], copy: string, updated?: number) =>
+  (await gonePack([...originals, copy])) ?? modifiedSummary(originals, copy, updated, lastScan ?? (await currentScan())).catch(failed))
+ipcMain.handle('modified:report', async (_e, originals: string[], copy: string, updated?: number, base?: string) =>
+  (await gonePack([...originals, copy, base])) ?? modifiedReport(originals, copy, updated, base, lastScan ?? (await currentScan())).catch(failed))
 ipcMain.handle('recipe:test', async (_e, paths: string[]) => testDraft(paths, lastScan ?? (await currentScan()), (await getSettings()).protonPath, dbStopSince))
 ipcMain.handle('recipe:share', async (_e, w: RecipeWords, asAuthor?: boolean) => {
   const key = asAuthor ? await storedAuthorKey() : null

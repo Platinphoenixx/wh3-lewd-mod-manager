@@ -1373,6 +1373,36 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .mdg-vs .ck li.w::before { content: '!'; left: 4px; color: var(--warn); font-weight: 700; }
 .mdg-vs .ck li.p::before { content: none; }
 .mdg-vs .ck small { display: block; color: var(--muted); font-size: 12px; }
+/* The modder's modified copies (mocks/mc1–mc3): the list, and every change to tick. */
+.mc-list { display: grid; gap: 4px; }
+.mc-row { display: grid; grid-template-columns: minmax(0, 1fr) 118px 160px 200px 104px; gap: 18px; align-items: center; padding: 10px 16px; border-radius: var(--radius); background: var(--panel); font-size: 13.5px; color: var(--text-2); }
+.mc-row.h { padding: 0 16px 2px; background: none; color: var(--muted); font-size: 12.5px; }
+.mc-row b { display: block; font-size: 14.5px; color: var(--text); overflow-wrap: anywhere; }
+.mc-row small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; } .mc-row small.warn-text { color: var(--warn); }
+.mc-row .act { min-width: 84px; text-align: right; } .mc-row .act button { margin: 0; }
+.rc > .m > h2 + .pair { margin-top: 12px; }
+.mdg-vs .pair .when { margin-top: 3px; color: var(--text); font-size: 13px; }
+.mdg-vs .pair .mc-links { grid-column: 1; margin: -2px 0 0 15px; font-size: 13px; } .mc-links a { margin-right: 16px; }
+.mc-list { margin-top: 12px; }
+.mdg-vs .hint.mc-late { max-width: 820px; margin: 0 0 18px; padding: 0; border: 0; color: var(--text-2); }
+.mc-g { margin: 0 0 26px; max-width: 1100px; }
+.mc-g > header, .mc-file > header { display: grid; grid-template-columns: 26px auto minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; }
+.mc-g > header { padding-bottom: 6px; } .mc-g > header h3 { margin: 0; font-family: var(--fd); font-size: 18px; } .mc-g > header small { color: var(--muted); font-size: 12.5px; }
+.mc-g > p { margin: 0 0 8px 34px; max-width: 760px; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.mc-g.both > header h3 { color: var(--warn); }
+.mc-g input[type='checkbox'] { margin: 0; transform: translateY(2px); }
+.mc-file { margin: 0 0 12px; padding: 9px 14px; border-radius: var(--radius); background: var(--panel); }
+.mc-file > header { font-size: 14px; } .mc-file > header small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .mc-file > header a { font-size: 12.5px; }
+.mc-file > .more { margin: 6px 0 2px 26px; font-size: 13px; }
+.mc-t { display: grid; grid-template-columns: 26px minmax(0, 5fr) minmax(0, 3fr) minmax(0, 5fr); gap: 0 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line-soft); font-size: 13.5px; }
+.mc-file > header + .mc-t { margin-top: 7px; } .mc-file > .mc-t:first-child { padding: 0; border: 0; } .mc-t.again { padding-top: 0; border-top: 0; }
+.mc-t b { font-weight: 600; } .mc-t small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; } .mc-t small.key { color: var(--text); font-size: 13px; }
+.mc-t .f { color: var(--text-2); overflow-wrap: anywhere; } .mc-t .v { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; } .mc-t .v s { color: var(--muted); } .mc-t .v i { margin: 0 7px; font-style: normal; color: var(--muted); } .mc-t .v b { color: var(--ok); }
+.mc-lines { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; margin-top: 8px; } .mc-lines > input { margin-top: 9px !important; }
+.mc-lines .rc-lines { margin: 0; } .mc-lines .rc-lines span { margin: 0; color: var(--muted); } .mc-lines .rc-lines span::before { content: '  '; }
+.mc-lines em { display: inline-block; width: 4.5ch; margin-right: 1ch; font-style: normal; color: var(--muted); }
+.mc-lacks { max-width: 1100px; font-size: 13.5px; color: var(--text-2); } .mc-lacks p { margin: 6px 0; } .mc-lacks ul { margin: 0; padding-left: 18px; max-height: 220px; overflow: auto; font-size: 12.5px; color: var(--muted); }
+@media (max-width: 1180px) { .mc-row { grid-template-columns: minmax(0, 1fr) 100px 130px 150px 104px; gap: 12px; } }
 /* Modding → Recipes (mocks/rc1–rc4) and the note about a community fix where a repair is offered. */
 .rc .rc-intro { max-width: 760px; line-height: 1.6; margin: 0 0 6px; }
 .rc-rows { display: grid; gap: 8px; }
