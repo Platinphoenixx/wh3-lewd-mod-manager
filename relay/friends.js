@@ -44,9 +44,9 @@ function newCode() {
 }
 
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max) : '')
-/** The host's rules go along in the list's column: { list, rules }. Older entries are the list alone. */
-const packed = (list, rules) => JSON.stringify(rules.length ? { list, rules } : list)
-const unpacked = (s) => { const v = JSON.parse(s); return Array.isArray(v) ? { list: v } : v }
+/** The host's rules and `test` (a co-op test, coop.js) go along in the list's column: { list, rules, test }. Older entries are the list alone. */
+const packed = (list, rules, test) => JSON.stringify(rules.length || test ? { list, ...(rules.length ? { rules } : {}), ...(test ? { test: true } : {}) } : list)
+export const unpacked = (s) => { const v = JSON.parse(s); return Array.isArray(v) ? { list: v } : v }
 const cleanRules = (v) => (Array.isArray(v) ? v.slice(0, 40).map((r) => { try { return { id: text(r?.id, 40), ...cleanRule(r, text), what: text(r?.what, 300), by: text(r?.by, 40), at: text(r?.at, 40) } } catch { throw new FriendsError('A rule of this playset is not readable.') } }) : [])
 
 const int = (v) => (Number.isInteger(v) && v >= 0 && v < 1e13 ? v : undefined)
@@ -77,7 +77,7 @@ function cleanPlayset(b) {
     name: text(b.name, 120) || 'Playset',
     template: typeof b.template === 'string' && /^[a-z0-9][a-z0-9-]{1,119}$/.test(b.template) ? b.template : null,
     missing: int(b.missing) ?? 0,
-    list: packed(cleanList(b.list), cleanRules(b.rules))
+    list: packed(cleanList(b.list), cleanRules(b.rules), b.test === true)
   }
 }
 
@@ -88,11 +88,12 @@ function db(env) {
 
 const forget = (env, code) => env.STATS.batch([
   env.STATS.prepare('DELETE FROM friends WHERE code = ?').bind(code),
-  env.STATS.prepare('DELETE FROM friend_members WHERE code = ?').bind(code)
+  env.STATS.prepare('DELETE FROM friend_members WHERE code = ?').bind(code),
+  env.STATS.prepare('DELETE FROM coop_results WHERE code = ?').bind(code)
 ])
 
 /** The playset of a code, unless it was left unused for 60 days (then it is gone, like a code that never was). */
-async function load(env, code) {
+export async function load(env, code) {
   const s = await db(env).prepare('SELECT * FROM friends WHERE code = ?').bind(code).first()
   if (!s) return null
   if (Date.now() - s.seen > TTL_MS) { await forget(env, code); return null }
@@ -147,7 +148,8 @@ export async function renew(request, env, { hash, str }) {
   const fresh = await freshCode(env)
   await env.STATS.batch([
     env.STATS.prepare('UPDATE friends SET code = ?, created = ?, seen = ? WHERE code = ?').bind(fresh, new Date().toISOString(), Date.now(), code),
-    env.STATS.prepare('DELETE FROM friend_members WHERE code = ?').bind(code)
+    env.STATS.prepare('DELETE FROM friend_members WHERE code = ?').bind(code),
+    env.STATS.prepare('UPDATE coop_results SET code = ? WHERE code = ?').bind(fresh, code)
   ])
   return { ok: true, code: showCode(fresh), rev: s.rev }
 }
@@ -172,11 +174,17 @@ export async function get(request, env, { hash, str }) {
   const host = s.owner === me
   // Apps before 1.3.1 do not say who they are; before 1.3.0 they would start without the host's rules, with other files than the host has.
   if (!host && !b.app && unpacked(s.list).rules?.length) return { ok: false, message: 'This playset uses rules, which your app does not know yet. Update the app, then try again.' }
+  if (!host && unpacked(s.list).test && b.coop !== true) return { ok: false, message: 'This code is for a co-op test, which your app does not know yet. Update the app, then try again.' }
   const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template ?? undefined, rev: s.rev, at: s.at, missing: s.missing, ...unpacked(s.list), isHost: host }
   if (host) {
     const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ?').bind(code).all()
     out.members = results.map(member).sort((x, y) => x.name.localeCompare(y.name))
   } else if (await env.STATS.prepare('SELECT 1 FROM friend_members WHERE code = ? AND who = ?').bind(code, me).first()) out.joined = true
+  // Testers see whether the others are ready and have the same co-op patch, without names.
+  if (out.test && !host) {
+    const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ? AND who <> ? ORDER BY at DESC').bind(code, me).all()
+    out.others = results.slice(0, 8).map((m) => ({ ready: !!m.ready, missing: m.missing, differs: JSON.parse(m.differs || '[]').length, at: m.at, ...(m.activity ? { activity: m.activity } : {}) }))
+  }
   return out
 }
 
@@ -231,6 +239,7 @@ export async function cleanup(env) {
   if (!env.STATS) return
   await env.STATS.batch([
     env.STATS.prepare('DELETE FROM friends WHERE seen < ?').bind(Date.now() - TTL_MS),
-    env.STATS.prepare('DELETE FROM friend_members WHERE code NOT IN (SELECT code FROM friends)')
+    env.STATS.prepare('DELETE FROM friend_members WHERE code NOT IN (SELECT code FROM friends)'),
+    env.STATS.prepare('DELETE FROM coop_results WHERE code NOT IN (SELECT code FROM friends)')
   ])
 }

@@ -44,6 +44,7 @@ import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
 import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
+import { CoopAfter, CoopDialog, coopCode } from './Coop'
 import { FriendNeeds, FriendPlay, HostDialog, useFriendStatus, useHostSync, usePackHashes } from './Friends'
 
 const groupTitle = (g: CandidateGroup): string => ({
@@ -173,6 +174,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Play with friends: the host's code dialog, and a friend's check before the game starts.
   const [hostOpen, setHostOpen] = useState(false)
   const [friendPlaying, setFriendPlaying] = useState(false)
+  // A co-op test: what to do comes first, its ▶ then starts the game (coopGo).
+  const coop = coopCode(profile)
+  const [coopOpen, setCoopOpen] = useState<'ready' | 'after' | null>(null)
+  const coopGo = useRef(false)
   const locked = !!profile.friend
   // A playset for no character (started empty or from a small collection): the first step adds mods instead of choosing looks.
   const loose = isLoose(preset) && !locked
@@ -865,6 +870,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Continue campaign on the start page: the save the game loads right away, kept through what ▶ Play asks first.
   const saveToLoad = useRef<string | undefined>(undefined)
   const play = async (anyway = false, friendReady = false) => {
+    if (coop && !coopGo.current && !friendReady) { setCoopOpen('ready'); return }
     if (profile.friend && !friendReady) { setFriendPlaying(true); return }
     if (comparing && !anyway) {
       playCompared.current = true
@@ -927,9 +933,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       })),
       removed: profile.removed.map((k) => nameOf(data.catalog, data.index, k))
     }
-    const save = saveToLoad.current
+    const save = coop ? undefined : saveToLoad.current // a co-op save is loaded from the game's lobby
     saveToLoad.current = undefined
-    const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules, save)
+    coopGo.current = false
+    const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules, save, coop)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? `${tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.')}${save ? ` ${tr('The game loads your save right away.')}` : ''}` : r.message === SAVE_ERROR ? tr('This save is not there any more.') : r.message })
     if (r.ok && r.rulesFailed?.length) data.notify({ id: 'rules-failed', kind: 'info', timeout: 0, text: tr('The game started without a rule: “{what}”. {why}', { what: r.rulesFailed.map((x) => x.what || tr('your rule')).join('”, “'), why: r.rulesFailed[0].why }) })
@@ -1101,7 +1108,10 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onAgain={(m) => void downloadAgain(m)} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
       {units && <UnitsDialog trouble={units} onAdd={() => addAndPlay(units.has.map((m) => m.key))} onInstall={() => { setUnits(null); goTo('install') }} onOff={() => { setUnits(null); offAndStart(units.mods.map((m) => m.key).filter(Boolean)) }}
         onAnyway={() => { setUnits(null); skipUnits.current = true; skipOld.current = true; void play(true) }} onAgain={() => { setUnits(null); data.rescan() }} onClose={() => setUnits(null)} />}
-      {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => setFriendPlaying(false)} />}
+      {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => { coopGo.current = false; setFriendPlaying(false) }} />}
+      {coop && coopOpen === 'ready' && <CoopDialog profile={profile} paths={launch.packs.map((p) => p.path)} ready={!!launch.packs.length && !notReady.length} mods={order.length}
+        onPlay={() => { setCoopOpen(null); coopGo.current = true; void play() }} onAfter={() => setCoopOpen('after')} onInstall={() => { setCoopOpen(null); goTo('install') }} onClose={() => setCoopOpen(null)} />}
+      {coop && coopOpen === 'after' && <CoopAfter code={coop} onClose={() => setCoopOpen(null)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
       {!locked && <PlaysetChanged profile={profile} onChange={onChange} />}
       {profile.imported && !locked && <p className="small muted">{tr('Imported from {source} on {date}, with its load order and packs.', { source: profile.imported.source, date: profile.imported.at.slice(0, 10) })}</p>}

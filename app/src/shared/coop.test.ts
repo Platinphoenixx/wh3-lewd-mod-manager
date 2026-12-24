@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { compareCoop, coopScript, coopSummary, coopText, parseCoopLog } from './coop'
+
+const F = 'script/campaign/mod/alarielle_progression_c1.lua'
+describe('the story mods for two players', () => {
+  it('asks for the player whose story it is, and lines the scenes up', () => {
+    const s = 'local n = cm:get_local_faction_name()\nlocal f = cm:get_local_faction(true)\ncm:trigger_dilemma(n, "a");'
+    expect(coopScript(F, s)).toEqual({ places: 3, text: 'local n = wh3lmm_story_faction_name()\nlocal f = wh3lmm_story_faction()\nwh3lmm_trigger_dilemma(n, "a");' })
+  })
+  it('leaves comments, what is only shown on this PC, and the game\'s own files alone', () => {
+    expect(coopScript(F, '-- cm:get_local_faction_name()\n--[[ cm:trigger_dilemma(a) ]]\nif cm:get_local_faction_name(true) == x then end')).toBeNull()
+    expect(coopScript('script/campaign/wh2_dlc16_wef_worldroots.lua', 'cm:get_local_faction_name()')).toBeNull()
+    expect(coopScript('script/battle/x.lua', 'cm:get_local_faction_name()')).toBeNull()
+    expect(coopScript('script/campaign/mod/upgrade_datas_alarielle.lua', 'if cm:get_local_faction_name() == "x" then end')?.text).toBe('if cm:get_local_faction_name(true) == "x" then end')
+  })
+  it('keeps every other byte, also of a Chinese script', () => {
+    const s = String.fromCharCode(...new TextEncoder().encode('--部队升级\nlocal 名 = 1 cm:trigger_dilemma(f, "x")'))
+    expect(new TextDecoder().decode(Uint8Array.from(coopScript(F, s)!.text, (c) => c.charCodeAt(0)))).toBe('--部队升级\nlocal 名 = 1 wh3lmm_trigger_dilemma(f, "x")')
+  })
+  it('sends the upgrade of a unit to every PC', () => {
+    const line = 'CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);'
+    expect(coopScript('script/campaign/mod/upgrade_button_alarielle.lua', line)?.text).toBe(`if cm:is_multiplayer() then wh3lmm_send_upgrade(character, upgrade_unit, experience) return end ${line}`)
+  })
+})
+
+const head = (local: string, run = '77', start = 'new', turn = 1) => `H\t${run}\t${start}\t${turn}\t${local}\tavelorn,miao\tavelorn`
+const C = (turn: number, what: string, at = 'a.lua:1') => `C\t${turn}\t${at}\t${what}`
+const S = (turn: number, x = '5000/1/2/14') => `S\t${turn}\tavelorn=${x};miao=9000/2/1/10`
+const log = (...l: string[]) => parseCoopLog(l.join('\r\n'))
+const same = [S(1), C(1, 'lock(1)'), 'D\t1\tavelorn\tscene_1\t0', S(2), C(2, 'give(2)'), 'B\t2\tfought', S(3), C(3, 'x(3)')]
+
+describe('the logs of both PCs', () => {
+  const a = log(head('avelorn'), 'I\t1\tavelorn\tscene_1', ...same)
+  it('says what was played', () => {
+    expect(coopSummary(a)).toEqual({ run: '77', turns: 2, scenes: 1, battles: 1, loaded: false, story: true, errors: 0 })
+    expect(coopSummary(log(head('miao'), ...same, head('miao', '77', 'load', 3), S(3)))).toMatchObject({ loaded: true, story: false })
+    expect(coopSummary([])).toBeNull()
+  })
+  it('a scene shown on one PC only and a log that ends earlier are no difference', () => {
+    const c = compareCoop(a, log(head('miao'), ...same.slice(0, 5)))
+    expect(c).toMatchObject({ sameRun: true, same: 5 })
+    expect(c.first).toBeUndefined()
+    expect(c.turns.map((t) => t.state)).toEqual(['same', 'same', 'same'])
+  })
+  it('finds the first command only one PC gave, with the script and what came before', () => {
+    const b = [...same]; b.splice(4, 1)
+    const c = compareCoop(a, log(head('miao'), ...b))
+    expect(c.first).toEqual({ turn: 2, at: 'a.lua:1', only: 'a', what: 'give(2)', before: 'state of the factions' })
+    expect(c.turns.map((t) => t.state)).toEqual(['same', 'differs', 'after'])
+    expect(coopText(c)).toContain("Only on Alarielle's PC: give(2)")
+    expect(compareCoop(log(head('avelorn'), ...b), log(head('miao'), ...same)).first?.only).toBe('b')
+  })
+  it('tells a command with other values and another order from a missing one', () => {
+    const v = [...same]; v[4] = C(2, 'give(9)')
+    expect(compareCoop(a, log(head('miao'), ...v)).first).toMatchObject({ only: 'both', what: 'give(2)', other: 'give(9)' })
+    const o = [...same]; [o[1], o[2]] = [o[2], o[1]]
+    expect(compareCoop(a, log(head('miao'), ...o)).first?.what).toMatch(/^another order: /)
+  })
+  it('names the faction whose state differs', () => {
+    const b = [...same]; b[6] = S(3, '4000/1/2/14')
+    expect(compareCoop(a, log(head('miao'), ...b)).first).toMatchObject({ turn: 3, only: 'both', what: 'avelorn=5000/1/2/14 (treasury/regions/armies/units)', other: 'avelorn=4000/1/2/14' })
+  })
+  it('compares only the same campaign, and the longest one of a log', () => {
+    expect(compareCoop(a, log(head('miao', '78'), ...same)).sameRun).toBe(false)
+    expect(compareCoop(log(head('avelorn', '5'), S(1), head('avelorn'), ...same), log(head('miao'), ...same))).toMatchObject({ sameRun: true, same: 8 })
+  })
+})

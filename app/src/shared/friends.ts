@@ -59,6 +59,10 @@ export interface FriendPlayset {
   /** The rules the host starts it with (shared/modrules.ts): friends need the same files in the game. */
   rules?: ModRule[]
   isHost: boolean
+  /** A co-op test (shared/coop.ts): the story mods' scripts for two players are loaded on top, and what the mods do is written down. */
+  test?: boolean
+  /** The other testers, without names. */
+  others?: Pick<FriendMember, 'ready' | 'missing' | 'activity' | 'at'>[]
   members?: FriendMember[]
   joined?: boolean
 }
@@ -77,6 +81,7 @@ export interface FriendLink {
   played?: FriendEntry[]
   /** The name the player gave themselves for the host's list of friends. */
   me: string
+  test?: boolean
 }
 
 /** The host side of a profile shared by a code. */
@@ -85,6 +90,8 @@ export interface HostLink {
   rev: number
   /** What was sent last (JSON of the list and name): unchanged lists are not sent again. */
   sent?: string
+  /** The maintainer's co-op test. */
+  test?: boolean
 }
 
 /** Workshop item → the installed version (appworkshop_1142710.acf). */
@@ -238,14 +245,14 @@ export function normFriendCode(v: string): string | null {
  * The profile for a friend's playset: their list as an imported one (its order and exact packs, nothing pulled in), linked to
  * the code. `keep` is the profile it replaces when the host changed the list: its id, its last start and the player's name stay.
  */
-export function friendProfile(catalog: Catalog, index: CatalogIndex, s: Pick<FriendPlayset, 'code' | 'host' | 'name' | 'rev' | 'list' | 'template' | 'rules'>, me: string, id: string, keep?: Profile, at = new Date().toISOString()): Profile {
+export function friendProfile(catalog: Catalog, index: CatalogIndex, s: Pick<FriendPlayset, 'code' | 'host' | 'name' | 'rev' | 'list' | 'template' | 'rules' | 'test'>, me: string, id: string, keep?: Profile, at = new Date().toISOString()): Profile {
   const host = s.host || say('your friend')
   const plan = importPlan(catalog, index, { label: say("{host}'s playset", { host }), mods: importedMods(s.list) }, at, s.template === EMPTY_ID)
   return {
     id,
     name: s.name,
     ...plan,
-    friend: { code: s.code, host, name: s.name, rev: s.rev, list: s.list, ...(s.rules?.length ? { rules: s.rules } : {}), played: keep?.friend?.played ?? s.list, me },
+    friend: { code: s.code, host, name: s.name, rev: s.rev, list: s.list, ...(s.rules?.length ? { rules: s.rules } : {}), played: keep?.friend?.played ?? s.list, me, ...(s.test ? { test: true } : {}) },
     createdAt: keep?.createdAt ?? at,
     updatedAt: at
   }

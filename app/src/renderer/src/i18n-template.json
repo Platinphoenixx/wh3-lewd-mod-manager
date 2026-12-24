@@ -291,6 +291,12 @@
   "{n} added, {m} came along": [
    "AddMods.tsx"
   ],
+  "{n} battle": [
+   "Coop.tsx"
+  ],
+  "{n} battles": [
+   "Coop.tsx"
+  ],
   "{n} broken": [
    "ModDetail.tsx"
   ],
@@ -799,6 +805,9 @@
   "{n} not installed": [
    "ProfileEditor.tsx"
   ],
+  "{n} of {all}": [
+   "Coop.tsx"
+  ],
   "{n} of {all} files marked": [
    "ModRules.tsx"
   ],
@@ -1031,6 +1040,12 @@
   "{n} rows marked": [
    "ModRules.tsx"
   ],
+  "{n} scene": [
+   "Coop.tsx"
+  ],
+  "{n} scenes": [
+   "Coop.tsx"
+  ],
   "{n} script": [
    "ModRules.tsx",
    "Recipes.tsx"
@@ -1133,6 +1148,12 @@
   ],
   "{n} traits were removed": [
    "Versions.tsx"
+  ],
+  "{n} turn": [
+   "Coop.tsx"
+  ],
+  "{n} turns": [
+   "Coop.tsx"
   ],
   "{n} unit was removed": [
    "Versions.tsx"
@@ -1684,6 +1705,9 @@
   "Against this setup": [
    "shared/check.ts"
   ],
+  "Alarielle’s PC": [
+   "Coop.tsx"
+  ],
   "All": [
    "CommunityView.tsx",
    "Modding.tsx",
@@ -1879,6 +1903,9 @@
   "Anything else": [
    "ModRules.tsx"
   ],
+  "Anything you noticed": [
+   "Coop.tsx"
+  ],
   "app {v}": [
    "Stats.tsx"
   ],
@@ -2011,6 +2038,9 @@
   "Before": [
    "Versions.tsx"
   ],
+  "before it, the same on both:": [
+   "Coop.tsx"
+  ],
   "Before you save": [
    "Author.tsx"
   ],
@@ -2068,6 +2098,9 @@
   ],
   "Both packs hold the same files.": [
    "Versions.tsx"
+  ],
+  "Both PCs sent their result.": [
+   "Coop.tsx"
   ],
   "brings {n} more it needs": [
    "AddMods.tsx"
@@ -2185,6 +2218,9 @@
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
    "Workshop.tsx"
+  ],
+  "Campaign {n}": [
+   "Coop.tsx"
   ],
   "Campaign map": [
    "CrashReport.tsx"
@@ -2516,6 +2552,15 @@
   "Closes it as read.": [
    "ReviewView.tsx"
   ],
+  "Co-op test": [
+   "Coop.tsx"
+  ],
+  "Co-op test: Alarielle’s story": [
+   "Coop.tsx"
+  ],
+  "Co-op test: whoever joins gets Alarielle’s story for two players and can send you the result": [
+   "Friends.tsx"
+  ],
   "Code": [
    "Creators.tsx"
   ],
@@ -2652,6 +2697,7 @@
   ],
   "Copied": [
    "BugDialog.tsx",
+   "Coop.tsx",
    "CrashReport.tsx",
    "FeedbackDialog.tsx",
    "Friends.tsx",
@@ -2687,6 +2733,9 @@
   ],
   "Copy for sending": [
    "ContributeDialog.tsx"
+  ],
+  "Copy for the fix": [
+   "Coop.tsx"
   ],
   "Copy full report": [
    "ReportDialog.tsx"
@@ -2754,6 +2803,9 @@
   ],
   "Crashed after {time}": [
    "InstallView.tsx"
+  ],
+  "crashed or got stuck": [
+   "Coop.tsx"
   ],
   "Create author key": [
    "Author.tsx"
@@ -2830,6 +2882,15 @@
   "Did “{playset}” work for you? Your answer counts for “{list}” for other players.": [
    "App.tsx"
   ],
+  "Did Alarielle’s scenes come as they should?": [
+   "Coop.tsx"
+  ],
+  "Did it crash or get stuck?": [
+   "Coop.tsx"
+  ],
+  "Did the game say you were out of sync?": [
+   "Coop.tsx"
+  ],
   "Did you start from an older version than this original? Then choose that one too, or your recipe can undo what its author changed since.": [
    "RecipeMaker.tsx"
   ],
@@ -2838,6 +2899,12 @@
   ],
   "Differences from the base list": [
    "ReportDialog.tsx"
+  ],
+  "different from turn {n}": [
+   "Coop.tsx"
+  ],
+  "Different from turn {n}": [
+   "Coop.tsx"
   ],
   "Differs": [
    "Friends.tsx"
@@ -2913,6 +2980,7 @@
    "App.tsx"
   ],
   "done": [
+   "Coop.tsx",
    "ProfileEditor.tsx"
   ],
   "Done": [
@@ -3222,6 +3290,9 @@
   "Fewer than two packs installed. Nothing to compare.": [
    "ConflictList.tsx"
   ],
+  "Fight one battle yourselves, not by auto-resolve": [
+   "Coop.tsx"
+  ],
   "File": [
    "ModRules.tsx",
    "ProfileEditor.tsx"
@@ -3371,6 +3442,9 @@
   ],
   "For everyone who supported the app on Ko-fi: Settings → Supporter.": [
    "look.tsx"
+  ],
+  "For example: turn 7, my partner saw a scene I did not.": [
+   "Coop.tsx"
   ],
   "For Ko-fi supporters": [
    "SettingsView.tsx"
@@ -3589,6 +3663,7 @@
    "Stats.tsx"
   ],
   "Game {v}": [
+   "Coop.tsx",
    "PlayView.tsx"
   ],
   "Game {version}": [
@@ -3685,6 +3760,7 @@
    "App.tsx"
   ],
   "Go to the install step": [
+   "Coop.tsx",
    "Friends.tsx"
   ],
   "gone": [
@@ -3723,6 +3799,12 @@
   ],
   "has more faults: will be switched off": [
    "Repair.tsx"
+  ],
+  "Has not joined yet. Send them the same code.": [
+   "Coop.tsx"
+  ],
+  "Has not sent anything yet": [
+   "Coop.tsx"
   ],
   "Has not taken your last change over yet": [
    "Friends.tsx"
@@ -3822,6 +3904,9 @@
   ],
   "How": [
    "Author.tsx"
+  ],
+  "How did the test go?": [
+   "Coop.tsx"
   ],
   "How does it work for you?": [
    "ContributeDialog.tsx"
@@ -4290,6 +4375,9 @@
   "Join with a code": [
    "Start.tsx"
   ],
+  "Joined, not ready yet": [
+   "Coop.tsx"
+  ],
   "just now": [
    "Friends.tsx"
   ],
@@ -4545,6 +4633,9 @@
   "Load order as the player had it. Their picks are already in; the next step shows the rest.": [
    "PlayView.tsx"
   ],
+  "loaded a save": [
+   "Coop.tsx"
+  ],
   "Loaded. Switch off to leave it out of the game.": [
    "ProfileEditor.tsx"
   ],
@@ -4559,6 +4650,7 @@
   ],
   "Loading…": [
    "BugDialog.tsx",
+   "Coop.tsx",
    "ModActions.tsx",
    "ModRules.tsx",
    "Recipes.tsx",
@@ -4615,6 +4707,7 @@
   ],
   "Looking…": [
    "Author.tsx",
+   "Coop.tsx",
    "SettingsView.tsx"
   ],
   "Looks": [
@@ -4766,6 +4859,9 @@
   ],
   "Makes your own copy to change, install and play.": [
    "ProfilesView.tsx"
+  ],
+  "Making the co-op patch…": [
+   "Coop.tsx"
   ],
   "Making the code…": [
    "Friends.tsx"
@@ -5121,6 +5217,12 @@
   "needs this mod and would not work without it.": [
    "ProfileEditor.tsx"
   ],
+  "Never": [
+   "Coop.tsx"
+  ],
+  "never out of sync": [
+   "Coop.tsx"
+  ],
   "Never sent": [
    "Stats.tsx"
   ],
@@ -5320,7 +5422,8 @@
    "Modified.tsx"
   ],
   "No": [
-   "Author.tsx"
+   "Author.tsx",
+   "Coop.tsx"
   ],
   "No account needed. Links are removed; please don’t name other players. It becomes a public GitHub issue, and only this app can change or delete it later.": [
    "Hints.tsx"
@@ -5523,6 +5626,9 @@
    "CommunityView.tsx",
    "Stats.tsx"
   ],
+  "Nobody has sent a result yet.": [
+   "Coop.tsx"
+  ],
   "none": [
    "ProfileEditor.tsx"
   ],
@@ -5594,6 +5700,9 @@
   ],
   "Not downloaded": [
    "Friends.tsx"
+  ],
+  "Not everything is installed yet": [
+   "Coop.tsx"
   ],
   "Not finished": [
    "Recipes.tsx"
@@ -5871,6 +5980,9 @@
   "Nothing was removed that a save could miss": [
    "Versions.tsx"
   ],
+  "Nothing was written down yet. The log starts with a co-op campaign.": [
+   "Coop.tsx"
+  ],
   "nothing, only this mod has it": [
    "ModRules.tsx"
   ],
@@ -5913,6 +6025,12 @@
   ],
   "Official lists of the campaigns' authors": [
    "ProfilesView.tsx"
+  ],
+  "Often": [
+   "Coop.tsx"
+  ],
+  "often out of sync": [
+   "Coop.tsx"
   ],
   "Often played together with your mods": [
    "shared/suggest.ts"
@@ -5962,6 +6080,9 @@
   "Once it is saved, an event needs something that starts it: a script of your mod, or another event whose choice leads to it (“Then” below the choice).": [
    "Modding.tsx"
   ],
+  "Once or twice": [
+   "Coop.tsx"
+  ],
   "One line on its card in Play": [
    "Author.tsx"
   ],
@@ -5984,8 +6105,14 @@
   "One of these is probably too old": [
    "UnitsDialog.tsx"
   ],
+  "One of you plays Alarielle, the other any faction you like. The app makes the story work for two players from the mod files on each PC, and writes down what the mods do.": [
+   "Coop.tsx"
+  ],
   "One path per line, as RPFM copies them. A folder marks everything in it.": [
    "ModRules.tsx"
+  ],
+  "One PC is still missing; the comparison needs both.": [
+   "Coop.tsx"
   ],
   "one playset each so far": [
    "PlayerPlaysets.tsx"
@@ -6008,6 +6135,9 @@
   "Only {host} has these files:": [
    "Friends.tsx"
   ],
+  "only Alarielle’s PC so far": [
+   "Coop.tsx"
+  ],
   "Only for maintainers": [
    "Stats.tsx"
   ],
@@ -6026,6 +6156,12 @@
   "Only names of files and rows and the values you typed are in it, nothing of the mods. It goes in right away, and players say whether it works.": [
    "ModRules.tsx"
   ],
+  "only on Alarielle’s PC": [
+   "Coop.tsx"
+  ],
+  "only on the partner’s PC": [
+   "Coop.tsx"
+  ],
   "Only on this PC. Authors without a key have no picture yet.": [
    "look.tsx"
   ],
@@ -6037,6 +6173,9 @@
   ],
   "Only texts worth a look (same as the English, links, addresses)": [
    "ReviewView.tsx"
+  ],
+  "only the partner’s PC so far": [
+   "Coop.tsx"
   ],
   "Only this mod has the file. It is gone in a copy of the pack that the app loads instead ({size}); usually it is enough to take out what names it.": [
    "ModRules.tsx"
@@ -6055,6 +6194,7 @@
   ],
   "Open": [
    "Author.tsx",
+   "Coop.tsx",
    "Recipes.tsx"
   ],
   "Open {site}": [
@@ -6260,6 +6400,9 @@
   "Others took them over {uses} times and said {works} times that it works.": [
    "PlayerPlaysets.tsx"
   ],
+  "out of sync once or twice": [
+   "Coop.tsx"
+  ],
   "outdated": [
    "ProfileEditor.tsx",
    "shared/fit.ts"
@@ -6461,6 +6604,9 @@
   "PLAY": [
    "ProfileEditor.tsx"
   ],
+  "Play {n} turns and answer Alarielle’s scenes": [
+   "Coop.tsx"
+  ],
   "Play {name} with this fix": [
    "PlayWith.tsx"
   ],
@@ -6477,6 +6623,9 @@
   ],
   "Play it as it is first: nothing is selected in the choices": [
    "Author.tsx"
+  ],
+  "Play the test": [
+   "Coop.tsx"
   ],
   "Play with {mod}": [
    "PlayWith.tsx"
@@ -6702,6 +6851,15 @@
   "Ready": [
    "Friends.tsx"
   ],
+  "Ready, waiting for you": [
+   "Coop.tsx"
+  ],
+  "Ready: {n} mods, co-op patch made": [
+   "Coop.tsx"
+  ],
+  "Ready: the same files as yours": [
+   "Coop.tsx"
+  ],
   "Realm of Chaos campaign": [
    "ReportDialog.tsx"
   ],
@@ -6766,6 +6924,7 @@
    "look.tsx"
   ],
   "Refresh": [
+   "Coop.tsx",
    "ReviewView.tsx"
   ],
   "Regular mods unrelated to the lewd scene show up here too.": [
@@ -6978,6 +7137,9 @@
   "Restore": [
    "TitleBar.tsx"
   ],
+  "Results of the co-op test": [
+   "Coop.tsx"
+  ],
   "Retire": [
    "Author.tsx"
   ],
@@ -7073,6 +7235,9 @@
    "Hints.tsx",
    "PlayerPlaysets.tsx"
   ],
+  "Save Alarielle’s log…": [
+   "Coop.tsx"
+  ],
   "Save and check": [
    "SettingsView.tsx"
   ],
@@ -7101,6 +7266,9 @@
   "Save the decision": [
    "ReviewView.tsx"
   ],
+  "Save the partner’s log…": [
+   "Coop.tsx"
+  ],
   "Save the repaired files as a pack…": [
    "Recipes.tsx"
   ],
@@ -7112,6 +7280,9 @@
   ],
   "Save your key now. The app shows it only once, and you need it to use the app on another PC:": [
    "Author.tsx"
+  ],
+  "Save, close the game and load that save again": [
+   "Coop.tsx"
   ],
   "Saved": [
    "CrashReport.tsx",
@@ -7140,6 +7311,9 @@
   ],
   "Scanning…": [
    "InstallView.tsx"
+  ],
+  "scenes were missing": [
+   "Coop.tsx"
   ],
   "Script errors": [
    "InstallView.tsx"
@@ -7179,6 +7353,9 @@
   ],
   "See all {n}": [
    "PlayerPlaysets.tsx"
+  ],
+  "See everything that is sent": [
+   "Coop.tsx"
   ],
   "See it": [
    "Author.tsx"
@@ -7248,6 +7425,12 @@
   "Send the report on the right to the catalog maintainers?\n\nSent: this text and a random id of this install, so each player counts once. From 3 players with the same error, the catalog lists it as a known problem.": [
    "ReportDialog.tsx"
   ],
+  "Send the result": [
+   "Coop.tsx"
+  ],
+  "Send the result…": [
+   "Coop.tsx"
+  ],
   "Send them the file yourself – their app shows where it goes.": [
    "Friends.tsx"
   ],
@@ -7256,6 +7439,7 @@
   ],
   "Sending…": [
    "BugDialog.tsx",
+   "Coop.tsx",
    "FeedbackDialog.tsx",
    "ModRules.tsx",
    "ReportDialog.tsx",
@@ -7277,11 +7461,17 @@
   "Sent from this PC": [
    "Stats.tsx"
   ],
+  "Sent with it: what the mods did in each turn, the state of the factions, the versions of the app and the game, and your answers. No names, no folders, no chat.": [
+   "Coop.tsx"
+  ],
   "Sent: the mod list in its load order, the game version and what you wrote here. Not sent: your Steam or PC name, folders, your other playsets.": [
    "ShareDialog.tsx"
   ],
   "Sent: the mod list in its load order, the list it is based on, the game version and what you wrote here. Not sent: your Steam or PC name, folders, your other playsets.": [
    "ShareDialog.tsx"
+  ],
+  "Sent. Thank you for testing! You can play on and send it again; the newer result replaces this one.": [
+   "Coop.tsx"
   ],
   "Set it for me": [
    "Hints.tsx"
@@ -7583,6 +7773,9 @@
   "Some files are still missing. Install them, or play without them.": [
    "Friends.tsx"
   ],
+  "Some were missing": [
+   "Coop.tsx"
+  ],
   "Somebody from the community has repaired it.": [
    "Repair.tsx"
   ],
@@ -7638,6 +7831,9 @@
    "PlayView.tsx",
    "PlayWith.tsx",
    "Start.tsx"
+  ],
+  "Start a new Immortal Empires campaign together": [
+   "Coop.tsx"
   ],
   "Start the game with the {n} installed packs anyway?": [
    "ProfileEditor.tsx"
@@ -8180,6 +8376,9 @@
   "The app has its load order and script errors. It writes the report for the modder.": [
    "BugDialog.tsx"
   ],
+  "The app has written down {turns}, {scenes} and {battles}.": [
+   "Coop.tsx"
+  ],
   "The app in numbers": [
    "Stats.tsx"
   ],
@@ -8206,6 +8405,9 @@
   ],
   "The app subscribes to them for you.": [
    "Friends.tsx"
+  ],
+  "The app ticks these off by itself. If the game says you are out of sync, let it resync and play on: that moment is what we are looking for.": [
+   "Coop.tsx"
   ],
   "The app’s repair is made for the files on the Workshop. Yours are different: changed on this PC, copied from elsewhere or not up to date. Downloaded again, the mod can be repaired.": [
    "ProfileEditor.tsx",
@@ -8466,6 +8668,9 @@
   "The packs could not be compared: {message}": [
    "Versions.tsx"
   ],
+  "The partner’s PC": [
+   "Coop.tsx"
+  ],
   "The picture file names a folder on somebody’s PC: {folder}": [
    "Modding.tsx"
   ],
@@ -8515,6 +8720,18 @@
   "The same for Stellaris: one playset around Lustful Void.": [
    "OtherApps.tsx"
   ],
+  "The same on both PCs up to turn {n}": [
+   "Coop.tsx"
+  ],
+  "The same up to turn {a}, different from turn {b}": [
+   "Coop.tsx"
+  ],
+  "the same up to turn {n}": [
+   "Coop.tsx"
+  ],
+  "the scenes did not come": [
+   "Coop.tsx"
+  ],
   "The script log shows errors in {n} mod.": [
    "InstallView.tsx"
   ],
@@ -8542,6 +8759,9 @@
   "The template plays them together.": [
    "shared/check.ts"
   ],
+  "The two did not play with the same co-op patch, so differences say little.": [
+   "Coop.tsx"
+  ],
   "The Variant Selector in the campaign can switch back.": [
    "PlayView.tsx"
   ],
@@ -8556,6 +8776,9 @@
   ],
   "The whole table is taken out.": [
    "ModRules.tsx"
+  ],
+  "Their co-op patch is not the same as yours. Both of you need the latest version of the app.": [
+   "Coop.tsx"
   ],
   "Their mods": [
    "Author.tsx"
@@ -8687,6 +8910,9 @@
   ],
   "This file could not be read.": [
    "ModRules.tsx"
+  ],
+  "This is a co-op test. You play it with a second player who enters the same code; ▶ Play shows what to do.": [
+   "Friends.tsx"
   ],
   "This is no rule.": [
    "ModRules.tsx"
@@ -9263,6 +9489,9 @@
   "What is new since it last ran": [
    "CrashReport.tsx"
   ],
+  "What is sent": [
+   "Coop.tsx"
+  ],
   "What is sent with it": [
    "BugDialog.tsx"
   ],
@@ -9349,6 +9578,9 @@
   ],
   "What they wrote": [
    "Author.tsx"
+  ],
+  "What to do": [
+   "Coop.tsx"
   ],
   "What went wrong?": [
    "App.tsx",
@@ -9639,7 +9871,11 @@
    "Creators.tsx"
   ],
   "Yes": [
-   "Author.tsx"
+   "Author.tsx",
+   "Coop.tsx"
+  ],
+  "You": [
+   "Coop.tsx"
   ],
   "You ({login}): the apps you made": [
    "look.tsx"
@@ -9918,12 +10154,18 @@
   "Your own rules": [
    "CommunityView.tsx"
   ],
+  "Your own saves stay as they are.": [
+   "Coop.tsx"
+  ],
   "Your own support links are on your page (Your mods → Edit your page) and count for all your mods.": [
    "Author.tsx"
   ],
   "Your page": [
    "Author.tsx",
    "Start.tsx"
+  ],
+  "Your partner": [
+   "Coop.tsx"
   ],
   "Your picture (a link; empty uses your Steam or LoversLab picture)": [
    "Author.tsx"

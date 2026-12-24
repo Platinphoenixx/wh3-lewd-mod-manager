@@ -37,6 +37,7 @@
  *   POST /author/…      mod authors as admins of their own mods (authors.js): claim, claim/check, me, edit, profile,
  *                       waiting, decide – all but the claim need the author's key
  *   POST /friends/…     Play with friends (friends.js): a playset shared by a code only – create, update, renew, stop, get,
+ *   POST /coop/…        Co-op test (coop.js): players' logs of a test code, read by the app that made the code
  *                       status, leave; kept in D1 (schema.sql), never published
  *   POST /ping, /stats/delete; GET /stats, /stats/public   anonymous statistics in D1 (stats.js): once a day unless the player turned
  *                       it off; deleting everything of an install; counts for the daily job
@@ -50,6 +51,7 @@
  */
 
 import * as authors from './authors.js'
+import * as coop from './coop.js'
 import * as friends from './friends.js'
 import * as recipes from './recipes.js'
 import * as modrules from './modrules.js'
@@ -94,6 +96,7 @@ export default {
       if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
       if (request.method === 'POST' && url.pathname === '/supporter/check') return await supporterCall(request, env, supporter.check)
       if (request.method === 'POST' && url.pathname.startsWith('/friends/')) return await friendsCall(request, env, url.pathname.slice(9))
+      if (request.method === 'POST' && url.pathname.startsWith('/coop/')) return await friendsCall(request, env, url.pathname.slice(1))
       if (request.method === 'POST' && url.pathname === '/ping') return await statsPing(request, env)
       if (request.method === 'POST' && url.pathname === '/stats/delete') return await statsDelete(request, env)
       if (request.method === 'GET' && url.pathname === '/stats/public') return await stats.publicStats(env, request)
@@ -718,9 +721,10 @@ async function dailyExport(env) {
 
 /** Play with friends (friends.js): making codes and using a code nobody has (any action) count against the sender's limit. */
 async function friendsCall(request, env, action) {
-  const run = { create: friends.create, update: friends.update, renew: friends.renew, stop: friends.stop, get: friends.get, status: friends.status, leave: friends.leave }[action]
+  const run = { create: friends.create, update: friends.update, renew: friends.renew, stop: friends.stop, get: friends.get, status: friends.status, leave: friends.leave,
+    'coop/send': coop.send, 'coop/results': coop.results, 'coop/log': coop.log }[action]
   if (!run) return json({ ok: false, message: 'Not found' }, 404)
-  if (['create', 'renew'].includes(action) && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
+  if (['create', 'renew', 'coop/send'].includes(action) && (await limited(request, env))) return json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
   const tooMany = () => json({ ok: false, message: 'Too many tries from here; please wait a minute.' }, 429)
   let r
   try {

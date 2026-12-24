@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.4.0
+
+**Co-op test for Alarielle's story**
+
+- For testers with a code: Alarielle, Temptation's Bloom for two players. The app makes the story work in a co-op campaign from the mod files on each PC, says what to try, and sends the result with one click. *Join with a code* on the start page takes the test's code like any other. This is an early test, so expect the game to get out of sync now and then.
+
+Bugfixes:
+- "Open the post" for *Play as Miao Ying in ATB* and the *Alarielle-Morathi expansion* now opens the post with the file instead of just the channel.
+
 ## Notes for 1.3.9
 
 **Continue your campaign from the start page**

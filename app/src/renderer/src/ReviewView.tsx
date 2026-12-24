@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import type { FlagDecision, IdeaDecision, ReviewItem } from '@shared/api'
+import { CoopResults } from './Coop'
 import { useData } from './data'
 import { t, tn } from './i18n'
 import { RecipeDetails } from './Recipes'
@@ -108,6 +109,7 @@ export function ReviewView({ onCount }: { onCount(n: number): void }) {
         {items && waiting(items).length === 0 && <p className="small muted pad">{t('Nothing to decide.')}</p>}
         {items && <ul>{waiting(items).map(row)}</ul>}
         {items?.some((i) => i.listed) && <><h4>{t('On the list')} · {items.length - waiting(items).length}</h4><ul>{items.filter((i) => i.listed).map(row)}</ul></>}
+        <CoopTests />
         <p className="small muted pad"><a onClick={() => void load()}>{t('Refresh')}</a> · {t('open issues of the catalog on GitHub')}</p>
       </div>
       <div className="content">
@@ -215,6 +217,13 @@ function TranslationDetails({ id }: { id?: string }) {
       </div>
     </>
   )
+}
+
+/** The co-op tests this app made a code for, with what their players sent. */
+function CoopTests() {
+  const [tests, setTests] = useState<{ code: string; name: string }[]>([])
+  useEffect(() => void window.api.listProfiles().then((l) => setTests(l.flatMap((p) => (p.hosting?.test ? [{ code: p.hosting.code, name: p.name }] : [])))).catch(() => {}), [])
+  return <>{tests.map((x) => <div key={x.code} className="pad"><div className="small muted">{x.name} · {x.code}</div><CoopResults code={x.code} /></div>)}</>
 }
 
 /** A flagged rule: what the catalog says and everything players wrote about it. */

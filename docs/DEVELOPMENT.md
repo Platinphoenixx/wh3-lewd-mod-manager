@@ -124,6 +124,15 @@ community contributions. App UI and catalog texts are English.
     app reports its name, readiness and differing copies (`/friends/status`, `useFriendStatus`); the host's dialog lists them,
     and a copy that is newer at a friend's (or differs after their download) offers *Download it again here*, also as a card
     when the playset is opened. `WH3LMM_STEAM_FAKE=1` (tests) answers Steam calls without asking Steam.
+  - Co-op test (alpha; `renderer/src/Coop.tsx`, `src/shared/coop.ts`, `src/main/coop.ts` + `coop/*.lua`, `relay/coop.js`, tested; mocks/mt1–mt3): the corruption stories do nothing in a
+    co-op campaign, since the game answers `cm:get_local_faction_name()` with false there (`true` as argument gives every PC another faction, so the campaigns drift apart), shows several dilemmas
+    triggered at once last one first, and ATB's upgrade button gave the unit only on the PC it was clicked on. For a test the app loads `<game>/wh3lmm_coop/!!!wh3lmm_coop.pack` on top: copies of the
+    story mods' scripts (`COOP_PACKS`, from the player's own packs, nothing of them is kept or sent) that ask `wh3lmm_story_faction_name()` – the player whose story it is, the same answer on every
+    PC –, line dilemmas up and send the upgrade to all (`story.lua`), and `recorder.lua`, which writes what the mods do and the factions' state per turn into `wh3lmm_coop.log`. The same packs
+    give the same bytes. A maintainer ticks *Co-op test* under Play with friends (`HostLink.test`, the relay keeps `test` with the list); who joins with the code gets the things to do before
+    ▶ Play and three questions after the game; `/coop/send` keeps log and answers in D1 (`coop_results`, gone with the code, readable by the app that made it), and `compareCoop` shows the first
+    turn and command in which both PCs differ (the host's dialog and the Review tab). One player's story only: ATB and Azazel's Realm share saved values. Tried in the game on one PC with co-op
+    feigned (2026-12-24); a real co-op campaign is what the test is for. Tests without the game: wh3-dev-tools/coop/luatest.py (both scripts in a made-up campaign), app_test/coop (three apps).
     At start `newsFor` (`shared/community.ts`, tested) turns what changed since last time (`userData/news-seen.json`) into a few
     "News" cards: a setup now in Play, more players saying it worked or using it, a contribution added or not, a flag decided.
     "Play with a mod…" (`PlayWith.tsx` + `src/shared/playwith.ts`, tested): a search by name or Steam/LoversLab/Nexus link;

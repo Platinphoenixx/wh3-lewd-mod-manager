@@ -1,3 +1,4 @@
+import type { CoopAnswers, CoopPair, CoopSummary } from './coop'
 import type { ModRule, MyRule, RuleCheck, RuleFiles, RulePreview, RuleTable, RuleTake, RuleTest } from './modrules'
 import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
 import type { ModifiedReport, ModifiedSummary } from './modified'
@@ -452,6 +453,15 @@ export interface Api {
   redownloadWorkshop(ids: string[]): Promise<{ ok: boolean; message?: string; results: { id: string; status: string; error?: string }[] }>
   /** Play with friends (relay/friends.js): create, update, renew, stop, get, status, leave; the install id is added by the app. */
   friends(action: 'create' | 'update' | 'renew' | 'stop' | 'get' | 'status' | 'leave', body: object): Promise<{ ok: boolean; message: string; [k: string]: unknown }>
+  /** Co-op test (main/coop.ts): the pack for a list (its fingerprint must be the same on both PCs), what was played with a code, sending it, a test's results. */
+  coopPrepare(paths: string[]): Promise<{ sha: string; scripts: number; places: number } | { error: string }>
+  coopPlayed(code: string): Promise<CoopSummary | null>
+  coopSend(code: string, answers: CoopAnswers): Promise<{ ok: boolean; message: string }>
+  /** The log as it would be sent. */
+  coopRaw(code: string): Promise<string>
+  /** Saves one PC's log of a result where the maintainer wants it. */
+  coopSaveLog(id: number, pair: CoopPair): Promise<void>
+  coopResults(code: string): Promise<{ ok: boolean; message: string; pairs: CoopPair[] }>
   /** Progress of running subscriptions; returns a function that stops listening. */
   onSteamProgress(cb: (p: SteamProgress) => void): () => void
   /** Writes the mod list for these installed packs (load order) and starts the game; the snapshot is kept for problem reports. */
@@ -470,7 +480,7 @@ export interface Api {
   /** The newest campaign saves of the game with what they were made with (main/saves.ts). */
   listSaves(): Promise<SaveGame[]>
   /** `save`: a campaign save's file name to load right away. */
-  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[], save?: string): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number; rulesFailed?: { id: string; what: string; why: string }[] }>
+  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[], save?: string, coop?: string): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number; rulesFailed?: { id: string; what: string; why: string }[] }>
   /** What the app started last (load order, template, versions). */
   lastLaunch(): Promise<LaunchSnapshot | null>
   /** Linux: the Proton the game would start with, or what is missing. Null on Windows (no Proton there). */
@@ -480,7 +490,7 @@ export interface Api {
    * `code`: the game's exit code (0 = the player quit it; null when it was ended by a signal). `dbStop`: the game's own
    * report when it stopped while loading its database (written during this start).
    */
-  onGameExited(cb: (e: { startedAt: number; ranMs: number; code?: number | null; dbStop?: DbStop; end?: RunEnd }) => void): () => void
+  onGameExited(cb: (e: { startedAt: number; ranMs: number; code?: number | null; dbStop?: DbStop; end?: RunEnd; coop?: string }) => void): () => void
   appVersion(): Promise<string>
   /** When this build was made (local time) and from which commit; set by electron.vite.config.ts. */
   appBuild(): Promise<{ date: string; commit: string }>

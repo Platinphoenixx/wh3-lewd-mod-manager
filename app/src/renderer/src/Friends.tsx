@@ -11,6 +11,8 @@ import { steamWords } from '@shared/workshop'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { BigArt } from './ModCover'
+import { coopActivity, CoopResults } from './Coop'
+import { COOP_PACKS } from '@shared/coop'
 import { t, tn } from './i18n'
 
 /**
@@ -89,7 +91,7 @@ export function HostDialog({ profile, list, rules, reading, missing, onChange, o
   const [copied, setCopied] = useState(false)
   const [again, setAgain] = useState<Record<string, 'running' | 'done' | 'failed'>>({})
   const code = profile.hosting?.code
-  const body = (host = name.trim()) => ({ host, name: profile.name, template: profile.presetId, missing, list, ...(rules.length ? { rules } : {}) })
+  const body = (host = name.trim()) => ({ host, name: profile.name, template: profile.presetId, missing, list, ...(rules.length ? { rules } : {}), ...(profile.hosting?.test ? { test: true } : {}) })
 
   const make = async (host: string) => {
     setBusy(true)
@@ -185,6 +187,14 @@ export function HostDialog({ profile, list, rules, reading, missing, onChange, o
             </div>
             <p className="small muted friends-under">{t('When you change the playset, their app takes the change over before they start the game.')}</p>
 
+            {data.maintainer && (profile.hosting?.test || list.some((e) => /^kerb_Alarielle/i.test(e.pack) && COOP_PACKS.test(e.pack))) && (
+              <label className="coop-check"><input type="checkbox" checked={!!profile.hosting?.test} onChange={(e) => {
+                const { test: _t, ...h } = profile.hosting!
+                onChange({ ...profile, hosting: e.target.checked ? { ...h, test: true } : h })
+              }} /> {t('Co-op test: whoever joins gets Alarielle’s story for two players and can send you the result')}</label>
+            )}
+            {profile.hosting?.test && profile.hosting.sent?.includes('"test":true') && <CoopResults code={code} />}
+
             <h3 className="friends-h">{t('Friends with this code')}</h3>
             {members.length ? (
               <ul className="friends-list">
@@ -193,7 +203,7 @@ export function HostDialog({ profile, list, rules, reading, missing, onChange, o
                   return (
                     <li key={m.name + m.at}>
                       <b>{m.name}</b><span className={`st ${s.cls}`}>{s.text}</span>
-                      <span className="why">{m.activity ? `${m.activity} · ` : ''}{t('checked {when}', { when: ago(m.at) })}</span>
+                      <span className="why">{m.activity && !m.activity.startsWith('patch:') ? `${m.activity} · ` : ''}{t('checked {when}', { when: ago(m.at) })}</span>
                       {m.differs.map((d) => (
                         <span key={d.pack} className="why">
                           {d.newer === 'friend'
@@ -248,7 +258,7 @@ export function HostDialog({ profile, list, rules, reading, missing, onChange, o
 export function useHostSync(profile: Profile, list: FriendEntry[], rules: ModRule[], missing: number, ready: boolean, latest: () => Profile, onChange: (p: Profile) => void) {
   const data = useData()
   const host = profile.hosting
-  const payload = JSON.stringify({ host: myName(), name: profile.name, template: profile.presetId, missing, list, ...(rules.length ? { rules } : {}) })
+  const payload = JSON.stringify({ host: myName(), name: profile.name, template: profile.presetId, missing, list, ...(rules.length ? { rules } : {}), ...(host?.test ? { test: true } : {}) })
   useEffect(() => {
     if (!host || !ready || !list.length || payload === host.sent) return
     const id = setTimeout(async () => {
@@ -376,6 +386,7 @@ export function JoinDialog({ onClose, onCreate }: { onClose(): void; onCreate(p:
               <span className="small muted">{t('Your name – {host} sees it in the list of friends', { host })}</span>
               <input value={me} maxLength={40} onChange={(e) => setMe(e.target.value)} />
             </label>
+            {found.test && <p className="callout small">{t('This is a co-op test. You play it with a second player who enters the same code; ▶ Play shows what to do.')}</p>}
             <p className="small muted friends-follows">{t("This playset follows {host}'s: when {host} changes it, your app takes the change over before you start the game. Load order and switches stay as {host} set them – to change them, make a copy.", { host })}</p>
             <div className="form-actions friends-foot">
               <button className="primary" disabled={!me.trim()} onClick={join}>{existing ? t('Open it') : t('Join and install')}</button>
@@ -399,7 +410,7 @@ export function useFriendStatus(profile: Profile, hashes: Record<string, string>
   }, [f, data.scan, hashes, reading]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!payload) return
-    const id = setTimeout(() => void window.api.friends('status', JSON.parse(payload)), 4000)
+    const id = setTimeout(() => void window.api.friends('status', { ...JSON.parse(payload), ...coopActivity(f!.code) }), 4000)
     return () => clearTimeout(id)
   }, [payload])
 }
@@ -525,7 +536,7 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
   useEffect(() => {
     if (phase !== 'check' || waitingForScan || !data.scan || copies.pending) return
     const s = friendStatus(checks, nameOf, profile.friend?.rev ?? f.rev)
-    void window.api.friends('status', { code: f.code, name: f.me, ...s })
+    void window.api.friends('status', { code: f.code, name: f.me, ...s, ...coopActivity(f.code) })
     if (!blocking.length && !differing.length) start()
     else setPhase('wait')
   }, [phase, waitingForScan, data.scan, copies.pending]) // eslint-disable-line react-hooks/exhaustive-deps

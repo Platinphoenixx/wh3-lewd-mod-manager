@@ -4,6 +4,7 @@ import { homedir, release as osRelease } from 'node:os'
 import { basename, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, crashReporter, dialog, ipcMain, Menu, nativeImage, net, protocol, screen, shell } from 'electron'
+import type { CoopAnswers } from '@shared/coop'
 import type { FileHint } from '@shared/install'
 import type { EventDraft } from '@shared/events'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayFeedback, type IdeaDecision, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
@@ -28,6 +29,7 @@ import type { LocalMatch, LocalScan } from '@shared/localfiles'
 import { gameFolderOf, scanGame } from './game'
 import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
+import { coopLog, coopPlayed, coopResults, makeCoop, oneLog, sendCoop, takeCoopLog } from './coop'
 import { eventPacks, moddingPicture, readEvents } from './modding'
 import { comparePacks } from './compare'
 import { campaignSaves, leaderPicture } from './saves'
@@ -295,17 +297,17 @@ async function leaderImage(u: URL): Promise<Response> {
 }
 ipcMain.handle('saves:list', () => savesHere().catch(() => []))
 // The snapshot of what was started is kept for problem reports; the renderer hears when the game closes.
-ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot, ruleIds: (string | ModRule)[] = [], save?: string) => {
+ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot, ruleIds: (string | ModRule)[] = [], save?: string, coop?: string) => {
   if (save !== undefined && !(await savesHere()).some((s) => s.file === save)) return { ok: false, message: 'This save is not there any more.' }
   const startedAt = Date.now()
   const settings = await getSettings()
   const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
   const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
-    void dbStopSince(startedAt).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then(async (dbStop) => {
+    void (coop ? currentScan().then((s) => takeCoopLog(s.gamePath)).catch(() => {}) : Promise.resolve()).then(() => dbStopSince(startedAt)).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then(async (dbStop) => {
       const end = runEnd(process.platform === 'win32' ? code : null, startedAt, await crashDumps()) // under Proton the code is the wrapper's
-      if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, end })
+      if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, end, ...(coop ? { coop } : {}) })
     })
-  }, rules, undefined, save)
+  }, rules, undefined, save, coop)
   const used = rules.filter((x) => !r.rulesFailed?.some((f) => f.id === x.id))
   if (r.ok && used.length && statsOn(settings)) void countRules(used.map((x) => x.id))
   if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, ...(used.length ? { rules: used.map((x) => ({ id: x.id, what: x.what, by: x.by })) } : {}), repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
@@ -512,11 +514,29 @@ const FRIEND_ACTIONS = ['create', 'update', 'renew', 'stop', 'get', 'status', 'l
 ipcMain.handle('friends:call', async (_e, action: string, body: object) => {
   if (!FRIEND_ACTIONS.includes(action)) return { ok: false, message: 'Unknown action.' }
   try {
-    return await relayJson(`/friends/${action}`, { ...body, app: app.getVersion(), installId: await installId() })
+    return await relayJson(`/friends/${action}`, { ...body, app: app.getVersion(), coop: true, installId: await installId() })
   } catch (e) {
     return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
   }
 })
+// Co-op test (coop.ts): the pack for a list, what was written down, sending it, and both PCs' results for the one who made the code.
+ipcMain.handle('coop:prepare', async (_e, paths: string[]) => {
+  const scan = await scanNow()
+  const m = await makeCoop(paths.flatMap((x) => scan.packs.find((p) => p.path === x) ?? [])).catch(failed)
+  return m === null ? { error: 'This playset has none of the story mods the co-op test is for.' } : 'error' in m ? m : { sha: m.sha, scripts: m.scripts, places: m.places }
+})
+ipcMain.handle('coop:played', async (_e, code: string) => { await takeCoopLog((await scanNow()).gamePath).catch(() => {}); return coopPlayed(code) })
+ipcMain.handle('coop:send', async (_e, code: string, answers: CoopAnswers) =>
+  sendCoop(relayJson, code, answers, { app: app.getVersion(), game: (await scanNow()).gameVersion, installId: await installId() })
+    .catch((e) => ({ ok: false, message: `Could not reach the relay: ${(e as Error).message}` })))
+ipcMain.handle('coop:raw', (_e, code: string) => coopLog(code))
+ipcMain.handle('coop:saveLog', async (_e, id: number, code: string, run: string) => {
+  const text = await oneLog(relayJson, code, await installId(), id).catch(() => null)
+  if (text === null) return
+  const r = await dialog.showSaveDialog({ defaultPath: `coop-${run}-${id}.log` })
+  if (r.filePath) await writeFile(r.filePath, text, 'latin1')
+})
+ipcMain.handle('coop:results', async (_e, code: string) => coopResults(relayJson, code, await installId()).catch((e) => ({ ok: false, message: `Could not reach the relay: ${(e as Error).message}`, pairs: [] })))
 ipcMain.handle('relay:use', async (_e, setup: string) => (statsOn(await getSettings()) ? relay('/use', { setup, installId: await installId() }) : { ok: true, message: '' }))
 ipcMain.handle('stats:note', (_e, n: StatsNote) => noteStats(n))
 ipcMain.handle('stats:daily', async (_e, i: Pick<StatsPing, 'game' | 'lang' | 'gaps'>) => sendDailyStats(await installId(), i))

@@ -26,3 +26,8 @@ CREATE TABLE IF NOT EXISTS friends (code TEXT PRIMARY KEY, owner TEXT NOT NULL, 
 
 -- A friend's status for the host: one row per code and friend (their install hash).
 CREATE TABLE IF NOT EXISTS friend_members (code TEXT NOT NULL, who TEXT NOT NULL, name TEXT NOT NULL, ready INTEGER NOT NULL, missing INTEGER NOT NULL, rev INTEGER NOT NULL, differs TEXT NOT NULL, activity TEXT, at TEXT NOT NULL, PRIMARY KEY (code, who));
+
+-- Co-op test (relay/coop.js): what a tester's app wrote down (`log`: gzip, base64) and their answers (`meta`, JSON). `run` names the campaign,
+-- the same on both PCs; `who` is the install hash, `story` 1 for the PC of the player whose story it is. Deleted with the code.
+CREATE TABLE IF NOT EXISTS coop_results (id INTEGER PRIMARY KEY, code TEXT NOT NULL, run TEXT NOT NULL, who TEXT NOT NULL, story INTEGER NOT NULL, at TEXT NOT NULL, meta TEXT NOT NULL, log TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS coop_results_code ON coop_results (code);

@@ -12,6 +12,7 @@ import { DataContext, type AppData } from './data'
 import { ProfilesView } from './ProfilesView'
 import { PlayView } from './PlayView'
 import { PageGuard } from './PageGuard'
+import { CoopAfter } from './Coop'
 import { ReviewView } from './ReviewView'
 import { AuthorPage, AuthorView, ExaltedGallery, ExaltedTitle, previewAuthor, shade, useExaltedPreview } from './Author'
 import { CatalogView } from './CatalogView'
@@ -561,6 +562,10 @@ export function App() {
     })
   }), [notify])
 
+  // A co-op test (Coop.tsx): its questions come when the game closes and a co-op campaign was played.
+  const [coopAfter, setCoopAfter] = useState<string | null>(null)
+  useEffect(() => window.api.onGameExited(async ({ coop }) => { if (coop && (await window.api.coopPlayed(coop).catch(() => null))) setCoopAfter(coop) }), [])
+
   // After a real session (20 minutes or more), one question per profile and day: did it work? The answer counts for
   // the template or shared setup the profile is based on (relay /vote; shown on the Play page after the daily update).
   useEffect(() => window.api.onGameExited(async ({ startedAt, ranMs, code }) => {
@@ -832,6 +837,7 @@ export function App() {
         {openAuthorId && <AuthorPage id={openAuthorId} onClose={() => setOpenAuthorId(null)} />}
         {contributing && <ContributeDialog req={contributing} onClose={() => setContributing(null)} />}
         {reportFor !== null && scripts?.failed[reportFor] && <ReportDialog failure={reportFor} onClose={() => setReportFor(null)} />}
+        {coopAfter && <CoopAfter code={coopAfter} onClose={() => setCoopAfter(null)} />}
         {crashFor && <CrashReportDialog run={crashFor} onClose={() => setCrashFor(null)} />}
         {nameless && <ShareNameDialog shares={nameless} onClose={() => setNameless(null)} />}
         {feedbackOpen && <FeedbackDialog onClose={() => setFeedbackOpen(false)} />}
