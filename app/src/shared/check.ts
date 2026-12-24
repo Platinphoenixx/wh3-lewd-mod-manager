@@ -176,7 +176,9 @@ export function lookPoint(s: LookUntil): CheckPoint {
 
 /** Every point for a list in its load order (`order`: highest priority first). */
 export function checkProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'fixes'>, resolved: ResolvedProfile, order: string[], packsOf?: PacksOf
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'fixes'>, resolved: ResolvedProfile, order: string[], packsOf?: PacksOf,
+  /** Mods whose last pack loads away from their row (apart.ts): key → the key it loads above (null = bottom). */
+  ends: Map<string, string | null> = new Map()
 ): CheckPoint[] {
   const name = (k: string) => nameOf(catalog, index, k)
   const have = new Set(order)
@@ -188,6 +190,8 @@ export function checkProfile(
   const major = [...(catalog.gameUpdates ?? [])].sort((a, b) => b.date.localeCompare(a.date))[0]
   const lastMajor = major?.date.slice(0, 10) ?? ''
   const pos = new Map(order.map((k, i) => [k, i]))
+  // The place under which nothing of a mod loads: a rule only counts as broken when no pack of the lower one is below the higher one.
+  const endOf = (k: string) => { const above = ends.get(k); return above === undefined ? pos.get(k)! : above === null ? order.length : pos.get(above)! - 0.5 }
   const avoid = new Map((preset.avoid ?? []).map((x) => [targetKey(x.target), x.note]))
   const orderSeen = new Set<string>()
 
@@ -235,7 +239,7 @@ export function checkProfile(
     ]
     for (const [hi, lo] of rules) {
       const rule = `load|${hi}|${lo}`
-      if (!have.has(hi) || !have.has(lo) || pos.get(hi)! < pos.get(lo)! || orderSeen.has(rule)) continue
+      if (!have.has(hi) || !have.has(lo) || pos.get(hi)! < endOf(lo) || orderSeen.has(rule)) continue
       orderSeen.add(rule)
       const why = said(mark('The catalog has {hi} above {lo}, so its files win where the two overlap. Your order is the other way round; if it works in game, keep it.'), { hi: name(hi), lo: name(lo) })
       points.push(point({

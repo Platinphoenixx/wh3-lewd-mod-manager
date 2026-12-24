@@ -1,5 +1,6 @@
 import type { Mod } from '@catalog/schema'
 import type { InstalledPack } from './api'
+import { placeApart } from './apart'
 import { replacesOld } from './match'
 
 /** Name of the mod list this app writes into the game folder (separate from other managers' files). */
@@ -96,13 +97,16 @@ export function editionsLeftOut(mod: Mod | undefined, chosen: Record<string, str
 /**
  * Picks the installed packs for profile entries (already in load order). `packsFor` returns the
  * installed packs of one entry, best match first; entries without any are reported as missing.
- * Of a mod's pick-one variants only one is loaded (see `pickVariants`).
+ * Of a mod's pick-one variants only one is loaded (see `pickVariants`). `listed`: the files of the list as it was played, where packs of one
+ * mod can stand apart (apart.ts), except those of mods the player moved.
  */
 export function planLaunch(
   entries: { key: string; name: string; pack?: string; packs?: string[]; exact?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string>; leaveOut?: string[] }[],
-  packsFor: (key: string) => InstalledPack[]
+  packsFor: (key: string) => InstalledPack[],
+  listed: string[] = [],
+  moved?: Record<string, unknown>
 ): LaunchPlan {
-  const packs: InstalledPack[] = []
+  const inOrder: { key: string; file: string; pack: InstalledPack }[] = []
   const missing: string[] = []
   for (const e of entries) {
     // A community fix's copy comes before the Workshop pack of the same name (the first line of a name wins).
@@ -117,8 +121,9 @@ export function planLaunch(
     if (e.exact?.some((x) => !all.some((p) => p.file.toLowerCase() === x.toLowerCase()))) { missing.push(e.name); continue }
     const out = new Set(e.leaveOut?.map((p) => p.toLowerCase()))
     const found = exact.length ? exact : pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), e.groups ?? new Map(), e.chosen)
-    if (found.length) packs.push(...found)
+    if (found.length) inOrder.push(...found.map((pack) => ({ key: e.key, file: pack.file, pack })))
     else missing.push(e.name)
   }
+  const packs = placeApart(inOrder, listed, moved).map((x) => x.pack)
   return { packs, missing, text: buildModList(packs) }
 }

@@ -25,6 +25,17 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.5
+
+**Imported lists load exactly as they were played**
+
+- When a mod has several packs that stand apart in your list (Alarielle, Temptation's Bloom and its assets), each pack now loads at its own place. Before, they all loaded where the first one stood, which could put a campaign above the pack that builds on it. Import the list again to get the exact order.
+- The same goes for the app's own playsets and for lists you share. The load order names packs that load away from their mod's row.
+
+Bugfixes:
+- For such lists the Check tab no longer asks to move mods above a campaign that already loads below them.
+- Mods the catalog does not know count towards the 40 of a small collection, so a whole playset is no longer offered as one.
+
 ## Notes for 1.3.4
 
 **Take mods out of a playset for good**

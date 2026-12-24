@@ -2,6 +2,7 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import type { CatalogIndex } from './match'
 import { isOwnKey, placeOwnMods, type FactsReport } from './own'
 import { applyMoves } from './moves'
+import { listedFiles, placeApart } from './apart'
 import { activeProfile, baseKeys, candidates, conflictsIn, everythingOn, isLoose, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
 import { say, sayN } from './text'
@@ -568,12 +569,9 @@ export interface DiskFacts {
 }
 
 export function setupFromProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'off' | 'playAs' | 'moved' | 'pins'>,
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'off' | 'playAs' | 'moved' | 'pins' | 'imported'>,
   words: Pick<SharedSetup, 'name' | 'shownAs' | 'far' | 'notes' | 'game' | 'catalog'>, disk?: DiskFacts
 ): SharedSetup {
-  const entries: SharedSetup['entries'] = []
-  const own: string[] = []
-  const ownAt: number[] = []
   // Own mods (packs the catalog does not know) are not placed by resolveProfile: they are taken from the extras and stand
   // where the editor shows them (the same rules: their pins, else their files), so the list is shared as it is played.
   const ownName = (key: string) => (key.startsWith('steamId:') ? `Workshop item ${key.slice(8)}` : key.slice(key.indexOf(':') + 1))
@@ -589,18 +587,27 @@ export function setupFromProfile(
   }
   const whole = applyMoves(placed(everythingOn(profile)).order, profile.moved).map((e) => e.key)
   const now = placed(played)
+  const list: { key: string; file: string; entry?: SharedSetup['entries'][number] }[] = []
   for (const { key } of applyMoves(now.order, profile.moved, whole)) {
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)]
     if (kind !== 'mod' && kind !== 'external') {
-      if (!own.includes(ownName(key))) { own.push(ownName(key)); ownAt.push(entries.length) }
+      list.push({ key, file: paths(key)[0]?.split(/[\\/]/).pop() ?? ownName(key) })
       continue
     }
     const e = now.byKey.get(key)!
     // An entry that names no pack loads the mod's own packs (a pick-one choice stays the player's: then the mod's name).
     const fixed = kind === 'mod' ? (index.mods.get(id)?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
     for (const pack of e.packs?.length ? e.packs : e.pack ? [e.pack] : fixed.length ? fixed : [e.name]) {
-      if (!entries.some((x) => x.pack.toLowerCase() === pack.toLowerCase())) entries.push({ pack, mod: id, ...(e.steamId ? { steamId: e.steamId } : {}) })
+      list.push({ key, file: pack, entry: { pack, mod: id, ...(e.steamId ? { steamId: e.steamId } : {}) } })
     }
+  }
+  // Every pack where the game gets it: those of one mod can stand apart (apart.ts).
+  const entries: SharedSetup['entries'] = []
+  const own: string[] = []
+  const ownAt: number[] = []
+  for (const { key, entry } of placeApart(list, listedFiles(preset, profile), profile.moved)) {
+    if (!entry) { if (!own.includes(ownName(key))) { own.push(ownName(key)); ownAt.push(entries.length) } }
+    else if (!entries.some((x) => x.pack.toLowerCase() === entry.pack.toLowerCase())) entries.push(entry)
   }
   // A playset that started empty or from a small collection builds on no template.
   return { ...words, ...(isLoose(preset) ? {} : { base: preset.id }), playAs: profile.playAs ?? preset.playAs, ...(preset.theme ? { theme: preset.theme } : {}), entries, own, ...(own.length ? { ownAt } : {}) }

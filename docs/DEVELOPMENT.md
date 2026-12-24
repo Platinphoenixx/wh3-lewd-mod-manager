@@ -480,6 +480,9 @@ community contributions. App UI and catalog texts are English.
     `Profile.takenOut` on top of `removed`/`forcedOff`, `takeModsOut`/`putModsBack`, tested): the load order no longer lists it, *Switch all on* and a
     change by the template's makers leave it out, "N taken out · Put back…" above the list brings it back. When loaded mods need it the app asks (Keep it / Remove
     all N / Remove anyway); one that only switched-off mods need stays out without a question, and says so once they are on. A playset that started empty remembers none.
+    Packs of one mod can stand apart in a list as it was played (ATB's assets on top, ATB itself below the pack that wins over it): the mod is one row, where its
+    first pack stands, and the game gets each pack at its own place (`src/shared/apart.ts`, tested: `Profile.imported.files`, else the template's entries; `planLaunch`,
+    sharing, overlaps and Check use it; the row names such a pack). A mod the player moved stays together. Lists imported before 1.3.5 have no `files`.
     Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png); a click on
     its number makes it a field for another position (`PlaceField`, `indexForPlace`, tested; only loaded mods count; mocks/np1, np2): `Profile.moved` keeps
     the key it now sits above (`applyMoves` in `src/shared/moves.ts`, tested; a switched-off target counts by its place in the full

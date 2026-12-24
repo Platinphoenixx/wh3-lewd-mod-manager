@@ -126,7 +126,7 @@ export function importPlan(catalog: Catalog, index: CatalogIndex, source: { labe
   order.forEach((k, i) => { if (isOwnKey(k)) pins[k] = order[i + 1] ?? null })
   const near = loose ? undefined : profileFromImport(catalog, index, source.mods)
   const playAs = near?.playAs ?? catalog.presets.find((p) => p.id === near?.presetId)?.playAs
-  return { presetId: EMPTY_ID, extras: order, removed: [] as string[], ...(playAs?.length ? { playAs } : {}), pins, imported: { source: source.label, at, order, packs } }
+  return { presetId: EMPTY_ID, extras: order, removed: [] as string[], ...(playAs?.length ? { playAs } : {}), pins, imported: { source: source.label, at, order, packs, files: source.mods.map((m) => m.pack) } }
 }
 
 /**

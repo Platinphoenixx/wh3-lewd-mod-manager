@@ -59,6 +59,12 @@ describe('profile check', () => {
     expect(checkProfile(cat, index, preset, {}, resolveProfile(cat, index, preset, profile), right).filter((x) => x.kind === 'order')).toHaveLength(0)
   })
 
+  it('does not call an order wrong when the lower mod has its last pack below', () => {
+    const at = (ends?: Map<string, string | null>) => checkProfile(catalog, buildIndex(catalog), preset, {}, resolveProfile(catalog, buildIndex(catalog), preset, profile), order, undefined, ends).filter((x) => x.kind === 'order')
+    expect(at()).toHaveLength(1)
+    expect(at(new Map([['mod:c', null]]))).toHaveLength(0)
+  })
+
   it('shows what players and maintainers said: disputed, kept with the answer, changed reason, retired gone', () => {
     const conflict = conflictRule('mod:a', 'mod:b')
     const flagged = (f: NonNullable<Catalog['ruleFlags']>[string]) => run({ ...catalog, ruleFlags: { [conflict]: f } }).find((x) => x.rule === conflict)

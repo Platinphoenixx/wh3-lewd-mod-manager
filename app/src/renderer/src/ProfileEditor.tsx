@@ -5,6 +5,7 @@ import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@share
 import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
+import { apartOf, filesAbove, listedFiles, placeApart } from '@shared/apart'
 import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget, placesWithout } from '@shared/moves'
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
@@ -290,6 +291,13 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   )
   const movedNow = useMemo(() => movedKeys(orderAll.map((o) => o.key), recommendedAll.map((o) => o.key), profile.moved), [orderAll, recommendedAll, profile.moved])
   const byKey = new Map(resolved.entries.map((e) => [e.key, e]))
+  // Packs of one mod that stand apart in the list load at their own places (apart.ts); the row stands where the first one does.
+  const listed = useMemo(() => listedFiles(preset, profile), [preset, profile.imported])
+  const apart = useMemo(
+    () => apartOf(order.flatMap((o) => { const e = byKey.get(o.key); return (e?.packs ?? (e?.pack ? [e.pack] : (installed.get(o.key) ?? []).map((p) => p.file))).map((file) => ({ key: o.key, file })) }), listed, profile.moved),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [order, resolved, installed, listed, profile.moved]
+  )
   const byKeyAll = new Map(resolvedAll.entries.map((e) => [e.key, e]))
 
   // An imported list: what the catalog would warn about, in the list's own order.
@@ -298,9 +306,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const orderKeys = order.map((o) => o.key)
   const kept = profile.keptPoints ?? []
   const points = useMemo(
-    () => (imported ? checkProfile(data.catalog, data.index, preset, active, resolved, orderKeys, (k) => byKey.get(k)?.packs) : []),
+    () => (imported ? checkProfile(data.catalog, data.index, preset, active, resolved, orderKeys, (k) => byKey.get(k)?.packs, new Map([...apart].map(([k, l]) => [k, l[l.length - 1].above]))) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [imported, data.catalog, data.index, preset, active, profile.fixes, resolved, orderKeys.join('\n')]
+    [imported, data.catalog, data.index, preset, active, profile.fixes, resolved, apart, orderKeys.join('\n')]
   )
   const openPoints = points.filter((p) => !kept.includes(p.rule) && !profile.flagged?.[p.rule])
   const ideaCount = imported ? ideaGroups(entries, declined).reduce((n, g) => n + g.ideas.length, 0) : 0
@@ -316,7 +324,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (a.type === 'move' && a.above && profile.imported) {
       const moved = { ...profile.moved }
       delete moved[a.key] // the list's own order decides again
-      return onChange({ ...profile, moved, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above) } })
+      const { files, packs } = profile.imported
+      return onChange({ ...profile, moved, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above), ...(files ? { files: filesAbove(files, packs[a.key] ?? [], packs[a.above] ?? []) } : {}) } })
     }
     if (a.type === 'remove') onChange(takeModsOut(profile, new Set(baseKeys(preset)), [a.key]))
   }
@@ -672,10 +681,10 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       text: ''
     } : planLaunch(
       order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, exact: byKey.get(o.key)?.exact, groups: groupsOf(o.key), chosen: profile.variants?.[o.key], leaveOut: leftOut(o.key) })),
-      (k) => installed.get(k) ?? []
+      (k) => installed.get(k) ?? [], listed, profile.moved
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [order, installed, profile.variants, friendChecks]
+    [order, installed, profile.variants, friendChecks, listed, profile.moved]
   )
   // Play with friends: the packs this playset starts with, as friends get them (in load order, with their versions).
   const keyOfPath = useMemo(() => new Map([...installed].flatMap(([k, ps]) => ps.map((p) => [p.path, k] as const))), [installed])
@@ -1357,6 +1366,9 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                     <td>
                       {'mod' in parseTargetKey(o.key) ? <a onClick={() => data.openMod((parseTargetKey(o.key) as { mod: string }).mod)}>{o.name}</a> : o.name}
                       {e?.pack && <div className="small muted">{e.pack}</div>}
+                      {on && !locked && apart.get(o.key)?.map((a) => (
+                        <div className="small muted" key={a.file}>{a.above ? tr('{pack} loads further down, above {mod}, as in the list', { pack: a.file, mod: order.find((x) => x.key === a.above)?.name ?? '' }) : tr('{pack} loads at the bottom, as in the list', { pack: a.file })}</div>
+                      ))}
                       {!e?.pack && !locked && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">
                           {v.caption}{' '}
@@ -1551,7 +1563,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           </div>
           <h3>{tr('Overlaps in this load order')}</h3>
           <ConflictList
-            paths={[...new Set(order.flatMap((o) => o.paths))]}
+            paths={[...new Set(placeApart(order.flatMap((o) => o.paths.map((path) => ({ key: o.key, file: path.split(/[\\/]/).pop()!, path }))), listed, profile.moved).map((x) => x.path))]}
             orderNote={tr("Where two packs have the same file, the game uses the higher one's.")}
           />
           <p className="step-next">

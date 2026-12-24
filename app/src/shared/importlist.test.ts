@@ -3,6 +3,9 @@ import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
 import { asOwnList, importPlan, parseCaModdata, parseTwmods, parseWh3mm, profileFromImport, withWorkshopIds } from './importlist'
 import { EMPTY_PRESET, resolveProfile, type Profile } from './profile'
+import { planLaunch } from './launch'
+import { listedFiles } from './apart'
+import { setupFromProfile } from './setups'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return { id, name: id, authors: [], kind: 'units', summary: '', tags: [], sources: {}, packs: [], relations: [], curation: { lastChecked: '', confidence: 'high' }, ...extra }
@@ -128,5 +131,36 @@ describe('mod list import', () => {
     const mine = { ...old, presetId: 'empty' } as Profile
     expect(asOwnList(cat, mine)).toBe(mine)
     expect(asOwnList(cat, { ...old, imported: undefined })).toEqual({ ...old, imported: undefined })
+  })
+})
+
+describe('a list in which packs of one mod stand apart', () => {
+  // A player's list, 2026-12-23: ATB's assets at the top, ATB itself far below the pack that has to win over it.
+  const cat = { ...catalog, presets: [], mods: [
+    mod('atb', { packs: [{ file: 'atb.pack', from: 'steam', steamId: '1' }, { file: 'assets.pack', from: 'steam', steamId: '2' }], sources: { steam: [{ id: '1' }, { id: '2' }] } }),
+    mod('override', { kind: 'submod', packs: [{ file: 'dust.pack', from: 'download' }], relations: [{ kind: 'requires', target: { mod: 'atb' }, source: { type: 'discord' } }] }), mod('skin', { packs: [{ file: 'skin.pack', from: 'download' }] })
+  ] } as unknown as Catalog
+  const ix = buildIndex(cat)
+  const files = ['assets.pack', 'mine.pack', 'dust.pack', 'atb.pack', 'skin.pack']
+  const p = { id: 'p', name: 'p', createdAt: '', updatedAt: '', ...importPlan(cat, ix, { label: 'x', mods: files.map((pack) => ({ pack })) }) } as Profile
+  const packsFor = (key: string) => (key === 'pack:mine.pack' ? ['mine.pack'] : ix.mods.get(key.slice(4))!.packs.map((x) => x.file))
+    .map((file) => ({ file, path: `D:/data/${file}`, source: 'data' as const, size: 1, mtime: 1 }))
+  const rows = ['mod:atb', 'pack:mine.pack', 'mod:override', 'mod:skin']
+  const start = (order: string[], moved?: Profile['moved']) =>
+    planLaunch(order.map((key) => ({ key, name: key, packs: p.imported!.packs[key] })), packsFor, listedFiles(EMPTY_PRESET, p), moved).packs.map((x) => x.file)
+
+  it('starts with every pack where it was played', () => {
+    expect(p.imported!.order).toEqual(rows)
+    expect(start(rows)).toEqual(files)
+  })
+
+  it('keeps a mod together where the player drags it', () => {
+    expect(start(['pack:mine.pack', 'mod:atb', 'mod:override', 'mod:skin'], { 'mod:atb': 'mod:override' })).toEqual(['mine.pack', 'atb.pack', 'assets.pack', 'dust.pack', 'skin.pack'])
+  })
+
+  it('is shared in that order, the unknown pack in its place', () => {
+    const s = setupFromProfile(cat, ix, EMPTY_PRESET, p, { name: 'x' })
+    expect(s.entries.map((e) => e.pack)).toEqual(['assets.pack', 'dust.pack', 'atb.pack', 'skin.pack'])
+    expect([s.own, s.ownAt]).toEqual([['mine.pack'], [1]])
   })
 })

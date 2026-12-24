@@ -41,8 +41,9 @@ export interface Profile {
   /**
    * A list imported from another launcher, kept as it was played: its load order (entry keys, highest priority first) and
    * the exact packs per entry. Nothing is added to it on its own; a mod the player adds later is placed by the catalog's rules.
+   * `files`: every pack one by one, since those of one mod can stand apart (apart.ts; not in lists imported before 1.3.5).
    */
-  imported?: { source: string; at: string; order: string[]; packs: Record<string, string[]> }
+  imported?: { source: string; at: string; order: string[]; packs: Record<string, string[]>; files?: string[] }
   /**
    * The character an imported list plays when it is not its template's: the list has a "play as" mod for another character
    * that the template does not (MrDustV's pack that plays Miao Ying in Alarielle's ATB). Sharing the list uses it.

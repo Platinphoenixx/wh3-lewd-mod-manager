@@ -1224,6 +1224,12 @@
   "{pack} loads above and has this file too, so this one does not count now.": [
    "ModRules.tsx"
   ],
+  "{pack} loads at the bottom, as in the list": [
+   "ProfileEditor.tsx"
+  ],
+  "{pack} loads further down, above {mod}, as in the list": [
+   "ProfileEditor.tsx"
+  ],
   "{part} (one of {n})": [
    "shared/install.ts"
   ],

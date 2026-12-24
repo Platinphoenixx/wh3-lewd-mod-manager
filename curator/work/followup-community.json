@@ -22,6 +22,14 @@
     },
     {
       "id": "dc-dust-atb-play-as-miao-override",
+      "loadOrder": {
+        "above": [
+          {
+            "mod": "ll-42028"
+          }
+        ],
+        "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\"."
+      },
       "knownIssues+": [
         "Unofficial: ATB's author names it as the way to play Miao Ying with ATB but has not tested it himself (2026-12-02); no launch test by this catalog either."
       ]
