@@ -395,7 +395,7 @@
       "status": "wip",
       "suggestOnly": true,
       "summary": "Lets a player who starts as Miao Ying go through Alarielle, Temptation's Bloom's corruption as Miao; it only acts when the player plays Miao Ying.",
-      "description": "A small override pack by MrDustV for Alarielle, Temptation's Bloom (ATB): with it, a player who starts as Miao Ying gets ATB's corruption as Miao Ying. It does nothing unless the player plays Miao Ying. It was posted and pinned in the ATB channel on 2026-11-14; ATB's author said it is not official yet.\n\nKerberos' Alarielle-Morathi expansion names it for players who start as Miao Ying.",
+      "description": "A small override pack by MrDustV for Alarielle, Temptation's Bloom (ATB): with it, a player who starts as Miao Ying gets ATB's corruption as Miao Ying. It does nothing unless the player plays Miao Ying. Alarielle's story opens once Miao Ying reaches corruption stage 5; the pack also handles N'Kari's quest, links Nan-Gau and Gaean Vale by portal and widens Miao Ying's followers as the story goes on. It works in Immortal Empires and in Immortal Empires Expanded. ATB's author posted and pinned it in the ATB channel on 2026-11-14.\n\nKerberos' Alarielle-Morathi expansion names it for players who start as Miao Ying.",
       "features": [
         "ATB's corruption as Miao Ying",
         "Only active when playing Miao Ying"
@@ -416,7 +416,7 @@
         "discord": [
           {
             "channel": "1239642838778511552",
-            "messageUrl": "https://discord.com/channels/965342581745668136/1239642838778511552"
+            "messageUrl": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
           }
         ]
       },
@@ -424,7 +424,7 @@
         {
           "file": "!dust_atb_play_as_miao_override.pack",
           "from": "download",
-          "url": "https://discord.com/channels/965342581745668136/1239642838778511552"
+          "url": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
         }
       ],
       "relations": [
@@ -436,16 +436,16 @@
           "note": "An override for ATB; on its own it does nothing.",
           "source": {
             "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1239642838778511552"
+            "url": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
           }
         }
       ],
       "updated": "2026-11-14",
       "curation": {
-        "lastChecked": "2026-11-17",
+        "lastChecked": "2026-12-24",
         "confidence": "medium",
         "openQuestions": [
-          "Pack not in the archive and not read; message link of the pinned post not noted.",
+          "Pack not in the archive and not read; facts from the pinned post (read 2026-12-24).",
           "Not official yet (ATB's author, 2026-11-14)."
         ]
       }

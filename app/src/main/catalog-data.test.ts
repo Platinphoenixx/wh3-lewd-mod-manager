@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { Catalog } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { buildIndex, staleFor, targetKey } from '@shared/match'
-import { missingPacks } from '@shared/install'
+import { installSourceFor, missingPacks } from '@shared/install'
 import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile } from '@shared/profile'
 import { isPickOne, suggestForProfile } from '@shared/suggest'
 import { guidedProfile, offeredTiers, stepsFor, subjectOf, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
@@ -113,6 +113,22 @@ describe('catalog', () => {
     expect(bad).toEqual([])
   })
 
+  // "Open the post" once led only to a busy channel, where nobody found the file (a player's report, 2026-12-24).
+  it('a file that is only on Discord is linked to its post, not just to the channel', () => {
+    const bad = new Set<string>()
+    const check = (id: string, pack?: string, from?: 'steam' | 'download', steamId?: string): void => {
+      const src = installSourceFor(catalog, index, { key: `mod:${id}`, pack, from, steamId })
+      if (src.kind === 'discord' && !/\/channels\/\d+\/\d+\/\d+/.test(src.url)) bad.add(`${id}: ${pack ?? 'the mod'} -> ${src.url}`)
+    }
+    for (const m of catalog.mods) {
+      // Nothing to install where every pack is optional (the overview of the translations forum).
+      if (outdated(m.id) || m.packs.every((p) => p.optional && !p.exclusiveGroup)) continue
+      check(m.id)
+      for (const p of m.packs) check(m.id, p.file, p.from, p.steamId)
+    }
+    for (const p of catalog.presets) for (const e of p.entries) if (e.target && 'mod' in e.target) check(e.target.mod, e.pack, e.from, e.steamId)
+    expect([...bad]).toEqual([])
+  })
   it('templates contain everything their mods strictly need and nothing that conflicts', () => {
     const bad: string[] = []
     // Setups players shared are as they played them; only our own templates must be complete.

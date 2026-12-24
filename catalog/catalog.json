@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-24T01:01:14+00:00",
+  "generatedAt": "2026-12-24T10:02:32+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -9095,13 +9095,13 @@
         "discord": [
           {
             "channel": "kerberos-updates",
-            "messageUrl": "https://discord.com/channels/965342581745668136/1168900872940568657"
+            "messageUrl": "https://discord.com/channels/965342581745668136/1168900872940568657/1572018895274115174"
           }
         ],
         "downloads": [
           {
             "name": "Alarielle_Morathi_expansion.pack",
-            "url": "https://discord.com/channels/965342581745668136/1168900872940568657",
+            "url": "https://discord.com/channels/965342581745668136/1168900872940568657/1572018895274115174",
             "description": "Early test build posted in #kerberos-updates on 2026-11-15 (22.6 MB)"
           }
         ]
@@ -9110,7 +9110,7 @@
         {
           "file": "Alarielle_Morathi_expansion.pack",
           "from": "download",
-          "url": "https://discord.com/channels/965342581745668136/1168900872940568657"
+          "url": "https://discord.com/channels/965342581745668136/1168900872940568657/1572018895274115174"
         }
       ],
       "relations": [
@@ -9122,7 +9122,7 @@
           "note": "Its script uses ATB's Alarielle (character, corruption stage, dilemma queue); load it alongside the normal Alarielle mod list.",
           "source": {
             "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1168900872940568657"
+            "url": "https://discord.com/channels/965342581745668136/1168900872940568657/1572018895274115174"
           }
         },
         {
@@ -9133,7 +9133,7 @@
           "note": "With any version of Readman's UUU the three handmaidens spawned at the end of the scene get the corrupted models.",
           "source": {
             "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1168900872940568657"
+            "url": "https://discord.com/channels/965342581745668136/1168900872940568657/1572018895274115174"
           }
         }
       ],
@@ -9146,7 +9146,7 @@
         "For players starting as Morathi, Warriors of Chaos (Archaon, Be'lakor, Azazel, Sigvald) or a Daemon Prince the mission comes on turn 1. As Miao Ying it needs MrDustV's play-as-Miao compatibility pack for ATB (posted in the ATB channel) and comes after her corruption stage 3.",
         "Completing the mission gives a permanent +200 relation between Alarielle and Morathi, whoever plays; about five turns later a scene in Avelorn follows, and its end spawns three level 20 handmaidens for Morathi's faction."
       ],
-      "updated": "2026-11-15",
+      "updated": "2026-11-16",
       "curation": {
         "lastChecked": "2026-11-15",
         "confidence": "medium",
@@ -49744,7 +49744,7 @@
       "status": "wip",
       "suggestOnly": true,
       "summary": "Lets a player who starts as Miao Ying go through Alarielle, Temptation's Bloom's corruption as Miao; it only acts when the player plays Miao Ying.",
-      "description": "A small override pack by MrDustV for Alarielle, Temptation's Bloom (ATB): with it, a player who starts as Miao Ying gets ATB's corruption as Miao Ying. It does nothing unless the player plays Miao Ying. It was posted and pinned in the ATB channel on 2026-11-14; ATB's author said it is not official yet.\n\nKerberos' Alarielle-Morathi expansion names it for players who start as Miao Ying.",
+      "description": "A small override pack by MrDustV for Alarielle, Temptation's Bloom (ATB): with it, a player who starts as Miao Ying gets ATB's corruption as Miao Ying. It does nothing unless the player plays Miao Ying. Alarielle's story opens once Miao Ying reaches corruption stage 5; the pack also handles N'Kari's quest, links Nan-Gau and Gaean Vale by portal and widens Miao Ying's followers as the story goes on. It works in Immortal Empires and in Immortal Empires Expanded. ATB's author posted and pinned it in the ATB channel on 2026-11-14.\n\nKerberos' Alarielle-Morathi expansion names it for players who start as Miao Ying.",
       "features": [
         "ATB's corruption as Miao Ying",
         "Only active when playing Miao Ying"
@@ -49765,7 +49765,7 @@
         "discord": [
           {
             "channel": "1239642838778511552",
-            "messageUrl": "https://discord.com/channels/965342581745668136/1239642838778511552"
+            "messageUrl": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
           }
         ]
       },
@@ -49773,7 +49773,7 @@
         {
           "file": "!dust_atb_play_as_miao_override.pack",
           "from": "download",
-          "url": "https://discord.com/channels/965342581745668136/1239642838778511552"
+          "url": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
         }
       ],
       "relations": [
@@ -49785,16 +49785,16 @@
           "note": "An override for ATB; on its own it does nothing.",
           "source": {
             "type": "discord",
-            "url": "https://discord.com/channels/965342581745668136/1239642838778511552"
+            "url": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
           }
         }
       ],
       "updated": "2026-11-14",
       "curation": {
-        "lastChecked": "2026-11-17",
+        "lastChecked": "2026-12-24",
         "confidence": "medium",
         "openQuestions": [
-          "Pack not in the archive and not read; message link of the pinned post not noted.",
+          "Pack not in the archive and not read; facts from the pinned post (read 2026-12-24).",
           "Not official yet (ATB's author, 2026-11-14)."
         ]
       },
@@ -49806,6 +49806,9 @@
         ],
         "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\"."
       },
+      "installNotes": [
+        "Switch it off when you play anyone but Miao Ying: the game runs with it, but the AI's Miao Ying can then get Slaaneshi and High Elven followers (ATB's author, 2026-11-14)."
+      ],
       "knownIssues": [
         "Unofficial: ATB's author names it as the way to play Miao Ying with ATB but has not tested it himself (2026-12-02); no launch test by this catalog either."
       ],
