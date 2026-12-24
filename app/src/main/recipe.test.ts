@@ -59,6 +59,18 @@ test('only for the version it was made from', async () => {
   expect(await fittingRecipes([a, { ...b, size: b.size + 1 }], [recipe])).toEqual([])
 })
 
+test('a pack that is there twice: every copy it fits counts, a changed one of the same size does not', async () => {
+  const copy = (p: InstalledPack, files: Record<string, string>): InstalledPack => ({ ...pack(p.file, files), source: 'data' })
+  const a2 = copy(a, { 'script/x.lua': 'local s = find(a, 1, true)', 'text/other.txt': 'x' }), b2 = copy(b, { 'db/t/one': 'ABCDEF' })
+  const changed = copy(a, { 'script/x.lua': 'LOCAL s = find(a, 1, true)', 'text/other.txt': 'x' })
+  const fit = async (l: InstalledPack[]) => (await fittingRecipes(l, [recipe])).flatMap((f) => f.packs)
+  expect(changed.size).toBe(a.size)
+  expect(await fit([a2, b2, a, b])).toEqual([a2, a, b2, b])
+  expect(await fit([a2, a, b])).toEqual([a2, a, b])
+  expect(await fit([changed, a, b])).toEqual([a, b])
+  expect(await fit([changed, b])).toEqual([])
+})
+
 test('the recipes that come with the app hold no files of the mods', () => {
   expect(miao.files.length).toBe(93)
   for (const f of miao.files) expect(f).toHaveLength(3)

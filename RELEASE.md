@@ -33,7 +33,8 @@ release is all it takes for players to hear about it.
 
 Bugfixes:
 - "Open the post" for *Play as Miao Ying in ATB* and the *Alarielle-Morathi expansion* now opens the post with the file instead of just the channel.
-- "Download it again" for a Workshop mod really replaces the files now. Before, Steam could keep the old ones, and Miao Ying's Corrupting Alchemy could not be repaired after a fix kit had changed it.
+- Miao Ying's Corrupting Alchemy can be repaired when its files are also in the game's data folder. Before, the app took the Workshop's files for another version, and downloading them again changed nothing.
+- "Download it again" is faster, and says so when Steam keeps the old files.
 
 ## Notes for 1.3.9
 

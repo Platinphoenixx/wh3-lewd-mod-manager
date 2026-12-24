@@ -264,7 +264,7 @@ community contributions. App UI and catalog texts are English.
     tested in the game. A recipe holds, for each file the repair changes, what to copy from the player's own packs and the few new bytes
     between (Miao Alchemy: 93 files, 2.3 MB, from 19 KB of recipe), nothing of the mod itself; every file made is compared with its hash, so it
     fits exactly the version it was made from (name and size of the packs first) and gives the same bytes on every PC. `markOldPacks` marks
-    the packs of a fitting recipe `repairable` with `InstalledPack.recipe` (id, game version it was tested with); from there it is the
+    the packs of a fitting recipe (every copy of them, also when they are in the data folder as well) `repairable` with `InstalledPack.recipe` (id, game version it was tested with); from there it is the
     repair above: `repairs.json` (with the recipe's id, so a table repair that failed before does not count), one pack above the first of
     the recipe's packs. Made by wh3-dev-tools/alchemy/make_recipe.mjs from the original packs and the tested repair, only with the
     author's permission (wikuwi allowed fixes). The catalog only names the recipe (`raw/old_tables.json` `recipe` → `Mod.recipe`), because it also reaches

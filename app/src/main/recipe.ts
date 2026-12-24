@@ -157,17 +157,25 @@ export function packsFor(r: Pick<Recipe, 'packs'>, packs: InstalledPack[]): Inst
 const fits = new Map<string, boolean>() // recipe and files → does it fit; each version of a file is tried once per run
 /**
  * The recipes that fit the installed packs, with the packs each is for: the app's own first, then the best rated. `keep`: community recipes the
- * player uses count although they are no longer offered.
+ * player uses count although they are no longer offered. A pack can be there twice (the Workshop's and a copy in the data folder): every copy
+ * the recipe fits is named, so none of them is taken for another version (a player's report, 2026-12-24).
  */
 export async function fittingRecipes(packs: InstalledPack[], recipes?: Recipe[], keep: Set<string> = new Set()): Promise<{ recipe: Recipe; packs: InstalledPack[] }[]> {
   const list = recipes ?? [...BUNDLED, ...shared.filter((r) => offered(r) || keep.has(r.id)).sort(byRating).flatMap((r) => known.get(r.id) ?? [])]
   const out: { recipe: Recipe; packs: InstalledPack[] }[] = []
   for (const recipe of list) {
-    const own = packsFor(recipe, packs)
-    if (!own) continue
-    const key = [recipe.id, ...own.map((p) => `${p.path}|${p.size}|${p.mtime}`)].join('\n')
-    if (!fits.has(key)) fits.set(key, !!(await applyRecipe(recipe, own.map((p) => p.path)).catch(() => null)))
-    if (fits.get(key)) out.push({ recipe, packs: own })
+    const copies = recipe.packs.map((x) => packs.filter((p) => sameFile(p, x)))
+    if (copies.some((c) => !c.length)) continue
+    // Every choice of one copy each; more than a few there never are.
+    const sets = copies.reduce<InstalledPack[][]>((l, c) => l.flatMap((s) => c.map((p) => [...s, p])), [[]]).slice(0, 16)
+    const good = new Set<InstalledPack>()
+    for (const own of sets) {
+      if (own.every((p) => good.has(p))) continue
+      const key = [recipe.id, ...own.map((p) => `${p.path}|${p.size}|${p.mtime}`)].join('\n')
+      if (!fits.has(key)) fits.set(key, !!(await applyRecipe(recipe, own.map((p) => p.path)).catch(() => null)))
+      if (fits.get(key)) for (const p of own) good.add(p)
+    }
+    if (good.size) out.push({ recipe, packs: copies.flat().filter((p) => good.has(p)) })
   }
   return out
 }

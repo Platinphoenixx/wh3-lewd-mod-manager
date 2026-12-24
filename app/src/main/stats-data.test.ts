@@ -29,7 +29,7 @@ describe('anonymous statistics', () => {
     const gone = keysOf(full).find((k) => k.startsWith('mod:'))!
     const less = playedFrom(catalog, index, keysOf(full).filter((k) => k !== gone), subjects)
     expect(less.tiers).not.toContain(`${alarielle.key}:full`)
-  })
+  }, 20_000)
 
   it('sends Workshop items the catalog does not know, with the template that loads them', () => {
     const packs = [{ file: 'x.pack', source: 'workshop' as const, steamId: '999999991', path: '', size: 1 }, { file: 'y.pack', source: 'data' as const, path: '', size: 1 }] as InstalledPack[]

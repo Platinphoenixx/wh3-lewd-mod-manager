@@ -30,7 +30,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 /**
  * Unsubscribes, so that Steam removes the files. It does so only "after the game quits" (Steam's documentation of UnsubscribeItem), and this
- * process counts as the game while it runs: subscribing again right here left the old files where they were. So this ends first (steam.ts).
+ * process counts as the game while it runs: waiting for it in here was 20 seconds for nothing. So this ends first (steam.ts).
  */
 async function remove(ids: string[]): Promise<Result[]> {
   const client = steamworks.init(APP_ID)
