@@ -60,11 +60,20 @@ async function remove(ids: string[]): Promise<Result[]> {
 async function run(ids: string[]): Promise<Result[]> {
   const client = steamworks.init(APP_ID)
   const results: Result[] = []
+  // All of them first, then the downloads one after the other: whatever ends this process in between, nothing stays unsubscribed.
+  const refused = new Map<string, Error>()
+  for (const id of ids) {
+    try {
+      await client.workshop.subscribe(BigInt(id))
+      post({ type: 'progress', id, status: 'subscribed' })
+    } catch (e) { refused.set(id, e as Error) }
+  }
+  post({ type: 'subscribed', ids: ids.filter((id) => !refused.has(id)) })
   for (const id of ids) {
     const item = BigInt(id)
     try {
-      await client.workshop.subscribe(item)
-      post({ type: 'progress', id, status: 'subscribed' })
+      const no = refused.get(id)
+      if (no) throw no
       client.workshop.download(item, true)
       const started = Date.now()
       for (;;) {

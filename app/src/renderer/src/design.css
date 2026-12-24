@@ -1796,6 +1796,7 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .coop-turns div { height: 34px; display: grid; place-items: center; border-radius: 4px; font-size: 13px; background: color-mix(in srgb, var(--ok) 26%, var(--panel-2)); }
 .coop-turns .differs { background: color-mix(in srgb, var(--warn) 55%, var(--panel-2)); font-weight: 700; }
 .coop-turns .after { background: var(--panel-2); color: var(--muted); }
+.coop-turns .none { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--muted); }
 .coop pre { margin: 8px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--panel-2); font: 13px/1.55 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .coop pre u { text-decoration: none; color: var(--warn); }
 .coop pre s { text-decoration: none; color: var(--muted); }
@@ -1805,3 +1806,24 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .coop-results li span { color: var(--muted); }
 .coop-results li button { margin: 0; }
 .coop-check { display: flex; gap: 8px; align-items: center; margin: 0 0 14px; font-size: 14px; }
+
+/* The Christmas greeting (Greeting.tsx, mocks/xm1–xm2): its own colours in every look, below the title bar so the window can be moved and closed. */
+.greeting { position: fixed; inset: 34px 0 0; z-index: 90; display: grid; place-items: center; overflow: hidden auto; text-align: center; color: #c3c9d1;
+  background: radial-gradient(900px 620px at 50% 42%, #2a2018 0, transparent 72%), linear-gradient(#0c1015, #11161c); }
+.greeting .in { position: relative; width: 640px; max-width: calc(100vw - 80px); padding: 16px 0; }
+.greeting .star { width: 44px; height: 44px; color: #f3b469; filter: drop-shadow(0 0 14px #f0a04e99); }
+.greeting h2 { margin: 10px 0 18px; font-size: 44px; color: #f2f0ec; }
+.greeting p { margin: 0 0 15px; font-size: 16.5px; line-height: 1.6; text-wrap: pretty; }
+.greeting p.first { font-size: 18.5px; color: #f2f0ec; }
+.greeting p a { color: #f3a850; cursor: pointer; }
+.greeting .by { margin: 20px 0 22px; color: #f2f0ec; }
+.greeting .answers { display: flex; justify-content: center; gap: 12px; }
+.greeting .answers button { min-width: 120px; height: 44px; margin: 0; padding: 0 22px; border: 0; border-radius: 6px; font: 600 16px var(--fb); color: #f2f0ec; background: #2a2622; box-shadow: inset 0 0 0 1px #4a4037; cursor: pointer; }
+.greeting .answers button:hover, .greeting .answers button:focus-visible { background: #3a322a; box-shadow: inset 0 0 0 1px #f0a04e; outline: none; }
+.greeting .fir { position: absolute; top: 0; width: min(430px, 34vw); pointer-events: none; }
+.greeting .fir.l { left: 0; }
+.greeting .fir.r { right: 0; transform: scaleX(-1); }
+.greeting .snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; mask-image: radial-gradient(ellipse 400px 340px at 50% 50%, transparent 86%, #000 100%); }
+.greeting .snow i { position: absolute; top: -8px; border-radius: 50%; background: #fff; animation: greeting-snow linear infinite; }
+@keyframes greeting-snow { to { transform: translate(24px, calc(100vh + 16px)); } }
+@media (prefers-reduced-motion: reduce) { .greeting .snow { display: none; } }

@@ -410,7 +410,7 @@ export function useFriendStatus(profile: Profile, hashes: Record<string, string>
   }, [f, data.scan, hashes, reading]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!payload) return
-    const id = setTimeout(() => void window.api.friends('status', { ...JSON.parse(payload), ...coopActivity(f!.code) }), 4000)
+    const id = setTimeout(() => void window.api.friends('status', { ...JSON.parse(payload), ...coopActivity(f!.code, f!.rev) }), 4000)
     return () => clearTimeout(id)
   }, [payload])
 }
@@ -466,7 +466,9 @@ type Row = { key: string; sym: string; name: string; note: string; state: string
  * downloads again the Workshop items this PC has in an older version, and starts the game once everything is in place. What
  * it cannot fix (a newer copy here, a file only the host has, a download from another site) is named; the player decides.
  */
-export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
+export function FriendPlay({ profile, onChange, onStart, onInstall, onClose, fetchOnly = false }: {
+  /** Only what is missing is fetched (a co-op test's dialog comes back after it), nothing is started. */
+  fetchOnly?: boolean
   profile: Profile; onChange(p: Profile): void; onStart(): void; onInstall(): void; onClose(): void
 }) {
   const data = useData()
@@ -536,7 +538,7 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
   useEffect(() => {
     if (phase !== 'check' || waitingForScan || !data.scan || copies.pending) return
     const s = friendStatus(checks, nameOf, profile.friend?.rev ?? f.rev)
-    void window.api.friends('status', { code: f.code, name: f.me, ...s, ...coopActivity(f.code) })
+    void window.api.friends('status', { code: f.code, name: f.me, ...s, ...coopActivity(f.code, s.rev) })
     if (!blocking.length && !differing.length) start()
     else setPhase('wait')
   }, [phase, waitingForScan, data.scan, copies.pending]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -609,7 +611,7 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
       <div className="modal friends-dialog">
         <h2>{title}</h2>
         <p className="lead">
-          {changes.length ? `${profile.name} · ${t('Your app takes it over, then the game starts.')}` : `${profile.name} · ${t('Checking your copies against {host}’s.', { host })}`}
+          {changes.length ? `${profile.name} · ${fetchOnly ? t('Your app takes it over.') : t('Your app takes it over, then the game starts.')}` : `${profile.name} · ${t('Checking your copies against {host}’s.', { host })}`}
         </p>
         {gone && <p className="callout small">{gone}</p>}
         {rows.length > 0 && (
@@ -625,15 +627,16 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose }: {
         )}
         <div className="friends-bar"><i style={{ width: `${pct}%` }} /></div>
         <p className="small muted friends-under">
-          {phase === 'start' ? t('The game is starting.')
+          {fetchOnly && phase !== 'wait' ? (phase === 'start' ? t('Done') : t('Fetching what is missing…'))
+            : phase === 'start' ? t('The game is starting.')
             : phase === 'wait' ? (blocking.length ? t('Some files are still missing. Install them, or play without them.') : t("If one copy still differs, the game's lobby may not let you in together."))
             : t('The game starts once everything is in place.')}
         </p>
         <div className="form-actions friends-foot">
-          <button className="btn" onClick={onClose}>{phase === 'start' ? t('Close') : t('Cancel the start')}</button>
+          <button className="btn" onClick={onClose}>{phase === 'start' || fetchOnly ? t('Close') : t('Cancel the start')}</button>
           <span className="spacer" />
           {phase === 'wait' && blocking.length > 0 && <button className="btn" onClick={() => { onClose(); onInstall() }}>{t('Go to the install step')}</button>}
-          {phase !== 'start' && <button className="btn" disabled={phase === 'sync'} onClick={start}>{t('Play anyway')}</button>}
+          {phase !== 'start' && !fetchOnly && <button className="btn" disabled={phase === 'sync'} onClick={start}>{t('Play anyway')}</button>}
         </div>
       </div>
     </div>

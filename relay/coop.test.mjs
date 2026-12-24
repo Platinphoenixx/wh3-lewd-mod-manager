@@ -35,7 +35,7 @@ await assert.rejects(call(send, { ...result, installId: 'stranger' }), /Join the
 await assert.rejects(call(send, { ...result, code: plain.code, installId: 'a' }), /not for a co-op test/)
 await assert.rejects(call(send, { ...result, code: 'AAAA-AAAA', installId: 'a' }), /does not work/)
 await assert.rejects(call(send, { ...result, log: 'text', installId: 'a' }), /log is missing/)
-await assert.rejects(call(send, { ...result, log: `H4sI${'A'.repeat(1_300_000)}`, installId: 'a' }), /too long/)
+await assert.rejects(call(send, { ...result, log: `H4sI${'A'.repeat(900_000)}`, installId: 'a' }), /too long/)
 await assert.rejects(call(send, { ...result, run: 'x', installId: 'a' }), /names no campaign/)
 await call(send, { ...result, installId: 'a' })
 await call(send, { ...result, installId: 'b', story: false, answers: { sync: 'nonsense' } })
@@ -49,6 +49,16 @@ assert.deepEqual(r.map((x) => [x.run, x.story, x.turns, x.answers.sync]), [['77'
 assert.ok(!('log' in r[0]) && !('who' in r[0]))
 assert.equal(gunzipSync(Buffer.from((await call(log, { code, installId: 'host-pc', id: r[0].id })).log, 'base64')).toString(), 'H\t77\tnew\t1')
 assert.ok(!JSON.stringify(sqlite.prepare('SELECT * FROM coop_results').all()).includes('host-pc'))
+
+// The host may be one of the two: the others see them, they do not see themselves.
+await call(status, { code, installId: 'host-pc', name: 'Kai', ready: true, rev: 1, activity: 'patch:0123456789abcdef' })
+assert.equal((await call(get, { code, installId: 'a', coop: true })).others.length, 2)
+assert.deepEqual((await call(get, { code, installId: 'host-pc' })).members.map((m) => m.name), ['Jonas', 'Mara'])
+// Nobody fills a test up: a tester's oldest campaigns make room for their new ones.
+for (let i = 1; i <= 50; i++) await call(send, { ...result, installId: 'a', run: String(100 + i) })
+r = (await call(results, { code, installId: 'host-pc' })).results
+assert.deepEqual(r.map((x) => x.run), ['77', '147', '148', '149', '150'])
+for (const x of r.slice(2)) sqlite.prepare('DELETE FROM coop_results WHERE id = ?').run(x.id)
 
 // A new code keeps the results; without the code they are gone, by hand and after 60 days.
 code = (await call(renew, { code, installId: 'host-pc' })).code

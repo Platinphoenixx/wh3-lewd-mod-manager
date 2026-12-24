@@ -10,8 +10,10 @@
 
 import { FriendsError, load, normCode, unpacked, UnknownCode } from './friends.js'
 
-const MAX_LOG = 1_250_000 // base64 of the app's own limit; a D1 value may have 2 MB
+const MAX_LOG = 850_000 // base64 of the app's own limit; a D1 value may have 2 MB
 const MAX_RESULTS = 40 // per code
+const MAX_RUNS = 4 // campaigns per tester and code; the oldest makes room for a new one
+const MAX_ALL = 150_000_000 // all logs together: the database has 500 MB for everything the relay keeps
 const int = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : 0)
 const one = (v, of) => (of.includes(v) ? v : of[0])
 const text = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, max) : '')
@@ -40,7 +42,12 @@ export async function send(request, env, { hash, str }) {
     answers: { sync: one(a.sync, ['never', 'some', 'often']), scenes: one(a.scenes, ['yes', 'missing', 'no']), crash: a.crash === true, notes: text(a.notes, 1500) || undefined }
   }
   const again = await env.STATS.prepare('SELECT id FROM coop_results WHERE code = ? AND run = ? AND who = ?').bind(code, run, who).first()
-  if (!again && ((await env.STATS.prepare('SELECT COUNT(*) AS n FROM coop_results WHERE code = ?').bind(code).first())?.n ?? 0) >= MAX_RESULTS) throw new FriendsError('This test has enough results.')
+  if (!again && ((await env.STATS.prepare('SELECT COUNT(*) AS n FROM coop_results WHERE code = ? AND who <> ?').bind(code, who).first())?.n ?? 0) >= MAX_RESULTS) throw new FriendsError('This test has enough results.')
+  if (((await env.STATS.prepare('SELECT SUM(LENGTH(log)) AS n FROM coop_results').first())?.n ?? 0) + b.log.length > MAX_ALL) throw new FriendsError('There is no room for more results right now. Try again in a few days.')
+  if (!again) {
+    const { results: own } = await env.STATS.prepare('SELECT id FROM coop_results WHERE code = ? AND who = ? ORDER BY id DESC').bind(code, who).all()
+    for (const r of own.slice(MAX_RUNS - 1)) await env.STATS.prepare('DELETE FROM coop_results WHERE id = ?').bind(r.id).run()
+  }
   const at = new Date().toISOString()
   await env.STATS.batch([
     again

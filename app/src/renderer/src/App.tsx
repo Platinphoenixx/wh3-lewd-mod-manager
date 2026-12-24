@@ -40,6 +40,7 @@ import { repairedName } from '@shared/repair'
 import { supportAsked, supportDue, type SupportAsk, type SupportState } from '@shared/support'
 import { CrashReportDialog, crashText, freshText, ranText } from './CrashReport'
 import { clearDbStop, goodRun, lastGoodStart, saveDbStop, saveGoodRun, saveGoodStart, saveLastRun, saveLastStart } from './dbstopStore'
+import { Greeting, greetingIsDue } from './Greeting'
 import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
@@ -190,6 +191,7 @@ export function App() {
   }, [])
   // The new look is offered once (look.tsx, mocks/g6_look_popup.png).
   const [offerLook, setOfferLook] = useState(() => !lookOffered())
+  const [greeting, setGreeting] = useState(greetingIsDue)
   const supporterRef = useRef<boolean | null>(null)
   const askSupport = useCallback((ranMs: number, repaired: string[]) => {
     const state = readSupport()
@@ -847,7 +849,8 @@ export function App() {
           if (never) try { localStorage.setItem(SUPPORT_STATE, JSON.stringify({ ...readSupport(), done: true })) } catch { /* asked again in a while */ }
           setSupportAsk(null)
         }} />}
-        {offerLook && <LookOffer onClose={() => setOfferLook(false)} />}
+        {greeting && <Greeting onClose={() => setGreeting(false)} />}
+        {offerLook && !greeting && <LookOffer onClose={() => setOfferLook(false)} />}
         <NoticeStack notices={notices} dismiss={dismiss} />
       </div>
     </DataContext.Provider>

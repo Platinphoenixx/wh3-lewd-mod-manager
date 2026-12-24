@@ -9,6 +9,7 @@ import type { InstalledPack } from '@shared/api'
 const user = mkdtempSync(join(tmpdir(), 'wh3coop-'))
 vi.mock('electron', () => ({ app: { getPath: () => user } }))
 import { COOP_FILE, coopLog, coopPlayed, coopResults, makeCoop, sendCoop, startCoop, takeCoopLog, withCoop } from './coop'
+import { RULE_COPY_PREFIX } from '@shared/repair'
 import { readPackFiles } from './pack'
 import { buildPack } from './repair'
 
@@ -39,8 +40,11 @@ describe('the co-op pack', () => {
     expect(Object.keys(t).sort()).toEqual(['!!!!!!wh3lmm_coop_story.lua', '!!!!!!wh3lmm_coop_zrecorder.lua', 'a.lua', 'b.lua'])
     expect(t['a.lua']).toBe('local n = wh3lmm_story_faction_name()')
   })
-  it('leaves a script alone that another pack of the list replaces', async () => {
-    expect((await makeCoop([over, atb]))!.scripts).toBe(1)
+  it('rewrites the copy the game would load, also from a rule or another mod', async () => {
+    const list = await withCoop([over, atb], game)
+    expect((await texts(list[0].path))['b.lua']).toBe('wh3lmm_trigger_dilemma(n, "mine")')
+    const copy = put(user, RULE_COPY_PREFIX + 'kerb_Alarielle_Temptations_Bloom_steam.pack', { [`${M}a.lua`]: 'cm:get_local_faction_name()' })
+    expect((await makeCoop([copy, other]))).toMatchObject({ scripts: 1, places: 1 })
   })
   it('says so when the list has none of the story mods', async () => {
     expect(await makeCoop([other])).toBeNull()
@@ -65,6 +69,13 @@ describe('the log', () => {
     expect(await coopPlayed('AAAA-BBBB')).toBeNull()
     expect((await coopLog('K7PQ-M2XD')).split('\n')).toHaveLength(6) // the first try is not sent
   })
+  it('is taken once, also when an earlier try stopped halfway', async () => {
+    await startCoop(game, 'CCCC-DDDD')
+    writeFileSync(`${log}.taken`, `${H('9')}\nS\t1\ta=1/1/1/1\n`) // renamed, then the app was closed
+    writeFileSync(log, 'S\t2\ta=1/1/1/1\n')
+    await takeCoopLog(game); await takeCoopLog(game); await takeCoopLog(game)
+    expect((await coopLog('CCCC-DDDD')).split('\n').map((l) => l.slice(0, 3))).toEqual(['H\t9', 'S\t1', 'S\t2'])
+  })
   it('goes to the relay packed, and comes back as a comparison', async () => {
     const calls: [string, Record<string, unknown>][] = []
     const answers = { sync: 'never', scenes: 'yes', crash: false } as const
@@ -80,5 +91,8 @@ describe('the log', () => {
     const r = await coopResults(relay, 'K7PQ-M2XD', 'host')
     expect(r.pairs.map((p) => [p.run, !!p.story, !!p.other, p.comparison?.first])).toEqual([['77', true, true, undefined], ['9', true, false, undefined]])
     expect(r.pairs[0].text).toMatch(/^The same on both PCs up to turn 4/)
+    const broken = async (path: string) => (path === '/coop/log' ? { ok: true, message: '', log: 'H4sIbroken' } : relay(path))
+    const b = await coopResults(broken, 'K7PQ-M2XD', 'host')
+    expect([b.ok, b.pairs.length, b.pairs[0].comparison]).toEqual([true, 2, undefined])
   })
 })

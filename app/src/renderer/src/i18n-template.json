@@ -3280,6 +3280,9 @@
    "FeedbackDialog.tsx",
    "ReviewView.tsx"
   ],
+  "Fetching what is missing…": [
+   "Friends.tsx"
+  ],
   "Fewer": [
    "CatalogView.tsx"
   ],
@@ -3623,6 +3626,9 @@
   "From your subscriptions": [
    "CommunityView.tsx"
   ],
+  "Fuck off": [
+   "Greeting.tsx"
+  ],
   "Full campaign": [
    "Stats.tsx",
    "shared/setups.ts"
@@ -3740,6 +3746,9 @@
   ],
   "Get the current version": [
    "UnitsDialog.tsx"
+  ],
+  "Get what is missing": [
+   "Coop.tsx"
   ],
   "Getting ready to play with {host}": [
    "Friends.tsx"
@@ -3956,6 +3965,9 @@
   ],
   "I have an author key": [
    "Author.tsx"
+  ],
+  "I hope you, your family and your friends are well.": [
+   "Greeting.tsx"
   ],
   "Idea": [
    "CommunityView.tsx",
@@ -4918,6 +4930,9 @@
   ],
   "medium confidence": [
    "ModDetail.tsx"
+  ],
+  "Merry Christmas": [
+   "Greeting.tsx"
   ],
   "Minimize": [
    "TitleBar.tsx"
@@ -5963,6 +5978,9 @@
   "Nothing the app can put into words. Write what you changed.": [
    "Versions.tsx"
   ],
+  "nothing to compare yet": [
+   "Coop.tsx"
+  ],
   "Nothing to decide.": [
    "ReviewView.tsx"
   ],
@@ -5991,6 +6009,9 @@
   ],
   "Now": [
    "Versions.tsx"
+  ],
+  "Now keep on gooning.": [
+   "Greeting.tsx"
   ],
   "Numbers are only shown from 5 players on. A random install number stands for this PC; the server keeps only a scrambled form of it and throws away what is older than 90 days.": [
    "Stats.tsx"
@@ -6039,7 +6060,8 @@
    "ProfileEditor.tsx"
   ],
   "Okay": [
-   "App.tsx"
+   "App.tsx",
+   "Greeting.tsx"
   ],
   "Old copies can stop the game while loading. Your own changed ones you can keep: the app asks again only when the Workshop version is updated.": [
    "ProfileEditor.tsx"
@@ -6114,6 +6136,12 @@
   "One PC is still missing; the comparison needs both.": [
    "Coop.tsx"
   ],
+  "One PC started or loaded the campaign {n} times more alone; those parts are not compared.": [
+   "Coop.tsx"
+  ],
+  "One PC started or loaded the campaign once more alone; that part is not compared.": [
+   "Coop.tsx"
+  ],
   "one playset each so far": [
    "PlayerPlaysets.tsx"
   ],
@@ -6164,6 +6192,9 @@
   ],
   "Only on this PC. Authors without a key have no picture yet.": [
    "look.tsx"
+  ],
+  "Only one PC has the faint turns, so they are not compared.": [
+   "Coop.tsx"
   ],
   "Only packs on your PC can be changed, not Workshop mods.": [
    "EventEditor.tsx"
@@ -8175,6 +8206,9 @@
   "Take back": [
    "EventEditor.tsx"
   ],
+  "Take care of yourself. And if things are rough right now: there is a way forward, and you don’t have to walk it alone. A friend is a good start, and so is {site}.": [
+   "Greeting.tsx"
+  ],
   "take it back": [
    "FlagDialog.tsx"
   ],
@@ -8598,6 +8632,9 @@
   ],
   "The list of the author whose campaign it is, in the order they play it.": [
    "ProfilesView.tsx"
+  ],
+  "the logs could not be read": [
+   "Coop.tsx"
   ],
   "The LoversLab download leads to another site.": [
    "ModDetail.tsx"
@@ -9652,6 +9689,9 @@
   "Where two packs have the same file, the game uses the higher one's.": [
    "ProfileEditor.tsx"
   ],
+  "Wherever you live and whatever you believe in: have a merry Christmas and a few good days.": [
+   "Greeting.tsx"
+  ],
   "Which mod?": [
    "Hints.tsx",
    "ModRules.tsx"
@@ -9951,6 +9991,9 @@
    "ReviewView.tsx"
   ],
   "Your app takes it over, then the game starts.": [
+   "Friends.tsx"
+  ],
+  "Your app takes it over.": [
    "Friends.tsx"
   ],
   "Your army's look": [

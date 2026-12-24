@@ -1,15 +1,16 @@
-import { appendFile, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { app } from 'electron'
 import type { InstalledPack } from '@shared/api'
 import { compareCoop, COOP_LOG_MAX, COOP_PACKS, coopScript, coopSummary, coopText, mainRun, parseCoopLog, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
+import { RULE_COPY_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { buildPack } from './repair'
 import { readJson, writeJson } from './store'
 import recorder from './coop/recorder.lua?raw'
-import story from './coop/story.lua?raw'
+import storyLua from './coop/story.lua?raw'
 
 /**
  * The co-op test (alpha, shared/coop.ts): before a start the scripts of the story mods are written once more for two players, from the
@@ -25,17 +26,26 @@ const lua = (s: string) => Buffer.from(s.replace(/\r\n/g, '\n'), 'latin1')
 const fingerprint = (b: Buffer) => createHash('sha256').update(b).digest('hex').slice(0, 16)
 export interface CoopPack { pack: Buffer; scripts: number; places: number; sha: string }
 
-/** The pack for a list (highest priority first). Of a script several packs have, the one the game would load counts. */
+/**
+ * The pack for a list (highest priority first). Which scripts are the story mods' is told by their packs' names; what is rewritten is the copy the
+ * game would load, also when a rule, a repair or another mod brings it.
+ */
 export async function makeCoop(packs: InstalledPack[]): Promise<CoopPack | null> {
-  const seen = new Set<string>()
+  const winner = new Map<string, InstalledPack>()
+  const story = new Set<string>()
+  for (const p of packs) {
+    const theirs = COOP_PACKS.test(p.file.startsWith(RULE_COPY_PREFIX) ? p.file.slice(RULE_COPY_PREFIX.length) : p.file) // a rule's copy of the pack counts as the pack
+    for (const { path } of (await cachedPackIndex(p.path)).files) {
+      if (!path.startsWith('script/campaign/') || !path.endsWith('.lua')) continue
+      if (!winner.has(path)) winner.set(path, p)
+      if (theirs) story.add(path)
+    }
+  }
   const files: { path: string; data: Buffer }[] = []
   let places = 0
   for (const p of packs) {
-    const here = (await cachedPackIndex(p.path)).files.map((f) => f.path).filter((f) => f.startsWith('script/campaign/') && f.endsWith('.lua') && !seen.has(f))
-    for (const f of here) seen.add(f)
-    if (!here.length || !COOP_PACKS.test(p.file)) continue
-    const want = new Set(here)
-    for (const f of await readPackFiles(p.path, (x) => want.has(x))) {
+    const want = new Set([...story].filter((path) => winner.get(path) === p))
+    if (want.size) for (const f of await readPackFiles(p.path, (x) => want.has(x))) {
       if (!f.data) throw new Error(`A script of ${p.file} could not be read.`)
       const r = coopScript(f.path, f.data.toString('latin1'))
       if (!r) continue
@@ -44,7 +54,7 @@ export async function makeCoop(packs: InstalledPack[]): Promise<CoopPack | null>
     }
   }
   if (!files.length) return null
-  files.push({ path: 'script/campaign/mod/!!!!!!wh3lmm_coop_story.lua', data: lua(story) }, { path: 'script/campaign/mod/!!!!!!wh3lmm_coop_zrecorder.lua', data: lua(recorder) })
+  files.push({ path: 'script/campaign/mod/!!!!!!wh3lmm_coop_story.lua', data: lua(storyLua) }, { path: 'script/campaign/mod/!!!!!!wh3lmm_coop_zrecorder.lua', data: lua(recorder) })
   files.sort((a, b) => (a.path < b.path ? -1 : 1))
   const pack = buildPack(files)
   return { pack, scripts: files.length - 2, places, sha: fingerprint(pack) }
@@ -70,18 +80,20 @@ const kept = (code: string) => join(app.getPath('userData'), 'coop', `${codeKey(
 export async function takeCoopLog(gamePath: string | null): Promise<void> {
   const { code } = await readJson<{ code?: string }>('coop.json', {})
   if (!gamePath || !code) return
-  const from = join(gamePath, LOG)
-  const text = await readFile(from).catch(() => null)
-  if (!text) return
+  // Renamed first: what the game writes from now on goes into a new file, so nothing is lost or taken twice. While it writes, it is left for next time.
+  const taken = join(gamePath, `${LOG}.taken`)
+  if (!(await stat(taken).catch(() => null)) && !(await rename(join(gamePath, LOG), taken).then(() => true, () => false))) return
+  const text = await readFile(taken)
   await mkdir(join(app.getPath('userData'), 'coop'), { recursive: true })
   await appendFile(kept(code), text)
-  await rm(from, { force: true })
+  await rm(taken, { force: true })
 }
 
 /** A start for a test: what an earlier one left in the game folder belongs to the test before. The pack's fingerprint goes along with the result. */
 export async function startCoop(gamePath: string, code: string): Promise<void> {
   await takeCoopLog(gamePath)
   await rm(join(gamePath, LOG), { force: true })
+  await rm(join(gamePath, `${LOG}.taken`), { force: true })
   const pack = await readFile(join(gamePath, COOP_FOLDER, COOP_FILE)).catch(() => null)
   await writeJson('coop.json', { code, ...(pack ? { patch: fingerprint(pack) } : {}) })
 }
@@ -130,7 +142,8 @@ export async function coopResults(call: Call, code: string, installId: string): 
     const mine = here.find((x) => x.story), other = here.find((x) => x !== mine)
     const pair: CoopPair = { code, run, at: here.map((x) => x.at).sort().pop()!, ...(mine ? { story: mine } : {}), ...(other ? { other } : {}) }
     if (mine && other) {
-      const logs = await Promise.all([mine, other].map(async (x) => { const l = await oneLog(call, code, installId, (x as { id: number }).id); return l === null ? null : parseCoopLog(l) }))
+      // A log that cannot be read spoils only its own pair.
+      const logs = await Promise.all([mine, other].map(async (x) => { const l = await oneLog(call, code, installId, (x as { id: number }).id).catch(() => null); return l === null ? null : parseCoopLog(l) }))
       if (logs[0] && logs[1]) { pair.comparison = compareCoop(logs[0], logs[1]); pair.text = coopText(pair.comparison) }
     }
     pairs.push(pair)

@@ -177,7 +177,7 @@ export async function get(request, env, { hash, str }) {
   if (!host && unpacked(s.list).test && b.coop !== true) return { ok: false, message: 'This code is for a co-op test, which your app does not know yet. Update the app, then try again.' }
   const out = { ok: true, found: true, code: showCode(code), host: s.host, name: s.name, template: s.template ?? undefined, rev: s.rev, at: s.at, missing: s.missing, ...unpacked(s.list), isHost: host }
   if (host) {
-    const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ?').bind(code).all()
+    const { results } = await env.STATS.prepare('SELECT * FROM friend_members WHERE code = ? AND who <> ?').bind(code, me).all()
     out.members = results.map(member).sort((x, y) => x.name.localeCompare(y.name))
   } else if (await env.STATS.prepare('SELECT 1 FROM friend_members WHERE code = ? AND who = ?').bind(code, me).first()) out.joined = true
   // Testers see whether the others are ready and have the same co-op patch, without names.
@@ -201,7 +201,7 @@ export async function status(request, env, { hash, str }) {
   const s = code && (await load(env, code))
   if (!s) throw new UnknownCode()
   const me = await hash(env, str(b.installId, 64, 'installId'))
-  if (s.owner === me) return { ok: true }
+  if (s.owner === me && !unpacked(s.list).test) return { ok: true } // in a co-op test the host may be one of the two players
   const entry = {
     name: text(b.name, 40) || 'A friend',
     ready: b.ready === true ? 1 : 0,

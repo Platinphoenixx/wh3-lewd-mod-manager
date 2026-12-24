@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { COOP_TURNS, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
+import { COOP_TURNS, sameUntil, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
 import type { FriendMember, FriendPlayset } from '@shared/friends'
 import type { Profile } from '@shared/profile'
 import { useData } from './data'
@@ -16,15 +16,16 @@ import { t, tn } from './i18n'
 /** Is this playset part of a co-op test, and with which code? */
 export const coopCode = (p: Profile): string | undefined => (p.friend?.test ? p.friend.code : p.hosting?.test ? p.hosting.code : undefined)
 
-/** The fingerprint of the co-op pack made here, per code: the others' apps compare it with theirs. */
+/** The fingerprint of the co-op pack made here, per code and version of the host's list: the others' apps compare it with theirs. */
 const patches = new Map<string, string>()
-export const coopActivity = (code: string): { activity?: string } => (patches.has(code) ? { activity: `patch:${patches.get(code)}` } : {})
+const patchKey = (code: string, rev: number) => `${code}|${rev}`
+export const coopActivity = (code: string, rev: number): { activity?: string } => { const p = patches.get(patchKey(code, rev)); return p ? { activity: `patch:${p}` } : {} }
 
 type Other = Pick<FriendMember, 'ready' | 'missing' | 'activity' | 'at'>
 const RECENT_MS = 3 * 86400 * 1000
 
-export function CoopDialog({ profile, paths, ready, mods, onPlay, onAfter, onInstall, onClose }: {
-  profile: Profile; paths: string[]; ready: boolean; mods: number; onPlay(): void; onAfter(): void; onInstall(): void; onClose(): void
+export function CoopDialog({ profile, paths, ready, mods, onPlay, onFetch, onAfter, onInstall, onClose }: {
+  profile: Profile; paths: string[]; ready: boolean; mods: number; onPlay(): void; onFetch(): void; onAfter(): void; onInstall(): void; onClose(): void
 }) {
   useEscape(onClose)
   const code = coopCode(profile)!
@@ -39,11 +40,13 @@ export function CoopDialog({ profile, paths, ready, mods, onPlay, onAfter, onIns
       if (!live) return
       setMade(r)
       if ('error' in r) return
-      patches.set(code, r.sha)
-      if (profile.friend) void window.api.friends('status', { code, name: profile.friend.me, ready: true, missing: 0, differs: [], rev: profile.friend.rev, ...coopActivity(code) })
+      const rev = profile.friend?.rev ?? profile.hosting?.rev ?? 0
+      patches.set(patchKey(code, rev), r.sha)
+      // The host may be one of the two players: then the other one has to see them too.
+      void window.api.friends('status', { code, name: profile.friend?.me ?? localStorage.getItem('shareName') ?? '', ready: true, missing: 0, differs: [], rev, ...coopActivity(code, rev) })
     })
     return () => { live = false }
-  }, [list, ready]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [list, ready, profile.friend?.rev, profile.hosting?.rev]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true
     void window.api.coopPlayed(code).then((s) => live && setPlayed(s))
@@ -86,7 +89,9 @@ export function CoopDialog({ profile, paths, ready, mods, onPlay, onAfter, onIns
         <h3>{t('What to do')}</h3>
         <ol>{todo.map((x, i) => <li key={x.text} className={x.done ? 'done' : ''}><i>{x.done ? '✓' : i + 1}</i><span>{x.text}{x.note && <small>{x.note}</small>}</span><em>{x.done ? t('done') : x.state}</em></li>)}</ol>
         <div className="coop-foot">
-          {ready ? <button className="primary big" disabled={!sha} onClick={onPlay}>▶ {t('Play the test')}</button> : <button className="primary big" onClick={onInstall}>{t('Go to the install step')}</button>}
+          {ready ? <button className="primary big" disabled={!sha} onClick={onPlay}>▶ {t('Play the test')}</button> : profile.friend
+            ? <><button className="primary big" onClick={onFetch}>{t('Get what is missing')}</button><button className="btn" onClick={onInstall}>{t('Go to the install step')}</button></>
+            : <button className="primary big" onClick={onInstall}>{t('Go to the install step')}</button>}
           {played && <button className="btn" onClick={onAfter}>{t('Send the result…')}</button>}
           <span className="small muted">{t('The app ticks these off by itself. If the game says you are out of sync, let it resync and play on: that moment is what we are looking for.')}</span>
         </div>
@@ -166,7 +171,7 @@ export function CoopResults({ code }: { code: string }) {
   const state = (p: CoopPair) => {
     if (!p.story || !p.other) return p.story ? t('only Alarielle’s PC so far') : t('only the partner’s PC so far')
     const d = p.comparison?.first
-    return d ? t('different from turn {n}', { n: d.turn }) : t('the same up to turn {n}', { n: p.comparison?.turns.at(-1)?.turn ?? 0 })
+    return d ? t('different from turn {n}', { n: d.turn }) : !p.comparison ? t('the logs could not be read') : !p.comparison.turns.some((x) => x.state === 'same') ? t('nothing to compare yet') : t('the same up to turn {n}', { n: sameUntil(p.comparison) })
   }
   return (
     <div className="coop-results">
@@ -206,8 +211,10 @@ function CoopCompare({ pair, onClose }: { pair: CoopPair; onClose(): void }) {
         {!samePatch && <p className="callout warn small">{t('The two did not play with the same co-op patch, so differences say little.')}</p>}
         {c && (
           <>
-            <h3>{d ? (d.turn > c.turns[0].turn ? t('The same up to turn {a}, different from turn {b}', { a: d.turn - 1, b: d.turn }) : t('Different from turn {n}', { n: d.turn })) : t('The same on both PCs up to turn {n}', { n: c.turns.at(-1)?.turn ?? 0 })}</h3>
+            <h3>{d ? (d.turn > c.turns[0].turn ? t('The same up to turn {a}, different from turn {b}', { a: d.turn - 1, b: d.turn }) : t('Different from turn {n}', { n: d.turn })) : t('The same on both PCs up to turn {n}', { n: sameUntil(c) })}</h3>
             <div className="coop-turns">{c.turns.map((x) => <div key={x.turn} className={x.state}>{x.turn}</div>)}</div>
+            {c.turns.some((x) => x.state === 'none') && <p className="small muted">{t('Only one PC has the faint turns, so they are not compared.')}</p>}
+            {!!c.skipped && <p className="small muted">{tn(c.skipped, 'One PC started or loaded the campaign once more alone; that part is not compared.', 'One PC started or loaded the campaign {n} times more alone; those parts are not compared.')}</p>}
             {d && <pre>{d.at && <>{d.at}{'\n'}</>}<u>{d.only === 'both' ? t('Alarielle’s PC') : d.only === 'a' ? t('only on Alarielle’s PC') : t('only on the partner’s PC')}</u>  {d.what}{d.other !== undefined && <>{'\n'}<u>{t('The partner’s PC')}</u>  {d.other}</>}{d.before && <>{'\n'}<s>{t('before it, the same on both:')}</s>  {d.before}</>}</pre>}
           </>
         )}

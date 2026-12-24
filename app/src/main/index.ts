@@ -43,7 +43,7 @@ import { redeemSupporter, supporterStatus } from './supporter'
 import { authorClaim, authorClaimCheck, authorDecide, authorEdit, authorPlayset, authorProfile, authorStatus, authorWaiting, clearAuthorKey, setAuthorKey, storedAuthorKey } from './author'
 import { contributionStatus } from './contribStatus'
 import { saveTranslationDraft, translationDraft, translationFile, translationList } from './translations'
-import { searchWorkshop, itemFolder, redownloadWorkshop, subscribeWorkshop, workshopDetails } from './steam'
+import { searchWorkshop, itemFolder, redownloadWorkshop, subscribeLeftovers, subscribeWorkshop, workshopDetails } from './steam'
 import { markCopies, packHashes } from './packHash'
 import { markOldPacks, repairFailed, setRepair } from './repair'
 import { unitGaps } from './units'
@@ -747,6 +747,8 @@ app.whenReady().then(() => {
   // No menu bar (File · Edit · View · Window): copy and paste in text fields work without it.
   Menu.setApplicationMenu(null)
   createWindow()
+  // Mods the last run unsubscribed to download them again and could not subscribe to any more (steam.ts); Steam is only asked when there are some.
+  if (!process.env.WH3LMM_STEAM_FAKE) setTimeout(() => void subscribeLeftovers().catch(() => {}), 5000)
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
 })
 app.on('window-all-closed', () => app.quit())

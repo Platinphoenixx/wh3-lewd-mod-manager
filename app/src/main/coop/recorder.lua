@@ -39,12 +39,22 @@ local function flush()
 	if #buf > 0 then local f = io.open(LOG, "a") if f then f:write(table.concat(buf, "\n") .. "\n") f:close() buf = {} end end
 	cm:real_callback(flush, 1000)
 end
-local function show(v)
+local function show(v, depth)
 	local t = type(v)
+	depth = depth or 1
 	if t == "string" then return (string.gsub(v, "[%c]", " ")) end
 	if t == "number" or t == "boolean" or t == "nil" then return tostring(v) end
 	if t == "function" then return "fn" end
-	if t == "table" then local o = {} for i = 1, #v do o[i] = show(v[i]) end return "{" .. table.concat(o, ",") .. "}" end
+	if t == "table" then
+		if depth > 3 then return "{..}" end
+		local o, n = {}, #v
+		for i = 1, n do o[i] = show(v[i], depth + 1) end
+		local named = {}
+		for k, x in pairs(v) do if not (type(k) == "number" and k >= 1 and k <= n) then named[#named + 1] = tostring(k) .. "=" .. show(x, depth + 1) end end
+		table.sort(named) -- pairs has no order of its own
+		for i = 1, #named do o[#o + 1] = named[i] end
+		return "{" .. table.concat(o, ",") .. "}"
+	end
 	local o = {}
 	for _, k in ipairs({"name", "character_subtype_key", "unit_key", "command_queue_index"}) do
 		local ok, r = pcall(function() return v[k](v) end)
@@ -64,6 +74,11 @@ local function from()
 		end
 	end
 end
+local function note(name, src, ...)
+	local o = {}
+	for i = 1, select("#", ...) do o[i] = show((select(i, ...))) end
+	put("C", cm:turn_number(), src, name .. "(" .. table.concat(o, ", ") .. ")")
+end
 local function snapshot()
 	local o, l = {}, cm:model():world():faction_list()
 	for i = 0, l:num_items() - 1 do
@@ -82,18 +97,14 @@ cm:add_pre_first_tick_callback(function()
 	local new = cm:is_new_game()
 	local run = cm:get_saved_value(RUN)
 	if not run then run = cm:random_number(999999999, 1) cm:set_saved_value(RUN, run) end -- the same on both PCs: the game's own dice
-	put("H", run, new and "new" or "load", cm:turn_number(), tostring(cm:get_local_faction_name(true)), table.concat(cm:get_human_factions(), ","), tostring(wh3lmm_story_faction_name()))
+	put("H", run, new and "new" or cm:is_processing_battle() and "battle" or "load", cm:turn_number(), tostring(cm:get_local_faction_name(true)), table.concat(cm:get_human_factions(), ","), tostring(wh3lmm_story_faction_name()))
 	pcall(snapshot)
 	for name in string.gmatch(NAMES, "%S+") do
 		local ok, orig = pcall(function() return cm[name] end)
 		if ok and type(orig) == "function" then
 			rawset(cm, name, function(self, ...)
 				local ok2, src = pcall(from)
-				if ok2 and src then
-					local o = {}
-					for i = 1, select("#", ...) do o[i] = show((select(i, ...))) end
-					put("C", cm:turn_number(), src, name .. "(" .. table.concat(o, ", ") .. ")")
-				end
+				if ok2 and src then pcall(note, name, src, ...) end -- whatever goes wrong in here never keeps a mod's command from being given
 				return orig(self, ...)
 			end)
 		end

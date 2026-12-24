@@ -179,6 +179,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const coop = coopCode(profile)
   const [coopOpen, setCoopOpen] = useState<'ready' | 'after' | null>(null)
   const coopGo = useRef(false)
+  const coopFetch = useRef(false) // only what is missing is fetched; then the dialog comes back instead of the game
   const locked = !!profile.friend
   // A playset for no character (started empty or from a small collection): the first step adds mods instead of choosing looks.
   const loose = isLoose(preset) && !locked
@@ -1109,9 +1110,9 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
       {askOld && <RepairDialog mods={oldHere} onRepair={() => void repairAndPlay()} onAgain={(m) => void downloadAgain(m)} onOff={() => offAndStart(oldHere.map((m) => m.key))} onAnyway={() => offAndStart([])} onClose={() => setAskOld(false)} />}
       {units && <UnitsDialog trouble={units} onAdd={() => addAndPlay(units.has.map((m) => m.key))} onInstall={() => { setUnits(null); goTo('install') }} onOff={() => { setUnits(null); offAndStart(units.mods.map((m) => m.key).filter(Boolean)) }}
         onAnyway={() => { setUnits(null); skipUnits.current = true; skipOld.current = true; void play(true) }} onAgain={() => { setUnits(null); data.rescan() }} onClose={() => setUnits(null)} />}
-      {friendPlaying && <FriendPlay profile={profile} onChange={onChange} onStart={() => void play(true, true)} onInstall={() => goTo('install')} onClose={() => { coopGo.current = false; setFriendPlaying(false) }} />}
+      {friendPlaying && <FriendPlay fetchOnly={coopFetch.current} profile={profile} onChange={onChange} onStart={() => { if (coopFetch.current) { coopFetch.current = false; setCoopOpen('ready') } else void play(true, true) }} onInstall={() => goTo('install')} onClose={() => { coopGo.current = coopFetch.current = false; setFriendPlaying(false) }} />}
       {coop && coopOpen === 'ready' && <CoopDialog profile={profile} paths={launch.packs.map((p) => p.path)} ready={!!launch.packs.length && !notReady.length} mods={order.length}
-        onPlay={() => { setCoopOpen(null); coopGo.current = true; void play() }} onAfter={() => setCoopOpen('after')} onInstall={() => { setCoopOpen(null); goTo('install') }} onClose={() => setCoopOpen(null)} />}
+        onPlay={() => { setCoopOpen(null); coopGo.current = true; void play() }} onFetch={() => { setCoopOpen(null); coopFetch.current = true; setFriendPlaying(true) }} onAfter={() => setCoopOpen('after')} onInstall={() => { setCoopOpen(null); goTo('install') }} onClose={() => setCoopOpen(null)} />}
       {coop && coopOpen === 'after' && <CoopAfter code={coop} onClose={() => setCoopOpen(null)} />}
       {flagging && <FlagDialog point={flagging} order={orderKeys} onClose={() => setFlagging(null)} onSent={flagSent} />}
       {!locked && <PlaysetChanged profile={profile} onChange={onChange} />}

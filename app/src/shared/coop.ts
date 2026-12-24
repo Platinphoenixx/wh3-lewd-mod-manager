@@ -43,13 +43,13 @@ export function coopScript(path: string, s: string): { text: string; places: num
 
 export interface CoopLine { turn: number; kind: 'C' | 'D' | 'I' | 'N' | 'B' | 'S' | 'E'; at?: string; what: string }
 /** One stretch of play on one PC: from starting or loading the campaign to leaving it. */
-export interface CoopSession { run: string; start: 'new' | 'load'; turn: number; local: string; humans: string[]; story: string; lines: CoopLine[] }
+export interface CoopSession { run: string; /** battle: the game starts the campaign's scripts anew after a battle that was fought. */ start: 'new' | 'load' | 'battle'; turn: number; local: string; humans: string[]; story: string; lines: CoopLine[] }
 
 export function parseCoopLog(text: string): CoopSession[] {
   const out: CoopSession[] = []
   for (const l of text.split(/\r?\n/)) {
     const [k, ...f] = l.split('\t')
-    if (k === 'H' && f.length >= 6) { out.push({ run: f[0], start: f[1] === 'new' ? 'new' : 'load', turn: +f[2] || 0, local: f[3], humans: f[4].split(',').filter(Boolean), story: f[5], lines: [] }); continue }
+    if (k === 'H' && f.length >= 6) { out.push({ run: f[0], start: f[1] === 'new' || f[1] === 'battle' ? f[1] : 'load', turn: +f[2] || 0, local: f[3], humans: f[4].split(',').filter(Boolean), story: f[5], lines: [] }); continue }
     const s = out[out.length - 1]
     const turn = Number(f[0])
     if (!s || !Number.isInteger(turn)) continue
@@ -60,12 +60,14 @@ export function parseCoopLog(text: string): CoopSession[] {
   return out
 }
 
-/** The campaign a log is about: the one played longest (a first try may have been left at once). */
+const lastTurn = (l: { turn: number }[], or = 0) => l.reduce((m, x) => Math.max(m, x.turn), or)
+/** The campaign a log is about: the one played last, unless it was left in its first turn and another was played further. */
 export function mainRun(sessions: CoopSession[]): CoopSession[] {
-  const n = new Map<string, number>()
-  for (const s of sessions) n.set(s.run, (n.get(s.run) ?? 0) + s.lines.length + 1)
-  const best = [...n].sort((a, b) => b[1] - a[1])[0]?.[0]
-  return sessions.filter((s) => s.run === best)
+  const runs = [...new Set(sessions.map((s) => s.run))].map((run) => sessions.filter((s) => s.run === run))
+  // In the order they were last played.
+  runs.sort((a, b) => sessions.lastIndexOf(a[a.length - 1]) - sessions.lastIndexOf(b[b.length - 1]))
+  const played = runs.filter((r) => lastTurn(r.flatMap((s) => s.lines)) > Math.min(...r.map((s) => s.turn)))
+  return (played.length ? played : runs).pop() ?? []
 }
 
 export interface CoopSummary { run: string; turns: number; scenes: number; battles: number; loaded: boolean; story: boolean; errors: number }
@@ -77,7 +79,7 @@ export function coopSummary(sessions: CoopSession[]): CoopSummary | null {
   if (!mine.length) return null
   const lines = mine.flatMap((s) => s.lines)
   const first = Math.min(...mine.map((s) => s.turn))
-  const last = lines.reduce((m, l) => Math.max(m, l.turn), first)
+  const last = lastTurn(lines, first)
   return {
     run: mine[0].run,
     turns: last - first, // finished ones
@@ -101,7 +103,8 @@ export interface CoopDifference {
   /** The last thing that was the same on both. */
   before?: string
 }
-export interface CoopComparison { sameRun: boolean; same: number; turns: { turn: number; state: 'same' | 'differs' | 'after' }[]; first?: CoopDifference }
+/** `turns`: none – not compared, since one of the logs does not have it. `skipped`: stretches of play only one PC has. */
+export interface CoopComparison { sameRun: boolean; same: number; turns: { turn: number; state: 'same' | 'differs' | 'after' | 'none' }[]; first?: CoopDifference; skipped?: number }
 
 const words = (l: CoopLine) => (l.kind === 'C' ? `${l.at} ${l.what}` : l.kind === 'S' ? `state of the factions` : `${{ D: 'answered', I: 'scene', N: 'event', B: 'battle', E: 'script error' }[l.kind]} ${l.what}`)
 // Errors and the moment a scene is shown belong to one PC alone; everything else is the campaign's and must be the same.
@@ -118,6 +121,9 @@ function stateDifference(a: string, b: string): { what: string; other: string } 
   const seen = new Set(a.split(';').map((x) => x.slice(0, x.indexOf('='))))
   return { what: 'no such faction', other: [...m].find(([k]) => !seen.has(k))?.[1] ?? '' }
 }
+
+/** The same line of a script with the same command, or both the state of the factions. */
+const samePlace = (p: CoopLine, q: CoopLine) => p.kind === q.kind && p.at === q.at && (p.kind !== 'C' || p.what.split('(')[0] === q.what.split('(')[0])
 
 /**
  * Two stretches of play, turn by turn: the first thing only one PC has or that has other values there, or null. The order within a turn does
@@ -137,11 +143,14 @@ function firstDifference(a: CoopLine[], b: CoopLine[]): { same: number; diff: Co
     lb.forEach((l, i) => left.set(keyOf(l), [...(left.get(keyOf(l)) ?? []), i]))
     const okB = new Set<number>()
     const okA = new Set(la.flatMap((l, i) => { const j = left.get(keyOf(l))?.shift(); if (j === undefined) return []; okB.add(j); return [i] }))
-    const lone = (l: CoopLine[], ok: Set<number>, otherEnds: boolean) => {
-      const until = otherEnds ? Math.max(-1, ...ok) : l.length
-      return l.flatMap((x, i) => (ok.has(i) || i > until ? [] : [{ x, i }]))
+    const lone = (l: CoopLine[], ok: Set<number>) => l.flatMap((x, i) => (ok.has(i) ? [] : [{ x, i }]))
+    const allA = lone(la, okA), allB = lone(lb, okB)
+    // Behind the last common line of the last turn: one log may just end there. Only the same place with other values counts.
+    const real = (l: { x: CoopLine; i: number }[], ok: Set<number>, otherEnds: boolean, others: { x: CoopLine }[]) => {
+      const until = otherEnds ? [...ok].reduce((m, i) => Math.max(m, i), -1) : Infinity
+      return l.filter(({ x, i }) => i < until || others.some((o) => samePlace(o.x, x)))
     }
-    const onlyA = lone(la, okA, turn === endB), onlyB = lone(lb, okB, turn === endA)
+    const onlyA = real(allA, okA, turn === endB, allB), onlyB = real(allB, okB, turn === endA, allA)
     const first = [onlyA[0] && { ...onlyA[0], pc: 'a' as const }, onlyB[0] && { ...onlyB[0], pc: 'b' as const }].filter((x) => !!x).sort((x, y) => x.i - y.i)[0]
     if (!first) { same += okA.size; continue }
     const { x, i, pc } = first
@@ -150,7 +159,7 @@ function firstDifference(a: CoopLine[], b: CoopLine[]): { same: number; diff: Co
     const base = { turn, ...(x.at ? { at: x.at } : {}), ...(before ? { before: words(before) } : {}) }
     same += [...ok].filter((k) => k < i).length
     // The same place in the script (or the state of the factions) with other values there.
-    const twin = (pc === 'a' ? onlyB : onlyA).find((o) => o.x.kind === x.kind && o.x.at === x.at && (x.kind !== 'C' || o.x.what.split('(')[0] === x.what.split('(')[0]))?.x
+    const twin = (pc === 'a' ? onlyB : onlyA).find((o) => samePlace(o.x, x))?.x
     if (!twin) return { same, diff: { ...base, only: pc, what: x.what } }
     const [va, vb] = pc === 'a' ? [x.what, twin.what] : [twin.what, x.what]
     return { same, diff: { ...base, only: 'both', ...(x.kind === 'S' ? stateDifference(va, vb) : { what: va, other: vb }) } }
@@ -164,34 +173,52 @@ export function compareCoop(a: CoopSession[], b: CoopSession[]): CoopComparison 
   const y = b.filter((s) => s.run === x[0]?.run)
   if (!x.length || !y.length) return { sameRun: false, same: 0, turns: [] }
   let same = 0
+  let skipped = 0
   let first: CoopDifference | undefined
-  for (let i = 0; i < Math.min(x.length, y.length) && !first; i++) {
-    // Loaded at another turn: one of them started the game once more alone. Compared no further.
-    if (x[i].turn !== y[i].turn || x[i].start !== y[i].start) break
-    const la = x[i].lines.filter(counts), lb = y[i].lines.filter(counts)
+  const seen = new Set<number>()
+  const fits = (p: CoopSession, q: CoopSession) => p.turn === q.turn && p.start === q.start
+  for (let i = 0, j = 0; i < x.length && j < y.length && !first; i++, j++) {
+    if (!fits(x[i], y[j])) {
+      // One of them started the game once more alone: on with the next stretch both have.
+      const next = x.slice(i).flatMap((p, m) => y.slice(j).flatMap((q, n) => (fits(p, q) ? [[m, n]] : []))).sort((p, q) => p[0] + p[1] - q[0] - q[1])[0]
+      if (!next) { skipped += x.length - i + y.length - j; break }
+      skipped += next[0] + next[1]
+      i += next[0]
+      j += next[1]
+    }
+    const la = x[i].lines.filter(counts), lb = y[j].lines.filter(counts)
     const d = firstDifference(la, lb)
     same += d.same
     first = d.diff ?? undefined
+    for (let t = x[i].turn; t <= Math.min(lastTurn(la, x[i].turn), lastTurn(lb, y[j].turn)); t++) seen.add(t)
   }
-  const last = Math.max(...[...x, ...y].flatMap((s) => [s.turn, ...s.lines.map((l) => l.turn)]))
+  const last = lastTurn([...x, ...y].flatMap((s) => [s, ...s.lines]))
   const from = Math.min(x[0].turn, y[0].turn)
   const turns = Array.from({ length: last - from + 1 }, (_, i) => {
     const turn = from + i
-    return { turn, state: !first || turn < first.turn ? ('same' as const) : turn === first.turn ? ('differs' as const) : ('after' as const) }
+    return { turn, state: first && turn === first.turn ? ('differs' as const) : first && turn > first.turn ? ('after' as const) : seen.has(turn) ? ('same' as const) : ('none' as const) }
   })
-  return { sameRun: true, same, turns, ...(first ? { first } : {}) }
+  return { sameRun: true, same, turns, ...(first ? { first } : {}), ...(skipped ? { skipped } : {}) }
 }
+/** Up to which turn both logs were the same. */
+export const sameUntil = (c: CoopComparison): number => c.turns.reduce((m, t) => (t.state === 'same' ? Math.max(m, t.turn) : m), 0)
 
 /** The comparison as text, for whoever fixes it. */
 export function coopText(c: CoopComparison): string {
   if (!c.sameRun) return 'The two results are not from the same campaign.'
   const d = c.first
-  if (!d) return `The same on both PCs up to turn ${c.turns[c.turns.length - 1]?.turn}: ${c.same} commands and states.`
+  const open = c.turns.filter((t) => t.state === 'none').map((t) => t.turn)
+  const notes = [
+    ...(open.length ? [`Not compared, since only one PC has them: turn ${open.length > 1 ? `${open[0]} to ${open[open.length - 1]}` : open[0]}.`] : []),
+    ...(c.skipped ? [`${c.skipped} times one PC started or loaded the campaign alone; those parts are not compared.`] : [])
+  ]
+  if (!d) return [`The same on both PCs up to turn ${sameUntil(c)}: ${c.same} commands and states.`, ...notes].join('\n')
   return [
     `First difference in turn ${d.turn}, after ${c.same} that were the same.`,
     ...(d.at ? [d.at] : []),
     d.only === 'both' ? `Alarielle's PC: ${d.what}${d.other !== undefined ? `\nThe other PC: ${d.other}` : ''}` : `Only on ${d.only === 'a' ? "Alarielle's PC" : 'the other PC'}: ${d.what}`,
-    ...(d.before ? [`Before it, the same on both: ${d.before}`] : [])
+    ...(d.before ? [`Before it, the same on both: ${d.before}`] : []),
+    ...notes
   ].join('\n')
 }
 
@@ -200,6 +227,6 @@ export interface CoopAnswers { sync: 'never' | 'some' | 'often'; scenes: 'yes' |
 /** One PC's result as the relay keeps it (relay/coop.js). */
 export interface CoopResult { run: string; story: boolean; at: string; app?: string; game?: string; patch?: string; turns: number; scenes: number; battles: number; loaded: boolean; answers: CoopAnswers }
 /** The biggest log that is sent (packed, before base64). */
-export const COOP_LOG_MAX = 900_000
+export const COOP_LOG_MAX = 600_000
 /** Both PCs of one campaign, for the one who made the test's code. */
 export interface CoopPair { code: string; run: string; at: string; story?: CoopResult; other?: CoopResult; text?: string; comparison?: CoopComparison }

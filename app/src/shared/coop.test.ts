@@ -40,7 +40,8 @@ describe('the logs of both PCs', () => {
     const c = compareCoop(a, log(head('miao'), ...same.slice(0, 5)))
     expect(c).toMatchObject({ sameRun: true, same: 5 })
     expect(c.first).toBeUndefined()
-    expect(c.turns.map((t) => t.state)).toEqual(['same', 'same', 'same'])
+    expect(c.turns.map((t) => t.state)).toEqual(['same', 'same', 'none'])
+    expect(coopText(c)).toMatch(/up to turn 2: 5 .*\nNot compared, since only one PC has them: turn 3\./)
   })
   it('finds the first command only one PC gave, with the script and what came before', () => {
     const b = [...same]; b.splice(4, 1)
@@ -69,8 +70,25 @@ describe('the logs of both PCs', () => {
     const b = [...same]; b[6] = S(3, '4000/1/2/14')
     expect(compareCoop(a, log(head('miao'), ...b)).first).toMatchObject({ turn: 3, only: 'both', what: 'avelorn=5000/1/2/14 (treasury/regions/armies/units)', other: 'avelorn=4000/1/2/14' })
   })
-  it('compares only the same campaign, and the longest one of a log', () => {
+  it('is about the campaign played last, not a first try and not one just opened', () => {
     expect(compareCoop(a, log(head('miao', '78'), ...same)).sameRun).toBe(false)
     expect(compareCoop(log(head('avelorn', '5'), S(1), head('avelorn'), ...same), log(head('miao'), ...same))).toMatchObject({ sameRun: true, same: 8 })
+    const longer = [...same, S(4), S(5)]
+    expect(coopSummary(log(head('avelorn', '5'), ...longer, head('avelorn'), ...same))?.run).toBe('77') // started again after a fix
+    expect(coopSummary(log(head('avelorn', '5'), ...longer, head('avelorn'), S(1)))?.run).toBe('5')
+  })
+  it('a reload on one PC only is left out, what follows is still compared', () => {
+    const more = (x: string) => [head('avelorn', '77', 'load', 4), S(4), C(4, x)]
+    const c = compareCoop(log(head('avelorn'), ...same, head('avelorn', '77', 'load', 3), S(3), ...more('y(1)')), log(head('miao'), ...same, ...more('y(2)')))
+    expect(c).toMatchObject({ skipped: 1, first: { turn: 4, what: 'y(1)', other: 'y(2)' } })
+    expect(compareCoop(log(head('avelorn'), ...same, ...more('y(1)')), log(head('miao'), ...same)).skipped).toBeUndefined()
+    expect(compareCoop(log(head('avelorn'), ...same, ...more('y(1)')), log(head('miao'), ...same)).turns.map((t) => t.state)).toEqual(['same', 'same', 'same', 'none'])
+  })
+  it('a battle that was fought is no loaded save', () => {
+    expect(coopSummary(log(head('avelorn'), ...same, head('avelorn', '77', 'battle', 3), S(3)))).toMatchObject({ loaded: false, battles: 1 })
+  })
+  it('takes a very long log', () => {
+    const l = log(head('avelorn'), ...Array.from({ length: 90_000 }, (_, i) => C(1 + (i >> 11), `x(${i})`)))
+    expect(compareCoop(l, l).same).toBe(90_000)
   })
 })

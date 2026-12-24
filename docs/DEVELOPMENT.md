@@ -119,7 +119,7 @@ community contributions. App UI and catalog texts are English.
     switches, no dragging, no Choices/Check/Ideas; *Make a copy* for an own one, *Leave*). It loads exactly the host's files
     (`compareCopies`, by name and Workshop item), not what the catalog would match. ▶ Play first runs `FriendPlay`: the
     host's current list (changes since the last start, `listChanges`), Workshop items missing here subscribed, older or
-    differing ones downloaded again (`redownloadWorkshop`: the Steam worker unsubscribes and ends, since Steam removes files only once nothing counts as the game; the app waits for them to go, then subscribes
+    differing ones downloaded again (`redownloadWorkshop`: the Steam worker unsubscribes and ends, since Steam removes files only once nothing counts as the game; the app waits for them to go (what is unsubscribed stands in userData/steam-owed.json until it is subscribed again, also over a restart), then subscribes
     again – only items Steam still shows as public or unlisted, so a removed or hidden mod is never lost), then the game starts once everything is in place; what still differs is named, with *Play anyway*. Each friend's
     app reports its name, readiness and differing copies (`/friends/status`, `useFriendStatus`); the host's dialog lists them,
     and a copy that is newer at a friend's (or differs after their download) offers *Download it again here*, also as a card
@@ -131,7 +131,7 @@ community contributions. App UI and catalog texts are English.
     PC –, line dilemmas up and send the upgrade to all (`story.lua`), and `recorder.lua`, which writes what the mods do and the factions' state per turn into `wh3lmm_coop.log`. The same packs
     give the same bytes. A maintainer ticks *Co-op test* under Play with friends (`HostLink.test`, the relay keeps `test` with the list); who joins with the code gets the things to do before
     ▶ Play and three questions after the game; `/coop/send` keeps log and answers in D1 (`coop_results`, gone with the code, readable by the app that made it), and `compareCoop` shows the first
-    turn and command in which both PCs differ (the host's dialog and the Review tab). One player's story only: ATB and Azazel's Realm share saved values. Tried in the game on one PC with co-op
+    turn and command in which both PCs differ (the host's dialog and the Review tab). Within a turn the order does not count, turns only one log has are "not compared", and a log is about the campaign played last (`mainRun`). One player's story only: ATB and Azazel's Realm share saved values. Tried in the game on one PC with co-op
     feigned (2026-12-24); a real co-op campaign is what the test is for. Tests without the game: wh3-dev-tools/coop/luatest.py (both scripts in a made-up campaign), app_test/coop (three apps).
     At start `newsFor` (`shared/community.ts`, tested) turns what changed since last time (`userData/news-seen.json`) into a few
     "News" cards: a setup now in Play, more players saying it worked or using it, a contribution added or not, a flag decided.
@@ -144,6 +144,8 @@ community contributions. App UI and catalog texts are English.
     fix" (`Profile.fixes`; the install step asks for the fix's files, `installFromFile(modId, fixId)` records them, the
     launch list takes them before the Workshop copy, no stale warning) and "Share a fix…" (contribution type `fix`). The
     review page shows Made by with the creators' support links.
+  - Christmas greeting (`renderer/src/Greeting.tsx`, `shared/greeting.ts` tested; mocks/xm1–xm2): once per player over the whole window, 24 to 27 December 2026
+    (localStorage `greeting2026`), before the look offer. A later year only needs the year and the texts.
   - Continue campaign (`renderer/src/Continue.tsx`, `src/shared/saves.ts`, `src/main/saves.ts`, tested; mocks/cc1–cc3): the Continue card shows the newest save of its
     playset and loads it right away, as the game's own launcher does: `game_startup_mode campaign_load "<file>.save";` as the last line of the mod list (`buildModList`) – not as an
     argument, where a name in another script (every save of a Chinese game) arrives broken and the menu opens with hardly any mod. The saves (…/Warhammer3/save_games, only read;

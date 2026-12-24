@@ -19,11 +19,11 @@ export function subscribeWorkshop(ids: string[], sender: WebContents): Promise<S
 }
 
 /** One question to the worker, which ends after its answer: Steam takes it for the game as long as it runs. */
-function ask(message: { ids: string[] } | { remove: string[] }, sender: WebContents): Promise<SubscribeResult> {
+function ask(message: { ids: string[] } | { remove: string[] }, sender?: WebContents): Promise<SubscribeResult> {
   // WH3LMM_STEAM_FAKE=1 (tests): Steam is not asked; every item counts as downloaded, nothing changes in any account.
   if (process.env.WH3LMM_STEAM_FAKE) {
     const [ids, status] = 'remove' in message ? [message.remove, 'removed'] : [message.ids, 'installed']
-    for (const id of ids) sender.send('steam:progress', { id, status: status === 'removed' ? 'removing' : status })
+    for (const id of ids) sender?.send('steam:progress', { id, status: status === 'removed' ? 'removing' : status })
     return new Promise((r) => setTimeout(() => r({ ok: true, results: ids.map((id) => ({ id, status })) }), 700))
   }
   return new Promise((resolve) => {
@@ -31,7 +31,8 @@ function ask(message: { ids: string[] } | { remove: string[] }, sender: WebConte
     let answer: SubscribeResult | undefined
     const finish = (r: SubscribeResult) => { answer ??= r }
     worker.on('message', (msg) => {
-      if (msg?.type === 'progress') sender.send('steam:progress', msg)
+      if (msg?.type === 'progress') { if (sender && !sender.isDestroyed()) sender.send('steam:progress', msg) }
+      else if (msg?.type === 'subscribed') void settled(msg.ids)
       else if (msg?.type === 'done') finish({ ok: true, results: msg.results })
       else if (msg?.type === 'error')
         finish({ ok: false, message: steamProblem(msg.message), results: [] })
@@ -42,15 +43,32 @@ function ask(message: { ids: string[] } | { remove: string[] }, sender: WebConte
   })
 }
 
+/** Items that were unsubscribed to be downloaded again and are not known to be subscribed yet. */
+const OWED = 'steam-owed.json'
+async function settled(ids: string[]): Promise<void> {
+  const owed = await readJson<string[]>(OWED, [])
+  const left = owed.filter((id) => !ids.includes(id))
+  if (left.length !== owed.length) await writeJson(OWED, left)
+}
+/** When the app starts: what the last run unsubscribed and did not subscribe again. */
+export async function subscribeLeftovers(call = ask): Promise<void> {
+  const owed = (await readJson<string[]>(OWED, [])).filter((id) => /^\d{6,12}$/.test(id))
+  if (owed.length && (await call({ ids: owed })).ok) await settled(owed)
+}
+
 /** What Steam is given to remove an item's files once nothing counts as the game any more. */
 const REMOVE_MS = 60_000
 
 /**
  * Downloads items afresh, for files that were changed on this PC or that Steam keeps in an old version: unsubscribes, waits until Steam has
- * removed the packs (`folderOf`: the item's folder), subscribes again. Whatever happens in between, what was unsubscribed is subscribed again.
+ * removed the packs (`folderOf`: the item's folder), subscribes again. What is unsubscribed is written down until it is subscribed again, so
+ * a closed app or a Steam that stops answering in between costs the player no mod (`subscribeLeftovers`).
  */
 export async function redownloadWorkshop(ids: string[], folderOf: (id: string) => string | undefined, sender: WebContents, call = ask, wait = REMOVE_MS): Promise<SubscribeResult> {
+  await writeJson(OWED, [...new Set([...(await readJson<string[]>(OWED, [])), ...ids])])
   const gone = await call({ remove: ids }, sender)
+  // Those Steam did not let go are still subscribed. Without an answer nobody knows, so they stay written down: subscribing twice changes nothing.
+  if (gone.ok) await settled(gone.results.filter((r) => r.status !== 'removed').map((r) => r.id))
   if (!gone.ok) return gone
   const removed = gone.results.filter((r) => r.status === 'removed').map((r) => r.id)
   const kept = new Set(removed)
@@ -66,6 +84,7 @@ export async function redownloadWorkshop(ids: string[], folderOf: (id: string) =
   }
   if (process.env.WH3LMM_STEAM_FAKE) kept.clear()
   const back = removed.length ? await call({ ids: removed }, sender) : { ok: true, results: [] }
+  if (back.ok) await settled(back.results.filter((r) => r.status !== 'failed').map((r) => r.id))
   return {
     ...back,
     results: [...gone.results.filter((r) => r.status !== 'removed'), ...back.results.map((r) => (r.status === 'installed' && kept.has(r.id) ? { id: r.id, status: 'failed', error: STEAM_KEPT } : r))]

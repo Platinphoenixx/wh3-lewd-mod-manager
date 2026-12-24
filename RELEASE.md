@@ -25,6 +25,17 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.4.1
+
+**Merry Christmas**
+
+- A small greeting when you open the app, once, until 27 December.
+
+Bugfixes:
+- "Download it again" no longer leaves mods unsubscribed when the app or Steam is closed before it is done.
+- Co-op test: a tester with missing files can get them from the test's window, a new campaign counts instead of the first one, and a fought battle no longer counts as a loaded save.
+- Co-op test: the comparison says up to which turn both logs reach, and what it did not compare.
+
 ## Notes for 1.4.0
 
 **Co-op test for Alarielle's story**
