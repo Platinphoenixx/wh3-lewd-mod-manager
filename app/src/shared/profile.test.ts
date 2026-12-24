@@ -340,3 +340,26 @@ describe('taking mods out of a playset', () => {
     expect(takeModsOut({ extras: ['mod:lyra'], removed: [] } as P, new Set(), ['mod:lyra'])).toEqual({ extras: [], removed: [] })
   })
 })
+
+describe('taken out and off, together', () => {
+  const base = new Set(['mod:atb', 'mod:framework'])
+  type P = Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants'>
+  const loaded = (p: P, c = catalog, pre = preset) => resolveProfile(c, buildIndex(c), pre, activeProfile(p)).entries.map((e) => e.key)
+
+  it('switches one on again that was taken out although others need it', () => {
+    const p = switched(takeModsOut({ extras: ['mod:lyra', 'mod:lyra-assets'], removed: [] } as P, new Set(), ['mod:lyra-assets'], true), new Set(), ['mod:lyra-assets'], true)
+    expect(p).toMatchObject({ extras: ['mod:lyra', 'mod:lyra-assets'], forcedOff: [], takenOut: [] })
+  })
+
+  it('switches a template mod off that was added a second time', () => {
+    expect(loaded(switched({ extras: ['mod:framework'], removed: [] } as P, base, ['mod:framework'], false))).toEqual(['mod:atb'])
+  })
+
+  it('puts a mod that has to be below another one below all of its packs', () => {
+    // ATB's second pack loads below the framework: what has to lose to ATB goes below that one too.
+    const pre = { ...preset, entries: [...preset.entries, { pack: 'atb-2.pack', from: 'steam', steamId: '1', target: { mod: 'atb' } }, { pack: 'u.pack', from: 'steam', target: { mod: 'unrelated' } }] } as typeof preset
+    const c = { ...catalog, mods: [...catalog.mods, mod('low', { loadOrder: { below: [{ mod: 'atb' }] } }), mod('low2', { loadOrder: { below: [{ mod: 'atb' }], above: [{ mod: 'unrelated' }] } })] } as Catalog
+    expect(loaded({ extras: ['mod:low'], removed: [] }, c, pre)).toEqual(['mod:atb', 'mod:framework', 'mod:low', 'mod:unrelated'])
+    expect(loaded({ extras: ['mod:low2'], removed: [] }, c, pre)).toEqual(['mod:atb', 'mod:framework', 'mod:low2', 'mod:unrelated'])
+  })
+})

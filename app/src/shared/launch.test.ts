@@ -136,3 +136,18 @@ describe('variantLabels', () => {
     expect(variantLabels(undefined, ['a.pack', 'A.pack']).label('a.pack')).toBe('a.pack')
   })
 })
+
+describe('packs a list names', () => {
+  const at = (file: string, x: object = {}) => ({ file, path: `D:/${file}`, source: 'workshop', size: 1, mtime: 1, ...x }) as never
+  const names = (packs: string[], here: string[], groups?: Map<string, string[]>) => planLaunch([{ key: 'mod:m', name: 'M', packs, groups }], () => here.map((f) => at(f))).packs.map((p) => p.file)
+
+  it('load in its order, however they were found on disk', () => {
+    expect(names(['over.pack', 'Main.pack', 'x.pack'], ['main.pack', 'x.pack', 'other.pack', 'over.pack'])).toEqual(['over.pack', 'main.pack', 'x.pack'])
+  })
+
+  it('take the installed version where the named one is not here, in its place', () => {
+    const g = new Map([['hair', ['hair1.pack', 'hair2.pack', 'hair3.pack']]])
+    expect(names(['hair1.pack', 'skin.pack'], ['skin.pack', 'hair3.pack', 'hair2.pack'], g)).toEqual(['hair2.pack', 'skin.pack'])
+    expect(names(['hair1.pack', 'skin.pack'], ['skin.pack', 'hair2.pack', 'hair1.pack'], g)).toEqual(['hair1.pack', 'skin.pack'])
+  })
+})

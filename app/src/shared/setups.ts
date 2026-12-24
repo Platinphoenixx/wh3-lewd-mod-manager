@@ -579,19 +579,23 @@ export function setupFromProfile(
   // switched-off mod they were placed above counts by its place in the whole list, as in the editor).
   const played = activeProfile(profile)
   const paths = (key: string) => disk?.paths(key) ?? []
-  const placed = (p: typeof played) => {
+  const placed = (p: typeof played, reference: string[] = []) => {
     const list = resolveProfile(catalog, index, preset, p).entries
     const order = placeOwnMods(list.map((e) => ({ key: e.key, name: e.name, paths: paths(e.key) })),
-      p.extras.filter(isOwnKey).map((k) => ({ key: k, name: ownName(k), paths: paths(k) })), disk?.facts ?? { packs: {}, overlaps: [] }, profile.pins ?? {})
+      p.extras.filter(isOwnKey).map((k) => ({ key: k, name: ownName(k), paths: paths(k) })), disk?.facts ?? { packs: {}, overlaps: [] }, profile.pins ?? {}, reference)
     return { order, byKey: new Map(list.map((e) => [e.key, e])) }
   }
-  const whole = applyMoves(placed(everythingOn(profile)).order, profile.moved).map((e) => e.key)
-  const now = placed(played)
+  const everything = placed(everythingOn(profile)).order
+  const whole = applyMoves(everything, profile.moved).map((e) => e.key)
+  const now = placed(played, everything.map((e) => e.key))
+  const listed = listedFiles(preset, profile)
   const list: { key: string; file: string; entry?: SharedSetup['entries'][number] }[] = []
   for (const { key } of applyMoves(now.order, profile.moved, whole)) {
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)]
     if (kind !== 'mod' && kind !== 'external') {
-      list.push({ key, file: paths(key)[0]?.split(/[\\/]/).pop() ?? ownName(key) })
+      // Of an item with several packs, the one that stands first in the list.
+      const files = paths(key).map((x) => x.split(/[\\/]/).pop()!)
+      list.push({ key, file: listed.find((f) => files.some((x) => x.toLowerCase() === f.toLowerCase())) ?? files[0] ?? ownName(key) })
       continue
     }
     const e = now.byKey.get(key)!
@@ -605,7 +609,7 @@ export function setupFromProfile(
   const entries: SharedSetup['entries'] = []
   const own: string[] = []
   const ownAt: number[] = []
-  for (const { key, entry } of placeApart(list, listedFiles(preset, profile), profile.moved)) {
+  for (const { key, entry } of placeApart(list, listed, profile.moved)) {
     if (!entry) { if (!own.includes(ownName(key))) { own.push(ownName(key)); ownAt.push(entries.length) } }
     else if (!entries.some((x) => x.pack.toLowerCase() === entry.pack.toLowerCase())) entries.push(entry)
   }

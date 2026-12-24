@@ -1,5 +1,6 @@
 import type { Catalog, Mod, ModTarget, Preset, PresetEntry, Relation } from '@catalog/schema'
 import { parseTargetKey, targetKey, type CatalogIndex } from './match'
+import { endsOf } from './apart'
 import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
 import { say } from './text'
@@ -257,13 +258,16 @@ export function putModsBack<P extends Pick<Profile, 'extras' | 'removed' | 'off'
  * off that loaded mods need (`forcedOff`). Switching on undoes all three. */
 export function switched<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut'>>(profile: P, base: Set<string>, keys: string[], on: boolean, anyway = false): P {
   const put = (list: string[] | undefined, k: string, yes: boolean) => (yes ? (list ?? []).includes(k) ? list ?? [] : [...(list ?? []), k] : (list ?? []).filter((x) => x !== k))
-  let { removed, off, forcedOff } = profile
+  let { removed, off, forcedOff, extras } = profile
   for (const k of keys) {
-    if (base.has(k)) removed = put(removed, k, !on)
-    else if (profile.extras.includes(k)) off = put(off, k, !on)
+    if (base.has(k)) {
+      removed = put(removed, k, !on)
+      if (!on) extras = extras.filter((x) => x !== k) // added a second time by an older version: off is off
+    } else if (extras.includes(k)) off = put(off, k, !on)
+    else if (on && profile.takenOut?.includes(k)) extras = [...extras, k] // taken out although others need it: back as an added one
     if (on || anyway) forcedOff = put(forcedOff, k, !on)
   }
-  return { ...profile, removed, off, ...(forcedOff?.length || profile.forcedOff ? { forcedOff } : {}), ...(profile.takenOut ? { takenOut: profile.takenOut.filter((k) => !keys.includes(k)) } : {}) }
+  return { ...profile, extras, removed, off, ...(forcedOff?.length || profile.forcedOff ? { forcedOff } : {}), ...(profile.takenOut ? { takenOut: profile.takenOut.filter((k) => !keys.includes(k)) } : {}) }
 }
 
 /**
@@ -447,7 +451,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
  * template entries keep their tested order.
  * Each step takes the move that breaks the fewest rules; it stops when nothing improves (rules that contradict each other).
  */
-function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[]): void {
+function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[], endAt: (keys: string[], i: number) => number): void {
   const pairs: [string, string][] = [] // [must come first (wins), must come later]
   const present = new Set(entries.map((e) => e.key))
   for (const e of entries) {
@@ -471,14 +475,15 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[]): void {
   const rules = pairs.filter(([a, b]) => a !== b && (movable.has(a) || movable.has(b)))
   if (!rules.length) return
   const broken = (list: ResolvedEntry[]) => {
-    const at = new Map(list.map((e, i) => [e.key, i]))
-    return rules.filter(([a, b]) => at.get(a)! > at.get(b)!)
+    const keys = list.map((e) => e.key)
+    const at = new Map(keys.map((k, i) => [k, i]))
+    return rules.filter(([a, b]) => at.get(a)! > at.get(b)! || (movable.has(b) && at.get(b)! < endAt(keys, at.get(a)!)))
   }
   const moved = (list: ResolvedEntry[], key: string, beside: string, before: boolean) => {
     const e = list.find((x) => x.key === key)!
     const rest = list.filter((x) => x.key !== key)
     const i = rest.findIndex((x) => x.key === beside)
-    rest.splice(before ? i : i + 1, 0, e)
+    rest.splice(before ? i : endAt(rest.map((x) => x.key), i), 0, e)
     return rest
   }
   let now = [...entries]
@@ -538,6 +543,9 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     ...[...deps].map(([k, by]) => ({ key: k, name: nameOf(catalog, index, k), origin: 'dependency' as const, requiredBy: nameOf(catalog, index, by) }))
   ]
 
+  // Below a mod means below all its packs, also one that loads further down (apart.ts).
+  const ends = listed.size ? new Map<string, string>() : endsOf(baseKeys(preset), removed)
+  const endAt = (keys: string[], i: number) => Math.max(i, keys.indexOf(ends.get(keys[i]) ?? '')) + 1
   for (const e of toPlace) {
     const t = parseTargetKey(e.key)
     const mod = 'mod' in t ? index.mods.get(t.mod) : undefined
@@ -550,7 +558,7 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
       .filter((i) => i >= 0)
     let pos: number
     if (above.length) pos = Math.min(...above) // directly above the highest-priority mod it must beat
-    else if (below.length) pos = Math.max(...below) + 1
+    else if (below.length) pos = Math.max(...below.map((i) => endAt(keysNow, i)))
     else if (related.length && (mod?.kind === 'translation' || mod?.kind === 'patch' || mod?.kind === 'submod')) pos = Math.min(...related)
     else if (e.origin === 'dependency') pos = entries.length // dependencies go low so dependants win
     // A look the player picked has to beat the template's mods that change the same models (its own reskins, asset
@@ -566,7 +574,7 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     else pos = related.length ? Math.min(...related) : entries.length
     entries.splice(pos, 0, e)
   }
-  if (!listed.size) keepOrderRules(index, entries)
+  if (!listed.size) keepOrderRules(index, entries, endAt)
   // A requirement can name the pack it needs of a mod with versions; an entry that does not fix its pack takes that one.
   for (const e of entries) {
     for (const r of relationsOf(index, e.key)) {

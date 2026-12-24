@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { baseKeys, emptyProfile, templateOf, type Profile } from '@shared/profile'
+import { presetForProfile } from '@shared/authors'
 import { withMod } from '@shared/fit'
 import {
   catalogMod, goodShare, joined, kindOf, majorUpdate, plainText, stateIn, steamWords, WORKSHOP_KINDS, WORKSHOP_ORDERS, workshopKey,
@@ -208,7 +209,8 @@ function AddItem({ item, get, busy }: { item: WorkshopItem; get(): Promise<boole
     // A download can take minutes: the playset as it is now, not as it was when the list opened.
     const now = (await window.api.listProfiles()).find((x) => x.id === p.id)
     if (!now) return
-    await saveOutside(withMod(now, key))
+    const base = templateOf(data.catalog, now.presetId)
+    await saveOutside(withMod(now, key, base ? baseKeys(presetForProfile(base, now).preset) : []))
     data.notify({ id: `get-${item.id}`, kind: 'done', text: t('{mod} is in “{playset}”.', { mod: item.title, playset: now.name }), actions: [{ label: t('Open playset'), run: () => data.openProfile({ profile: now.id }, 'order') }] })
   }
   const inNew = async () => {

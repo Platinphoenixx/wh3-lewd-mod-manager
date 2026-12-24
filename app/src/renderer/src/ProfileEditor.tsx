@@ -17,7 +17,7 @@ import { InstallPanel, type UsedFix } from './InstallPanel'
 import { GameSettingsBox } from './Hints'
 import { CommunityFixNote, RepairDialog } from './Repair'
 import { UnitsDialog, type UnitTrouble } from './UnitsDialog'
-import { fitInProfile, withMod } from '@shared/fit'
+import { fitInProfile } from '@shared/fit'
 import { keyOfPack, RuleDialog, ruleLine, ruleSays } from './ModRules'
 import { communityLine } from './Recipes'
 import { oldMods, type OldMod } from '@shared/repair'
@@ -277,17 +277,17 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     [profile.extras, installed, data.workshopDetails]
   )
   const ownOn = useMemo(() => ownAll.filter((o) => !profile.off?.includes(o.key)), [ownAll, profile.off])
-  const orderOf = (r: typeof resolved, own: typeof ownAll): OrderedEntry[] => placeOwnMods(
-    r.entries.map((e) => ({ key: e.key, name: e.name, paths: (installed.get(e.key) ?? []).map((p) => p.path) })), own, facts ?? NO_FACTS, profile.pins ?? {})
+  const orderOf = (r: typeof resolved, own: typeof ownAll, reference: string[] = []): OrderedEntry[] => placeOwnMods(
+    r.entries.map((e) => ({ key: e.key, name: e.name, paths: (installed.get(e.key) ?? []).map((p) => p.path) })), own, facts ?? NO_FACTS, profile.pins ?? {}, reference)
   // The order the app recommends (everything on), and the order as the player has it: mods they dragged elsewhere
   // stand where they put them (Profile.moved).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const recommendedAll = useMemo(() => orderOf(resolvedAll, ownAll), [resolvedAll, ownAll, installed, facts, profile.pins])
   const orderAll = useMemo(() => applyMoves(recommendedAll, profile.moved), [recommendedAll, profile.moved])
   const order = useMemo(
-    () => applyMoves(orderOf(resolved, ownOn), profile.moved, orderAll.map((o) => o.key)),
+    () => applyMoves(orderOf(resolved, ownOn, recommendedAll.map((o) => o.key)), profile.moved, orderAll.map((o) => o.key)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [resolved, ownOn, installed, facts, profile.pins, profile.moved, orderAll]
+    [resolved, ownOn, installed, facts, profile.pins, profile.moved, recommendedAll, orderAll]
   )
   const movedNow = useMemo(() => movedKeys(orderAll.map((o) => o.key), recommendedAll.map((o) => o.key), profile.moved), [orderAll, recommendedAll, profile.moved])
   const byKey = new Map(resolved.entries.map((e) => [e.key, e]))
@@ -318,6 +318,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     ? (openPoints.length ? 'check' : missingEntries.length ? 'install' : 'order')
     : loose ? 'choices'
     : toDecide.length && fresh ? 'choices' : missingEntries.length ? 'install' : 'order')
+  // Rows that go with a change, and the change with the places of mods that stood next to them: those keep their place.
+  const leaving = (next: Profile) => {
+    const all = orderAll.map((o) => o.key)
+    const stays = new Set([...resolveProfile(data.catalog, data.index, preset, everythingOn(next)).entries.map((e) => e.key), ...next.extras])
+    return { all, leaves: all.filter((k) => !stays.has(k)) }
+  }
+  const withoutPlaces = (next: Profile): Profile => {
+    const { all, leaves } = leaving(next)
+    return { ...next, ...(next.moved ? { moved: placesWithout(next.moved, all, leaves) } : {}), ...(next.pins ? { pins: placesWithout(next.pins, recommendedAll.map((o) => o.key), leaves) } : {}) }
+  }
   const doAction = (a: CheckAction) => {
     if (a.type === 'fix') return data.contribute({ type: 'fix', modId: a.key.replace(/^mod:/, '') })
     if (a.type === 'add') return addExtras([a.key])
@@ -327,7 +337,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       const { files, packs } = profile.imported
       return onChange({ ...profile, moved, imported: { ...profile.imported, order: moveAbove(orderKeys, a.key, a.above), ...(files ? { files: filesAbove(files, packs[a.key] ?? [], packs[a.above] ?? []) } : {}) } })
     }
-    if (a.type === 'remove') onChange(takeModsOut(profile, new Set(baseKeys(preset)), [a.key]))
+    if (a.type === 'remove') onChange(withoutPlaces(takeModsOut(profile, new Set(baseKeys(preset)), [a.key])))
   }
   const flagSent = (rule: string) => {
     setFlagging(null)
@@ -380,19 +390,21 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const onInstalled = (e: Event) => {
       const p = latest.current
       const add = keysForInstalled(data.index, (e as CustomEvent<InstalledDetail>).detail).filter((k) => !p.extras.includes(k))
-      if (add.length) onChange({ ...p, extras: [...p.extras, ...add], removed: p.removed.filter((k) => !add.includes(k)) })
+      if (add.length) onChange(putModsBack(p, new Set(baseKeys(preset)), add))
     }
     window.addEventListener(INSTALLED_EVENT, onInstalled)
     return () => window.removeEventListener(INSTALLED_EVENT, onInstalled)
-  }, [data.index, onChange])
+  }, [data.index, preset, onChange])
 
   const extras = new Set(profile.extras)
   const toggleExtra = (key: string) =>
-    onChange({ ...profile, extras: extras.has(key) ? profile.extras.filter((k) => k !== key) : [...profile.extras, key], off: profile.off?.filter((k) => k !== key) })
-  const addExtra = (key: string) => !extras.has(key) && onChange({ ...profile, extras: [...profile.extras, key] })
+    onChange(extras.has(key)
+      ? withoutPlaces({ ...profile, extras: profile.extras.filter((k) => k !== key), off: profile.off?.filter((k) => k !== key) })
+      : putModsBack(profile, new Set(baseKeys(preset)), [key]))
+  const addExtra = (key: string) => !extras.has(key) && onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
   const addExtras = (keys: string[]) => {
     const add = keys.filter((k) => !extras.has(k))
-    if (add.length) onChange({ ...profile, extras: [...profile.extras, ...add], removed: profile.removed.filter((k) => !add.includes(k)) })
+    if (add.length) onChange(putModsBack(profile, new Set(baseKeys(preset)), add))
   }
   const toggleBase = (key: string) =>
     onChange({ ...profile, removed: profile.removed.includes(key) ? profile.removed.filter((k) => k !== key) : [...profile.removed, key], takenOut: profile.takenOut?.filter((k) => k !== key) })
@@ -439,15 +451,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const held = how === 'anyway' ? gone : gone.filter((g) => needersOf(all, g).some((k) => !gone.includes(k)))
     const plain = takeModsOut(profile, base, gone)
     const next = held.length ? takeModsOut(plain, base, held, true) : plain
-    // Mods moved next to one that goes (with what only came along for it) keep their place.
-    const stays = new Set([...resolveProfile(data.catalog, data.index, preset, everythingOn(next)).entries.map((e) => e.key), ...next.extras])
-    const leaves = all.filter((k) => !stays.has(k))
-    if (picked && leaves.includes(picked)) setPicked(all.slice(all.indexOf(picked) + 1).find((k) => stays.has(k)) ?? null)
-    onChange({
-      ...next,
-      ...(next.moved ? { moved: placesWithout(next.moved, all, leaves) } : {}),
-      ...(next.pins ? { pins: placesWithout(next.pins, all, leaves) } : {})
-    })
+    const { all: before, leaves } = leaving(next)
+    if (picked && leaves.includes(picked)) setPicked(before.slice(before.indexOf(picked) + 1).find((k) => !leaves.includes(k)) ?? null)
+    onChange(withoutPlaces(next))
   }
   const askTakeOut = (key: string) => {
     const dependents = needersOf(loadedKeys, key)
@@ -457,7 +463,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   // What the player took out; one that is in the list again (added anew, or needed by a mod added since) is not out.
   const takenOut = locked ? [] : (profile.takenOut ?? []).filter((k) => !orderAll.some((o) => o.key === k))
-  const bringBack = (keys: string[]) => onChange(putModsBack(profile, new Set(baseKeys(preset)), withNeeds(data.index, keys, loadedKeys, takenOut, profile.forcedOff, packsOf)))
+  const bringBack = (keys: string[]) => onChange(putModsBack(profile, new Set(baseKeys(preset)), withNeeds(data.index, keys, loadedKeys, [...takenOut, ...orderAll.map((o) => o.key).filter((k) => !isOn(k))], profile.forcedOff, packsOf)))
   // A friend's playset shows what its host loads; the template's other mods are no switches there.
   const offCount = locked ? 0 : orderAll.filter((o) => !isOn(o.key)).length
   // Mods switched off anyway that loaded mods still need, and for each loaded mod what of that it needs.
@@ -833,7 +839,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   const addAndPlay = (keys: string[]) => {
     setUnits(null)
-    onChange(keys.reduce(withMod, profile))
+    onChange(putModsBack(profile, new Set(baseKeys(preset)), keys))
     setPlayAfterOn(keys)
   }
   const moveStale = async (paths: string[], andPlay: boolean) => {
@@ -1162,9 +1168,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             onApply={(add, no) => {
               const keep = add.filter((k) => !extras.has(k))
               onChange({
-                ...profile,
-                extras: [...profile.extras, ...keep],
-                removed: profile.removed.filter((k) => !keep.includes(k)),
+                ...putModsBack(profile, new Set(baseKeys(preset)), keep),
                 declined: [...new Set([...(profile.declined ?? []), ...no])]
               })
             }}

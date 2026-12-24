@@ -110,6 +110,8 @@ describe('mod authors', () => {
   it('keeps a mod off that the player had switched off before the list got it', () => {
     const preset = { id: 'p', entries: [{ pack: 'a.pack', target: { mod: 'a' } }, { pack: 'b.pack', target: { mod: 'b' } }], authorChanges: [{ date: '2026-12-22', by: 'x', summary: [], before: [] }] } as unknown as Preset
     expect(takeOver({ createdAt: '2026-12-01', off: ['mod:b', 'mod:c'], removed: ['mod:a'] }, preset)).toMatchObject({ off: ['mod:c'], removed: ['mod:a', 'mod:b'], templateSeen: '2026-12-22' })
+    // one taken out of the playset stays out when the list has it now
+    expect(takeOver({ createdAt: '2026-12-01', takenOut: ['mod:b', 'mod:c'], removed: [] }, preset)).toMatchObject({ takenOut: ['mod:b', 'mod:c'], removed: ['mod:b'] })
   })
 
   it('asks before a profile takes over a change of its playset, and keeps the old list until then', () => {

@@ -70,10 +70,11 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
 }
 
 /** The profile with the mod added (switched back on when it was there, switched off). */
-export function withMod(profile: Profile, key: string): Profile {
+export function withMod(profile: Profile, key: string, base: string[] = []): Profile {
   return {
     ...profile,
-    extras: profile.extras.includes(key) ? profile.extras : [...profile.extras, key],
+    // A template's own mod is only switched on again, never added a second time.
+    extras: profile.extras.includes(key) || base.includes(key) ? profile.extras : [...profile.extras, key],
     removed: profile.removed.filter((k) => k !== key),
     off: profile.off?.filter((k) => k !== key),
     ...(profile.forcedOff ? { forcedOff: profile.forcedOff.filter((k) => k !== key) } : {}),

@@ -108,7 +108,9 @@ export function placeOwnMods(
   entries: OrderedEntry[],
   own: OwnMod[],
   facts: FactsReport,
-  pins: Record<string, string | null> = {}
+  pins: Record<string, string | null> = {},
+  /** The whole list with everything on, in order: a mod pinned above one that is off stands above the next one that is there. */
+  reference: string[] = []
 ): OrderedEntry[] {
   const overlap = new Map<string, number>()
   for (const o of facts.overlaps) {
@@ -159,10 +161,16 @@ export function placeOwnMods(
   for (const o of own.filter((x) => !(x.key in pins))) heuristic(o)
   // Pins can point at other pinned mods; place those whose target is already in the list first.
   let rest = pinned
+  const known = new Set([...entries.map((e) => e.key), ...own.map((o) => o.key)])
+  const standIn = (target: string | null): string | null => {
+    if (target === null || known.has(target)) return target
+    const at = reference.indexOf(target)
+    return at < 0 ? target : reference.slice(at + 1).find((k) => known.has(k)) ?? null
+  }
   for (let round = 0; rest.length && round <= pinned.length; round++) {
     const next: OwnMod[] = []
     for (const o of rest) {
-      const target = pins[o.key]
+      const target = standIn(pins[o.key])
       const at = target === null ? list.length : list.findIndex((e) => e.key === target)
       if (at < 0) next.push(o)
       else list.splice(at, 0, { ...o, own: { reason: say('Placed here by you.'), pinned: true } })

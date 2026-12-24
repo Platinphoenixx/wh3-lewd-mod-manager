@@ -116,12 +116,24 @@ export function planLaunch(
     const all = here.filter((p) => !(p.source === 'workshop' && p.old && mine.has(p.file.toLowerCase()))).sort((a, b) => Number(!!b.fix) - Number(!!a.fix))
     // A template names the exact packs; other installed packs of the same mod (variants) stay out.
     const named = (e.packs ?? (e.pack ? [e.pack] : [])).map((p) => p.toLowerCase())
-    const exact = named.length ? all.filter((p) => named.includes(p.file.toLowerCase())) : []
+    // In the order the list names them: the installed ones come as they were found on disk.
+    const own = all.filter((p) => named.includes(p.file.toLowerCase()))
+    // Another version of a named pack that is not here stands in for it (the install step counts it as that pack).
+    const stands = new Map<string, string>()
+    if (own.length) for (const [, files] of e.groups ?? []) {
+      const group = files.map((f) => f.toLowerCase())
+      const want = named.find((n) => group.includes(n))
+      if (!want || own.some((p) => group.includes(p.file.toLowerCase()))) continue
+      const other = pickVariants(all.filter((p) => group.includes(p.file.toLowerCase())), new Map([['', files]]), {})[0]
+      if (other) { own.push(...all.filter((p) => p.file === other.file)); stands.set(other.file.toLowerCase(), want) }
+    }
+    const asNamed = (p: InstalledPack) => stands.get(p.file.toLowerCase()) ?? p.file.toLowerCase()
+    const exact = own.sort((a, b) => named.indexOf(asNamed(a)) - named.indexOf(asNamed(b)))
     // A pack a mod in the profile needs exactly has to be there itself; another version would stop the game.
     if (e.exact?.some((x) => !all.some((p) => p.file.toLowerCase() === x.toLowerCase()))) { missing.push(e.name); continue }
     const out = new Set(e.leaveOut?.map((p) => p.toLowerCase()))
     const found = exact.length ? exact : pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), e.groups ?? new Map(), e.chosen)
-    if (found.length) inOrder.push(...found.map((pack) => ({ key: e.key, file: pack.file, pack })))
+    if (found.length) inOrder.push(...found.map((pack) => ({ key: e.key, file: asNamed(pack), pack })))
     else missing.push(e.name)
   }
   const packs = placeApart(inOrder, listed, moved).map((x) => x.pack)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { apartOf, filesAbove, listedFiles, placeApart } from './apart'
+import { apartOf, endsOf, filesAbove, listedFiles, placeApart } from './apart'
 
 const items = (s: string) => s.split(' ').map((x) => { const [key, file] = x.split(':'); return { key, file } })
 const files = (l: { file: string }[]) => l.map((x) => x.file).join(' ')
@@ -23,7 +23,7 @@ describe('packs of one mod that stand apart in a list', () => {
     expect(files(placeApart(items('MCT:mct AZR:azr ATB:assets ATB:atb DUST:dust SOIL:soil RES:reskin'), listed, { ATB: 'DUST' }))).toBe('mct azr assets atb dust soil reskin')
   })
 
-  it('look for the next pack that is there and was not moved', () => {
+  it('look for the nearest pack before them that is there and was not moved', () => {
     // the reskin is off; soil was dragged to the top
     expect(files(placeApart(items('SOIL:soil MCT:mct ATB:assets ATB:atb AZR:azr DUST:dust'), listed, { SOIL: 'MCT' }))).toBe('soil mct assets azr dust atb')
   })
@@ -43,9 +43,14 @@ describe('packs of one mod that stand apart in a list', () => {
     expect(apartOf(items(rows), listed, { ATB: null }).size).toBe(0)
   })
 
+  it('tell below which row their mod ends', () => {
+    expect([...endsOf(['A', 'A', 'B', 'C', 'A', 'B', 'D'])]).toEqual([['A', 'C'], ['B', 'C']])
+    expect([...endsOf(['A', 'B', 'C', 'A'], new Set(['C']))]).toEqual([['A', 'B']])
+  })
+
   it('leave a mod moved for good where it was put', () => {
     expect(filesAbove(listed, ['dust'], ['Assets', 'atb'])).toEqual(['mct', 'dust', 'assets', 'azr', 'soil', 'atb', 'reskin'])
-    expect(filesAbove(listed, ['dust'], ['none'])).toEqual(listed)
+    expect(filesAbove(listed, ['dust'], ['none'])).toEqual(listed.filter((f) => f !== 'dust'))
   })
 
   it('come from the import, else from the template', () => {

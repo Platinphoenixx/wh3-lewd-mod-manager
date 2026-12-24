@@ -149,18 +149,22 @@ describe('the order of the WH3 Mod Manager', () => {
 
   it('takes a missing place, two on one place and a place past the end as it does', () => {
     const mods = [{ name: 'c.pack', loadOrder: null }, { name: 'z.pack', loadOrder: 1 }, { name: 'y.pack', loadOrder: 1 }, { name: 'a.pack' }, { name: 'x.pack', loadOrder: 99 }]
-    expect(packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods } } } }))[0])).toEqual(['a.pack', 'z.pack', 'y.pack', 'c.pack', 'x.pack'])
+    expect(packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods } } } }))[0])).toEqual(['a.pack', 'y.pack', 'z.pack', 'c.pack', 'x.pack'])
   })
 
   it('follows its own rules, moving the mod a rule is about', () => {
     const loadOrderRules = [{ before: 'd.pack', after: 'b.pack', subjectPackName: 'd.pack' }, { before: 'e.pack', after: 'a.pack', subjectPackName: 'a.pack' }, { before: 'gone.pack', after: 'a.pack', subjectPackName: 'a.pack' }]
     const mods = ['a', 'b', 'c', 'd', 'e'].map((n) => ({ name: `${n}.pack` }))
     expect(packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods }, loadOrderRules } } }))[0])).toEqual(['d.pack', 'b.pack', 'c.pack', 'e.pack', 'a.pack'])
+    // Fixed places go in afterwards; several rules move each mod as little as they must (both checked against its own code).
+    const order = (list: object[], rules: object[]) => packs(parseWh3mm(config({ games: { wh3: { currentPreset: { mods: list }, loadOrderRules: rules } } }))[0])!.map((x) => x[0]).join('')
+    expect(order([{ name: 'a.pack' }, { name: 'b.pack', loadOrder: 0 }, { name: 'c.pack' }, { name: 'd.pack' }], [{ before: 'd.pack', after: 'b.pack', subjectPackName: 'd.pack' }])).toBe('badc')
+    expect(order(mods.slice(0, 4), [{ before: 'c.pack', after: 'a.pack', subjectPackName: 'c.pack' }, { before: 'd.pack', after: 'a.pack', subjectPackName: 'a.pack' }])).toBe('bdca')
   })
 
   it('has mods set to "always enabled" on in every preset, and a name only once', () => {
-    const wh3 = { currentPreset: { mods: [{ name: 'b.pack' }] }, presets: [{ name: 'P', mods: [{ name: 'b.pack' }, { name: 'b.pack' }] }, { name: 'empty', mods: [] }] }
-    const s = parseWh3mm(config({ games: { wh3 }, alwaysEnabledModNames: ['cheat.pack'] }))
+    const wh3 = { currentPreset: { mods: [{ name: 'b.pack' }, { name: 'cheat.pack', isEnabled: false }] }, presets: [{ name: 'P', mods: [{ name: 'b.pack' }, { name: 'b.pack' }] }, { name: 'empty', mods: [] }] }
+    const s = parseWh3mm(config({ games: { wh3 }, alwaysEnabledModNames: ['cheat.pack', 'uninstalled.pack'] }))
     expect(s.map(packs)).toEqual([['b.pack'], ['b.pack', 'cheat.pack']])
     expect(packs(parseWh3mm(config({ games: { wh3 }, alwaysEnabledModNames: ['cheat.pack'], canDisableAlwaysEnabledMods: true }))[1])).toEqual(['b.pack'])
   })
@@ -194,12 +198,23 @@ describe('a list in which packs of one mod stand apart', () => {
   })
 
   it('keeps a mod together where the player drags it', () => {
-    expect(start(['pack:mine.pack', 'mod:atb', 'mod:override', 'mod:skin'], { 'mod:atb': 'mod:override' })).toEqual(['mine.pack', 'atb.pack', 'assets.pack', 'dust.pack', 'skin.pack'])
+    expect(start(['pack:mine.pack', 'mod:atb', 'mod:override', 'mod:skin'], { 'mod:atb': 'mod:override' })).toEqual(['mine.pack', 'assets.pack', 'atb.pack', 'dust.pack', 'skin.pack'])
   })
 
   it('is shared in that order, the unknown pack in its place', () => {
     const s = setupFromProfile(cat, ix, EMPTY_PRESET, p, { name: 'x' })
     expect(s.entries.map((e) => e.pack)).toEqual(['assets.pack', 'dust.pack', 'atb.pack', 'skin.pack'])
     expect([s.own, s.ownAt]).toEqual([['mine.pack'], [1]])
+  })
+})
+
+describe('own mods of an imported list', () => {
+  const cat = { ...catalog, presets: [], mods: ['a', 'b', 'd', 'e'].map((id) => mod(id, { packs: [{ file: `${id}.pack`, from: 'download' }] })) } as unknown as Catalog
+  const ix = buildIndex(cat)
+  const plan = (files: string[]) => ({ id: 'p', name: 'p', createdAt: '', updatedAt: '', ...importPlan(cat, ix, { label: 'x', mods: files.map((pack) => ({ pack })) }) }) as Profile
+
+  it('keep their place when the mod below them is switched off', () => {
+    const s = setupFromProfile(cat, ix, EMPTY_PRESET, { ...plan(['a.pack', 'own1.pack', 'own2.pack', 'b.pack', 'd.pack', 'e.pack']), off: ['mod:b'] }, { name: 'x' })
+    expect([s.entries.map((e) => e.pack), s.own, s.ownAt]).toEqual([['a.pack', 'd.pack', 'e.pack'], ['own1.pack', 'own2.pack'], [1, 1]])
   })
 })

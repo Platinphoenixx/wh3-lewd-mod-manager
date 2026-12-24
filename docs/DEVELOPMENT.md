@@ -482,7 +482,8 @@ community contributions. App UI and catalog texts are English.
     all N / Remove anyway); one that only switched-off mods need stays out without a question, and says so once they are on. A playset that started empty remembers none.
     Packs of one mod can stand apart in a list as it was played (ATB's assets on top, ATB itself below the pack that wins over it): the mod is one row, where its
     first pack stands, and the game gets each pack at its own place (`src/shared/apart.ts`, tested: `Profile.imported.files`, else the template's entries; `planLaunch`,
-    sharing, overlaps and Check use it; the row names such a pack). A mod the player moved stays together. Lists imported before 1.3.5 have no `files`.
+    sharing, overlaps and Check use it; the row names such a pack; packs of a mod that stand together load in the list's order, not as they lie on disk).
+    wh3-dev-tools/scripts/probes/zz_order_all.test.ts checks every list and every Play size. A mod the player moved stays together. Lists imported before 1.3.5 have no `files`.
     Every row has a grip (⠿) to drag it elsewhere, template mods included (mocks/lo1_drag.png, lo2_moved.png); a click on
     its number makes it a field for another position (`PlaceField`, `indexForPlace`, tested; only loaded mods count; mocks/np1, np2): `Profile.moved` keeps
     the key it now sits above (`applyMoves` in `src/shared/moves.ts`, tested; a switched-off target counts by its place in the full
@@ -607,8 +608,8 @@ community contributions. App UI and catalog texts are English.
   - `src/shared/importlist.ts`: mod lists of the CA launcher (`Launcher/20190104-moddata.dat`, `.twmods`)
     and the WH3 Mod Manager (`wh3mm/config.json`: up to 2.32 `gameToCurrentPreset`/`gameToPresets`, from 2.33 `configVersion` 3 with
     `games.wh3.currentPreset`/`presets`, mods only by pack name and enabled unless `isEnabled: false`; `withWorkshopIds` takes their
-    Workshop ids from the installed packs; the order is worked out as it does it – by character code, its user's rules, fixed places among the mods that are on, checked
-    against a player's list –, "always enabled" mods are in every preset, and `used_mods.txt` in the game's folder is its last start, `parseUsedMods`) become a playset of their own on no template (tested; since 1.2.5 – on the closest template
+    Workshop ids from the installed packs; the order is worked out as it does it – `src/shared/wh3mmorder.ts`: by character code, its user's rules, fixed places among the
+    mods that are on, checked against its own code with 60,000 random lists –, "always enabled" mods are in every preset, and `used_mods.txt` in the game's folder is its last start, `parseUsedMods`) become a playset of their own on no template (tested; since 1.2.5 – on the closest template
     every template mod the list lacks stood switched off in it; the closest template only gives `Profile.playAs`, and `asOwnList` turns a
     playset imported before into its own list when main reads it); a campaign or submod the
     list adds that makes the player another character than the template's (MrDustV's pack that plays Miao Ying in ATB) sets

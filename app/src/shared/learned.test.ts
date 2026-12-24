@@ -40,6 +40,10 @@ describe('mods the catalog learned after a playset was made', () => {
     expect(p.moved).toEqual({ 'mod:steam-11': 'steamId:99', 'mod:steam-12': 'mod:steam-11' })
   })
 
+  it('knows a mod that was taken out by its new name, too', () => {
+    expect(withLearned(index, profile({ takenOut: ['steamId:11'], forcedOff: ['steamId:11'] }))).toMatchObject({ takenOut: ['mod:steam-11'], forcedOff: ['mod:steam-11'] })
+  })
+
   it('keeps an imported list in its order with its packs', () => {
     const p = withLearned(index, profile({ extras: ['mod:steam-12', 'steamId:11', 'pack:dress.pack'],
       pins: { 'steamId:11': 'pack:dress.pack', 'pack:dress.pack': 'mod:steam-12' },

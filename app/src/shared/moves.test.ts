@@ -62,3 +62,9 @@ describe('places next to a mod that leaves', () => {
     expect(placesWithout({ a: 'b', x: 'd', b: 'c', y: null, z: 'a' }, list, ['b', 'd'])).toEqual({ a: 'c', x: null, y: null, z: 'a' })
   })
 })
+
+describe('a place next to a mod that leaves', () => {
+  it('never becomes the mod itself', () => {
+    expect(placesWithout({ o: 'y' }, ['y', 'o', 'z'], ['y'])).toEqual({ o: 'z' })
+  })
+})

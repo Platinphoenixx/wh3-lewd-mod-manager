@@ -198,12 +198,15 @@ export function presetForProfile(preset: Preset, profile: Pick<Profile, 'created
 }
 
 /** The player takes the makers' changes over: the playset as it is now. */
-export function takeOver<P extends Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'> & Partial<Pick<Profile, 'off' | 'removed'>>>(profile: P, preset: Preset): P {
+export function takeOver<P extends Pick<Profile, 'createdAt' | 'templateSeen' | 'templateKept'> & Partial<Pick<Profile, 'off' | 'removed' | 'takenOut'>>>(profile: P, preset: Preset): P {
   const { templateKept: _drop, ...rest } = profile
   // A mod the player had added and switched off stays off when the list has it now: there `removed` says so.
   const base = new Set(baseKeys(preset))
   const off = (profile.off ?? []).filter((k) => base.has(k))
-  return { ...rest, ...(off.length ? { off: profile.off!.filter((k) => !base.has(k)), removed: [...new Set([...(profile.removed ?? []), ...off])] } : {}),
+  // So does one taken out of the playset.
+  const out = (profile.takenOut ?? []).filter((k) => base.has(k) && !profile.removed?.includes(k))
+  return { ...rest, ...(off.length ? { off: profile.off!.filter((k) => !base.has(k)) } : {}),
+    ...(off.length || out.length ? { removed: [...new Set([...(profile.removed ?? []), ...off, ...out])] } : {}),
     templateSeen: (preset.authorChanges ?? []).at(-1)?.date ?? profile.templateSeen } as P
 }
 

@@ -42,7 +42,7 @@ export function splitKeys(index: CatalogIndex, key: string, files: string[]): st
 /** The profile with such a series entry replaced by the mods it stood for (see `splitKeys`). */
 function withSplit(index: CatalogIndex, profile: Profile, packs: InstalledPack[]): Profile {
   const { imported } = profile
-  const named = [...new Set([...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(imported?.order ?? [])])]
+  const named = [...new Set([...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(profile.takenOut ?? []), ...(profile.forcedOff ?? []), ...(imported?.order ?? [])])]
   const split = new Map<string, { keys: string[]; files: string[] }>()
   for (const k of named) {
     const files = imported?.packs[k] ?? packs.map((p) => p.file)
@@ -81,7 +81,7 @@ export function withLearned(index: CatalogIndex, profile: Profile, packs: Instal
 
 function renamed(index: CatalogIndex, profile: Profile, packs: InstalledPack[]): Profile {
   const names = new Map<string, string>()
-  const named = [...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(profile.imported?.order ?? []), ...Object.keys(profile.pins ?? {})]
+  const named = [...profile.extras, ...profile.removed, ...(profile.off ?? []), ...(profile.takenOut ?? []), ...(profile.forcedOff ?? []), ...(profile.imported?.order ?? []), ...Object.keys(profile.pins ?? {})]
   for (const k of named) {
     if (names.has(k) || !isOwnKey(k)) continue
     const now = learnedKey(index, k, packs)

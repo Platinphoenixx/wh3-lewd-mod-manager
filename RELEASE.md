@@ -25,6 +25,21 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.7
+
+**Load orders are exact down to the last pack**
+
+- Several packs of one mod that stand next to each other in a list now load in the list's order. They came in the order they lie on your disk, so for some mods another version of a picture or a table won. This goes for the app's playsets, shared lists and imports; no new import is needed for it.
+
+Bugfixes:
+- Lists from the WH3 Mod Manager follow its load order rules also where several rules, or rules and fixed places, meet.
+- Your own mods in an imported list keep their place when the mod below them is switched off.
+- "Switch it on again" brings back a mod that was removed although others need it.
+- "Put back" also switches on what the mod needs.
+- A playset's own mod that was removed and added again can be switched off.
+- An added mod that belongs below a mod with several packs now loads below all of them.
+- A removed mod stays out when the makers of a playset add it to their list.
+
 ## Notes for 1.3.6
 
 **Lists from the WH3 Mod Manager keep its exact order**

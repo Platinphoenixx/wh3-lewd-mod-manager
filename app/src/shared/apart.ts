@@ -13,8 +13,8 @@ export function listedFiles(preset: Pick<Preset, 'entries'>, profile: Pick<Profi
 }
 
 /**
- * `items` (a playset's packs, mod by mod) with the packs of one mod that stood apart in `listed` back at their places: directly above
- * the pack that followed them there. A mod the player moved (`moved`) keeps its packs together where they put it.
+ * `items` (a playset's packs, mod by mod) with the packs of one mod that stood apart in `listed` back at their places: directly below
+ * the pack that came before them there. A mod the player moved (`moved`) keeps its packs together where they put it.
  */
 export function placeApart<T extends { key: string; file: string }>(items: T[], listed: string[], moved: Record<string, unknown> = {}): T[] {
   const at = new Map<string, number>()
@@ -35,22 +35,15 @@ export function placeApart<T extends { key: string; file: string }>(items: T[], 
   }
   if (!apart.size) return items
   const out = items.filter((x) => { const i = place(x); return i === undefined || !apart.has(i) })
-  // From the bottom up, so whatever followed a pack in the list already stands where it belongs.
-  for (const i of [...apart].sort((a, b) => b - a)) {
-    const group = items.filter((x) => place(x) === i)
-    const near = (dir: 1 | -1) => {
-      let best = -1
-      out.forEach((x, n) => {
-        const p = place(x)
-        if (p === undefined || (p - i) * dir <= 0) return
-        const now = best < 0 ? undefined : place(out[best])!
-        // The nearest place in the list; of a pack that is there twice (two copies) the upper one below, the lower one above.
-        if (now === undefined || (p - now) * dir < 0 || (p === now && dir < 0)) best = n
-      })
-      return best
-    }
-    const below = near(1)
-    out.splice(below >= 0 ? below : near(-1) + 1, 0, ...group)
+  // From the top down, so whatever stood before a pack in the list is where it belongs: the mod's first pack always is.
+  for (const i of [...apart].sort((a, b) => a - b)) {
+    let after = -1
+    let best = -1
+    out.forEach((x, n) => {
+      const p = place(x)
+      if (p !== undefined && p < i && p >= best) [best, after] = [p, n]
+    })
+    out.splice(after + 1, 0, ...items.filter((x) => place(x) === i))
   }
   return out
 }
@@ -80,5 +73,18 @@ export function filesAbove(listed: string[], mine: string[], theirs: string[]): 
   const has = (l: string[], f: string) => l.some((x) => x.toLowerCase() === f.toLowerCase())
   const rest = listed.filter((f) => !has(mine, f))
   const at = rest.findIndex((f) => has(theirs, f))
-  return at < 0 ? listed : [...rest.slice(0, at), ...listed.filter((f) => has(mine, f)), ...rest.slice(at)]
+  if (at < 0) return rest // above a mod that is not from the list: it is placed by its row
+  return [...rest.slice(0, at), ...listed.filter((f) => has(mine, f)), ...rest.slice(at)]
+}
+
+/** Mods whose last pack loads further down than their row: key → the row it loads below (of the template's rows that are there). */
+export function endsOf(keys: string[], gone: Set<string> = new Set()): Map<string, string> {
+  const list = keys.filter((k) => !gone.has(k))
+  const out = new Map<string, string>()
+  const rows = new Set<string>()
+  let row = '' // the last row that started
+  list.forEach((key) => {
+    if (!rows.has(key)) { rows.add(key); row = key } else if (row !== key) out.set(key, row)
+  })
+  return out
 }

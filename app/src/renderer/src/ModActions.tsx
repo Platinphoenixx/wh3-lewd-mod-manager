@@ -3,7 +3,7 @@ import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
 import { installSourceFor, isResource } from '@shared/install'
-import { collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
+import { baseKeys, collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
 import { presetForProfile } from '@shared/authors'
 import { steamWords } from '@shared/workshop'
 import { useData } from './data'
@@ -131,8 +131,9 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
     return preset ? [{ p, fit: fitInProfile(data.catalog, data.index, preset, p, key) }] : []
   }), [profiles, data.catalog, data.index, key])
 
+  const baseOf = (p: Profile) => { const base = templateOf(data.catalog, p.presetId); return base ? baseKeys(presetForProfile(base, p).preset) : [] }
   const add = async (p: Profile) => {
-    const next = withMod(p, key)
+    const next = withMod(p, key, baseOf(p))
     await saveOutside(next)
     setOpen(false)
     data.notify({
