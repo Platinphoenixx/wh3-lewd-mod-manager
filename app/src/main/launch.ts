@@ -37,8 +37,9 @@ async function logLaunch(text: string): Promise<void> {
  * the way Steam starts it (`protonPath`: the player's own choice of Proton, else Steam's). `guard`: the script in front of the
  * game's broken string.find (guard.ts) when the list needs it. `rules`: what is taken out of its packs (modrules.ts).
  * `instead`: packs loaded from another place or under another name (a recipe's test, recipeDesk.ts).
+ * `save`: a campaign save (its file name) the game loads right away, as its own launcher's Continue does.
  */
-export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, guard = true, onExit?: (ranMs: number, code: number | null) => void, rules: ModRule[] = [], instead?: Map<string, InstalledPack>): Promise<LaunchResult> {
+export async function launchGame(scan: GameScan, packPaths: string[], protonPath?: string, guard = true, onExit?: (ranMs: number, code: number | null) => void, rules: ModRule[] = [], instead?: Map<string, InstalledPack>, save?: string): Promise<LaunchResult> {
   if (!scan.gamePath) return { ok: false, message: 'The game folder was not found. Choose it in Settings.' }
   const byPath = new Map(scan.packs.map((p) => [p.path, p]))
   let packs = packPaths.map((p) => byPath.get(p)).filter((p) => !!p)
@@ -67,7 +68,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
   const modListPath = join(scan.gamePath, MOD_LIST_FILE)
   try {
     // Under Proton the game sees the Linux folders as drive Z:.
-    await writeFile(modListPath, buildModList(packs, linux ? wineDrivePath : undefined), 'utf8')
+    await writeFile(modListPath, buildModList(packs, linux ? wineDrivePath : undefined, save), 'utf8')
   } catch (e) {
     return { ok: false, message: `Could not write ${MOD_LIST_FILE} into the game folder: ${(e as Error).message}` }
   }
@@ -92,7 +93,7 @@ export async function launchGame(scan: GameScan, packPaths: string[], protonPath
     if (process.env.APPDIR && env.LD_LIBRARY_PATH?.includes(process.env.APPDIR)) delete env.LD_LIBRARY_PATH
     via = ` with ${p.proton}`
   }
-  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${mods} mods${repaired ? `, ${repaired} repaired` : ''}${rules.length ? `, rules ${rules.map((r) => { const f = rulesFailed.find((x) => x.id === r.id); return f ? `${r.id} left out (${f.why})` : r.id }).join(' ')}` : ''}${guarded ? ', script guard' : ''})`)
+  await logLaunch(`start${via}: ${JSON.stringify([command, ...commandArgs])} (${save ? `save "${save}", ` : ''}${mods} mods${repaired ? `, ${repaired} repaired` : ''}${rules.length ? `, rules ${rules.map((r) => { const f = rulesFailed.find((x) => x.id === r.id); return f ? `${r.id} left out (${f.why})` : r.id }).join(' ')}` : ''}${guarded ? ', script guard' : ''})`)
   const child = spawn(command, commandArgs, { cwd: scan.gamePath, detached: true, stdio: 'ignore', env })
   const started = await new Promise<string | null>((resolve) => {
     child.once('error', (e) => resolve(e.message))

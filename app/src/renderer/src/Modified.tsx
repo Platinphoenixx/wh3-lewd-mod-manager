@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { InstalledPack } from '@shared/api'
-import { groupsOf, modifiedCopies, tableTitle, toHash, type Change, type ChangedFile, type ChangeGroup, type ModifiedReport, type ModifiedSummary, type Whose } from '@shared/modified'
+import { groupsOf, modifiedCopies, tableTitle, toHash, withoutOriginal, type Change, type ChangedFile, type ChangeGroup, type ModifiedReport, type ModifiedSummary, type Whose } from '@shared/modified'
 import { steamUrl, useData, type AppData } from './data'
 import { usePackHashes } from './Friends'
 import { t, tn } from './i18n'
@@ -75,7 +75,8 @@ export function ModifiedCopies({ open }: { open(copy: InstalledPack): void }) {
   const [all, setAll] = useState(false)
   const shown = all ? copies : copies.slice(0, SHOWN)
   const said = useSummaries(shown)
-  if (!copies.length) return null
+  const alone = useMemo(() => withoutOriginal(packs ?? [], (p) => !!modOfPack(data, p)), [packs, data.index]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!copies.length && !alone.length) return null
   const line = (s: ModifiedSummary | { error: string } | undefined, big: boolean): ReactNode => {
     if (!s) return <span className="muted">{big ? t('Large file: compare to see') : t('Comparing…')}</span>
     if ('error' in s) return <span className="muted">{t('Could not be compared')}</span>
@@ -86,8 +87,8 @@ export function ModifiedCopies({ open }: { open(copy: InstalledPack): void }) {
   return (
     <>
       <h3 className="fd">{t('Your modified copies')}</h3>
-      <p className="muted rc-intro">{t('Files in the game’s data folder that differ from the original mod: changed by you, or simply an older version. Only you see this list.')}</p>
-      <div className="mc-list">
+      <p className="muted rc-intro">{t('Files in the game’s data folder that differ from the Workshop’s: changed by you, or simply an older version. Only you see this list.')}</p>
+      {copies.length > 0 && <div className="mc-list">
         <div className="mc-row h"><span>{t('Mod')}</span><span>{t('Your copy')}</span><span>{t('Original')}</span><span>{t('Differences')}</span><span /></div>
         {shown.map(({ copy, original }) => {
           const o = originOf(data, original)
@@ -101,8 +102,13 @@ export function ModifiedCopies({ open }: { open(copy: InstalledPack): void }) {
             </div>
           )
         })}
-      </div>
+      </div>}
       {shown.length < copies.length && <p><a onClick={() => setAll(true)}>{t('Show all {n}', { n: copies.length })}</a></p>}
+      {alone.length > 0 && <details className="mc-alone">
+        <summary>{tn(alone.length, '{n} pack from Nexus, LoversLab or Discord: the app has no original here to compare it with', '{n} packs from Nexus, LoversLab or Discord: the app has no originals here to compare them with')}</summary>
+        <p className="muted">{t('Changed one of them? Choose it, then the file as its author published it.')}</p>
+        <ul>{alone.map((p) => <li key={p.path}><a onClick={() => open(p)}>{p.file}</a> <small>{titleOfPack(data, p)} · {day(p.mtime)}</small></li>)}</ul>
+      </details>}
     </>
   )
 }
@@ -110,6 +116,7 @@ export function ModifiedCopies({ open }: { open(copy: InstalledPack): void }) {
 // ---- every change, to tick or leave ------------------------------------------------------------------------------------------
 
 const FEW = 12 // of more changes in one file only the first are shown
+const MANY = 60 // and of more files
 
 function Tick({ ids, picked, onPick, label }: { ids: string[]; picked: Set<string>; onPick(ids: string[], on: boolean): void; label?: string }) {
   const n = ids.filter((i) => picked.has(i)).length
@@ -176,6 +183,7 @@ const HEAD: Record<Whose, (certain: boolean) => [title: string, says: string]> =
 
 export function ChangeGroups({ r, picked, onPick }: { r: ModifiedReport; picked: Set<string>; onPick(ids: string[], on: boolean): void }) {
   const groups = useMemo(() => groupsOf(r), [r])
+  const [more, setMore] = useState(1)
   return (
     <>
       {groups.map((g: ChangeGroup) => {
@@ -185,7 +193,8 @@ export function ChangeGroups({ r, picked, onPick }: { r: ModifiedReport; picked:
           <section key={g.whose} className={`mc-g ${g.whose}`}>
             <header><Tick ids={ids} picked={picked} onPick={onPick} label={title} /><h3>{title}</h3><small>{t('{n} of {all} ticked', { n: ids.filter((i) => picked.has(i)).length, all: ids.length })}</small></header>
             {says && <p>{says}</p>}
-            {g.files.map((f) => <Fragment key={f.file.path}><FileChanges {...f} folded={g.whose === 'theirs' || g.files.length > 12} picked={picked} onPick={onPick} /></Fragment>)}
+            {g.files.slice(0, more * MANY).map((f) => <Fragment key={f.file.path}><FileChanges {...f} folded={g.whose === 'theirs' || g.files.length > 12} picked={picked} onPick={onPick} /></Fragment>)}
+            {g.files.length > more * MANY && <p><a onClick={() => setMore(more + 1)}>{t('{n} more', { n: g.files.length - more * MANY })}</a></p>}
           </section>
         )
       })}

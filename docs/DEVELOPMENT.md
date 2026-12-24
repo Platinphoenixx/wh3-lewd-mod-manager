@@ -135,6 +135,14 @@ community contributions. App UI and catalog texts are English.
     fix" (`Profile.fixes`; the install step asks for the fix's files, `installFromFile(modId, fixId)` records them, the
     launch list takes them before the Workshop copy, no stale warning) and "Share a fix…" (contribution type `fix`). The
     review page shows Made by with the creators' support links.
+  - Continue campaign (`renderer/src/Continue.tsx`, `src/shared/saves.ts`, `src/main/saves.ts`, tested; mocks/cc1–cc3): the Continue card shows the newest save of its
+    playset and loads it right away, as the game's own launcher does: `game_startup_mode campaign_load "<file>.save";` as the last line of the mod list (`buildModList`) – not as an
+    argument, where a name in another script (every save of a Chinese game) arrives broken and the menu opens with hardly any mod. The saves (…/Warhammer3/save_games, only read;
+    `WH3LMM_SAVES` for tests) tell faction, turn, portrait, campaign and which packs came and went at which turn (`readHistory`; the layout is described in main/saves.ts). All saves of a
+    campaign belong to one playset (`assignSaves`): the one it was played with from the app (localStorage `campaignPlaysets`, written when the game closes), else the one whose mods are
+    at least 75 % the same. Mods are compared, not packs, and the app's own packs count for nothing (`modsOfSave`, `fitOf`). Without mods it was made with a save often crashes
+    (seen 2026-12-24, from the game's menu as well), so the app asks first (`loadAnyway`). The game writes its auto-save anew whenever it loads a campaign, with or without the app.
+    `wh3lmm://leader/<portrait>` is the lord's picture from the game's ui packs, else from the installed mod that brings the lord. Tests: wh3-dev-tools/app_test/cont, probe zz_saves.test.ts.
   - Playsets for no character (`shared/profile.ts` `EMPTY_PRESET`, `templateOf`, `isLoose`; `shared/addmods.ts`, `renderer/src/AddMods.tsx`,
     tested; mocks/ep1–ep3): *+ Empty playset* above the Playsets list makes a profile with `presetId: 'empty'` (a template that is
     not in the catalog; always look a profile's template up with `templateOf`). Its first step is *Add mods* instead of Choices, two
@@ -266,7 +274,7 @@ community contributions. App UI and catalog texts are English.
     modder's own copy, value by value of a row, text by text, script by lines, anything else as a whole file; only what is ticked goes in (`withPicked` puts those changes into the
     original's files, all of a file's changes give the modder's file byte for byte). *Your modified copies* on the overview lists the packs in the data folder that differ from the Workshop
     file of the same name (`modifiedCopies`), with when the author last updated the original (`originOf`: Steam's timeupdated of the installed version, else the catalog's date) and links to
-    its page and change notes. An original updated after the copy was saved holds things the copy lacks: these are "probably from the update" and not ticked (`whoseIs`); with the version the
+    its page and change notes; packs of mods the Workshop does not have are listed apart (`withoutOriginal`), their original is a file the modder picks. An original updated after the copy was saved holds things the copy lacks: these are "probably from the update" and not ticked (`whoseIs`); with the version the
     modder started from it is certain, and a place both changed stands apart. The test loads the original under another name (`besideCopies`), since the game would take the copy in the data
     folder first. Any choice of changes can be checked on real versions with wh3-dev-tools/scripts/probes/zz_modified.test.ts; the pages with app_test/modified.
     The app downloads only recipes for packs on the PC (checked against the hash in the catalog, kept in userData/recipes). Of several for one pack

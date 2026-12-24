@@ -8,8 +8,11 @@ export function offAndPlayNow(profileId: string, keys: string[]): void {
   playNow(profileId)
 }
 
-export function playNow(profileId: string, moved?: string[]): void {
+/** `save`: a campaign save to load right away (Continue.tsx). */
+export function playNow(profileId: string, moved?: string[], save?: string): void {
   sessionStorage.setItem('playNow', profileId)
+  if (save) sessionStorage.setItem('playNowSave', save)
+  else sessionStorage.removeItem('playNowSave')
   if (moved) sessionStorage.setItem('playNowMoved', JSON.stringify(moved))
   window.dispatchEvent(new Event(PLAY_NOW_EVENT))
 }

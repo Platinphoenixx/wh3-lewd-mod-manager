@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { EventPack } from '@shared/api'
+import type { EventPack, InstalledPack } from '@shared/api'
 import { firstPicks, type ModifiedReport } from '@shared/modified'
 import { onlyData, type RecipeDraft, type RecipeTest } from '@shared/recipes'
 import { testList } from '@shared/recipetest'
@@ -7,11 +7,14 @@ import { useData } from './data'
 import { t, tn } from './i18n'
 import { ChangeGroups, day, originOf, Out } from './Modified'
 import { answered, communityLine, installedFor, kilobytes, kindsLine, modOfPack, othersOf, titleOfPack } from './Recipes'
+import { mayMakeRules } from './ModRules'
 import { Chooser, size } from './Versions'
 
 /** What was ticked last for two files, while the app is open. */
 const ticks = new Map<string, string[]>()
 type Slot = 'old' | 'new' | 'base'
+/** main/modified.ts: compared again, not shown. */
+const CHANGED = 'A file has changed since the comparison.'
 
 /**
  * Modding → Recipes → Make a recipe (mocks/rc2, mc2, mc3): the original next to the modder's own version, every change to tick or leave; the ticked
@@ -19,7 +22,7 @@ type Slot = 'old' | 'new' | 'base'
  * comes with a mod author's key, is offered right away; anything else waits for a maintainer (the relay decides that itself, relay/recipes.js).
  * `copy`: one of the modder's changed copies in the data folder (Modified.tsx).
  */
-export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; copy?: string; picked: EventPack[]; onDone(): void }) {
+export function RecipeMaker({ modId, copy, picked, onDone, onRule }: { modId?: string; copy?: string; picked: EventPack[]; onDone(): void; onRule(): void }) {
   const data = useData()
   const { catalog, index, scan } = data
   const installed = useMemo(() => scan?.packs ?? [], [scan])
@@ -41,12 +44,25 @@ export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; c
   const [name, setName] = useState(() => { try { return localStorage.getItem('shareName') ?? '' } catch { return '' } })
   const [sending, setSending] = useState(false)
   const run = useRef(0)
-  const original = installed.find((p) => p.path === pair.old)
-  const mod = modOfPack(data, original) ?? (modId ? index.mods.get(modId) : undefined)
+  // A download from another folder is the original too: its name says which mod it is.
+  const original = useMemo((): InstalledPack | undefined => installed.find((p) => p.path === pair.old) ?? (pair.old ? { file: pair.old.split(/[\\/]/).pop()!, source: 'data', path: pair.old, size: 0, mtime: 0 } : undefined), [installed, pair.old])
+  const mod = modOfPack(data, original) ?? (modId ? index.mods.get(modId) : undefined) ?? modOfPack(data, installed.find((p) => p.path === pair.new))
   const origin = original && originOf(data, original)
+  const mine = installed.find((p) => p.path === pair.new)
+  const page = !original && mine ? originOf(data, mine).page : undefined
   const updated = origin?.updated
   const originals = () => [pair.old!, ...othersOf(data, pair.old!).filter((p) => p !== pair.new)]
   const pairKey = `${pair.old}|${pair.new}|${pair.base ?? ''}`
+  // A file saved again in RPFM while this is open is compared anew: what is ticked must be what is shown.
+  const [round, setRound] = useState(0)
+  useEffect(() => {
+    if (!report) return
+    const seen = [[pair.old!, report.original], [pair.new!, report.copy]] as const
+    const look = () => { if (!document.hidden) for (const [path, f] of seen) void window.api.packStamp(path).then((s) => { if (s && s !== `${f.size}:${f.mtime}`) setRound((n) => n + 1) }) }
+    const timer = window.setInterval(look, 4000)
+    window.addEventListener('focus', look)
+    return () => { window.clearInterval(timer); window.removeEventListener('focus', look) }
+  }, [report]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setReport(null)
@@ -60,10 +76,10 @@ export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; c
       if ('error' in r) { setError(r.error); return }
       const ids = new Set(r.files.flatMap((f) => f.changes.map((c) => c.id)))
       setReport(r)
-      setPicks(ticks.get(pairKey)?.filter((i) => ids.has(i)) ?? firstPicks(r))
+      setPicks(ticks.get(r.stamp)?.filter((i) => ids.has(i)) ?? firstPicks(r))
     })
     return () => { gone = true }
-  }, [pairKey, updated]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pairKey, updated, round]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The recipe follows the ticks, a moment after the last one.
   useEffect(() => {
@@ -72,15 +88,15 @@ export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; c
     setTooMuch('')
     setTest(null)
     setBusy(false)
-    if (!picks) return
-    ticks.set(pairKey, picks)
+    if (!picks || !report) return
+    ticks.set(report.stamp, picks)
     if (!picks.length) return
     setBusy(true)
     const timer = window.setTimeout(() => {
-      void window.api.makeRecipe(originals(), pair.new!, { ids: picks, updated, base: pair.base }).catch((e) => ({ error: String((e as Error).message ?? e) })).then((r) => {
+      void window.api.makeRecipe(originals(), pair.new!, { ids: picks, updated, base: pair.base, stamp: report.stamp }).catch((e) => ({ error: String((e as Error).message ?? e) })).then((r) => {
         if (n !== run.current) return
         setBusy(false)
-        if ('error' in r) { setTooMuch(r.error); return }
+        if ('error' in r) { if (r.error === CHANGED) setRound((x) => x + 1); else setTooMuch(r.error); return }
         setDraft(r)
         setStops(r.stops || !!mod?.stopsGame)
       })
@@ -93,19 +109,23 @@ export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; c
 
   const inside = draft?.inside
   const list = useMemo(() => {
-    const own = inside ? installed.filter((p) => inside.packs.some((x) => x.file.toLowerCase() === p.file.toLowerCase() && x.size === p.size)) : []
+    // By their paths: the modder's copy can have the name and the size of the original.
+    const own = (draft?.used ?? []).flatMap((path) => installed.find((p) => p.path === path) ?? (original?.path === path ? original : []))
     // The original is tried, not the modder's copy of it in the data folder.
     const files = new Set(own.map((p) => p.file.toLowerCase()))
     return testList(catalog, index, installed.filter((p) => own.includes(p) || !files.has(p.file.toLowerCase())), mod?.id, own)
-  }, [inside, installed, mod, catalog, index])
+  }, [draft, original, installed, mod, catalog, index])
+  const [gameOpen, setGameOpen] = useState(false) // also after another tick: one test at a time
   const start = async () => {
     const n = run.current
     setTest('running')
+    setGameOpen(true)
     const r = await window.api.testRecipe(list.paths).catch((e) => ({ ok: false, menu: false, message: String((e as Error).message ?? e) }))
+    setGameOpen(false)
     if (n === run.current) setTest(r)
   }
-  const running = test === 'running'
-  const result = running ? null : test
+  const running = test === 'running' || gameOpen
+  const result = gameOpen || test === 'running' ? null : test
   const passed = !!result?.menu
   const share = async () => {
     setSending(true)
@@ -151,11 +171,14 @@ export function RecipeMaker({ modId, copy, picked, onDone }: { modId?: string; c
         {origin?.newer && <p className="warn-text hint">{t('There is a newer version from {day}, which Steam has not downloaded yet. A recipe fits one version only: let Steam update the mod first.', { day: day(origin.newer) })}</p>}
         {modId && !pair.old && <p className="muted hint">{t('{mod} is not installed. Get it first: a recipe is made from the original.', { mod: mod?.name ?? modId })} <a onClick={() => data.openMod(modId)}>{t('See the mod')}</a></p>}
         {!pair.new && pair.old && <p className="muted hint">{t('Change the mod in RPFM and save it under another name: the whole mod, or a pack with only the files you changed. Then choose it here.')}</p>}
-        {!pair.old && !modId && <p className="muted hint">{t('Choose your changed copy of a mod and the original. You see every change and decide which ones go into the recipe.')}</p>}
+        {pair.new && !pair.old && <p className="muted hint">{t('This mod is not on the Workshop, so the app has no original here. Download the current version, unpack it into any folder and choose it as the original.')}{page && <> <Out url={page.url}>{page.label}</Out></>}</p>}
+        {pair.new && !pair.old && mayMakeRules(data) && <p className="muted hint">{t('Do you only leave out files of the mod? A rule does that whatever its version is, so it survives updates.')} <a onClick={() => onRule()}>{t('Make a rule…')}</a></p>}
+        {!pair.old && !pair.new && !modId && <p className="muted hint">{t('Choose your changed copy of a mod and the original. You see every change and decide which ones go into the recipe.')}</p>}
         {error && <p className="warn-text">{answered(error)}</p>}
         {pair.old && pair.new && !report && !error && <p className="muted">{t('Comparing…')}</p>}
         {report && !report.files.length && <p>{t('Your copy holds the same files as the original.')}</p>}
         {report && late && !pair.base && <p className="hint mc-late">{t('The original was updated after you saved your copy. Some differences can be the author’s work, not yours: check the ticks.')} {t('If you still have the version you started from, the app can tell for certain.')} <a onClick={() => setChoosing('base')}>{t('Choose that version…')}</a></p>}
+        {report && report.files.length > 0 && !late && !pair.base && <p className="muted hint">{t('Did you start from an older version than this original? Then choose that one too, or your recipe can undo what its author changed since.')} <a onClick={() => setChoosing('base')}>{t('Choose that version…')}</a></p>}
         {pair.base && <p className="hint mc-late">{t('You started from {file}.', { file: pair.base.split(/[\\/]/).pop()! })} <a onClick={() => setPair({ ...pair, base: undefined })}>{t('Undo')}</a></p>}
         {report && picks && <ChangeGroups r={report} picked={on} onPick={pick} />}
         {report && report.lacks.length > 0 && <details className="mc-lacks"><summary>{tn(report.lacks.length, 'The original has {n} file that your copy does not have. It stays in the mod.', 'The original has {n} files that your copy does not have. They stay in the mod.')}</summary>

@@ -1,6 +1,7 @@
 import type { ModRule, MyRule, RuleCheck, RuleFiles, RulePreview, RuleTable, RuleTake, RuleTest } from './modrules'
 import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
 import type { ModifiedReport, ModifiedSummary } from './modified'
+import type { SaveGame } from './saves'
 import type { EventDraft, EventReport } from './events'
 import type { CompareReport } from './packdiff'
 import type { LocalMatch, LocalScan } from './localfiles'
@@ -419,7 +420,7 @@ export interface Api {
   modifiedSummary(originals: string[], copy: string, updated?: number): Promise<ModifiedSummary | { error: string }>
   modifiedReport(originals: string[], copy: string, updated?: number, base?: string): Promise<ModifiedReport | { error: string }>
   /** Makes a recipe from the ticked changes of the copy (kept as the draft, "draft" below). */
-  makeRecipe(originals: string[], fixed: string, picks: { ids: string[]; updated?: number; base?: string }): Promise<RecipeDraft | { error: string }>
+  makeRecipe(originals: string[], fixed: string, picks: { ids: string[]; updated?: number; base?: string; stamp: string }): Promise<RecipeDraft | { error: string }>
   /** Starts the game with these packs and the draft; answers when the game has closed. */
   testRecipe(paths: string[]): Promise<RecipeTest>
   shareRecipe(w: { mod?: string; modName: string; by: string; what: string; stops: boolean; original?: string; fixed?: string }, asAuthor?: boolean): Promise<RelayResult & { waiting?: boolean }>
@@ -466,7 +467,10 @@ export interface Api {
   shareRule(id: string): Promise<RelayResult>
   withdrawRule(id: string): Promise<RelayResult>
   /** `rules`: the rules this start uses, by id (the player's own or the catalog's), or as a whole (a friend's host's). */
-  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[]): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number; rulesFailed?: { id: string; what: string; why: string }[] }>
+  /** The newest campaign saves of the game with what they were made with (main/saves.ts). */
+  listSaves(): Promise<SaveGame[]>
+  /** `save`: a campaign save's file name to load right away. */
+  launchGame(paths: string[], snapshot?: LaunchSnapshot, rules?: (string | ModRule)[], save?: string): Promise<{ ok: boolean; message: string; modListPath?: string; mods?: number; rulesFailed?: { id: string; what: string; why: string }[] }>
   /** What the app started last (load order, template, versions). */
   lastLaunch(): Promise<LaunchSnapshot | null>
   /** Linux: the Proton the game would start with, or what is missing. Null on Windows (no Proton there). */

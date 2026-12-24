@@ -53,6 +53,8 @@ export interface ModifiedReport {
   /** The files' sizes and when they were written (ms). */
   original: { size: number; mtime: number }
   copy: { size: number; mtime: number }
+  /** The files as they were read: what is ticked holds for exactly these. */
+  stamp: string
 }
 
 /** What the list on the overview says about a copy. */
@@ -91,6 +93,11 @@ export function modifiedCopies(packs: InstalledPack[], hashes: Record<string, st
     const [a, b] = [hashes[copy.path], hashes[original.path]]
     return copy.size === original.size && (!a || !b || a === b) ? [] : [{ copy, original }]
   }).sort((a, b) => b.copy.mtime - a.copy.mtime)
+}
+/** Packs in the data folder of mods the Workshop does not have (Nexus, LoversLab, Discord): there is no original on the PC to compare them with. */
+export function withoutOriginal(packs: InstalledPack[], known: (p: InstalledPack) => boolean): InstalledPack[] {
+  const originals = new Set(packs.filter((p) => p.source === 'workshop').map((p) => p.file.toLowerCase()))
+  return packs.filter((p) => p.source === 'data' && !originals.has(p.file.toLowerCase()) && known(p)).sort((a, b) => a.file.replace(/^\W+/, '').localeCompare(b.file.replace(/^\W+/, '')))
 }
 /** The files whose hashes that needs. */
 export function toHash(packs: InstalledPack[]): InstalledPack[] {

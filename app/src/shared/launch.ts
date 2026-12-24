@@ -19,7 +19,7 @@ export interface LaunchPlan {
  * per Workshop folder, then one `mod` line per pack in priority order, the first line winning.
  * Packs in the game's data folder need no working directory.
  */
-export function buildModList(packs: InstalledPack[], gamePath: (path: string) => string = (path) => path): string {
+export function buildModList(packs: InstalledPack[], gamePath: (path: string) => string = (path) => path, save?: string): string {
   const dirs: string[] = []
   for (const p of packs) {
     if (p.source !== 'workshop') continue
@@ -34,7 +34,9 @@ export function buildModList(packs: InstalledPack[], gamePath: (path: string) =>
     seen.add(key)
     mods.push(`mod "${p.file}";`)
   }
-  return [...dirs.map((d) => `add_working_directory "${d}";`), ...mods].join('\n') + '\n'
+  // In the list, not as an argument: there a name in another script (every save's name in a Chinese game) reaches the game broken, and the
+  // main menu opens with hardly any mod (seen in 9.0.6, 2026-12-24).
+  return [...dirs.map((d) => `add_working_directory "${d}";`), ...mods, ...(save && !/["\r\n]/.test(save) ? [`game_startup_mode campaign_load "${save}";`] : [])].join('\n') + '\n'
 }
 
 /** Pick-one packs of a mod (same `exclusiveGroup`, e.g. with/without futa models, language): group → files in catalog order. */

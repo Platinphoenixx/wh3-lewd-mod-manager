@@ -6,6 +6,7 @@
   "…and {n} more": [
    "App.tsx",
    "ConflictList.tsx",
+   "Continue.tsx",
    "ProfileEditor.tsx"
   ],
   "…and shares files with {n} more mods": [
@@ -605,6 +606,9 @@
   "{n} mod · your account": [
    "InstallPanel.tsx"
   ],
+  "{n} mod added since this save": [
+   "Continue.tsx"
+  ],
   "{n} mod changes game data and is older than the last major game update, {date}.": [
    "ProfileEditor.tsx"
   ],
@@ -634,6 +638,9 @@
   ],
   "{n} mod only you have.": [
    "Friends.tsx"
+  ],
+  "{n} mod removed since this save": [
+   "Continue.tsx"
   ],
   "{n} mod stops the game": [
    "Repair.tsx"
@@ -680,6 +687,9 @@
   "{n} mods · your account": [
    "InstallPanel.tsx"
   ],
+  "{n} mods added since this save": [
+   "Continue.tsx"
+  ],
   "{n} mods are not installed yet.": [
    "ProfileEditor.tsx"
   ],
@@ -709,6 +719,9 @@
   ],
   "{n} mods only you have.": [
    "Friends.tsx"
+  ],
+  "{n} mods removed since this save": [
+   "Continue.tsx"
   ],
   "{n} mods stop the game": [
    "Repair.tsx"
@@ -829,6 +842,9 @@
    "ModRules.tsx",
    "SettingsView.tsx"
   ],
+  "{n} pack from Nexus, LoversLab or Discord: the app has no original here to compare it with": [
+   "Modified.tsx"
+  ],
   "{n} pack in the data folder": [
    "InstallView.tsx"
   ],
@@ -836,6 +852,9 @@
    "InstallView.tsx",
    "ModRules.tsx",
    "SettingsView.tsx"
+  ],
+  "{n} packs from Nexus, LoversLab or Discord: the app has no originals here to compare them with": [
+   "Modified.tsx"
   ],
   "{n} packs in the data folder": [
    "InstallView.tsx"
@@ -1620,6 +1639,9 @@
    "CrashReport.tsx",
    "Friends.tsx"
   ],
+  "Added": [
+   "Continue.tsx"
+  ],
   "Added {n} mod": [
    "PlayerPlaysets.tsx"
   ],
@@ -2250,6 +2272,9 @@
   "Changed in the last 30 days, newest first.": [
    "CommunityView.tsx"
   ],
+  "Changed one of them? Choose it, then the file as its author published it.": [
+   "Modified.tsx"
+  ],
   "Changelog draft": [
    "Versions.tsx"
   ],
@@ -2616,6 +2641,9 @@
    "App.tsx",
    "Start.tsx"
   ],
+  "Continue campaign": [
+   "Start.tsx"
+  ],
   "Contributions": [
    "SettingsView.tsx"
   ],
@@ -2802,6 +2830,9 @@
   "Did “{playset}” work for you? Your answer counts for “{list}” for other players.": [
    "App.tsx"
   ],
+  "Did you start from an older version than this original? Then choose that one too, or your recipe can undo what its author changed since.": [
+   "RecipeMaker.tsx"
+  ],
   "Differences": [
    "Modified.tsx"
   ],
@@ -2850,6 +2881,9 @@
   ],
   "Do not take it out as a whole": [
    "ModRules.tsx"
+  ],
+  "Do you only leave out files of the mod? A rule does that whatever its version is, so it survives updates.": [
+   "RecipeMaker.tsx"
   ],
   "Does {mod} work with the community fix by {name}? Your answer decides whether others are offered it.": [
    "App.tsx"
@@ -3202,7 +3236,7 @@
   "Files for modders: nothing the game loads.": [
    "ModActions.tsx"
   ],
-  "Files in the game’s data folder that differ from the original mod: changed by you, or simply an older version. Only you see this list.": [
+  "Files in the game’s data folder that differ from the Workshop’s: changed by you, or simply an older version. Only you see this list.": [
    "Modified.tsx"
   ],
   "Files you already have": [
@@ -4674,6 +4708,15 @@
   "Made for what your list is about.": [
    "shared/suggest.ts"
   ],
+  "Made with the mods of no playset here": [
+   "Continue.tsx"
+  ],
+  "Made without mods": [
+   "Continue.tsx"
+  ],
+  "Main menu": [
+   "Start.tsx"
+  ],
   "Main menu / loading": [
    "CrashReport.tsx",
    "ReportDialog.tsx"
@@ -4702,6 +4745,9 @@
   ],
   "Make a recipe…": [
    "Modding.tsx"
+  ],
+  "Make a rule…": [
+   "RecipeMaker.tsx"
   ],
   "Make it again…": [
    "Recipes.tsx"
@@ -6196,6 +6242,9 @@
   "Other playsets with your mods": [
    "Author.tsx"
   ],
+  "Other saves": [
+   "Continue.tsx"
+  ],
   "Other tables": [
    "Versions.tsx"
   ],
@@ -6530,6 +6579,9 @@
   "Playset sizes": [
    "Stats.tsx"
   ],
+  "Playset: {name}": [
+   "Continue.tsx"
+  ],
   "Playsets": [
    "App.tsx",
    "ProfilesView.tsx"
@@ -6782,6 +6834,9 @@
   "removed": [
    "ProfilesView.tsx"
   ],
+  "Removed": [
+   "Continue.tsx"
+  ],
   "removed from the Steam Workshop": [
    "shared/gone.ts"
   ],
@@ -7000,6 +7055,9 @@
   "Same file name as a subscribed Workshop item. The copy in the data folder wins and is probably outdated.": [
    "shared/match.ts"
   ],
+  "Same mods as in this save": [
+   "Continue.tsx"
+  ],
   "Same pack name": [
    "Versions.tsx"
   ],
@@ -7064,6 +7122,9 @@
   ],
   "Saved changes reach every player with the next catalog update, usually within an hour. They are public as GitHub issues.": [
    "Author.tsx"
+  ],
+  "Saved game": [
+   "Continue.tsx"
   ],
   "Saved: {path}": [
    "RecipeMaker.tsx",
@@ -7486,6 +7547,9 @@
   ],
   "Since 9.0 one form of text search in mod scripts makes the game crash some time later. When a mod in your playset uses it, the app loads a small script that prevents this.": [
    "SettingsView.tsx"
+  ],
+  "Since this save: {a} added, {g} removed": [
+   "Continue.tsx"
   ],
   "Size": [
    "ModRules.tsx"
@@ -8198,6 +8262,9 @@
   "The game always loads this kind of pack by itself, above everything else. A rule cannot take anything out of it.": [
    "ModRules.tsx"
   ],
+  "The game can crash while loading it. Load it anyway?": [
+   "Continue.tsx"
+  ],
   "The game closed before its main menu": [
    "ModRules.tsx"
   ],
@@ -8244,8 +8311,14 @@
   "The game loads these packs from its data folder by itself, whether they are in the list or not. Mark one, and this mod no longer asks for it.": [
    "ModRules.tsx"
   ],
+  "The game loads your save right away.": [
+   "ProfileEditor.tsx"
+  ],
   "The game named": [
    "ProfileEditor.tsx"
+  ],
+  "The game of the last test still runs. Close it first.": [
+   "Recipes.tsx"
   ],
   "The game picks it by itself (“generate” is on).": [
    "Modding.tsx"
@@ -8597,6 +8670,12 @@
   "This app": [
    "BugDialog.tsx"
   ],
+  "This campaign was saved with {n} mod that is no longer in the playset:": [
+   "Continue.tsx"
+  ],
+  "This campaign was saved with {n} mods that are no longer in the playset:": [
+   "Continue.tsx"
+  ],
   "This code does not work any more. Make a new one.": [
    "Friends.tsx"
   ],
@@ -8629,6 +8708,9 @@
   ],
   "This mod has them and is installed": [
    "UnitsDialog.tsx"
+  ],
+  "This mod is not on the Workshop, so the app has no original here. Download the current version, unpack it into any folder and choose it as the original.": [
+   "RecipeMaker.tsx"
   ],
   "This mod is outdated: the catalog has a newer one in its place.": [
    "AddMods.tsx"
@@ -8673,6 +8755,10 @@
   ],
   "This row is taken out. Unmark it to change its values instead.": [
    "ModRules.tsx"
+  ],
+  "This save is not there any more.": [
+   "Continue.tsx",
+   "ProfileEditor.tsx"
   ],
   "This value does not fit here.": [
    "ModRules.tsx"
@@ -8792,6 +8878,12 @@
   ],
   "Try it in the game": [
    "Modding.tsx"
+  ],
+  "Turn": [
+   "Continue.tsx"
+  ],
+  "Turn {n}": [
+   "Continue.tsx"
   ],
   "Turn off": [
    "ProfileEditor.tsx",

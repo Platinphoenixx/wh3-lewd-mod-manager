@@ -7,7 +7,7 @@ import { fileKind, lineChanges, RECIPE_LIMITS } from '@shared/recipes'
 import { openAny, type AnyRow, type AnyTable } from './anytable'
 import { openLoc, writeLoc } from './dbtable'
 import { fileChanges } from './compare'
-import { locateFiles, readAt, readPackFile } from './pack'
+import { locateFiles, readAt, readPackFile, type FileAt } from './pack'
 import { buildPack, tableHead } from './repair'
 import { rowNamer } from './ruleDesk'
 
@@ -30,6 +30,8 @@ function byKey(t: AnyTable): Map<string, AnyRow> {
 }
 const cell = (t: AnyTable, b: Buffer, r: AnyRow, i: number) => b.subarray(r.at[i], r.at[i + 1] ?? r.to)
 const tableOf = (path: string) => path.split('/')[1]
+/** A damaged file is one that cannot be read inside; the others are compared all the same. */
+const whole = (pack: string, at: FileAt): Promise<Buffer | null> => readAt(pack, at).catch(() => null)
 type Names = (table: string, values: string[]) => string | undefined
 
 function tableDiff(path: string, a: Buffer, b: Buffer, base: Buffer | null | undefined, since: boolean, name: Names): Change[] | null {
@@ -130,6 +132,9 @@ function linesWith(path: string, a: Buffer, b: Buffer, picked: Set<string>): Buf
   return Buffer.from(out.join('\n'), 'latin1')
 }
 
+/** A file that goes only as a whole, without the version before: what an update since the copy changed in it cannot be told, so it is not ticked. */
+const wholeOf = (since: boolean): Whose => (since ? 'both' : 'yours')
+
 /** `base`: the file in the version before; undefined: it had none; null: that version is not known. */
 function fileDiff(path: string, a: Buffer, b: Buffer, base: Buffer | null | undefined, since: boolean, name: Names): ChangedFile {
   const kind = fileKind(path)
@@ -139,7 +144,7 @@ function fileDiff(path: string, a: Buffer, b: Buffer, base: Buffer | null | unde
   const [from, to] = kind === 'tables' ? [tableHead(a)?.version, tableHead(b)?.version] : []
   return {
     ...file, whole: single ? (single.length ? 'many' : kind === 'tables' || kind === 'texts' ? 'other' : 'ends') : from !== undefined && to !== undefined && from !== to ? 'format' : 'other', ...(from !== to ? { from, to } : {}),
-    changes: [{ id: path, whose: base ? whoseIs(a.toString('latin1'), b.toString('latin1'), base.toString('latin1'), since) : 'yours', what: 'file' }]
+    changes: [{ id: path, whose: base ? whoseIs(a.toString('latin1'), b.toString('latin1'), base.toString('latin1'), since) : from !== undefined && to !== undefined && to < from ? 'theirs' : wholeOf(since), what: 'file' }]
   }
 }
 function fileWith(f: ChangedFile, a: Buffer | null, b: Buffer, picked: Set<string>): Buffer {
@@ -148,6 +153,7 @@ function fileWith(f: ChangedFile, a: Buffer | null, b: Buffer, picked: Set<strin
   return f.kind === 'tables' ? tableWith(f.path, a, b, picked) : f.kind === 'texts' ? textWith(f.path, a, b, picked) : linesWith(f.path, a, b, picked)
 }
 
+const stampOf = async (paths: string[]): Promise<string> => (await Promise.all(paths.map(async (p) => { const s = await stat(p); return `${p}:${s.size}:${s.mtimeMs}` }))).join('|')
 interface Compared { report: ModifiedReport; /** Path → the pack it is changed from; none: a new file. */ from: Map<string, string | undefined> }
 const done = new Map<string, Promise<Compared>>()
 
@@ -156,8 +162,8 @@ const done = new Map<string, Promise<Compared>>()
  * was made from. Kept until one of the files changes.
  */
 async function compared(originals: string[], copy: string, updated: number | undefined, base: string | undefined, scan: GameScan): Promise<Compared> {
-  const stamps = await Promise.all([...originals, copy, ...(base ? [base] : [])].map(async (p) => { const s = await stat(p); return `${p}:${s.size}:${s.mtimeMs}` }))
-  const key = [...stamps, updated ?? '', base ? 'base' : ''].join('|')
+  const stamp = await stampOf([...originals, copy, ...(base ? [base] : [])])
+  const key = [stamp, updated ?? '', base ? 'base' : ''].join('|')
   const known = done.get(key)
   if (known) return known
   const run = (async (): Promise<Compared> => {
@@ -179,19 +185,19 @@ async function compared(originals: string[], copy: string, updated: number | und
       const was = (i ? others[i - 1] : first).get(path)
       const before = older && older.get(path)
       from.set(path, pack)
-      const old = !older ? null : before ? await readAt(base!, before) : undefined
+      const old = !older ? null : before ? await whole(base!, before) : undefined
       if (!pack) {
         files.push({ path, kind: fileKind(path), size: at.size, whole: 'new', changes: [{ id: path, whose: old === null || old === undefined ? 'yours' : 'theirs', what: 'file' }] })
         continue
       }
       const big = at.size > 40_000_000 && !old
-      const a = big ? null : await readAt(pack, was!), b = big ? null : await readAt(copy, at)
-      if (!a || !b) { files.push({ path, kind: fileKind(path), size: at.size, whole: 'other', changes: [{ id: path, whose: 'yours', what: 'file' }] }); continue }
+      const a = big ? null : await whole(pack, was!), b = big ? null : await whole(copy, at)
+      if (!a || !b) { files.push({ path, kind: fileKind(path), size: at.size, whole: 'other', changes: [{ id: path, whose: wholeOf(since), what: 'file' }] }); continue }
       if (!a.equals(b)) files.push(fileDiff(path, a, b, old, since, name))
     }
     const lacks = all.removed.filter((p) => !NOTES.test(p))
     const partial = lacks.length > first.size / 2
-    return { report: { files, lacks: partial ? [] : lacks.sort(), partial, certain: !!base, original: theirs, copy: mine }, from }
+    return { report: { files, lacks: partial ? [] : lacks.sort(), partial, certain: !!base, original: theirs, copy: mine, stamp }, from }
   })()
   if (done.size > 60) done.clear()
   done.set(key, run)
@@ -205,8 +211,10 @@ export const modifiedSummary = async (originals: string[], copy: string, updated
   summaryOf((await compared(originals, copy, updated, undefined, scan)).report)
 
 /** The changed files with only the picked changes in them, as a pack of their own for makeRecipe; gone again after `use`. */
-export async function withPicked<T>(originals: string[], copy: string, updated: number | undefined, base: string | undefined, picks: string[], scan: GameScan, use: (pack: string) => Promise<T>): Promise<T> {
+export async function withPicked<T>(originals: string[], copy: string, updated: number | undefined, base: string | undefined, picks: string[], stamp: string, scan: GameScan, use: (pack: string) => Promise<T>): Promise<T> {
   const { report, from } = await compared(originals, copy, updated, base, scan)
+  // Saved again meanwhile: the same place may hold something else now than what was ticked.
+  if (report.stamp !== stamp) throw new Error('A file has changed since the comparison.')
   const picked = new Set(picks)
   const files = report.files.filter((f) => f.changes.some((c) => picked.has(c.id)))
   if (!files.length) throw new Error('Nothing is ticked.')

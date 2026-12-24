@@ -1,6 +1,6 @@
 import { copyFile, link, mkdir, rm, stat, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import type { DbStop } from '@shared/dbstop'
 import type { GameScan, InstalledPack, RelayResult } from '@shared/api'
 import { kindsOf, type MyRecipe, type RecipeDraft, type RecipeInside, type RecipeTest } from '@shared/recipes'
@@ -16,20 +16,28 @@ import { readJson, writeJson } from './store'
 const DRAFT = 'draft'
 const MINE = 'my-recipes.json'
 let draft: (Made & { tested?: boolean }) | null = null
+/** The packs the draft is made from, by their paths: the modder's copy can have the same name and even the same size. One from another folder counts too. */
+const usedBy = (made: Made, scan: GameScan): Promise<InstalledPack[]> => Promise.all(made.used.map(async (path) => {
+  const here = scan.packs.find((p) => p.path === path)
+  if (here) return here
+  const s = await stat(path)
+  return { file: basename(path), source: 'workshop', path, size: s.size, mtime: s.mtimeMs }
+}))
 
-export interface Picks { ids: string[]; updated?: number; base?: string }
+/** `stamp`: the files as the report the changes were ticked in saw them (ModifiedReport.stamp). */
+export interface Picks { ids: string[]; updated?: number; base?: string; stamp: string }
 let asked = 0
 /** From the ticked changes of the modder's copy (main/modified.ts). Asked again before it is done: the last one counts. */
 export async function draftRecipe(originals: string[], fixed: string, scan: GameScan, picks: Picks): Promise<RecipeDraft> {
   const mine = ++asked
   draft = null
-  const made = await withPicked(originals, fixed, picks.updated, picks.base, picks.ids, scan, (pack) => makeRecipe(originals, pack, scan.gameVersion ?? ''))
-  const inside = await lookInside(made.recipe, scan, packsFor(made.recipe, scan.packs) ?? undefined, false)
+  const made = await withPicked(originals, fixed, picks.updated, picks.base, picks.ids, picks.stamp, scan, (pack) => makeRecipe(originals, pack, scan.gameVersion ?? ''))
+  const inside = await lookInside(made.recipe, scan, await usedBy(made, scan), false)
   if (mine === asked) {
     draft = made
     learnRecipe({ ...made.recipe, id: DRAFT })
   }
-  return { inside, stops: made.stops }
+  return { inside, stops: made.stops, used: made.used }
 }
 
 /**
@@ -61,9 +69,18 @@ async function besideCopies(own: InstalledPack[], list: InstalledPack[], scan: G
  */
 export async function testDraft(paths: string[], scan: GameScan, protonPath: string | undefined, stopSince: (t: number) => Promise<DbStop | undefined>): Promise<RecipeTest> {
   if (!draft) return { ok: false, menu: false, message: 'Make the recipe first.' }
-  const now = draft
-  const own = packsFor(now.recipe, scan.packs.filter((p) => paths.includes(p.path)))
-  if (!own) return { ok: false, menu: false, message: 'The mod is not in the list.' }
+  // Two at once would clear each other's folder, and the script log of the one would pass the other.
+  if (testing) return { ok: false, menu: false, message: 'The game of the last test still runs. Close it first.' }
+  testing = true
+  return runTest(draft, paths, scan, protonPath, stopSince).finally(() => { testing = false })
+}
+let testing = false
+async function runTest(now: NonNullable<typeof draft>, paths: string[], scan: GameScan, protonPath: string | undefined, stopSince: (t: number) => Promise<DbStop | undefined>): Promise<RecipeTest> {
+  const own = await usedBy(now, scan)
+  // An original from another folder (a download, while the game's data folder has the modder's copy) is loaded from there.
+  const outside = own.filter((p) => !scan.packs.includes(p))
+  if (outside.length) scan = { ...scan, packs: [...scan.packs, ...outside] }
+  if (!own.every((p) => paths.includes(p.path))) return { ok: false, menu: false, message: 'The mod is not in the list.' }
   const packs = scan.packs.map((p): InstalledPack => (own.includes(p) ? { ...p, old: 'repairable', repaired: true, recipe: { id: DRAFT, game: now.recipe.game } } : p))
   const { rename, asked: asks } = scan.gamePath ? await besideCopies(own, scan.packs.filter((p) => paths.includes(p.path)), scan) : { rename: new Map<string, InstalledPack>(), asked: undefined }
   const clean = () => (rename.size ? rm(join(scan.gamePath!, TEST_FOLDER), { recursive: true, force: true }).catch(() => {}) : undefined)
@@ -110,7 +127,7 @@ export async function insideOf(id: string, scan: GameScan, catalogUrl: string | 
 /** The repaired files as a pack of their own, for RPFM or to build on. */
 export async function saveRepaired(id: string, scan: GameScan, to: string): Promise<{ error?: string }> {
   const r = id === DRAFT ? draft?.recipe : knownRecipe(id)
-  const own = r && packsFor(r, scan.packs)
+  const own = r && (id === DRAFT ? await usedBy(draft!, scan).catch(() => null) : packsFor(r, scan.packs))
   const files = own && (await applyRecipe(r, own.map((p) => p.path)).catch(() => null))
   if (!files) return { error: 'The mod is not on this PC in the version the recipe is for.' }
   await writeFile(to, buildPack(files))

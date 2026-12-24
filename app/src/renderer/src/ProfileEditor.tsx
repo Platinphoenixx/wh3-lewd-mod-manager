@@ -11,6 +11,7 @@ import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
 import { useEscape } from './escape'
 import { t as tr, tn } from './i18n'
+import { SAVE_ERROR } from './Continue'
 import { playNow, PLAY_NOW_EVENT } from './playnow'
 import { ConflictList } from './ConflictList'
 import { InstallPanel, type UsedFix } from './InstallPanel'
@@ -846,7 +847,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const r = await window.api.backupPacks(paths)
     data.notify({ kind: r.moved.length ? 'done' : 'error', text: r.moved.length ? `${tn(r.moved.length, 'Moved {n} pack to:', 'Moved {n} packs to:')} ${r.folder}` : tr('Nothing was moved.') })
     // The game's folder is read again; ▶ Play starts once it has been (the effect below).
-    if (andPlay && r.moved.length) playNow(profile.id, r.moved)
+    if (andPlay && r.moved.length) playNow(profile.id, r.moved, saveToLoad.current)
     data.rescan()
   }
   // A friend's playset is checked against its host's first (FriendPlay), which then starts it with `friendReady`.
@@ -861,6 +862,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   useEffect(() => () => {
     if (playCompared.current) data.notify({ id: 'stale-before-play', kind: 'info', text: tr('Not started: you left the playset while its files were being compared.') })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // Continue campaign on the start page: the save the game loads right away, kept through what ▶ Play asks first.
+  const saveToLoad = useRef<string | undefined>(undefined)
   const play = async (anyway = false, friendReady = false) => {
     if (profile.friend && !friendReady) { setFriendPlaying(true); return }
     if (comparing && !anyway) {
@@ -924,9 +927,11 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       })),
       removed: profile.removed.map((k) => nameOf(data.catalog, data.index, k))
     }
-    const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules)
+    const save = saveToLoad.current
+    saveToLoad.current = undefined
+    const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules, save)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
-    data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.') : r.message })
+    data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? `${tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.')}${save ? ` ${tr('The game loads your save right away.')}` : ''}` : r.message === SAVE_ERROR ? tr('This save is not there any more.') : r.message })
     if (r.ok && r.rulesFailed?.length) data.notify({ id: 'rules-failed', kind: 'info', timeout: 0, text: tr('The game started without a rule: “{what}”. {why}', { what: r.rulesFailed.map((x) => x.what || tr('your rule')).join('”, “'), why: r.rulesFailed[0].why }) })
   }
   // ▶ Play on the start page or in the bottom bar opens this playset and starts it here, once, when the game's folder has
@@ -944,6 +949,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (data.scan.packs.some((p) => p.source === 'data' && moved.includes(p.file))) return
     sessionStorage.removeItem('playNowMoved')
     sessionStorage.removeItem('playNow')
+    saveToLoad.current = sessionStorage.getItem('playNowSave') ?? undefined
+    sessionStorage.removeItem('playNowSave')
     const off = (JSON.parse(sessionStorage.getItem('playNowOff') ?? '[]') as string[]).filter((k) => loadedKeys.includes(k))
     sessionStorage.removeItem('playNowOff')
     if (off.length) {
@@ -1085,7 +1092,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           {!profile.friend && <button className="btn" disabled={!order.length} title={tr('Other players can install it from the app')} onClick={() => setSharing(true)}>{tr('Share')}</button>}
           {profile.friend && <button className="btn" title={tr('Your own copy to change; it no longer follows {host}', { host: profile.friend.host })} onClick={() => void copyOwn()}>{tr('Make a copy')}</button>}
           <button className="btn" onClick={remove}>{profile.friend ? tr('Leave') : tr('Delete')}</button>
-          <button className="btn primary big play" onClick={() => void play()} disabled={!data.scan?.gamePath || !order.length}>▶ {tr('PLAY')}</button>
+          <button className="btn primary big play" onClick={() => { saveToLoad.current = undefined; void play() }} disabled={!data.scan?.gamePath || !order.length}>▶ {tr('PLAY')}</button>
         </div>
       </div>
       {sharing && <ShareDialog profile={active} onClose={() => setSharing(false)} />}
@@ -1271,9 +1278,9 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 {tr("The game's report:")} {dbStop.table ? tr('table {name}', { name: tableLabel(dbStop.table) ?? '' }) : tr('no table named')}{dbStop.record ? <>, {tr('entry {id}', { id: dbStop.record ?? '' })}</> : null}
               </p>
               <div className="stop-actions">
-                {stopStale && <button className="primary" onClick={() => { clearDbStop(profile.id); void moveStale([stopStale.pack.path], true) }}>{tr('Move it to a backup folder and play')}</button>}
-                {!stopStale && stopOld?.state === 'repairable' && !locked && <button className="primary" onClick={() => void repair(stopOld.packs, true).then(() => { skipOld.current = true; void play() })}>{tr('Repair it and play')}</button>}
-                {!stopStale && dbStop.key && !locked && <button className={stopOld?.state === 'repairable' ? undefined : 'primary'} onClick={() => offAndPlay([dbStop.key!])}>{tr('Switch it off and play')}</button>}
+                {stopStale && <button className="primary" onClick={() => { saveToLoad.current = undefined; clearDbStop(profile.id); void moveStale([stopStale.pack.path], true) }}>{tr('Move it to a backup folder and play')}</button>}
+                {!stopStale && stopOld?.state === 'repairable' && !locked && <button className="primary" onClick={() => { saveToLoad.current = undefined; void repair(stopOld.packs, true).then(() => { skipOld.current = true; void play() }) }}>{tr('Repair it and play')}</button>}
+                {!stopStale && dbStop.key && !locked && <button className={stopOld?.state === 'repairable' ? undefined : 'primary'} onClick={() => { saveToLoad.current = undefined; offAndPlay([dbStop.key!]) }}>{tr('Switch it off and play')}</button>}
                 <button onClick={() => void reportStop()} disabled={stopReported}>{stopReported ? tr('Reported. Thank you!') : tr('Report it to the catalog')}</button>
                 <button className="link" onClick={() => clearDbStop(profile.id)}>{dbStop.key ? tr('Keep it on') : tr('Hide this')}</button>
               </div>
@@ -1571,7 +1578,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             orderNote={tr("Where two packs have the same file, the game uses the higher one's.")}
           />
           <p className="step-next">
-            <button className="btn primary big play" onClick={() => void play()} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
+            <button className="btn primary big play" onClick={() => { saveToLoad.current = undefined; void play() }} disabled={!data.scan?.gamePath}>▶ {tr('PLAY')}</button>
           </p>
         </section>
       )}

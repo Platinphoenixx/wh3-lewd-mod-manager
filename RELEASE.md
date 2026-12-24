@@ -25,6 +25,21 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.3.9
+
+**Continue your campaign from the start page**
+
+- The Continue card shows the last save of your playset with its lord, faction and turn. *Continue campaign* starts the game and loads that save right away; *Main menu* starts it as before.
+- *Other saves* lists more of them. A save of another campaign brings the playset it belongs to: the game writes into each save which mods it was made with.
+- The card says when mods were added or removed since the save. Before a save is loaded without mods it was made with, the app asks, since the game often crashes then.
+- Modding → Recipes: changed packs from Nexus, LoversLab or Discord can be compared too. Choose your copy and the file as its author published it.
+
+Bugfixes:
+- Recipes: a changed copy that is exactly as large as the original was mixed up with it, so the recipe could not be tested or was tested with the copy.
+- Recipes: a copy saved again while its changes are shown is compared anew, so only what you see goes into the recipe.
+- Recipes: when the author updated the mod since your copy, whole files of it are no longer ticked by themselves, and you can always choose the version you started from.
+- Recipes: one test at a time; a second one could pass because of the first.
+
 ## Notes for 1.3.8
 
 **Turn your own fixes into recipes, change by change**

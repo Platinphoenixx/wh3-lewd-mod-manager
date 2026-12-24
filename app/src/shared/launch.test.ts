@@ -51,6 +51,9 @@ describe('buildModList', () => {
   it('keeps only the first of two packs with the same name', () => {
     expect(buildModList([data('a.pack'), ws('A.pack', '9')])).toContain('mod "a.pack";\n')
     expect(buildModList([data('a.pack'), ws('A.pack', '9')])).not.toContain('mod "A.pack"')
+    // A campaign save to load right away comes last; a name that would end the quotes is left out.
+    expect(buildModList([data('a.pack')], undefined, '北方诸省; 2.save')).toBe('mod "a.pack";\ngame_startup_mode campaign_load "北方诸省; 2.save";\n')
+    expect(buildModList([data('a.pack')], undefined, 'a"b.save')).toBe('mod "a.pack";\n')
   })
 })
 

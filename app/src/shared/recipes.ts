@@ -83,7 +83,8 @@ export interface RecipeInside {
   diff?: PackDiff
 }
 /** A recipe being made: what it changes, and what else the modder should know. */
-export interface RecipeDraft { inside: RecipeInside; stops: boolean }
+/** `used`: the packs it is made from, by their paths. */
+export interface RecipeDraft { inside: RecipeInside; stops: boolean; used: string[] }
 /** `asks`: a pack of the list that asks for the mod by its file name, so the game loaded the modder's own copy too. */
 export interface RecipeTest { ok: boolean; menu: boolean; message: string; stop?: { pack?: string; table?: string }; asks?: string }
 

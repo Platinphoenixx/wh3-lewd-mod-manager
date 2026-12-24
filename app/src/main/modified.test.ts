@@ -38,7 +38,7 @@ const table = (rows: Row[], guid = false): Buffer => {
 const rowsOf = (b: Buffer) => openAny('building_effects_junction_tables', b)!.rows.map((r) => [r.values[0], r.values[1], Number(r.values[3])])
 const loc = (texts: Record<string, string>) => writeLoc({ ...newLoc('text/a.loc'), texts: Object.entries(texts).map(([key, text]) => ({ key, text, mark: 0 })) })
 const ids = (r: ModifiedReport, whose: Change['whose']) => r.files.flatMap((f) => f.changes.filter((c) => c.whose === whose).map((c) => c.id))
-const taken = async (a: string, b: string, picks: string[], file: string, updated?: number, base?: string) => withPicked([a], b, updated, base, picks, scan, (p) => readPackFile(p, file))
+const taken = async (a: string, b: string, picks: string[], file: string, updated?: number, base?: string) => withPicked([a], b, updated, base, picks, (await modifiedReport([a], b, updated, base, scan)).stamp, scan, (p) => readPackFile(p, file))
 
 test('the table the tests write is one the app reads', () => {
   expect(rowsOf(table([['a', 'x', 1.5]]))).toEqual([['a', 'x', 1.5]])
@@ -91,7 +91,7 @@ test('what an update brought is not taken for the modder’s: by the dates, or f
   expect(openLoc('text/a.loc', (await taken(p, q, picks, 'text/a.loc', ...args))!)!.texts.map((t) => t.text)).toEqual(['ONE', 'TWO', 'new'])
   expect((await taken(p, q, picks, 'script/a.lua', ...args))!.toString()).toBe('1\n2\nauthor\n4\n5\n6\n7\nmine\n9')
   // … and a recipe of them gives exactly that.
-  const made = await withPicked([p], q, ...args, picks, scan, (x) => makeRecipe([p], x, '9.0.6'))
+  const made = await withPicked([p], q, ...args, picks, sure.stamp, scan, (x) => makeRecipe([p], x, '9.0.6'))
   expect(made.recipe.files.map((x) => x[0])).toEqual([TABLE, 'script/a.lua', 'text/a.loc'])
 })
 
@@ -137,8 +137,22 @@ test('modified copies: the same name in both places, unless it is the same file'
 
 test('a change of the file is seen', async () => {
   const [p, q] = [pack({ 'script/a.lua': '1' }), pack({ 'script/a.lua': '2' })]
-  expect((await modifiedReport([p], q, undefined, undefined, scan)).files[0].changes[0].added).toEqual(['2'])
+  const before = await modifiedReport([p], q, undefined, undefined, scan)
+  expect(before.files[0].changes[0].added).toEqual(['2'])
   writeFileSync(q, buildPack([{ path: 'script/a.lua', data: Buffer.from('33') }]))
   expect(statSync(q).size).toBeGreaterThan(0)
+  // What was ticked before holds no more: the same line may say something else now.
+  await expect(withPicked([p], q, undefined, undefined, firstPicks(before), before.stamp, scan, async () => 'made')).rejects.toThrow('A file has changed since the comparison.')
   expect((await modifiedReport([p], q, undefined, undefined, scan)).files[0].changes[0].added).toEqual(['33'])
+})
+
+test('a file that goes only as a whole is not ticked when the original was updated since; an older table format never is', async () => {
+  const OLD = 'db/land_units_to_unit_abilites_junctions_tables/x'
+  const v = (n: number) => Buffer.concat([...(n ? [Buffer.from([0xfc, 0xfd, 0xfe, 0xff, n, 0, 0, 0])] : []), Buffer.from([1, 0, 0, 0, 0])])
+  const p = pack({ 'variantmeshes/a.bin': 'abc', [OLD]: v(1), 'script/x.lua': '1' }, 9), q = pack({ 'variantmeshes/a.bin': 'abd', [OLD]: v(0), 'script/x.lua': '1' }, 5)
+  const whose = async (updated: number) => (await modifiedReport([p], q, updated, undefined, scan)).files.map((f) => [f.whole, f.changes[0].whose])
+  expect(await whose(T0 + 9 * DAY)).toEqual([['format', 'theirs'], ['other', 'both']])
+  expect(await whose(T0)).toEqual([['format', 'theirs'], ['other', 'yours']])
+  const back = (await modifiedReport([q], p, T0, undefined, scan)).files.find((f) => f.whole === 'format')!
+  expect([back.from, back.to, back.changes[0].whose]).toEqual([0, 1, 'yours']) // the other way round it is the repair itself
 })

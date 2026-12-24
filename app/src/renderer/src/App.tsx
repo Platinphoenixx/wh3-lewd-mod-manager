@@ -43,6 +43,7 @@ import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from '
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
 import { playNow } from './playnow'
+import { rememberCampaigns } from './Continue'
 import { TitleBar } from './TitleBar'
 import { gapsFrom, playedFrom, PLAYED_MS, statsOn } from '@shared/stats'
 
@@ -500,6 +501,7 @@ export function App() {
     const snap = await window.api.lastLaunch().catch(() => null)
     let run: LastRun | null = null
     if (snap?.at === startedAt) {
+      void rememberCampaigns(snap.profile.id, startedAt)
       const mods = runMods(snap.entries, gameRef.current.scan?.packs ?? [])
       const good = goodRun(snap.profile.id)
       run = {

@@ -87,7 +87,7 @@ export function encode(files: { source: Buffer; data: Buffer }[]): string {
 const NOTES = /\.rpfm_reserved$/ // what RPFM keeps for itself in a pack
 const pause = () => new Promise<void>((r) => setImmediate(r))
 
-export interface Made { recipe: Recipe; /** Files of the mod that are not in the repaired version: a recipe cannot take files out. */ removed: string[]; stops: boolean }
+export interface Made { recipe: Recipe; /** Files of the mod that are not in the repaired version: a recipe cannot take files out. */ removed: string[]; stops: boolean; /** The packs it is made from, by their paths. */ used: string[] }
 
 /** `originals`: the mod's packs, the one that was repaired first; only those a changed file comes from become part of the recipe. */
 export async function makeRecipe(originals: string[], fixed: string, game: string): Promise<Made> {
@@ -129,7 +129,7 @@ export async function makeRecipe(originals: string[], fixed: string, game: strin
   // A pack of only the changed files is no mod with files missing.
   const removed = kept > 0 ? [...sources[0].keys()].filter((p) => !now.has(p)) : []
   const stops = (await Promise.all(used.map((i) => inspectPack(originals[i]).catch(() => null)))).some(Boolean)
-  return { recipe, removed: removed.length > sources[0].size / 2 ? [] : removed, stops }
+  return { recipe, removed: removed.length > sources[0].size / 2 ? [] : removed, stops, used: used.map((i) => originals[i]) }
 }
 
 /** What a recipe changes. With the mod on this PC down to the row and the line, else only its files. `names`: also what they are called in the game. */

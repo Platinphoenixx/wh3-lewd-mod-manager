@@ -21,7 +21,7 @@ import { Changes, size } from './Versions'
 
 /** What main and the relay answer. */
 export const RECIPE_TEXTS = [
-  'Both packs hold the same files: nothing is repaired.', 'Nothing is ticked.', 'Too many files changed for a recipe.', 'The recipe does not give your files back.',
+  'Both packs hold the same files: nothing is repaired.', 'Nothing is ticked.', 'The game of the last test still runs. Close it first.', 'Too many files changed for a recipe.', 'The recipe does not give your files back.',
   'Too much is new in it for a recipe: it holds only small changes, no models, pictures or whole mods.', 'This recipe could not be loaded. Try again when you are online.',
   'The mod is not on this PC in the version the recipe is for.', 'Choose another name: this is an installed mod.', 'Test it in the game first.',
   'Thank you – every player with this mod can use your fix in a few minutes.', 'Thank you – it changes scripts or the user interface, so a maintainer looks at it first.',
@@ -84,8 +84,8 @@ export function othersOf(data: AppData, path: string): string[] {
 export const useRecipePlace = () => useNavState<string>('modding.recipe', '')
 
 export function Recipes({ place, setPlace, picked }: { place: string; setPlace(p: string): void; /** Packs opened from a folder. */ picked: EventPack[] }) {
-  if (place.startsWith('new')) return <RecipeMaker key={place} modId={place.slice(4) || undefined} picked={picked} onDone={() => setPlace('')} />
-  if (place.startsWith('copy:')) return <RecipeMaker key={place} copy={place.slice(5)} picked={picked} onDone={() => setPlace('')} />
+  if (place.startsWith('new')) return <RecipeMaker key={place} modId={place.slice(4) || undefined} picked={picked} onDone={() => setPlace('')} onRule={() => setPlace('rule')} />
+  if (place.startsWith('copy:')) return <RecipeMaker key={place} copy={place.slice(5)} picked={picked} onDone={() => setPlace('')} onRule={() => setPlace('rule')} />
   if (place.startsWith('r:')) return <Inside key={place} id={place.slice(2)} onBack={() => setPlace('')} />
   return <Overview open={setPlace} />
 }

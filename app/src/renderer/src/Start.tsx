@@ -17,6 +17,7 @@ import { OtherApps } from './OtherApps'
 import { LookBanner, useLook } from './look'
 import { ExaltedBanner } from './Author'
 import { t, tn } from './i18n'
+import { ChangedSince, loadAnyway, SaveBox, useSaves, type MySave } from './Continue'
 import { playNow } from './playnow'
 import { openPlace } from './nav'
 
@@ -160,7 +161,10 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   const feat = useMemo(() => bannerMods(data.catalog, new Date().toISOString().slice(0, 10)), [data.catalog])
   const lead = headliner(feat)?.featured?.headline
   const lastId = localStorage.getItem('lastProfile')
-  const last = mine.find((p) => p.id === lastId) ?? mine[0]
+  // Another campaign picked in the card's list of saves brings its own playset.
+  const saves = useSaves(mine)
+  const [picked, setPicked] = useState<MySave | null>(null)
+  const last = mine.find((p) => p.id === picked?.profile?.id) ?? mine.find((p) => p.id === lastId) ?? mine[0]
   // Typing in the search narrows the tiles to the characters it names (it also finds mods to play with); the two
   // halves of the wall then give way to the lords and factions it found.
   const q = query.trim().toLowerCase()
@@ -247,7 +251,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
       {slaanesh && <LookBanner />}
       <aside className="start-side">
         {/* Continue stands level with the featured banner; the author's own banner (Exalted) follows below it. */}
-        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} />}
+        {last && <ContinueCard profile={last} subjects={subjects} used={used[last.id]} saves={saves} picked={picked?.file} onPick={setPicked} />}
         {data.exalted && (
           <div className="start-exalted">
             <ExaltedBanner author={data.exalted} width={72} />
@@ -310,8 +314,9 @@ function ownPictures(data: ReturnType<typeof useData>, profile: Profile): string
  * The playset played last, with what one wants to know before playing: whether everything is installed, mods that got
  * a new version and the makers' changes since it was last played, how its last start went and whether the game had a
  * big update since. A line shows only when it has something to say; ▶ PLAY opens the playset and starts.
+ * With a campaign saved in it, ▶ Continue campaign loads that save right away (Continue.tsx).
  */
-function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects: Subject[]; used?: string }) {
+function ContinueCard({ profile, subjects, used, saves, picked, onPick }: { profile: Profile; subjects: Subject[]; used?: string; saves: MySave[]; picked?: string; onPick(s: MySave): void }) {
   const data = useData()
   const base = templateOf(data.catalog, profile.presetId)
   const preset = base && presetForProfile(base, profile).preset
@@ -339,8 +344,9 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
     return { n: r.entries.length, missing, fresh }
   }, [data.catalog, data.index, data.scan, preset, profile, used, last])
   const gameUpdate = (data.catalog.gameUpdates ?? []).find((u) => last && u.date > new Date(last.at).toISOString().slice(0, 10))
-  const play = () => {
-    playNow(profile.id)
+  const save = saves.find((x) => x.file === picked && x.profile?.id === profile.id) ?? saves.find((x) => x.profile?.id === profile.id)
+  const play = (load?: string) => {
+    playNow(profile.id, undefined, load)
     data.openProfile({ profile: profile.id }, 'order')
   }
   // Always the same four lines, each in its good or its warning state, short enough for one line (no "…").
@@ -369,7 +375,7 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
       : { icon: '–', text: t('Not started from the app yet') }
   ]
   return (
-    <div className="cont-card side-cont">
+    <div className={`cont-card side-cont${save ? ' with-save' : ''}`}>
       <Pic urls={s ? subjectPictures(data, s) : ownPictures(data, profile)} first={s ? subjectPictures(data, s).chosen : false} letter={profile.name.slice(0, 1)} />
       <div className="tx">
         <div className="kicker">{t('Continue')}</div>
@@ -379,8 +385,11 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
           {used && <span>{usedLabel(used)}</span>}
         </div>
       </div>
+      {save && <SaveBox save={save} saves={saves} onPick={onPick} />}
       <ul className="cont-lines">
-        {lines.map((l, i) => (
+        {save?.fit && <ChangedSince key={save.file} fit={save.fit} />}
+        {/* Next to a save only what is to do or went wrong, and that everything is there. */}
+        {lines.filter((l, i) => !save || i === 0 || l.tone === 'warn' || (l.go && news > 0 && i === 1)).map((l, i) => (
           <li key={i} className={`${l.tone ?? ''}${l.go ? ' link' : ''}`} onClick={l.go} title={l.title || undefined}><span className="ic">{l.icon}</span><span>{l.text}</span></li>
         ))}
       </ul>
@@ -390,7 +399,8 @@ function ContinueCard({ profile, subjects, used }: { profile: Profile; subjects:
         ) : status?.missing ? (
           <button className="btn primary big play" onClick={() => data.openProfile({ profile: profile.id }, 'install')}>{t('Install')}</button>
         ) : (
-          <button className="btn primary big play" onClick={play}>▶ {t('Play')}</button>
+          save ? <><button className="btn primary big play go" onClick={() => { if (loadAnyway(data, save)) play(save.file) }}>▶ {t('Continue campaign')}</button><button className="btn" onClick={() => play()}>{t('Main menu')}</button></>
+            : <button className="btn primary big play" onClick={() => play()}>▶ {t('Play')}</button>
         )}
         <button className="btn" onClick={() => data.openProfile({ profile: profile.id }, 'order')}>{t('Open playset')}</button>
       </div>

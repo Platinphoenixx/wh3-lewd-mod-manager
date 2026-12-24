@@ -1044,6 +1044,18 @@ h1 .sub-btn { font-size: 13px; vertical-align: middle; margin-left: 12px; font-f
 .mag .by, .mag .sum, .mag-small small, .feat-tx .by, .feat-tx .sum { color: rgba(239, 233, 223, .82); }
 .mag .kicker, .feat-tx .kicker { color: color-mix(in srgb, var(--accent) 55%, #fff); }
 .mag-tx a, .feat-tx a { color: color-mix(in srgb, var(--accent) 45%, #fff); }
+/* The campaign save on the Continue card (mocks/cc1–cc3) and the list of the others. */
+.start-side .cont-card.side-cont.with-save { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.start-side .cont-card.side-cont.with-save .acts > .go { grid-column: 1 / -1; height: 48px; font-size: 17px; }
+.cc-save { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--panel-2); }
+.cc-save img, .cc-save .no { width: 50px; height: 66px; object-fit: cover; border-radius: 5px; } .cc-save .no { display: grid; place-items: center; background: var(--panel); color: var(--muted); font: 700 20px var(--fd); }
+.cc-save .tx b { display: block; font-size: 15.5px; overflow-wrap: anywhere; } .cc-save .tx span { display: block; color: var(--text-2); font-size: 13px; line-height: 1.4; } .cc-save .tx a { font-size: 13px; }
+.cc-save .turn { font: 700 22px/1 var(--fd); text-align: right; } .cc-save .turn small { display: block; margin-bottom: 4px; font: 500 12px var(--fb); color: var(--muted); }
+.cc-list { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 12; max-height: clamp(210px, calc(100vh - 340px), 420px); overflow-y: auto; padding: 6px; border-radius: 8px; background: var(--panel-2); box-shadow: 0 0 0 1px var(--line), 0 18px 40px rgba(0, 0, 0, .6); }
+.cc-list button { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; width: 100%; height: auto; margin: 0; padding: 6px 8px; border-radius: 6px; background: none; box-shadow: none; text-align: left; font-size: 13.5px; font-weight: 400; white-space: normal; color: var(--text); }
+.cc-list button:hover:not(:disabled), .cc-list button.on { background: var(--sel); } .cc-list button:disabled { opacity: .6; cursor: default; }
+.cc-list img, .cc-list .no { width: 30px; height: 40px; font-size: 14px; } .cc-list b { display: block; overflow-wrap: anywhere; } .cc-list small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; } .cc-list small.w { color: var(--warn); } .cc-list em { font-style: normal; font-weight: 600; white-space: nowrap; }
+.cont-lines li small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--text-2); overflow-wrap: anywhere; }
 /* Continue grows when a look's buttons are taller, instead of covering its lines. */
 .start-side .cont-card.side-cont { height: auto; min-height: var(--top-h); }
 .heart-btn { display: inline-flex; align-items: center; gap: 6px; }
@@ -1401,6 +1413,7 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .mc-lines { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: start; margin-top: 8px; } .mc-lines > input { margin-top: 9px !important; }
 .mc-lines .rc-lines { margin: 0; } .mc-lines .rc-lines span { margin: 0; color: var(--muted); } .mc-lines .rc-lines span::before { content: '  '; }
 .mc-lines em { display: inline-block; width: 4.5ch; margin-right: 1ch; font-style: normal; color: var(--muted); }
+.mc-alone { margin: 12px 0 0; font-size: 13.5px; color: var(--text-2); } .mc-alone summary { cursor: pointer; } .mc-alone p { margin: 8px 0 6px; } .mc-alone ul { margin: 0; padding: 0; list-style: none; max-height: 260px; overflow: auto; columns: 2; column-gap: 32px; } .mc-alone li { padding: 3px 0; break-inside: avoid; overflow-wrap: anywhere; } .mc-alone small { color: var(--muted); font-size: 12px; }
 .mc-lacks { max-width: 1100px; font-size: 13.5px; color: var(--text-2); } .mc-lacks p { margin: 6px 0; } .mc-lacks ul { margin: 0; padding-left: 18px; max-height: 220px; overflow: auto; font-size: 12.5px; color: var(--muted); }
 @media (max-width: 1180px) { .mc-row { grid-template-columns: minmax(0, 1fr) 100px 130px 150px 104px; gap: 12px; } }
 /* Modding → Recipes (mocks/rc1–rc4) and the note about a community fix where a repair is offered. */

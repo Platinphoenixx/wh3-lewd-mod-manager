@@ -30,6 +30,7 @@ import { cachedPackIndex, packConflicts, packFacts, readPackFile } from './pack'
 import { launchGame } from './launch'
 import { eventPacks, moddingPicture, readEvents } from './modding'
 import { comparePacks } from './compare'
+import { campaignSaves, leaderPicture } from './saves'
 import { isLocal, removeEvent, saveEvent, undoEvent } from './modedit'
 import { gameAppData, protonFor } from './proton'
 import { prefsFile, readGameSettings, writeGameSettings } from './gamesettings'
@@ -282,8 +283,20 @@ ipcMain.handle('packs:hash', async (_e, paths: string[]) => {
   return packHashes(paths.filter((p) => ok.has(p)))
 })
 ipcMain.handle('steam:redownload', (e, ids: string[]) => subscribeWorkshop(ids.filter((x) => /^\d{6,12}$/.test(x)), e.sender, true))
+// Continue campaign (saves.ts): the game's saves, only read. WH3LMM_SAVES points the tests at another folder.
+async function savesHere() {
+  const scan = lastScan ?? (await currentScan())
+  const appData = gameAppData(scan, app.getPath('appData'))
+  return campaignSaves(process.env.WH3LMM_SAVES ?? (appData ? join(appData, 'The Creative Assembly', 'Warhammer3', 'save_games') : null), scan)
+}
+async function leaderImage(u: URL): Promise<Response> {
+  const b = await leaderPicture(decodeURIComponent(u.pathname.slice(1)), lastScan ?? (await currentScan())).catch(() => null)
+  return b ? new Response(new Uint8Array(b), { headers: { 'content-type': 'image/png' } }) : new Response(null, { status: 404 })
+}
+ipcMain.handle('saves:list', () => savesHere().catch(() => []))
 // The snapshot of what was started is kept for problem reports; the renderer hears when the game closes.
-ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot, ruleIds: (string | ModRule)[] = []) => {
+ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapshot, ruleIds: (string | ModRule)[] = [], save?: string) => {
+  if (save !== undefined && !(await savesHere()).some((s) => s.file === save)) return { ok: false, message: 'This save is not there any more.' }
   const startedAt = Date.now()
   const settings = await getSettings()
   const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
@@ -292,7 +305,7 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
       const end = runEnd(process.platform === 'win32' ? code : null, startedAt, await crashDumps()) // under Proton the code is the wrapper's
       if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, end })
     })
-  }, rules)
+  }, rules, undefined, save)
   const used = rules.filter((x) => !r.rulesFailed?.some((f) => f.id === x.id))
   if (r.ok && used.length && statsOn(settings)) void countRules(used.map((x) => x.id))
   if (r.ok && snapshot) await writeJson('last-launch.json', { ...snapshot, at: startedAt, ...(used.length ? { rules: used.map((x) => ({ id: x.id, what: x.what, by: x.by })) } : {}), repaired: repairedNames(snapshot, r.repaired ?? []), recipes: (r.recipes ?? []).filter((id) => recipeInfo(id)) })
@@ -708,6 +721,7 @@ app.whenReady().then(() => {
     const u = new URL(req.url)
     if (u.host === 'game') return gameIcon(u.pathname.slice(1))
     if (u.host === 'modding') return moddingImage(u)
+    if (u.host === 'leader') return leaderImage(u)
     return u.host === 'workshop' ? workshopPreview(u.pathname.slice(1)) : new Response(null, { status: 404 })
   })
   // No menu bar (File · Edit · View · Window): copy and paste in text fields work without it.
