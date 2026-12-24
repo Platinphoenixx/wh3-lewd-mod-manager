@@ -67,8 +67,8 @@ export function Greeting({ onClose }: { onClose(): void }) {
       <div className="in">
         <svg className="star" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 1 27 21 47 24 27 27 24 47 21 27 1 24 21 21Z" /></svg>
         <h2>{t('Merry Christmas')}</h2>
-        <p className="first">{t('Wherever you live and whatever you believe in: have a merry Christmas and a few good days.')}</p>
-        <p>{t('I hope you, your family and your friends are well.')}</p>
+        <p className="first">{t('Wherever you live and whatever you believe in: I wish you a wonderful Christmas, with good company, good food and a bit of peace.')}</p>
+        <p>{t('I hope you, your family and your friends are healthy and well.')}</p>
         <p>{before}<a onClick={() => void window.api.openExternal('https://findahelpline.com')}>findahelpline.com</a>{after}</p>
         <p>{t('Now keep on gooning.')}</p>
         <p className="by">Platinphoenixx</p>
