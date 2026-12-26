@@ -1,0 +1,137 @@
+{
+ "_comment": "What the app says about a mod's files when a player picks them (build: pack_texts; app: shared/modfiles.ts). `groups`: the name of a pick-one group and what it means to take none. Per file: `label` (short name), `about` (one line), `warn` (known trouble), `recommended` (ticked at first), `onlyWith` / `notWith` (files of the same mod), `below` (loads below the main files, as its author numbered them; every other extra loads above), `notFor` (characters it must not be used for), `hidden` (never offered: broken, outdated, part of another file, or named like another mod's file). Read from the packs and the mods' pages, 2026-12-26.",
+ "nx-22": {
+  "groups": [{"group": "tw3-edition", "label": "Version", "none": "Resource pack only", "noneAbout": "For the single faction packs"}],
+  "packs": {
+   "@reskin1.pack": {"label": "Resource pack, part 1 of 2"},
+   "@reskin2.pack": {"label": "Resource pack, part 2 of 2"},
+   "@Total Warmaidens III.pack": {"label": "Full conversion", "about": "Every faction, instead of the single faction packs", "warn": "The October version closed the game while loading, 13.24 is untested"},
+   "@Total Warmaidens III (Original Females Edition).pack": {"label": "Original Females Edition", "about": "The game’s own female lords and units, Alarielle, Miao Ying, Katarin and Morathi included"},
+   "_hv_reskin_lod.pack": {"label": "LOD fix by Hooveric", "about": "recommended by the author", "recommended": true},
+   "@sexfight_animations.pack": {"label": "Matched Combat 3.0", "about": "sex-themed animations, changes battle balance"},
+   "@No_futa_patch.pack": {"label": "No futa patch", "about": "only with the full conversion", "onlyWith": ["@Total Warmaidens III.pack"]},
+   "@warmaidens_chinese_translation.pack": {"label": "Chinese unit names", "about": "only with the full conversion", "onlyWith": ["@Total Warmaidens III.pack"]}
+  }
+ },
+ "nx-35": {"packs": {"[LIG]Khalida_braless.pack": {"label": "Braless version"}}},
+ "ll-36002": {"packs": {
+  "tdw_corrupted_buildings_add_endos_kislev.pack": {"hidden": true}, "tdw_corrupted_buildings_add_wef.pack": {"hidden": true}, "!tdw_corrupted_buildings_add_fem_berserker.pack": {"hidden": true},
+  "!tdw_corrupted_buildings_add_Amazon_Warrior.pack": {"hidden": true}, "tdw_corrupted_buildings_add_slaangor.pack": {"hidden": true}, "tdw_corrupted_buildings_add_slaanesh_zealots.pack": {"hidden": true},
+  "tdw_corrupted_buildings_add_wos.pack": {"hidden": true}, "tdw_corrupted_buildings_add_wos_vanilla.pack": {"hidden": true}, "tdw_corrupted_Buildings_slaver.pack": {"hidden": true}
+ }},
+ "ll-42028": {"packs": {
+  "kerb_alar_colorblind_patch.pack": {"label": "Colour-blind patch", "about": "colour-blind friendly corruption texts", "warn": "Older than the mod: a newer scene has no text with it."},
+  "kerb_alar_PLAY_AS_DECHALA_patch.pack": {"hidden": true}
+ }},
+ "nx-117": {"packs": {
+  "@anime_loading_screens_cathay.pack": {"hidden": true}, "@anime_loading_screens_daemons.pack": {"hidden": true}, "@anime_loading_screens_wood_elves.pack": {"hidden": true}, "@anime_loading_screens_ogre_kingdoms.pack": {"hidden": true},
+  "@anime_loading_screens_chaos_dwarfs.pack": {"hidden": true}, "@anime_loading_screens_norsca.pack": {"hidden": true}, "@anime_loading_screens_lizardmen.pack": {"hidden": true}, "@anime_loading_screens_high_elves.pack": {"hidden": true},
+  "@anime_loading_screens_greenskins.pack": {"hidden": true}, "@anime_loading_screens_empire.pack": {"hidden": true}, "@anime_loading_screens_bretonnia.pack": {"hidden": true}, "@anime_loading_screens_skaven.pack": {"hidden": true},
+  "@anime_loading_screens_khorne.pack": {"hidden": true}, "@anime_loading_screens_chaos.pack": {"hidden": true}, "@anime_loading_screens_beastmen.pack": {"hidden": true}, "@anime_loading_screens_tzeentch.pack": {"hidden": true},
+  "@anime_loading_screens_vampire_counts.pack": {"hidden": true}, "@anime_loading_screens_tomb_kings.pack": {"hidden": true}, "@anime_loading_screens_dwarfs.pack": {"hidden": true}, "@anime_loading_screens_vampire_coast.pack": {"hidden": true},
+  "@anime_loading_screens_dark_elves.pack": {"hidden": true}, "@anime_loading_screens_kislev.pack": {"hidden": true}, "@anime_loading_screens_slaanesh.pack": {"hidden": true}
+ }},
+ "ll-27930": {"packs": {"@@Compendium_Play_as_Azazel_Overwrite.pack": {"label": "Play as Azazel", "about": "for every start except Miao Ying’s", "notFor": ["Miao Ying", "Pulvis Libinde"]}}},
+ "nx-53": {
+  "groups": [{"group": "nx53-futa", "label": "Version"}],
+  "packs": {"@Beastwoman.pack": {"label": "Without futa models"}, "@Beastwoman_futa.pack": {"label": "With futa models"}, "@matched_combat_community_beastmen.pack": {"label": "Matched Combat for Beastmen", "about": "sex-themed battle animations"}}
+ },
+ "ll-50407": {"packs": {"(X)_Cathay_ALL_XXX ru.pack": {"hidden": true}, "@heroes_cathay_pack_ru.pack": {"hidden": true}}},
+ "nx-100": {"packs": {"spc_text_eng.pack": {"label": "English texts", "recommended": true}}},
+ "dc-chinese-russian-french-korean-translation-packs": {"packs": {"@kerb_Alarielle_Temptations_Bloom_steam_ru.pack": {"hidden": true}, "@seu_miaoying_submod_extension_ru.pack": {"hidden": true}}},
+ "ll-33808": {"packs": {
+  "tdw_cth_seduce.pack": {"label": "Miao Ying"}, "tdw_kat_seduce.pack": {"label": "Katarin"}, "tdw_mor_seduce.pack": {"label": "Morathi"}
+ }},
+ "ll-23876": {"packs": {
+  "Miao_flag_new.pack": {"label": "New flag for Miao Ying"},
+  "acorns_ensign_loi_touchup_patched.pack": {"hidden": true}
+ }},
+ "ll-39349": {"packs": {
+  "Corrupted_Miao_Audio_Overhaul.pack": {"label": "Voice lines", "about": "switch it on from Miao Ying’s stage 4 on"},
+  "Corrupted_Miao_Moans.pack": {"label": "Battle sounds", "about": "switch it on from Miao Ying’s stage 4 on"}
+ }},
+ "nx-240": {"packs": {
+  "@chin_dismember_RAD_patch.pack": {"label": "Patch for Radious", "about": "only with Radious, made for game 8.1"},
+  "@chin_dismember_SFO_patch.pack": {"label": "Patch for SFO", "about": "only with SFO, made for game 8.1"}
+ }},
+ "ll-34242": {"packs": {
+  "tdw_confeds_gen_confed_all_12.pack": {"label": "All twelve", "about": "every confederation below in one file", "recommended": true, "notWith": ["tdw_confeds_gen_confed_morathi.pack", "tdw_confeds_gen_confed_valkia.pack", "tdw_confeds_gen_confed_yinyin.pack", "tdw_confeds_gen_confed_fay.pack", "tdw_confeds_gen_confed_kat.pack", "tdw_confeds_gen_confed_sigi.pack", "tdw_confeds_gen_confed_twins.pack", "tdw_confeds_gen_confed_azazel.pack", "tdw_confeds_gen_confed_nkari.pack", "tdw_confeds_gen_confed_miao.pack", "tdw_confeds_gen_confed_alarielle.pack", "tdw_confeds_gen_confed_els.pack"]},
+  "tdw_confeds_gen_confed_morathi.pack": {"label": "Morathi"}, "tdw_confeds_gen_confed_valkia.pack": {"label": "Valkia"}, "tdw_confeds_gen_confed_yinyin.pack": {"label": "Yin-Yin"}, "tdw_confeds_gen_confed_fay.pack": {"label": "The Fay Enchantress"},
+  "tdw_confeds_gen_confed_kat.pack": {"label": "Katarin"}, "tdw_confeds_gen_confed_sigi.pack": {"label": "Sigvald"}, "tdw_confeds_gen_confed_twins.pack": {"label": "Sisters of Twilight"}, "tdw_confeds_gen_confed_azazel.pack": {"label": "Azazel"},
+  "tdw_confeds_gen_confed_nkari.pack": {"label": "N'Kari"}, "tdw_confeds_gen_confed_miao.pack": {"label": "Miao Ying"}, "tdw_confeds_gen_confed_alarielle.pack": {"label": "Alarielle"}, "tdw_confeds_gen_confed_els.pack": {"label": "Elspeth"},
+  "tdw_khalida_switch_skin.pack": {"label": "Khalida's skin switch", "about": "her vanilla skin after 5 turns without a battle; needs a Zeta reskin of her"}
+ }},
+ "nx-203": {
+  "groups": [{"group": "nx203-cloth", "label": "Outfit"}],
+  "packs": {"02_elspeth_blackhair.pack": {"label": "Black hair"}, "03_cloth_set1.pack": {"label": "Full armour"}, "03_shortcloth_set1.pack": {"label": "Short outfit"}, "03_shortcloth_set2.pack": {"label": "Short outfit, more revealing"}, "04_elspeth_weapon.pack": {"label": "Scythe"}}
+ },
+ "nx-302": {"packs": {"@endo_empire_mixed.pack": {"label": "Male units mixed in", "about": "some of the game's own units stay, for variety"}}},
+ "ll-24914": {"packs": {
+  "@female_unit_cards_nsfw.pack": {"label": "NSFW cards", "about": "for all factions", "notWith": ["@female_unit_cards_nsfw_slaanesh.pack"]},
+  "@female_unit_cards_nsfw_slaanesh.pack": {"label": "NSFW cards, Slaanesh only"}
+ }},
+ "nx-197": {
+  "groups": [{"group": "nx197-armor", "label": "Armour"}],
+  "packs": {"02_hellebron_pink_hair.pack": {"label": "Pink hair", "about": "beta"}, "03_hellebron_sword.pack": {"label": "Curved sword"}, "04_hellebron_armor_set1.pack": {"label": "Set 1"}, "04_hellebron_armor_set2.pack": {"label": "Set 2"}, "04_hellebron_armor_set3.pack": {"label": "Set 3"}}
+ },
+ "ll-47842": {"packs": {"!!!!!!(X)_Hero_Swap_Harem_cn.pack": {"label": "Chinese translation"}, "(x)Hero!Swap_HaremXtra.pack": {"label": "Unit card texts and names"}}},
+ "ll-25304": {
+  "groups": [{"group": "karla-look", "label": "Look"}],
+  "packs": {"WH3_KarlaBsuit.pack": {"label": "Bunny suit"}, "WH3_KarlaBsuitFullPlate.pack": {"label": "Full armour"}, "WH3_Karla_textandvoiceFinal.pack": {"label": "Texts and female voice"}}
+ },
+ "ll-23966": {"packs": {"!li_kat_remove_skin_effects.pack": {"label": "Without the skin effects"}}},
+ "dc-lazy-s-valkia-reskin": {"packs": {"li_valkia_blonde.pack": {"label": "Blonde hair"}}},
+ "nx-45": {
+  "groups": [{"group": "nx45-sla", "label": "Slaanesh", "none": "Without Slaanesh"}],
+  "packs": {
+   "@Chaos Warmaidens_undivided.pack": {"label": "Undivided and Norsca"}, "@Magical Succubus_Tze.pack": {"label": "Tzeentch"}, "@Nasty Succubus_Nur.pack": {"label": "Nurgle"}, "@Scarlet Succubus_kho.pack": {"label": "Khorne"},
+   "@Slaanesh Legion.pack": {"label": "With futa models", "warn": "Also replaces Azazel: a female model and Dechala’s voice."}, "@Slaanesh Legion (no futa).pack": {"label": "Without futa models", "warn": "Also replaces Azazel: a female model and Dechala’s voice."}
+  }
+ },
+ "ll-41124": {"packs": {
+  "lewd_Miao_flag.pack": {"label": "Miao Ying's banner", "about": "meant for her stage 4 on"}, "lewd_Alarielle_flag.pack": {"label": "Alarielle's banner", "about": "meant for her stage 5 on"},
+  "lewd_Katarin_flag.pack": {"label": "Katarin's banner"}, "lewd_loading_screens_all_in_one.pack": {"label": "Loading screens"}
+ }},
+ "nx-196": {
+  "groups": [{"group": "nx196-skin", "label": "Skin"}],
+  "packs": {"01_Malikav2.pack": {"label": "With tattoo"}, "01_Malika_drow.pack": {"label": "Drow"}, "01_Malika_drow_wet.pack": {"label": "Drow, wet"}, "01_Malika_porcelain.pack": {"label": "Porcelain"},
+   "02_Malika_blackhair.pack": {"label": "Black hair"}, "2_Morathi_hair_black.pack": {"hidden": true}, "03_light_armor_type2.pack": {"label": "Light armour, type 2"}, "04_Malika_sword.pack": {"label": "Sword"}, "05_Malika_shield.pack": {"label": "Shield"}}
+ },
+ "ll-24571": {"packs": {"Miaoying(tit).pack": {"hidden": true}, "katarin(tit).pack": {"label": "Katarin"}}},
+ "dc-morathi-ascension-lazy-stages-optional-original-hair": {"packs": {"!li_morathi_orig_hair.pack": {"label": "Her original hair"}}},
+ "nx-186": {
+  "groups": [{"group": "nx186-skin", "label": "Skin"}, {"group": "nx186-hair", "label": "Hair"}, {"group": "nx186-armor", "label": "Armour"}],
+  "packs": {
+   "1_Morathi_fresh_skin.pack": {"label": "Fresh"}, "1_Morathi_amber_skin.pack": {"label": "Amber"}, "1_Morathi_porcelain_skin.pack": {"label": "Porcelain"}, "1_Morathi_slanesh_skin.pack": {"label": "Slaanesh"},
+   "1_Morathi_fresh_skin_wet.pack": {"label": "Fresh, wet"}, "1_Morathi_amber_skin_wet.pack": {"label": "Amber, wet"}, "1_Morathi_slanesh_skin_wet.pack": {"label": "Slaanesh, wet"},
+   "2_Morathi_hair_white.pack": {"label": "White"}, "2_Morathi_hair_red.pack": {"label": "Red"}, "2_Morathi_hair_black.pack": {"label": "Black"}, "2_Morathi_hair_blood.pack": {"label": "Blood"},
+   "morathi_armorv1.pack": {"label": "Version 1"}, "morathi_armorv2.pack": {"label": "Version 2"}, "morathi_fullarmor.pack": {"label": "Full armour"},
+   "4_Morathi_ground_weapon.pack": {"label": "Weapon on foot"}, "5_Morathi_mounted_weapon.pack": {"label": "Weapon when mounted", "below": true}, "morathi_staff.pack": {"label": "Staff"}
+  }
+ },
+ "ll-24004": {"packs": {"Corrupted_Valkia_Compiled.pack": {"hidden": true}}},
+ "nx-195": {"packs": {"pleasurePikesX2.pack": {"label": "Double unit size", "about": "with lowered stats"}}},
+ "ll-42262": {"packs": {"!@@MiaoYingCorrupted_Compendium_RU1.pack": {"label": "Corrupted Compendium", "about": "only with that mod"}, "!@MiaoYing_Azazel_content_RU1.pack": {"label": "Azazel's Realm", "about": "only with that mod"}}},
+ "ll-49648": {"packs": {
+  "(X)_@LK_dark_.pack": {"label": "Aelesha Sigrika", "about": "not in the all-in-one; needs her own mod"},
+  "(X)_Cathay_Alt_Hero_XXX.pack": {"hidden": true}, "(X)_Cathay_Build_Hero.pack": {"hidden": true}, "(X)_Cathay_Divin_XXX.pack": {"hidden": true}, "(X)_Cathay_Enhi_XXX.pack": {"hidden": true}, "(X)_Cathay_Hollow_XXX.pack": {"hidden": true},
+  "(X)_Cathay_Liu_nao_XXX.pack": {"hidden": true}, "(X)_Cathay_Mariko_XXX.pack": {"hidden": true}, "(X)_Cathay_Shards_XXX.pack": {"hidden": true}, "(X)_Cathay_Taoyan_XXX.pack": {"hidden": true}, "(X)_Cathay_Xiao_XXX.pack": {"hidden": true}
+ }},
+ "ll-24875": {
+  "groups": [{"group": "sigvalda-main", "label": "Version"}],
+  "packs": {"WH3_SigvaldA.pack": {"label": "With its voice files"}, "WH3_SigvaldA_with_soundpack.pack": {"label": "For the voice pack"}, "sigvaldavoiceAfix.pack": {"label": "Voice pack", "about": "for the version made for it", "onlyWith": ["WH3_SigvaldA_with_soundpack.pack"]}}
+ },
+ "ll-36630": {"packs": {"@n_SlaaneshVictories_Confederations.pack": {"label": "Confederations"}}},
+ "ll-34542": {"packs": {"@n_SlaaneshVassals.pack": {"hidden": true}}},
+ "ll-32374": {"packs": {"soil_corrupted_units_asset.pack": {"hidden": true}, "@Soil_Miaoying_Corrupted_Units.pack": {"hidden": true}, "@Soil_Azazel_Corrupted_Units.pack": {"hidden": true}}},
+ "ll-25600": {"packs": {
+  "soil_corrupted_units_0903_hotfixSFO.pack": {"hidden": true}, "ensignLoiSFO.pack": {"label": "Ensign Loi", "about": "needs the Corrupted Compendium"},
+  "@z_double_skill_points_ensign_loi.pack": {"label": "Double skill points for Ensign Loi", "about": "only with [SFO] Double Skill Points", "onlyWith": ["ensignLoiSFO.pack"]},
+  "seu_miaoying_submod_extensionSFO.pack": {"label": "SEU's Miao Ying extension", "about": "only with that mod"}, "Lin_Corruption_AscendSFO.pack": {"label": "Corrupted Ascension", "about": "only with that mod"}
+ }},
+ "nx-31": {"packs": {"@Pirate Girls.pack": {"label": "Vampire Coast"}, "@Vampire Girls.pack": {"label": "Vampire Counts", "warn": "Version 13.21 stopped the game while loading. A newer one is not tested yet."}}},
+ "nx-210": {
+  "groups": [{"group": "nx210-singer", "label": "Spellsingers", "none": "Leave them as they are"}],
+  "packs": {"Singer_party.pack": {"label": "Without clothes"}, "Singer_party_cloth.pack": {"label": "With clothes", "about": "replaces the spellsinger hero class"}, "weaver1.pack": {"label": "Spellweavers", "about": "the lords, starting with the wild domain"}}
+ }
+}

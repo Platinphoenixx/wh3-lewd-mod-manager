@@ -2,6 +2,7 @@ import type { Mod } from '@catalog/schema'
 import type { InstalledPack } from './api'
 import { placeApart } from './apart'
 import { replacesOld } from './match'
+import { inFileOrder } from './modfiles'
 
 /** Name of the mod list this app writes into the game folder (separate from other managers' files). */
 export const MOD_LIST_FILE = 'wh3lmm_mods.txt'
@@ -103,7 +104,7 @@ export function editionsLeftOut(mod: Mod | undefined, chosen: Record<string, str
  * mod can stand apart (apart.ts), except those of mods the player moved.
  */
 export function planLaunch(
-  entries: { key: string; name: string; pack?: string; packs?: string[]; exact?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string>; leaveOut?: string[] }[],
+  entries: { key: string; name: string; pack?: string; packs?: string[]; exact?: string[]; picked?: string[]; groups?: Map<string, string[]>; chosen?: Record<string, string>; leaveOut?: string[]; mod?: Mod }[],
   packsFor: (key: string) => InstalledPack[],
   listed: string[] = [],
   moved?: Record<string, unknown>
@@ -125,7 +126,8 @@ export function planLaunch(
     if (own.length) for (const [, files] of e.groups ?? []) {
       const group = files.map((f) => f.toLowerCase())
       const want = named.find((n) => group.includes(n))
-      if (!want || own.some((p) => group.includes(p.file.toLowerCase()))) continue
+      // An edition the player picked (Total Warmaidens III's Original Females Edition) is not another one (its full conversion).
+      if (!want || e.picked?.some((f) => f.toLowerCase() === want && e.mod?.packs.find((p) => p.file.toLowerCase() === want)?.optional) || own.some((p) => group.includes(p.file.toLowerCase()))) continue
       const other = pickVariants(all.filter((p) => group.includes(p.file.toLowerCase())), new Map([['', files]]), {})[0]
       if (other) { own.push(...all.filter((p) => p.file === other.file)); stands.set(other.file.toLowerCase(), want) }
     }
@@ -134,7 +136,9 @@ export function planLaunch(
     // A pack a mod in the profile needs exactly has to be there itself; another version would stop the game.
     if (e.exact?.some((x) => !all.some((p) => p.file.toLowerCase() === x.toLowerCase()))) { missing.push(e.name); continue }
     const out = new Set(e.leaveOut?.map((p) => p.toLowerCase()))
-    const found = exact.length ? exact : pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), e.groups ?? new Map(), e.chosen)
+    // Without named packs everything of the mod that is installed loads: its extras above its main packs, whose files they change.
+    const found = exact.length || e.picked ? exact : inFileOrder(e.mod, pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), e.groups ?? new Map(), e.chosen), (p) => p.file)
+    if (e.picked && !named.length) continue // the player switched every file of it off: nothing is missing
     if (found.length) inOrder.push(...found.map((pack) => ({ key: e.key, file: asNamed(pack), pack })))
     else missing.push(e.name)
   }

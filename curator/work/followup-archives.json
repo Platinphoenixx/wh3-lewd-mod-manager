@@ -882,6 +882,34 @@
     },
     {
       "id": "ll-36630",
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-42028"
+          },
+          "whenPack": "@n_SlaaneshVictories_Confederations.pack",
+          "condition": "with the Confederations variant",
+          "note": "The Confederations file breaks Alarielle, Temptation's Bloom and Azazel's Realm (their author); the mod without it is fine",
+          "source": {
+            "type": "loverslab",
+            "url": "https://www.loverslab.com/files/file/42028-alarielle-temptations-bloom/"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "whenPack": "@n_SlaaneshVictories_Confederations.pack",
+          "condition": "with the Confederations variant",
+          "note": "The Confederations file breaks Alarielle, Temptation's Bloom and Azazel's Realm (their author); the mod without it is fine",
+          "source": {
+            "type": "loverslab",
+            "url": "https://www.loverslab.com/files/file/42028-alarielle-temptations-bloom/"
+          }
+        }
+      ],
       "_note": "Script @n_slaaneshvictories_script.lua: is_corrupted() is true when a character of the lady's subtype is in the player's faction; the turn-start listener then raises her count and triggers <short>_sub_1..3.",
       "installNotes+": [
         "Played as one of the ladies it knows yourself (Alarielle, Morathi, the Fay Enchantress, Elspeth, the Sisters of Twilight, Hellebron, Katarin, Repanse, Miao Ying, Khalida), the mod counts her as already won over: on your first three turns her events give her +2, +4, then +6 Slaanesh corruption in the province she is in; on turn 3 \"Corrupt their kingdom\" adds Slaanesh's Harem (+8 Slaanesh corruption in all your provinces, +150 relations with the other ladies' factions), \"Corrupt their soul\" nothing more (script and tables read 2026-11-10)."

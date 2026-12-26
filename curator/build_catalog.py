@@ -426,6 +426,23 @@ def old_tables(mods):
             m["packs"].append({**p, "optional": True, "note": "Stops the game since 9.0. " + (p.get("note") or "")})
 
 
+def pack_texts(mods: dict, unresolved: list) -> None:
+    """work/pack-texts.json: what the app says about a mod's files when a player picks them (short names, known trouble, what goes
+    with what). By file name, so a file a mod no longer has is named in the report instead of coming back."""
+    for mid, t in load(CURATOR / "work" / "pack-texts.json").items():
+        m = mods.get(mid)
+        if mid.startswith("_") or not m:
+            continue
+        packs = {p["file"].lower(): p for p in m.get("packs") or []}
+        for file, words in (t.get("packs") or {}).items():
+            if file.lower() in packs:
+                packs[file.lower()].update(words)
+            else:
+                unresolved.append(f"pack-texts.json: {mid} has no {file} any more")
+        if groups := [g for g in t.get("groups") or [] if any(p.get("exclusiveGroup") == g["group"] for p in packs.values())]:
+            m["fileGroups"] = groups
+
+
 def body_conflicts(mods):
     path = CURATOR / "raw" / "body_conflicts.json"
     pairs = {}
@@ -2273,6 +2290,7 @@ def main():
     fixes = recipes.for_catalog(mods, votes, uses, man.get("mergeMods", {}))
     rules = mod_rules.for_catalog(mods, votes, uses, man.get("mergeMods", {}), ext_to_mod, {a["id"] for a in authors_layer.active(author_data)})
 
+    pack_texts(mods, unresolved)
     catalog = {
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),

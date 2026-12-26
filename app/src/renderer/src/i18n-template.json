@@ -12,6 +12,9 @@
   "…and shares files with {n} more mods": [
    "OwnMods.tsx"
   ],
+  "“{file}” of {mod} is installed, so it loads too. It does not go with {names}.": [
+   "ProfileEditor.tsx"
+  ],
   "“Anyway” is for when the catalog is wrong about it: a translation, a patch, a mod that no longer needs it. The other mod may not work, or the game may stop while loading.": [
    "ProfileEditor.tsx"
   ],
@@ -208,6 +211,9 @@
   ],
   "{mod} (updated {updated}, last big game update {major})": [
    "shared/check.ts"
+  ],
+  "{mod} brings it already.": [
+   "ModFiles.tsx"
   ],
   "{mod} has its own look for {who}": [
    "PlayView.tsx"
@@ -1254,6 +1260,7 @@
   ],
   "{names} and {n} more": [
    "AddMods.tsx",
+   "ModFiles.tsx",
    "ProfileEditor.tsx"
   ],
   "{names} needs it and would not work without it.": [
@@ -1648,6 +1655,7 @@
   ],
   "Add to playset": [
    "ModActions.tsx",
+   "ProfileEditor.tsx",
    "Workshop.tsx"
   ],
   "Add your first mod": [
@@ -2102,6 +2110,9 @@
   "Both PCs sent their result.": [
    "Coop.tsx"
   ],
+  "Brings {mods} along.": [
+   "ModFiles.tsx"
+  ],
   "brings {n} more it needs": [
    "AddMods.tsx"
   ],
@@ -2476,6 +2487,12 @@
   ],
   "Choose your changed copy of a mod and the original. You see every change and decide which ones go into the recipe.": [
    "RecipeMaker.tsx"
+  ],
+  "Choose your files": [
+   "ModFiles.tsx"
+  ],
+  "Choose your variant": [
+   "ModFiles.tsx"
   ],
   "choose…": [
    "ContributeDialog.tsx"
@@ -2961,6 +2978,9 @@
   "Does it work for you?": [
    "Recipes.tsx"
   ],
+  "does not go with this playset": [
+   "ModFiles.tsx"
+  ],
   "Does not start as published. Players shared a fix.": [
    "shared/playwith.ts"
   ],
@@ -3245,6 +3265,12 @@
   ],
   "External": [
    "ProfileEditor.tsx"
+  ],
+  "Extra": [
+   "ModFiles.tsx"
+  ],
+  "Extras": [
+   "ModFiles.tsx"
   ],
   "Factions": [
    "Scene.tsx",
@@ -3739,7 +3765,8 @@
    "ModActions.tsx"
   ],
   "Get it": [
-   "ModDetail.tsx"
+   "ModDetail.tsx",
+   "ModFiles.tsx"
   ],
   "Get my code": [
    "Author.tsx"
@@ -4177,6 +4204,7 @@
    "AddMods.tsx",
    "InstallPanel.tsx",
    "ModDetail.tsx",
+   "ModFiles.tsx",
    "ProfileEditor.tsx",
    "ProfilesView.tsx",
    "Recipes.tsx"
@@ -4573,6 +4601,10 @@
   ],
   "Leave a hint…": [
    "Hints.tsx"
+  ],
+  "Leave it out": [
+   "ModFiles.tsx",
+   "ProfileEditor.tsx"
   ],
   "leave out": [
    "Author.tsx"
@@ -5181,6 +5213,7 @@
    "ProfileEditor.tsx"
   ],
   "Needed by {name}": [
+   "ModFiles.tsx",
    "ProfileEditor.tsx"
   ],
   "needed by another mod": [
@@ -5649,6 +5682,7 @@
   ],
   "None": [
    "InstallView.tsx",
+   "ModFiles.tsx",
    "PlayView.tsx"
   ],
   "None in the last start": [
@@ -5765,6 +5799,7 @@
   ],
   "not installed": [
    "ModDetail.tsx",
+   "ModFiles.tsx",
    "ModRules.tsx",
    "ProfileEditor.tsx"
   ],
@@ -5871,6 +5906,9 @@
   "Not when this mod is loaded": [
    "ModRules.tsx"
   ],
+  "Not when you play {character}.": [
+   "ModFiles.tsx"
+  ],
   "Not with": [
    "PlayView.tsx"
   ],
@@ -5888,6 +5926,9 @@
   ],
   "Not with {mod}: versions of the same add-on": [
    "shared/suggest.ts"
+  ],
+  "Not with {mods} in this playset.": [
+   "ModFiles.tsx"
   ],
   "Not with {names}": [
    "PlayView.tsx"
@@ -9383,6 +9424,7 @@
   ],
   "Version": [
    "InstallView.tsx",
+   "ModFiles.tsx",
    "SettingsView.tsx"
   ],
   "Version (optional)": [
@@ -9937,6 +9979,9 @@
   ],
   "you can change only your own mods": [
    "Author.tsx"
+  ],
+  "You can change this later in the load order.": [
+   "ModFiles.tsx"
   ],
   "You find it under Community → Collections.": [
    "ShareDialog.tsx"

@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.0
+
+**Pick which files of a mod you want**
+
+- Mods with several downloads now ask which version you want when you add them, Total Warmaidens III for example.
+- Extras such as armour sets, voice packs and patches can be switched on, off and downloaded in the load order, next to the selected mod.
+- The app says when a file does not go with another mod in your playset, and leaves out files that are known to crash together.
+
+Bugfixes:
+- Installed extra files of a mod now load above its main file. Before, some of them had no effect.
+- A full conversion that is installed no longer loads unnoticed next to mods it breaks: the load order points it out.
+
 ## Notes for 1.4.1
 
 **Merry Christmas**

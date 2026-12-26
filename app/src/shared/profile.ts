@@ -3,6 +3,7 @@ import { parseTargetKey, targetKey, type CatalogIndex } from './match'
 import { endsOf } from './apart'
 import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
+import { namesFiles, packsWithPick } from './modfiles'
 import { say } from './text'
 import type { FriendLink, HostLink } from './friends'
 
@@ -35,6 +36,11 @@ export interface Profile {
   moved?: Record<string, string | null>
   /** Pick-one pack variants the player chose: entry key → exclusiveGroup → pack file (default: first installed). */
   variants?: Record<string, Record<string, string>>
+  /**
+   * The optional files the player picked for a mod (modfiles.ts): entry key → their catalog names. Exactly these load with its main
+   * packs, and what is not installed of them is fetched; a mod without an entry loads whatever of it is installed.
+   */
+  files?: Record<string, string[]>
   /** Suggestions the player turned down ("None of these"); they are not offered again. */
   declined?: string[]
   /** Community fixes the profile uses: mod id → fix id (Mod.fixes). */
@@ -125,6 +131,10 @@ export interface ResolvedEntry {
    * Beastmen's full version). Another installed version of the same pick-one group does not stand in for it.
    */
   exact?: string[]
+  /** The player picked the mod's files (`Profile.files`): of these no other version stands in when one is not installed. */
+  picked?: string[]
+  /** The list the playset comes from names the mod's files (not only the mod): its versions are not the player's to choose. */
+  fixed?: boolean
   /** `packs` is all of the mod the list loads (an imported list, kept as it was played): nothing else of it is missing. */
   asListed?: boolean
   /** Set by the install step: the download packs of the mod still missing (all are fetched in one go). */
@@ -215,7 +225,7 @@ export function everythingOn<P extends Pick<Profile, 'extras' | 'removed' | 'off
 }
 
 /** Taken out of the playset: gone from the load order, too. `anyway`: loaded mods need it and stay (it is not pulled back in). */
-export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants'>>(profile: P, base: Set<string>, keys: string[], anyway = false): P {
+export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants' | 'files'>>(profile: P, base: Set<string>, keys: string[], anyway = false): P {
   const gone = new Set(keys)
   const without = (l: string[] | undefined) => (l ?? []).filter((k) => !gone.has(k))
   // A playset that started empty is put together by adding and removing: there only what stays out against a need is remembered.
@@ -230,7 +240,8 @@ export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off'
     ...(forcedOff.length || profile.forcedOff ? { forcedOff } : {}),
     ...(takenOut.length || profile.takenOut ? { takenOut } : {}),
     // The version chosen for an added mod goes with it; a template mod's is there again when it is put back.
-    ...(profile.variants ? { variants: Object.fromEntries(Object.entries(profile.variants).filter(([k]) => !gone.has(k) || base.has(k))) } : {})
+    ...(profile.variants ? { variants: Object.fromEntries(Object.entries(profile.variants).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
+    ...(profile.files ? { files: Object.fromEntries(Object.entries(profile.files).filter(([k]) => !gone.has(k) || base.has(k))) } : {})
   }
 }
 
@@ -335,7 +346,7 @@ function isSuperseded(index: CatalogIndex, key: string): boolean {
  * Everything the user could add to a profile, grouped by how closely it relates to it.
  * Translations are offered only when they translate something in the profile.
  */
-export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants'>): Candidate[] {
+export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'>): Candidate[] {
   const removed = new Set(profile.removed)
   const chosen = [...baseKeys(preset).filter((k) => !removed.has(k)), ...profile.extras]
   // What the extras pull in is part of the profile too (a conflict with SFO counts when a switched-on patch needs SFO).
@@ -343,6 +354,11 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   preset.entries.forEach((e, i) => { const k = baseKeys(preset)[i]; known.set(k, [...(known.get(k) ?? []), e.pack]) })
   // The version the player chose for an added mod is the one it loads (resolveProfile does the same).
   for (const k of profile.extras) if (!known.has(k) && profile.variants?.[k]) known.set(k, Object.values(profile.variants[k]))
+  const fromPreset = new Set(baseKeys(preset))
+  for (const [k, files] of Object.entries(profile.files ?? {})) {
+    const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
+    if (mod) known.set(k, packsWithPick(mod, files, profile.variants?.[k], fromPreset.has(k) ? known.get(k) : undefined))
+  }
   const packsOf = defaultPacksOf(index, preset.playAs, known)
   // A relation that holds for one version of a mod ("with the full version") counts while the list loads that version.
   const loads = (key: string, pack?: string) => !pack || !!packsOf(key)?.some((p) => p.toLowerCase() === pack.toLowerCase())
@@ -506,7 +522,7 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[], endAt: (k
  * Base entries keep the preset's tested order. Extras are placed by their load-order rules, otherwise
  * right above the profile mod they extend or relate to, otherwise reskins on top and the rest at the bottom.
  */
-export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'forcedOff'>): ResolvedProfile {
+export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'>): ResolvedProfile {
   const removed = new Set(profile.removed)
   const entries: ResolvedEntry[] = []
   preset.entries.forEach((e, i) => {
@@ -536,8 +552,30 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     }
   }
   const extras = allExtras.filter((k) => !listed.has(k))
+  // The files the player picked of a mod: known before its requirements, since a file can bring one of its own.
+  const pickOf = (key: string, base?: string[], exact?: string[]): string[] | undefined => {
+    const files = profile.files?.[key]
+    const mod = files && key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
+    return mod && packsWithPick(mod, files!, profile.variants?.[key], base, exact)
+  }
   // What the player switched off anyway counts as there: it is not pulled back in, nor what only it needs.
-  const deps = missingDependencies(index, extras, new Set([...entries.map((e) => e.key), ...extras, ...(profile.forcedOff ?? [])]), defaultPacksOf(index, preset.playAs, new Map(entries.map((e) => [e.key, e.packs ?? []]))))
+  const there = new Set([...entries.map((e) => e.key), ...extras, ...(profile.forcedOff ?? [])])
+  // A file picked for a mod of the list brings what that file needs (the list itself is not completed on its own account).
+  const brought = new Map<string, string>()
+  for (const e of entries) {
+    const packs = profile.files?.[e.key] && pickOf(e.key, e.packs)
+    for (const r of packs ? relationsOf(index, e.key) : []) {
+      const file = r.kind === 'requires' ? r.whenPack?.toLowerCase() : undefined
+      if (!file || !packs!.some((p) => p.toLowerCase() === file) || e.packs?.some((p) => p.toLowerCase() === file)) continue
+      const dk = targetKey(r.target)
+      if (!there.has(dk) && ![...there].some((k) => relationsOf(index, k).some((x) => x.kind === 'supersedes' && targetKey(x.target) === dk))) brought.set(dk, e.key)
+    }
+  }
+  const deps = missingDependencies(index, [...extras, ...brought.keys()], new Set([...there, ...brought.keys()]), defaultPacksOf(index, preset.playAs, new Map([
+    ...entries.map((e) => [e.key, pickOf(e.key, e.packs) ?? e.packs ?? []] as const),
+    ...Object.keys(profile.files ?? {}).filter((k) => !have.has(k)).flatMap((k) => { const packs = pickOf(k); return packs ? [[k, packs] as const] : [] })
+  ])))
+  for (const [k, by] of brought) deps.set(k, by)
   const toPlace: ResolvedEntry[] = [
     ...extras.map((k) => ({ key: k, name: nameOf(catalog, index, k), origin: 'extra' as const })),
     ...[...deps].map(([k, by]) => ({ key: k, name: nameOf(catalog, index, k), origin: 'dependency' as const, requiredBy: nameOf(catalog, index, by) }))
@@ -611,6 +649,18 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
       return [mod.packs.some((x) => x.exclusiveGroup === p.exclusiveGroup && x.file === want) ? want : p.file]
     })
     if (packs.length) { e.pack = packs[0]; e.packs = packs }
+  }
+  // The player's pick of its optional files goes on top of what the entry has.
+  for (const e of entries) {
+    const mod = e.key.startsWith('mod:') ? index.mods.get(e.key.slice(4)) : undefined
+    if (!mod) continue
+    if ((e.origin === 'base' || listed.has(e.key)) && namesFiles(mod, e.packs)) e.fixed = true
+    const packs = pickOf(e.key, e.packs, e.exact)
+    if (!packs) continue
+    const optional = (f: string) => !!mod.packs.find((p) => p.file.toLowerCase() === f.toLowerCase())?.optional
+    e.packs = packs
+    e.pack = packs.find((f) => !optional(f)) ?? packs[0]
+    e.picked = packs.filter((f) => (optional(f) ? profile.files![e.key].some((x) => x.toLowerCase() === f.toLowerCase()) : !e.fixed && Object.values(profile.variants?.[e.key] ?? {}).includes(f)))
   }
   const loaded = new Map(entries.map((e) => [e.key, e.packs ?? (e.pack ? [e.pack] : undefined)]))
   const all = conflictsIn(index, entries.map((e) => e.key), (k) => loaded.get(k) ?? defaultPacksOf(index, preset.playAs)(k))

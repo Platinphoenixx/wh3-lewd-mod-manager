@@ -601,7 +601,7 @@ export function setupFromProfile(
     const e = now.byKey.get(key)!
     // An entry that names no pack loads the mod's own packs (a pick-one choice stays the player's: then the mod's name).
     const fixed = kind === 'mod' ? (index.mods.get(id)?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
-    for (const pack of e.packs?.length ? e.packs : e.pack ? [e.pack] : fixed.length ? fixed : [e.name]) {
+    for (const pack of e.packs?.length || e.picked ? e.packs ?? [] : e.pack ? [e.pack] : fixed.length ? fixed : [e.name]) {
       list.push({ key, file: pack, entry: { pack, mod: id, ...(e.steamId ? { steamId: e.steamId } : {}) } })
     }
   }

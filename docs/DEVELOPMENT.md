@@ -595,6 +595,16 @@ community contributions. App UI and catalog texts are English.
     Untested with the real game on Linux so far.
     A mod that is in the list only because others need it loads without its whole editions (optional packs of a pick-one group:
     Total Warmaidens III's all-in-one conversion, `editionsLeftOut`); the load order lets the player switch one on.
+  - Which files of a mod (`src/shared/modfiles.ts` tested, `renderer/src/ModFiles.tsx`; mocks/ve1–ve3): 39 mods have optional files (an edition,
+    armour, a patch) the install step never offered, and of an added mod everything installed loaded without a word. A mod that comes in versions, or
+    is nothing but files to pick from, asks when the player adds or downloads it (`asksForFiles`; from Play and for several at once nobody asks); the
+    load order's side column changes it later and fetches what is missing. `Profile.files` holds the optional files picked per mod (with
+    `Profile.variants` for the pick-one groups): exactly these load (`packsWithPick`; `ResolvedEntry.picked`: no other version stands in), extras above the
+    main packs whose files they change. A mod nobody picked for loads as before, except a file known to crash next to another (`leftOutUnpicked`); one that
+    breaks a mod of the playset (`Relation.whenPack`) is named above the load order with *Leave it out*. Names, warnings and rules per file are in
+    `curator/work/pack-texts.json` (`PackRef.label`, `about`, `warn`, `recommended`, `onlyWith`, `notWith`, `notFor`, `below`, `hidden` = never offered: broken,
+    outdated or part of another file; `Mod.fileGroups`), checked against the packs. A new optional file needs an entry there. A file can be a mod of its own
+    in the catalog too (Hooveric's LOD fix = the Workshop's Improved LOD): `filesHere` finds it all the same. Test: wh3-dev-tools/app_test/editions.
     Packs the app installed are matched to their mod via userData/installed.json.
   - Mods nobody can get any more (`src/shared/gone.ts`, tested; `unobtainable`/`goneNeeds`, the build's `gone_needs` mirrors it):
     every Workshop item removed, the LoversLab page removed, nothing else offering it. What strictly needs such a mod (also

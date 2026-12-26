@@ -175,7 +175,7 @@ export function packsToFetch(mod: Mod, templatePack: string | undefined, need: s
   const out: string[] = []
   for (const f of missing) {
     const group = ref(f)!.exclusiveGroup
-    const pick = group ? chosen.find((b) => ref(b)?.exclusiveGroup === group) ?? f : f
+    const pick = group && !ref(f)!.optional ? chosen.find((b) => ref(b)?.exclusiveGroup === group) ?? f : f
     if (!out.includes(pick)) out.push(pick)
   }
   return out
@@ -195,7 +195,7 @@ export interface FileHint {
  * What a mod still lacks, in the player's words: "Hair (one of 4)" for a part that comes in versions, else the file's
  * name. A mod can be installed in part (a skin, but not the hair it needs), and the row has to say so.
  */
-export function neededParts(mod: Mod | undefined, need: string[] | undefined): string[] {
+export function neededParts(mod: Mod | undefined, need: string[] | undefined, picked: string[] = []): string[] {
   const out: string[] = []
   const seen = new Set<string>()
   for (const f of need ?? []) {
@@ -204,8 +204,11 @@ export function neededParts(mod: Mod | undefined, need: string[] | undefined): s
       if (seen.has(ref.exclusiveGroup)) continue
       seen.add(ref.exclusiveGroup)
       const n = mod!.packs.filter((p) => p.exclusiveGroup === ref.exclusiveGroup).length
-      out.push(n > 1 ? say('{part} (one of {n})', { part: ref.note ?? f, n }) : ref.note ?? f)
-    } else out.push(ref?.note ?? f)
+      const group = mod!.fileGroups?.find((g) => g.group === ref.exclusiveGroup)?.label
+      // A version the player picked by its name is wanted itself.
+      if (ref.label && (ref.optional || picked.some((p) => p.toLowerCase() === f.toLowerCase()))) out.push(group && group !== 'Version' ? `${group}: ${ref.label}` : ref.label)
+      else out.push(n > 1 ? say('{part} (one of {n})', { part: ref.note ?? group ?? f, n }) : ref.note ?? f)
+    } else out.push(ref?.label ?? ref?.note ?? f)
   }
   return out
 }

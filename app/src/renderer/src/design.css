@@ -1827,3 +1827,39 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .greeting .snow i { position: absolute; top: -8px; border-radius: 50%; background: #fff; animation: greeting-snow linear infinite; }
 @keyframes greeting-snow { to { transform: translate(24px, calc(100vh + 16px)); } }
 @media (prefers-reduced-motion: reduce) { .greeting .snow { display: none; } }
+
+/* Which files of a mod (ModFiles.tsx, mocks/ve1–ve3): the question when it is added, and the load order's side column. */
+.modal.files-dialog { width: 720px; max-width: calc(100vw - 60px); max-height: calc(100vh - 60px); overflow: auto; padding: 26px 30px 24px; box-sizing: border-box; }
+.files-dialog h2 { margin: 0 24px 0 0; font-size: 27px; }
+.files-dialog .lead { margin: 2px 0 0; color: var(--text-2); font-size: 16px; }
+.files-dialog h3 { margin: 18px 0 8px; font-size: 18px; }
+.files-dialog .file-card { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 12px; width: 100%; margin: 0 0 8px; padding: 13px 16px; border: 0; border-radius: 8px; background: var(--panel-2); color: var(--text); font: inherit; text-align: left; text-transform: none; letter-spacing: 0; white-space: normal; box-shadow: none; }
+.files-dialog .file-card.on { background: var(--sel); box-shadow: inset 0 0 0 1px var(--accent); }
+.files-dialog .file-card:disabled { opacity: 1; }
+.files-dialog .file-card:disabled b, .files-dialog .file-card:disabled p:not(.warn-text) { opacity: .6; }
+.files-dialog .file-card i { width: 17px; height: 17px; margin-top: 3px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.files-dialog .file-card.on i { box-shadow: inset 0 0 0 5px var(--accent); }
+.files-dialog .file-card b { font-size: 16.5px; }
+.files-dialog .file-card p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; }
+.files-dialog .file-card p:not(.warn-text) { color: var(--text-2); }
+.files-dialog small { color: var(--muted); font-size: 13.5px; }
+.file-row > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.file-row .btn { margin: 0; }
+.file-row .btn.on { background: var(--sel); box-shadow: inset 0 0 0 1px var(--accent); color: var(--text); }
+.file-extras label { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; padding: 8px 16px; border-top: 1px solid var(--line); font-size: 14.5px; cursor: pointer; }
+.file-extras label:first-of-type { border-top: 0; }
+.file-extras label.off { cursor: default; }
+.file-extras label.off > span { opacity: .6; }
+.file-extras input { margin: 0; }
+.file-extras em { display: block; font-style: normal; font-size: 13.5px; line-height: 1.4; margin-top: 2px; }
+.files-foot { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.files-foot button { flex: none; margin: 0; }
+.side-files { margin: 14px 0 12px; }
+.side-files .kicker { margin: 10px 0 4px; }
+.side-files select { width: 100%; }
+.side-files p { margin: 6px 0 0; line-height: 1.4; }
+.side-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.side-file small { display: block; font-size: 12.5px; line-height: 1.35; }
+.side-file small:not(.warn-text) { color: var(--muted); }
+.side-file.off > span { opacity: .6; }
+.side-file .get { display: grid; gap: 2px; text-align: right; font-size: 13px; }

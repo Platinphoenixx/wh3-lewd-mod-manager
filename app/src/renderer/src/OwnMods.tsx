@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import type { InstalledPack } from '@shared/api'
 import { targetFor, targetKey, type CatalogIndex } from '@shared/match'
 import { workshopIdOf } from '@shared/findmod'
+import { cleanFiles } from '@shared/modfiles'
+import type { Profile } from '@shared/profile'
 import { steamWords } from '@shared/workshop'
 import { checkOwnMod, type FactsReport, type OrderedEntry, type OwnCheck } from '@shared/own'
 import { useData, type AppData } from './data'
@@ -23,6 +25,21 @@ export function keysForInstalled(index: CatalogIndex, d: InstalledDetail): strin
     return t ? targetKey(t) : `steamId:${id}`
   })
   return [...new Set([...packs, ...steam])]
+}
+
+/** An optional file of a mod whose files the player picked (Profile.files) that they just put in: it is picked too. */
+export function installedFiles(index: CatalogIndex, p: Profile, d: InstalledDetail): Profile {
+  let files = p.files
+  for (const file of d.packs ?? []) {
+    const t = targetFor(index, { file, source: 'data', path: '', size: 0, mtime: 0 })
+    const mod = t && 'mod' in t ? index.mods.get(t.mod) : undefined
+    const key = `mod:${mod?.id}`
+    const mine = mod && files?.[key]
+    const ref = mod?.packs.find((x) => x.file.toLowerCase() === file.toLowerCase())
+    if (!mine || !ref?.optional || mine.some((f) => f.toLowerCase() === file.toLowerCase())) continue
+    files = { ...files, [key]: cleanFiles(mod, [...mine, ref.file], p.variants?.[key]) }
+  }
+  return files === p.files ? p : { ...p, files }
 }
 
 export function ownName(data: AppData, key: string, packs: InstalledPack[]): string {

@@ -441,6 +441,8 @@ export interface Mod {
 
   /** .pack filenames this mod installs. Used to recognise it in the data/workshop folders. */
   packs: PackRef[];
+  /** Its pick-one files by group, named for the player. */
+  fileGroups?: FileGroup[];
 
   /** Set for campaign/progression mods: what you can play as. Drives the profile wizard. */
   playAs?: PlayAs[];
@@ -639,6 +641,30 @@ export interface PackRef {
   /** Where this pack is downloaded when the mod's own page does not have it (e.g. a fixed version posted on Discord). */
   url?: string;
   note?: string;
+  /** For the choice of files (shared/modfiles.ts; written in curator/work/pack-texts.json): its short name and what it is in one line. */
+  label?: string;
+  about?: string;
+  /** Known trouble with it, said before the player takes it. */
+  warn?: string;
+  /** Ticked at first (its author advises it, or the mod is little use without). */
+  recommended?: boolean;
+  /** Other files of the mod: works only with one of these / not together with these. */
+  onlyWith?: string[];
+  notWith?: string[];
+  /** Loads below the mod's main files; any other optional file loads above them, or it would change nothing. */
+  below?: boolean;
+  /** Characters whose campaign it is not for. */
+  notFor?: string[];
+  /** Never offered: broken, outdated, or part of another of the mod's files. */
+  hidden?: boolean;
+}
+
+/** What a mod's pick-one files are about (`PackRef.exclusiveGroup`): "Skin", "Version". `none`: what taking none of them means, where that has a name. */
+export interface FileGroup {
+  group: string;
+  label: string;
+  none?: string;
+  noneAbout?: string;
 }
 
 export interface PlayAs {

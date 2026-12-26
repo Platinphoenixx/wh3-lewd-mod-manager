@@ -1,3 +1,4 @@
+import { asksForFiles, cleanFiles, startPick } from '@shared/modfiles'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -242,6 +243,18 @@ describe('official lists', () => {
       expect(offered[0].id).toBe('official')
       expect(offered.some((x) => x.id === 'full' || x.id === 'essentials')).toBe(true)
       expect(offered.filter((x) => x.id === 'everything' && x.size < offered[0].size)).toEqual([])
+    }
+  })
+  it('names every file a player can pick, and its rules point at files the mod has', () => {
+    for (const m of catalog.mods.filter((x) => !['superseded', 'abandoned'].includes(x.status ?? ''))) {
+      const files = new Set(m.packs.map((p) => p.file))
+      for (const p of m.packs) {
+        for (const f of [...(p.onlyWith ?? []), ...(p.notWith ?? [])]) expect(files.has(f), `${m.id}: ${p.file} names ${f}`).toBe(true)
+        if (p.optional && !p.hidden && asksForFiles(m)) expect(p.label ?? p.note, `${m.id}: ${p.file} has no name`).toBeTruthy()
+      }
+      // What is picked at first can load together.
+      const start = startPick(m, [], [])
+      expect(cleanFiles(m, start.files, start.variants), m.id).toEqual(start.files)
     }
   })
 })

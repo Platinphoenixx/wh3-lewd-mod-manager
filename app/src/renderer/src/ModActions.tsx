@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
+import { createPortal } from 'react-dom'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { fitInProfile, missingNeeds, withMod } from '@shared/fit'
 import { installSourceFor, isResource } from '@shared/install'
-import { baseKeys, collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
+import { activeProfile, baseKeys, collectionFit, emptyProfile, resolveProfile, templateOf, withCollection, type Profile, type ResolvedEntry } from '@shared/profile'
 import { presetForProfile } from '@shared/authors'
 import { steamWords } from '@shared/workshop'
+import { asksForFiles, filesHere, withPick, type FilePick } from '@shared/modfiles'
 import { useData } from './data'
+import { FilesDialog } from './ModFiles'
 import { InstallPanel } from './InstallPanel'
 import { openPlace } from './nav'
 import { useEscape } from './escape'
@@ -46,9 +49,12 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
   const src = sourceOf(mod)
   useEscape(() => { setDialog(null); data.rescan() }, !!dialog)
 
-  const get = async () => {
+  const [asking, setAsking] = useState(false)
+
+  const get = async (pick?: FilePick) => {
     // The mod and what it needs, as a profile with only this mod would load them; what is installed is left out.
-    const entries = resolveProfile(data.catalog, data.index, ALONE, { extras: [key], removed: [] }).entries.filter((e) => !has(e.key))
+    const entries = resolveProfile(data.catalog, data.index, ALONE, pick ? withPick<Pick<Profile, 'extras' | 'removed' | 'files' | 'variants'>>({ extras: [key], removed: [] }, key, pick) : { extras: [key], removed: [] })
+      .entries.filter((e) => !has(e.key)).map((e) => (e.picked ? { ...e, need: e.packs?.filter((f) => mod.packs.find((p) => p.file === f)?.from !== 'steam') } : e))
     if (!entries.length) return
     const sources = entries.map((e) => installSourceFor(data.catalog, data.index, e))
     if (sources.every((s) => s.kind === 'steam')) {
@@ -80,12 +86,16 @@ export function ModActions({ mod, installed }: { mod: Mod; installed: Map<string
     <div className="mod-actions" onClick={(e) => e.stopPropagation()}>
       {has(key)
         ? <span className="small ok-text">✓ {t('Installed')}</span>
-        : <button disabled={busy} onClick={() => void get()}>{busy ? t('Subscribing…') : t(src.label)}</button>}
+        : <button disabled={busy} onClick={() => (asksForFiles(mod) ? setAsking(true) : void get())}>{busy ? t('Subscribing…') : t(src.label)}</button>}
       <AddToProfile mod={mod} />
       <span className="small muted">
         {has(key) ? '' : t(src.where)}
         {needs.length > 0 && <span title={needs.map((m) => m.name).join(', ')}>{has(key) ? '' : ' · '}{t('+ {n} it needs', { n: needs.length })}</span>}
       </span>
+      {asking && (
+        <FilesDialog mod={mod} action={t(src.label)} keys={[]} characters={mod.playAs?.map((p) => p.character) ?? []} installed={filesHere(mod, data.scan?.packs ?? []).map((x) => x.file)}
+          onClose={() => setAsking(false)} onPick={(pick) => { setAsking(false); void get(pick) }} />
+      )}
       {dialog && (
         <div className="modal-backdrop" onClick={() => { setDialog(null); data.rescan() }}>
           <div className="modal install-dialog" onClick={(e) => e.stopPropagation()}>
@@ -132,8 +142,18 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   }), [profiles, data.catalog, data.index, key])
 
   const baseOf = (p: Profile) => { const base = templateOf(data.catalog, p.presetId); return base ? baseKeys(presetForProfile(base, p).preset) : [] }
-  const add = async (p: Profile) => {
-    const next = withMod(p, key, baseOf(p))
+  // A mod that comes in versions asks which one (ModFiles.tsx), for the playset it goes into.
+  const [asking, setAsking] = useState<{ p: Profile; preset: Preset; fresh?: boolean } | null>(null)
+  const ask = (p: Profile, fresh?: boolean): boolean => {
+    const base = templateOf(data.catalog, p.presetId)
+    if (!base || baseOf(p).includes(key) || !asksForFiles(mod)) return false
+    setAsking({ p, preset: presetForProfile(base, p).preset, fresh })
+    setOpen(false)
+    return true
+  }
+  const add = async (p: Profile, pick?: FilePick) => {
+    const added = withMod(p, key, baseOf(p))
+    const next = pick ? withPick(added, key, pick) : added
     await saveOutside(next)
     setOpen(false)
     data.notify({
@@ -143,9 +163,10 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   }
 
   // A playset of its own for this mod and what it needs: no character, nothing else in it.
-  const inNew = async () => {
-    const p = emptyProfile(mod.name.slice(0, 80), (profiles ?? []).map((x) => x.name))
-    await saveOutside({ ...p, extras: [key] })
+  const inNew = async (made?: Profile, pick?: FilePick) => {
+    const p = made ?? emptyProfile(mod.name.slice(0, 80), (profiles ?? []).map((x) => x.name))
+    if (!made && ask(p, true)) return
+    await saveOutside(pick ? withPick({ ...p, extras: [key] }, key, pick) : { ...p, extras: [key] })
     setOpen(false)
     data.openProfile({ profile: p.id }, 'choices')
   }
@@ -153,6 +174,10 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   return (
     <span className={`add-profile ${open ? 'open' : ''}`}>
       <button className={primary ? 'primary' : undefined} onClick={(e) => { e.stopPropagation(); setOpen(!open, e.currentTarget) }}>{t('Add to playset')} ▾</button>
+      {asking && createPortal(
+        <FilesDialog playset mod={mod} action={t('Add to playset')} characters={[...asking.preset.playAs, ...(asking.p.playAs ?? [])]} installed={filesHere(mod, data.scan?.packs ?? []).map((x) => x.file)}
+          keys={resolveProfile(data.catalog, data.index, asking.preset, activeProfile(asking.p)).entries.map((e) => e.key)} onClose={() => setAsking(null)}
+          onPick={(pick) => { const a = asking; setAsking(null); void (a.fresh ? inNew(a.p, pick) : add(a.p, pick)) }} />, document.body)}
       {open && (
         <div className="add-profile-pop" style={float ? at : undefined} onClick={(e) => e.stopPropagation()}>
           <div className="small muted add-profile-head">{t('Add {mod} to', { mod: mod.name })}</div>
@@ -167,7 +192,7 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
                   {fit.state === 'in' ? '✓ ' : ''}{fit.text}
                 </div>
               </div>
-              {fit.canAdd && <button onClick={() => void add(p)}>{fit.state === 'avoided' || fit.state === 'other-story' ? t('Add anyway') : fit.state === 'off' ? t('Switch on') : t('Add')}</button>}
+              {fit.canAdd && <button onClick={() => { if (fit.state === 'off' || !ask(p)) void add(p) }}>{fit.state === 'avoided' || fit.state === 'other-story' ? t('Add anyway') : fit.state === 'off' ? t('Switch on') : t('Add')}</button>}
             </div>
           ))}
           <div className="add-profile-row">

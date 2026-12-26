@@ -23,9 +23,11 @@ import { keyOfPack, RuleDialog, ruleLine, ruleSays } from './ModRules'
 import { communityLine } from './Recipes'
 import { oldMods, type OldMod } from '@shared/repair'
 import { choiceOf, loadedMods as modsForRules, rulesFor, ruleState, type CommunityRule, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
-import { AddOwnMod, CheckLines, INSTALLED_EVENT, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
+import { AddOwnMod, CheckLines, INSTALLED_EVENT, installedFiles, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
+import { asksForFiles, cleanFiles, fileClash, filesHere, hasFileChoices, leftOutUnpicked, withPick, type FilePick } from '@shared/modfiles'
+import { FilesDialog, shortName, SideFiles } from './ModFiles'
 import { findMods, matchedPack, matchScore } from '@shared/findmod'
 import { MadeBy, MakersLine, worksOf } from './Creators'
 import { PlaysetChanged } from './Author'
@@ -214,10 +216,22 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     for (const p of matched.unknown) m.set(ownKeyOf(p), [...(m.get(ownKeyOf(p)) ?? []), p])
     return m
   }, [matched])
-  const installed = useMemo(() => new Map([...matched.known, ...ownGroups]), [matched, ownGroups])
+  const installed = useMemo(() => {
+    const m = new Map([...matched.known, ...ownGroups])
+    // A picked file can be a mod of its own in the catalog as well: what is on this PC of it is this mod's, too.
+    for (const [key, files] of Object.entries(profile.files ?? {})) {
+      const mod = key.startsWith('mod:') ? data.index.mods.get(key.slice(4)) : undefined
+      const have = m.get(key) ?? []
+      const more = filesHere(mod, data.scan?.packs ?? []).filter((p) => files.some((f) => f.toLowerCase() === p.file.toLowerCase()) && !have.some((x) => x.file.toLowerCase() === p.file.toLowerCase()))
+      if (more.length) m.set(key, [...have, ...more])
+    }
+    return m
+  }, [matched, ownGroups, profile.files, data.index, data.scan])
+  const onPc = (mod: Mod) => filesHere(mod, data.scan?.packs ?? []).map((p) => p.file)
   // Not installed, or installed only in part: the first missing pack decides what to fetch (its Workshop item); every
   // other Workshop item the mod still lacks is fetched in the same go (a mod made of four items needs no four rounds).
   // A mod nobody can get any more (its Workshop item and pages are gone) is not something to install.
+  const modAt = (key: string) => { const t = parseTargetKey(key); return 'mod' in t ? data.index.mods.get(t.mod) : undefined }
   const goneMod = (key: string) => {
     const t = parseTargetKey(key)
     const m = 'mod' in t ? data.index.mods.get(t.mod) : undefined
@@ -238,7 +252,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const missingAll = resolved.entries.flatMap((e) => {
     if (goneMod(e.key)) return []
     const t = parseTargetKey(e.key)
-    const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [], e.exact, e.asListed)
+    const lack = missingPacks('mod' in t ? data.index.mods.get(t.mod) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [], [...(e.exact ?? []), ...(e.picked ?? [])], e.asListed)
     const downloads = lack.filter((p) => !(p.from === 'steam' && p.steamId)).map((p) => p.file)
     const first = !installed.has(e.key) ? { ...e, need: downloads }
       : lack.length ? { ...e, pack: lack[0].file, steamId: lack[0].steamId ?? (lack[0].from === 'steam' ? e.steamId : undefined), from: lack[0].from, need: downloads }
@@ -397,21 +411,38 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   useEffect(() => {
     const onInstalled = (e: Event) => {
       const p = latest.current
-      const add = keysForInstalled(data.index, (e as CustomEvent<InstalledDetail>).detail).filter((k) => !p.extras.includes(k))
-      if (add.length) onChange(putModsBack(p, new Set(baseKeys(preset)), add))
+      const detail = (e as CustomEvent<InstalledDetail>).detail
+      // (One picked for a mod of the playset is that mod's, not one more to add.)
+      const there = new Set(resolveProfile(data.catalog, data.index, preset, p).entries.map((x) => x.key))
+      const picked = new Set(Object.entries(p.files ?? {}).filter(([k]) => there.has(k)).flatMap(([, l]) => l).map((f) => f.toLowerCase()))
+      const add = keysForInstalled(data.index, { ...detail, packs: detail.packs?.filter((f) => !picked.has(f.toLowerCase())) }).filter((k) => !p.extras.includes(k))
+      const next = add.length ? putModsBack(p, new Set(baseKeys(preset)), add) : p
+      // An optional file of a mod whose files the player picked: they just put it in, so it is picked too.
+      const withFiles = installedFiles(data.index, next, detail)
+      if (withFiles !== p) onChange(withFiles)
     }
     window.addEventListener(INSTALLED_EVENT, onInstalled)
     return () => window.removeEventListener(INSTALLED_EVENT, onInstalled)
   }, [data.index, preset, onChange])
 
   const extras = new Set(profile.extras)
-  const toggleExtra = (key: string) =>
-    onChange(extras.has(key)
-      ? withoutPlaces({ ...profile, extras: profile.extras.filter((k) => k !== key), off: profile.off?.filter((k) => k !== key) })
-      : putModsBack(profile, new Set(baseKeys(preset)), [key]))
-  const addExtra = (key: string) => !extras.has(key) && onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
+  // A mod that comes in versions asks which one before it is added (ModFiles.tsx).
+  const [filesFor, setFilesFor] = useState<Mod | null>(null)
+  const askFiles = (key: string): boolean => {
+    const mod = modAt(key)
+    // (A mod of the list itself, put back after it was taken out, comes with the files the list names.)
+    if (!mod || extras.has(key) || baseKeys(preset).includes(key) || resolved.entries.some((e) => e.key === key) || !asksForFiles(mod)) return false
+    setFilesFor(mod)
+    return true
+  }
+  const toggleExtra = (key: string) => {
+    if (extras.has(key)) return onChange(withoutPlaces(takeModsOut(profile, new Set(), [key])))
+    if (!askFiles(key)) onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
+  }
+  const addExtra = (key: string) => !extras.has(key) && !askFiles(key) && onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
   const addExtras = (keys: string[]) => {
     const add = keys.filter((k) => !extras.has(k))
+    if (add.length === 1 && askFiles(add[0])) return
     if (add.length) onChange(putModsBack(profile, new Set(baseKeys(preset)), add))
   }
   const toggleBase = (key: string) =>
@@ -686,15 +717,17 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     return variantGroups('mod' in t ? data.index.mods.get(t.mod) : undefined)
   }
   // A mod that only comes along because others need it does not bring a whole edition of itself (an all-in-one conversion).
-  const modAt = (key: string) => { const t = parseTargetKey(key); return 'mod' in t ? data.index.mods.get(t.mod) : undefined }
-  const leftOut = (key: string) => (byKeyAll.get(key)?.origin === 'dependency' ? editionsLeftOut(modAt(key), profile.variants?.[key]) : [])
+  const leftOut = (key: string) => [
+    ...(byKeyAll.get(key)?.origin === 'dependency' ? editionsLeftOut(modAt(key), profile.variants?.[key]) : []),
+    ...leftOutUnpicked(modAt(key), (installed.get(key) ?? []).map((p) => p.file))
+  ]
   const launch = useMemo(
     () => friendChecks ? {
       packs: friendChecks.flatMap((c) => (c.have ? [c.have] : [])),
       missing: friendChecks.filter((c) => !c.have).map((c) => c.entry.pack),
       text: ''
     } : planLaunch(
-      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, exact: byKey.get(o.key)?.exact, groups: groupsOf(o.key), chosen: profile.variants?.[o.key], leaveOut: leftOut(o.key) })),
+      order.filter((o) => !goneMod(o.key)).map((o) => ({ key: o.key, name: o.name, pack: byKey.get(o.key)?.pack, packs: byKey.get(o.key)?.packs, exact: byKey.get(o.key)?.exact, groups: groupsOf(o.key), chosen: profile.variants?.[o.key], leaveOut: leftOut(o.key), picked: byKey.get(o.key)?.picked, mod: modAt(o.key) })),
       (k) => installed.get(k) ?? [], listed, profile.moved
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -734,6 +767,8 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const loaded = new Set(pickVariants(all.filter((p) => !out.has(p.file.toLowerCase())), groupsOf(key), profile.variants?.[key]).map((p) => p.file))
     const mod = modAt(key)
     return [...groupsOf(key)].flatMap(([group, files]) => {
+      // A mod with optional files has its choice in the side column, those that are not installed included.
+      if (hasFileChoices(mod)) return []
       const present = files.filter((f) => all.some((p) => p.file.toLowerCase() === f.toLowerCase()))
       // An edition of a mod that only comes along is the player's to switch on; nothing of it loads until then.
       const edition = byKeyAll.get(key)?.origin === 'dependency' && files.every((f) => mod?.packs.some((p) => p.file === f && p.optional))
@@ -744,6 +779,30 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       return [{ group, caption, options, loaded: present.find((f) => loaded.has(f)) ?? present[0] }]
     })
   }
+  // The files of a mod as they are now: the player's pick, else what of it loads.
+  const loadedFiles = (key: string) => launch.packs.filter((p) => installed.get(key)?.some((x) => x.path === p.path)).map((p) => p.file)
+  const pickOf = (key: string, mod: Mod): FilePick => {
+    const now = [...loadedFiles(key), ...(byKeyAll.get(key)?.packs ?? [])]
+    const is = (f: string) => now.some((x) => x.toLowerCase() === f.toLowerCase())
+    const variants: Record<string, string> = {}
+    for (const p of mod.packs) {
+      if (!p.exclusiveGroup || variants[p.exclusiveGroup] || !mod.packs.some((x) => x.exclusiveGroup === p.exclusiveGroup && !x.optional)) continue
+      const all = mod.packs.filter((x) => x.exclusiveGroup === p.exclusiveGroup)
+      variants[p.exclusiveGroup] = profile.files?.[key] && profile.variants?.[key]?.[p.exclusiveGroup] || (all.find((x) => is(x.file)) ?? all.find((x) => !x.optional)!).file
+    }
+    const exact = byKeyAll.get(key)?.exact?.filter((f) => mod.packs.some((p) => p.optional && p.file.toLowerCase() === f.toLowerCase())) ?? []
+    if (exact.length && profile.files?.[key]) return { files: [...cleanFiles(mod, profile.files[key], variants, exact).filter((f) => !exact.includes(f)), ...exact], variants }
+    return { files: profile.files?.[key] ?? mod.packs.filter((p) => p.optional && is(p.file)).map((p) => p.file), variants }
+  }
+  // Files nobody picked that load because they are installed, and break a mod of the playset.
+  const strayFiles = locked ? [] : resolved.entries.flatMap((e) => {
+    const mod = modAt(e.key)
+    if (!mod || e.packs || profile.files?.[e.key] || !hasFileChoices(mod)) return []
+    return loadedFiles(e.key).flatMap((f) => {
+      const c = mod.packs.some((p) => p.optional && p.file.toLowerCase() === f.toLowerCase()) ? fileClash(data.index, mod, f, loadedKeys) : null
+      return c ? [{ key: e.key, name: e.name, file: mod.packs.find((p) => p.file.toLowerCase() === f.toLowerCase())!.label ?? f, mods: c.mods }] : []
+    })
+  })
   const chooseVariant = (key: string, group: string, file: string) =>
     onChange({ ...profile, variants: { ...profile.variants, [key]: { ...profile.variants?.[key], [group]: file } } })
 
@@ -1149,6 +1208,19 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           </ul>
         </details>
       )}
+      {filesFor && (
+        <FilesDialog playset mod={filesFor} action={tr('Add to playset')} keys={loadedKeys} characters={[...preset.playAs, ...(profile.playAs ?? [])]}
+          installed={onPc(filesFor)} onClose={() => setFilesFor(null)}
+          onPick={(pick) => { const key = `mod:${filesFor.id}`; setFilesFor(null); onChange(withPick(putModsBack(profile, new Set(baseKeys(preset)), [key]), key, pick)) }} />
+      )}
+      {strayFiles.length > 0 && (
+        <div className="callout warn">
+          {strayFiles.map((s) => (
+            <p key={s.key + s.file}>{tr('“{file}” of {mod} is installed, so it loads too. It does not go with {names}.', { file: s.file, mod: shortName(modAt(s.key)!), names: s.mods.length > 2 ? tr('{names} and {n} more', { names: s.mods.slice(0, 2).join(', '), n: s.mods.length - 2 }) : s.mods.join(', ') })}{' '}
+              <a onClick={() => { const mod = modAt(s.key)!; const now = pickOf(s.key, mod); onChange(withPick(profile, s.key, { ...now, files: cleanFiles(mod, now.files.filter((f) => (mod.packs.find((p) => p.file === f)?.label ?? f) !== s.file), now.variants) })) }}>{tr('Leave it out')}</a></p>
+          ))}
+        </div>
+      )}
       {!imported && resolved.conflicts.length > 0 && (
         <div className="callout warn">
           <strong>{tr('Conflicts in this playset')}</strong>
@@ -1540,6 +1612,16 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
                   <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) && !stopCopiesOf(o.key).length ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : stopCopiesOf(o.key).length ? tr('Installed, but an old copy loads') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? fixAt(repairedOf(o.key)) ? tr('Installed, repaired') : tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
+                {on && !locked && m && hasFileChoices(m) && (
+                  <SideFiles mod={m} pick={pickOf(o.key, m)} loaded={loadedFiles(o.key)} fixed={!!e?.fixed} held={e?.exact?.length ? { files: e.exact, by: needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ') } : undefined} keys={loadedKeys} characters={[...preset.playAs, ...(profile.playAs ?? [])]}
+                    installed={onPc(m)}
+                    onPick={(pick, get) => {
+                      // The last file of a mod that is nothing but optional ones: without it the mod is off.
+                      if (!pick.files.length && m.packs.every((p) => p.optional)) return switchOne(o.key)
+                      onChange(withPick(profile, o.key, e?.fixed ? { ...pick, variants: {} } : pick))
+                      if (get) goTo('install')
+                    }} />
+                )}
                 {on && !locked && oldOf(o.key) && (
                   <div className="side-repair">
                     <p className="small muted">{oldOf(o.key)!.state === 'repairable'

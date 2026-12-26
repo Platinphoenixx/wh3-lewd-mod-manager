@@ -244,7 +244,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
   const by = (kind: string) => others.filter((i) => i.source.kind === kind)
   const ll = by('loverslab'), nx = by('nexus'), pages = others.filter((i) => i.source.kind === 'discord' || i.source.kind === 'manual')
   const otherRow = (i: (typeof items)[number]) => {
-    const needs = neededParts(i.modId ? data.index.mods.get(i.modId) : undefined, i.entry.need)
+    const needs = neededParts(i.modId ? data.index.mods.get(i.modId) : undefined, i.entry.need, i.entry.picked)
     const q = i.modId ? queue[i.modId] : undefined
     const server = i.source.kind === 'discord' ? discordServerOf(i.source.url) : null
     return (
