@@ -299,3 +299,6 @@
   background: linear-gradient(#f8e2a6, #f8e2a6) 0 0 / 5px 1px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 0 0 / 1px 5px no-repeat,
     linear-gradient(#f8e2a6, #f8e2a6) 100% 100% / 5px 1px no-repeat, linear-gradient(#f8e2a6, #f8e2a6) 100% 100% / 1px 5px no-repeat; }
 .look-preview.astrolabe .lp-cards i.hot { border-color: #e8c46e; }
+
+/* Native tick boxes follow the app's dark scheme: on the light page an empty one looked filled. */
+:root[data-theme="parchment"] :is(input[type="checkbox"], input[type="radio"]) { color-scheme: light; }
