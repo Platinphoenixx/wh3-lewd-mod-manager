@@ -28,7 +28,7 @@ export function keysForInstalled(index: CatalogIndex, d: InstalledDetail): strin
 }
 
 /** An optional file of a mod whose files the player picked (Profile.files) that they just put in: it is picked too. */
-export function installedFiles(index: CatalogIndex, p: Profile, d: InstalledDetail): Profile {
+export function installedFiles(index: CatalogIndex, p: Profile, d: InstalledDetail, packsOf: (key: string) => string[] | undefined): Profile {
   let files = p.files
   for (const file of d.packs ?? []) {
     const t = targetFor(index, { file, source: 'data', path: '', size: 0, mtime: 0 })
@@ -37,7 +37,7 @@ export function installedFiles(index: CatalogIndex, p: Profile, d: InstalledDeta
     const mine = mod && files?.[key]
     const ref = mod?.packs.find((x) => x.file.toLowerCase() === file.toLowerCase())
     if (!mine || !ref?.optional || mine.some((f) => f.toLowerCase() === file.toLowerCase())) continue
-    files = { ...files, [key]: cleanFiles(mod, [...mine, ref.file], p.variants?.[key]) }
+    files = { ...files, [key]: cleanFiles(mod, [...mine, ref.file], p.variants?.[key], packsOf(key)?.filter((f) => !mod.packs.some((x) => x.optional && x.file.toLowerCase() === f.toLowerCase()))) }
   }
   return files === p.files ? p : { ...p, files }
 }

@@ -1,6 +1,6 @@
 import type { Catalog, Mod, ModTarget, Preset, PresetEntry, Relation } from '@catalog/schema'
 import { parseTargetKey, targetKey, type CatalogIndex } from './match'
-import { endsOf } from './apart'
+import { endsOf, listedFiles } from './apart'
 import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
 import { namesFiles, packsWithPick } from './modfiles'
@@ -556,7 +556,21 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
   const pickOf = (key: string, base?: string[], exact?: string[]): string[] | undefined => {
     const files = profile.files?.[key]
     const mod = files && key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
+    // Names the catalog no longer has (an author renamed them) are no pick: the mod loads as if none were made.
+    if (files?.length && !files.some((f) => mod?.packs.some((p) => p.file.toLowerCase() === f.toLowerCase()))) return undefined
     return mod && packsWithPick(mod, files!, profile.variants?.[key], base, exact)
+  }
+  // A mod's row stands where its first pack does. With that one left out it is where the next one stands in the list (Azazel's Realm far
+  // below its "Play as Azazel" file): otherwise the rest of the mod would load above mods that have to win over it.
+  const files = listedFiles(preset, profile).map((f) => f.toLowerCase())
+  const placeOf = (packs: string[] | undefined) => Math.min(...(packs ?? []).map((p) => files.indexOf(p.toLowerCase())).filter((i) => i >= 0))
+  for (const e of [...entries]) {
+    const packs = profile.files?.[e.key] && pickOf(e.key, e.packs)
+    const now = packs ? placeOf(packs) : Infinity
+    if (now === Infinity || now <= placeOf(e.packs)) continue
+    entries.splice(entries.indexOf(e), 1)
+    const next = entries.findIndex((x) => { const at = placeOf(profile.files?.[x.key] ? pickOf(x.key, x.packs) : x.packs); return at !== Infinity && at > now })
+    entries.splice(next < 0 ? entries.length : next, 0, e)
   }
   // What the player switched off anyway counts as there: it is not pulled back in, nor what only it needs.
   const there = new Set([...entries.map((e) => e.key), ...extras, ...(profile.forcedOff ?? [])])

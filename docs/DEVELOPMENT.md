@@ -595,7 +595,7 @@ community contributions. App UI and catalog texts are English.
     Untested with the real game on Linux so far.
     A mod that is in the list only because others need it loads without its whole editions (optional packs of a pick-one group:
     Total Warmaidens III's all-in-one conversion, `editionsLeftOut`); the load order lets the player switch one on.
-  - Which files of a mod (`src/shared/modfiles.ts` tested, `renderer/src/ModFiles.tsx`; mocks/ve1–ve3): 39 mods have optional files (an edition,
+  - Which files of a mod (`src/shared/modfiles.ts` tested, `renderer/src/ModFiles.tsx`; mocks/ve1–ve3): some 33 mods have optional files (an edition,
     armour, a patch) the install step never offered, and of an added mod everything installed loaded without a word. A mod that comes in versions, or
     is nothing but files to pick from, asks when the player adds or downloads it (`asksForFiles`; from Play and for several at once nobody asks); the
     load order's side column changes it later and fetches what is missing. `Profile.files` holds the optional files picked per mod (with

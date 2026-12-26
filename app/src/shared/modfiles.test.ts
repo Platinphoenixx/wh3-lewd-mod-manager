@@ -124,6 +124,19 @@ describe('lists of others', () => {
     expect(packsWithPick(voice, ['voice.pack'], {}, ['forvoice.pack'])).toEqual(['voice.pack', 'forvoice.pack'])
     expect(packsWithPick(voice, ['voice.pack'], {}, ['plain.pack'])).toEqual(['plain.pack'])
   })
+  it('stand where their first loaded pack stands in the list', () => {
+    const azr = mod('azr', [pack('azr.pack'), pack('over.pack', { optional: true })])
+    const i2 = buildIndex({ ...catalog, mods: [...catalog.mods, azr] } as Catalog)
+    const preset = list('o', ['over.pack', 'azr'], ['atb.pack', 'atb'], ['skin_a.pack', 'look'], ['azr.pack', 'azr'], ['faction.pack', 'faction'], ['res1.pack', 'warm'])
+    const keys = (files?: string[]) => resolveProfile(catalog, i2, preset, { extras: [], removed: [], ...(files ? { files: { 'mod:azr': files } } : {}) }).entries.map((e) => e.key.slice(4))
+    expect(keys()).toEqual(['azr', 'atb', 'look', 'faction', 'warm'])
+    expect(keys(['over.pack'])).toEqual(['azr', 'atb', 'look', 'faction', 'warm'])
+    expect(keys([])).toEqual(['atb', 'look', 'azr', 'faction', 'warm'])
+  })
+  it('a pick of files the catalog no longer has is none', () => {
+    const e = resolveProfile(catalog, index, empty, { extras: ['mod:confeds'], removed: [], files: { 'mod:confeds': ['renamed.pack'] } }).entries[0]
+    expect([e.packs, e.picked]).toEqual([undefined, undefined])
+  })
   it('a mod with every file switched off is not missing', () => {
     const r = launchOf({ extras: ['mod:confeds'], removed: [], files: { 'mod:confeds': [] } }, ['all.pack'], 'mod:confeds')
     expect([r.packs, r.missing]).toEqual([[], []])

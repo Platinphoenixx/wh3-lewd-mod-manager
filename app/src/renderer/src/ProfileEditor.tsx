@@ -413,12 +413,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       const p = latest.current
       const detail = (e as CustomEvent<InstalledDetail>).detail
       // (One picked for a mod of the playset is that mod's, not one more to add.)
-      const there = new Set(resolveProfile(data.catalog, data.index, preset, p).entries.map((x) => x.key))
+      const there = new Map(resolveProfile(data.catalog, data.index, preset, p).entries.map((x) => [x.key, x.packs]))
       const picked = new Set(Object.entries(p.files ?? {}).filter(([k]) => there.has(k)).flatMap(([, l]) => l).map((f) => f.toLowerCase()))
       const add = keysForInstalled(data.index, { ...detail, packs: detail.packs?.filter((f) => !picked.has(f.toLowerCase())) }).filter((k) => !p.extras.includes(k))
       const next = add.length ? putModsBack(p, new Set(baseKeys(preset)), add) : p
       // An optional file of a mod whose files the player picked: they just put it in, so it is picked too.
-      const withFiles = installedFiles(data.index, next, detail)
+      const withFiles = installedFiles(data.index, next, detail, (k) => there.get(k))
       if (withFiles !== p) onChange(withFiles)
     }
     window.addEventListener(INSTALLED_EVENT, onInstalled)
@@ -784,15 +784,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const pickOf = (key: string, mod: Mod): FilePick => {
     const now = [...loadedFiles(key), ...(byKeyAll.get(key)?.packs ?? [])]
     const is = (f: string) => now.some((x) => x.toLowerCase() === f.toLowerCase())
+    const mine = byKeyAll.get(key)?.picked ? profile.files?.[key] : undefined
     const variants: Record<string, string> = {}
     for (const p of mod.packs) {
       if (!p.exclusiveGroup || variants[p.exclusiveGroup] || !mod.packs.some((x) => x.exclusiveGroup === p.exclusiveGroup && !x.optional)) continue
       const all = mod.packs.filter((x) => x.exclusiveGroup === p.exclusiveGroup)
-      variants[p.exclusiveGroup] = profile.files?.[key] && profile.variants?.[key]?.[p.exclusiveGroup] || (all.find((x) => is(x.file)) ?? all.find((x) => !x.optional)!).file
+      variants[p.exclusiveGroup] = mine && profile.variants?.[key]?.[p.exclusiveGroup] || (all.find((x) => is(x.file)) ?? all.find((x) => !x.optional)!).file
     }
     const exact = byKeyAll.get(key)?.exact?.filter((f) => mod.packs.some((p) => p.optional && p.file.toLowerCase() === f.toLowerCase())) ?? []
-    if (exact.length && profile.files?.[key]) return { files: [...cleanFiles(mod, profile.files[key], variants, exact).filter((f) => !exact.includes(f)), ...exact], variants }
-    return { files: profile.files?.[key] ?? mod.packs.filter((p) => p.optional && is(p.file)).map((p) => p.file), variants }
+    if (exact.length && mine) return { files: [...cleanFiles(mod, mine, variants, exact).filter((f) => !exact.includes(f)), ...exact], variants }
+    return { files: mine ?? mod.packs.filter((p) => p.optional && is(p.file)).map((p) => p.file), variants }
   }
   // Files nobody picked that load because they are installed, and break a mod of the playset.
   const strayFiles = locked ? [] : resolved.entries.flatMap((e) => {
