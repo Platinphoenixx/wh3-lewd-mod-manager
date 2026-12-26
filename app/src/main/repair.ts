@@ -5,7 +5,7 @@ import { REPAIR_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { rating } from '@shared/recipes'
 import { applyRecipe, fittingRecipes, knownRecipe, loadRecipes, packsFor, needsRecipe, notForRecipe, recipeInfo, tableIsEnough } from './recipe'
-import { readJson, writeJson } from './store'
+import { changeJson, readJson, writeJson } from './store'
 
 /**
  * Mods from before game 9.0 that stop the game while it loads. Game 9.0 gave the table land_units_to_unit_abilites_junctions
@@ -162,8 +162,7 @@ export async function markOldPacks(packs: InstalledPack[], dataPath: string | nu
 }
 
 /** Repairs the packs from now on (with the recipe the scan chose, or `recipe`), or (`on` false) loads them as they are again. */
-export async function setRepair(packs: InstalledPack[], on: boolean, recipe?: string): Promise<void> {
-  const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
+export const setRepair = async (packs: InstalledPack[], on: boolean, recipe?: string): Promise<void> => void await changeJson<Record<string, Repair>>(REPAIRS, {}, (repairs) => {
   for (const p of packs) {
     const was = repairs[p.path]?.size === p.size && repairs[p.path].mtime === p.mtime ? triedOf(repairs[p.path]) : []
     const id = recipe ?? p.recipe?.id
@@ -172,15 +171,14 @@ export async function setRepair(packs: InstalledPack[], on: boolean, recipe?: st
     else if (tried.length) repairs[p.path] = { size: p.size, mtime: p.mtime, failed: true, tried }
     else delete repairs[p.path]
   }
-  await writeJson(REPAIRS, repairs)
-}
+  return repairs
+})
 
 /** The game stopped on a pack although it was repaired: it has more faults, so the app does not offer this repair again. */
-export async function repairFailed(packs: InstalledPack[]): Promise<void> {
-  const repairs = await readJson<Record<string, Repair>>(REPAIRS, {})
+export const repairFailed = async (packs: InstalledPack[]): Promise<void> => void await changeJson<Record<string, Repair>>(REPAIRS, {}, (repairs) => {
   for (const p of packs) repairs[p.path] = { size: p.size, mtime: p.mtime, recipe: p.recipe?.id, failed: true, tried: [...new Set([...triedOf(repairs[p.path]), p.recipe?.id ?? ''])] }
-  await writeJson(REPAIRS, repairs)
-}
+  return repairs
+})
 
 /** Before a start: writes the repairs of the repaired packs among `packs` and puts each right above its mod. */
 export async function withRepairs(packs: InstalledPack[], gamePath: string): Promise<InstalledPack[]> {

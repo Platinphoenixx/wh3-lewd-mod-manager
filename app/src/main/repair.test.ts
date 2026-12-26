@@ -10,7 +10,8 @@ import { oldMods } from '@shared/repair'
 const saved = vi.hoisted(() => new Map<string, string>())
 vi.mock('./store', () => ({
   readJson: async (name: string, fallback: unknown) => (saved.has(name) ? JSON.parse(saved.get(name)!) : fallback),
-  writeJson: async (name: string, value: unknown) => { saved.set(name, JSON.stringify(value)) }
+  writeJson: async (name: string, value: unknown) => { saved.set(name, JSON.stringify(value)) },
+  changeJson: async (name: string, fallback: unknown, change: (now: unknown) => unknown) => { const v = change(saved.has(name) ? JSON.parse(saved.get(name)!) : fallback); saved.set(name, JSON.stringify(v)); return v }
 }))
 // Recipes for packs of the test, as recipe.ts would find them: what they make is written by the test.
 const recipe = vi.hoisted(() => ({ id: 'r', game: '9.0.6', packs: [{ file: 'main.pack', size: 0 }, { file: 'assets.pack', size: 0 }], files: [], data: '' }))

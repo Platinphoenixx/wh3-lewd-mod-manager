@@ -58,7 +58,7 @@ import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
 import {
-  addContribution, deleteProfile, getSettings, listContributions, listProfiles, listRules, readJson, saveProfile, saveRules, saveSettings, writeJson
+  addContribution, changeJson, deleteProfile, getSettings, listContributions, listProfiles, listRules, readJson, saveProfile, saveRules, saveSettings, writeJson
 } from './store'
 
 // WH3LMM_USER_DATA puts profiles/settings into another folder (portable use, tests with throwaway data).
@@ -447,10 +447,8 @@ async function relayJson(path: string, body: object): Promise<{ ok: boolean; mes
 }
 async function installId(): Promise<string> {
   const saved = await readJson<{ id?: string }>('install-id.json', {})
-  if (saved.id) return saved.id
-  const id = crypto.randomUUID()
-  await writeJson('install-id.json', { id })
-  return id
+  // Several may ask at the first start: all get the same one.
+  return saved.id ?? (await changeJson<{ id?: string }>('install-id.json', {}, (now) => (now.id ? now : { id: crypto.randomUUID() }))).id!
 }
 ipcMain.handle('relay:report', async (_e, r: RelayReport) => relay('/report', { ...r, installId: await installId() }))
 ipcMain.handle('relay:bug', (_e, b: RelayBug) => relay('/bug', b))

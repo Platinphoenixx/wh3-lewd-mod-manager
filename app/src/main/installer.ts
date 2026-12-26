@@ -5,7 +5,7 @@ import { basename, extname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, BrowserWindow, session, shell, type DownloadItem } from 'electron'
 import { createExtractorFromFile } from 'node-unrar-js'
-import { readJson, writeJson } from './store'
+import { changeJson } from './store'
 import { sevenZip } from './sevenzip'
 import { catalogPackName, missingOnPage, pickDownloads, type DownloadRow, type FileHint, hintsLeft, shouldHoldPack } from '@shared/install'
 import type { PackRef } from '@catalog/schema'
@@ -91,7 +91,7 @@ export async function installFile(file: string, dataPath: string, modId?: string
         return { ok: false, message: `${basename(file)} contains no .pack file.${right.length ? ` The mod's own files: ${right.join(', ')}.` : ''}`, packs: [] }
       }
     }
-    const records = await readJson<InstalledRecord[]>('installed.json', [])
+    const records: InstalledRecord[] = []
     const known = await packsOfMod(modId).catch(() => [])
     const kept: string[] = []
     const done: string[] = []
@@ -112,11 +112,14 @@ export async function installFile(file: string, dataPath: string, modId?: string
       await copyFile(p, join(dataPath, name))
       done.push(name)
       const rec: InstalledRecord = { pack: name, modId, source: basename(file), installedAt: new Date().toISOString(), ...(fix ? { fix } : {}) }
-      const i = records.findIndex((r) => r.pack.toLowerCase() === rec.pack.toLowerCase())
-      if (i >= 0) records[i] = rec
-      else records.push(rec)
+      records.push(rec)
     }
-    await writeJson('installed.json', records)
+    // Copying takes a while: another download may have written its packs down in the meantime.
+    if (records.length) await changeJson<InstalledRecord[]>('installed.json', [], (all) => {
+      const by = new Map(all.map((r) => [r.pack.toLowerCase(), r]))
+      for (const r of records) by.set(r.pack.toLowerCase(), r)
+      return [...by.values()]
+    })
     // An archive is only moved when nothing else in it was left behind.
     const moved = moveSource && taken.length === packs.length && join(file, '..').toLowerCase() !== dataPath.toLowerCase()
     if (moved) await rm(file, { force: true })
