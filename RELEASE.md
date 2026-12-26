@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.1
+
+**Lost playsets come back**
+
+- In rare cases the app damaged its list of playsets when it saved twice at the same moment: they were gone, and no new one could be made. That can no longer happen, and playsets lost this way are back with the first start.
+- Co-op test (alpha, by invitation): Katarin and Miao Ying keep their own stories when your partner plays them next to Alarielle, and Alarielle's story leaves your partner's faction alone.
+
 ## Notes for 1.5.0
 
 **Pick which files of a mod you want**

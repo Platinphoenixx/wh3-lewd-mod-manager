@@ -27,7 +27,13 @@ describe('the story mods for two players', () => {
   })
   it('keeps Katarin\'s own story while a player has her', () => {
     const s = 'core:remove_listener("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") li_kat:advance_stage("t", 1)'
-    expect(coopScript(F, s, true)?.text).toBe('wh3lmm_switch_off("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") wh3lmm_katarin_stage(li_kat, "t", 1)')
+    expect(coopScript(F, s, true)?.text).toBe('wh3lmm_switch_off("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") wh3lmm_stage(li_kat, "advance_stage", "t", 1)')
+  })
+  it('counts the lords that fell for the story\'s player only, the same on every PC', () => {
+    const s = 'local t = cm:model():is_player_turn() local a = pb:attacker():faction():is_human() for k, v in pairs(faction_keys) do end if not x:faction():is_human() then end'
+    expect(coopScript('script/campaign/mod/!n_slaaneshvictories_script.lua', s, true)?.text)
+      .toBe('local t = wh3lmm_players_turn() local a = wh3lmm_story_human(pb:attacker():faction()) for k, v in wh3lmm_lords(faction_keys) do end if not x:faction():is_human() then end')
+    expect(coopScript('script/campaign/mod/3a_aaazzy_confederation_support.lua', 'context:confederation():is_human() and', true)?.text).toBe('wh3lmm_story_human(context:confederation()) and')
   })
   it('counts only the story\'s High Elves for the forests', () => {
     const w = (x: string) => coopScript('script/campaign/wh2_dlc16_wef_worldroots.lua', x)?.text

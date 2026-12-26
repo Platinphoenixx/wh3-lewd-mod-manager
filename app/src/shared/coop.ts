@@ -16,9 +16,10 @@ export const COOP_ACTS = [
   'force_change_cai_faction_personality', 'restrict_buildings_for_faction', 'add_unit_to_faction_mercenary_pool', 'add_units_to_faction_mercenary_pool', 'transfer_region_to_faction',
   'set_region_abandoned', 'force_rebellion_in_region', 'add_building_to_settlement', 'instantly_upgrade_building_in_region', 'region_slot_instantly_dismantle_building',
   'instantly_set_settlement_primary_slot_level', 'kill_character', 'kill_character_and_commanded_unit', 'wound_character', 'add_agent_experience', 'teleport_to', 'force_add_trait',
-  'force_remove_trait', 'stop_character_convalescing', 'force_reset_skills', 'spawn_unique_agent'
+  'force_remove_trait', 'stop_character_convalescing', 'force_reset_skills', 'spawn_unique_agent', 'force_remove_ancillary_from_faction', 'attack_region'
 ]
 const ACT = new RegExp(`\\bcm\\s*:\\s*(?=(?:${COOP_ACTS.join('|')})\\s*\\()`, 'g')
+const STORYS_HUMAN = /(campaign_start|faction_turn_start|confederation_support|slaaneshvictories_script|unsc96_hef_corrupted_buildings)\.lua$/
 /** The game's own Wood Elf script, which the mod brings along for Alarielle: it knows co-op, but counts every High Elf. */
 const FORESTS = /worldroots\.lua$/i
 /** A button only for the player in front of this PC. */
@@ -57,8 +58,10 @@ export function coopScript(path: string, s: string, acting = false): { text: str
     swap(/\bK_wipe_faction_from_map\s*(?=\()/g, () => 'wh3lmm_wipe')
     swap(/\bpairs\s*\(\s*faction_keys\s*\)/g, () => 'wh3lmm_lords(faction_keys)')
     swap(/\bcore\s*:\s*remove_listener\s*\((?=\s*"(?:BattleCompleted_offer_amulet|FactionTurnStartKatarin|BattleCompletedKat))/g, () => 'wh3lmm_switch_off(')
-    swap(/\bli_kat\s*:\s*advance_stage\s*\(/g, () => 'wh3lmm_katarin_stage(li_kat, ')
-    if (/(campaign_start|faction_turn_start)\.lua$/.test(base)) swap(/\b(\w+_faction)\s*:\s*is_human\s*\(\s*\)/g, (m) => `wh3lmm_story_human(${m[1]})`)
+    swap(/\b(li_kat|li_miao)\s*:\s*(advance_stage|modify_progress_percent)\s*\(/g, (m) => `wh3lmm_stage(${m[1]}, "${m[2]}", `)
+    swap(/\bcm\s*:\s*model\(\)\s*:\s*is_player_turn\(\)/g, () => 'wh3lmm_players_turn()')
+    // "Human" means the one whose story it is – where a story begins, whose lords have fallen, and who took Azazel or Miao Ying over.
+    if (STORYS_HUMAN.test(base)) swap(/(\bcontext:(?:faction|confederation)\(\)|\bpb:(?:attacker|defender)\(\):faction\(\)|\b\w+_faction)\s*:\s*is_human\s*\(\s*\)/g, (m) => `wh3lmm_story_human(${m[1]})`)
     if (base === '@@alarielle_global_functions.lua') swap(/\bcm:get_faction\(("wh\w+")\):is_dead\(\)/g, (m) => `wh3lmm_gone(${m[1]})`)
   }
   return written(s, at)

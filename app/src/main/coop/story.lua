@@ -89,19 +89,25 @@ local function lord(x) -- the faction of a character, by any of the ways the gam
 	return c and not c:is_null_interface() and c:faction():name()
 end
 local function number(x) local f = type(x) == "number" and cm:model():faction_for_command_queue_index(x) return f and not f:is_null_interface() and f:name() end
-local function same(x) return x end
+local function same(x) -- a faction by its key, its number or itself
+	if type(x) == "number" then return number(x) end
+	if type(x) == "string" or x == nil or type(x) == "boolean" then return x end
+	return x:name()
+end
+local function none() end
 -- what each command acts on, by its place among the arguments
 local ACTS = {}
 local function acts(names, ...) for name in string.gmatch(names, "%S+") do ACTS[name] = {...} end end
 acts([[force_confederation force_make_vassal force_declare_war force_make_peace force_alliance force_make_trade_agreement force_grant_military_access
 	apply_dilemma_diplomatic_bonus force_diplomacy make_diplomacy_available]], same, same)
 acts([[treasury_mod faction_add_pooled_resource create_force create_force_with_general force_change_cai_faction_personality restrict_buildings_for_faction
-	add_unit_to_faction_mercenary_pool add_units_to_faction_mercenary_pool]], same)
+	add_unit_to_faction_mercenary_pool add_units_to_faction_mercenary_pool force_remove_ancillary_from_faction]], same)
 acts("transfer_region_to_faction", owner, same)
 acts([[set_region_abandoned force_rebellion_in_region add_building_to_settlement instantly_upgrade_building_in_region region_slot_instantly_dismantle_building
 	instantly_set_settlement_primary_slot_level]], owner)
 acts([[kill_character kill_character_and_commanded_unit wound_character add_agent_experience teleport_to force_add_trait force_remove_trait stop_character_convalescing
 	force_reset_skills]], lord)
+acts("attack_region", none, owner)
 acts("spawn_unique_agent", number)
 wh3lmm_cm = setmetatable({}, {__index = function(_, name)
 	local act = ACTS[name]
@@ -119,7 +125,24 @@ end})
 function wh3lmm_story_human(faction) return faction:is_human() and not wh3lmm_others(faction:name()) end
 -- The last enemies: another player's faction is none of them, the story takes its substitute.
 function wh3lmm_gone(name) return wh3lmm_others(name) or cm:get_faction(name):is_dead() end
-function wh3lmm_wipe(name) if not wh3lmm_others(name) then K_wipe_faction_from_map(name) end end
+-- A lord who joins the story is wiped from the map first and comes back in one settlement. When another player owns that one it cannot be taken
+-- from them, so the faction is left standing and joins as it is.
+local BACK = {
+	wh2_dlc16_wef_drycha = "wh3_main_combi_region_gryphon_wood", wh3_dlc20_chs_azazel = "wh3_main_combi_region_the_tower_of_khrakk",
+	wh3_main_sla_seducers_of_slaanesh = "wh3_main_combi_region_shrine_of_kurnous"
+}
+function wh3lmm_wipe(name)
+	if wh3lmm_others(name) then return end
+	if cm:is_multiplayer() and BACK[name] and others(owner(BACK[name])) and not cm:get_faction(name):is_dead() then return end
+	K_wipe_faction_from_map(name)
+end
+-- "Is it the player's turn?" has another answer on every PC. Here: is it the turn of any player?
+function wh3lmm_players_turn()
+	if not cm:is_multiplayer() then return cm:model():is_player_turn() end
+	local humans = cm:get_human_factions()
+	for i = 1, #humans do local f = cm:get_faction(humans[i]) if f and f:is_factions_turn() then return true end end
+	return false
+end
 -- The lords whose defeats the story counts, without those of other players.
 function wh3lmm_lords(list)
 	if not cm:is_multiplayer() then return pairs(list) end
@@ -133,6 +156,11 @@ function wh3lmm_switch_off(name)
 	if string.match(name, "Kat") or name == "BattleCompleted_offer_amulet" then if wh3lmm_others(KATARIN) then return end end
 	core:remove_listener(name)
 end
-function wh3lmm_katarin_stage(li, ...) if not wh3lmm_others(KATARIN) then return li:advance_stage(...) end end
+-- Neither does it push the stages of a lord another player has.
+function wh3lmm_stage(li, step, ...)
+	local lord = cm:is_multiplayer() and li:get_char()
+	if lord and others(lord:faction():name()) then return end
+	return li[step](li, ...)
+end
 -- Alarielle's forests: of two High Elves only the one whose story it is.
 function wh3lmm_forests(faction, culture) return faction:culture() == culture and not wh3lmm_others(faction:name()) end
