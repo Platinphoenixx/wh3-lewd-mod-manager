@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T10:16:40+00:00",
+  "generatedAt": "2026-12-26T10:17:45+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-26T10:16:05+00:00",
+      "fetchedAt": "2026-12-22T01:19:47+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -45097,10 +45097,6 @@
             "title": "Lazy's Morathi Ascension Original Hair",
             "updated": "2025-03-26",
             "subscribers": 5188
-          },
-          {
-            "id": "3471237702",
-            "title": null
           }
         ]
       },
@@ -45121,14 +45117,19 @@
           "steamId": "2868970620",
           "optional": true,
           "note": "Optional: Morathi keeps her original hair"
-        },
-        {
-          "file": "li_morathi_progression_workshop.pack",
-          "from": "steam",
-          "steamId": "3471237702"
         }
       ],
       "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23925"
+          },
+          "note": "Lazy's Morathi Ascension (LL 23925)",
+          "source": {
+            "type": "discord"
+          }
+        },
         {
           "kind": "requires",
           "target": {
@@ -45167,16 +45168,6 @@
           "note": "Cult of Pleasure mechanics (Steam 3240401070)",
           "source": {
             "type": "discord"
-          }
-        },
-        {
-          "kind": "requires",
-          "target": {
-            "mod": "steam-3471884231"
-          },
-          "note": "Listed as a required item on the Workshop page",
-          "source": {
-            "type": "steam"
           }
         }
       ],
@@ -45221,11 +45212,6 @@
         },
         {
           "url": "https://images.steamusercontent.com/ugc/1808782194114061462/9265741BA2AFF6D4FCAB9C104FBD0F07A6B105D8/",
-          "kind": "screenshot",
-          "source": "steam"
-        },
-        {
-          "url": "https://images.steamusercontent.com/ugc/36700717749210261/C27AF70C278FFD8916233F74FB224A00C6BB9625/?imw=637&imh=358&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=true",
           "kind": "screenshot",
           "source": "steam"
         }
@@ -90334,7 +90320,7 @@
           "from": "steam",
           "steamId": "3471237702",
           "target": {
-            "mod": "dc-morathi-ascension-lazy-stages-optional-original-hair"
+            "mod": "ll-23925"
           }
         },
         {
@@ -119906,7 +119892,7 @@
           "from": "steam",
           "steamId": "3471237702",
           "target": {
-            "mod": "dc-morathi-ascension-lazy-stages-optional-original-hair"
+            "mod": "ll-23925"
           }
         },
         {
@@ -121818,7 +121804,7 @@
           "from": "steam",
           "steamId": "3471237702",
           "target": {
-            "mod": "dc-morathi-ascension-lazy-stages-optional-original-hair"
+            "mod": "ll-23925"
           }
         },
         {
@@ -129505,7 +129491,7 @@
           "from": "steam",
           "steamId": "3471237702",
           "target": {
-            "mod": "dc-morathi-ascension-lazy-stages-optional-original-hair"
+            "mod": "ll-23925"
           }
         },
         {

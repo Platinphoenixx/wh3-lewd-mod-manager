@@ -340,6 +340,11 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 else pack_owner.get(e["pack"].lower())
             packs = [e["pack"]]
             m = mods.get(t["mod"]) if t and "mod" in t else None
+            if m and e["pack"].lower().endswith(".pack") and not any(x["file"].lower() == e["pack"].lower() for x in m.get("packs", [])):
+                # A pack the catalog has given to another mod since: the entry is that mod's now.
+                now = mods.get((pack_owner.get(e["pack"].lower()) or {}).get("mod"))
+                if now and any(x["file"].lower() == e["pack"].lower() for x in now.get("packs", [])):
+                    t, m = {"mod": now["id"]}, now
             if m and not any(x["file"].lower() == e["pack"].lower() for x in m.get("packs", [])):
                 # App 0.1.0 sent a mod's name for an entry that named no pack: it loads the mod's own packs, and a
                 # pick-one choice stays the player's (the mod's name, as in guide templates).
