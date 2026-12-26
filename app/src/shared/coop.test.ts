@@ -17,6 +17,23 @@ describe('the story mods for two players', () => {
     const s = String.fromCharCode(...new TextEncoder().encode('--部队升级\nlocal 名 = 1 cm:trigger_dilemma(f, "x")'))
     expect(new TextDecoder().decode(Uint8Array.from(coopScript(F, s)!.text, (c) => c.charCodeAt(0)))).toBe('--部队升级\nlocal 名 = 1 wh3lmm_trigger_dilemma(f, "x")')
   })
+  it('leaves the other player\'s faction alone', () => {
+    const start = 'cm:force_confederation("a", "b") cm:treasury_mod("a", -10000) cm:trigger_mission("a", "m") if miao_faction:is_human() then end K_wipe_faction_from_map("a")'
+    expect(coopScript('script/campaign/mod/@@alarielle_campaign_start.lua', start, true)?.text)
+      .toBe('wh3lmm_cm:force_confederation("a", "b") wh3lmm_cm:treasury_mod("a", -10000) cm:trigger_mission("a", "m") if wh3lmm_story_human(miao_faction) then end wh3lmm_wipe("a")')
+    expect(coopScript(F, 'if x_faction:is_human() then end', true)).toBeNull() // only where a story begins
+    expect(coopScript(F, start)).toBeNull() // Lazy's own stories know several players
+    expect(coopScript('script/campaign/mod/corrupted_drycha_x.lua', start, true)).toBeNull()
+  })
+  it('keeps Katarin\'s own story while a player has her', () => {
+    const s = 'core:remove_listener("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") li_kat:advance_stage("t", 1)'
+    expect(coopScript(F, s, true)?.text).toBe('wh3lmm_switch_off("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") wh3lmm_katarin_stage(li_kat, "t", 1)')
+  })
+  it('counts only the story\'s High Elves for the forests', () => {
+    const w = (x: string) => coopScript('script/campaign/wh2_dlc16_wef_worldroots.lua', x)?.text
+    expect(w('if cm:get_faction(human_factions[i]):culture() == "wh2_main_hef_high_elves" then')).toBe('if wh3lmm_forests(cm:get_faction(human_factions[i]), "wh2_main_hef_high_elves") then')
+    expect(w('return faction:is_human() and faction:culture() == "wh2_main_hef_high_elves"')).toBe('return faction:is_human() and wh3lmm_forests(faction, "wh2_main_hef_high_elves")')
+  })
   it('sends the upgrade of a unit to every PC', () => {
     const line = 'CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);'
     expect(coopScript('script/campaign/mod/upgrade_button_alarielle.lua', line)?.text).toBe(`if cm:is_multiplayer() then wh3lmm_send_upgrade(character, upgrade_unit, experience) return end ${line}`)

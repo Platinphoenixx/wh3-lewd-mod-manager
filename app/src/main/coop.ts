@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { app } from 'electron'
 import type { InstalledPack } from '@shared/api'
-import { compareCoop, COOP_LOG_MAX, COOP_PACKS, coopScript, coopSummary, coopText, mainRun, parseCoopLog, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
+import { compareCoop, COOP_ACTING, COOP_LOG_MAX, COOP_PACKS, coopScript, coopSummary, coopText, mainRun, parseCoopLog, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
 import { RULE_COPY_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { buildPack } from './repair'
@@ -33,12 +33,15 @@ export interface CoopPack { pack: Buffer; scripts: number; places: number; sha: 
 export async function makeCoop(packs: InstalledPack[]): Promise<CoopPack | null> {
   const winner = new Map<string, InstalledPack>()
   const story = new Set<string>()
+  const acting = new Set<string>()
   for (const p of packs) {
-    const theirs = COOP_PACKS.test(p.file.startsWith(RULE_COPY_PREFIX) ? p.file.slice(RULE_COPY_PREFIX.length) : p.file) // a rule's copy of the pack counts as the pack
+    const name = p.file.startsWith(RULE_COPY_PREFIX) ? p.file.slice(RULE_COPY_PREFIX.length) : p.file // a rule's copy of the pack counts as the pack
+    const theirs = COOP_PACKS.test(name)
     for (const { path } of (await cachedPackIndex(p.path)).files) {
       if (!path.startsWith('script/campaign/') || !path.endsWith('.lua')) continue
       if (!winner.has(path)) winner.set(path, p)
       if (theirs) story.add(path)
+      if (COOP_ACTING.test(name)) acting.add(path)
     }
   }
   const files: { path: string; data: Buffer }[] = []
@@ -47,7 +50,7 @@ export async function makeCoop(packs: InstalledPack[]): Promise<CoopPack | null>
     const want = new Set([...story].filter((path) => winner.get(path) === p))
     if (want.size) for (const f of await readPackFiles(p.path, (x) => want.has(x))) {
       if (!f.data) throw new Error(`A script of ${p.file} could not be read.`)
-      const r = coopScript(f.path, f.data.toString('latin1'))
+      const r = coopScript(f.path, f.data.toString('latin1'), acting.has(f.path))
       if (!r) continue
       files.push({ path: f.path, data: Buffer.from(r.text, 'latin1') })
       places += r.places

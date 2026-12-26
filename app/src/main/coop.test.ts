@@ -9,6 +9,7 @@ import type { InstalledPack } from '@shared/api'
 const user = mkdtempSync(join(tmpdir(), 'wh3coop-'))
 vi.mock('electron', () => ({ app: { getPath: () => user } }))
 import { COOP_FILE, coopLog, coopPlayed, coopResults, makeCoop, sendCoop, startCoop, takeCoopLog, withCoop } from './coop'
+import { COOP_ACTS } from '@shared/coop'
 import { RULE_COPY_PREFIX } from '@shared/repair'
 import { readPackFiles } from './pack'
 import { buildPack } from './repair'
@@ -45,6 +46,18 @@ describe('the co-op pack', () => {
     expect((await texts(list[0].path))['b.lua']).toBe('wh3lmm_trigger_dilemma(n, "mine")')
     const copy = put(user, RULE_COPY_PREFIX + 'kerb_Alarielle_Temptations_Bloom_steam.pack', { [`${M}a.lua`]: 'cm:get_local_faction_name()' })
     expect((await makeCoop([copy, other]))).toMatchObject({ scripts: 1, places: 1 })
+  })
+  it('protects the other player in a story mod\'s script, whoever brings it', async () => {
+    const start = put(user, "kerb_Azazel's_Realm_steam.pack", { [`${M}s.lua`]: 'cm:treasury_mod("x", 1)' })
+    const by = put(user, 'their_copy.pack', { [`${M}s.lua`]: 'cm:treasury_mod("x", 2)' })
+    const lazy = put(user, 'li_katarin_progression_workshop.pack', { [`${M}l.lua`]: 'cm:treasury_mod("x", 1) cm:trigger_dilemma(n, "y")' })
+    const t = await texts((await withCoop([by, start, lazy], game))[0].path)
+    expect([t['s.lua'], t['l.lua']]).toEqual(['wh3lmm_cm:treasury_mod("x", 2)', 'cm:treasury_mod("x", 1) wh3lmm_trigger_dilemma(n, "y")'])
+  })
+  it('has a rule in the script for every command it replaces', () => {
+    const lua = readFileSync('src/main/coop/story.lua', 'utf8')
+    const known = new Set([...lua.matchAll(/acts\((?:\[\[([\s\S]*?)\]\]|"(\w+)")/g)].flatMap((m) => (m[1] ?? m[2]).split(/\s+/)))
+    expect([...known].sort()).toEqual([...COOP_ACTS].sort())
   })
   it('says so when the list has none of the story mods', async () => {
     expect(await makeCoop([other])).toBeNull()

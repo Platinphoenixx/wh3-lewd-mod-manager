@@ -7,8 +7,20 @@
 /** The mods whose scripts are rewritten: the ones of Alarielle's list that ask for the player or trigger scenes. */
 export const COOP_PACKS = /^(kerb_|!!li_progression_framework|li_(katarin|miaoying|morathi)_progression|@n_Slaanesh|corrupted_landmarks|MiaoYingCorrupted_Compendium|@@Compendium_Play_as_Azazel)/i
 
-/** The game's own files that a mod brings along know co-op. */
-const OWN_GAME = /worldroots\.lua$/i
+/** The mods that act on the factions around their story: Alarielle, Temptation's Bloom and Azazel's Realm with what comes with them. */
+export const COOP_ACTING = /^(kerb_|@n_Slaanesh)/i
+/** What of the game's own commands acts on a faction, a settlement or a character (coop/story.lua has the same list with what each acts on). */
+export const COOP_ACTS = [
+  'force_confederation', 'force_make_vassal', 'force_declare_war', 'force_make_peace', 'force_alliance', 'force_make_trade_agreement', 'force_grant_military_access',
+  'apply_dilemma_diplomatic_bonus', 'force_diplomacy', 'make_diplomacy_available', 'treasury_mod', 'faction_add_pooled_resource', 'create_force', 'create_force_with_general',
+  'force_change_cai_faction_personality', 'restrict_buildings_for_faction', 'add_unit_to_faction_mercenary_pool', 'add_units_to_faction_mercenary_pool', 'transfer_region_to_faction',
+  'set_region_abandoned', 'force_rebellion_in_region', 'add_building_to_settlement', 'instantly_upgrade_building_in_region', 'region_slot_instantly_dismantle_building',
+  'instantly_set_settlement_primary_slot_level', 'kill_character', 'kill_character_and_commanded_unit', 'wound_character', 'add_agent_experience', 'teleport_to', 'force_add_trait',
+  'force_remove_trait', 'stop_character_convalescing', 'force_reset_skills', 'spawn_unique_agent'
+]
+const ACT = new RegExp(`\\bcm\\s*:\\s*(?=(?:${COOP_ACTS.join('|')})\\s*\\()`, 'g')
+/** The game's own Wood Elf script, which the mod brings along for Alarielle: it knows co-op, but counts every High Elf. */
+const FORESTS = /worldroots\.lua$/i
 /** A button only for the player in front of this PC. */
 const LOCAL = new Set(['upgrade_datas_alarielle.lua'])
 
@@ -16,12 +28,18 @@ const LOCAL = new Set(['upgrade_datas_alarielle.lua'])
 export const withoutComments = (s: string): string =>
   s.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, (m) => m.replace(/[^\n]/g, ' ')).replace(/--[^\n]*/g, (m) => ' '.repeat(m.length))
 
-/** A story mod's script for co-op, or null when nothing in it needs a change. `s` holds the file's bytes one to one (latin1). */
-export function coopScript(path: string, s: string): { text: string; places: number } | null {
+/** A story mod's script for co-op, or null when nothing in it needs a change. `s` holds the file's bytes one to one (latin1); `acting`: a script of COOP_ACTING. */
+export function coopScript(path: string, s: string, acting = false): { text: string; places: number } | null {
   const base = path.split('/').pop()!.toLowerCase()
-  if (!path.startsWith('script/campaign/') || OWN_GAME.test(base)) return null
+  if (!path.startsWith('script/campaign/')) return null
   const code = withoutComments(s)
   const at: [number, number, string][] = []
+  const swap = (re: RegExp, by: (m: RegExpMatchArray) => string) => { for (const m of code.matchAll(re)) at.push([m.index!, m[0].length, by(m)]) }
+  if (FORESTS.test(base)) {
+    swap(/(cm:get_faction\(human_factions\[i\]\)|\b\w+)\s*:\s*culture\(\)\s*==\s*("wh2_main_hef_high_elves")/g, (m) => `wh3lmm_forests(${m[1]}, ${m[2]})`)
+    swap(/\bfaction_to_check\s*:\s*subculture\(\)\s*==\s*"wh2_main_sc_hef_high_elves"/g, () => 'wh3lmm_forests(faction_to_check, "wh2_main_hef_high_elves")')
+    return written(s, at)
+  }
   for (const m of code.matchAll(/cm\s*:\s*get_local_faction(_name)?\s*\(\s*(true)?\s*\)/g)) {
     if (LOCAL.has(base)) { if (!m[2]) at.push([m.index, m[0].length, `cm:get_local_faction${m[1] ?? ''}(true)`]); continue }
     if (m[1] && m[2]) continue // asked for on purpose: a camera, a button
@@ -33,6 +51,21 @@ export function coopScript(path: string, s: string): { text: string; places: num
     const i = code.indexOf('CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);')
     if (i >= 0) at.push([i, 0, 'if cm:is_multiplayer() then wh3lmm_send_upgrade(character, upgrade_unit, experience) return end '])
   }
+  // The other player's faction is left alone (story.lua).
+  if (acting && path.startsWith('script/campaign/mod/') && !base.startsWith('corrupted_drycha')) { // Drycha's own mechanics, which only act on her
+    swap(ACT, () => 'wh3lmm_cm:')
+    swap(/\bK_wipe_faction_from_map\s*(?=\()/g, () => 'wh3lmm_wipe')
+    swap(/\bpairs\s*\(\s*faction_keys\s*\)/g, () => 'wh3lmm_lords(faction_keys)')
+    swap(/\bcore\s*:\s*remove_listener\s*\((?=\s*"(?:BattleCompleted_offer_amulet|FactionTurnStartKatarin|BattleCompletedKat))/g, () => 'wh3lmm_switch_off(')
+    swap(/\bli_kat\s*:\s*advance_stage\s*\(/g, () => 'wh3lmm_katarin_stage(li_kat, ')
+    if (/(campaign_start|faction_turn_start)\.lua$/.test(base)) swap(/\b(\w+_faction)\s*:\s*is_human\s*\(\s*\)/g, (m) => `wh3lmm_story_human(${m[1]})`)
+    if (base === '@@alarielle_global_functions.lua') swap(/\bcm:get_faction\(("wh\w+")\):is_dead\(\)/g, (m) => `wh3lmm_gone(${m[1]})`)
+  }
+  return written(s, at)
+}
+
+/** The script with these places written anew (index, length, text), from the last to the first. */
+function written(s: string, at: [number, number, string][]): { text: string; places: number } | null {
   if (!at.length) return null
   let text = s
   for (const [i, n, x] of at.sort((a, b) => b[0] - a[0])) text = text.slice(0, i) + x + text.slice(i + n)

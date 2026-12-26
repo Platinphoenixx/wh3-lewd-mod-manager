@@ -63,3 +63,76 @@ core:add_listener("wh3lmm_upgrade", "UITrigger",
 			function(c) if tonumber(xp) > 0 then cm:add_experience_to_unit(c:unit(), tonumber(xp)) end end, false)
 		cm:grant_unit_to_character(cm:char_lookup_str(tonumber(cqi)), unit_key)
 	end, true)
+-- The other player's faction is theirs: what the story does to the factions around it (mergers, armies and gold taken or given, wars, blocked
+-- treaties) is meant for the computer's. `wh3lmm_cm` is the game's cm for the story mods, but leaves out every command that acts on the
+-- faction, a settlement or a character of another player. The same on every PC, since it only asks who plays and who owns.
+local function others(name) -- a player's faction, but not the one whose story it is
+	if type(name) ~= "string" then return false end
+	name = string.match(name, "^faction:([%w_]+)") or name
+	if name == wh3lmm_story_faction_name() then return false end
+	local humans = cm:get_human_factions()
+	for i = 1, #humans do if humans[i] == name then return true end end
+	return false
+end
+function wh3lmm_others(name) return cm:is_multiplayer() and others(name) end
+local function owner(x) -- of a region's key, a settlement or a building slot
+	if type(x) == "string" then x = cm:get_region(x) else x = x and x:region() end
+	return x and not x:is_null_interface() and not x:is_abandoned() and x:owning_faction():name()
+end
+local function lord(x) -- the faction of a character, by any of the ways the game looks one up
+	if type(x) == "number" then x = "character_cqi:" .. x end
+	if type(x) ~= "string" then return nil end
+	local faction = string.match(x, "^faction:([%w_]+)")
+	if faction then return faction end
+	local cqi = tonumber((string.match(x, "^character_cqi:(%d+)")))
+	local c = cqi and cm:model():has_character_command_queue_index(cqi) and cm:model():character_for_command_queue_index(cqi)
+	return c and not c:is_null_interface() and c:faction():name()
+end
+local function number(x) local f = type(x) == "number" and cm:model():faction_for_command_queue_index(x) return f and not f:is_null_interface() and f:name() end
+local function same(x) return x end
+-- what each command acts on, by its place among the arguments
+local ACTS = {}
+local function acts(names, ...) for name in string.gmatch(names, "%S+") do ACTS[name] = {...} end end
+acts([[force_confederation force_make_vassal force_declare_war force_make_peace force_alliance force_make_trade_agreement force_grant_military_access
+	apply_dilemma_diplomatic_bonus force_diplomacy make_diplomacy_available]], same, same)
+acts([[treasury_mod faction_add_pooled_resource create_force create_force_with_general force_change_cai_faction_personality restrict_buildings_for_faction
+	add_unit_to_faction_mercenary_pool add_units_to_faction_mercenary_pool]], same)
+acts("transfer_region_to_faction", owner, same)
+acts([[set_region_abandoned force_rebellion_in_region add_building_to_settlement instantly_upgrade_building_in_region region_slot_instantly_dismantle_building
+	instantly_set_settlement_primary_slot_level]], owner)
+acts([[kill_character kill_character_and_commanded_unit wound_character add_agent_experience teleport_to force_add_trait force_remove_trait stop_character_convalescing
+	force_reset_skills]], lord)
+acts("spawn_unique_agent", number)
+wh3lmm_cm = setmetatable({}, {__index = function(_, name)
+	local act = ACTS[name]
+	return function(_, ...)
+		if act and cm:is_multiplayer() then
+			for i = 1, #act do
+				local ok, faction = pcall(act[i], (select(i, ...)))
+				if ok and others(faction) then out("wh3lmm: " .. name .. " left out, " .. faction .. " is another player's") return end
+			end
+		end
+		return cm[name](cm, ...)
+	end
+end})
+-- For the story's own choices a faction another player has counts as the computer's: no second start, no second set of quests.
+function wh3lmm_story_human(faction) return faction:is_human() and not wh3lmm_others(faction:name()) end
+-- The last enemies: another player's faction is none of them, the story takes its substitute.
+function wh3lmm_gone(name) return wh3lmm_others(name) or cm:get_faction(name):is_dead() end
+function wh3lmm_wipe(name) if not wh3lmm_others(name) then K_wipe_faction_from_map(name) end end
+-- The lords whose defeats the story counts, without those of other players.
+function wh3lmm_lords(list)
+	if not cm:is_multiplayer() then return pairs(list) end
+	local left = {}
+	for k, v in pairs(list) do if not wh3lmm_others(v.faction) then left[k] = v end end
+	return pairs(left)
+end
+-- Katarin's own story, which Azazel's Realm switches off and moves by itself: only while the computer plays her.
+local KATARIN = "wh3_main_ksl_the_ice_court"
+function wh3lmm_switch_off(name)
+	if string.match(name, "Kat") or name == "BattleCompleted_offer_amulet" then if wh3lmm_others(KATARIN) then return end end
+	core:remove_listener(name)
+end
+function wh3lmm_katarin_stage(li, ...) if not wh3lmm_others(KATARIN) then return li:advance_stage(...) end end
+-- Alarielle's forests: of two High Elves only the one whose story it is.
+function wh3lmm_forests(faction, culture) return faction:culture() == culture and not wh3lmm_others(faction:name()) end
