@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T10:56:28+00:00",
+  "generatedAt": "2026-12-26T10:59:37+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-26T10:55:58+00:00",
+      "fetchedAt": "2026-12-22T01:19:47+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -114,7 +114,8 @@
           "file": "[LIG]Khalida_braless.pack",
           "from": "download",
           "optional": true,
-          "note": "Braless version; load it above the base pack"
+          "note": "Braless version; load it above the base pack",
+          "label": "Braless version"
         }
       ],
       "relations": [],
@@ -6579,42 +6580,48 @@
           "from": "download",
           "optional": true,
           "note": "Adds Endo's Kislev reskinned units for corrupted Miao and Katarin",
-          "archive": "tdw_corrupted_buildings_add_endos_kislev"
+          "archive": "tdw_corrupted_buildings_add_endos_kislev",
+          "hidden": true
         },
         {
           "file": "tdw_corrupted_buildings_add_wef.pack",
           "from": "download",
           "optional": true,
           "note": "Adds Forest of Debauchery units for corrupted Miao",
-          "archive": "tdw_corrupted_buildings_add_wef"
+          "archive": "tdw_corrupted_buildings_add_wef",
+          "hidden": true
         },
         {
           "file": "!tdw_corrupted_buildings_add_fem_berserker.pack",
           "from": "download",
           "optional": true,
           "note": "Adds Taraanis' female Kislev berserkers for Miao; needs Nexus mod 179",
-          "archive": "!tdw_corrupted_buildings_add_fem_berserker"
+          "archive": "!tdw_corrupted_buildings_add_fem_berserker",
+          "hidden": true
         },
         {
           "file": "!tdw_corrupted_buildings_add_Amazon_Warrior.pack",
           "from": "download",
           "optional": true,
           "note": "Adds Taraanis' Amazon Warrior for Miao; needs Nexus mod 185",
-          "archive": "!tdw_corrupted_buildings_add_Amazon_Warrior"
+          "archive": "!tdw_corrupted_buildings_add_Amazon_Warrior",
+          "hidden": true
         },
         {
           "file": "tdw_corrupted_buildings_add_slaangor.pack",
           "from": "download",
           "optional": true,
           "note": "Adds a custom hero and units based on Slaanesh Beast Expand (Steam 3321253105)",
-          "archive": "tdw_corrupted_buildings_add_slaangor"
+          "archive": "tdw_corrupted_buildings_add_slaangor",
+          "hidden": true
         },
         {
           "file": "tdw_corrupted_buildings_add_slaanesh_zealots.pack",
           "from": "download",
           "optional": true,
           "note": "Adds JFred's Zealots of Slaanesh (Steam 2858576975) for Miao",
-          "archive": "tdw_corrupted_buildings_add_slaanesh_zealots"
+          "archive": "tdw_corrupted_buildings_add_slaanesh_zealots",
+          "hidden": true
         },
         {
           "file": "tdw_corrupted_buildings_add_wos.pack",
@@ -6622,7 +6629,8 @@
           "optional": true,
           "exclusiveGroup": "tdw-wos",
           "note": "Adds DOVAKIN's Warrior of Slaanesh reskin units for Miao and Katarin",
-          "archive": "tdw_corrupted_buildings_add_wos"
+          "archive": "tdw_corrupted_buildings_add_wos",
+          "hidden": true
         },
         {
           "file": "tdw_corrupted_buildings_add_wos_vanilla.pack",
@@ -6630,14 +6638,16 @@
           "optional": true,
           "exclusiveGroup": "tdw-wos",
           "note": "Adds vanilla Warriors of Slaanesh for Miao",
-          "archive": "tdw_corrupted_buildings_add_wos_vanilla"
+          "archive": "tdw_corrupted_buildings_add_wos_vanilla",
+          "hidden": true
         },
         {
           "file": "tdw_corrupted_Buildings_slaver.pack",
           "from": "download",
           "optional": true,
           "note": "Building-based slave mechanic for Miao and Katarin",
-          "archive": "tdw_corrupted_Buildings_slaver"
+          "archive": "tdw_corrupted_Buildings_slaver",
+          "hidden": true
         }
       ],
       "relations": [
@@ -8028,14 +8038,18 @@
           "from": "download",
           "optional": true,
           "note": "LoversLab patch: colour-blind friendly corruption visuals.",
-          "archive": "kerb_alar_colorblind_patch"
+          "archive": "kerb_alar_colorblind_patch",
+          "label": "Colour-blind patch",
+          "about": "colour-blind friendly corruption texts",
+          "warn": "Older than the mod: a newer scene has no text with it."
         },
         {
           "file": "kerb_alar_PLAY_AS_DECHALA_patch.pack",
           "from": "download",
           "optional": true,
           "note": "LoversLab patch for playing as Dechala (not recommended since 3.0).",
-          "archive": "kerb_alar_PLAY_AS_DECHALA_patch"
+          "archive": "kerb_alar_PLAY_AS_DECHALA_patch",
+          "hidden": true
         }
       ],
       "relations": [
@@ -10314,139 +10328,162 @@
           "file": "@anime_loading_screens_cathay.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_daemons.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_wood_elves.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_ogre_kingdoms.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_chaos_dwarfs.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_norsca.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_lizardmen.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_high_elves.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_greenskins.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_empire.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_bretonnia.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_skaven.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_khorne.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_chaos.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_beastmen.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_tzeentch.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_vampire_counts.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_tomb_kings.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_dwarfs.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_vampire_coast.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_dark_elves.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_kislev.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         },
         {
           "file": "@anime_loading_screens_slaanesh.pack",
           "from": "download",
           "optional": true,
-          "note": "One faction only; for use without the complete version"
+          "note": "One faction only; for use without the complete version",
+          "hidden": true
         }
       ],
       "relations": [],
@@ -11695,7 +11732,13 @@
           "from": "download",
           "optional": true,
           "note": "Distributed on LoversLab only (zip, not part of the Steam item); needed for every start except Miao Ying. The current version has no hard dependency on the Compendium's file name and needs no update for 9.0; copies from before 9.0 may crash, so download it again.",
-          "archive": "@@Compendium_Play_as_Azazel_Overwrite"
+          "archive": "@@Compendium_Play_as_Azazel_Overwrite",
+          "label": "Play as Azazel",
+          "about": "for every start except Miao Ying’s",
+          "notFor": [
+            "Miao Ying",
+            "Pulvis Libinde"
+          ]
         }
       ],
       "playAs": [
@@ -13260,19 +13303,23 @@
           "file": "@Beastwoman.pack",
           "from": "download",
           "exclusiveGroup": "nx53-futa",
-          "note": "Without futa models"
+          "note": "Without futa models",
+          "label": "Without futa models"
         },
         {
           "file": "@Beastwoman_futa.pack",
           "from": "download",
           "exclusiveGroup": "nx53-futa",
-          "note": "With futa models"
+          "note": "With futa models",
+          "label": "With futa models"
         },
         {
           "file": "@matched_combat_community_beastmen.pack",
           "from": "download",
           "optional": true,
-          "note": "Endo's Matched Combat for Beastmen (v2.0, 2026-06-27)"
+          "note": "Endo's Matched Combat for Beastmen (v2.0, 2026-06-27)",
+          "label": "Matched Combat for Beastmen",
+          "about": "sex-themed battle animations"
         }
       ],
       "relations": [
@@ -13363,7 +13410,13 @@
       "updated": "2025-06-12",
       "changesData": true,
       "confirmed": "2026-11-03",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx53-futa",
+          "label": "Version"
+        }
+      ]
     },
     {
       "id": "steam-3209123287",
@@ -15986,7 +16039,8 @@
           "from": "download",
           "optional": true,
           "note": "Presumably the Russian text for ll-49648's all-in-one; not described on the page",
-          "archive": "(X)_Cathay_ALL_XXX ru"
+          "archive": "(X)_Cathay_ALL_XXX ru",
+          "hidden": true
         },
         {
           "file": "@heroes_cathay_pack_ru.pack",
@@ -15994,7 +16048,8 @@
           "exclusiveGroup": "cathay-ru",
           "note": "Stops the game since 9.0. Standalone hero bundle with Russian text",
           "archive": "@heroes_cathay_pack_ru",
-          "optional": true
+          "optional": true,
+          "hidden": true
         }
       ],
       "relations": [
@@ -16609,7 +16664,9 @@
           "file": "spc_text_eng.pack",
           "from": "download",
           "optional": true,
-          "note": "English texts"
+          "note": "English texts",
+          "label": "English texts",
+          "recommended": true
         }
       ],
       "relations": [],
@@ -16845,13 +16902,15 @@
           "file": "@kerb_Alarielle_Temptations_Bloom_steam_ru.pack",
           "from": "steam",
           "optional": true,
-          "note": "A mod of its own in the catalog now"
+          "note": "A mod of its own in the catalog now",
+          "hidden": true
         },
         {
           "file": "@seu_miaoying_submod_extension_ru.pack",
           "from": "steam",
           "optional": true,
-          "note": "A mod of its own in the catalog now"
+          "note": "A mod of its own in the catalog now",
+          "hidden": true
         }
       ],
       "relations": [],
@@ -18719,21 +18778,24 @@
           "from": "download",
           "optional": true,
           "note": "Miao Ying version; file extension added from the package name.",
-          "archive": "tdw_cth_seduce"
+          "archive": "tdw_cth_seduce",
+          "label": "Miao Ying"
         },
         {
           "file": "tdw_kat_seduce.pack",
           "from": "download",
           "optional": true,
           "note": "Katarin version; file extension added from the package name.",
-          "archive": "tdw_kat_seduce"
+          "archive": "tdw_kat_seduce",
+          "label": "Katarin"
         },
         {
           "file": "tdw_mor_seduce.pack",
           "from": "download",
           "optional": true,
           "note": "Morathi version; file extension added from the package name.",
-          "archive": "tdw_mor_seduce"
+          "archive": "tdw_mor_seduce",
+          "label": "Morathi"
         }
       ],
       "relations": [
@@ -18976,14 +19038,16 @@
           "from": "download",
           "optional": true,
           "note": "Optional flag pack from the LL page",
-          "archive": "Miao_flag_new"
+          "archive": "Miao_flag_new",
+          "label": "New flag for Miao Ying"
         },
         {
           "file": "acorns_ensign_loi_touchup_patched.pack",
           "from": "download",
           "optional": true,
           "note": "Optional old Ensign Loi touch-up patch from the LL page; not needed for Azazel's Realm (Kerberos on Discord, 2026-10-31)",
-          "archive": "acorns_ensign_loi_touchup_patched"
+          "archive": "acorns_ensign_loi_touchup_patched",
+          "hidden": true
         },
         {
           "file": "MiaoYingCorrupted_Compendium_workshop.pack",
@@ -19574,14 +19638,18 @@
           "from": "download",
           "optional": true,
           "note": "Voice line overhaul; from Miao stage 4 on",
-          "archive": "Corrupted_Miao_Audio_Overhaul"
+          "archive": "Corrupted_Miao_Audio_Overhaul",
+          "label": "Voice lines",
+          "about": "switch it on from Miao Ying’s stage 4 on"
         },
         {
           "file": "Corrupted_Miao_Moans.pack",
           "from": "download",
           "optional": true,
           "note": "Battle sounds; from Miao stage 4 on",
-          "archive": "Corrupted_Miao_Moans"
+          "archive": "Corrupted_Miao_Moans",
+          "label": "Battle sounds",
+          "about": "switch it on from Miao Ying’s stage 4 on"
         }
       ],
       "playAs": [
@@ -24450,13 +24518,17 @@
           "file": "@chin_dismember_RAD_patch.pack",
           "from": "download",
           "optional": true,
-          "note": "Patch for Radious (8.1.0)"
+          "note": "Patch for Radious (8.1.0)",
+          "label": "Patch for Radious",
+          "about": "only with Radious, made for game 8.1"
         },
         {
           "file": "@chin_dismember_SFO_patch.pack",
           "from": "download",
           "optional": true,
-          "note": "Patch for SFO (8.1.0)"
+          "note": "Patch for SFO (8.1.0)",
+          "label": "Patch for SFO",
+          "about": "only with SFO, made for game 8.1"
         }
       ],
       "relations": [],
@@ -26229,98 +26301,129 @@
           "from": "download",
           "optional": true,
           "note": "Merged version of all 12 confederation packs; do NOT combine with the individual packs (crash)",
-          "archive": "tdw_confeds_gen_confed_all_12"
+          "archive": "tdw_confeds_gen_confed_all_12",
+          "label": "All twelve",
+          "about": "every confederation below in one file",
+          "recommended": true,
+          "notWith": [
+            "tdw_confeds_gen_confed_morathi.pack",
+            "tdw_confeds_gen_confed_valkia.pack",
+            "tdw_confeds_gen_confed_yinyin.pack",
+            "tdw_confeds_gen_confed_fay.pack",
+            "tdw_confeds_gen_confed_kat.pack",
+            "tdw_confeds_gen_confed_sigi.pack",
+            "tdw_confeds_gen_confed_twins.pack",
+            "tdw_confeds_gen_confed_azazel.pack",
+            "tdw_confeds_gen_confed_nkari.pack",
+            "tdw_confeds_gen_confed_miao.pack",
+            "tdw_confeds_gen_confed_alarielle.pack",
+            "tdw_confeds_gen_confed_els.pack"
+          ]
         },
         {
           "file": "tdw_confeds_gen_confed_morathi.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Morathi); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_morathi"
+          "archive": "tdw_confeds_gen_confed_morathi",
+          "label": "Morathi"
         },
         {
           "file": "tdw_confeds_gen_confed_valkia.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Valkia); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_valkia"
+          "archive": "tdw_confeds_gen_confed_valkia",
+          "label": "Valkia"
         },
         {
           "file": "tdw_confeds_gen_confed_yinyin.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Yin-Yin); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_yinyin"
+          "archive": "tdw_confeds_gen_confed_yinyin",
+          "label": "Yin-Yin"
         },
         {
           "file": "tdw_confeds_gen_confed_fay.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (the Fay Enchantress); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_fay"
+          "archive": "tdw_confeds_gen_confed_fay",
+          "label": "The Fay Enchantress"
         },
         {
           "file": "tdw_confeds_gen_confed_kat.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Katarin); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_kat"
+          "archive": "tdw_confeds_gen_confed_kat",
+          "label": "Katarin"
         },
         {
           "file": "tdw_confeds_gen_confed_sigi.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Sigvald); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_sigi"
+          "archive": "tdw_confeds_gen_confed_sigi",
+          "label": "Sigvald"
         },
         {
           "file": "tdw_confeds_gen_confed_twins.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (the Sisters of Twilight); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_twins"
+          "archive": "tdw_confeds_gen_confed_twins",
+          "label": "Sisters of Twilight"
         },
         {
           "file": "tdw_confeds_gen_confed_azazel.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Azazel); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_azazel"
+          "archive": "tdw_confeds_gen_confed_azazel",
+          "label": "Azazel"
         },
         {
           "file": "tdw_confeds_gen_confed_nkari.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (N'Kari); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_nkari"
+          "archive": "tdw_confeds_gen_confed_nkari",
+          "label": "N'Kari"
         },
         {
           "file": "tdw_confeds_gen_confed_miao.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Miao Ying); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_miao"
+          "archive": "tdw_confeds_gen_confed_miao",
+          "label": "Miao Ying"
         },
         {
           "file": "tdw_confeds_gen_confed_alarielle.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Alarielle); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_alarielle"
+          "archive": "tdw_confeds_gen_confed_alarielle",
+          "label": "Alarielle"
         },
         {
           "file": "tdw_confeds_gen_confed_els.pack",
           "from": "download",
           "optional": true,
           "note": "Individual confederation pack (Elspeth); not with the all-in-one",
-          "archive": "tdw_confeds_gen_confed_els"
+          "archive": "tdw_confeds_gen_confed_els",
+          "label": "Elspeth"
         },
         {
           "file": "tdw_khalida_switch_skin.pack",
           "from": "download",
           "optional": true,
           "note": "Bonus: Khalida gets her vanilla skin after 5 turns without a battle",
-          "archive": "tdw_khalida_switch_skin"
+          "archive": "tdw_khalida_switch_skin",
+          "label": "Khalida's skin switch",
+          "about": "her vanilla skin after 5 turns without a battle; needs a Zeta reskin of her"
         }
       ],
       "relations": [
@@ -26853,34 +26956,39 @@
           "file": "02_elspeth_blackhair.pack",
           "from": "download",
           "optional": true,
-          "note": "Black hair"
+          "note": "Black hair",
+          "label": "Black hair"
         },
         {
           "file": "03_cloth_set1.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx203-cloth",
-          "note": "Full armour"
+          "note": "Full armour",
+          "label": "Full armour"
         },
         {
           "file": "03_shortcloth_set1.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx203-cloth",
-          "note": "Short outfit, full"
+          "note": "Short outfit, full",
+          "label": "Short outfit"
         },
         {
           "file": "03_shortcloth_set2.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx203-cloth",
-          "note": "Short outfit, revealing"
+          "note": "Short outfit, revealing",
+          "label": "Short outfit, more revealing"
         },
         {
           "file": "04_elspeth_weapon.pack",
           "from": "download",
           "optional": true,
-          "note": "Scythe"
+          "note": "Scythe",
+          "label": "Scythe"
         }
       ],
       "relations": [],
@@ -26900,7 +27008,13 @@
       "updated": "2024-05-16",
       "changesData": false,
       "confirmed": "2026-11-14",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx203-cloth",
+          "label": "Outfit"
+        }
+      ]
     },
     {
       "id": "ll-28110",
@@ -27602,7 +27716,9 @@
           "file": "@endo_empire_mixed.pack",
           "from": "download",
           "optional": true,
-          "note": "Mixes vanilla male units back in for variety"
+          "note": "Mixes vanilla male units back in for variety",
+          "label": "Male units mixed in",
+          "about": "some of the game's own units stay, for variety"
         }
       ],
       "relations": [],
@@ -29841,14 +29957,20 @@
           "from": "download",
           "archive": "@female_unit_cards_nsfw_1_5",
           "optional": true,
-          "note": "NSFW cards; combinable with the main pack, load above it"
+          "note": "NSFW cards; combinable with the main pack, load above it",
+          "label": "NSFW cards",
+          "about": "for all factions",
+          "notWith": [
+            "@female_unit_cards_nsfw_slaanesh.pack"
+          ]
         },
         {
           "file": "@female_unit_cards_nsfw_slaanesh.pack",
           "from": "download",
           "archive": "@female_unit_cards_nsfw_slaanesh",
           "optional": true,
-          "note": "NSFW cards for Slaanesh units only; an alternative to the full NSFW pack"
+          "note": "NSFW cards for Slaanesh units only; an alternative to the full NSFW pack",
+          "label": "NSFW cards, Slaanesh only"
         }
       ],
       "relations": [],
@@ -32465,34 +32587,40 @@
           "file": "02_hellebron_pink_hair.pack",
           "from": "download",
           "optional": true,
-          "note": "Pink hair (beta)"
+          "note": "Pink hair (beta)",
+          "label": "Pink hair",
+          "about": "beta"
         },
         {
           "file": "03_hellebron_sword.pack",
           "from": "download",
           "optional": true,
-          "note": "Curved sword"
+          "note": "Curved sword",
+          "label": "Curved sword"
         },
         {
           "file": "04_hellebron_armor_set1.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx197-armor",
-          "note": "Armour set 1"
+          "note": "Armour set 1",
+          "label": "Set 1"
         },
         {
           "file": "04_hellebron_armor_set2.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx197-armor",
-          "note": "Armour set 2"
+          "note": "Armour set 2",
+          "label": "Set 2"
         },
         {
           "file": "04_hellebron_armor_set3.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx197-armor",
-          "note": "Armour set 3"
+          "note": "Armour set 3",
+          "label": "Set 3"
         }
       ],
       "relations": [],
@@ -32509,7 +32637,13 @@
       "updated": "2024-05-01",
       "changesData": false,
       "confirmed": "2026-11-03",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx197-armor",
+          "label": "Armour"
+        }
+      ]
     },
     {
       "id": "steam-3238848431",
@@ -32755,7 +32889,8 @@
           "from": "download",
           "archive": "(X)_Hero_Swap_Harem_cn",
           "optional": true,
-          "note": "Chinese translation"
+          "note": "Chinese translation",
+          "label": "Chinese translation"
         },
         {
           "file": "(X)_Hero_Swap_Harem.pack",
@@ -32767,7 +32902,8 @@
           "from": "download",
           "archive": "(X)_Hero!Swap_HaremXtra",
           "optional": true,
-          "note": "Optional sub-mod: extra unit card lines and names"
+          "note": "Optional sub-mod: extra unit card lines and names",
+          "label": "Unit card texts and names"
         }
       ],
       "relations": [
@@ -35434,21 +35570,24 @@
           "from": "download",
           "archive": "WH3_KarlaBsuit_",
           "exclusiveGroup": "karla-look",
-          "note": "Bunny suit version (main look)"
+          "note": "Bunny suit version (main look)",
+          "label": "Bunny suit"
         },
         {
           "file": "WH3_KarlaBsuitFullPlate.pack",
           "from": "download",
           "archive": "WH3_KarlaBsuitFullPlate",
           "exclusiveGroup": "karla-look",
-          "note": "Fully armoured version"
+          "note": "Fully armoured version",
+          "label": "Full armour"
         },
         {
           "file": "WH3_Karla_textandvoiceFinal.pack",
           "from": "download",
           "archive": "WH3_Karla_textandvoiceFinal",
           "optional": true,
-          "note": "Text and female voice; works with both versions"
+          "note": "Text and female voice; works with both versions",
+          "label": "Texts and female voice"
         }
       ],
       "relations": [],
@@ -35507,7 +35646,13 @@
       "recommendedFor": "For Empire profiles that want to play Karl Franz as a female character; purely cosmetic.",
       "updated": "2024-04-07",
       "changesData": true,
-      "added": "2026-10-31"
+      "added": "2026-10-31",
+      "fileGroups": [
+        {
+          "group": "karla-look",
+          "label": "Look"
+        }
+      ]
     },
     {
       "id": "dc-katarin-optional-crown-removal",
@@ -37396,7 +37541,8 @@
           "file": "!li_kat_remove_skin_effects.pack",
           "from": "download",
           "optional": true,
-          "archive": "!li_kat_remove_skin_effects"
+          "archive": "!li_kat_remove_skin_effects",
+          "label": "Without the skin effects"
         }
       ],
       "relations": [
@@ -39051,7 +39197,8 @@
           "from": "steam",
           "steamId": "2854968438",
           "optional": true,
-          "note": "Optional: blonde hair; needs the reskin itself"
+          "note": "Optional: blonde hair; needs the reskin itself",
+          "label": "Blonde hair"
         }
       ],
       "relations": [],
@@ -39177,39 +39324,47 @@
           "file": "@Chaos Warmaidens_undivided.pack",
           "from": "download",
           "optional": true,
-          "note": "Chaos Undivided and Norsca; the five packs are separate races, pick the ones you want"
+          "note": "Chaos Undivided and Norsca; the five packs are separate races, pick the ones you want",
+          "label": "Undivided and Norsca"
         },
         {
           "file": "@Magical Succubus_Tze.pack",
           "from": "download",
           "optional": true,
-          "note": "Tzeentch"
+          "note": "Tzeentch",
+          "label": "Tzeentch"
         },
         {
           "file": "@Nasty Succubus_Nur.pack",
           "from": "download",
           "optional": true,
-          "note": "Nurgle"
+          "note": "Nurgle",
+          "label": "Nurgle"
         },
         {
           "file": "@Scarlet Succubus_kho.pack",
           "from": "download",
           "optional": true,
-          "note": "Khorne"
+          "note": "Khorne",
+          "label": "Khorne"
         },
         {
           "file": "@Slaanesh Legion.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx45-sla",
-          "note": "Slaanesh (with futa)"
+          "note": "Slaanesh (with futa)",
+          "label": "With futa models",
+          "warn": "Also replaces Azazel: a female model and Dechala’s voice."
         },
         {
           "file": "@Slaanesh Legion (no futa).pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx45-sla",
-          "note": "Slaanesh, all female"
+          "note": "Slaanesh, all female",
+          "label": "Without futa models",
+          "warn": "Also replaces Azazel: a female model and Dechala’s voice."
         }
       ],
       "relations": [
@@ -39370,7 +39525,14 @@
       "updated": "2026-09-24",
       "changesData": true,
       "confirmed": "2026-11-15",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx45-sla",
+          "label": "Slaanesh",
+          "none": "Without Slaanesh"
+        }
+      ]
     },
     {
       "id": "steam-2826930183",
@@ -39987,28 +40149,34 @@
           "from": "download",
           "optional": true,
           "note": "Miao banner",
-          "archive": "lewd_Miao_flag"
+          "archive": "lewd_Miao_flag",
+          "label": "Miao Ying's banner",
+          "about": "meant for her stage 4 on"
         },
         {
           "file": "lewd_Alarielle_flag.pack",
           "from": "download",
           "optional": true,
           "note": "Alarielle banner",
-          "archive": "lewd_Alarielle_flag"
+          "archive": "lewd_Alarielle_flag",
+          "label": "Alarielle's banner",
+          "about": "meant for her stage 5 on"
         },
         {
           "file": "lewd_Katarin_flag.pack",
           "from": "download",
           "optional": true,
           "note": "Katarin banner",
-          "archive": "lewd_Katarin_flag"
+          "archive": "lewd_Katarin_flag",
+          "label": "Katarin's banner"
         },
         {
           "file": "lewd_loading_screens_all_in_one.pack",
           "from": "download",
           "optional": true,
           "note": "Loading screens",
-          "archive": "lewd_loading_screens_all_in_one"
+          "archive": "lewd_loading_screens_all_in_one",
+          "label": "Loading screens"
         }
       ],
       "relations": [
@@ -42621,55 +42789,64 @@
           "file": "01_Malikav2.pack",
           "from": "download",
           "exclusiveGroup": "nx196-skin",
-          "note": "Skin with tattoo"
+          "note": "Skin with tattoo",
+          "label": "With tattoo"
         },
         {
           "file": "01_Malika_drow.pack",
           "from": "download",
           "exclusiveGroup": "nx196-skin",
-          "note": "Drow style"
+          "note": "Drow style",
+          "label": "Drow"
         },
         {
           "file": "01_Malika_drow_wet.pack",
           "from": "download",
           "exclusiveGroup": "nx196-skin",
-          "note": "Drow style, wet"
+          "note": "Drow style, wet",
+          "label": "Drow, wet"
         },
         {
           "file": "01_Malika_porcelain.pack",
           "from": "download",
           "exclusiveGroup": "nx196-skin",
-          "note": "Porcelain"
+          "note": "Porcelain",
+          "label": "Porcelain"
         },
         {
           "file": "02_Malika_blackhair.pack",
           "from": "download",
           "optional": true,
-          "note": "Black hair"
+          "note": "Black hair",
+          "label": "Black hair"
         },
         {
           "file": "03_light_armor_type2.pack",
           "from": "download",
           "optional": true,
-          "note": "Light armour, type 2"
+          "note": "Light armour, type 2",
+          "label": "Light armour, type 2"
         },
         {
           "file": "04_Malika_sword.pack",
           "from": "download",
           "optional": true,
-          "note": "Sword"
+          "note": "Sword",
+          "label": "Sword"
         },
         {
           "file": "05_Malika_shield.pack",
           "from": "download",
           "optional": true,
-          "note": "Shield"
+          "note": "Shield",
+          "label": "Shield"
         },
         {
           "file": "2_Morathi_hair_black.pack",
           "from": "download",
           "optional": true,
-          "note": "Light armour, type 1 (file named 2_Morathi_hair_black.pack)"
+          "note": "Light armour, type 1 (file named 2_Morathi_hair_black.pack)",
+          "hidden": true
         }
       ],
       "relations": [],
@@ -42690,7 +42867,13 @@
       "updated": "2024-04-14",
       "changesData": true,
       "confirmed": "2026-12-19",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx196-skin",
+          "label": "Skin"
+        }
+      ]
     },
     {
       "id": "steam-2860703369",
@@ -44511,14 +44694,16 @@
           "from": "download",
           "optional": true,
           "note": "Broken: the game stops at launch with a database error in land_units_to_unit_abilites_junctions (launch test 2026-11-14, game 9.0.5, also alone); do not use",
-          "archive": "Miaoying(tit)"
+          "archive": "Miaoying(tit)",
+          "hidden": true
         },
         {
           "file": "katarin(tit).pack",
           "from": "download",
           "optional": true,
           "note": "Katarin part; use only if you want this look",
-          "archive": "katarin(tit)"
+          "archive": "katarin(tit)",
+          "label": "Katarin"
         }
       ],
       "relations": [],
@@ -45116,7 +45301,8 @@
           "from": "steam",
           "steamId": "2868970620",
           "optional": true,
-          "note": "Optional: Morathi keeps her original hair"
+          "note": "Optional: Morathi keeps her original hair",
+          "label": "Her original hair"
         }
       ],
       "relations": [
@@ -45647,105 +45833,123 @@
           "file": "1_Morathi_fresh_skin.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Fresh"
         },
         {
           "file": "1_Morathi_amber_skin.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Amber"
         },
         {
           "file": "1_Morathi_porcelain_skin.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Porcelain"
         },
         {
           "file": "1_Morathi_slanesh_skin.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Slaanesh"
         },
         {
           "file": "1_Morathi_fresh_skin_wet.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Fresh, wet"
         },
         {
           "file": "1_Morathi_amber_skin_wet.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Amber, wet"
         },
         {
           "file": "1_Morathi_slanesh_skin_wet.pack",
           "from": "download",
           "exclusiveGroup": "nx186-skin",
-          "note": "Skin"
+          "note": "Skin",
+          "label": "Slaanesh, wet"
         },
         {
           "file": "2_Morathi_hair_white.pack",
           "from": "download",
           "exclusiveGroup": "nx186-hair",
-          "note": "Hair"
+          "note": "Hair",
+          "label": "White"
         },
         {
           "file": "2_Morathi_hair_red.pack",
           "from": "download",
           "exclusiveGroup": "nx186-hair",
-          "note": "Hair"
+          "note": "Hair",
+          "label": "Red"
         },
         {
           "file": "2_Morathi_hair_black.pack",
           "from": "download",
           "exclusiveGroup": "nx186-hair",
-          "note": "Hair"
+          "note": "Hair",
+          "label": "Black"
         },
         {
           "file": "2_Morathi_hair_blood.pack",
           "from": "download",
           "exclusiveGroup": "nx186-hair",
-          "note": "Hair"
+          "note": "Hair",
+          "label": "Blood"
         },
         {
           "file": "morathi_armorv1.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx186-armor",
-          "note": "Armour"
+          "note": "Armour",
+          "label": "Version 1"
         },
         {
           "file": "morathi_armorv2.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx186-armor",
-          "note": "Armour"
+          "note": "Armour",
+          "label": "Version 2"
         },
         {
           "file": "morathi_fullarmor.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx186-armor",
-          "note": "Armour"
+          "note": "Armour",
+          "label": "Full armour"
         },
         {
           "file": "4_Morathi_ground_weapon.pack",
           "from": "download",
           "optional": true,
-          "note": "Weapon on foot"
+          "note": "Weapon on foot",
+          "label": "Weapon on foot"
         },
         {
           "file": "5_Morathi_mounted_weapon.pack",
           "from": "download",
           "optional": true,
-          "note": "Weapon when mounted"
+          "note": "Weapon when mounted",
+          "label": "Weapon when mounted",
+          "below": true
         },
         {
           "file": "morathi_staff.pack",
           "from": "download",
-          "optional": true
+          "optional": true,
+          "label": "Staff"
         }
       ],
       "relations": [],
@@ -45765,7 +45969,21 @@
       "updated": "2024-03-17",
       "changesData": false,
       "confirmed": "2026-11-14",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx186-skin",
+          "label": "Skin"
+        },
+        {
+          "group": "nx186-hair",
+          "label": "Hair"
+        },
+        {
+          "group": "nx186-armor",
+          "label": "Armour"
+        }
+      ]
     },
     {
       "id": "ll-24467",
@@ -49139,7 +49357,8 @@
           "file": "Corrupted_Valkia_Compiled.pack",
           "from": "download",
           "optional": true,
-          "note": "Old LoversLab/MEGA version; replaced by the Steam pack."
+          "note": "Old LoversLab/MEGA version; replaced by the Steam pack.",
+          "hidden": true
         }
       ],
       "relations": [
@@ -49741,7 +49960,9 @@
           "file": "pleasurePikesX2.pack",
           "from": "download",
           "optional": true,
-          "note": "Double unit size with lowered stats; needs a main file and must be above it"
+          "note": "Double unit size with lowered stats; needs a main file and must be above it",
+          "label": "Double unit size",
+          "about": "with lowered stats"
         }
       ],
       "relations": [
@@ -55497,14 +55718,18 @@
           "from": "download",
           "optional": true,
           "note": "Compendium translation",
-          "archive": "!@@MiaoYingCorrupted_Compendium_RU1"
+          "archive": "!@@MiaoYingCorrupted_Compendium_RU1",
+          "label": "Corrupted Compendium",
+          "about": "only with that mod"
         },
         {
           "file": "!@MiaoYing_Azazel_content_RU1.pack",
           "from": "download",
           "optional": true,
           "note": "Azazel's Realm translation",
-          "archive": "!@MiaoYing_Azazel_content_RU1"
+          "archive": "!@MiaoYing_Azazel_content_RU1",
+          "label": "Azazel's Realm",
+          "about": "only with that mod"
         }
       ],
       "relations": [
@@ -58556,7 +58781,9 @@
           "from": "download",
           "archive": "(X)_@LK_dark_",
           "optional": true,
-          "note": "Bonus: Aelesha Sigrika (not in the all-in-one)"
+          "note": "Bonus: Aelesha Sigrika (not in the all-in-one)",
+          "label": "Aelesha Sigrika",
+          "about": "not in the all-in-one; needs her own mod"
         },
         {
           "file": "(X)_Cathay_ALL_XXX.pack",
@@ -58569,70 +58796,80 @@
           "from": "download",
           "archive": "(X)_Cathay_Alt_Hero_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Build_Hero.pack",
           "from": "download",
           "archive": "(X)_Cathay_Build_Hero",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Divin_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Divin_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Enhi_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Enhi_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Hollow_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Hollow_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Liu_nao_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Liu_nao_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Mariko_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Mariko_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Shards_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Shards_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Taoyan_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Taoyan_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         },
         {
           "file": "(X)_Cathay_Xiao_XXX.pack",
           "from": "download",
           "archive": "(X)_Cathay_Xiao_XXX",
           "optional": true,
-          "note": "Single submod; not needed with the all-in-one"
+          "note": "Single submod; not needed with the all-in-one",
+          "hidden": true
         }
       ],
       "relations": [
@@ -59948,21 +60185,28 @@
           "file": "WH3_SigvaldA.pack",
           "from": "download",
           "note": "Main mod (silent, cultist voice or less heel clipping, by download); In several downloads: WH3_SigvaldA, WH3_SigvaldAFix, WH3_SigvaldA_lowerheelfix",
-          "exclusiveGroup": "sigvalda-main"
+          "exclusiveGroup": "sigvalda-main",
+          "label": "With its voice files"
         },
         {
           "file": "WH3_SigvaldA_with_soundpack.pack",
           "from": "download",
           "archive": "WH3_SigvaldA_with_soundpack",
           "exclusiveGroup": "sigvalda-main",
-          "note": "Main mod without voice files; take the voice pack with it"
+          "note": "Main mod without voice files; take the voice pack with it",
+          "label": "For the voice pack"
         },
         {
           "file": "sigvaldavoiceAfix.pack",
           "from": "download",
           "archive": "sigvaldavoice_pack_fix",
           "optional": true,
-          "note": "Voice pack for WH3_SigvaldA_with_soundpack"
+          "note": "Voice pack for WH3_SigvaldA_with_soundpack",
+          "label": "Voice pack",
+          "about": "for the version made for it",
+          "onlyWith": [
+            "WH3_SigvaldA_with_soundpack.pack"
+          ]
         }
       ],
       "relations": [],
@@ -60044,7 +60288,13 @@
       "updated": "2026-03-24",
       "changesData": true,
       "confirmed": "2026-11-15",
-      "added": "2026-10-31"
+      "added": "2026-10-31",
+      "fileGroups": [
+        {
+          "group": "sigvalda-main",
+          "label": "Version"
+        }
+      ]
     },
     {
       "id": "steam-2790060946",
@@ -61274,10 +61524,38 @@
           "from": "download",
           "optional": true,
           "note": "Optional confederation submod (Alarielle, Temptation's Bloom advises against it)",
-          "archive": "@n_SlaaneshVictories_Confederations"
+          "archive": "@n_SlaaneshVictories_Confederations",
+          "label": "Confederations"
         }
       ],
-      "relations": [],
+      "relations": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-42028"
+          },
+          "whenPack": "@n_SlaaneshVictories_Confederations.pack",
+          "condition": "with the Confederations variant",
+          "note": "The Confederations file breaks Alarielle, Temptation's Bloom and Azazel's Realm (their author); the mod without it is fine",
+          "source": {
+            "type": "loverslab",
+            "url": "https://www.loverslab.com/files/file/42028-alarielle-temptations-bloom/"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "ll-27930"
+          },
+          "whenPack": "@n_SlaaneshVictories_Confederations.pack",
+          "condition": "with the Confederations variant",
+          "note": "The Confederations file breaks Alarielle, Temptation's Bloom and Azazel's Realm (their author); the mod without it is fine",
+          "source": {
+            "type": "loverslab",
+            "url": "https://www.loverslab.com/files/file/42028-alarielle-temptations-bloom/"
+          }
+        }
+      ],
       "playAs": [
         {
           "character": "Any faction (primarily Slaanesh)",
@@ -61456,7 +61734,8 @@
           "from": "download",
           "optional": true,
           "note": "Slaanesh factions version (outdated since the patch of 2026-05-21; use the fixed pack of the Dechala fix entry)",
-          "archive": "@n_SlaaneshVassals"
+          "archive": "@n_SlaaneshVassals",
+          "hidden": true
         }
       ],
       "playAs": [
@@ -63835,7 +64114,8 @@
           "from": "download",
           "optional": true,
           "note": "Old asset pack; use the fixed re-upload 'Soil Corrupted assets (fixed vanilla overwrites)' instead – same file name, it replaces this one.",
-          "archive": "soil_corrupted_units_asset"
+          "archive": "soil_corrupted_units_asset",
+          "hidden": true
         },
         {
           "file": "@Soil_Miaoying_Corrupted_Units.pack",
@@ -63843,7 +64123,8 @@
           "optional": true,
           "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554617258846982195",
           "note": "Only when playing Miao Ying, never together with the Azazel pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-30): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. With Azazel's Realm in the list use Soil Corrupted Units from the Workshop instead",
-          "archive": "@Soil_Miaoying_Corrupted_Units"
+          "archive": "@Soil_Miaoying_Corrupted_Units",
+          "hidden": true
         },
         {
           "file": "@Soil_Azazel_Corrupted_Units.pack",
@@ -63851,7 +64132,8 @@
           "optional": true,
           "url": "https://discord.com/channels/965342581745668136/1004257551283662848/1554590031136563230",
           "note": "Only when playing Azazel, never together with the Miao Ying pack. Take MrDustV's fixed copy pinned in #soiled-projects (2026-09-29): it reaches the main menu with its requirements (launch test 2026-12-18, game 9.0.6). The LoversLab copy has the same file name and stops the game since patch 9.0. With Azazel's Realm in the list use Soil Corrupted Units from the Workshop instead",
-          "archive": "@Soil_Azazel_Corrupted_Units"
+          "archive": "@Soil_Azazel_Corrupted_Units",
+          "hidden": true
         },
         {
           "file": "@Soil_Kislev_Corrupted_Units.pack",
@@ -67262,50 +67544,72 @@
         {
           "file": "@reskin1.pack",
           "from": "download",
-          "note": "“Warmaidens Resource Pack” on Nexus, part 1 of 2 (the large “Total Warmaidens III” file is something else and does not replace it)"
+          "note": "“Warmaidens Resource Pack” on Nexus, part 1 of 2 (the large “Total Warmaidens III” file is something else and does not replace it)",
+          "label": "Resource pack, part 1 of 2"
         },
         {
           "file": "@reskin2.pack",
           "from": "download",
-          "note": "“Warmaidens Resource Pack” on Nexus, part 2 of 2 (same download)"
+          "note": "“Warmaidens Resource Pack” on Nexus, part 2 of 2 (same download)",
+          "label": "Resource pack, part 2 of 2"
         },
         {
           "file": "@Total Warmaidens III.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "tw3-edition",
-          "note": "All-in-one total conversion with every faction pack of the series; use it instead of the single faction packs"
+          "note": "All-in-one total conversion with every faction pack of the series; use it instead of the single faction packs",
+          "label": "Full conversion",
+          "about": "Every faction, instead of the single faction packs",
+          "warn": "The October version closed the game while loading, 13.24 is untested"
         },
         {
           "file": "@Total Warmaidens III (Original Females Edition).pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "tw3-edition",
-          "note": "Changes only the game's original female lords and units; meant to work with SFO"
+          "note": "Changes only the game's original female lords and units; meant to work with SFO",
+          "label": "Original Females Edition",
+          "about": "The game’s own female lords and units, Alarielle, Miao Ying, Katarin and Morathi included"
         },
         {
           "file": "_hv_reskin_lod.pack",
           "from": "download",
           "optional": true,
-          "note": "LOD fix by Hooveric for the reskinned models; the author highly recommends it"
+          "note": "LOD fix by Hooveric for the reskinned models; the author highly recommends it",
+          "label": "LOD fix by Hooveric",
+          "about": "recommended by the author",
+          "recommended": true
         },
         {
           "file": "@sexfight_animations.pack",
           "from": "download",
           "optional": true,
-          "note": "Endo's Matched Combat 3.0: sex-themed matched animations for most humanoid skeletons; changes battle balance"
+          "note": "Endo's Matched Combat 3.0: sex-themed matched animations for most humanoid skeletons; changes battle balance",
+          "label": "Matched Combat 3.0",
+          "about": "sex-themed animations, changes battle balance"
         },
         {
           "file": "@No_futa_patch.pack",
           "from": "download",
           "optional": true,
-          "note": "Removes the futa models; load it above @Total Warmaidens III.pack"
+          "note": "Removes the futa models; load it above @Total Warmaidens III.pack",
+          "label": "No futa patch",
+          "about": "only with the full conversion",
+          "onlyWith": [
+            "@Total Warmaidens III.pack"
+          ]
         },
         {
           "file": "@warmaidens_chinese_translation.pack",
           "from": "download",
           "optional": true,
-          "note": "Simplified Chinese unit names"
+          "note": "Simplified Chinese unit names",
+          "label": "Chinese unit names",
+          "about": "only with the full conversion",
+          "onlyWith": [
+            "@Total Warmaidens III.pack"
+          ]
         }
       ],
       "relations": [
@@ -67600,7 +67904,15 @@
         "why": "version",
         "since": "2026-12-23",
         "until": "2027-01-06"
-      }
+      },
+      "fileGroups": [
+        {
+          "group": "tw3-edition",
+          "label": "Version",
+          "none": "Resource pack only",
+          "noneAbout": "For the single faction packs"
+        }
+      ]
     },
     {
       "id": "steam-2931377022",
@@ -69583,35 +69895,47 @@
           "from": "download",
           "optional": true,
           "note": "Soil's Corrupted Units for SFO; standalone",
-          "archive": "soil_corrupted_units_0903_hotfixSFO"
+          "archive": "soil_corrupted_units_0903_hotfixSFO",
+          "hidden": true
         },
         {
           "file": "ensignLoiSFO.pack",
           "from": "download",
           "optional": true,
           "note": "Ensign Loi SFO stats; needs Corrupted Compendium",
-          "archive": "ensignLoiSFO"
+          "archive": "ensignLoiSFO",
+          "label": "Ensign Loi",
+          "about": "needs the Corrupted Compendium"
         },
         {
           "file": "@z_double_skill_points_ensign_loi.pack",
           "from": "download",
           "optional": true,
           "note": "Only with [SFO] Double Skill Points",
-          "archive": "@z_double_skill_points_ensign_loi"
+          "archive": "@z_double_skill_points_ensign_loi",
+          "label": "Double skill points for Ensign Loi",
+          "about": "only with [SFO] Double Skill Points",
+          "onlyWith": [
+            "ensignLoiSFO.pack"
+          ]
         },
         {
           "file": "seu_miaoying_submod_extensionSFO.pack",
           "from": "download",
           "optional": true,
           "note": "Only with SEU's Miao Ying extension",
-          "archive": "seu_miaoying_submod_extensionSFO"
+          "archive": "seu_miaoying_submod_extensionSFO",
+          "label": "SEU's Miao Ying extension",
+          "about": "only with that mod"
         },
         {
           "file": "Lin_Corruption_AscendSFO.pack",
           "from": "download",
           "optional": true,
           "note": "Only with Corrupted Ascension",
-          "archive": "Lin_Corruption_AscendSFO"
+          "archive": "Lin_Corruption_AscendSFO",
+          "label": "Corrupted Ascension",
+          "about": "only with that mod"
         }
       ],
       "relations": [
@@ -70930,12 +71254,15 @@
           "file": "@Vampire Girls.pack",
           "from": "download",
           "optional": true,
-          "note": "Vampire Counts. Version 13.21 stops the game at launch, also alone with the resource packs (launch test 2026-11-03, game 9.0.5)"
+          "note": "Vampire Counts. Version 13.21 stops the game at launch, also alone with the resource packs (launch test 2026-11-03, game 9.0.5)",
+          "label": "Vampire Counts",
+          "warn": "Version 13.21 stopped the game while loading. A newer one is not tested yet."
         },
         {
           "file": "@Pirate Girls.pack",
           "from": "download",
-          "note": "Vampire Coast"
+          "note": "Vampire Coast",
+          "label": "Vampire Coast"
         }
       ],
       "relations": [
@@ -72420,20 +72747,25 @@
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx210-singer",
-          "note": "Spellsingers without clothes"
+          "note": "Spellsingers without clothes",
+          "label": "Without clothes"
         },
         {
           "file": "weaver1.pack",
           "from": "download",
           "optional": true,
-          "note": "Lords, starting with the Wild domain (Weaver)"
+          "note": "Lords, starting with the Wild domain (Weaver)",
+          "label": "Spellweavers",
+          "about": "the lords, starting with the wild domain"
         },
         {
           "file": "Singer_party_cloth.pack",
           "from": "download",
           "optional": true,
           "exclusiveGroup": "nx210-singer",
-          "note": "Spellsingers with clothes (replaces the spellsinger hero class)"
+          "note": "Spellsingers with clothes (replaces the spellsinger hero class)",
+          "label": "With clothes",
+          "about": "replaces the spellsinger hero class"
         }
       ],
       "relations": [],
@@ -72451,7 +72783,14 @@
       "updated": "2024-08-16",
       "changesData": false,
       "confirmed": "2026-12-19",
-      "added": "2026-11-01"
+      "added": "2026-11-01",
+      "fileGroups": [
+        {
+          "group": "nx210-singer",
+          "label": "Spellsingers",
+          "none": "Leave them as they are"
+        }
+      ]
     },
     {
       "id": "ll-53064",
