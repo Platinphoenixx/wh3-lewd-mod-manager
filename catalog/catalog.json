@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T11:08:03+00:00",
+  "generatedAt": "2026-12-27T11:53:59+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -19759,6 +19759,16 @@
         }
       ],
       "relations": [
+        {
+          "kind": "supersedes",
+          "target": {
+            "mod": "dc-unique-landmarks-seducers-of-slaanesh-wood-elf-forests"
+          },
+          "note": "The older Discord mod cannot be downloaded any more. This one has the same kinds of units, and Slaanesh factions such as N'Kari's may recruit them (read from its pack, 2026-12-27; named as the replacement by MrDustV).",
+          "source": {
+            "type": "discord"
+          }
+        },
         {
           "kind": "requires",
           "target": {
@@ -69048,14 +69058,18 @@
       ],
       "curation": {
         "lastChecked": "2026-12-27",
-        "confidence": "medium"
+        "confidence": "high",
+        "openQuestions": []
       },
       "playAs": [
         {
           "character": "Seducers of Slaanesh"
         }
       ],
-      "status": "wip",
+      "status": "superseded",
+      "knownIssues": [
+        "Its only download, a Mega link from 2023, is dead. Corrupted Wood Elf Units for Slaanesh on the Workshop has these units."
+      ],
       "images": [
         {
           "url": "https://raw.githubusercontent.com/Platinphoenixx/wh3-lewd-mod-manager/main/catalog/images/dc-unique-landmarks-seducers-of-slaanesh-wood-elf-forests-1.jpg",

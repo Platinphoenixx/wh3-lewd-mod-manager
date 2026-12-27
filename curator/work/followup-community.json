@@ -636,6 +636,34 @@
           "The English translation (ll-39307, January 2025) is a version of its own, made from an older one."
         ]
       }
+    },
+    {
+      "id": "dc-unique-landmarks-seducers-of-slaanesh-wood-elf-forests",
+      "_fix": "Two players on the Discord (2026-12-27) could not get it: Mega answers that the file is blocked (checked the same day). MrDustV named the Workshop mod instead.",
+      "status": "superseded",
+      "knownIssues": [
+        "Its only download, a Mega link from 2023, is dead. Corrupted Wood Elf Units for Slaanesh on the Workshop has these units."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-27",
+        "confidence": "high",
+        "openQuestions": []
+      }
+    },
+    {
+      "id": "steam-3566849815",
+      "relations+": [
+        {
+          "kind": "supersedes",
+          "target": {
+            "mod": "dc-unique-landmarks-seducers-of-slaanesh-wood-elf-forests"
+          },
+          "note": "The older Discord mod cannot be downloaded any more. This one has the same kinds of units, and Slaanesh factions such as N'Kari's may recruit them (read from its pack, 2026-12-27; named as the replacement by MrDustV).",
+          "source": {
+            "type": "discord"
+          }
+        }
+      ]
     }
   ]
 }
