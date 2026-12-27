@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T06:19:23+00:00",
+  "generatedAt": "2026-12-27T11:08:03+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-27T06:18:54+00:00",
+      "fetchedAt": "2026-12-22T01:19:47+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -55569,20 +55569,12 @@
           "category": "mods",
           "downloads": 1412
         },
-        "downloads": [
+        "steam": [
           {
-            "name": "Slaanesh's image and textV1.8-33-1-8-1689150361.zip",
-            "url": "https://www.loverslab.com/files/file/28211-rs0371s-slaaneshs-image-and-text/?do=download",
-            "description": "Full version: images and texts",
-            "exclusiveGroup": "rs0371",
-            "note": "145.19 MB"
-          },
-          {
-            "name": "Slaanesh's imageV1.8-33-1-8-1689150834.zip",
-            "url": "https://www.loverslab.com/files/file/28211-rs0371s-slaaneshs-image-and-text/?do=download",
-            "description": "Optional version without the text changes (the page offers it because reused CA texts can go missing)",
-            "exclusiveGroup": "rs0371",
-            "note": "145.6 MB"
+            "id": "3364484013",
+            "title": "色孽的图文V2.9",
+            "updated": "2026-12-13",
+            "subscribers": 3716
           }
         ],
         "nexus": {
@@ -55592,32 +55584,48 @@
           "endorsements": 291,
           "downloads": 14200,
           "adult": true
-        }
+        },
+        "downloads": [
+          {
+            "name": "Slaanesh's imageV1.8-33-1-8-1689150834.zip",
+            "url": "https://www.loverslab.com/files/file/28211-rs0371s-slaaneshs-image-and-text/?do=download",
+            "note": "145.6 MB"
+          },
+          {
+            "name": "Slaanesh's image and textV1.8-33-1-8-1689150361.zip",
+            "url": "https://www.loverslab.com/files/file/28211-rs0371s-slaaneshs-image-and-text/?do=download",
+            "note": "145.19 MB"
+          }
+        ]
       },
       "packs": [
         {
           "file": "EFT.pack",
-          "from": "download",
-          "note": "Two downloads with the same pack name: images only, or images and text. Install one of them.; In several downloads: image, image and text"
+          "from": "steam",
+          "steamId": "3364484013",
+          "note": "The full version: images and Chinese texts.",
+          "archive": "EFT"
         }
       ],
       "relations": [],
       "tier": "visual-submod",
       "installNotes": [
-        "Original mod on Nexus (RS0371); LL upload is a repost.",
-        "An optional variant without text is available (because CA reuses images/texts multiple times).",
+        "The Workshop has the author's current version (2.9). The LoversLab upload is a repost of version 1.8 from 2023.",
+        "An EFT.pack from LoversLab or Nexus in the data folder is loaded instead of the Workshop file, because both have the same name.",
+        "The author's Nexus page also has a version without the changed texts and buildings, one made for the landmark mods, and the buildings and flags as separate files.",
         "According to the author, no conflict with Mixu or landmark mods."
       ],
       "curation": {
-        "lastChecked": "2026-11-01",
-        "confidence": "medium",
+        "lastChecked": "2026-12-27",
+        "confidence": "high",
         "openQuestions": [
-          "An English translation exists (ll-39307)."
+          "The English translation (ll-39307, January 2025) is a version of its own, made from an older one."
         ]
       },
       "knownIssues": [
         "Shares 631 flag images with TardBannerPackBetter (ll-49568); the mod loaded higher wins."
       ],
+      "suggestOnly": "Turns the building and event texts Chinese, so a player adds it by choice.",
       "communityReports": {
         "works": 0,
         "issues": 0,
@@ -55629,6 +55637,10 @@
           "site": "loverslab",
           "name": "Rociky",
           "url": "https://www.loverslab.com/profile/8525323-rociky/"
+        },
+        {
+          "site": "steam",
+          "url": "https://steamcommunity.com/profiles/76561198351262340/myworkshopfiles/?appid=1142710"
         }
       ],
       "images": [
@@ -55661,18 +55673,22 @@
           "thumb": "https://static.loverslab.com/screenshots/monthly_2023_07/5.thumb.jpg.f3f0d18c19751cfb9377e416c1f7ee06.jpg",
           "kind": "screenshot",
           "source": "loverslab"
+        },
+        {
+          "url": "https://images.steamusercontent.com/ugc/24300601513511955/9CB40019750E7BBB8BCACB0013E65CE664F43A9A/",
+          "kind": "screenshot",
+          "source": "steam"
         }
       ],
-      "description": "A Chinese mod by RS0371 (posted on LL as a repost, original on Nexus; according to the page, the uploader does not provide maintenance). It replaces the game's images and texts with Slaanesh or anime motifs: building images and texts (according to the page initially for the Warhammer 2 factions, WH3 factions in progress), faction banners, options and images after battles or when capturing settlements, event images (vanilla events only), parts of the long background and intro texts, pirate unit cards and some loading screens.\n\nIn addition, High Elves may recruit all of the High Elves' special-faction units. There is an optional variant without text changes, because CA reuses images and texts multiple times, which can cause individual texts to be lost. According to the author, there is no conflict with Mixu or known landmark mods, since only the image and text of the original buildings are changed. The file size is about 74 MB.\n\nAll content is in Chinese.",
+      "description": "A Chinese mod by RS0371 that replaces the game's images and texts with Slaanesh or anime motifs: building images and texts, faction banners, options and images after battles or when capturing settlements, event images, parts of the long background and intro texts, pirate unit cards and some loading screens.\n\nAccording to the author, High Elves may also recruit the special units of all High Elf factions. Because the game uses some images and texts more than once, single texts can go missing. There is no conflict with Mixu or the known landmark mods, since only the images and texts of the original buildings are changed.\n\nAll texts are in Chinese. The author keeps the mod up to date on the Workshop; the file on LoversLab is a repost from 2023.",
       "features": [
         "Slaanesh/anime motifs for buildings, banners, events and loading screens",
         "Options and images after battles (Raze/Sack) redesigned",
-        "High Elves can recruit all of the High Elves' special-faction units",
-        "Variant without text changes available",
-        "Chinese texts, repost of the Nexus original"
+        "High Elves can recruit the special units of all High Elf factions (according to the author)",
+        "Chinese texts"
       ],
       "recommendedFor": "Purely cosmetic, for anyone who wants a thoroughly 'Slaaneshified' look of images and text and can read Chinese; according to the author, does not conflict with Mixu or landmark mods.",
-      "updated": "2023-07-26",
+      "updated": "2026-12-13",
       "changesData": true,
       "added": "2026-10-31"
     },
@@ -135986,11 +136002,27 @@
       "mods": 2
     },
     {
+      "name": "Rociky",
+      "names": [
+        "Rociky"
+      ],
+      "reach": 21424,
+      "mods": 12
+    },
+    {
       "name": "Lynn1999",
       "names": [
         "Lynn1999"
       ],
       "reach": 20812,
+      "mods": 2
+    },
+    {
+      "name": "RS0371",
+      "names": [
+        "RS0371"
+      ],
+      "reach": 20136,
       "mods": 2
     },
     {
@@ -136000,14 +136032,6 @@
       ],
       "reach": 17751,
       "mods": 9
-    },
-    {
-      "name": "Rociky",
-      "names": [
-        "Rociky"
-      ],
-      "reach": 17708,
-      "mods": 12
     },
     {
       "name": "yunjisu3786",
@@ -136024,14 +136048,6 @@
       ],
       "reach": 16679,
       "mods": 1
-    },
-    {
-      "name": "RS0371",
-      "names": [
-        "RS0371"
-      ],
-      "reach": 16420,
-      "mods": 2
     },
     {
       "name": "Rat of the Lake",

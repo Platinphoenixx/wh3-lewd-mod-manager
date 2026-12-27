@@ -595,6 +595,47 @@
           }
         }
       ]
+    },
+    {
+      "id": "ll-28211",
+      "_fix": "Issue #128. The LoversLab upload is version 1.8 of July 2023; the author keeps version 2.9 on the Workshop. Pack read 2026-12-27: 3,917 files, no dependencies, tables fit game 9.0.6; it holds all but 12 files of the Nexus version that needs the landmark mods.",
+      "sources": {
+        "loverslab": {
+          "fileId": "28211",
+          "url": "https://www.loverslab.com/files/file/28211-rs0371s-slaaneshs-image-and-text/",
+          "version": null,
+          "updated": "2023-07-26T16:31:30Z",
+          "category": "mods"
+        },
+        "steam": [
+          {
+            "id": "3364484013",
+            "title": "色孽的图文V2.9"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "EFT.pack",
+          "from": "steam",
+          "steamId": "3364484013",
+          "note": "The full version: images and Chinese texts."
+        }
+      ],
+      "suggestOnly": "Turns the building and event texts Chinese, so a player adds it by choice.",
+      "installNotes": [
+        "The Workshop has the author's current version (2.9). The LoversLab upload is a repost of version 1.8 from 2023.",
+        "An EFT.pack from LoversLab or Nexus in the data folder is loaded instead of the Workshop file, because both have the same name.",
+        "The author's Nexus page also has a version without the changed texts and buildings, one made for the landmark mods, and the buildings and flags as separate files.",
+        "According to the author, no conflict with Mixu or landmark mods."
+      ],
+      "curation": {
+        "lastChecked": "2026-12-27",
+        "confidence": "high",
+        "openQuestions": [
+          "The English translation (ll-39307, January 2025) is a version of its own, made from an older one."
+        ]
+      }
     }
   ]
 }
