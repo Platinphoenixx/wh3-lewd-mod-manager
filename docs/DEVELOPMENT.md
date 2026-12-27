@@ -634,6 +634,13 @@ community contributions. App UI and catalog texts are English.
     plays it is asked as for a change by its makers, and a load order its maker set before they saw them does not take them out again.
     An entry that stood for a series of mods of their own (superseded, all its packs optional: DOVAKIN's reskins, split 2026-12-20) is
     replaced in a playset by the mods of the packs its list loads or that are on the PC (`splitKeys`), so nothing offers to remove it.
+  - Outdated mods in a playset (`src/shared/replaced.ts`, tested): a mod the catalog calls superseded (or nobody can get) that another
+    one `supersedes` – without a condition, the newest of a chain, one clear successor – is swapped for it by main when it reads the
+    playsets, if the old one is not on this PC (only once the game's folders were read) and the new one fits the playset (`fitInProfile`:
+    in it or fits); the swap is written to profiles.json at once and kept in `Profile.replaced`, so a mod the player puts back stays. Only
+    added mods are swapped, never a template's or a friend's playset; one that was off stays off with its successor. A card names each
+    once (localStorage `replacedSeen`). An outdated mod that is installed stays – it may run, and a swap mid-campaign can cost the save –:
+    its load-order row offers "Replace with …" (`replaceMod`), or says why the successor does not go with the playset.
   - Own mods (installed packs the catalog does not know): `src/shared/own.ts` keys them
     (`steamId:<id>` / `pack:<file>`), collects pack facts (dependencies, shared files, tables) and places
     them in a profile's load order with a reason; user moves are stored as `Profile.pins` (tested).

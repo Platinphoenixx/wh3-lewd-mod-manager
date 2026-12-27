@@ -3260,6 +3260,10 @@
   "“{file}” of {mod} is installed, so it loads too. It does not go with {names}.": "{mod}의 “{file}”이(가) 설치되어 있어 함께 로드됩니다. {names}와(과) 함께 쓸 수 없습니다.",
   "Choose your variant": "원하는 버전을 고르세요",
   "Choose your files": "원하는 파일을 고르세요",
+  "Outdated.": "오래된 모드입니다.",
+  "Outdated: {mod} replaces it, but it does not go with this playset ({why}).": "오래된 모드입니다: {mod}이(가) 대체하지만 이 플레이셋과 맞지 않습니다 ({why}).",
+  "Replace with {mod}": "{mod}(으)로 교체",
+  "{old} is outdated. {mod} takes its place in {playsets}.": "{old}은(는) 오래된 모드입니다. {playsets}에서 {mod}이(가) 대신합니다.",
   "You can change this later in the load order.": "나중에 로드 순서에서 바꿀 수 있습니다."
  },
  "updated": "2026-12-24"

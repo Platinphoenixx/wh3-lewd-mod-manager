@@ -3268,7 +3268,11 @@
   "“{file}” of {mod} is installed, so it loads too. It does not go with {names}.": "{mod} 的“{file}”已安装，因此也会加载。它与 {names} 不兼容。",
   "Choose your variant": "选择你的版本",
   "Choose your files": "选择你的文件",
-  "You can change this later in the load order.": "之后可以在加载顺序中更改。"
+  "You can change this later in the load order.": "之后可以在加载顺序中更改。",
+  "Outdated.": "已过时。",
+  "Outdated: {mod} replaces it, but it does not go with this playset ({why}).": "已过时：{mod} 取代了它，但与此模组列表不兼容（{why}）。",
+  "Replace with {mod}": "替换为 {mod}",
+  "{old} is outdated. {mod} takes its place in {playsets}.": "{old} 已过时。在 {playsets} 中由 {mod} 取代。"
  },
  "updated": "2026-12-24"
 }

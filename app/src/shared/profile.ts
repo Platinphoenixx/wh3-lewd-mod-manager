@@ -43,6 +43,8 @@ export interface Profile {
   files?: Record<string, string[]>
   /** Suggestions the player turned down ("None of these"); they are not offered again. */
   declined?: string[]
+  /** Outdated mods the app replaced by the current one (replaced.ts). `there`: the new one was in the playset already. */
+  replaced?: { from: string; to: string; there?: boolean }[]
   /** Community fixes the profile uses: mod id → fix id (Mod.fixes). */
   fixes?: Record<string, string>
   /**

@@ -3255,6 +3255,10 @@
   "“{file}” of {mod} is installed, so it loads too. It does not go with {names}.": "„{file}“ von {mod} ist installiert und wird deshalb mitgeladen. Das verträgt sich nicht mit {names}.",
   "Choose your variant": "Wähle deine Variante",
   "Choose your files": "Wähle deine Dateien",
+  "Outdated.": "Veraltet.",
+  "Outdated: {mod} replaces it, but it does not go with this playset ({why}).": "Veraltet: {mod} ersetzt sie, passt aber nicht zu diesem Playset ({why}).",
+  "Replace with {mod}": "Durch {mod} ersetzen",
+  "{old} is outdated. {mod} takes its place in {playsets}.": "{old} ist veraltet. {mod} tritt in {playsets} an ihre Stelle.",
   "You can change this later in the load order.": "Du kannst das später in der Ladereihenfolge ändern."
  },
  "updated": "2026-12-24"

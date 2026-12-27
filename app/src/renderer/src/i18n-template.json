@@ -1269,6 +1269,9 @@
   "{note}; some go together": [
    "Suggestions.tsx"
   ],
+  "{old} is outdated. {mod} takes its place in {playsets}.": [
+   "App.tsx"
+  ],
   "{p}% of players: it worked": [
    "PlayView.tsx"
   ],
@@ -6492,6 +6495,12 @@
   "outdated: {mod} replaces it": [
    "shared/fit.ts"
   ],
+  "Outdated: {mod} replaces it, but it does not go with this playset ({why}).": [
+   "ProfileEditor.tsx"
+  ],
+  "Outdated.": [
+   "ProfileEditor.tsx"
+  ],
   "Over time": [
    "Stats.tsx"
   ],
@@ -7105,6 +7114,9 @@
    "PlayWith.tsx"
   ],
   "Repaired with the author’s permission and tested with game {version}.": [
+   "ProfileEditor.tsx"
+  ],
+  "Replace with {mod}": [
    "ProfileEditor.tsx"
   ],
   "replaced by another": [

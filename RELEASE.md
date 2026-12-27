@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.2
+
+**Outdated mods get replaced**
+
+- When the catalog marks a mod in your playset as outdated and names the mod that replaces it, the app swaps them by itself – as long as the old one is not installed. A card says which mods it replaced.
+- An outdated mod you still have installed stays where it is: it may run for you, and swapping mods in a running campaign can break the save. The load order offers "Replace with …" next to it.
+
 ## Notes for 1.5.1
 
 **Lost playsets come back**

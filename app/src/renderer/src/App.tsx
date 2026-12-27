@@ -31,6 +31,7 @@ import { groupFailures } from '@shared/report'
 import { harmlessNote } from '@shared/health'
 import { ModdingView } from './Modding'
 import { openPlace, useBackForwardKeys, useNavState } from './nav'
+import { PLAYSETS_CHANGED } from './ModActions'
 import { BugDialog } from './BugDialog'
 import { FeedbackDialog } from './FeedbackDialog'
 import { noteError, OPEN_BUG_EVENT, reportBug } from './bugs'
@@ -312,6 +313,31 @@ export function App() {
     setTabCount('install', n ? { n, error: true, title: tn(n, 'Script errors in {n} mod at the last game start', 'Script errors in {n} mods at the last game start') } : null)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scripts, catalog, setTabCount])
+  // Outdated mods the app replaced in the player's playsets (shared/replaced.ts), once each; it needs to know what is installed.
+  useEffect(() => {
+    if (!catalog || !scan?.gamePath) return
+    let stop = false
+    void window.api.listProfiles().then((profiles) => {
+      let seen: string[] = []
+      try { seen = JSON.parse(localStorage.getItem('replacedSeen') ?? '[]') } catch { /* starts empty */ }
+      const found = profiles.flatMap((p) => (p.replaced ?? []).map((r) => ({ ...r, p, id: `${p.id}|${r.from}` }))).filter((r) => !seen.includes(r.id))
+      if (stop || !found.length) return
+      localStorage.setItem('replacedSeen', JSON.stringify([...seen, ...found.map((r) => r.id)]))
+      window.dispatchEvent(new Event(PLAYSETS_CHANGED))
+      const name = (key: string) => catalog.mods.find((m) => `mod:${m.id}` === key)?.name ?? key
+      const mods = [...new Set(found.map((r) => r.from))]
+      for (const from of mods.slice(0, 3)) {
+        const all = found.filter((r) => r.from === from)
+        const vars = { old: name(from), mod: name(all[0].to), playsets: [...new Set(all.map((r) => r.p.name))].join(', ') }
+        notify({
+          kind: 'news', timeout: 0,
+          text: t('{old} is outdated. {mod} takes its place in {playsets}.', vars),
+          actions: [{ label: t('See the mod'), run: () => setOpenModId(all[0].to.slice(4)) }]
+        })
+      }
+    }).catch(() => {})
+    return () => { stop = true }
+  }, [catalog, scan, notify])
   // News about the player's own setups, contributions and flags (votes, players who use a setup, accepted or retired):
   // one card each, once per change, a few at most; the catalog brings the numbers, so it runs when a catalog is loaded.
   useEffect(() => {

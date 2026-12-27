@@ -10,6 +10,7 @@ import type { EventDraft } from '@shared/events'
 import { DEFAULTS, type AuthorOp, type AuthorProfileEdit, type FlagDecision, type GameScan, type RelayBug, type RelayFeedback, type IdeaDecision, type RelayContribution, type OwnHint, type RelayFlag, type RelayReport, type RelayHint, type RelayResult, type ScriptReport, type Settings, type StatsNote, type StatsPing } from '@shared/api'
 import { buildIndex, type CatalogIndex } from '@shared/match'
 import { withLearned } from '@shared/learned'
+import { withReplaced } from '@shared/replaced'
 import { asOwnList } from '@shared/importlist'
 import type { Catalog } from '@catalog/schema'
 import { statsOn } from '@shared/stats'
@@ -58,7 +59,7 @@ import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
 import {
-  addContribution, changeJson, deleteProfile, getSettings, listContributions, listProfiles, listRules, readJson, saveProfile, saveRules, saveSettings, writeJson
+  addContribution, changeJson, changeProfiles, deleteProfile, getSettings, listContributions, listProfiles, listRules, readJson, saveProfile, saveRules, saveSettings, writeJson
 } from './store'
 
 // WH3LMM_USER_DATA puts profiles/settings into another folder (portable use, tests with throwaway data).
@@ -647,9 +648,21 @@ const asKnown = async (profiles: Profile[]): Promise<Profile[]> => {
   const catalog = await currentCatalog().catch(() => null)
   if (!catalog) return profiles
   if (learned?.of !== catalog) learned = { of: catalog, index: buildIndex(catalog) }
-  return profiles.map((p) => withLearned(learned!.index, asOwnList(catalog, p), lastScan?.packs))
+  const known = profiles.map((p) => withLearned(learned!.index, asOwnList(catalog, p), lastScan?.packs))
+  // What is not on the PC is only certain once the game's folders were read.
+  const packs = lastScan?.gamePath && !lastScan.errors.length ? lastScan.packs : null
+  return packs ? known.map((p) => withReplaced(catalog, learned!.index, p, packs)) : known
 }
-ipcMain.handle('profiles:list', async () => asKnown(await listProfiles()))
+ipcMain.handle('profiles:list', async () => {
+  const stored = await listProfiles()
+  const read = await asKnown(stored)
+  // A mod replaced in a playset is written down at once, so it stays that way whatever is read or installed later.
+  const count = (l: Profile[]) => l.reduce((n, p) => n + (p.replaced?.length ?? 0), 0)
+  if (count(read) === count(stored)) return read
+  const now = new Map(read.map((p) => [p.id, p]))
+  const was = new Map(stored.map((p) => [p.id, p.updatedAt]))
+  return asKnown(await changeProfiles((p) => (now.has(p.id) && was.get(p.id) === p.updatedAt ? now.get(p.id)! : p)))
+})
 ipcMain.handle('profiles:save', async (_e, p: Profile) => asKnown(await saveProfile(p)))
 ipcMain.handle('profiles:delete', async (_e, id: string) => asKnown(await deleteProfile(id)))
 ipcMain.handle('settings:get', () => getSettings())

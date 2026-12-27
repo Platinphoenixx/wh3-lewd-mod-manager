@@ -43,6 +43,7 @@ import { ProfileCheck, ProfileIdeas } from './ProfileCheck'
 import { FlagDialog, FlagLink } from './FlagDialog'
 import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
+import { replacementFor, replaceMod } from '@shared/replaced'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
 import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
@@ -1515,6 +1516,17 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         </div>
                       )}
                       {on && goneMod(o.key) && <div className="small warn-text">{tr('Nobody can get it any more ({why}).', { why: goneWhy(goneMod(o.key)!) })}</div>}
+                      {!locked && (() => {
+                        const r = replacementFor(data.catalog, data.index, preset, profile, o.key)
+                        if (!r) return null
+                        const ok = r.fit.canAdd || r.fit.state === 'in'
+                        return (
+                          <div className="small warn-text">
+                            {ok ? tr('Outdated.') : tr('Outdated: {mod} replaces it, but it does not go with this playset ({why}).', { mod: r.mod.name, why: r.fit.text })}
+                            {ok && <> <button className="link" onClick={() => { setPicked(r.key); onChange(replaceMod(profile, baseKeys(preset), o.key, r.key, (modAt(o.key)?.packs ?? []).map((p) => p.file))) }}>{tr('Replace with {mod}', { mod: r.mod.name })}</button></>}
+                          </div>
+                        )
+                      })()}
                       {on && !goneMod(o.key) && (() => {
                         const m = 'mod' in parseTargetKey(o.key) ? data.index.mods.get((parseTargetKey(o.key) as { mod: string }).mod) : undefined
                         const needs = m ? goneNeeds(data.index, m) : []

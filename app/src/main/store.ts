@@ -77,6 +77,8 @@ export const listProfiles = () => readJson<Profile[]>('profiles.json', [])
 export const saveProfile = (profile: Profile): Promise<Profile[]> =>
   changeJson<Profile[]>('profiles.json', [], (all) => [...all.filter((p) => p.id !== profile.id), { ...profile, updatedAt: new Date().toISOString() }])
 
+/** Every playset changed in one step (a mod the catalog calls outdated, replaced in all of them). */
+export const changeProfiles = (change: (p: Profile) => Profile): Promise<Profile[]> => changeJson<Profile[]>('profiles.json', [], (all) => all.map(change))
 export const deleteProfile = (id: string): Promise<Profile[]> => changeJson<Profile[]>('profiles.json', [], (all) => all.filter((p) => p.id !== id))
 
 export const getSettings = () => readJson<Settings>('settings.json', {})
