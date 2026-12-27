@@ -38,6 +38,9 @@ export function replaceMod(profile: Profile, base: string[], old: string, next: 
   const added = withMod(out, next, base)
   const files = new Set([...packsOfOld, ...(profile.imported?.packs[old] ?? [])].map((f) => f.toLowerCase()))
   const { [old]: _place, ...moved } = profile.moved ?? {}
+  // An own mod pinned above the old one: in an imported list it keeps its place above what stood below the old one, else the new one.
+  const order = profile.imported?.order ?? []
+  const below = order.includes(old) ? order.slice(order.indexOf(old) + 1)[0] ?? null : next
   const { [old]: _packs, ...packs } = profile.imported?.packs ?? {}
   return {
     // The new one was there already and is off: that was the player's choice when the old one is off, too.
@@ -45,6 +48,7 @@ export function replaceMod(profile: Profile, base: string[], old: string, next: 
     ...(wasOff && !has ? { off: [...(added.off ?? []), next] } : {}),
     // Only a template's own mod is remembered as taken out: it is still in the template.
     ...(out.takenOut ? { takenOut: out.takenOut.filter((k) => (k !== old || template.has(old)) && k !== next) } : {}),
+    ...(profile.pins ? { pins: Object.fromEntries(Object.entries(profile.pins).map(([k, v]) => [k, v === old ? below : v])) } : {}),
     ...(profile.moved ? { moved: Object.fromEntries(Object.entries(moved).filter(([k, v]) => !(v === old && k === next)).map(([k, v]) => [k, v === old ? next : v])) } : {}),
     ...(profile.imported ? {
       imported: {
@@ -68,7 +72,10 @@ export function replacementFor(catalog: Catalog, index: CatalogIndex, preset: Pr
 function onPc(index: CatalogIndex, mod: Mod, packs: InstalledPack[]): boolean {
   if (matchInstalled(index, packs).known.has(`mod:${mod.id}`)) return true
   const items = new Set((mod.sources.steam ?? []).map((s) => s.id))
-  return packs.some((p) => p.steamId && items.has(p.steamId))
+  // A file of its name counts too, whichever mod the scan gives it to (a re-upload with the same pack name), unless it is another
+  // Workshop item's.
+  const files = new Set(mod.packs.map((p) => p.file.toLowerCase()))
+  return packs.some((p) => (p.steamId && items.has(p.steamId)) || (files.has(p.file.toLowerCase()) && p.source === 'data'))
 }
 
 /**
@@ -83,17 +90,25 @@ export function withReplaced(catalog: Catalog, index: CatalogIndex, profile: Pro
   let p = profile
   for (const old of profile.extras) {
     const m = modAt(index, old)
-    if (!m || !(m.status === 'superseded' || unobtainable(m)) || profile.replaced?.some((r) => r.from === old)) continue
+    if (!m || !outdated(m) || profile.replaced?.some((r) => r.from === old)) continue
     if (onPc(index, m, packs)) continue
     const r = replacementFor(catalog, index, preset, p, old)
-    if (!r || (r.fit.state !== 'in' && r.fit.state !== 'fits')) continue
-    const there = r.fit.state === 'in'
+    if (!r) continue
     const base = baseKeys(preset)
+    // What the player took out or keeps off stays so (a template's mod switched off is only 'off' and comes to that below).
+    if (p.takenOut?.includes(r.key) || p.forcedOff?.includes(r.key)) continue
+    const wasOff = !!p.off?.includes(old)
+    // Off in the playset already: the old one goes when it was off, too, or when the app put the new one there itself (for another old
+    // mod that was off) – then it is switched on in this one's place.
+    const ours = !!p.replaced?.some((x) => x.to === r.key)
+    if (r.fit.state !== 'in' && r.fit.state !== 'fits' && !(r.fit.state === 'off' && (wasOff || ours))) continue
+    const there = r.fit.state !== 'fits'
     const done = replaceMod(p, base, old, r.key, m.packs.map((x) => x.file))
+    // In the playset can also mean that another mod brings it along: then it needs no entry of its own.
+    const along = there && !p.extras.includes(r.key) && !base.includes(r.key)
     p = {
       ...done,
-      // In the playset can also mean that another mod brings it along: then it needs no entry of its own.
-      ...(there && !p.extras.includes(r.key) ? { extras: done.extras.filter((k) => k !== r.key) } : {}),
+      ...(along ? { extras: done.extras.filter((k) => k !== r.key), ...(done.off ? { off: done.off.filter((k) => k !== r.key) } : {}) } : {}),
       replaced: [...(p.replaced ?? []), { from: old, to: r.key, ...(there ? { there: true } : {}) }]
     }
   }
