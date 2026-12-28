@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.7
+
+**Bugfixes**
+
+Bugfixes:
+- Miao Ying's corruption no longer stays at stage 1 in some campaigns.
+
 ## Notes for 1.5.6
 
 **Smaller Extended and Everything sizes**
