@@ -3,27 +3,40 @@
   "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry hero__emissaryemm_arrogance_unbound_daemon_form (miaoyingcorrupted_compendium.pack)",
   "modId": null,
   "modName": "MiaoYingCorrupted_Compendium.pack",
-  "players": 34,
-  "reports": 41,
+  "players": 36,
+  "reports": 45,
   "games": [
    "9.0.5",
    "9.0.6"
   ],
   "first": "2026-11-21T00:04:02.547Z",
-  "last": "2026-12-18T22:04:59.216Z"
+  "last": "2026-12-27T07:18:18.656Z"
  },
  {
   "signature": "mod:steam-3079915520 | script\\campaign\\mod\\cle_iee_ancillary.lua:260: ')' expected (to close '(' at line 241) near '<path>'",
   "modId": "steam-3079915520",
   "modName": "Landmarks of Eternity-Immortal Empire Expanded edition (28 new landmarks)",
-  "players": 8,
-  "reports": 9,
+  "players": 20,
+  "reports": 22,
   "games": [
+   "9.0.0",
    "9.0.5",
    "9.0.6"
   ],
   "first": "2026-11-24T18:00:22.085Z",
-  "last": "2026-12-20T21:15:16.805Z"
+  "last": "2026-12-28T05:46:01.921Z"
+ },
+ {
+  "signature": "mod:dc-dust-s-corrupted-heroes-dch | failed to load mod file [script\\campaign\\mod\\citadel_of_dusk\\dust_dch_dusk_wards.lua], error is: cannot open dust_dch_dusk_wards: no such file or directory. will attempt to require() this file to generate a more meaningful error message:",
+  "modId": "dc-dust-s-corrupted-heroes-dch",
+  "modName": "Dust's Corrupted Heroes (DCH)",
+  "players": 8,
+  "reports": 9,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-19T21:59:22.311Z",
+  "last": "2026-12-27T18:13:10.618Z"
  },
  {
   "signature": "mod:ll-24004 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry misao_heroes_issathwh3_main_lord_passive_soul_siphon (corrupted_valkia_compiled.pack)",
@@ -76,16 +89,17 @@
   "last": "2026-11-28T05:24:26.705Z"
  },
  {
-  "signature": "mod:dc-dust-s-corrupted-heroes-dch | failed to load mod file [script\\campaign\\mod\\citadel_of_dusk\\dust_dch_dusk_wards.lua], error is: cannot open dust_dch_dusk_wards: no such file or directory. will attempt to require() this file to generate a more meaningful error message:",
-  "modId": "dc-dust-s-corrupted-heroes-dch",
-  "modName": "Dust's Corrupted Heroes (DCH)",
-  "players": 3,
-  "reports": 3,
+  "signature": "mod:steam-2931087074 | failed to load mod: [script\\campaign\\mod\\scehr_hol_characters_ancillaries_entries.lua]",
+  "modId": "steam-2931087074",
+  "modName": "Heroes of Legend: Lords of Time Update",
+  "players": 4,
+  "reports": 4,
   "games": [
+   "9.0.0",
    "9.0.6"
   ],
-  "first": "2026-12-19T21:59:22.311Z",
-  "last": "2026-12-20T00:36:58.162Z"
+  "first": "2026-12-24T02:12:36.419Z",
+  "last": "2026-12-28T05:45:52.698Z"
  },
  {
   "signature": "mod:ll-32374 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_fiends_of_slaanesh_0wh3_main_unit_passive_daemonic_instability_slaanesh (@soil_miaoying_corrupted_units.pack)",
@@ -98,6 +112,18 @@
   ],
   "first": "2026-12-11T17:12:49.759Z",
   "last": "2026-12-14T19:08:39.583Z"
+ },
+ {
+  "signature": "mod:steam-3272229259 | game stopped at loading: database table character_skill_nodes, entry wh2_dlc09_skill_tmb_khatep_lore_dummy (!!!!!!!!_chopchop_skill_trees.pack)",
+  "modId": "steam-3272229259",
+  "modName": "CHOPPER: Skill Tree Sorter",
+  "players": 2,
+  "reports": 2,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-10T11:58:58.533Z",
+  "last": "2026-12-24T22:51:22.420Z"
  },
  {
   "signature": "pack:miaoyingcorrupted_compendium.pack | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry wh3_main_cth_cha_ensign_loi_1wh2_dlc11_hero_abilities_more_powder (miaoyingcorrupted_compendium.pack)",
@@ -148,6 +174,18 @@
   "last": "2026-12-09T08:19:14.320Z"
  },
  {
+  "signature": "mod:ll-42028 | failed to execute loaded mod file [script\\campaign\\mod\\kerb_alar_victory_conditions.lua], error is: [string \"script\\campaign\\mod\\kerb_alar_victory_conditions.lua\"]:6: attempt to index global 'victory_objectives_scripted_listeners' (a nil value)",
+  "modId": "ll-42028",
+  "modName": "Alarielle, Temptation's Bloom",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-21T20:51:32.056Z",
+  "last": "2026-12-21T20:51:32.056Z"
+ },
+ {
   "signature": "mod:nx-414 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry soil_cth_corrupted_daemonette_1wh3_main_unit_passive_daemonic_instability_slaanesh_ii (@soil_miaoying_corrupted_units.pack)",
   "modId": "nx-414",
   "modName": "Nips out for Khaine",
@@ -160,16 +198,28 @@
   "last": "2026-11-23T16:00:41.847Z"
  },
  {
-  "signature": "mod:steam-3272229259 | game stopped at loading: database table character_skill_nodes, entry wh2_dlc09_skill_tmb_khatep_lore_dummy (!!!!!!!!_chopchop_skill_trees.pack)",
-  "modId": "steam-3272229259",
-  "modName": "CHOPPER: Skill Tree Sorter",
+  "signature": "mod:steam-2989226363 | game stopped at loading: database table land_units_to_unit_abilites_junctions, entry cth_golden_heron_zhuquewh3_main_unit_passive_battle_harmony_yin (cth_yinyin_pol.pack)",
+  "modId": "steam-2989226363",
+  "modName": "Roar of the Jade Sea: Yin-Yin, the Sea Dragon",
   "players": 1,
   "reports": 1,
   "games": [
    "9.0.6"
   ],
-  "first": "2026-12-10T11:58:58.533Z",
-  "last": "2026-12-10T11:58:58.533Z"
+  "first": "2026-12-28T12:46:55.519Z",
+  "last": "2026-12-28T12:46:55.519Z"
+ },
+ {
+  "signature": "mod:steam-3501984780 | game stopped at loading: database table building_units_allowed, entry 497400016 (!readman_alarielle_ccc.pack)",
+  "modId": "steam-3501984780",
+  "modName": "Readman Coalesced Character Creations (CCC)",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-22T05:54:38.057Z",
+  "last": "2026-12-22T05:54:38.057Z"
  },
  {
   "signature": "pack:@zema_ror_recruitment_unlimited.pack | script\\campaign\\mod\\c909_redo.lua:14: '(' expected near '{'",
@@ -182,6 +232,30 @@
   ],
   "first": "2026-12-19T23:31:05.338Z",
   "last": "2026-12-19T23:31:05.338Z"
+ },
+ {
+  "signature": "pack:lords_of_naggarond.pack | script\\campaign\\wh3_main_combi\\mod\\lon_ai_spawner.lua:38: '}' expected (to close '{' at line 5) near '\"wh3_dlc27_nor_sayl\"'",
+  "modId": null,
+  "modName": "Lords_of_naggarond.pack",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-26T09:46:35.528Z",
+  "last": "2026-12-26T09:46:35.528Z"
+ },
+ {
+  "signature": "pack:ovn_albion.pack | failed to load mod: [script\\campaign\\wh3_main_combi\\mod\\ovn_disable_event_feeds.lua]",
+  "modId": null,
+  "modName": "ovn_albion.pack",
+  "players": 1,
+  "reports": 1,
+  "games": [
+   "9.0.6"
+  ],
+  "first": "2026-12-22T23:10:56.042Z",
+  "last": "2026-12-22T23:10:56.042Z"
  },
  {
   "signature": "pack:unknown | drunkflamingo: [string \"script\\_lib\\mod\\tabletopcaps.lua\"]:903: attempt to concatenate local 'detailcontextid' (a nil value) (tabletopcaps)",

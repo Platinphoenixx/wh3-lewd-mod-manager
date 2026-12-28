@@ -1,11 +1,12 @@
-# Catalog update 2026-12-21
-
-## New versions on LoversLab
-- Asrai XxX Compilation for Wood Elves: None → 1.0.1
+# Catalog update 2026-12-28
 
 ## Updated on Steam
+- TW Millennium: Modern Warfare
+- The Cult of Slaanesh
 - Force AI Agent Embedding 9.x MOAR' FECTIVE' NOW
-- Readman Manic Minotaur Mayhem
-- Korean translation bundle for the corruption mods
-- Wyccc's English Patch Collection
+- Battle Weather Overhaul
+- The Ubersreik Five
+- [Slaanesh/Morathi]High Mistresses of Slaanesh(Based on 6th Edition)
+- Nippon Expedition: The Jade Sea Fleet
+- Morathi Faction Overhaul: Seduction, Intrigue & Dark Magic
 
