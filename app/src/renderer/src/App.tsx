@@ -584,7 +584,8 @@ export function App() {
       timeout: 0,
       text: tn(n, 'Game closed. Script errors in {n} mod.', 'Game closed. Script errors in {n} mods.'),
       actions: [
-        { label: t('Report to the modder…'), run: () => { setTab('install'); setReportFor(0) } },
+        // The first real error: a message the catalog knows as harmless (DCH writes dozens) may stand before it in the log.
+        { label: t('Report to the modder…'), run: () => { setTab('install'); setReportFor(Math.max(0, s.failed.indexOf(real[0]))) } },
         { label: t('Details'), run: () => setTab('install') }
       ]
     })
