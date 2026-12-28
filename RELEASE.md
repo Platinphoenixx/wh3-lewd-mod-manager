@@ -25,6 +25,12 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.3
+
+**Files with the same name**
+
+- A mod's own download is no longer taken for an old copy when another mod has a Workshop file of the same name. Before ▶ Play the app no longer offers to move the English version of Slaanesh's image and text (EFT.pack) away while the Chinese original is subscribed.
+
 ## Notes for 1.5.2
 
 **Outdated mods get replaced**
