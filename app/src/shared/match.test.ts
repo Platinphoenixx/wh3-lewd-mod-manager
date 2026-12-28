@@ -133,6 +133,19 @@ describe('match', () => {
     expect(staleFor(ix, packs, ['mod:other'], [])).toEqual([])
   })
 
+  it('leaves the download of a list\'s mod alone when a mod the list does not load has a Workshop file of the same name', () => {
+    const cat: Catalog = { ...catalog, presets: [], mods: [
+      mod('ll-39307', { packs: [{ file: 'EFT.pack', from: 'download' }] }),
+      mod('ll-28211', { sources: { steam: [{ id: '3364484013' }] }, packs: [{ file: 'EFT.pack', from: 'steam', steamId: '3364484013' }] })
+    ] }
+    const ix = buildIndex(cat)
+    const packs = [pack('EFT.pack', 'data'), pack('EFT.pack', 'workshop', '3364484013')]
+    expect(staleFor(ix, packs, ['mod:ll-39307'], ['eft.pack'])).toEqual([])
+    // The list loads the original: the data copy stands in for its Workshop file, so ▶ Play asks.
+    expect(staleFor(ix, packs, ['mod:ll-28211'], ['eft.pack']).map((w) => w.pack.source)).toEqual(['data'])
+    expect(staleFor(ix, packs, ['mod:ll-39307', 'mod:ll-28211'], ['eft.pack']).map((w) => w.pack.source)).toEqual(['data'])
+  })
+
   it('takes a pack name several mods list as the current main pack, not a superseded or optional copy', () => {
     const cat: Catalog = { ...catalog, presets: [], mods: [
       mod('nx-2', { status: 'superseded', packs: [{ file: 'PleasurePikes.pack', from: 'download' }] }),

@@ -202,7 +202,17 @@ export function replacesOld(p: InstalledPack, packs: InstalledPack[]): boolean {
 export function staleFor(index: CatalogIndex, packs: InstalledPack[], keys: Iterable<string>, files: Iterable<string>): StaleWarning[] {
   const k = new Set(keys)
   const f = new Set([...files].map((x) => x.toLowerCase()))
-  return staleDataPacks(index, packs).filter((w) => (w.modId && k.has(`mod:${w.modId}`)) || f.has(w.pack.file.toLowerCase()))
+  // Two mods can have a file of the same name: the English translation's download and the Chinese original's Workshop file
+  // (EFT.pack). A list that loads the one from the data folder and not the other one's Workshop item wants exactly that copy.
+  const listed = [...k].map((x) => (x.startsWith('mod:') ? index.mods.get(x.slice(4)) : undefined))
+    .filter((m): m is Mod => !!m && m.status !== 'superseded' && m.status !== 'abandoned')
+  const wanted = (p: InstalledPack) => {
+    const name = p.file.toLowerCase()
+    if (!listed.some((m) => m.packs?.some((x) => x.from !== 'steam' && x.file.toLowerCase() === name))) return false
+    return packs.filter((w) => w.source === 'workshop' && w.file.toLowerCase() === name)
+      .every((w) => { const t = targetFor(index, w); return !!t && !k.has(targetKey(t)) && !(index.packOwners?.get(name) ?? []).some((o) => k.has(`mod:${o.mod}`)) })
+  }
+  return staleDataPacks(index, packs).filter((w) => ((w.modId && k.has(`mod:${w.modId}`)) || f.has(w.pack.file.toLowerCase())) && !wanted(w.pack))
 }
 
 export function staleDataPacks(index: CatalogIndex, packs: InstalledPack[]): StaleWarning[] {
