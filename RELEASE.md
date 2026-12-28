@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.5
+
+**Co-op test: Soil's units and TDW's buildings**
+
+- Miao Ying's corrupted technologies and buildings (Soil Corrupted Units) now unlock with her stage in the co-op test, for whichever player has her.
+- TDW's slave buildings roll their values with the game's dice, so both PCs get the same, and opening the technology panel no longer changes technologies on one PC only.
+
 ## Notes for 1.5.4
 
 **Co-op test: Alarielle with Miao Ying**

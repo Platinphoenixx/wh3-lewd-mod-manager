@@ -5,7 +5,7 @@
  */
 
 /** The mods whose scripts are rewritten: the ones of Alarielle's list that ask for the player or trigger scenes. */
-export const COOP_PACKS = /^(kerb_|!!li_progression_framework|li_(katarin|miaoying|morathi)_progression|@n_Slaanesh|corrupted_landmarks|MiaoYingCorrupted_Compendium|@@Compendium_Play_as_Azazel)/i
+export const COOP_PACKS = /^(kerb_|!!li_progression_framework|li_(katarin|miaoying|morathi)_progression|@n_Slaanesh|corrupted_landmarks|MiaoYingCorrupted_Compendium|@@Compendium_Play_as_Azazel|@Soil_Corrupted_Units_Merged|tdw_corrupted_buildings_merged)/i
 
 /** The mods that act on the factions around their story: Alarielle, Temptation's Bloom and Azazel's Realm with what comes with them. */
 export const COOP_ACTING = /^(kerb_|@n_Slaanesh)/i
@@ -41,7 +41,10 @@ export function coopScript(path: string, s: string, acting = false): { text: str
     swap(/\bfaction_to_check\s*:\s*subculture\(\)\s*==\s*"wh2_main_sc_hef_high_elves"/g, () => 'wh3lmm_forests(faction_to_check, "wh2_main_hef_high_elves")')
     return written(s, at)
   }
+  // Soil's units: Miao Ying's buildings and technologies follow her stage at the start of the player's turn – of every player in co-op, as both PCs see it.
+  if (base === 'corrupted_barracks.lua') swap(/\bcontext\s*:\s*faction\(\)\s*:\s*name\(\)\s*==\s*cm\s*:\s*get_local_faction_name\(\s*\)/g, () => 'context:faction():is_human()')
   for (const m of code.matchAll(/cm\s*:\s*get_local_faction(_name)?\s*\(\s*(true)?\s*\)/g)) {
+    if (at.some(([i, n]) => m.index >= i && m.index < i + n)) continue
     if (LOCAL.has(base)) { if (!m[2]) at.push([m.index, m[0].length, `cm:get_local_faction${m[1] ?? ''}(true)`]); continue }
     if (m[1] && m[2]) continue // asked for on purpose: a camera, a button
     at.push([m.index, m[0].length, m[1] ? 'wh3lmm_story_faction_name()' : 'wh3lmm_story_faction()'])
@@ -50,6 +53,10 @@ export function coopScript(path: string, s: string, acting = false): { text: str
   // Waiting until the intro flight or the advisor's voice is over (Miao Ying's prologue): each PC has its own, so a scene came at another time on each
   // and the scenes of both players stood in another order. In co-op it waits its fixed time alone, the same on every PC.
   swap(/\b(cm\s*:\s*is_any_cutscene_running|common\s*\.\s*is_advice_audio_playing)\s*\(\s*\)/g, (m) => `(not cm:is_multiplayer() and ${m[0]})`)
+  // Lua's own dice fall differently on each PC (TDW's slaves); the game's own fall the same on both (story.lua).
+  swap(/\bmath\s*\.\s*random\s*\(/g, () => 'wh3lmm_random(')
+  // Opening the technology panel is this PC alone: in co-op it does not set technologies, the turn and the stage events do that on both PCs (TDW).
+  swap(/\bcontext\.string\s*==\s*"technology_panel"/g, (m) => `(not cm:is_multiplayer() and ${m[0]})`)
   // The upgrade button: only the PC on which it was clicked gave the new unit.
   if (base === 'upgrade_button_alarielle.lua') {
     const i = code.indexOf('CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);')

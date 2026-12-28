@@ -63,6 +63,18 @@ core:add_listener("wh3lmm_upgrade", "UITrigger",
 			function(c) if tonumber(xp) > 0 then cm:add_experience_to_unit(c:unit(), tonumber(xp)) end end, false)
 		cm:grant_unit_to_character(cm:char_lookup_str(tonumber(cqi)), unit_key)
 	end, true)
+-- Lua's math.random is this PC's own and falls differently on each PC; in co-op the game's dice, which fall the same on every PC. The same range as
+-- math.random: none 0..1, one 1..m, two m..n, numbers cut to whole ones.
+local function whole(x) return x >= 0 and math.floor(x) or math.ceil(x) end
+function wh3lmm_random(...)
+	if not cm:is_multiplayer() then return math.random(...) end
+	local n, a, b = select("#", ...), ...
+	if n == 0 then return cm:model():random_int(0, 999999) / 1000000 end
+	if n == 1 then a, b = 1, a end
+	a, b = whole(a), whole(b)
+	if a >= b then return a end
+	return cm:model():random_int(a, b)
+end
 -- The other player's faction is theirs: what the story does to the factions around it (mergers, armies and gold taken or given, wars, blocked
 -- treaties) is meant for the computer's. `wh3lmm_cm` is the game's cm for the story mods, but leaves out every command that acts on the
 -- faction, a settlement or a character of another player. The same on every PC, since it only asks who plays and who owns.

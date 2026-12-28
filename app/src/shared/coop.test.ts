@@ -45,6 +45,15 @@ describe('the story mods for two players', () => {
     expect(coopScript('script/campaign/mod/li_miaoying_prologue.lua', s)?.text).toBe('local ok, v = pcall(function() return (not cm:is_multiplayer() and cm:is_any_cutscene_running()); end); '
       + 'ok, v = pcall(function() return (not cm:is_multiplayer() and common.is_advice_audio_playing()); end);')
   })
+  it('rolls the game\'s dice, sets technologies on both PCs alike and follows Miao Ying\'s stage on every player\'s turn (Soil, TDW)', () => {
+    expect(coopScript('script/campaign/mod/tdw_corrupted_buildings_slave_mech.lua', 'local f = 1 + (math.random(-10 + s/2, 10 + s*2) / 100)')?.text)
+      .toBe('local f = 1 + (wh3lmm_random(-10 + s/2, 10 + s*2) / 100)')
+    expect(coopScript('script/campaign/mod/zzzz_dust_sisters_katarin_research.lua', 'function(context) return context.string == "technology_panel" end')?.text)
+      .toBe('function(context) return (not cm:is_multiplayer() and context.string == "technology_panel") end')
+    const turn = 'function(context) return context:faction():name() == cm:get_local_faction_name() end'
+    expect(coopScript('script/campaign/mod/corrupted_barracks.lua', turn)?.text).toBe('function(context) return context:faction():is_human() end')
+    expect(coopScript(F, turn)?.text).toBe('function(context) return context:faction():name() == wh3lmm_story_faction_name() end') // the stories stay the story's player's
+  })
   it('sends the upgrade of a unit to every PC', () => {
     const line = 'CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);'
     expect(coopScript('script/campaign/mod/upgrade_button_alarielle.lua', line)?.text).toBe(`if cm:is_multiplayer() then wh3lmm_send_upgrade(character, upgrade_unit, experience) return end ${line}`)
