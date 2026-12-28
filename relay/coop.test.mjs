@@ -35,7 +35,7 @@ await assert.rejects(call(send, { ...result, installId: 'stranger' }), /Join the
 await assert.rejects(call(send, { ...result, code: plain.code, installId: 'a' }), /not for a co-op test/)
 await assert.rejects(call(send, { ...result, code: 'AAAA-AAAA', installId: 'a' }), /does not work/)
 await assert.rejects(call(send, { ...result, log: 'text', installId: 'a' }), /log is missing/)
-await assert.rejects(call(send, { ...result, log: `H4sI${'A'.repeat(900_000)}`, installId: 'a' }), /too long/)
+await assert.rejects(call(send, { ...result, log: `H4sI${'A'.repeat(1_900_000)}`, installId: 'a' }), /too long/)
 await assert.rejects(call(send, { ...result, run: 'x', installId: 'a' }), /names no campaign/)
 await call(send, { ...result, installId: 'a' })
 await call(send, { ...result, installId: 'b', story: false, answers: { sync: 'nonsense' } })

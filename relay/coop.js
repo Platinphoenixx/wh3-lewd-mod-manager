@@ -10,7 +10,7 @@
 
 import { FriendsError, load, normCode, unpacked, UnknownCode } from './friends.js'
 
-const MAX_LOG = 850_000 // base64 of the app's own limit; a D1 value may have 2 MB
+const MAX_LOG = 1_850_000 // base64 of the app's own limit; a D1 row may have 2 MB
 const MAX_RESULTS = 40 // per code
 const MAX_RUNS = 4 // campaigns per tester and code; the oldest makes room for a new one
 const MAX_ALL = 150_000_000 // all logs together: the database has 500 MB for everything the relay keeps

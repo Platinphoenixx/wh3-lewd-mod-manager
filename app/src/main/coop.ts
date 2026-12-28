@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { app } from 'electron'
 import type { InstalledPack } from '@shared/api'
-import { compareCoop, COOP_ACTING, COOP_LOG_MAX, COOP_PACKS, coopScript, coopSummary, coopText, mainRun, parseCoopLog, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
+import { compareCoop, COOP_ACTING, foldCoopLog, COOP_LOG_MAX, COOP_PACKS, coopScript, coopSummary, coopText, mainRun, parseCoopLog, type CoopAnswers, type CoopPair, type CoopResult, type CoopSummary } from '@shared/coop'
 import { RULE_COPY_PREFIX } from '@shared/repair'
 import { cachedPackIndex, readPackFiles } from './pack'
 import { buildPack } from './repair'
@@ -114,7 +114,7 @@ export async function coopLog(code: string): Promise<string> {
     if (l.startsWith('H\t')) on = l.split('\t')[1] === run
     if (on && l) out.push(l)
   }
-  return out.join('\n')
+  return foldCoopLog(out.join('\n'))
 }
 
 type Call = (path: string, body: object) => Promise<{ ok: boolean; message: string; [k: string]: unknown }>

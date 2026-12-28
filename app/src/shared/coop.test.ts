@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareCoop, coopScript, coopSummary, coopText, parseCoopLog } from './coop'
+import { compareCoop, coopScript, coopSummary, coopText, foldCoopLog, parseCoopLog } from './coop'
 
 const F = 'script/campaign/mod/alarielle_progression_c1.lua'
 describe('the story mods for two players', () => {
@@ -130,3 +130,21 @@ describe('the logs of both PCs', () => {
     expect(compareCoop(l, l).same).toBe(90_000)
   })
 })
+
+describe('the log as it is sent', () => {
+  const H = (start: string, turn: number) => `H\t7\t${start}\t${turn}\tf\tf,g\tf`
+  const lock = (turn: number, region: string, verb = 'add') => `C\t${turn}\tcorrupted_barracks.lua:12\t${verb}_event_restricted_building_record(${region})`
+  it('folds the building locks of a turn into one line, keeps the last turn of a stretch, and still compares', () => {
+    const a = [H('new', 1), lock(1, 'a'), lock(1, 'b'), 'C\t1\tx.lua:1\tset_saved_value(k, 1)', lock(1, 'c', 'remove'), 'E\t1\ty.lua\toops', 'E\t1\ty.lua\toops', lock(2, 'a'), lock(2, 'b')].join('\n')
+    const f = foldCoopLog(a).split('\n')
+    expect(f.filter((l) => l.includes('event_restricted_building_records(3, '))).toHaveLength(1)
+    expect(f.filter((l) => l.startsWith('C\t2\t'))).toHaveLength(2) // the last turn as it is
+    expect(f.filter((l) => l.startsWith('E'))).toEqual(['E\t1\ty.lua\toops (2 times)'])
+    // The same locks in another order give the same line; another lock does not.
+    const b = [H('new', 1), lock(1, 'c', 'remove'), lock(1, 'b'), 'C\t1\tx.lua:1\tset_saved_value(k, 1)', lock(1, 'a'), lock(2, 'a')].join('\n')
+    expect(compareCoop(parseCoopLog(foldCoopLog(a)), parseCoopLog(foldCoopLog(b))).first).toBeUndefined()
+    const c = [H('new', 1), lock(1, 'c', 'remove'), lock(1, 'x'), 'C\t1\tx.lua:1\tset_saved_value(k, 1)', lock(1, 'a'), lock(2, 'a')].join('\n')
+    expect(compareCoop(parseCoopLog(foldCoopLog(a)), parseCoopLog(foldCoopLog(c))).first?.turn).toBe(1)
+  })
+})
+

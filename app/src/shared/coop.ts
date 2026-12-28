@@ -106,6 +106,40 @@ export function parseCoopLog(text: string): CoopSession[] {
   return out
 }
 
+/** Commands a script gives over and over: Soil's barracks lock and unlock every corrupted building for every faction each turn (some 25,000 lines a turn). */
+const FOLD = /^(add|remove)_event_restricted_building_record\(/
+const fnv = (t: string): string => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193) >>> 0; return h.toString(16).padStart(8, '0') }
+/** The log as it is sent: per stretch of play (from one H line to the next) and turn, those commands as one line with their number and a fingerprint of
+ * all of them (in any order), so two PCs still compare. A stretch's last turn stays as it is: one log may end in the middle of it (compareCoop). A script error repeated in a turn is kept once with its number. */
+export function foldCoopLog(text: string): string {
+  const lines = text.split(/\r?\n/), last: string[] = []
+  let part = -1
+  for (const l of lines) { const f = l.split('\t'); if (f[0] === 'H') part++; else if (part >= 0 && /^\d+$/.test(f[1] ?? '')) last[part] = f[1] }
+  const out: string[] = [], groups = new Map<string, { at: number; turn: string; lines: string[] }>(), errors = new Map<string, { i: number; n: number }>()
+  part = -1
+  for (const l of lines) {
+    const f = l.split('\t')
+    if (f[0] === 'H') part++
+    if (f[0] === 'C' && f.length >= 4 && f[1] !== last[part] && FOLD.test(f.slice(3).join('\t'))) {
+      const key = `${part}|${f[1]}`
+      let g = groups.get(key)
+      if (!g) { g = { at: out.length, turn: f[1], lines: [] }; groups.set(key, g); out.push('') }
+      g.lines.push(f.slice(2).join('\t'))
+      continue
+    }
+    // A script error that comes again in the same turn: once, with how often (errors do not count in the comparison).
+    if (f[0] === 'E') {
+      const key = `${part}|${l}`, at = errors.get(key)
+      if (at) { at.n++; continue }
+      errors.set(key, { i: out.length, n: 1 })
+    }
+    if (l) out.push(l)
+  }
+  for (const e of errors.values()) if (e.n > 1) out[e.i] += ` (${e.n} times)`
+  for (const g of groups.values()) out[g.at] = `C\t${g.turn}\twh3lmm\tevent_restricted_building_records(${g.lines.length}, ${fnv(g.lines.sort().join('\n'))})`
+  return out.join('\n')
+}
+
 const lastTurn = (l: { turn: number }[], or = 0) => l.reduce((m, x) => Math.max(m, x.turn), or)
 /** The campaign a log is about: the one played last, unless it was only opened. */
 export function mainRun(sessions: CoopSession[]): CoopSession[] {
@@ -274,6 +308,6 @@ export interface CoopAnswers { sync: 'never' | 'some' | 'often'; scenes: 'yes' |
 /** One PC's result as the relay keeps it (relay/coop.js). */
 export interface CoopResult { run: string; story: boolean; at: string; app?: string; game?: string; patch?: string; turns: number; scenes: number; battles: number; loaded: boolean; answers: CoopAnswers }
 /** The biggest log that is sent (packed, before base64). */
-export const COOP_LOG_MAX = 600_000
+export const COOP_LOG_MAX = 1_380_000
 /** Both PCs of one campaign, for the one who made the test's code. */
 export interface CoopPair { code: string; run: string; at: string; story?: CoopResult; other?: CoopResult; text?: string; comparison?: CoopComparison }
