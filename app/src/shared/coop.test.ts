@@ -40,6 +40,11 @@ describe('the story mods for two players', () => {
     expect(w('if cm:get_faction(human_factions[i]):culture() == "wh2_main_hef_high_elves" then')).toBe('if wh3lmm_forests(cm:get_faction(human_factions[i]), "wh2_main_hef_high_elves") then')
     expect(w('return faction:is_human() and faction:culture() == "wh2_main_hef_high_elves"')).toBe('return faction:is_human() and wh3lmm_forests(faction, "wh2_main_hef_high_elves")')
   })
+  it('does not wait for this PC\'s intro flight or advisor in co-op', () => {
+    const s = 'local ok, v = pcall(function() return cm:is_any_cutscene_running(); end); ok, v = pcall(function() return common.is_advice_audio_playing(); end);'
+    expect(coopScript('script/campaign/mod/li_miaoying_prologue.lua', s)?.text).toBe('local ok, v = pcall(function() return (not cm:is_multiplayer() and cm:is_any_cutscene_running()); end); '
+      + 'ok, v = pcall(function() return (not cm:is_multiplayer() and common.is_advice_audio_playing()); end);')
+  })
   it('sends the upgrade of a unit to every PC', () => {
     const line = 'CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);'
     expect(coopScript('script/campaign/mod/upgrade_button_alarielle.lua', line)?.text).toBe(`if cm:is_multiplayer() then wh3lmm_send_upgrade(character, upgrade_unit, experience) return end ${line}`)
@@ -99,6 +104,7 @@ describe('the logs of both PCs', () => {
     const longer = [...same, S(4), S(5)]
     expect(coopSummary(log(head('avelorn', '5'), ...longer, head('avelorn'), ...same))?.run).toBe('77') // started again after a fix
     expect(coopSummary(log(head('avelorn', '5'), ...longer, head('avelorn'), S(1)))?.run).toBe('5')
+    expect(coopSummary(log(head('avelorn', '5'), ...longer, head('avelorn'), S(1), C(1, 'lock(1)')))?.run).toBe('77') // left in its first turn by a crash
   })
   it('a reload on one PC only is left out, what follows is still compared', () => {
     const more = (x: string) => [head('avelorn', '77', 'load', 4), S(4), C(4, x)]

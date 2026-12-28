@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.4
+
+**Co-op test: Alarielle with Miao Ying**
+
+- Miao Ying's prologue waited for the intro flight on each PC separately, so the two players' first scenes came in a different order on each PC and each saw the other's scene. In the co-op test it now waits a fixed time, the same on both PCs.
+- A co-op test that crashed in its first turn is now the one that is sent, not the campaign played before it.
+
 ## Notes for 1.5.3
 
 **Files with the same name**

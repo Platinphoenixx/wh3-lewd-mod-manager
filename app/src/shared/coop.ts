@@ -47,6 +47,9 @@ export function coopScript(path: string, s: string, acting = false): { text: str
     at.push([m.index, m[0].length, m[1] ? 'wh3lmm_story_faction_name()' : 'wh3lmm_story_faction()'])
   }
   if (path.startsWith('script/campaign/mod/')) for (const m of code.matchAll(/cm\s*:\s*trigger_dilemma\s*\(/g)) at.push([m.index, m[0].length, 'wh3lmm_trigger_dilemma('])
+  // Waiting until the intro flight or the advisor's voice is over (Miao Ying's prologue): each PC has its own, so a scene came at another time on each
+  // and the scenes of both players stood in another order. In co-op it waits its fixed time alone, the same on every PC.
+  swap(/\b(cm\s*:\s*is_any_cutscene_running|common\s*\.\s*is_advice_audio_playing)\s*\(\s*\)/g, (m) => `(not cm:is_multiplayer() and ${m[0]})`)
   // The upgrade button: only the PC on which it was clicked gave the new unit.
   if (base === 'upgrade_button_alarielle.lua') {
     const i = code.indexOf('CampaignUI.TriggerCampaignScriptEvent(character:faction():command_queue_index(), upgrade_unit);')
@@ -97,12 +100,13 @@ export function parseCoopLog(text: string): CoopSession[] {
 }
 
 const lastTurn = (l: { turn: number }[], or = 0) => l.reduce((m, x) => Math.max(m, x.turn), or)
-/** The campaign a log is about: the one played last, unless it was left in its first turn and another was played further. */
+/** The campaign a log is about: the one played last, unless it was only opened. */
 export function mainRun(sessions: CoopSession[]): CoopSession[] {
   const runs = [...new Set(sessions.map((s) => s.run))].map((run) => sessions.filter((s) => s.run === run))
   // In the order they were last played.
   runs.sort((a, b) => sessions.lastIndexOf(a[a.length - 1]) - sessions.lastIndexOf(b[b.length - 1]))
-  const played = runs.filter((r) => lastTurn(r.flatMap((s) => s.lines)) > Math.min(...r.map((s) => s.turn)))
+  // A campaign that only got as far as its start counts too (a crash in the first turn is what the test is for); one in which the mods did nothing was only opened.
+  const played = runs.filter((r) => r.some((s) => s.lines.some((l) => l.kind !== 'S')))
   return (played.length ? played : runs).pop() ?? []
 }
 
