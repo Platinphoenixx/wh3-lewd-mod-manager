@@ -162,10 +162,12 @@ function wh3lmm_lords(list)
 	for k, v in pairs(list) do if not wh3lmm_others(v.faction) then left[k] = v end end
 	return pairs(left)
 end
--- Katarin's own story, which Azazel's Realm switches off and moves by itself: only while the computer plays her.
-local KATARIN = "wh3_main_ksl_the_ice_court"
+-- Katarin's own story, which Azazel's Realm switches off and moves by itself, and Miao Ying's corruption per turn (one listener for the
+-- computer's Miao Ying and a player's): only while the computer plays her.
+local KATARIN, MIAO = "wh3_main_ksl_the_ice_court", "wh3_main_cth_the_northern_provinces"
 function wh3lmm_switch_off(name)
 	if string.match(name, "Kat") or name == "BattleCompleted_offer_amulet" then if wh3lmm_others(KATARIN) then return end end
+	if name == "FactionTurnStartMiaoCorruptionPulse" and wh3lmm_others(MIAO) then return end
 	core:remove_listener(name)
 end
 -- Neither does it push the stages of a lord another player has.

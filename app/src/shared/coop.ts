@@ -67,7 +67,7 @@ export function coopScript(path: string, s: string, acting = false): { text: str
     swap(ACT, () => 'wh3lmm_cm:')
     swap(/\bK_wipe_faction_from_map\s*(?=\()/g, () => 'wh3lmm_wipe')
     swap(/\bpairs\s*\(\s*faction_keys\s*\)/g, () => 'wh3lmm_lords(faction_keys)')
-    swap(/\bcore\s*:\s*remove_listener\s*\((?=\s*"(?:BattleCompleted_offer_amulet|FactionTurnStartKatarin|BattleCompletedKat))/g, () => 'wh3lmm_switch_off(')
+    swap(/\bcore\s*:\s*remove_listener\s*\((?=\s*"(?:BattleCompleted_offer_amulet|FactionTurnStartKatarin|BattleCompletedKat|FactionTurnStartMiaoCorruptionPulse"))/g, () => 'wh3lmm_switch_off(')
     swap(/\b(li_kat|li_miao)\s*:\s*(advance_stage|modify_progress_percent)\s*\(/g, (m) => `wh3lmm_stage(${m[1]}, "${m[2]}", `)
     swap(/\bcm\s*:\s*model\(\)\s*:\s*is_player_turn\(\)/g, () => 'wh3lmm_players_turn()')
     // "Human" means the one whose story it is – where a story begins, whose lords have fallen, and who took Azazel or Miao Ying over.

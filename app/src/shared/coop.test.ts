@@ -27,7 +27,7 @@ describe('the story mods for two players', () => {
   })
   it('keeps Katarin\'s own story while a player has her', () => {
     const s = 'core:remove_listener("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") li_kat:advance_stage("t", 1)'
-    expect(coopScript(F, s, true)?.text).toBe('wh3lmm_switch_off("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") wh3lmm_stage(li_kat, "advance_stage", "t", 1)')
+    expect(coopScript(F, s, true)?.text).toBe('wh3lmm_switch_off("FactionTurnStartKatarinStage1Events") wh3lmm_switch_off("FactionTurnStartMiaoCorruptionPulse") wh3lmm_stage(li_kat, "advance_stage", "t", 1)')
   })
   it('counts the lords that fell for the story\'s player only, the same on every PC', () => {
     const s = 'local t = cm:model():is_player_turn() local a = pb:attacker():faction():is_human() for k, v in pairs(faction_keys) do end if not x:faction():is_human() then end'
