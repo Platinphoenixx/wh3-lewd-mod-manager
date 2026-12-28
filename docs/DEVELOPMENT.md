@@ -47,7 +47,7 @@ community contributions. App UI and catalog texts are English.
     – Essentials (smallest guide/derived list), Full campaign (largest tested early list, recommended), Extended (+ the
     editor's suggested mods), Everything (+ every lewd suggestion); a general (non-lewd) mod joins a size only when players of
     the list want it – tied to its mods or the setup's recommends, used in community lists for the character, or made for them –
-    not because it fits the faction (Bestial Gunners rearms all Beastmen); a reskin joins when it fits – with what vouches for each (played by its author,
+    not because it fits the faction (Bestial Gunners rearms all Beastmen), nor because it builds on a general mod of the list (MIXER, Variant Selector: Lustria Rises and Immortal Empires Expanded came into every corruption size that way, 2026-12-28); a reskin joins when it fits – with what vouches for each (played by its author,
     launch-tested). Then the pick-one choices as steps with pictures (the character's look, add-ons, looks the list
     already changes, other characters, quality-of-life mods to drop) and a review that saves an ordinary profile and
     opens it in the Profiles tab at the install step (`openProfile`), named "<character> – <size>" once (`profileName`; the build's

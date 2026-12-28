@@ -422,15 +422,18 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   // What the community behind a setup recommends with it, and what runs against its point (shown with the reason).
   for (const x of preset.recommends ?? []) add(targetKey(x.target), 'recommended', `Recommended for this setup${x.note ? `: ${x.note}` : ''}`)
   for (const x of preset.avoid ?? []) add(targetKey(x.target), 'other', say('Not for this setup: {note}', { note: x.note ?? '' }))
+  // What builds on a general mod of the list (MIXER: Lustria Rises, Grudgebringers, Immortal Empires Expanded …) belongs to that mod's
+  // world, not to the list's: every Miao Ying size took nine overhauls in since MIXER came into the corruption lists (Xaendrael, 2026-12-28).
+  const general = (k: string) => (k.startsWith('mod:') ? index.mods.get(k.slice(4))?.tags?.includes('general') : false)
   for (const m of catalog.mods) {
     for (const r of m.relations) {
-      if (r.kind === 'extends' && inProfile.has(targetKey(r.target)) && loads(targetKey(r.target), r.pack)) {
+      if (r.kind === 'extends' && inProfile.has(targetKey(r.target)) && !general(targetKey(r.target)) && loads(targetKey(r.target), r.pack)) {
         add(`mod:${m.id}`, 'recommended', `Extends ${nameOf(catalog, index, targetKey(r.target))}`)
       }
       // An add-on that needs a profile mod is built on it too (Community Beastmen slaves for Marks of the Wild), unless
       // what it needs is only a framework or shared assets many unrelated mods use, or it is a campaign of its own.
       const base = r.kind === 'requires' && 'mod' in r.target ? index.mods.get(r.target.mod) : undefined
-      if (base && inProfile.has(`mod:${base.id}`) && !['framework', 'utility', 'assets'].includes(base.kind) &&
+      if (base && inProfile.has(`mod:${base.id}`) && !['framework', 'utility', 'assets'].includes(base.kind) && !general(`mod:${base.id}`) &&
           !['campaign', 'progression'].includes(m.kind) && !r.condition && loads(`mod:${base.id}`, r.pack)) {
         add(`mod:${m.id}`, 'recommended', `Extends ${base.name}`)
       }

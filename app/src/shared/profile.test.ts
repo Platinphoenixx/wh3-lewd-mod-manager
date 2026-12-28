@@ -54,6 +54,18 @@ describe('candidates', () => {
     expect(byKey.has('mod:atb')).toBe(false)
   })
 
+  it('does not take what builds on a general mod of the list for a part of it (MIXER: Lustria Rises, Immortal Empires Expanded)', () => {
+    const unlocker = mod('mixer', { kind: 'campaign', tags: ['general'] })
+    const overhaul = mod('overhaul', { tags: ['general'], relations: [{ kind: 'requires', target: { mod: 'mixer' }, source: src }] })
+    const addOn = mod('addon', { relations: [{ kind: 'requires', target: { mod: 'atb' }, source: src }] })
+    const cat: Catalog = { ...catalog, mods: [...catalog.mods, unlocker, overhaul, addOn],
+      presets: [{ ...preset, entries: [...preset.entries, { pack: 'mixer.pack', from: 'steam', steamId: '3', target: { mod: 'mixer' } }] }] }
+    const ix = buildIndex(cat)
+    const got = new Map(candidates(cat, ix, cat.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c]))
+    expect(got.get('mod:overhaul')?.reasons ?? []).not.toContain('Extends mixer')
+    expect(got.get('mod:addon')?.reasons).toContain('Extends atb')
+  })
+
   it('reports dependencies and conflicts of each option', () => {
     expect(byKey.get('mod:lyra')?.addsDependencies).toEqual(['mod:lyra-assets'])
     expect(byKey.get('mod:ascension')?.conflicts).toEqual(['mod:framework'])

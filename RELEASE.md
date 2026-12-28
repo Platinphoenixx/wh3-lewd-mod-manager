@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.6
+
+**Smaller Extended and Everything sizes**
+
+- Mods that only build on MIXER or the Variant Selector no longer count as part of a list. Extended and Everything of Alarielle, Miao Ying, Morathi, Pulvis, Azazel, Katarin, Sigvald and the Daemons of Slaanesh no longer bring Lustria Rises, Immortal Empires Expanded, Grudgebringers, Dwarf Lords of Legend and other overhauls along; with them a new campaign could crash at its start.
+
+Bugfixes:
+- After a game with script errors, "Report to the modder" opens the first real error, not a message the app knows as harmless.
+
 ## Notes for 1.5.5
 
 **Co-op test: Soil's units and TDW's buildings**
