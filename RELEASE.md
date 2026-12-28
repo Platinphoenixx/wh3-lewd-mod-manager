@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.8
+
+**Bugfixes**
+
+Bugfixes:
+- Test logs of long campaigns can be sent again.
+
 ## Notes for 1.5.7
 
 **Bugfixes**
