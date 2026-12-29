@@ -55,6 +55,9 @@ export function coopScript(path: string, s: string, acting = false): { text: str
   swap(/\b(cm\s*:\s*is_any_cutscene_running|common\s*\.\s*is_advice_audio_playing)\s*\(\s*\)/g, (m) => `(not cm:is_multiplayer() and ${m[0]})`)
   // Lua's own dice fall differently on each PC (TDW's slaves); the game's own fall the same on both (story.lua).
   swap(/\bmath\s*\.\s*random\s*\(/g, () => 'wh3lmm_random(')
+  // "Whose turn is it?" for one faction is refused in co-op: the game answers false and the script stops there (TDW's slave mechanic, whose log
+  // line asks it first). In co-op the first faction whose turn it is, the same on every PC (story.lua).
+  swap(/\bcm\s*:\s*whose_turn_is_it_single\s*\(\s*\)/g, () => 'wh3lmm_whose_turn()')
   // Opening the technology panel is this PC alone: in co-op it does not set technologies, the turn and the stage events do that on both PCs (TDW).
   swap(/\bcontext\.string\s*==\s*"technology_panel"/g, (m) => `(not cm:is_multiplayer() and ${m[0]})`)
   // The upgrade button: only the PC on which it was clicked gave the new unit.
@@ -188,8 +191,10 @@ export interface CoopDifference {
 export interface CoopComparison { sameRun: boolean; same: number; turns: { turn: number; state: 'same' | 'differs' | 'after' | 'none' }[]; first?: CoopDifference; skipped?: number }
 
 const words = (l: CoopLine) => (l.kind === 'C' ? `${l.at} ${l.what}` : l.kind === 'S' ? `state of the factions` : `${{ D: 'answered', I: 'scene', N: 'event', B: 'battle', E: 'script error' }[l.kind]} ${l.what}`)
-// Errors and the moment a scene is shown belong to one PC alone; everything else is the campaign's and must be the same.
-const counts = (l: CoopLine) => l.kind !== 'E' && l.kind !== 'I'
+/** Scripts that keep a choice of the player in front of this PC in the campaign's saved values: Just Good UI's order of an army's portraits. */
+const THIS_PC = /^jg77_portrait_order\.lua:/
+// Errors, the moment a scene is shown and what one PC keeps for its own screen belong to one PC alone; everything else is the campaign's and must be the same.
+const counts = (l: CoopLine) => l.kind !== 'E' && l.kind !== 'I' && !(l.kind === 'C' && THIS_PC.test(l.at ?? ''))
 const keyOf = (l: CoopLine) => `${l.turn} ${l.kind} ${l.at ?? ''} ${l.what}`
 
 function stateDifference(a: string, b: string): { what: string; other: string } {

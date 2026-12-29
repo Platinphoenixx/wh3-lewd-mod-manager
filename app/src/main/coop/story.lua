@@ -75,6 +75,12 @@ function wh3lmm_random(...)
 	if a >= b then return a end
 	return cm:model():random_int(a, b)
 end
+-- "Whose turn is it?" for a single faction is refused in co-op (the game answers false): the first faction whose turn it is, the same on every PC.
+function wh3lmm_whose_turn()
+	if not cm:is_multiplayer() then return cm:whose_turn_is_it_single() end
+	local list = cm:whose_turn_is_it()
+	return list and list:num_items() > 0 and list:item_at(0)
+end
 -- The other player's faction is theirs: what the story does to the factions around it (mergers, armies and gold taken or given, wars, blocked
 -- treaties) is meant for the computer's. `wh3lmm_cm` is the game's cm for the story mods, but leaves out every command that acts on the
 -- faction, a settlement or a character of another player. The same on every PC, since it only asks who plays and who owns.

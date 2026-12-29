@@ -48,6 +48,8 @@ describe('the story mods for two players', () => {
   it('rolls the game\'s dice, sets technologies on both PCs alike and follows Miao Ying\'s stage on every player\'s turn (Soil, TDW)', () => {
     expect(coopScript('script/campaign/mod/tdw_corrupted_buildings_slave_mech.lua', 'local f = 1 + (math.random(-10 + s/2, 10 + s*2) / 100)')?.text)
       .toBe('local f = 1 + (wh3lmm_random(-10 + s/2, 10 + s*2) / 100)')
+    expect(coopScript('script/campaign/mod/tdw_corrupted_buildings_slave_mech.lua', 'if cm:whose_turn_is_it_single():name() == "x" then')?.text)
+      .toBe('if wh3lmm_whose_turn():name() == "x" then')
     expect(coopScript('script/campaign/mod/zzzz_dust_sisters_katarin_research.lua', 'function(context) return context.string == "technology_panel" end')?.text)
       .toBe('function(context) return (not cm:is_multiplayer() and context.string == "technology_panel") end')
     const turn = 'function(context) return context:faction():name() == cm:get_local_faction_name() end'
@@ -87,6 +89,12 @@ describe('the logs of both PCs', () => {
     expect(c.turns.map((t) => t.state)).toEqual(['same', 'differs', 'after'])
     expect(coopText(c)).toContain("Only on Alarielle's PC: give(2)")
     expect(compareCoop(log(head('avelorn'), ...b), log(head('miao'), ...same)).first?.only).toBe('b')
+  })
+  it('what one PC keeps for its own screen is no difference (Just Good UI\'s portrait order)', () => {
+    const b = [...same]; b.splice(4, 0, C(2, 'set_saved_value(jg77_portrait_order_30_army31, f1,f2)', 'jg77_portrait_order.lua:257'))
+    expect(compareCoop(a, log(head('miao'), ...b)).first).toBeUndefined()
+    b[4] = C(2, 'set_saved_value(x, 1)', 'other_ui.lua:3')
+    expect(compareCoop(a, log(head('miao'), ...b)).first?.what).toBe('set_saved_value(x, 1)')
   })
   it('tells a command with other values from a missing one', () => {
     const v = [...same]; v[4] = C(2, 'give(9)')
