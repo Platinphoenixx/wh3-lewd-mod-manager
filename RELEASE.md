@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.9
+
+**Bugfixes**
+
+Bugfixes:
+- After ▶ Play the message says how many mods and how many files were started ("Started with 231 mods (412 files)"); many mods come in several files.
+
 ## Notes for 1.5.8
 
 **Bugfixes**
