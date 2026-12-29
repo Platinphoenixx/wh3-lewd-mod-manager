@@ -27,9 +27,9 @@ export function t(text: string, vars?: Record<string, string | number>): string 
  */
 export const mark = (text: string): string => text
 
-/** Plural: `tn(n, '{n} mod', '{n} mods')`. */
-export function tn(n: number, one: string, many: string): string {
-  return t(n === 1 ? one : many, { n })
+/** Plural: `tn(n, '{n} mod', '{n} mods')`; more {placeholders} in `vars`. */
+export function tn(n: number, one: string, many: string, vars?: Record<string, string | number>): string {
+  return t(n === 1 ? one : many, { ...vars, n })
 }
 
 /** Re-renders a component when the language changes. */

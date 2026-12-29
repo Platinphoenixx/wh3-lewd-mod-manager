@@ -999,9 +999,14 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const save = coop ? undefined : saveToLoad.current // a co-op save is loaded from the game's lobby
     saveToLoad.current = undefined
     coopGo.current = false
+    // Many mods come in several files: the game is told both, so 231 mods do not read as 412 (a player took the files for mods of another playset).
+    const modsStarted = order.filter((o) => o.paths.some((p) => started.has(p))).length
+    const startedText = (files: number) => modsStarted && modsStarted !== files
+      ? tn(modsStarted, 'Started with {n} mod ({files} files).', 'Started with {n} mods ({files} files).', { files })
+      : tn(files, 'Started with {n} mod.', 'Started with {n} mods.')
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules, save, coop)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
-    data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? `${tn(r.mods, 'Started with {n} mod.', 'Started with {n} mods.')}${save ? ` ${tr('The game loads your save right away.')}` : ''}` : r.message === SAVE_ERROR ? tr('This save is not there any more.') : r.message })
+    data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? `${startedText(r.mods)}${save ? ` ${tr('The game loads your save right away.')}` : ''}` : r.message === SAVE_ERROR ? tr('This save is not there any more.') : r.message })
     if (r.ok && r.rulesFailed?.length) data.notify({ id: 'rules-failed', kind: 'info', timeout: 0, text: tr('The game started without a rule: “{what}”. {why}', { what: r.rulesFailed.map((x) => x.what || tr('your rule')).join('”, “'), why: r.rulesFailed[0].why }) })
   }
   // ▶ Play on the start page or in the bottom bar opens this playset and starts it here, once, when the game's folder has
