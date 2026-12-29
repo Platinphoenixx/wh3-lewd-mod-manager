@@ -1,0 +1,55 @@
+{
+ "_comment": "A player suggested the Nexus copy (issue #137); the Workshop item is the same mod by the same author. Read from the Workshop page, the Nexus page and its file previews, 2026-12-29; pack not opened, not started in game.",
+ "mods": [
+  {
+   "id": "steam-3825883617",
+   "name": "Tenzin's Warhammer FPS",
+   "authors": [
+    "Tenzin Morrowind"
+   ],
+   "kind": "utility",
+   "suggestOnly": "Turns battles into a first-person shooter with an armory of modern guns – a gameplay change a player adds by choice, not part of a Play size.",
+   "summary": "Play a lord or hero in first person in battle (F6), with an armory of 245 weapons bought with gold.",
+   "description": "Lets you take over a selected lord or hero in battle and fight in first person: F6 switches the view, with sprint, jump, block, heavy attacks and quick spells on Alt + number keys. An Armory button at the bottom of the Recruit Lord panel sells 245 weapons for gold – Warhammer melee weapons from the game's own assets and ranged weapons the author made, modern guns among them – unlocked as your highest lord or hero levels up.\n\nIts options (hide the modern weapons, mouse sensitivity, gamepad, unlimited ammo and more) are in the Mod Configuration Tool. A Chinese translation is a separate file on the Nexus page.",
+   "tags": [
+    "general"
+   ],
+   "sources": {
+    "steam": [
+     {
+      "id": "3825883617",
+      "title": "Tenzin's Warhammer FPS"
+     }
+    ]
+   },
+   "packs": [
+    {
+     "file": "tenzin_fps.pack",
+     "from": "steam",
+     "steamId": "3825883617"
+    }
+   ],
+   "relations": [
+    {
+     "kind": "recommends",
+     "target": {
+      "external": "ext-mct"
+     },
+     "note": "The Workshop page names it for the mod's options (Steam 2927955021).",
+     "source": {
+      "type": "steam",
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3825883617"
+     }
+    }
+   ],
+   "status": "stable",
+   "curation": {
+    "lastChecked": "2026-12-29",
+    "confidence": "medium",
+    "openQuestions": [
+     "Pack name from the Nexus file preview (tenzin_fps.pack); the Workshop item was not subscribed. Not started in game."
+    ]
+   }
+  }
+ ]
+}

@@ -674,6 +674,9 @@ def apply_community(mods: dict, steam: dict | None = None) -> None:
             ll = next((re.search(r"loverslab\.com/files/file/(\d+)", u) for u in links if "loverslab.com/files/file/" in u), None)
             if ll and f"ll-{ll.group(1)}" in mods:
                 continue  # already in the catalog (the next crawl fills it in)
+            nx = {n for u in links for n in re.findall(r"nexusmods\.com/totalwarwarhammer3/mods/(\d+)", u)}
+            if nx and any(f"nx-{n}" in mods for n in nx) or any(str(((m.get("sources") or {}).get("nexus") or {}).get("modId")) in nx for m in mods.values()):
+                continue  # its Nexus page belongs to a catalog entry (a Nexus mod, or the Nexus copy of a Workshop mod)
             steam_ids = [s for u in links for s in re.findall(r"filedetails/\?(?:[^ ]*&)?id=(\d+)", u)]
             known_steam = {str(x.get("id")) for m in mods.values() for x in (m.get("sources") or {}).get("steam") or [] if isinstance(x, dict)}
             if any(f"steam-{s}" in mods or s in known_steam for s in steam_ids):
