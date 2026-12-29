@@ -664,6 +664,12 @@
           }
         }
       ]
+    },
+    {
+      "id": "dc-dust-pulvis-atb-azr-compat",
+      "installNotes+": [
+        "Only for a campaign as Pulvis Libinde. In other campaigns its scripts do nothing, but its tables still apply, so leave it off there; Dust's Corrupted Heroes itself can stay on and adds three strong factions (MrDustV, 2026-12-29)."
+      ]
     }
   ]
 }

@@ -341,9 +341,12 @@
           },
           {
             "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          {
+            "mod": "dc-dust-atb-play-as-miao-override"
           }
         ],
-        "note": "MrDustV's guide: first in the list, above everything else."
+        "note": "MrDustV's guide: first in the list, above everything else. Above his Play as Miao Ying override too: both replace two ATB scripts (nkari_progression_c1, @alarielle_faction_turn_start), and this pack's copies already hold the override's Miao code (read from both packs, 2026-12-29)."
       },
       "installNotes": [
         "It goes into the game's data folder; keep both exclamation marks in its name. When MrDustV posts a new version, replace the file.",

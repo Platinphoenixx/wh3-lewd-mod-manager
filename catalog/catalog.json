@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T14:51:09+00:00",
+  "generatedAt": "2026-12-29T15:37:11+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -50515,15 +50515,19 @@
           },
           {
             "mod": "dc-tdw-corrupted-buildings-merged"
+          },
+          {
+            "mod": "dc-dust-atb-play-as-miao-override"
           }
         ],
-        "note": "MrDustV's guide: first in the list, above everything else."
+        "note": "MrDustV's guide: first in the list, above everything else. Above his Play as Miao Ying override too: both replace two ATB scripts (nkari_progression_c1, @alarielle_faction_turn_start), and this pack's copies already hold the override's Miao code (read from both packs, 2026-12-29)."
       },
       "installNotes": [
         "It goes into the game's data folder; keep both exclamation marks in its name. When MrDustV posts a new version, replace the file.",
         "Leave the Play as Azazel overwrite (@@Compendium_Play_as_Azazel_Overwrite.pack) off: both replace the same scripts.",
         "Start a new Immortal Empires campaign: Dark Elves, Libinde's Rebels, Pulvis Libinde.",
-        "A missing Readman FFF, SSS or WWW that a mod manager warns about does not matter."
+        "A missing Readman FFF, SSS or WWW that a mod manager warns about does not matter.",
+        "Only for a campaign as Pulvis Libinde. In other campaigns its scripts do nothing, but its tables still apply, so leave it off there; Dust's Corrupted Heroes itself can stay on and adds three strong factions (MrDustV, 2026-12-29)."
       ],
       "knownIssues": [
         "Versions from before 23:28 on 2026-12-19 left Ariel unwounded; the newest one fixes that, also in a running campaign.",
