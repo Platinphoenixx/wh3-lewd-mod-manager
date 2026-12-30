@@ -25,6 +25,12 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.10
+
+**Play-as packs stay in their own campaign**
+
+- MrDustV's "Play as Miao Ying in ATB" and "Play as Pulvis" packs are only offered for a campaign as that character. In a playset for someone else the load order says so with "Switch it off", and ▶ Play asks first; two such packs for different characters are always asked about.
+
 ## Notes for 1.5.9
 
 **Bugfixes**
