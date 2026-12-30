@@ -98,7 +98,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[-_]/g, ' ').trim()
 const short = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 
 export function suggestForProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported'>, options: Candidate[],
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'playAs' | 'playAsChosen'>, options: Candidate[],
   /** The extras are the player's own decisions (a saved profile in the editor), not a size Play is putting together. */
   how: { decided?: boolean } = {}
 ): { lewd: SuggestionEntry[]; general: SuggestionEntry[]; character: string } {
