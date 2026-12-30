@@ -58,6 +58,8 @@ export interface Profile {
    * that the template does not (MrDustV's pack that plays Miao Ying in Alarielle's ATB). Sharing the list uses it.
    */
   playAs?: string[]
+  /** The player chose whom the playset plays ("Plays as" in the header of a playset of their own): `playAs` is their word, not a guess. */
+  playAsChosen?: boolean
   /** Rule ids of points the player keeps as they are (Check tab). */
   keptPoints?: string[]
   /**

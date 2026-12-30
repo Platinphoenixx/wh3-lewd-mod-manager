@@ -44,7 +44,8 @@ import { FlagDialog, FlagLink } from './FlagDialog'
 import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { replacementFor, replaceMod } from '@shared/replaced'
-import { onlyForIssues, playsetCharacters } from '@shared/onlyfor'
+import { askWhom, onlyForIssues, playsetCharacters } from '@shared/onlyfor'
+import { subjectsOf } from '@shared/setups'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
 import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
@@ -456,6 +457,15 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Play-as overwrites for another character than this playset plays (Mod.onlyFor: MrDustV's Miao Ying and Pulvis packs).
   const onlyForWrong = new Map(onlyForIssues(data.index, playsetCharacters(data.index, preset, profile, loadedKeys), loadedKeys).map((i) => [i.key, i]))
   const skipOnlyFor = useRef(false)
+  // A list of the player's own names whom it plays only when the player says so ("Plays as"); until then its play-as packs ask.
+  const asked = locked ? new Map<string, string>() : askWhom(data.index, preset, profile, loadedKeys)
+  const playsAsRef = useRef<HTMLSelectElement>(null)
+  const characterChoices = useMemo(() => [...new Set(subjectsOf(data.catalog, data.index).filter((x) => x.kind === 'character').flatMap((x) => [x.name, ...(x.alsoAs ?? [])]))].sort((a, b) => a.localeCompare(b)), [data.catalog, data.index])
+  const setPlaysAs = (c: string) => {
+    // "Not set" takes the character away as well: it was the player's word, not a guess any more.
+    const { playAsChosen: _, playAs: __, ...rest } = profile
+    onChange(c ? { ...rest, playAs: [c], playAsChosen: true } : rest)
+  }
   // What needs a mod, also only through one of its packs (`whenPack`: Lazy's Miao progression and its reskins) – the same rule that would
   // bring the mod straight back.
   const packsOf = defaultPacksOf(data.index, preset.playAs, new Map(resolvedAll.entries.flatMap((e) => (e.packs?.length ? [[e.key, e.packs] as const] : []))))
@@ -1178,6 +1188,14 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             {preset.id !== EMPTY_ID && <span>{tr('Built on {name}', { name: preset.name })}</span>}
             {active.extras.length > 0 && !locked && !loose && <span>{tn(active.extras.length, '{n} of your own', '{n} of your own')}</span>}
             {offCount > 0 && <span>{tn(offCount, '{n} switched off', '{n} switched off')}</span>}
+            {loose && (
+              <span className="plays-as">{tr('Plays as')}{' '}
+                <select ref={playsAsRef} value={profile.playAsChosen ? profile.playAs?.[0] ?? '' : ''} onChange={(e) => setPlaysAs(e.target.value)}>
+                  <option value="">{tr('Not set')}</option>
+                  {[...new Set([...characterChoices, ...(profile.playAsChosen ? profile.playAs ?? [] : [])])].map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </span>
+            )}
             {takenOut.length > 0 && <span>{tn(takenOut.length, '{n} taken out', '{n} taken out')}</span>}
           </div>
           {view !== 'credits' && <MakersLine preset={preset} works={makers} onOpen={() => goTo('credits')} />}
@@ -1541,7 +1559,14 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         </div>
                       )}
                       {on && goneMod(o.key) && <div className="small warn-text">{tr('Nobody can get it any more ({why}).', { why: goneWhy(goneMod(o.key)!) })}</div>}
-                      {on && onlyForWrong.has(o.key) && (() => {
+                      {on && asked.has(o.key) && (
+                        <div className="small warn-text">
+                          {tr('Only for a campaign as {character}. Whom does this playset play?', { character: asked.get(o.key)! })}{' '}
+                          <button className="link" onClick={() => setPlaysAs(asked.get(o.key)!)}>{asked.get(o.key)}</button>{' '}
+                          <button className="link" onClick={() => { const el = playsAsRef.current; el?.scrollIntoView({ block: 'center' }); el?.focus(); try { el?.showPicker() } catch { /* not every select can open by itself */ } }}>{tr('Someone else…')}</button>
+                        </div>
+                      )}
+                      {on && !asked.has(o.key) && onlyForWrong.has(o.key) && (() => {
                         const w = onlyForWrong.get(o.key)!
                         return (
                           <div className="small warn-text">

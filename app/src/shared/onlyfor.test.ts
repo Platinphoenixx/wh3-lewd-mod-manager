@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { onlyForIssues, playsetCharacters, sameCharacter, wrongCharacter } from './onlyfor'
+import { askWhom, onlyForIssues, playsetCharacters, sameCharacter, wrongCharacter } from './onlyfor'
 import { EMPTY_PRESET } from './profile'
 
 const mod = (id: string, extra: Partial<Mod> = {}): Mod => ({
@@ -34,6 +34,14 @@ describe('play-as packs only for their own campaign', () => {
     expect(playsetCharacters(index, { id: 'x', playAs: ['Pulvis Libinde'] }, {}, ['mod:atb'])).toEqual(['Pulvis Libinde'])
     expect(playsetCharacters(index, EMPTY_PRESET, { playAs: ['Miao Ying'] }, ['mod:atb'])).toEqual(['Miao Ying', 'Alarielle'])
     expect(playsetCharacters(index, EMPTY_PRESET, {}, ['mod:skin'])).toEqual([])
+    // what the player chose ("Plays as") counts alone
+    expect(playsetCharacters(index, EMPTY_PRESET, { playAs: ['Miao Ying'], playAsChosen: true }, ['mod:atb'])).toEqual(['Miao Ying'])
+  })
+  it('asks whom a list of the player\'s own plays while a play-as pack is in it and nobody chose', () => {
+    expect([...askWhom(index, EMPTY_PRESET, {}, ['mod:atb', 'mod:miao-override'])]).toEqual([['mod:miao-override', 'Miao Ying']])
+    expect(askWhom(index, EMPTY_PRESET, { playAs: ['Alarielle'] }, ['mod:miao-override']).size).toBe(1) // an import\'s guess is no answer
+    expect(askWhom(index, EMPTY_PRESET, { playAs: ['Alarielle'], playAsChosen: true }, ['mod:miao-override']).size).toBe(0)
+    expect(askWhom(index, { id: 'x' }, {}, ['mod:miao-override']).size).toBe(0)
   })
   it('lists the packs that do not belong, and two for different characters when nobody is named', () => {
     expect(onlyForIssues(index, ['Pulvis Libinde'], ['mod:pulvis-compat', 'mod:miao-override', 'mod:atb']).map((i) => [i.key, i.forWho, i.played]))

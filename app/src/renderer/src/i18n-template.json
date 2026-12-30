@@ -5893,6 +5893,9 @@
   "Not sent: your Steam or PC name, folders, the names of your playsets.": [
    "BugDialog.tsx"
   ],
+  "Not set": [
+   "ProfileEditor.tsx"
+  ],
   "not shown (taken out by a maintainer, or the daily update has not run)": [
    "CommunityView.tsx"
   ],
@@ -6244,6 +6247,9 @@
    "shared/fit.ts"
   ],
   "Only for a campaign as {character}; this playset plays {played}.": [
+   "ProfileEditor.tsx"
+  ],
+  "Only for a campaign as {character}. Whom does this playset play?": [
    "ProfileEditor.tsx"
   ],
   "Only for maintainers": [
@@ -6848,6 +6854,9 @@
   ],
   "players’ hint": [
    "Hints.tsx"
+  ],
+  "Plays as": [
+   "ProfileEditor.tsx"
   ],
   "Playset sizes": [
    "Stats.tsx"
@@ -7908,6 +7917,9 @@
   ],
   "Somebody sent you a rule as text (Check & share → Copy as text)? Paste it here.": [
    "ModRules.tsx"
+  ],
+  "Someone else…": [
+   "ProfileEditor.tsx"
   ],
   "Something does not work?": [
    "FeedbackDialog.tsx"

@@ -17,9 +17,10 @@ export const sameCharacter = (a: string, b: string): boolean => {
 }
 
 /** Whom the playset plays: its template's characters, the one an import found, and in a list of the player's own its campaigns'. */
-export function playsetCharacters(index: CatalogIndex, preset: Pick<Preset, 'id' | 'kind' | 'playAs'>, profile: Pick<Profile, 'playAs'>, keys: Iterable<string>): string[] {
+export function playsetCharacters(index: CatalogIndex, preset: Pick<Preset, 'id' | 'kind' | 'playAs'>, profile: Pick<Profile, 'playAs' | 'playAsChosen'>, keys: Iterable<string>): string[] {
   const out = [...preset.playAs, ...(profile.playAs ?? [])]
-  if (isLoose(preset)) {
+  // The player said whom the list plays: that counts, not every character its campaigns could play.
+  if (isLoose(preset) && !(profile.playAsChosen && profile.playAs?.length)) {
     for (const k of keys) {
       const m = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
       if (m && STORY.includes(m.kind)) out.push(...(m.playAs ?? []).map((p) => p.character))
@@ -53,4 +54,16 @@ export function onlyForIssues(index: CatalogIndex, characters: string[], loaded:
   const left = packs.filter((p) => !wrong.some((w) => w.key === p.key))
   const whom = new Set(left.map((p) => low(p.mod.onlyFor![0])))
   return whom.size > 1 ? [...wrong, ...left.map(({ key, mod }) => ({ key, mod, forWho: mod.onlyFor![0] }))] : wrong
+}
+
+/**
+ * The play-as packs to ask about in a list of the player's own whose player has not said whom it plays: the answer decides whether
+ * they belong (`Profile.playAsChosen`). A template's list names its character, so nothing is asked there.
+ */
+export function askWhom(index: CatalogIndex, preset: Pick<Preset, 'id' | 'kind'>, profile: Pick<Profile, 'playAs' | 'playAsChosen'>, loaded: Iterable<string>): Map<string, string> {
+  if (!isLoose(preset) || (profile.playAsChosen && profile.playAs?.length)) return new Map()
+  return new Map([...new Set(loaded)].flatMap((key) => {
+    const mod = key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
+    return mod?.onlyFor?.length ? [[key, mod.onlyFor[0]] as const] : []
+  }))
 }

@@ -52,7 +52,9 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
   }
   if (otherStory && !loose) return { state: 'other-story', text: say('another character’s campaign'), canAdd: false, adds: [] }
   // A play-as overwrite or compat pack belongs only in a campaign as its character; a list of the player's own may still take it.
-  const listChars = [...played, ...inList.flatMap((m) => (m && STORY_KINDS.includes(m.kind) ? (m.playAs ?? []).map((p) => p.character) : []))]
+  // Where the player said whom the list plays ("Plays as"), that alone counts.
+  const chosen = loose && profile.playAsChosen && profile.playAs?.length
+  const listChars = chosen ? played : [...played, ...inList.flatMap((m) => (m && STORY_KINDS.includes(m.kind) ? (m.playAs ?? []).map((p) => p.character) : []))]
   const wrongFor = wrongCharacter(mod, listChars)
   if (wrongFor && !loose) return { state: 'other-story', text: say('only for a campaign as {character}', { character: wrongFor }), canAdd: false, adds: [] }
   if (wrongFor) return { state: 'other-story', canAdd: true, adds: names(c?.addsDependencies ?? []), text: say('only for a campaign as {character}; this list plays {played}', { character: wrongFor, played: listChars[0] }) }

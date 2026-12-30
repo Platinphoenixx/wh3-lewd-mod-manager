@@ -59,6 +59,9 @@ describe('fit of a catalog mod in a profile', () => {
     expect(fitInProfile(catalog, index, EMPTY_PRESET, own, 'mod:miao-override')).toMatchObject({ state: 'other-story', canAdd: true, text: 'only for a campaign as Miao Ying; this list plays Alarielle' })
     expect(fitInProfile(catalog, index, EMPTY_PRESET, profile({ presetId: EMPTY_PRESET.id, extras: ['mod:miao-campaign'] }), 'mod:miao-override').state).toBe('fits')
     expect(fitInProfile(catalog, index, EMPTY_PRESET, profile({ presetId: EMPTY_PRESET.id }), 'mod:miao-override').state).toBe('fits') // nobody named yet
+    // The player said whom the list plays: that alone counts, not what its campaigns could play.
+    expect(fitInProfile(catalog, index, EMPTY_PRESET, { ...own, playAs: ['Miao Ying'], playAsChosen: true }, 'mod:miao-override').state).toBe('fits')
+    expect(fitInProfile(catalog, index, EMPTY_PRESET, profile({ presetId: EMPTY_PRESET.id, extras: ['mod:miao-campaign'], playAs: ['Alarielle'], playAsChosen: true }), 'mod:miao-override')).toMatchObject({ canAdd: true, text: 'only for a campaign as Miao Ying; this list plays Alarielle' })
   })
 
   it('says why not: conflict, another character’s campaign, does not start, outdated', () => {
