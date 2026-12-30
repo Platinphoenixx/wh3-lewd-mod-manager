@@ -8,6 +8,7 @@ import { buildIndex, staleFor, targetKey } from '@shared/match'
 import { installSourceFor, missingPacks } from '@shared/install'
 import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile } from '@shared/profile'
 import { isPickOne, suggestForProfile } from '@shared/suggest'
+import { wrongCharacter } from '@shared/onlyfor'
 import { guidedProfile, offeredTiers, stepsFor, subjectOf, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
 
 /**
@@ -165,6 +166,15 @@ describe('catalog', () => {
     for (const s of subjectsOf(catalog, index)) for (const t of tiersFor(catalog, index, s)) {
       if (!t.preset.avoid?.some((a) => 'mod' in a.target && a.target.mod === 'nx-22')) continue
       if (resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries.some((e) => e.key === 'mod:nx-22')) bad.push(`${s.name}: ${t.id}`)
+    }
+    expect(bad).toEqual([])
+  })
+  it('no size and no list of the catalog\'s own brings a play-as pack for another character (Mod.onlyFor)', () => {
+    const bad: string[] = []
+    const forOther = (playAs: string[], key: string) => !!wrongCharacter(key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined, playAs)
+    for (const p of catalog.presets) if (p.origin !== 'community') for (const e of p.entries) if (e.target && forOther(p.playAs, targetKey(e.target))) bad.push(`${p.id}: ${targetKey(e.target)}`)
+    for (const s of subjectsOf(catalog, index)) for (const t of tiersFor(catalog, index, s)) {
+      for (const e of resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries) if (forOther(t.preset.playAs, e.key)) bad.push(`${s.name} ${t.id}: ${e.key}`)
     }
     expect(bad).toEqual([])
   })

@@ -191,6 +191,8 @@ export function suggestForProfile(
     if (containedIn(profileMods, m) || hiddenBy(profileMods, m)) continue
     // Runs against the setup's point (its community says so), itself or through what it would bring along.
     if (avoid.has(c.key) || c.addsDependencies.some((k) => avoid.has(k))) continue
+    // A play-as overwrite belongs only in a campaign as its own character (MrDustV's Miao Ying and Pulvis packs).
+    if (m.onlyFor?.length && chars.length && !m.onlyFor.some(isChar)) continue
     // Nothing that would bring back what the player removed, or pull in a whole other campaign.
     if (c.addsDependencies.some((d) => removed.has(d))) continue
     // Nothing the game does not start with (the catalog's launch test), and nothing that pulls such a mod in.

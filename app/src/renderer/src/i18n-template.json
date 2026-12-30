@@ -228,6 +228,12 @@
   "{mod} is not installed. Get it first: a recipe is made from the original.": [
    "RecipeMaker.tsx"
   ],
+  "{mod} is only for a campaign as {character}; this playset plays {played}.": [
+   "ProfileEditor.tsx"
+  ],
+  "{mod} is only for a campaign as {character}.": [
+   "ProfileEditor.tsx"
+  ],
   "{mod} mostly until her first corruption stage, then {looks}.": [
    "PlayView.tsx"
   ],
@@ -1474,6 +1480,9 @@
   ],
   "A number belongs here.": [
    "ModRules.tsx"
+  ],
+  "A play-as pack in this playset is for another campaign:": [
+   "ProfileEditor.tsx"
   ],
   "a player": [
    "Hints.tsx"
@@ -4346,6 +4355,9 @@
   "It plays {who}, like {list}.": [
    "ImportDialog.tsx"
   ],
+  "It replaces scripts of the story mods.": [
+   "ProfileEditor.tsx"
+  ],
   "It shows up within a day.": [
    "ShareDialog.tsx"
   ],
@@ -6210,6 +6222,18 @@
   "only Alarielle’s PC so far": [
    "Coop.tsx"
   ],
+  "only for a campaign as {character}": [
+   "shared/fit.ts"
+  ],
+  "Only for a campaign as {character}; of these play-as packs only one can be right.": [
+   "ProfileEditor.tsx"
+  ],
+  "only for a campaign as {character}; this list plays {played}": [
+   "shared/fit.ts"
+  ],
+  "Only for a campaign as {character}; this playset plays {played}.": [
+   "ProfileEditor.tsx"
+  ],
   "Only for maintainers": [
    "Stats.tsx"
   ],
@@ -6693,6 +6717,7 @@
   ],
   "Play anyway": [
    "Friends.tsx",
+   "ProfileEditor.tsx",
    "Repair.tsx",
    "UnitsDialog.tsx"
   ],
@@ -6723,6 +6748,9 @@
   ],
   "Play with friends: enter the code a friend gave you": [
    "Start.tsx"
+  ],
+  "Play-as packs in this playset are for other campaigns:": [
+   "ProfileEditor.tsx"
   ],
   "Play’s Extended size includes all of these, and the editor offers them first.": [
    "Author.tsx"
@@ -8207,7 +8235,13 @@
   "Switch off": [
    "ProfileEditor.tsx"
   ],
+  "Switch off and play": [
+   "ProfileEditor.tsx"
+  ],
   "Switch off anyway": [
+   "ProfileEditor.tsx"
+  ],
+  "Switch off the ones for characters you do not start as.": [
    "ProfileEditor.tsx"
   ],
   "Switch on": [
@@ -8974,6 +9008,9 @@
   ],
   "They overwrite the same units": [
    "shared/setups.ts"
+  ],
+  "They replace scripts of the story mods, and some of the same files.": [
+   "ProfileEditor.tsx"
   ],
   "They work together": [
    "ReviewView.tsx"

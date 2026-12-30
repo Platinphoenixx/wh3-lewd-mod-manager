@@ -826,6 +826,33 @@ def mod_avoid(man: dict, mods: dict, presets: list) -> None:
                 p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": rule["target"]}, "note": rule["note"]}]
 
 
+def only_for(mods: dict, presets: list) -> None:
+    """`Mod.onlyFor`: a play-as overwrite or compat pack (MrDustV's Miao Ying and Pulvis packs) belongs only in a campaign as
+    those characters. A list for anyone else that has what it builds on avoids it, so no size and no suggestion of an older
+    app brings it in; a list that has it already – players share what runs for them – says so ("Good to know")."""
+    def same(a: str, b: str) -> bool:
+        a, b = a.lower(), b.lower()
+        return a == b or a.startswith(b + " ") or b.startswith(a + " ")
+    for mid, m in mods.items():
+        chars = m.get("onlyFor") or []
+        if not chars:
+            continue
+        needs = {r["target"]["mod"] for r in m.get("relations") or [] if r.get("kind") == "requires" and "mod" in (r.get("target") or {})
+                 and not r.get("condition") and not r.get("whenPack")}
+        for p in presets:
+            played = p.get("playAs") or []
+            if not played or any(same(c, x) for c in chars for x in played):
+                continue
+            has = {(e.get("target") or {}).get("mod") for e in p.get("entries") or []}
+            who = " / ".join(chars)
+            if mid in has:
+                text = f"{m['name']} is only for a campaign as {who}; this list plays {played[0]}. Switch it off unless you start as {who}."
+                if not any(x["target"].get("mod") == mid for x in p.get("tips") or []):
+                    p["tips"] = (p.get("tips") or []) + [{"target": {"mod": mid}, "text": text}]
+            elif has & needs and not any(x["target"].get("mod") == mid for x in p.get("avoid") or []):
+                p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": mid}, "note": f"Only for a campaign as {who}."}]
+
+
 def pack_moves(man: dict, mods: dict, presets: list) -> None:
     """manual.json `packMoves`: mods that were merged into others after the lists were made (Soil's separate packs and
     their asset pack into one Workshop pack that goes with the TDW one). Every list, the shared ones included, that has
@@ -2195,6 +2222,7 @@ def main():
     wiki_spellings(mods, presets)
     character_avoid(man, mods, presets)
     mod_avoid(man, mods, presets)
+    only_for(mods, presets)
     character_tips(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
     gone_needs(mods)

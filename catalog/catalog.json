@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T00:48:42+00:00",
+  "generatedAt": "2026-12-30T10:25:59+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2026-12-30T00:44:33+00:00",
+      "fetchedAt": "2026-12-28T18:00:46+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -12009,6 +12009,19 @@
             "mod": "dc-tdw-corrupted-buildings-merged"
           },
           "note": "MrDustV (2026-12-19): the two merged packs work with all corruption campaigns and share technologies; conquered provinces in Cathay and Kislev get their corrupted chains.",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
+          }
+        },
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "whenPack": "@@Compendium_Play_as_Azazel_Overwrite.pack",
+          "condition": "with the Play as Azazel overwrite",
+          "note": "Both replace the Corrupted Compendium's scripts, and the overwrite's diplomacy table blocks confederating Miao Ying's faction, which the Pulvis story ends with; MrDustV's guide says to leave the overwrite off (read from both packs, 2026-12-30).",
           "source": {
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
@@ -49592,7 +49605,8 @@
         "Subscribe to the Steam item 3813939023 (unlisted); remove an old Corrupted_Valkia_Compiled.pack from the data folder and unsubscribe from 3808407319.",
         "The mod may only show in the launcher with the Early Access / new mod manager option (2026-10-19).",
         "Profane Hold is located at Kuark (near the starting position)",
-        "The LoversLab page is no longer updated (it only holds a text file with a Mega link to the roughly 1.4 GB pack); the Workshop is the main place, and the LoversLab/Mega uploads often crash."
+        "The LoversLab page is no longer updated (it only holds a text file with a Mega link to the roughly 1.4 GB pack); the Workshop is the main place, and the LoversLab/Mega uploads often crash.",
+        "With Azazel's Realm it is not needed for most of the campaign: players switch it on when Azazel's Realm warns of the Valkia endgame crisis; with it on when that crisis is over, you get an extra scene and the Locephax lord (Kerberos on the Azazel's Realm page and Discord)."
       ],
       "curation": {
         "lastChecked": "2026-10-31",
@@ -50222,6 +50236,9 @@
         ],
         "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\"."
       },
+      "onlyFor": [
+        "Miao Ying"
+      ],
       "installNotes": [
         "Switch it off when you play anyone but Miao Ying: the game runs with it, but the AI's Miao Ying can then get Slaaneshi and High Elven followers (ATB's author, 2026-11-14)."
       ],
@@ -50597,6 +50614,9 @@
         "lastChecked": "2026-12-20",
         "confidence": "high"
       },
+      "onlyFor": [
+        "Pulvis Libinde"
+      ],
       "images": [
         {
           "url": "https://images.steamusercontent.com/ugc/15817605857248498131/6FE634A4EA00A6DE59A7277928AA86649F5617A8/",
@@ -78224,6 +78244,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "managedBy": [
@@ -78832,6 +78864,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "managedBy": [
@@ -79181,6 +79225,12 @@
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "managedBy": [
@@ -79642,6 +79692,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -80162,6 +80218,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -80733,6 +80795,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -81227,6 +81301,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "managedBy": [
@@ -81698,6 +81784,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "managedBy": [
@@ -82192,6 +82290,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "managedBy": [
@@ -82526,6 +82636,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -82819,6 +82935,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -83041,6 +83169,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -83327,6 +83461,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -83598,6 +83744,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -83860,6 +84018,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -83990,6 +84160,12 @@
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -84762,6 +84938,14 @@
             "external": "ext-mct"
           }
         }
+      ],
+      "avoid": [
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
       ]
     },
     {
@@ -84886,6 +85070,14 @@
         "game": "9.0.5",
         "date": "2026-11-14"
       },
+      "avoid": [
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
       "managedBy": [
         "passingbyposts"
       ]
@@ -86330,6 +86522,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -86948,6 +87152,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -87998,6 +88214,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -88832,6 +89060,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -89942,6 +90176,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -92098,6 +92338,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -92820,6 +93072,14 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        }
+      ],
+      "avoid": [
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -94178,6 +94438,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -94633,6 +94905,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -95260,6 +95544,12 @@
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "authorChanges": [
@@ -97073,6 +97363,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -98622,6 +98924,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -100542,6 +100856,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -102515,6 +102841,12 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Alarielle. Switch it off unless you start as Miao Ying."
         }
       ],
       "avoid": [
@@ -102529,6 +102861,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "authorChanges": [
@@ -107291,6 +107629,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -108285,6 +108635,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -109982,6 +110344,12 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Alarielle. Switch it off unless you start as Miao Ying."
         }
       ],
       "avoid": [
@@ -109996,6 +110364,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "authorChanges": [
@@ -113764,6 +114138,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -114132,6 +114518,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -115043,6 +115441,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -115394,6 +115804,12 @@
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -116007,6 +116423,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -116889,6 +117317,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -117197,6 +117631,14 @@
           "D's is Dechala_Alternative.pack"
         ]
       },
+      "avoid": [
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
       "authorChanges": [
         {
           "date": "2026-12-22",
@@ -118098,6 +118540,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -119330,6 +119784,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -120498,6 +120958,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -121896,6 +122362,20 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Alarielle. Switch it off unless you start as Miao Ying."
         }
       ],
       "authorChanges": [
@@ -125080,6 +125560,12 @@
         },
         {
           "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
+        },
+        {
+          "target": {
             "mod": "ll-42028"
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
@@ -126992,6 +127478,12 @@
         },
         {
           "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
+        },
+        {
+          "target": {
             "mod": "ll-42028"
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
@@ -128144,6 +128636,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -128723,6 +129221,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -129648,6 +130152,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -130702,6 +131218,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -132063,6 +132585,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -135015,6 +135543,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -136696,6 +137230,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -137059,6 +137605,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -137308,6 +137860,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
       "tips": [
@@ -138267,6 +138825,12 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ],
       "tips": [
@@ -139326,6 +139890,12 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
         },
         {
           "target": {
@@ -140554,6 +141124,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -141866,6 +142448,20 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Azazel. Switch it off unless you start as Miao Ying."
         }
       ]
     },
@@ -143065,6 +143661,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -143535,6 +144143,18 @@
             "mod": "ll-36002"
           },
           "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "note": "Only for a campaign as Miao Ying."
         }
       ]
     },
@@ -144734,6 +145354,12 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Pulvis Libinde. Switch it off unless you start as Miao Ying."
         },
         {
           "target": {

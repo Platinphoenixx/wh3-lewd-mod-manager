@@ -496,6 +496,11 @@ export interface Mod {
   baseModels?: string[];
   /** Offered among the editor's suggestions only, never part of a Play size (gameplay changes a player adds by choice); the reason. */
   suggestOnly?: string;
+  /**
+   * Only for a campaign as one of these characters (a play-as overwrite or compat pack: MrDustV's Miao Ying and Pulvis packs).
+   * In a playset for anyone else it is never suggested, cannot be added, its row says so and ▶ Play asks first.
+   */
+  onlyFor?: string[];
   /** The game does not start with it (the catalog's own launch test, manual.json "noTemplate"); it is never suggested. */
   stopsGame?: string;
   /** It stops the game only for a table in the format from before game 9.0, and it started in the launch test once the app had written that table again (raw/old_tables.json). */

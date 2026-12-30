@@ -634,6 +634,14 @@ community contributions. App UI and catalog texts are English.
     plays it is asked as for a change by its makers, and a load order its maker set before they saw them does not take them out again.
     An entry that stood for a series of mods of their own (superseded, all its packs optional: DOVAKIN's reskins, split 2026-12-20) is
     replaced in a playset by the mods of the packs its list loads or that are on the PC (`splitKeys`), so nothing offers to remove it.
+  - Play-as overwrites and compat packs (`Mod.onlyFor`, `src/shared/onlyfor.ts`, tested): MrDustV's Miao Ying and Pulvis packs replace scripts of
+    ATB, Azazel's Realm, Lazy's Morathi, TDW and the Compendium and belong only in a campaign as their character (read from the packs, 2026-12-30;
+    wh3-dev-tools/overrides). For a playset that plays someone else (`playsetCharacters`: the template's, the import's, in a list of the player's
+    own its campaigns') they are never suggested, `fitInProfile` refuses them (a list of the player's own takes one with a note), the load-order row
+    says so with *Switch it off*, and ▶ Play asks first (*Switch off and play* / *Play anyway*); two for different characters are always a
+    question. The build (`only_for`) makes every list for someone else that has what such a pack builds on avoid it, so older apps leave it out too,
+    and a shared list that has one says so under Good to know. Kerberos' Play as Azazel overwrite (an optional pack of Azazel's Realm) keeps its
+    pack-level `notFor` and conflicts with the Pulvis pack (both replace the Compendium's scripts).
   - Outdated mods in a playset (`src/shared/replaced.ts`, tested): a mod the catalog calls superseded or abandoned (or nobody can get) that
     another one `supersedes` – without a condition, the newest of a chain, one clear successor – is swapped for it by main when it reads the
     playsets, if the old one is not on this PC (no file of its name either; only once the game's folders were read) and the new one fits the

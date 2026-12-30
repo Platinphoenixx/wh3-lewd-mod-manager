@@ -44,6 +44,7 @@ import { FlagDialog, FlagLink } from './FlagDialog'
 import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { replacementFor, replaceMod } from '@shared/replaced'
+import { onlyForIssues, playsetCharacters } from '@shared/onlyfor'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
 import { CopyList, keepCopies, useLocalCopies } from './LocalCopies'
@@ -452,6 +453,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // Switches in the load order: a template mod switched off goes to `removed`, an added or own mod to `off`; a mod that
   // only comes along as a requirement is switched with the mods that need it. Switching off what others need asks first.
   const loadedKeys = order.map((o) => o.key)
+  // Play-as overwrites for another character than this playset plays (Mod.onlyFor: MrDustV's Miao Ying and Pulvis packs).
+  const onlyForWrong = new Map(onlyForIssues(data.index, playsetCharacters(data.index, preset, profile, loadedKeys), loadedKeys).map((i) => [i.key, i]))
+  const skipOnlyFor = useRef(false)
   // What needs a mod, also only through one of its packs (`whenPack`: Lazy's Miao progression and its reskins) – the same rule that would
   // bring the mod straight back.
   const packsOf = defaultPacksOf(data.index, preset.playAs, new Map(resolvedAll.entries.flatMap((e) => (e.packs?.length ? [[e.key, e.packs] as const] : []))))
@@ -960,6 +964,22 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       })
       return
     }
+    if (onlyForWrong.size && !friendReady && !skipOnlyFor.current) {
+      const wrong = [...onlyForWrong.values()]
+      data.notify({
+        id: 'onlyfor-before-play', kind: 'error', timeout: 0,
+        text: <><b>{tn(wrong.length, 'A play-as pack in this playset is for another campaign:', 'Play-as packs in this playset are for other campaigns:')}</b>{' '}
+          {wrong.map((w) => w.played ? tr('{mod} is only for a campaign as {character}; this playset plays {played}.', { mod: w.mod.name, character: w.forWho, played: w.played }) : tr('{mod} is only for a campaign as {character}.', { mod: w.mod.name, character: w.forWho })).join(' ')}{' '}
+          {tn(wrong.length, 'It replaces scripts of the story mods.', 'They replace scripts of the story mods, and some of the same files.')}
+          {wrong.some((w) => !w.played) && <> {tr('Switch off the ones for characters you do not start as.')}</>}</>,
+        actions: [
+          ...(wrong.every((w) => w.played) ? [{ label: tr('Switch off and play'), run: () => offAndPlay(wrong.map((w) => w.key)) }] : []),
+          { label: tr('Play anyway'), run: () => { skipOnlyFor.current = true; void play(anyway) } }
+        ]
+      })
+      return
+    }
+    skipOnlyFor.current = false
     if (oldHere.length && !skipOld.current) {
       // A friend plays exactly the host's list, so there is nothing to ask: what can be repaired is.
       if (!friendReady) { setAskOld(true); return }
@@ -1521,6 +1541,15 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         </div>
                       )}
                       {on && goneMod(o.key) && <div className="small warn-text">{tr('Nobody can get it any more ({why}).', { why: goneWhy(goneMod(o.key)!) })}</div>}
+                      {on && onlyForWrong.has(o.key) && (() => {
+                        const w = onlyForWrong.get(o.key)!
+                        return (
+                          <div className="small warn-text">
+                            {w.played ? tr('Only for a campaign as {character}; this playset plays {played}.', { character: w.forWho, played: w.played }) : tr('Only for a campaign as {character}; of these play-as packs only one can be right.', { character: w.forWho })}{' '}
+                            {!locked && <button className="link" onClick={() => switchKeys([o.key], false)}>{tr('Switch it off')}</button>}
+                          </div>
+                        )
+                      })()}
                       {!locked && (() => {
                         const r = replacementFor(data.catalog, data.index, preset, profile, o.key)
                         if (!r) return null

@@ -670,6 +670,42 @@
       "installNotes+": [
         "Only for a campaign as Pulvis Libinde. In other campaigns its scripts do nothing, but its tables still apply, so leave it off there; Dust's Corrupted Heroes itself can stay on and adds three strong factions (MrDustV, 2026-12-29)."
       ]
+    },
+    {
+      "id": "dc-dust-atb-play-as-miao-override",
+      "onlyFor": [
+        "Miao Ying"
+      ]
+    },
+    {
+      "id": "dc-dust-pulvis-atb-azr-compat",
+      "onlyFor": [
+        "Pulvis Libinde"
+      ]
+    },
+    {
+      "id": "ll-27930",
+      "relations+": [
+        {
+          "kind": "incompatible",
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "whenPack": "@@Compendium_Play_as_Azazel_Overwrite.pack",
+          "condition": "with the Play as Azazel overwrite",
+          "note": "Both replace the Corrupted Compendium's scripts, and the overwrite's diplomacy table blocks confederating Miao Ying's faction, which the Pulvis story ends with; MrDustV's guide says to leave the overwrite off (read from both packs, 2026-12-30).",
+          "source": {
+            "type": "discord",
+            "url": "https://discord.com/channels/965342581745668136/1462570555793473631"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ll-24004",
+      "installNotes+": [
+        "With Azazel's Realm it is not needed for most of the campaign: players switch it on when Azazel's Realm warns of the Valkia endgame crisis; with it on when that crisis is over, you get an extra scene and the Locephax lord (Kerberos on the Azazel's Realm page and Discord)."
+      ]
     }
   ]
 }
