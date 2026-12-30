@@ -225,6 +225,8 @@ const g = from('7.7.7.8')
 assert.equal((await g('POST', '/flag', { ...flagged, installId: 'install-b', rule: 'nonsense', text: 'x' })).status, 400)
 const h = from('7.7.7.9')
 assert.equal((await h('POST', '/flag', { ...flagged, installId: 'install-e', rule: 'looks|mod:ll-42028|Alarielle', text: 'x' })).status, 200)
+assert.equal((await h('POST', '/flag', { ...flagged, installId: 'install-f', rule: 'onlyfor|mod:dc-dust-atb-play-as-miao-override', text: 'x' })).status, 200) // a play-as pack's character
+await h('POST', '/flag', { rule: 'onlyfor|mod:dc-dust-atb-play-as-miao-override', installId: 'install-f', withdraw: true })
 await h('POST', '/flag', { rule: 'looks|mod:ll-42028|Alarielle', installId: 'install-e', withdraw: true })
 assert.equal((await g('POST', '/flag', { ...flagged, installId: 'install-b', text: '' })).status, 400)
 assert.equal((await call('GET', '/flags')).status, 401)

@@ -25,6 +25,17 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.11
+
+**Say whom your own playset plays**
+
+- A playset of your own (empty or imported) has "Plays as" in its header. While it is not set, a play-as pack in the list asks at its row whom the playset plays.
+- The note on a play-as pack can be flagged as wrong, and mod authors can mark their own packs as "only for a campaign as …".
+
+Bugfixes:
+
+- An imported list no longer counts as a campaign for the character of a play-as pack in it.
+
 ## Notes for 1.5.10
 
 **Play-as packs stay in their own campaign**
