@@ -826,26 +826,30 @@ def mod_avoid(man: dict, mods: dict, presets: list) -> None:
                 p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": rule["target"]}, "note": rule["note"]}]
 
 
-def only_for(mods: dict, presets: list) -> None:
+def only_for(mods: dict, presets: list, only: set | None = None) -> None:
     """`Mod.onlyFor`: a play-as overwrite or compat pack (MrDustV's Miao Ying and Pulvis packs) belongs only in a campaign as
     those characters. A list for anyone else that has what it builds on avoids it, so no size and no suggestion of an older
     app brings it in; a list that has it already – players share what runs for them – says so ("Good to know")."""
     def same(a: str, b: str) -> bool:
         a, b = a.lower(), b.lower()
         return a == b or a.startswith(b + " ") or b.startswith(a + " ")
-    # Run again after the authors' edits (an author may mark their pack or take the mark away): what an earlier run put on
-    # the lists is taken off first, then made anew from the mods as they are now.
-    for p in presets:
-        avoid = [x for x in p.get("avoid") or [] if not x.get("note", "").startswith("Only for a campaign as")]
-        tips = [x for x in p.get("tips") or [] if " is only for a campaign as " not in x.get("text", "")]
-        for k, v in (("avoid", avoid), ("tips", tips)):
-            if v:
-                p[k] = v
-            else:
-                p.pop(k, None)
+    # `only`: run again for the mods whose mark an author changed (set, changed or taken away): what the first run put on the
+    # lists for them is taken off, then made anew. Every other entry stays, so a retired avoid and an author's edit of a list hold.
+    if only is not None and not only:
+        return
+    if only is not None:
+        for p in presets:
+            tmod = lambda x: (x.get("target") or {}).get("mod")
+            avoid = [x for x in p.get("avoid") or [] if not (tmod(x) in only and x.get("note", "").startswith("Only for a campaign as"))]
+            tips = [x for x in p.get("tips") or [] if not (tmod(x) in only and " is only for a campaign as " in x.get("text", ""))]
+            for k, v in (("avoid", avoid), ("tips", tips)):
+                if v:
+                    p[k] = v
+                else:
+                    p.pop(k, None)
     for mid, m in mods.items():
         chars = m.get("onlyFor") or []
-        if not chars:
+        if not chars or (only is not None and mid not in only):
             continue
         needs = {r["target"]["mod"] for r in m.get("relations") or [] if r.get("kind") == "requires" and "mod" in (r.get("target") or {})
                  and not r.get("condition") and not r.get("whenPack")}
@@ -2310,11 +2314,12 @@ def main():
                 came.setdefault(p["id"], {}).setdefault(day, []).append(mid)
         days.setdefault(p["id"], {})
     learned_path.write_text(json.dumps(days, ensure_ascii=False, indent=1, sort_keys=True) + chr(10), "utf-8")
+    marked = {mid: list(m["onlyFor"]) for mid, m in mods.items() if m.get("onlyFor")}
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
                                      rule_flags, author_report, list(external.values()), came, again)
     unresolved += author_report
     # An author may have marked a pack of theirs for one campaign (Mod.onlyFor) or taken the mark away: the lists follow.
-    only_for(mods, presets)
+    only_for(mods, presets, {mid for mid, m in mods.items() if (m.get("onlyFor") or []) != marked.get(mid, [])})
     # A launch test is for exactly the packs it started: a list that changed since (by its maker, or mods that came in) has none.
     for p in presets:
         if p.get("launchTest") and launch[p["id"]].get("fingerprint") != pack_print(p):

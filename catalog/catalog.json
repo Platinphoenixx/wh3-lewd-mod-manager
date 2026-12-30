@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T10:45:05+00:00",
+  "generatedAt": "2026-12-30T10:54:11+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -85070,9 +85070,6 @@
         "game": "9.0.5",
         "date": "2026-11-14"
       },
-      "managedBy": [
-        "passingbyposts"
-      ],
       "avoid": [
         {
           "target": {
@@ -85080,6 +85077,9 @@
           },
           "note": "Only for a campaign as Pulvis Libinde."
         }
+      ],
+      "managedBy": [
+        "passingbyposts"
       ]
     },
     {
@@ -117631,6 +117631,14 @@
           "D's is Dechala_Alternative.pack"
         ]
       },
+      "avoid": [
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
       "authorChanges": [
         {
           "date": "2026-12-22",
@@ -117909,14 +117917,6 @@
           "summary": [
             "1 mod of the list the catalog did not know before is in it now: [LIG] Reskin - Sorceress"
           ]
-        }
-      ],
-      "avoid": [
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -122370,6 +122370,14 @@
           "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
+      "tips": [
+        {
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Alarielle. Switch it off unless you start as Miao Ying."
+        }
+      ],
       "authorChanges": [
         {
           "date": "2026-12-22",
@@ -123656,14 +123664,6 @@
           "summary": [
             "3 mods of the list the catalog did not know before are in it now: Immortal Empires Realms of Chaos[BETA], Map Replacer Framework (With Extra Assets), New Legendary Lord and Hero Artefacts"
           ]
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-atb-play-as-miao-override"
-          },
-          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Alarielle. Switch it off unless you start as Miao Ying."
         }
       ]
     },
@@ -125560,15 +125560,15 @@
         },
         {
           "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        },
-        {
-          "target": {
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ],
       "avoid": [
@@ -127478,15 +127478,15 @@
         },
         {
           "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        },
-        {
-          "target": {
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ],
       "avoid": [
@@ -139893,15 +139893,15 @@
         },
         {
           "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        },
-        {
-          "target": {
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ],
       "avoid": [
@@ -145357,6 +145357,12 @@
         },
         {
           "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          },
+          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Pulvis Libinde. Switch it off unless you start as Miao Ying."
+        },
+        {
+          "target": {
             "mod": "dc-dust-s-corrupted-heroes-dch"
           },
           "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
@@ -145390,12 +145396,6 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-atb-play-as-miao-override"
-          },
-          "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Pulvis Libinde. Switch it off unless you start as Miao Ying."
         }
       ]
     },
@@ -145453,6 +145453,7 @@
           "note": "Endo's reskin of this faction: Community Beastmen's maintainer names Endo's faction reskins as targets for its matched animations"
         }
       ],
+      "avoid": [],
       "tips": [
         {
           "target": {
@@ -145521,6 +145522,7 @@
           "note": "event chains when you defeat female legendary lords; works with any faction, says its author"
         }
       ],
+      "avoid": [],
       "votes": {
         "up": 5,
         "down": 0
@@ -145573,6 +145575,7 @@
           "note": "event chains when you defeat female legendary lords; works with any faction, says its author"
         }
       ],
+      "avoid": [],
       "votes": {
         "up": 4,
         "down": 0
@@ -145623,7 +145626,8 @@
           },
           "note": "event chains when you defeat female legendary lords; works with any faction, says its author"
         }
-      ]
+      ],
+      "avoid": []
     },
     {
       "id": "vanilla-repanse-de-lyonesse",
@@ -145679,6 +145683,7 @@
           "note": "Endo's reskin of this faction: Community Beastmen's maintainer names Endo's faction reskins as targets for its matched animations"
         }
       ],
+      "avoid": [],
       "tips": [
         {
           "target": {
@@ -145748,7 +145753,8 @@
           },
           "note": "Endo's reskin of this faction: Community Beastmen's maintainer names Endo's faction reskins as targets for its matched animations"
         }
-      ]
+      ],
+      "avoid": []
     },
     {
       "id": "vanilla-hellebron",
@@ -145802,6 +145808,7 @@
           "note": "Endo's reskin of this faction: Community Beastmen's maintainer names Endo's faction reskins as targets for its matched animations"
         }
       ],
+      "avoid": [],
       "tips": [
         {
           "target": {
@@ -145867,7 +145874,8 @@
           },
           "note": "Endo's reskin of this faction: Community Beastmen's maintainer names Endo's faction reskins as targets for its matched animations"
         }
-      ]
+      ],
+      "avoid": []
     },
     {
       "id": "vanilla-karl-franz",
@@ -145920,6 +145928,7 @@
           "note": "Endo's reskin of this faction: Community Beastmen's maintainer names Endo's faction reskins as targets for its matched animations"
         }
       ],
+      "avoid": [],
       "votes": {
         "up": 2,
         "down": 0
@@ -145972,6 +145981,7 @@
           "note": "event chains when you defeat female legendary lords; works with any faction, says its author; she is one of the ladies it knows: played by you she counts as won over, so her own three events come on your first turns"
         }
       ],
+      "avoid": [],
       "tips": [
         {
           "target": {
@@ -146032,7 +146042,8 @@
           },
           "note": "event chains when you defeat female legendary lords; works with any faction, says its author"
         }
-      ]
+      ],
+      "avoid": []
     },
     {
       "id": "vanilla-isabella-von-carstein",
@@ -146081,7 +146092,8 @@
           },
           "note": "event chains when you defeat female legendary lords; works with any faction, says its author"
         }
-      ]
+      ],
+      "avoid": []
     },
     {
       "id": "vanilla-sisters-of-twilight",

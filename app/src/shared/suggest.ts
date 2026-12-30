@@ -113,7 +113,9 @@ export function suggestForProfile(
   })
 
   // Community lists (tested lists and guides); those for one of the template's characters count most.
-  const chars = [...preset.playAs, ...listedChars].map(norm)
+  // Whom the player said the list plays ("Plays as") counts instead of what its campaigns could play.
+  const chosen = profile.playAsChosen && profile.playAs?.length ? profile.playAs : null
+  const chars = [...preset.playAs, ...(chosen ?? listedChars)].map(norm)
   const isChar = (c: string) => chars.some((x) => norm(c).includes(x.split(' ')[0]))
   // A list built on something the template cannot be combined with is another setup, even for the same character
   // (Readman's Miao lists run on Lazy's progression, which Lin's Corrupted Ascension is incompatible with).

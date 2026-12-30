@@ -213,3 +213,24 @@ describe('a character whose mod changes her look by stage', () => {
     expect(g.stage?.character).toBe('Alarielle')
   })
 })
+
+describe('play-as packs in suggestions', () => {
+  const cat: Catalog = {
+    ...catalog,
+    mods: [...catalog.mods.map((m) => (m.id === 'miao' ? { ...m, relations: [...m.relations, { kind: 'recommends' as const, target: { mod: 'as-alarielle' }, source: src }] } : m)),
+      mod('as-alarielle', { kind: 'submod', onlyFor: ['Alarielle'] })]
+  }
+  const idx = buildIndex(cat)
+  const offered = (pr: Preset, p: Parameters<typeof suggestForProfile>[3]) => {
+    const r = suggestForProfile(cat, idx, pr, p, candidates(cat, idx, pr, p))
+    return keys([...r.lewd, ...r.general]).includes('mod:as-alarielle')
+  }
+  const empty = { id: 'empty', name: 'Empty playset', playAs: [], phase: 'any', origin: 'guide', source: { type: 'derived' }, entries: [] } as unknown as Preset
+  const imported = { extras: ['mod:miao'], removed: [], imported: { source: 'x', at: '', order: ['mod:miao'], packs: {} } }
+  it('follows whom the player said the list plays, not what its campaigns could play', () => {
+    expect(offered(cat.presets[0], { extras: [], removed: [] })).toBe(false) // a Miao Ying list
+    expect(offered(empty, imported)).toBe(false) // an imported list whose campaign plays Miao Ying
+    expect(offered(empty, { ...imported, playAs: ['Alarielle'], playAsChosen: true })).toBe(true)
+    expect(offered(empty, { ...imported, playAs: ['Alarielle'] })).toBe(false) // a guess is no answer
+  })
+})
