@@ -93,6 +93,17 @@ local function others(name) -- a player's faction, but not the one whose story i
 	return false
 end
 function wh3lmm_others(name) return cm:is_multiplayer() and others(name) end
+-- A lady another player has: what a story's start does only to keep her alive for the computer is left out (COOP_FOR_THE_AI in coop.ts).
+function wh3lmm_partner(name) return wh3lmm_others(name) end
+-- Azazel's Realm forbids Katarin's faction every confederation in its table, for a Katarin of the computer (Boris or she would break its
+-- quests). A Katarin another player has may confederate Kislev as in the game's own campaign. Set at every start, the same on every PC.
+local KISLEV = {"wh3_main_ksl_the_great_orthodoxy", "wh3_main_ksl_ursun_revivalists", "wh3_dlc24_ksl_daughters_of_the_forest"}
+cm:add_first_tick_callback(function()
+	if not wh3lmm_partner("wh3_main_ksl_the_ice_court") then return end
+	cm:force_diplomacy("faction:wh3_main_ksl_the_ice_court", "all", "form confederation", true, true, false)
+	for i = 1, #KISLEV do cm:force_diplomacy("faction:wh3_main_ksl_the_ice_court", "faction:" .. KISLEV[i], "form confederation", true, true, true) end
+	out("wh3lmm: Katarin is another player's, she may confederate")
+end)
 local function owner(x) -- of a region's key, a settlement or a building slot
 	if type(x) == "string" then x = cm:get_region(x) else x = x and x:region() end
 	return x and not x:is_null_interface() and not x:is_abandoned() and x:owning_faction():name()

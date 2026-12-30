@@ -25,6 +25,26 @@ describe('the story mods for two players', () => {
     expect(coopScript(F, start)).toBeNull() // Lazy's own stories know several players
     expect(coopScript('script/campaign/mod/corrupted_drycha_x.lua', start, true)).toBeNull()
   })
+  it('leaves out what a start does only to keep a lady alive for the computer, when another player has her', () => {
+    const start = [
+      'local function Kerb_west_side_minus_azazel_start()',
+      '    cm:set_region_abandoned("wh3_main_combi_region_xing_po")',
+      '    cm:treasury_mod( "wh2_main_skv_clan_eshin",-10000 );',
+      '    cm:set_region_abandoned("wh3_main_combi_region_the_tower_of_torment")',
+      '    cm:set_region_abandoned("wh3_main_combi_region_skavenblight")',
+      'end',
+      'local function Kerb_alarielle_start()',
+      '    cm:set_region_abandoned("wh3_main_combi_region_xing_po")', // another start: stays
+      'end'
+    ].join('\n')
+    const out = coopScript('script/campaign/mod/@@alarielle_campaign_start.lua', start, true)!.text.split('\n')
+    expect(out[1]).toBe('    if not wh3lmm_partner("wh3_main_cth_the_northern_provinces") then wh3lmm_cm:set_region_abandoned("wh3_main_combi_region_xing_po") end')
+    expect(out[2]).toBe('    if not wh3lmm_partner("wh3_main_cth_the_northern_provinces") then wh3lmm_cm:treasury_mod( "wh2_main_skv_clan_eshin",-10000 ); end')
+    expect(out[3]).toBe('    if not wh3lmm_partner("wh3_main_ksl_the_ice_court") then wh3lmm_cm:set_region_abandoned("wh3_main_combi_region_the_tower_of_torment") end')
+    expect(out[4]).toBe('    wh3lmm_cm:set_region_abandoned("wh3_main_combi_region_skavenblight")') // the story's own: stays
+    expect(out[7]).toBe('    wh3lmm_cm:set_region_abandoned("wh3_main_combi_region_xing_po")')
+    expect(coopScript('script/campaign/mod/@@alarielle_campaign_start.lua', start)).toBeNull() // only in the acting mods
+  })
   it('keeps Katarin\'s own story while a player has her', () => {
     const s = 'core:remove_listener("FactionTurnStartKatarinStage1Events") core:remove_listener("FactionTurnStartMiaoCorruptionPulse") li_kat:advance_stage("t", 1)'
     expect(coopScript(F, s, true)?.text).toBe('wh3lmm_switch_off("FactionTurnStartKatarinStage1Events") wh3lmm_switch_off("FactionTurnStartMiaoCorruptionPulse") wh3lmm_stage(li_kat, "advance_stage", "t", 1)')

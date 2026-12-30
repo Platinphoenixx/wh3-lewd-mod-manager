@@ -25,6 +25,43 @@ const FORESTS = /worldroots\.lua$/i
 /** A button only for the player in front of this PC. */
 const LOCAL = new Set(['upgrade_datas_alarielle.lua'])
 
+const MIAO = 'wh3_main_cth_the_northern_provinces', KATARIN = 'wh3_main_ksl_the_ice_court'
+const BORIS = ['cm:set_region_abandoned("wh3_main_combi_region_the_tower_of_torment")', 'cm:treasury_mod("wh3_main_ksl_ursun_revivalists", -10000)',
+  'cm:treasury_mod("wh3_main_dae_daemon_prince", 199000)', 'cm:force_declare_war("wh3_main_dae_daemon_prince", "wh3_main_ksl_ursun_revivalists", false, false)']
+/**
+ * Lines of the stories' new-campaign starts that only keep a lady alive whom the computer plays (Kerberos' own words above them): enemies
+ * weakened, merged or sent away. When another player has her they would tilt the map for that player, so they are left out then
+ * (`wh3lmm_partner` in story.lua). What the story needs (Valkia, Azazel, the quests' factions) and what acts on her own faction (`wh3lmm_cm`)
+ * are not here. Read from ATB and Azazel's Realm, 2026-12-30.
+ */
+export const COOP_FOR_THE_AI: { file: string; fn: string; lady: string; lines: string[] }[] = [
+  // "Miao (gets bonuses from Azazel Realm)": Eshin poorer, Xing Po empty
+  { file: '@@alarielle_campaign_start.lua', fn: 'Kerb_west_side_minus_azazel_start', lady: MIAO, lines: ['cm:treasury_mod("wh2_main_skv_clan_eshin", -10000)', 'cm:set_region_abandoned("wh3_main_combi_region_xing_po")'] },
+  // "try to slow down Boris's start, him confederating Kat breaks the mod"
+  { file: '@@alarielle_campaign_start.lua', fn: 'Kerb_west_side_minus_azazel_start', lady: KATARIN, lines: BORIS },
+  { file: '!!!aaazzy_campaign_start.lua', fn: 'Miao_Azazel_Archaeon_Belakor_DaemonPrince_Sigvald_start', lady: KATARIN, lines: BORIS },
+  // "Slow down Sael" / "send Sael over to Wulfric in Norsca so he does not kill AI Miao"
+  { file: '@@alarielle_campaign_start.lua', fn: 'Kerb_west_side_and_azazel_start', lady: MIAO, lines: ['cm:set_region_abandoned("wh3_main_combi_region_dark_tower")'] },
+  { file: '!!!aaazzy_campaign_start.lua', fn: 'All_Slaanesh_and_Alarielle_start', lady: MIAO, lines: [
+    'cm:set_region_abandoned("wh3_main_combi_region_dark_tower")', 'cm:force_confederation("wh_dlc08_nor_norsca", "wh3_dlc27_nor_sayl")',
+    // "Confederate and then delete Vilitch and Zhatan ... And so Miao doesn't die."
+    'cm:force_confederation("wh3_main_tze_oracles_of_tzeentch", "wh3_dlc20_chs_vilitch")', 'cm:force_confederation("wh3_dlc23_chd_astragoth", "wh3_dlc23_chd_zhatan")',
+    'cm:kill_character("faction:wh3_main_tze_oracles_of_tzeentch,x:892,y:511,r:10", true)', 'cm:kill_character("faction:wh3_dlc23_chd_astragoth,x:764,y:547,r:10", true)',
+    'cm:kill_character("faction:wh_dlc08_nor_norsca,x:841,y:569,r:10", true)'] }
+]
+/** A line as it may be written: any space around its parts, and a ";" after it. */
+const linePattern = (line: string) =>
+  new RegExp(line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*').replace(/(\\\(|,|:)/g, '\\s*$1\\s*').replace(/\\\)/g, '\\s*\\)') + '(?:\\s*;)?', 'g')
+/** Where `local function name(` of a script begins and ends (at the next function or the first tick), in the script without its comments. */
+function fnRange(code: string, name: string): [number, number] | null {
+  const m = new RegExp(`\\blocal\\s+function\\s+${name}\\s*\\(`).exec(code)
+  if (!m) return null
+  const next = /\n\s*(?:local\s+function\b|cm\s*:\s*add_first_tick_callback)/g
+  next.lastIndex = m.index + m[0].length
+  const e = next.exec(code)
+  return [m.index, e ? e.index : code.length]
+}
+
 /** The script with its comments blanked, every other character at its place. */
 export const withoutComments = (s: string): string =>
   s.replace(/--\[(=*)\[[\s\S]*?\]\1\]/g, (m) => m.replace(/[^\n]/g, ' ')).replace(/--[^\n]*/g, (m) => ' '.repeat(m.length))
@@ -76,6 +113,15 @@ export function coopScript(path: string, s: string, acting = false): { text: str
     // "Human" means the one whose story it is – where a story begins, whose lords have fallen, and who took Azazel or Miao Ying over.
     if (STORYS_HUMAN.test(base)) swap(/(\bcontext:(?:faction|confederation)\(\)|\bpb:(?:attacker|defender)\(\):faction\(\)|\b\w+_faction)\s*:\s*is_human\s*\(\s*\)/g, (m) => `wh3lmm_story_human(${m[1]})`)
     if (base === '@@alarielle_global_functions.lua') swap(/\bcm:get_faction\(("wh\w+")\):is_dead\(\)/g, (m) => `wh3lmm_gone(${m[1]})`)
+    // Kept for a lady the computer plays: left out when another player has her. Pushed last, so at the same place it comes before what was written above.
+    for (const r of COOP_FOR_THE_AI.filter((x) => x.file === base)) {
+      const range = fnRange(code, r.fn)
+      if (!range) continue
+      for (const line of r.lines) for (const m of code.matchAll(linePattern(line))) {
+        if (m.index < range[0] || m.index >= range[1]) continue
+        at.push([m.index, 0, `if not wh3lmm_partner("${r.lady}") then `], [m.index + m[0].length, 0, ' end'])
+      }
+    }
   }
   return written(s, at)
 }
