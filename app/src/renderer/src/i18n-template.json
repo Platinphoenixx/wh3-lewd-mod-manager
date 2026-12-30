@@ -228,6 +228,9 @@
   "{mod} is not installed. Get it first: a recipe is made from the original.": [
    "RecipeMaker.tsx"
   ],
+  "{mod} is only for a campaign as {character}": [
+   "shared/check.ts"
+  ],
   "{mod} is only for a campaign as {character}; this playset plays {played}.": [
    "ProfileEditor.tsx"
   ],
@@ -3622,6 +3625,9 @@
   "From the mod’s own files": [
    "shared/check.ts"
   ],
+  "From the mod’s own files and its makers’ words": [
+   "shared/check.ts"
+  ],
   "from the mod’s tables": [
    "Modding.tsx"
   ],
@@ -4354,6 +4360,9 @@
   ],
   "It plays {who}, like {list}.": [
    "ImportDialog.tsx"
+  ],
+  "It replaces scripts of the story mods for that start; in another campaign it does nothing good, and with another play-as pack it replaces the same files.": [
+   "shared/check.ts"
   ],
   "It replaces scripts of the story mods.": [
    "ProfileEditor.tsx"
@@ -6222,6 +6231,9 @@
   "only Alarielle’s PC so far": [
    "Coop.tsx"
   ],
+  "Only for a campaign as (a play-as pack: the character, or several separated by commas)": [
+   "Author.tsx"
+  ],
   "only for a campaign as {character}": [
    "shared/fit.ts"
   ],
@@ -6236,6 +6248,9 @@
   ],
   "Only for maintainers": [
    "Stats.tsx"
+  ],
+  "Only for one campaign": [
+   "shared/check.ts"
   ],
   "Only for you": [
    "Recipes.tsx"

@@ -3,7 +3,7 @@ import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
 import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
-import { checkProfile, conflictPoint, moveAbove, oldPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
+import { checkProfile, conflictPoint, moveAbove, oldPoint, onlyForPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
 import { apartOf, filesAbove, listedFiles, placeApart } from '@shared/apart'
 import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget, placesWithout } from '@shared/moves'
@@ -1547,6 +1547,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                           <div className="small warn-text">
                             {w.played ? tr('Only for a campaign as {character}; this playset plays {played}.', { character: w.forWho, played: w.played }) : tr('Only for a campaign as {character}; of these play-as packs only one can be right.', { character: w.forWho })}{' '}
                             {!locked && <button className="link" onClick={() => switchKeys([o.key], false)}>{tr('Switch it off')}</button>}
+                            {(() => { const p = withFlag(onlyForPoint(data.catalog, data.index, o.key, w.forWho), data.catalog.ruleFlags); return p && flagLink(p) })()}
                           </div>
                         )
                       })()}

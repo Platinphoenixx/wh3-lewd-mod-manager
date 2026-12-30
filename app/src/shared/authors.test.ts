@@ -79,6 +79,14 @@ describe('mod authors', () => {
     g.images = [' https://i/2.png ', 'https://i/1.png', '']
     g.headline = { title: ' New ', text: 'New text.' }
     expect(opsFromForm(led, g)).toEqual([{ set: { field: 'images', value: ['https://i/2.png', 'https://i/1.png'] } }, { set: { field: 'headline', value: { title: 'New', text: 'New text.' } } }])
+    // A play-as pack of theirs: only for a campaign as these characters, and an empty field takes the mark away.
+    const pack = { ...m, onlyFor: ['Miao Ying'] } as Mod
+    const h = formOf(pack)
+    expect(opsFromForm(pack, h)).toEqual([])
+    h.onlyFor = [' Pulvis Libinde ', '']
+    expect(opsFromForm(pack, h)).toEqual([{ set: { field: 'onlyFor', value: ['Pulvis Libinde'] } }])
+    h.onlyFor = []
+    expect(opsFromForm(pack, h)).toEqual([{ set: { field: 'onlyFor', value: [] } }])
     f.status = 'beta'
     f.knownIssues = ['From players.', '  ']
     f.relations = f.relations.filter((r) => r.kind !== 'requires').map((r) => ({ ...r, note: 'Both change Avelorn.' }))

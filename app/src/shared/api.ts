@@ -272,7 +272,7 @@ export interface AuthorStatus {
 
 /** A change an author makes to one of their mods (checked again by the relay and the build). */
 export type AuthorOp =
-  | { set: { field: 'summary' | 'description' | 'status' | 'knownIssues' | 'installNotes' | 'gameSettings' | 'support' | 'credits' | 'packs' | 'images' | 'headline'; value: unknown; before?: string[] } }
+  | { set: { field: 'summary' | 'description' | 'status' | 'knownIssues' | 'installNotes' | 'gameSettings' | 'support' | 'credits' | 'packs' | 'images' | 'headline' | 'onlyFor'; value: unknown; before?: string[] } }
   | { addRelation: { kind: string; target: { mod: string } | { external: string } | { steamId: string }; note?: string; pack?: string } }
   | { removeRelation: { kind: string; target: { mod: string } | { external: string } | { steamId: string } } }
   | { loadOrder: { side: 'above' | 'below'; target: { mod: string } | { external: string } | { steamId: string }; remove?: boolean; note?: string } }

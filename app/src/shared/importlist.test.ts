@@ -119,6 +119,9 @@ describe('mod list import', () => {
     // ... a pack that makes the player Miao Ying in ATB does.
     const r = profileFromImport(cat, idx, [...list, { pack: 'as_miao.pack' }])
     expect(r).toMatchObject({ presetId: 'alarielle', playAs: ['Miao Ying'] })
+    // ... but not a play-as overwrite: players switch those on for the wrong campaign (Mod.onlyFor).
+    const bound = { ...cat, mods: cat.mods.map((m) => (m.id === 'as-miao' ? { ...m, onlyFor: ['Miao Ying'] } : m)) } as Catalog
+    expect(profileFromImport(bound, buildIndex(bound), [...list, { pack: 'as_miao.pack' }]).playAs).toBeUndefined()
   })
 
   it('turns a playset imported onto a template before into the list it is', () => {

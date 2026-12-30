@@ -102,6 +102,8 @@ export interface ModForm {
   images: string[]
   /** Its title and text on the start page, while the page leads with it. */
   headline?: { title: string; text: string }
+  /** Only for a campaign as these characters (a play-as overwrite or compat pack). */
+  onlyFor: string[]
 }
 
 export function formOf(mod: Mod): ModForm {
@@ -120,6 +122,7 @@ export function formOf(mod: Mod): ModForm {
       ...(mod.loadOrder?.below ?? []).map((t) => ({ side: 'below' as const, target: t }))
     ],
     images: (mod.images ?? []).map((i) => i.url),
+    onlyFor: [...(mod.onlyFor ?? [])],
     ...(mod.featured?.headline ? { headline: { title: mod.featured.headline.title, text: mod.featured.text ?? mod.summary } } : {})
   }
 }
@@ -140,6 +143,7 @@ export function opsFromForm(mod: Mod, form: ModForm): AuthorOp[] {
   if (!same(lines(form.knownIssues), was.knownIssues)) set('knownIssues', lines(form.knownIssues), was.knownIssues)
   if (!same(lines(form.installNotes), was.installNotes)) set('installNotes', lines(form.installNotes), was.installNotes)
   if (!same(lines(form.images), was.images)) set('images', lines(form.images))
+  if (!same(lines(form.onlyFor), was.onlyFor)) set('onlyFor', lines(form.onlyFor))
   if (form.headline && !same({ title: form.headline.title.trim(), text: form.headline.text.trim() }, was.headline)) set('headline', { title: form.headline.title.trim(), text: form.headline.text.trim() })
   const packs = form.packs.filter((p) => p.file.trim()).map((p) => ({ ...p, file: p.file.trim() }))
   if (!same(packs, was.packs)) set('packs', packs)

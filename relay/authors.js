@@ -180,6 +180,8 @@ export function checkOp(op, ownMods) {
       status: () => STATUS.includes(value),
       knownIssues: () => strings(value, 40, 600),
       installNotes: () => strings(value, 30, 600),
+      // The characters a play-as pack of theirs is for (Mod.onlyFor); an empty list takes the mark away.
+      onlyFor: () => Array.isArray(value) && value.length <= 4 && value.every((s) => typeof s === 'string' && s.trim().length >= 2 && s.length <= 60),
       gameSettings: () => Array.isArray(value) && value.length <= 3 && value.every((g) => g?.key in SETTINGS && Number.isInteger(g.min) && g.min >= 0 && g.min <= SETTINGS[g.key] && typeof g.reason === 'string' && g.reason.length <= 300),
       images: () => Array.isArray(value) && value.length <= 12 && value.every((u) => link(u)),
       // Only for a mod the start page leads with (Mod.featured.headline; checked in `edit`): its title and text there.
@@ -194,6 +196,7 @@ export function checkOp(op, ownMods) {
       ? value.map((p) => ({ file: p.file, ...(p.optional ? { optional: true } : {}), ...(p.exclusiveGroup ? { exclusiveGroup: p.exclusiveGroup } : {}), ...(p.note ? { note: clean(p.note, 300) } : {}) }))
       : typeof value === 'string' ? clean(value, field === 'description' ? 6000 : 600)
       : field === 'knownIssues' || field === 'installNotes' ? value.map((s) => clean(s, 600))
+      : field === 'onlyFor' ? value.map((s) => clean(s, 60))
       : field === 'gameSettings' ? value.map((g) => ({ key: g.key, min: g.min, reason: clean(g.reason, 300) }))
       : field === 'credits' ? value.map((p) => ({ name: clean(p.name, NAME_MAX), role: clean(p.role, 40), ...(p.url ? { url: link(p.url) } : {}) }))
       : field === 'headline' ? { title: clean(value.title, 60), text: clean(value.text, 240) }

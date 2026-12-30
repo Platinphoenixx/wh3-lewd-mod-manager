@@ -11,7 +11,7 @@ import { mark, say, say as sayMarked, sayN } from './text'
  * a player can flag the rule as wrong (relay /flag) and a maintainer's decision comes back through the catalog
  * (Catalog.ruleFlags).
  */
-export type CheckKind = 'conflict' | 'stops' | 'outdated' | 'requires' | 'order' | 'avoid' | 'old' | 'looks'
+export type CheckKind = 'conflict' | 'stops' | 'outdated' | 'requires' | 'order' | 'avoid' | 'old' | 'looks' | 'onlyfor'
 
 /** In the player's language (read when shown). */
 export const CHECK_LABEL: Record<CheckKind, string> = {
@@ -22,10 +22,11 @@ export const CHECK_LABEL: Record<CheckKind, string> = {
   get order() { return say('Load order') },
   get avoid() { return say('Against this setup') },
   get old() { return say('Older than the last big update') },
-  get looks() { return say('Looks by stage') }
+  get looks() { return say('Looks by stage') },
+  get onlyfor() { return say('Only for one campaign') }
 }
 
-const KIND_ORDER: CheckKind[] = ['conflict', 'stops', 'outdated', 'requires', 'order', 'avoid', 'old', 'looks']
+const KIND_ORDER: CheckKind[] = ['conflict', 'stops', 'outdated', 'requires', 'order', 'avoid', 'old', 'looks', 'onlyfor']
 
 export interface CheckAction {
   type: 'remove' | 'add' | 'move' | 'fix'
@@ -170,6 +171,19 @@ export function lookPoint(s: LookUntil): CheckPoint {
       : said(mark('It has its own model for her corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.')),
     source: said(mark('From the mod’s own files')),
     keys: [s.key],
+    actions: []
+  })
+}
+
+/** That a play-as pack is only for a campaign as its character (Mod.onlyFor), as something a player can flag. */
+export function onlyForPoint(catalog: Catalog, index: CatalogIndex, key: string, character: string): CheckPoint {
+  return point({
+    rule: `onlyfor|${key}`,
+    kind: 'onlyfor',
+    title: said(mark('{mod} is only for a campaign as {character}'), { mod: nameOf(catalog, index, key), character }),
+    why: said(mark('It replaces scripts of the story mods for that start; in another campaign it does nothing good, and with another play-as pack it replaces the same files.')),
+    source: said(mark('From the mod’s own files and its makers’ words')),
+    keys: [key],
     actions: []
   })
 }

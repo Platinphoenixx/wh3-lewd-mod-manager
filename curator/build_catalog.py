@@ -833,6 +833,16 @@ def only_for(mods: dict, presets: list) -> None:
     def same(a: str, b: str) -> bool:
         a, b = a.lower(), b.lower()
         return a == b or a.startswith(b + " ") or b.startswith(a + " ")
+    # Run again after the authors' edits (an author may mark their pack or take the mark away): what an earlier run put on
+    # the lists is taken off first, then made anew from the mods as they are now.
+    for p in presets:
+        avoid = [x for x in p.get("avoid") or [] if not x.get("note", "").startswith("Only for a campaign as")]
+        tips = [x for x in p.get("tips") or [] if " is only for a campaign as " not in x.get("text", "")]
+        for k, v in (("avoid", avoid), ("tips", tips)):
+            if v:
+                p[k] = v
+            else:
+                p.pop(k, None)
     for mid, m in mods.items():
         chars = m.get("onlyFor") or []
         if not chars:
@@ -1026,6 +1036,15 @@ def apply_rule_flags(mods: dict, presets: list) -> dict:
         elif kind == "stops" and (m := mod_of(keys[0])):
             m.pop("stopsGame", None)
             m.pop("repair", None)
+        elif kind == "onlyfor" and (m := mod_of(keys[0])):
+            # The pack is no longer bound to one campaign: what only_for put on the lists because of it goes too.
+            m.pop("onlyFor", None)
+            for p in presets:
+                p["avoid"] = [x for x in p.get("avoid") or [] if not (key_of(x["target"]) == keys[0] and x.get("note", "").startswith("Only for a campaign as"))]
+                p["tips"] = [x for x in p.get("tips") or [] if not (key_of(x["target"]) == keys[0] and " is only for a campaign as " in x.get("text", ""))]
+                for k in ("avoid", "tips"):
+                    if not p[k]:
+                        del p[k]
         elif kind == "looks" and len(keys) == 2 and (m := mod_of(keys[0])):
             m["stageLooks"] = [x for x in m.get("stageLooks") or [] if x["character"] != keys[1]]
         elif kind == "avoid" and len(keys) == 2:
@@ -2294,6 +2313,8 @@ def main():
     authors_layer.apply_author_edits(mods, presets + collections, author_data, (load(manual) if manual.exists() else {}).get("authorLocks", []),
                                      rule_flags, author_report, list(external.values()), came, again)
     unresolved += author_report
+    # An author may have marked a pack of theirs for one campaign (Mod.onlyFor) or taken the mark away: the lists follow.
+    only_for(mods, presets)
     # A launch test is for exactly the packs it started: a list that changed since (by its maker, or mods that came in) has none.
     for p in presets:
         if p.get("launchTest") and launch[p["id"]].get("fingerprint") != pack_print(p):

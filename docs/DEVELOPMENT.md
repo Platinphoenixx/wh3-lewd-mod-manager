@@ -641,7 +641,9 @@ community contributions. App UI and catalog texts are English.
     says so with *Switch it off*, and ▶ Play asks first (*Switch off and play* / *Play anyway*); two for different characters are always a
     question. The build (`only_for`) makes every list for someone else that has what such a pack builds on avoid it, so older apps leave it out too,
     and a shared list that has one says so under Good to know. Kerberos' Play as Azazel overwrite (an optional pack of Azazel's Realm) keeps its
-    pack-level `notFor` and conflicts with the Pulvis pack (both replace the Compendium's scripts).
+    pack-level `notFor` and conflicts with the Pulvis pack (both replace the Compendium's scripts). An import never takes the played character from
+    such a pack (`profileFromImport`). The row's hint can be flagged (`onlyfor|<key>`, `onlyForPoint` in check.ts); a retired flag takes `onlyFor` and what
+    the build made of it away. A mod author sets it for their own packs under Edit → Warnings (field `onlyFor`); the build runs `only_for` again after the authors' edits.
   - Outdated mods in a playset (`src/shared/replaced.ts`, tested): a mod the catalog calls superseded or abandoned (or nobody can get) that
     another one `supersedes` – without a condition, the newest of a chain, one clear successor – is swapped for it by main when it reads the
     playsets, if the old one is not on this PC (no file of its name either; only once the game's folders were read) and the new one fits the

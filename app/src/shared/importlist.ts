@@ -194,7 +194,8 @@ export function profileFromImport(catalog: Catalog, index: CatalogIndex, mods: I
   const own = new Set(best.playAs.flatMap((c) => c.split(/\s*[/,]\s*/)).map(canon))
   const others = new Set(extras.flatMap((k) => {
     const m = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
-    if (!m || (m.kind !== 'campaign' && m.kind !== 'submod')) return []
+    // A play-as pack says nothing reliable: players switch it on for the wrong campaign (Mod.onlyFor, MrDustV 2026-12-30).
+    if (!m || (m.kind !== 'campaign' && m.kind !== 'submod') || m.onlyFor?.length) return []
     return (m.playAs ?? []).flatMap((p) => p.character.split(/\s*[/,]\s*/)).map(canon).filter((c) => !/^(any|all)\b/i.test(c) && !own.has(c))
   }))
   return {

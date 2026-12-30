@@ -890,6 +890,10 @@ function ModEditor({ mod, onClose }: { mod: Mod; onClose(): void }) {
                 <textarea value={form.installNotes.join('\n')} onChange={(e) => upd({ installNotes: e.target.value.split('\n') })} />
               </label>
               <p className="small muted">{t('Warnings from player reports stay next to yours.')}</p>
+              <label className="field">{t('Only for a campaign as (a play-as pack: the character, or several separated by commas)')}
+                <input list="onlyfor-characters" value={form.onlyFor.join(', ')} onChange={(e) => upd({ onlyFor: e.target.value.split(',') })} />
+                <datalist id="onlyfor-characters">{[...new Set(data.catalog.presets.flatMap((p) => p.playAs))].sort().map((c) => <option key={c} value={c} />)}</datalist>
+              </label>
             </>
           )}
           {tab === 'Game settings' && (

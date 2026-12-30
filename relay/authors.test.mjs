@@ -98,6 +98,9 @@ assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { fiel
 assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'support', value: [{ platform: 'Ko-fi', url: 'javascript:alert(1)' }] } }] })).status, 400)
 // Who helped with a mod; their own support pages with titles go with their page.
 assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'credits', value: [{ name: 'Painter', role: 'Art', url: 'https://painter.example/support' }] } }] })).status, 200)
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'onlyFor', value: ['Miao Ying'] } }] })).status, 200)
+assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'onlyFor', value: [] } }] })).status, 200)
+for (const bad of ['Miao Ying', ['x'], [1], ['a', 'b', 'c', 'd', 'e'].map((c) => c + 'x')]) assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'onlyFor', value: bad } }] })).status, 400)
 for (const bad of [[{ name: 'Painter' }], [{ name: '', role: 'Art' }], [{ name: 'P', role: 'Art', url: 'javascript:alert(1)' }], [{ name: 'P', role: 'x'.repeat(41) }]]) assert.equal((await call('/author/edit', { key, mod: 'll-1', ops: [{ set: { field: 'credits', value: bad } }] })).status, 400)
 r = await call('/author/edit', { key, mod: 'll-1', note: 'ping @someone', ops: [
   { set: { field: 'status', value: 'stable' } },

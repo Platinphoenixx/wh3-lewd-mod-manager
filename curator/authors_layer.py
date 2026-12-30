@@ -16,7 +16,7 @@ import re
 import unicodedata
 from datetime import date
 
-FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "credits", "packs", "images", "headline"}
+FIELDS = {"summary", "description", "status", "knownIssues", "installNotes", "gameSettings", "support", "credits", "packs", "images", "headline", "onlyFor"}
 MAX_QUESTIONS = 5          # per mod at a time
 MAX_COMPAT = 2             # compatibility questions per mod: only where something points at it
 COUSE_LISTS = 3            # shared setups that use two "incompatible" mods together before the author is asked
