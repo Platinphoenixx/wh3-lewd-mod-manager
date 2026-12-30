@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.5.12
+
+**Small fixes**
+
+Bugfixes:
+
+- Smaller fixes behind the scenes.
+
 ## Notes for 1.5.11
 
 **Say whom your own playset plays**
