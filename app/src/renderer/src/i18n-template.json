@@ -2995,13 +2995,26 @@
   "Delete": [
    "EventEditor.tsx",
    "Hints.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
+  ],
+  "Delete {n} text on this PC?": [
+   "Translations.tsx"
+  ],
+  "Delete {n} texts on this PC?": [
+   "Translations.tsx"
   ],
   "Delete my data": [
    "Stats.tsx"
   ],
+  "Delete my draft for it": [
+   "Translations.tsx"
+  ],
   "Delete the playset “{name}”?": [
    "ProfileEditor.tsx"
+  ],
+  "Delete this draft…": [
+   "Translations.tsx"
   ],
   "Delete this event…": [
    "EventEditor.tsx"
@@ -4650,7 +4663,8 @@
   "Keep it": [
    "AddMods.tsx",
    "EventEditor.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Keep it on": [
    "ProfileEditor.tsx"

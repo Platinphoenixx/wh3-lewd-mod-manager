@@ -100,10 +100,12 @@ export async function drafts(): Promise<TextDraft[]> {
   const dir = join(app.getPath('userData'), DIR, 'drafts')
   const names = await readdir(dir).catch(() => [] as string[])
   const all = await Promise.all(names.filter((n) => n.endsWith('.json')).map((n) => readJson<TextDraft | null>(`${DIR}/drafts/${n}`, null)))
-  return all.filter((d): d is TextDraft => !!d?.mod).sort((a, b) => b.updated.localeCompare(a.updated))
+  return all.filter((d): d is TextDraft => !!d?.mod && (hasText(d) || !!d.shared)).sort((a, b) => b.updated.localeCompare(a.updated))
 }
 export const draftOf = (mod: string, lang: string, to?: string) => readJson<TextDraft | null>(draftFile(mod, lang, to), null)
-export const saveDraft = (d: TextDraft) => writeJson(draftFile(d.mod, d.lang, d.suggestTo), { ...d, updated: new Date().toISOString() })
+const hasText = (d: TextDraft) => Object.values(d.lines).some((keys) => Object.values(keys).some((l) => l[0].trim()))
+/** A draft with no text in it (all typed away, or only a box ticked) is no draft: it is removed, not kept and listed. */
+export const saveDraft = (d: TextDraft) => (hasText(d) || d.shared ? writeJson(draftFile(d.mod, d.lang, d.suggestTo), { ...d, updated: new Date().toISOString() }) : dropDraft(d.mod, d.lang, d.suggestTo))
 export const dropDraft = (mod: string, lang: string, to?: string) => rm(join(app.getPath('userData'), draftFile(mod, lang, to)), { force: true })
 
 /** Per mod and language: the translation the player picked, or "off". */

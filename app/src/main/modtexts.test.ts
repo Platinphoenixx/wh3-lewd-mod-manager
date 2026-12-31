@@ -29,7 +29,7 @@ vi.mock('./store', () => ({
 }))
 import { newLoc, openLoc, writeLoc } from './dbtable'
 import { withRules } from './modrules'
-import { exportPack, saveDraft, chooseText, textRules } from './modtexts'
+import { drafts, exportPack, saveDraft, chooseText, textRules } from './modtexts'
 import { readPackFile } from './pack'
 import { buildPack } from './repair'
 
@@ -82,5 +82,11 @@ describe('the Translation Hub at a start', () => {
     expect(await textOf([{ ...atb, path: to }], 'title_k')).toBe('Mein Ritus')
     expect(await textOf([{ ...atb, path: to }], 'desc_k')).toBe('Kerberos changed this one') // the rest of the file as the mod has it
     expect(await readPackFile(to, 'script/x.lua')).toBeNull()
+  })
+  it('keeps no draft without text (all typed away, or only a box ticked)', async () => {
+    await saveDraft({ mod: 'mod:x', modName: 'X', lang: 'ko', lines: { 'x.pack': { a: ['Text', 0, '00000000'] } }, updated: '' })
+    expect((await drafts()).some((d) => d.mod === 'mod:x')).toBe(true)
+    await saveDraft({ mod: 'mod:x', modName: 'X', lang: 'ko', lines: { 'x.pack': { a: ['  ', 0, '00000000'] } }, use: true, updated: '' })
+    expect((await drafts()).some((d) => d.mod === 'mod:x')).toBe(false)
   })
 })

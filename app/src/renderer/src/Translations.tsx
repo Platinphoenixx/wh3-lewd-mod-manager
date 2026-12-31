@@ -120,7 +120,8 @@ export function Translations() {
       </div>
       {mod === APP ? <div className="trh-app">{lang === 'en' ? <p className="muted trh-empty">{t('The app is written in English. Choose another language above.')}</p>
         : <TranslateEditor key={lang} language={lang} name={appLang?.name ?? langOf(lang)?.own ?? lang} onClose={() => setMod('')} />}</div>
-        : mod && mods.get(mod) && writtenIn(mod) === lang && !to && anyway !== `${mod}|${lang}` ? <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: mods.get(mod)!.name, lang: langName })}<br /><a onClick={() => setAnyway(`${mod}|${lang}`)}>{t('It is not: translate it anyway')}</a></p></div>
+        : mod && mods.get(mod) && writtenIn(mod) === lang && !to && anyway !== `${mod}|${lang}` ? <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: mods.get(mod)!.name, lang: langName })}<br /><a onClick={() => setAnyway(`${mod}|${lang}`)}>{t('It is not: translate it anyway')}</a>
+          {drafts.some((d) => d.mod === mod && d.lang === lang && !d.suggestTo && !d.shared) && <><br /><a onClick={() => void window.api.dropTextDraft(mod, lang).then(() => reload())}>{t('Delete my draft for it')}</a></>}</p></div>
         : mod && mods.get(mod) ? <Editor key={`${mod}|${lang}|${to}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} to={to} anyway={anyway === `${mod}|${lang}`} onAnyway={() => setAnyway(`${mod}|${lang}`)} onSuggest={(id) => setTo(id)} onChange={() => reload()} onSaved={() => void window.api.textDrafts().then(setDrafts, () => {})} />
         : <div className="trh-m"><p className="muted trh-empty">{t('Choose a mod on the left.')}</p></div>}
     </div>
@@ -142,6 +143,18 @@ function Editor({ mod, name, packs, lang, index, to, anyway, onAnyway, onSuggest
   const [shown, setShown] = useState(PAGE)
   const [sharing, setSharing] = useState(false)
   const [note, setNote] = useState('')
+  const [dropping, setDropping] = useState(false)
+  // Deleting a draft: only what is on this PC; a shared translation stays until it is taken back.
+  const drop = async () => {
+    window.clearTimeout(saveTimer.current)
+    await window.api.dropTextDraft(mod, lang, to || undefined)
+    setDropping(false)
+    setDraft({ mod, modName: name, lang, lines: {}, updated: '', ...(to ? { suggestTo: to, toBy: draft?.toBy } : {}) })
+    onChange()
+  }
+  const dropLine = (n: number) => dropping
+    ? <p className="trh-drop">{tn(n, 'Delete {n} text on this PC?', 'Delete {n} texts on this PC?')} <a onClick={() => void drop()}>{t('Delete')}</a> · <a onClick={() => setDropping(false)}>{t('Keep it')}</a></p>
+    : <p><a className="muted" onClick={() => setDropping(true)}>{t('Delete this draft…')}</a></p>
   const saveTimer = useRef<number>(0)
   useEffect(() => {
     void window.api.textSource(packs.map((p) => p.path)).then(setSource, () => setSource([]))
@@ -181,7 +194,8 @@ function Editor({ mod, name, packs, lang, index, to, anyway, onAnyway, onSuggest
   if (!source.length) return <div className="trh-m"><p className="muted trh-empty">{t('This mod has no texts of its own.')}</p></div>
   // The catalog does not tag every mod's language: the mod's own texts tell it (an untagged Chinese mod "into Chinese").
   const ownLang = scriptLang(source.map((x) => x.text))
-  if (!to && ownLang === lang && !anyway) return <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: name, lang: langName })}<br /><a onClick={onAnyway}>{t('It is not: translate it anyway')}</a></p></div>
+  if (!to && ownLang === lang && !anyway) return <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: name, lang: langName })}<br /><a onClick={onAnyway}>{t('It is not: translate it anyway')}</a>
+    {!draft.shared && Object.keys(draft.lines).length > 0 && <><br /><a onClick={() => void drop()}>{t('Delete my draft for it')}</a></>}</p></div>
 
   const baseOf = (s: SourceText) => base[s.pack.toLowerCase()]?.[s.key]
   const lineOf = (s: SourceText) => draft.lines[s.pack]?.[s.key] ?? (to ? baseOf(s) : undefined)
@@ -281,6 +295,7 @@ function Editor({ mod, name, packs, lang, index, to, anyway, onAnyway, onSuggest
           <p>{draft.shared ? t('Sent {date}. Send again to update it.', { date: (draft.sharedAt ?? '').slice(0, 10) }) : t('{name} sees your suggestions and decides whether to take them over.', { name: target?.by ?? draft.toBy ?? '' })}</p>
           <div className="row"><button className="primary" disabled={!changed} onClick={() => void openShare()}>{t('Send suggestions…')}</button></div>
           <p><a onClick={() => onSuggest('')}>{t('Translate it yourself instead')}</a></p>
+          {changed > 0 && !draft.shared && dropLine(changed)}
           {note && <p className="muted">{note}</p>}
         </div>
       ) : (
@@ -303,6 +318,7 @@ function Editor({ mod, name, packs, lang, index, to, anyway, onAnyway, onSuggest
           {draft.shared && <button onClick={() => void window.api.withdrawText(draft.shared!).then((r) => { setNote(tx(r.message)); void window.api.textDraft(mod, lang).then((d) => d && setDraft(d)); onChange() })}>{t('Take it back')}</button>}
         </div>
         {note && <p className="muted">{note}</p>}
+        {!draft.shared && (p.done + p.outdated) > 0 && dropLine(p.done + p.outdated)}
         {waiting && !waiting.maintainer && waiting.list.length > 0 && <>
           <h3>{t('Suggestions')}</h3>
           {waiting.list.map((x) => <p key={x.sid} className="trh-other"><b>{x.by}</b> · {tn(x.count, '{n} text', '{n} texts')} · {x.at.slice(0, 10)} · <a onClick={() => setLooking({ s: x, maintainer: false })}>{t('Look at it')}</a></p>)}
