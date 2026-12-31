@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { app, net } from 'electron'
 import type { InstalledPack } from '@shared/api'
 import type { ModRule } from '@shared/modrules'
-import { bestOf, langOf, linesToShare, mergeLines, sourceHash, takesFor, type ModTextInfo, type MySuggestion, type Origin, type SourceText, type TextDraft, type TextLines, type TextSuggestion } from '@shared/modtexts'
+import { bestOf, langOf, linesToShare, mergeLines, scriptLang, sourceHash, takesFor, type ModTextInfo, type MySuggestion, type Origin, type SourceText, type TextDraft, type TextLines, type TextSuggestion } from '@shared/modtexts'
 import { openLoc, writeLoc } from './dbtable'
 import { readPackFiles } from './pack'
 import { readJson, writeJson } from './store'
@@ -162,7 +162,7 @@ export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: stri
   const choices = await textChoices()
   const byMod = new Map<string, ModTextInfo[]>()
   for (const t of index) byMod.set(t.mod, [...(byMod.get(t.mod) ?? []), t])
-  const picks: { id: string; mod: string; modName: string; by: string; lines: TextLines }[] = []
+  const picks: { id: string; mod: string; modName: string; by: string; lines: TextLines; auto?: boolean }[] = []
   for (const d of mine) picks.push({ id: `draft-${safeName(d.mod)}`, mod: d.mod, modName: d.modName, by: d.by ?? '', lines: d.lines })
   // Fetched side by side: a slow relay delays a start once, not once per mod.
   await Promise.all([...byMod].map(async ([mod, list]) => {
@@ -172,14 +172,17 @@ export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: stri
     // Into the language the mod is written in (an English mod "into English") it would only change the author's own words: only when the player picks it.
     const t = list.find((x) => x.id === chosen) ?? (writtenIn(mod) === lang ? undefined : bestOf(list))
     const lines = t && (await textsOf(ctx, t).catch(() => null))
-    if (t && lines) picks.push({ id: t.id, mod, modName: t.modName, by: t.by, lines })
+    if (t && lines) picks.push({ id: t.id, mod, modName: t.modName, by: t.by, lines, auto: t.id !== chosen })
   }))
   const name = langOf(lang)?.name ?? lang
   const rules: ModRule[] = []
   for (const p of picks) {
     // The packs are named as the sharer had them; here they may differ in case (takesFor finds them in any case, and a key in another pack of the mod).
     const here = [...new Set(Object.keys(p.lines).map(low))].flatMap((f) => files.get(f) ?? [])
-    const take = takesFor(p.lines, await sourceOf(here, true))
+    const source = await sourceOf(here, true)
+    // Not chosen by the player, into the language the mod's own texts are in: only when picked (the catalog does not tag every mod's language).
+    if (p.auto && scriptLang(source.map((x) => x.text)) === lang) continue
+    const take = takesFor(p.lines, source)
     if (take.length) rules.push({ id: `text-${p.id}`, when: { mods: [] }, take, what: `${name} texts of ${p.modName}`, by: p.by, at: '' })
   }
   return rules

@@ -22,6 +22,27 @@ export const TEXT_LANGS: { code: string; name: string; own: string }[] = [
   { code: 'ko', name: mark('Korean'), own: '한국어' }, { code: 'ja', name: mark('Japanese'), own: '日本語' }
 ]
 export const langOf = (code: string) => TEXT_LANGS.find((l) => l.code === code)
+/**
+ * The language a mod's own texts are written in, by their script: Chinese, Japanese, Korean, Russian, else Latin letters (taken as English). Undefined when
+ * no script stands out (mixed, or almost no text). The catalog does not tag every mod's language (Slaanesh Expedition, Generic Framework).
+ */
+export function scriptLang(texts: string[]): string | undefined {
+  const n = { 'zh-CN': 0, ja: 0, ko: 0, ru: 0, en: 0 }
+  let all = 0
+  for (const t of texts) {
+    const x = t.replace(/\[\[[^\]]*\]\]|\{\{[^}]*\}\}|%[+-]?n%?/g, '')
+    if (!x.trim()) continue
+    all++
+    if (/[\u3040-\u30ff]/.test(x)) n.ja++
+    else if (/[\u3400-\u9fff]/.test(x)) n['zh-CN']++
+    else if (/[\uac00-\ud7af]/.test(x)) n.ko++
+    else if (/[\u0400-\u04ff]/.test(x)) n.ru++
+    else if (/[a-z]{3}/i.test(x)) n.en++
+  }
+  const [lang, count] = Object.entries(n).sort((a, b) => b[1] - a[1])[0]
+  return all >= 5 && count / all >= 0.6 ? lang : undefined
+}
+
 /** The catalog's language tags as language codes. */
 export const TAG_LANG: Record<string, string> = { english: 'en', german: 'de', french: 'fr', spanish: 'es', italian: 'it', polish: 'pl', portuguese: 'pt-BR', russian: 'ru', czech: 'cs', turkish: 'tr', chinese: 'zh-CN', korean: 'ko', japanese: 'ja' }
 /** The language a catalog mod is written in: its tag, else English (as nearly all are). */

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mod } from '@catalog/schema'
 import type { InstalledPack, TranslationInfo } from '@shared/api'
 import { matchInstalled } from '@shared/match'
-import { AREAS, areaOf, bestOf, modLang, TAG_LANG, type MySuggestion, type TextLine, type TextSuggestion, langOf, originShares, soundsMachine, progressOf, sceneOf, sourceHash, TEXT_LANGS, tokenProblem, type Area, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
+import { AREAS, areaOf, bestOf, modLang, scriptLang, TAG_LANG, type MySuggestion, type TextLine, type TextSuggestion, langOf, originShares, soundsMachine, progressOf, sceneOf, sourceHash, TEXT_LANGS, tokenProblem, type Area, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
 import { KIND_LABEL, useData, type AppData } from './data'
 import { useEscape } from './escape'
 import { mark, t, tn } from './i18n'
@@ -121,13 +121,13 @@ export function Translations() {
       {mod === APP ? <div className="trh-app">{lang === 'en' ? <p className="muted trh-empty">{t('The app is written in English. Choose another language above.')}</p>
         : <TranslateEditor key={lang} language={lang} name={appLang?.name ?? langOf(lang)?.own ?? lang} onClose={() => setMod('')} />}</div>
         : mod && mods.get(mod) && writtenIn(mod) === lang && !to && anyway !== `${mod}|${lang}` ? <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: mods.get(mod)!.name, lang: langName })}<br /><a onClick={() => setAnyway(`${mod}|${lang}`)}>{t('It is not: translate it anyway')}</a></p></div>
-        : mod && mods.get(mod) ? <Editor key={`${mod}|${lang}|${to}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} to={to} onSuggest={(id) => setTo(id)} onChange={() => reload()} onSaved={() => void window.api.textDrafts().then(setDrafts, () => {})} />
+        : mod && mods.get(mod) ? <Editor key={`${mod}|${lang}|${to}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} to={to} anyway={anyway === `${mod}|${lang}`} onAnyway={() => setAnyway(`${mod}|${lang}`)} onSuggest={(id) => setTo(id)} onChange={() => reload()} onSaved={() => void window.api.textDrafts().then(setDrafts, () => {})} />
         : <div className="trh-m"><p className="muted trh-empty">{t('Choose a mod on the left.')}</p></div>}
     </div>
   )
 }
 
-function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange, onSaved }: { mod: string; name: string; packs: InstalledPack[]; lang: string; index: ModTextInfo[]; to: string; onSuggest(id: string): void; onChange(): void; onSaved(): void }) {
+function Editor({ mod, name, packs, lang, index, to, anyway, onAnyway, onSuggest, onChange, onSaved }: { mod: string; name: string; packs: InstalledPack[]; lang: string; index: ModTextInfo[]; to: string; anyway: boolean; onAnyway(): void; onSuggest(id: string): void; onChange(): void; onSaved(): void }) {
   const data = useData()
   const [source, setSource] = useState<SourceText[] | null>(null)
   const [draft, setDraft] = useState<TextDraft | null>(null)
@@ -179,6 +179,9 @@ function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange, onSave
   const others = index.filter((x) => x.mod === mod && x.lang === lang && x.id !== draft?.shared)
   if (!source || !draft || !base) return <div className="trh-m"><p className="muted trh-empty">{t('Reading the mod’s texts…')}</p></div>
   if (!source.length) return <div className="trh-m"><p className="muted trh-empty">{t('This mod has no texts of its own.')}</p></div>
+  // The catalog does not tag every mod's language: the mod's own texts tell it (an untagged Chinese mod "into Chinese").
+  const ownLang = scriptLang(source.map((x) => x.text))
+  if (!to && ownLang === lang && !anyway) return <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: name, lang: langName })}<br /><a onClick={onAnyway}>{t('It is not: translate it anyway')}</a></p></div>
 
   const baseOf = (s: SourceText) => base[s.pack.toLowerCase()]?.[s.key]
   const lineOf = (s: SourceText) => draft.lines[s.pack]?.[s.key] ?? (to ? baseOf(s) : undefined)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { areaOf, bestOf, lineFor, linesToShare, mergeLines, modLang, originShares, progressOf, sceneOf, soundsMachine, sourceHash, takesFor, tokenProblem, type ModTextInfo, type SourceText, type TextLines } from './modtexts'
+import { areaOf, bestOf, lineFor, scriptLang, linesToShare, mergeLines, modLang, originShares, progressOf, sceneOf, soundsMachine, sourceHash, takesFor, tokenProblem, type ModTextInfo, type SourceText, type TextLines } from './modtexts'
 
 const src: SourceText[] = [
   { pack: 'atb.pack', file: 'text/db/alar_dilemmas.loc', key: 'dilemmas_localised_title_wh2_main_hef_treeman_selection', text: 'Rite of Awakening' },
@@ -37,6 +37,14 @@ describe('the Translation Hub', () => {
     const m = src[2]
     expect(takesFor({ 'atb.pack': { [m.key]: ['Erobert Evershale zurück', 1, sourceHash(m.text)] } }, [m])).toEqual([]) // the colour tag is gone
     expect([modLang(['units', 'chinese']), modLang(['english', 'translation']), modLang([])]).toEqual(['zh-CN', 'en', 'en'])
+  })
+  it('tells the language of a mod by its texts', () => {
+    const five = (x: string) => [x, x, x, x, x]
+    expect(scriptLang(five('罪孽身姿'))).toBe('zh-CN')
+    expect(scriptLang(five('[[col:green]]Recapture Evershale'))).toBe('en')
+    expect(scriptLang(five('Перевод'))).toBe('ru')
+    expect(scriptLang([...five('罪孽身姿'), ...five('Rite of Awakening')])).toBeUndefined() // half and half
+    expect(scriptLang(['罪孽身姿'])).toBeUndefined() // too little
   })
   it('finds markup a translation lost', () => {
     expect(tokenProblem('Rescue the [[col:red]]Legendary Handmaiden:[[/col]] Vaeri', 'Rettet die legendäre Zofe: Vaeri')).toEqual({ missing: ['[[/col]]', '[[col:red]]'], extra: [] })
