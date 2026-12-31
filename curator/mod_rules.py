@@ -97,7 +97,9 @@ def for_catalog(mods: dict, votes: dict, uses: dict, merged: dict | None = None,
             row.pop("author", None)
         v = votes.get(f"rule-{r['id']}") or {}
         if v.get("up", 0) + v.get("down", 0):
-            row["votes"] = {"up": v["up"], "down": v["down"]}
+            # A rule nobody with a key stands for is only offered: apps up to 1.5.12 switch one on from three "works", which a made-up install id
+            # can give, so its votes go under another name those apps do not read (1.6 reads both).
+            row["votes" if row.get("author") else "offerVotes"] = {"up": v["up"], "down": v["down"]}
         if uses.get(f"rule-{r['id']}"):
             row["uses"] = uses[f"rule-{r['id']}"]
         out.append(row)

@@ -246,6 +246,9 @@
   "{mod} is only for a campaign as {character}.": [
    "ProfileEditor.tsx"
   ],
+  "{mod} is written in {lang} already. Choose the language you translate into above.": [
+   "Translations.tsx"
+  ],
   "{mod} mostly until her first corruption stage, then {looks}.": [
    "PlayView.tsx"
   ],
@@ -4493,6 +4496,9 @@
   ],
   "It has its own model for her corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.": [
    "shared/check.ts"
+  ],
+  "It is not: translate it anyway": [
+   "Translations.tsx"
   ],
   "It is offered to them; each player switches it on.": [
    "ModRules.tsx"

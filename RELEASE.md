@@ -31,6 +31,11 @@ release is all it takes for players to hear about it.
 
 - A character's page has ⇄ Compare next to the sizes: two of its lists side by side – sizes, setups players shared, your own playsets – each with what only it has. A name opens the mod's page.
 
+Bugfixes:
+
+- Translations no longer offers to translate a mod into the language it is written in.
+- The search bar of the Mods tab fits narrow windows again.
+
 ## Notes for 1.6.0
 
 **Translation Hub: mods in your language**

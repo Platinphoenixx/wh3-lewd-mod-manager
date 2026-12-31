@@ -340,7 +340,7 @@ community contributions. App UI and catalog texts are English.
     starting: it is left out and named (`LaunchResult.rulesFailed`, launch.log); a rule's test says it instead. Copies stay as long as their own pack and what goes from it are the same, and packs that require
     a copied one ask for the original no more. A database stop on the pack on top names the mod and the rule (`ruleStop`). Friends get the host's rules with the playset (an app that knows none is told to update). Since 2026-12-31 everyone can make and share rules
     (`RULES_FOR_ALL`, `FOR_ALL` in the relay; first only mod authors with a key): one without a key behind it goes under the name its maker gives and is only
-    offered to players, each of whom switches it on (`ruleState`: votes cannot do it, an install id is easily made up); `solves` counts only with a key (`withoutSolved`).
+    offered to players, each of whom switches it on (`ruleState`: votes cannot do it, an install id is easily made up; the catalog gives its votes as `offerVotes`, which apps up to 1.5.12, that would switch it on from three, do not read); `solves` counts only with a key (`withoutSolved`).
   - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
     gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time
     later. Each start reads the scripts of the list's packs (once per file, userData/script-guard.json); when one holds such a call, a
@@ -463,8 +463,8 @@ community contributions. App UI and catalog texts are English.
     `renderer/src/assets/`): a small card on Play below the Continue cards for the maintainer's other apps (the Stellaris Lewd
     Playset Builder, its LoversLab page); × hides it for good (localStorage `otherAppsHidden`), a new app in the list shows again.
   - Maintainers: Settings → Maintainer takes a fine-grained GitHub token (Issues: read and write on the catalog repository),
-    checks it and keeps it encrypted with `safeStorage` (`src/main/maintainer.ts`, userData/maintainer.bin; only sent to
-    api.github.com). With it the Review tab (`ReviewView.tsx`) lists open app-made issues not yet accepted (labels setup,
+    checks it and keeps it encrypted with `safeStorage` (`src/main/maintainer.ts`, userData/maintainer.bin; sent to
+    api.github.com, and to the project's own relay when a maintainer takes a shared translation out or decides a suggestion – it asks GitHub whose it is). With it the Review tab (`ReviewView.tsx`) lists open app-made issues not yet accepted (labels setup,
     new-mod, rule, correction, and bug reports); a shared setup is shown against the catalog (template, packs nobody knows with a
     guess by name, the list as played – the relay puts the whole list into the issue's ```json block). Accept adds the
     label `accepted` (apply-contribution.yml does the rest), Reject comments the reason and closes the issue.

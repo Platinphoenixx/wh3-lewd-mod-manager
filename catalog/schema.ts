@@ -109,6 +109,8 @@ export interface ModRule {
 export interface CommunityRule extends ModRule {
   issue?: number;
   votes?: { up: number; down: number };
+  /** The votes of a rule no mod author stands for: only offered, so apps before 1.6 must not read them as `votes` (curator/mod_rules.py). */
+  offerVotes?: { up: number; down: number };
   uses?: number;
 }
 

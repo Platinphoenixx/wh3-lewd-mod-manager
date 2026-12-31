@@ -71,6 +71,8 @@ export function Translations() {
   const [index, setIndex] = useState<ModTextInfo[]>([])
   const [find, setFind] = useState('')
   const [picking, setPicking] = useState(false)
+  // The catalog may not know a mod's language: the translator can say it is not the one picked.
+  const [anyway, setAnyway] = useState('')
   // Fresh from the relay when the page opens (one row there), from the app's copy after that.
   const reload = (fresh = false) => { void window.api.textDrafts().then(setDrafts, () => {}); void window.api.textIndex(fresh).then(setIndex, () => {}); void window.api.mySuggestions().then(setMine, () => {}) }
   useEffect(() => reload(true), [])
@@ -80,7 +82,9 @@ export function Translations() {
   const has = (key: string) => drafts.some((d) => d.mod === key && d.lang === lang) || index.some((x) => x.mod === key && x.lang === lang)
   // Mods to start on: campaigns and stories first, then the rest of what is installed and not in this language yet.
   const rank = (key: string) => { const k = data.index.mods.get(key.slice(4))?.kind; return k === 'campaign' || k === 'progression' ? 0 : k === 'submod' ? 1 : 2 }
-  const notYet = [...mods].filter(([k]) => !has(k) && !data.index.mods.get(k.slice(4))?.tags.includes('general')).sort(([a, x], [b, y]) => rank(a) - rank(b) || x.name.localeCompare(y.name)).slice(0, 8)
+  // Mods already written in this language are no work to do (an English mod "into English").
+  const writtenIn = (k: string) => { const m = data.index.mods.get(k.slice(4)); return m ? modLang(m.tags) : undefined }
+  const notYet = [...mods].filter(([k]) => !has(k) && writtenIn(k) !== lang && !data.index.mods.get(k.slice(4))?.tags.includes('general')).sort(([a, x], [b, y]) => rank(a) - rank(b) || x.name.localeCompare(y.name)).slice(0, 8)
   const found = find.trim() ? [...mods].filter(([, m]) => m.name.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 30) : []
 
   return (
@@ -116,6 +120,7 @@ export function Translations() {
       </div>
       {mod === APP ? <div className="trh-app">{lang === 'en' ? <p className="muted trh-empty">{t('The app is written in English. Choose another language above.')}</p>
         : <TranslateEditor key={lang} language={lang} name={appLang?.name ?? langOf(lang)?.own ?? lang} onClose={() => setMod('')} />}</div>
+        : mod && mods.get(mod) && writtenIn(mod) === lang && !to && anyway !== `${mod}|${lang}` ? <div className="trh-m"><p className="muted trh-empty">{t('{mod} is written in {lang} already. Choose the language you translate into above.', { mod: mods.get(mod)!.name, lang: langName })}<br /><a onClick={() => setAnyway(`${mod}|${lang}`)}>{t('It is not: translate it anyway')}</a></p></div>
         : mod && mods.get(mod) ? <Editor key={`${mod}|${lang}|${to}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} to={to} onSuggest={(id) => setTo(id)} onChange={() => reload()} onSaved={() => void window.api.textDrafts().then(setDrafts, () => {})} />
         : <div className="trh-m"><p className="muted trh-empty">{t('Choose a mod on the left.')}</p></div>}
     </div>

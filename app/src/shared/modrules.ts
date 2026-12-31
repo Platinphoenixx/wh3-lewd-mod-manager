@@ -65,9 +65,9 @@ export function rulesFor<R extends ModRule>(rules: R[], loaded: LoadedMod[]): R[
  * Does it apply in a playset? The player's own word first (`choice`). Without one: what they made themselves and what comes with a mod author's key
  * is on; anybody else's is offered, and each player switches it on. One most say does not work is off.
  */
-export function ruleState(r: ModRule & { votes?: { up: number; down: number } }, choice: boolean | undefined, mine: boolean): 'on' | 'off' | 'offered' {
+export function ruleState(r: ModRule & { votes?: { up: number; down: number }; offerVotes?: { up: number; down: number } }, choice: boolean | undefined, mine: boolean): 'on' | 'off' | 'offered' {
   if (choice !== undefined) return choice ? 'on' : 'off'
-  const v = r.votes
+  const v = r.votes ?? r.offerVotes
   if (!mine && v && v.down >= 3 && v.down > v.up) return 'off'
   if (mine || r.author) return 'on'
   // A rule nobody with a key stands for is only offered, however many say it works: a vote needs no more than a made-up install id.
