@@ -25,6 +25,16 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.3
+
+**Delete a translation draft**
+
+- Translations: a draft can be deleted ("Delete this draft…" in the editor).
+
+Bugfixes:
+
+- A draft without any text is no longer kept and listed under "Yours".
+
 ## Notes for 1.6.2
 
 **Translations know a mod's language better**
