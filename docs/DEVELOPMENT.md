@@ -298,6 +298,21 @@ community contributions. App UI and catalog texts are English.
     never put into a size by itself), from 3 "doesn't", and more than "works", it is no longer offered. A recipe without `stops` is for a mod that starts but
     has a fault: offered at the mod in the load order, never asked about at ▶ Play. End-to-end test without anything leaving the PC:
     wh3-dev-tools/app_test/recipes.
+  - Translation Hub (Modding → Translations, Alpha; `renderer/src/Translations.tsx`, `src/shared/modtexts.ts`, `src/main/modtexts.ts`, `relay/modtexts.js`, tested;
+    mocks/tr1–tr3, mocks/translation-hub-konzept.md): mods' texts apply in every game language, so players translate a mod's texts and share them. A translation
+    is a list per pack: text key → [text, how it was made, fingerprint of the original] (`sourceHash`); nothing of the mod but the keys. How each text was made
+    is required (1 by a person, 2 machine translated and checked by a person, 3 machine translated only; nothing preselected, the share dialog fills what the
+    list leaves open) and shown everywhere as shares ("by a person 70 %"); players can say "reads like machine translation" (`soundsMachine`). The editor
+    reads the mod's .loc files (`sourceOf`), groups an event's or mission's texts into a scene (`sceneOf`), filters by area (`areaOf`) and state, checks markup
+    (`tokenProblem`: a text that lost a colour tag or `%+n` is left out when shared) and saves a draft per mod and language as one types (userData/mod-texts/drafts).
+    Before a start `textRules` turns, per mod of the list, the player's own draft (when "Use my texts in the game"), the one they picked or else the best shared
+    one (`bestOf`: votes, then how complete, then written by people) into a rule that sets those texts in the mod's own .loc files (`takesFor`; the rule engine
+    of modrules.ts, the same bytes on every PC); a text whose original changed since (an update of the mod) is left out, so a translation never stops a start and
+    never ends with an update. Settings → Language → Mods' texts: like the app (default), another language, or always the original (`Settings.modTexts`). A
+    mod's page lists the shared translations and the catalog's translation mods ("not stated how it was made"), with Use, Show it in the original, a vote and,
+    for maintainers, Take it out; "Save as a pack…" writes the mod's .loc files with the texts for a Workshop upload. The texts stay at the relay (D1 `mod_texts`,
+    gzip; event texts are explicit, so never in the public repository); its list is one row (`snapshot` 'modtexts', made anew on each change), fetched at most every
+    two hours. Not yet: an author's opt-out, suggestions to someone else's translation, importing one's own Workshop translation, marking the app's own languages.
   - Rules for mods that do not go together as they are (Modding → Recipes → New rule, Alpha; `renderer/src/ModRules.tsx`, `src/shared/modrules.ts`,
     `src/main/modrules.ts`, `ruleDesk.ts`, `anytable.ts`, tested; mocks/ru1–ru4): "when these mods are loaded together (all or any of them, but not with …, in any or only this
     version), take these files, folders, table rows, texts or required packs out of that pack, or give single values of its rows another one" (`RuleTake.set`: field → value, the row's key included, the text of a .loc entry). A rule holds only names and the values its maker typed, nothing of a mod. No pack is changed: before a start

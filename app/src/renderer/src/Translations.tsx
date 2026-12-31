@@ -1,0 +1,357 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Mod } from '@catalog/schema'
+import type { InstalledPack } from '@shared/api'
+import { matchInstalled } from '@shared/match'
+import { AREAS, areaOf, bestOf, langOf, originShares, soundsMachine, progressOf, sceneOf, sourceHash, TEXT_LANGS, tokenProblem, type Area, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
+import { KIND_LABEL, useData, type AppData } from './data'
+import { useEscape } from './escape'
+import { mark, t, tn } from './i18n'
+
+/** A text known only when it is shown: a language's name (marked in shared/modtexts.ts), the relay's answer. */
+const tx = (text: string) => t(text)
+const NONE_YET = mark('None yet.')
+import { openPlace, useNavState } from './nav'
+import { playNow } from './playnow'
+
+/**
+ * Translation Hub (Modding → Translations, mocks/tr1–tr2): a mod's texts with a field each, how each was made, and sharing. The mod page shows
+ * what players shared (ModTranslations); main gives the game the texts at a start (main/modtexts.ts).
+ */
+
+const AREA_LABEL: Record<Area, string> = { events: 'Events', missions: 'Missions', effects: 'Effects', buildings: 'Buildings', units: 'Units', characters: 'Characters', other: 'Other' }
+const ORIGIN_LABEL: Record<Origin, string> = { 0: '–', 1: 'By me', 2: 'Machine, checked by me', 3: 'Machine only' }
+const STATUS_LABEL: Record<Status, string> = { all: 'Everything', missing: 'Missing', outdated: 'Outdated', mine: 'By me', machine: 'Machine' }
+const FILL_LABEL = { 1: ['I wrote them', 'You translated them yourself.'], 2: ['Machine translated, then checked by me', 'A translation tool or AI made them; you read and corrected every one.'], 3: ['Machine translated', 'A translation tool or AI made them, nobody checked them.'] }
+const VERDICT_LABEL = { good: 'Good', mistakes: 'Some mistakes', machine: 'Reads like machine translation' }
+type Status = 'all' | 'missing' | 'outdated' | 'mine' | 'machine'
+const PAGE = 60
+
+/** The language mods' texts are shown in: Settings → Language → Mods' texts, else the app's own. */
+export const textLangOf = (s: AppData['settings']): string => (s.modTexts === 'off' ? '' : s.modTexts || s.language || 'en')
+/** The language a translator writes in: the app's, or English for a player who uses the app in English. */
+const writeLang = (s: AppData['settings']): string => s.modTexts && s.modTexts !== 'off' ? s.modTexts : s.language || 'en'
+
+/** Installed mods by key, with a name each: the catalog's, else the pack's. */
+export function useInstalledMods(): Map<string, { name: string; packs: InstalledPack[] }> {
+  const data = useData()
+  return useMemo(() => {
+    const out = new Map<string, { name: string; packs: InstalledPack[] }>()
+    if (!data.scan) return out
+    for (const [key, packs] of matchInstalled(data.index, data.scan.packs).known) {
+      const m = key.startsWith('mod:') ? data.index.mods.get(key.slice(4)) : undefined
+      if (m) out.set(key, { name: m.name, packs })
+    }
+    return out
+  }, [data.scan, data.index])
+}
+
+export function Translations() {
+  const data = useData()
+  const mods = useInstalledMods()
+  const [mod, setMod] = useNavState<string>('modding.textMod', '')
+  const [lang, setLang] = useState(() => writeLang(data.settings))
+  const [drafts, setDrafts] = useState<TextDraft[]>([])
+  const [index, setIndex] = useState<ModTextInfo[]>([])
+  const [find, setFind] = useState('')
+  const [picking, setPicking] = useState(false)
+  const reload = () => { void window.api.textDrafts().then(setDrafts, () => {}); void window.api.textIndex().then(setIndex, () => {}) }
+  useEffect(reload, [])
+  useEffect(() => { if (mod && !mods.has(mod) && mods.size) setMod('', { replace: true }) }, [mod, mods])
+
+  const langName = tx(langOf(lang)?.name ?? lang)
+  const has = (key: string) => drafts.some((d) => d.mod === key && d.lang === lang) || index.some((x) => x.mod === key && x.lang === lang)
+  // Mods to start on: campaigns and stories first, then the rest of what is installed and not in this language yet.
+  const rank = (key: string) => { const k = data.index.mods.get(key.slice(4))?.kind; return k === 'campaign' || k === 'progression' ? 0 : k === 'submod' ? 1 : 2 }
+  const notYet = [...mods].filter(([k]) => !has(k) && !data.index.mods.get(k.slice(4))?.tags.includes('general')).sort(([a, x], [b, y]) => rank(a) - rank(b) || x.name.localeCompare(y.name)).slice(0, 8)
+  const found = find.trim() ? [...mods].filter(([, m]) => m.name.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 30) : []
+
+  return (
+    <div className="trh">
+      <div className="trh-l">
+        <h3>{t('Translations')}</h3>
+        <label className="trh-lang">{t('Into')} <select value={lang} onChange={(e) => setLang(e.target.value)}>{TEXT_LANGS.map((l) => <option key={l.code} value={l.code}>{l.own}</option>)}</select></label>
+        {drafts.length > 0 && <>
+          <p className="trh-k">{t('Yours')}</p>
+          <div className="trh-list">{drafts.map((d) => (
+            <button key={`${d.mod}|${d.lang}`} className={d.mod === mod && d.lang === lang ? 'on' : ''} onClick={() => { setLang(d.lang); setMod(d.mod) }}>
+              <b>{d.modName}</b><small>{tx(langOf(d.lang)?.name ?? d.lang)} · {d.shared ? t('shared {date}', { date: (d.sharedAt ?? '').slice(0, 10) }) : t('draft, not shared')}</small>
+            </button>))}</div>
+        </>}
+        {notYet.length > 0 && <>
+          <p className="trh-k">{t('Not in {lang} yet', { lang: langName })}</p>
+          <div className="trh-list">{notYet.map(([k, m]) => <button key={k} className={k === mod ? 'on' : ''} onClick={() => setMod(k)}><b>{m.name}</b><small>{t(KIND_LABEL[data.index.mods.get(k.slice(4))!.kind])}</small></button>)}</div>
+        </>}
+        {picking ? <>
+          <input type="search" autoFocus placeholder={t('Name of an installed mod')} value={find} onChange={(e) => setFind(e.target.value)} />
+          <div className="trh-list">{found.map(([k, m]) => <button key={k} onClick={() => { setMod(k); setPicking(false); setFind('') }}><b>{m.name}</b></button>)}</div>
+        </> : <button onClick={() => setPicking(true)}>{t('Translate another mod…')}</button>}
+      </div>
+      {mod && mods.get(mod) ? <Editor key={`${mod}|${lang}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} onChange={reload} />
+        : <div className="trh-m"><p className="muted trh-empty">{t('Choose a mod on the left.')}</p></div>}
+    </div>
+  )
+}
+
+function Editor({ mod, name, packs, lang, index, onChange }: { mod: string; name: string; packs: InstalledPack[]; lang: string; index: ModTextInfo[]; onChange(): void }) {
+  const data = useData()
+  const [source, setSource] = useState<SourceText[] | null>(null)
+  const [draft, setDraft] = useState<TextDraft | null>(null)
+  const [area, setArea] = useState<Area | 'all'>('all')
+  const [status, setStatus] = useState<Status>('all')
+  const [find, setFind] = useState('')
+  const [shown, setShown] = useState(PAGE)
+  const [sharing, setSharing] = useState(false)
+  const [note, setNote] = useState('')
+  const saveTimer = useRef<number>(0)
+  useEffect(() => {
+    void window.api.textSource(packs.map((p) => p.path)).then(setSource, () => setSource([]))
+    void window.api.textDraft(mod, lang).then((d) => setDraft(d ?? { mod, modName: name, lang, lines: {}, updated: '' }))
+  }, [mod, lang])
+  useEffect(() => () => window.clearTimeout(saveTimer.current), [])
+  const change = (d: TextDraft, now = false) => {
+    setDraft(d)
+    window.clearTimeout(saveTimer.current)
+    const save = () => void window.api.saveTextDraft(d).then(onChange)
+    if (now) save(); else saveTimer.current = window.setTimeout(save, 700)
+  }
+
+  const langName = tx(langOf(lang)?.name ?? lang)
+  const others = index.filter((x) => x.mod === mod && x.lang === lang && x.id !== draft?.shared)
+  if (!source || !draft) return <div className="trh-m"><p className="muted trh-empty">{t('Reading the mod’s texts…')}</p></div>
+  if (!source.length) return <div className="trh-m"><p className="muted trh-empty">{t('This mod has no texts of its own.')}</p></div>
+
+  const lineOf = (s: SourceText) => draft.lines[s.pack]?.[s.key]
+  const stateOf = (s: SourceText): 'missing' | 'outdated' | 'done' => { const l = lineOf(s); return !l?.[0].trim() ? 'missing' : l[2] !== sourceHash(s.text) ? 'outdated' : 'done' }
+  const problemOf = (s: SourceText) => { const l = lineOf(s); return l?.[0].trim() ? tokenProblem(s.text, l[0]) : null }
+  const p = progressOf(draft.lines, source)
+  const faults = source.filter((s) => { const x = problemOf(s); return x && (x.missing.length || x.extra.length) })
+  const areas = new Map<Area, number>()
+  for (const s of source) areas.set(areaOf(s.key, s.file), (areas.get(areaOf(s.key, s.file)) ?? 0) + 1)
+  const q = find.trim().toLowerCase()
+  const visible = source.filter((s) => (area === 'all' || areaOf(s.key, s.file) === area)
+    && (status === 'all' || (status === 'missing' ? stateOf(s) === 'missing' : status === 'outdated' ? stateOf(s) === 'outdated' : status === 'mine' ? lineOf(s)?.[1] === 1 : (lineOf(s)?.[1] ?? 0) >= 2))
+    && (!q || s.text.toLowerCase().includes(q) || s.key.toLowerCase().includes(q) || (lineOf(s)?.[0] ?? '').toLowerCase().includes(q)))
+  // Scenes: the texts of one event together; other texts by their file.
+  const groups = new Map<string, { title: string; sub: string; rows: (SourceText & { part: string; order: number })[] }>()
+  for (const s of visible) {
+    const sc = sceneOf(s.key)
+    const id = sc.scene ? `s:${sc.scene}` : `f:${s.file}`
+    const g = groups.get(id) ?? { title: '', sub: s.file.split('/').pop() ?? s.file, rows: [] }
+    g.rows.push({ ...s, part: sc.part, order: sc.order })
+    if (sc.part === 'Title' && !g.title) g.title = s.text.replace(/\[\[[^\]]*\]\]/g, '')
+    groups.set(id, g)
+  }
+  // Events and missions first: the stories are what players read most.
+  const rankOf = (g: { rows: SourceText[] }) => AREAS.indexOf(areaOf(g.rows[0].key, g.rows[0].file))
+  const list = [...groups.entries()].sort(([, a], [, b]) => rankOf(a) - rankOf(b))
+  // Pages by texts, not by groups: a file of 500 names is one group.
+  let rowsShown = 0
+  const page = list.filter(([, g]) => { if (rowsShown >= shown) return false; rowsShown += g.rows.length; return true })
+  const set = (s: SourceText, text: string, origin?: Origin) => {
+    const was = lineOf(s)
+    const lines: TextLines = { ...draft.lines, [s.pack]: { ...draft.lines[s.pack] } }
+    if (!text.trim() && origin === undefined) delete lines[s.pack][s.key]
+    else lines[s.pack][s.key] = [text, origin ?? was?.[1] ?? 0, sourceHash(s.text)]
+    change({ ...draft, lines })
+  }
+  const last = localStorage.getItem('lastProfile')
+  const tryIt = () => {
+    if (!last) return
+    change({ ...draft, use: true }, true)
+    playNow(last)
+    data.openProfile({ profile: last }, 'order')
+  }
+  const saveAs = async () => { const r = await window.api.exportText(packs.map((x) => x.path), mod, lang); if (r.message) setNote(tx(r.message)) }
+
+  return (
+    <>
+      <div className="trh-m">
+        <div className="trh-head"><h2>{name} → {langName}</h2></div>
+        <span className="trh-bar"><i className="s1" style={{ width: `${(p.origin[1] / p.total) * 100}%` }} /><i className="s2" style={{ width: `${(p.origin[2] / p.total) * 100}%` }} /><i className="s3" style={{ width: `${(p.origin[3] / p.total) * 100}%` }} /><i className="s0" style={{ width: `${(p.origin[0] / p.total) * 100}%` }} /></span>
+        <div className="trh-nums"><span><b>{p.done}</b> {t('translated')}</span><span><b>{p.outdated}</b> {t('outdated')}</span><span><b>{p.missing}</b> {t('missing')}</span><span className="muted">{tn(p.total, 'of {n} text', 'of {n} texts')}</span></div>
+        <div className="trh-tools">
+          <input type="search" placeholder={t('Search the texts')} value={find} onChange={(e) => { setFind(e.target.value); setShown(PAGE) }} />
+          <span className="trh-seg">
+            <a className={area === 'all' ? 'on' : ''} onClick={() => { setArea('all'); setShown(PAGE) }}>{t('All')}</a>
+            {AREAS.filter((a) => areas.get(a)).map((a) => <a key={a} className={area === a ? 'on' : ''} onClick={() => { setArea(a); setShown(PAGE) }}>{t(AREA_LABEL[a])}<em>{areas.get(a)}</em></a>)}
+          </span>
+        </div>
+        <div className="trh-tools">
+          <span className="trh-seg">
+            {(['all', 'missing', 'outdated', 'mine', 'machine'] as Status[]).map((x) => <a key={x} className={status === x ? 'on' : ''} onClick={() => { setStatus(x); setShown(PAGE) }}>{t(STATUS_LABEL[x])}{x === 'outdated' && p.outdated > 0 && <em>{p.outdated}</em>}</a>)}
+          </span>
+        </div>
+        {page.map(([id, g]) => (
+          <section key={id} className="trh-scene">
+            <header><b>{g.title || g.sub}</b><small>{g.title ? g.sub : ''}</small></header>
+            {g.rows.sort((a, b) => a.order - b.order).map((s) => {
+              const l = lineOf(s), st = stateOf(s), pr = problemOf(s)
+              const bad = !!pr && (pr.missing.length > 0 || pr.extra.length > 0)
+              return (
+                <div key={`${s.pack}|${s.key}`} className="trh-row">
+                  <span className="w" title={s.key}>{s.part ? tx(s.part.replace(/ \d$/, '')) + (s.part.match(/ \d$/)?.[0] ?? '') : ''}</span>
+                  <span className="o">{s.text}</span>
+                  <span>
+                    <textarea className={bad ? 'bad' : ''} placeholder={`${langName}…`} value={l?.[0] ?? ''} onChange={(e) => set(s, e.target.value)} />
+                    {bad && <div className="err">{pr!.missing.length ? t('{list} missing', { list: pr!.missing.join(' ') }) : ''}{pr!.missing.length && pr!.extra.length ? ' · ' : ''}{pr!.extra.length ? t('not in the original: {list}', { list: pr!.extra.join(' ') }) : ''}</div>}
+                    {st === 'outdated' && <div className="old">{t('Outdated: the original changed since this was translated.')}</div>}
+                  </span>
+                  <span><select value={l?.[1] ?? 0} disabled={!l?.[0].trim()} onChange={(e) => set(s, l?.[0] ?? '', Number(e.target.value) as Origin)}>{([0, 1, 2, 3] as Origin[]).map((o) => <option key={o} value={o} disabled={o === 0}>{t(ORIGIN_LABEL[o])}</option>)}</select></span>
+                </div>
+              )
+            })}
+          </section>
+        ))}
+        {page.length < list.length && <p><button onClick={() => setShown((n) => n + PAGE)}>{t('Show more')} ({visible.length - rowsShown})</button></p>}
+        {!list.length && <p className="muted trh-empty">{t('Nothing here.')}</p>}
+      </div>
+      <div className="trh-r">
+        <h3>{t('Your {lang} translation', { lang: langName })}</h3>
+        <div className="trh-orig">
+          <div><span><i className="sw s1" />{t('By me')}</span><b>{p.origin[1]}</b></div>
+          <div><span><i className="sw s2" />{t('Machine, checked by me')}</span><b>{p.origin[2]}</b></div>
+          <div><span><i className="sw s3" />{t('Machine only')}</span><b>{p.origin[3]}</b></div>
+          {p.origin[0] > 0 && <div><span><i className="sw s0" />{t('Not said yet')}</span><b>{p.origin[0]}</b></div>}
+        </div>
+        <p>{t('Saved on this PC as you type.')}{faults.length > 0 && ' ' + tn(faults.length, '{n} text has a fault and is left out until it is fixed.', '{n} texts have a fault and are left out until they are fixed.')}</p>
+        <label className="trh-check"><input type="checkbox" checked={!!draft.use} onChange={(e) => change({ ...draft, use: e.target.checked }, true)} /> {t('Use my texts in the game')}</label>
+        <div className="row"><button className="primary" disabled={!last || !p.done} title={last ? t('Starts the playset you played last, with your texts.') : t('Play a playset once first.')} onClick={tryIt}>{t('Try it in the game')}</button></div>
+        <h3>{t('Share')}</h3>
+        <p>{draft.shared ? t('Shared {date}. Share again to update it.', { date: (draft.sharedAt ?? '').slice(0, 10) }) : t('Share any time, also when it is not finished. Players get the rest in the original.')}</p>
+        <div className="row">
+          <button className="primary" disabled={!p.done} onClick={() => setSharing(true)}>{t('Share…')}</button>
+          <button disabled={!p.done} onClick={() => void saveAs()}>{t('Save as a pack…')}</button>
+          {draft.shared && <button onClick={() => void window.api.withdrawText(draft.shared!).then((r) => { setNote(tx(r.message)); void window.api.textDraft(mod, lang).then((d) => d && setDraft(d)); onChange() })}>{t('Take it back')}</button>}
+        </div>
+        {note && <p className="muted">{note}</p>}
+        <h3>{t('{lang} translations of this mod', { lang: langName })}</h3>
+        {others.length ? others.map((x) => <p key={x.id} className="trh-other"><b>{x.by}</b> · {Math.round((x.lines / Math.max(1, x.total)) * 100)} % · {originLine(x.origin)}</p>) : <p className="muted">{t(NONE_YET)}</p>}
+      </div>
+      {sharing && <ShareTexts draft={draft} total={source.length} faults={faults} percent={Math.round((p.done / p.total) * 100)} onClose={() => setSharing(false)}
+        onShared={(m) => { setSharing(false); setNote(t(m)); void window.api.textDraft(mod, lang).then((d) => d && setDraft(d)); onChange() }} />}
+    </>
+  )
+}
+
+/** "by a person 70 %, machine and checked 20 %, machine 10 %": only the kinds there are. */
+export function originLine(o: ModTextInfo['origin']): string {
+  const s = originShares(o)
+  return [s.person ? t('by a person {n} %', { n: s.person }) : '', s.checked ? t('machine and checked {n} %', { n: s.checked }) : '', s.machine ? t('machine {n} %', { n: s.machine }) : ''].filter(Boolean).join(', ')
+}
+
+function ShareTexts({ draft, total, faults, percent, onClose, onShared }: { draft: TextDraft; total: number; faults: SourceText[]; percent: number; onClose(): void; onShared(message: string): void }) {
+  useEscape(onClose)
+  const [fill, setFill] = useState<Origin | null>(null)
+  const [by, setBy] = useState(() => draft.by ?? localStorage.getItem('shareName') ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const lines = Object.values(draft.lines).flatMap((k) => Object.values(k)).filter((l) => l[0].trim())
+  const unsaid = lines.filter((l) => !l[1]).length
+  const said = lines.length - unsaid
+  const langName = tx(langOf(draft.lang)?.name ?? draft.lang)
+  const send = async () => {
+    setBusy(true)
+    localStorage.setItem('shareName', by.trim())
+    // Texts with a fault stay out: the game would show their markup wrong.
+    const skip = new Set(faults.map((s) => `${s.pack}|${s.key}`))
+    const clean = Object.fromEntries(Object.entries(draft.lines).map(([pack, keys]) => [pack, Object.fromEntries(Object.entries(keys).filter(([k]) => !skip.has(`${pack}|${k}`)))]))
+    await window.api.saveTextDraft({ ...draft, lines: clean })
+    const r = await window.api.shareText(draft.mod, draft.lang, by.trim(), fill, total)
+    // The texts with a fault come back into the draft, to be fixed.
+    const now = skip.size ? await window.api.textDraft(draft.mod, draft.lang) : null
+    if (now) {
+      const lines: TextLines = { ...now.lines }
+      for (const k of skip) { const [pack, key] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; const l = draft.lines[pack]?.[key]; if (l) lines[pack] = { ...lines[pack], [key]: l } }
+      await window.api.saveTextDraft({ ...now, lines })
+    }
+    setBusy(false)
+    if (r.ok) onShared(r.message); else setError(tx(r.message))
+  }
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal share trh-dlg" onClick={(e) => e.stopPropagation()}>
+        <h2>{t('Share your translation')}</h2>
+        <p className="muted">{draft.modName} · {langName} · {t('{n} of {total} texts', { n: lines.length - faults.length, total })}</p>
+        {unsaid > 0 && <>
+          <p className="q">{t('How were these texts made?')}</p>
+          {([1, 2, 3] as Origin[]).map((o) => (
+            <label key={o} className="opt"><input type="radio" name="fill" checked={fill === o} onChange={() => setFill(o)} />
+              <b>{t(FILL_LABEL[o as 1 | 2 | 3][0])}</b>
+              <small>{t(FILL_LABEL[o as 1 | 2 | 3][1])}</small></label>
+          ))}
+          {said > 0 && <p className="muted small">{tn(said, '{n} text you marked in the list keeps its mark.', '{n} texts you marked in the list keep their mark.')}</p>}
+        </>}
+        <label className="f">{t('Your name')}<input type="text" maxLength={40} value={by} onChange={(e) => setBy(e.target.value)} /></label>
+        <div className="see">{t('Players see:')} <b>{langName} · {percent} % · {t('by {name}', { name: by.trim() || '…' })}</b>{unsaid > 0 && fill === null ? <span className="muted"> · {t('how it was made: choose above')}</span> : null}</div>
+        {error && <p className="error">{error}</p>}
+        <div className="btns"><button onClick={onClose}>{t('Cancel')}</button>
+          <button className="primary" disabled={busy || !by.trim() || (unsaid > 0 && fill === null)} title={unsaid > 0 && fill === null ? t('Choose how the texts were made.') : undefined} onClick={() => void send()}>{busy ? t('Sharing…') : t('Share')}</button></div>
+      </div>
+    </div>
+  )
+}
+
+const TAG_LANG: Record<string, string> = { english: 'en', german: 'de', french: 'fr', spanish: 'es', italian: 'it', polish: 'pl', portuguese: 'pt-BR', russian: 'ru', czech: 'cs', turkish: 'tr', chinese: 'zh-CN', korean: 'ko', japanese: 'ja' }
+type Verdict = 'good' | 'mistakes' | 'machine'
+
+/** A mod's translations (mocks/tr3): what players shared here, and the catalog's own translation mods, which say nothing about how they were made. */
+export function ModTranslations({ mod, installed }: { mod: Mod; installed: boolean }) {
+  const data = useData()
+  const key = `mod:${mod.id}`
+  const [index, setIndex] = useState<ModTextInfo[]>([])
+  const [choices, setChoices] = useState<Record<string, string>>({})
+  const [votes, setVotes] = useState<Record<string, string>>({})
+  const reload = () => { void window.api.textIndex().then(setIndex, () => {}); void window.api.textChoices().then(setChoices, () => {}); void window.api.myTextVotes().then(setVotes, () => {}) }
+  useEffect(reload, [mod.id])
+  const lang = textLangOf(data.settings)
+  const shared = index.filter((x) => x.mod === key)
+  const workshop = data.catalog.mods.filter((m) => m.kind === 'translation' && m.relations.some((r) => r.kind === 'extends' && 'mod' in r.target && r.target.mod === mod.id))
+  if (!shared.length && !workshop.length && !installed) return null
+  const chosen = choices[`${key}|${lang}`]
+  const mine = shared.filter((x) => x.lang === lang)
+  const inUse = chosen === 'off' ? undefined : mine.find((x) => x.id === chosen) ?? bestOf(mine)
+  const order = [...shared].sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang) || a.lang.localeCompare(b.lang) || b.lines - a.lines)
+  const choose = (id: string | null) => void window.api.chooseText(key, lang, id).then(reload)
+  const vote = (id: string, v: Verdict) => void window.api.voteText(id, votes[id] === v ? 'none' : v).then(reload)
+  const translate = () => openPlace({ mod: null, tab: 'modding', 'modding.view': 'translations', 'modding.textMod': key })
+  return (
+    <section className="trh-mod">
+      <h3>{t('Translations')}</h3>
+      {order.map((x) => {
+        const s = originShares(x.origin)
+        const pct = Math.min(100, Math.round((x.lines / Math.max(1, x.total)) * 100))
+        const here = x.lang === lang
+        return (
+          <div key={x.id} className={`trh-li${inUse?.id === x.id ? ' use' : ''}`}>
+            <b>{langOf(x.lang)?.own ?? x.lang}</b>
+            <span><span className="bar"><i className="s1" style={{ width: `${(pct * s.person) / 100}%` }} /><i className="s2" style={{ width: `${(pct * s.checked) / 100}%` }} /><i className="s3" style={{ width: `${(pct * s.machine) / 100}%` }} /></span><small>{t('{n} % of {total} texts', { n: pct, total: x.total })}</small></span>
+            <span className="who">{t('by {name}', { name: x.by })} · {originLine(x.origin)}{x.votes.good > 0 && <> · {tn(x.votes.good, '{n} player: good', '{n} players: good')}</>}
+              {soundsMachine(x) && <> · <span className="w">{tn(x.votes.machine, '{n} player: reads like machine translation', '{n} players: reads like machine translation')}</span></>}
+              {inUse?.id === x.id && <span className="trh-vote">{t('How is it?')} {(['good', 'mistakes', 'machine'] as Verdict[]).map((v) => <a key={v} className={votes[x.id] === v ? 'on' : ''} onClick={() => vote(x.id, v)}>{t(VERDICT_LABEL[v])}</a>)}</span>}
+              {data.maintainer && <> · <a onClick={() => void window.api.withdrawText(x.id, true).then((r) => { data.notify({ kind: r.ok ? 'info' : 'error', text: tx(r.message) }); void window.api.textIndex(true).then(setIndex) })}>{t('Take it out')}</a></>}
+            </span>
+            {here ? (inUse?.id === x.id ? <span className="muted">{t('In use')}</span> : <button onClick={() => choose(x.id)}>{t('Use')}</button>) : <span />}
+          </div>
+        )
+      })}
+      {workshop.map((m) => {
+        // By its tag, else by its name ("Russian translation").
+        const l = TAG_LANG[m.tags.find((x) => TAG_LANG[x]) ?? ''] ?? TAG_LANG[Object.keys(TAG_LANG).find((x) => m.name.toLowerCase().includes(x)) ?? '']
+        return (
+          <div key={m.id} className="trh-li">
+            <b>{l ? langOf(l)?.own : t('Translation')}</b>
+            <span><small>{t('Workshop item')}</small></span>
+            <span className="who">{m.name} · {t('not stated how it was made')}</span>
+            <button onClick={() => data.openMod(m.id)}>{t('Details')}</button>
+          </div>
+        )
+      })}
+      <p className="trh-foot">
+        {inUse && <><a onClick={() => choose('off')}>{t('Show it in the original')}</a> · </>}
+        {chosen === 'off' && mine.length > 0 && <><a onClick={() => choose(null)}>{t('Show it in {lang} again', { lang: tx(langOf(lang)?.name ?? lang) })}</a> · </>}
+        {installed && <a onClick={translate}>{t('Translate it into your language…')}</a>}
+        {mod.authors[0] && <span className="muted"> · {t('{name} is credited with every translation', { name: mod.authors[0] })}</span>}
+      </p>
+    </section>
+  )
+}

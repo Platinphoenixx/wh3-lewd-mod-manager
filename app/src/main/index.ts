@@ -55,6 +55,9 @@ import { checkRule, ruleStop } from './modrules'
 import { ruleVoteId, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
 import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft, testDraft, type Picks, type RecipeWords } from './recipeDesk'
 import { modifiedReport, modifiedSummary } from './modified'
+import * as texts from './modtexts'
+import { storedToken } from './maintainer'
+import type { TextDraft, Origin } from '@shared/modtexts'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -303,7 +306,13 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
   const startedAt = Date.now()
   const settings = await getSettings()
   const rules = await rulesById(ruleIds, (await currentCatalog().catch(() => null))?.rules ?? [])
-  const r = await launchGame(await currentScan(), paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
+  // Mods' texts in the player's language (Translation Hub): never keeps the game from starting.
+  const scanNow0 = await currentScan()
+  const byPath = new Map(scanNow0.packs.map((p) => [p.path, p]))
+  const textLang = settings.modTexts === 'off' ? '' : settings.modTexts || settings.language || 'en'
+  const textRuleList = await texts.textRules(textCtx, paths.flatMap((p) => byPath.get(p) ?? []), textLang).catch(() => [])
+  rules.push(...textRuleList)
+  const r = await launchGame(scanNow0, paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
     void (coop ? currentScan().then((s) => takeCoopLog(s.gamePath)).catch(() => {}) : Promise.resolve()).then(() => dbStopSince(startedAt)).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then(async (dbStop) => {
       const end = runEnd(process.platform === 'win32' ? code : null, startedAt, await crashDumps()) // under Proton the code is the wrapper's
       if (!e.sender.isDestroyed()) e.sender.send('game:exited', { startedAt, ranMs, code, dbStop, end, ...(coop ? { coop } : {}) })
@@ -323,6 +332,28 @@ async function countRules(ids: string[]): Promise<void> {
   for (const id of fresh) void relay('/use', { setup: ruleVoteId(id), installId: await installId() })
   await writeJson('rules-used.json', [...told, ...fresh])
 }
+// Translation Hub (main/modtexts.ts): the relay's list, the player's drafts and choices; texts of installed packs only.
+const textCtx: texts.TextCtx = { relayBase: async () => ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, ''), installId }
+const installedPaths = async (paths: string[]) => { const scan = lastScan ?? (await currentScan()); return paths.flatMap((x) => scan.packs.find((p) => p.path === x) ?? []) }
+ipcMain.handle('text:index', (_e, fresh?: boolean) => texts.textIndex(textCtx, !!fresh).catch(() => []))
+ipcMain.handle('text:source', async (_e, paths: string[]) => texts.sourceOf(await installedPaths(paths)))
+ipcMain.handle('text:drafts', () => texts.drafts())
+ipcMain.handle('text:draft', (_e, mod: string, lang: string) => texts.draftOf(mod, lang))
+ipcMain.handle('text:save', (_e, d: TextDraft) => texts.saveDraft(d))
+ipcMain.handle('text:drop', (_e, mod: string, lang: string) => texts.dropDraft(mod, lang))
+ipcMain.handle('text:share', (_e, mod: string, lang: string, by: string, fill: Origin | null, total: number) => texts.shareDraft(textCtx, mod, lang, by, fill, total))
+ipcMain.handle('text:withdraw', async (_e, id: string, asMaintainer?: boolean) => texts.withdrawText(textCtx, id, asMaintainer ? await storedToken().catch(() => null) : null))
+ipcMain.handle('text:vote', (_e, id: string, verdict: string) => texts.voteText(textCtx, id, verdict))
+ipcMain.handle('text:choices', () => texts.textChoices())
+ipcMain.handle('text:choose', (_e, mod: string, lang: string, id: string | null) => texts.chooseText(mod, lang, id))
+ipcMain.handle('text:myVotes', () => texts.myTextVotes())
+ipcMain.handle('text:export', async (e, paths: string[], mod: string, lang: string) => {
+  const d = await texts.draftOf(mod, lang)
+  if (!d) return { ok: false, message: 'There is nothing to save yet.' }
+  const pick = await dialog.showSaveDialog(BrowserWindow.fromWebContents(e.sender)!, { defaultPath: `${d.modName}_${lang}.pack`.replace(/[<>:"/\\|?*]/g, '_'), filters: [{ name: 'Packs', extensions: ['pack'] }] })
+  if (pick.canceled || !pick.filePath) return { ok: false, message: '' }
+  return texts.exportPack(await installedPaths(paths), d, pick.filePath).catch((x) => ({ ok: false, message: (x as Error).message }))
+})
 // Modding → Recipes → Rules (ruleDesk.ts): packs of the last scan only.
 const scanNow = async () => lastScan ?? (await currentScan())
 ipcMain.handle('rule:files', async (_e, paths: string[], pack: string) => ruleFiles(await scanNow(), paths, pack).catch(failed))

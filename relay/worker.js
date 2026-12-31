@@ -31,6 +31,7 @@
  *                       too: an issue (label translation) for a maintainer; taking the name away needs nobody's yes
  *   POST /recipe, /recipe/withdraw; GET /recipe?id=…   community fixes as recipes (recipes.js)
  *   POST /mod-rule, /mod-rule/withdraw; GET /mod-rule?id=…   rules for mods that do not go together as they are (modrules.js)
+ *   POST /modtext, /modtext/vote, /modtext/withdraw; GET /modtext?id=…, /modtext/index   the Translation Hub: mods' texts in other languages (modtexts.js, D1)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
@@ -55,6 +56,7 @@ import * as coop from './coop.js'
 import * as friends from './friends.js'
 import * as recipes from './recipes.js'
 import * as modrules from './modrules.js'
+import * as modtexts from './modtexts.js'
 import * as stats from './stats.js'
 import * as supporter from './supporter.js'
 
@@ -92,6 +94,11 @@ export default {
       if (request.method === 'POST' && url.pathname === '/mod-rule') return await recipeCall(request, env, modrules.send)
       if (request.method === 'POST' && url.pathname === '/mod-rule/withdraw') return await recipeCall(request, env, modrules.withdraw)
       if (request.method === 'GET' && url.pathname === '/mod-rule') { const { status, ...r } = await modrules.get(env, url); return json(r, status ?? 200) }
+      if (request.method === 'POST' && url.pathname === '/modtext') return await textCall(request, env, modtexts.send)
+      if (request.method === 'POST' && url.pathname === '/modtext/vote') return json(await modtexts.vote(request, env, { hash, str }))
+      if (request.method === 'POST' && url.pathname === '/modtext/withdraw') return await textCall(request, env, modtexts.withdraw)
+      if (request.method === 'GET' && url.pathname === '/modtext/index') return json(await modtexts.index(env))
+      if (request.method === 'GET' && url.pathname === '/modtext') { const { status, ...r } = await modtexts.get(env, url); return json(r, status ?? 200) }
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
       if (request.method === 'POST' && url.pathname === '/supporter/redeem') return await supporterCall(request, env, supporter.redeem)
       if (request.method === 'POST' && url.pathname === '/supporter/check') return await supporterCall(request, env, supporter.check)
@@ -103,7 +110,7 @@ export default {
       if (request.method === 'GET' && url.pathname === '/stats') return allowed(request, env) ? json(await dailyExport(env)) : json({ ok: false, message: 'Not allowed' }, 401)
       return json({ ok: false, message: 'Not found' }, 404)
     } catch (e) {
-      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError || e instanceof recipes.RecipeError || e instanceof modrules.RuleError
+      const user = e instanceof UserError || e instanceof authors.AuthorError || e instanceof stats.StatsError || e instanceof supporter.SupporterError || e instanceof friends.FriendsError || e instanceof recipes.RecipeError || e instanceof modrules.RuleError || e instanceof modtexts.TextError
       if (!user) console.error(e)
       return json({ ok: false, message: user ? e.message : 'Something went wrong; please try again later.' }, user ? 400 : 500)
     }
@@ -704,6 +711,18 @@ async function exportTranslation(request, env, url) {
 async function recipeCall(request, env, run) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   return json(await run(request, env, { github, hash, str, plain, safe, listAll, resolveKey: authors.resolveKey }))
+}
+
+/** The Translation Hub (modtexts.js): sharing and taking back count against the sender's limit. */
+async function textCall(request, env, run) {
+  if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
+  if (!env.STATS) return json({ ok: false, message: 'Translations cannot be shared right now.' }, 503)
+  return json(await run(request, env, { hash, str, plain, githubUser }))
+}
+/** The login a GitHub token belongs to (a maintainer's, for taking a translation out). */
+const githubUser = async (token) => {
+  const res = await fetch('https://api.github.com/user', { headers: { authorization: `Bearer ${token}`, 'user-agent': 'wh3lmm-relay', accept: 'application/vnd.github+json' } })
+  return res.ok ? (await res.json()).login : null
 }
 
 /** The supporter look (supporter.js): redeeming counts against the sender's limit (codes cannot be guessed in a row). */

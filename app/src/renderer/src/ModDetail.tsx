@@ -6,6 +6,7 @@ import { KIND_LABEL, resolveTarget, steamUrl, useData } from './data'
 import { CreatorLink, ExaltedMark } from './Author'
 import { HeartButton, SubscribeButton, authorSubOf } from './Scene'
 import { CreatorSection } from './Creators'
+import { ModTranslations } from './Translations'
 import { ModActions } from './ModActions'
 import { ModStats } from './Stats'
 import type { InstalledPack } from '@shared/api'
@@ -131,6 +132,7 @@ export function ModDetailBody({ id }: { id: string }) {
           {mod.authorUpdate.note && <> · {mod.authorUpdate.note}</>} <a onClick={() => window.api.openExternal(mod.authorUpdate!.link)}>{t('Get it')}</a>
         </p>
       )}
+      <ModTranslations mod={mod} installed={!!installed} />
       <CreatorSection mod={mod} />
       {mod.communityReports && (
         <p className="small">

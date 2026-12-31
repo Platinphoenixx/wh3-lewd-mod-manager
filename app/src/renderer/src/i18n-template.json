@@ -1,5 +1,8 @@
 {
  "strings": {
+  "–": [
+   "Translations.tsx"
+  ],
   "… and {n} more lines (all in the report)": [
    "InstallView.tsx"
   ],
@@ -194,8 +197,14 @@
   "{installed} installed · {other} other version · {missing} missing": [
    "ProfilesView.tsx"
   ],
+  "{lang} translations of this mod": [
+   "Translations.tsx"
+  ],
   "{level} or better": [
    "shared/gamesettings.ts"
+  ],
+  "{list} missing": [
+   "Translations.tsx"
   ],
   "{message} (copied from your folders)": [
    "InstallPanel.tsx"
@@ -287,6 +296,9 @@
   ],
   "{mods} need units that no mod in this playset has: {n} in all.": [
    "UnitsDialog.tsx"
+  ],
+  "{n} % of {total} texts": [
+   "Translations.tsx"
   ],
   "{n} abilities were removed": [
    "Versions.tsx"
@@ -832,6 +844,9 @@
   "{n} of {all} ticked": [
    "Modified.tsx"
   ],
+  "{n} of {total} texts": [
+   "Translations.tsx"
+  ],
   "{n} of them are in mods you have installed": [
    "UnitsDialog.tsx"
   ],
@@ -949,8 +964,14 @@
   "{n} player: 1 h+ without a crash": [
    "PlayView.tsx"
   ],
+  "{n} player: good": [
+   "Translations.tsx"
+  ],
   "{n} player: it didn't work": [
    "shared/showcase.ts"
+  ],
+  "{n} player: reads like machine translation": [
+   "Translations.tsx"
   ],
   "{n} players": [
    "Scene.tsx"
@@ -991,8 +1012,14 @@
   "{n} players: 1 h+ without a crash (game {v})": [
    "PlayView.tsx"
   ],
+  "{n} players: good": [
+   "Translations.tsx"
+  ],
   "{n} players: it didn't work": [
    "shared/showcase.ts"
+  ],
+  "{n} players: reads like machine translation": [
+   "Translations.tsx"
   ],
   "{n} plays it": [
    "PlayerPlaysets.tsx"
@@ -1148,9 +1175,21 @@
    "ModRules.tsx",
    "Recipes.tsx"
   ],
+  "{n} text has a fault and is left out until it is fixed.": [
+   "Translations.tsx"
+  ],
+  "{n} text you marked in the list keeps its mark.": [
+   "Translations.tsx"
+  ],
   "{n} texts": [
    "ModRules.tsx",
    "ReviewView.tsx"
+  ],
+  "{n} texts have a fault and are left out until they are fixed.": [
+   "Translations.tsx"
+  ],
+  "{n} texts you marked in the list keep their mark.": [
+   "Translations.tsx"
   ],
   "{n} times": [
    "Versions.tsx"
@@ -1226,6 +1265,9 @@
   ],
   "{name} already changes as she falls": [
    "shared/setups.ts"
+  ],
+  "{name} is credited with every translation": [
+   "Translations.tsx"
   ],
   "{name} is in your campaign. Keep the list's look or change it?": [
    "shared/setups.ts"
@@ -1542,6 +1584,12 @@
   "A table still has the format from before game 9.0: the game stops while loading.": [
    "Versions.tsx"
   ],
+  "A translation tool or AI made them, nobody checked them.": [
+   "Translations.tsx"
+  ],
+  "A translation tool or AI made them; you read and corrected every one.": [
+   "Translations.tsx"
+  ],
   "A whole number belongs here.": [
    "ModRules.tsx"
   ],
@@ -1736,7 +1784,8 @@
    "Modding.tsx",
    "PlayerPlaysets.tsx",
    "Scene.tsx",
-   "Translate.tsx"
+   "Translate.tsx",
+   "Translations.tsx"
   ],
   "All {n}": [
    "CatalogView.tsx",
@@ -1841,6 +1890,9 @@
   ],
   "Alternative to {names}. Use only one.": [
    "ProfileEditor.tsx"
+  ],
+  "Always in the original": [
+   "Translate.tsx"
   ],
   "an alternative to {mods}: use only one": [
    "shared/fit.ts"
@@ -1989,7 +2041,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Astrolabe": [
    "look.tsx"
@@ -2162,6 +2215,7 @@
    "ShareDialog.tsx"
   ],
   "Buildings": [
+   "Translations.tsx",
    "Versions.tsx"
   ],
   "builds on": [
@@ -2210,16 +2264,23 @@
    "CommunityView.tsx",
    "Modified.tsx",
    "ProfilesView.tsx",
-   "Recipes.tsx"
+   "Recipes.tsx",
+   "Translations.tsx"
   ],
   "By {name}, whose mods you use": [
    "shared/feed.ts"
+  ],
+  "by a person {n} %": [
+   "Translations.tsx"
   ],
   "by hand": [
    "ModActions.tsx"
   ],
   "By its maker ✦": [
    "CommunityView.tsx"
+  ],
+  "By me": [
+   "Translations.tsx"
   ],
   "By your playsets and subscriptions first; worked out on this PC only": [
    "CommunityView.tsx"
@@ -2243,6 +2304,7 @@
    "ModDetail.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
+   "Translations.tsx",
    "Workshop.tsx"
   ],
   "Campaign {n}": [
@@ -2274,6 +2336,7 @@
    "Repair.tsx",
    "ReviewView.tsx",
    "ShareDialog.tsx",
+   "Translations.tsx",
    "UnitsDialog.tsx"
   ],
   "Cancel the start": [
@@ -2357,6 +2420,7 @@
   ],
   "Characters": [
    "Scene.tsx",
+   "Translations.tsx",
    "Versions.tsx"
   ],
   "Characters / factions": [
@@ -2413,8 +2477,15 @@
   "Checks": [
    "ModRules.tsx"
   ],
+  "Chinese (Simplified)": [
+   "shared/modtexts.ts"
+  ],
+  "Chinese (Traditional)": [
+   "shared/modtexts.ts"
+  ],
   "Choice": [
-   "EventEditor.tsx"
+   "EventEditor.tsx",
+   "shared/modtexts.ts"
   ],
   "choice “{choice}”": [
    "Modding.tsx"
@@ -2433,6 +2504,9 @@
   ],
   "Choose a folder with mod downloads": [
    "SettingsView.tsx"
+  ],
+  "Choose a mod on the left.": [
+   "Translations.tsx"
   ],
   "Choose a mod…": [
    "ModRules.tsx"
@@ -2459,6 +2533,9 @@
   ],
   "Choose folder…": [
    "SettingsView.tsx"
+  ],
+  "Choose how the texts were made.": [
+   "Translations.tsx"
   ],
   "Choose Proton folder…": [
    "SettingsView.tsx"
@@ -2611,7 +2688,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Collections": [
    "CommunityView.tsx"
@@ -2851,6 +2929,9 @@
   "Custom battle": [
    "ReportDialog.tsx"
   ],
+  "Czech": [
+   "shared/modtexts.ts"
+  ],
   "data": [
    "InstallView.tsx"
   ],
@@ -2900,7 +2981,8 @@
    "PlayView.tsx",
    "PlayWith.tsx",
    "ProfileEditor.tsx",
-   "Scene.tsx"
+   "Scene.tsx",
+   "Translations.tsx"
   ],
   "Details (what happened, which other mods, tips)": [
    "ContributeDialog.tsx"
@@ -3021,7 +3103,8 @@
   "Done": [
    "Friends.tsx",
    "Notices.tsx",
-   "Scene.tsx"
+   "Scene.tsx",
+   "shared/modtexts.ts"
   ],
   "download": [
    "Friends.tsx"
@@ -3095,6 +3178,9 @@
   ],
   "Downloads that failed: which mod, where from, what went wrong": [
    "Stats.tsx"
+  ],
+  "draft, not shared": [
+   "Translations.tsx"
   ],
   "Drag a playset to move it.": [
    "ProfilesView.tsx"
@@ -3175,6 +3261,7 @@
    "Author.tsx"
   ],
   "Effects": [
+   "Translations.tsx",
    "Versions.tsx"
   ],
   "empty": [
@@ -3186,6 +3273,9 @@
   ],
   "Ended: the mod was updated": [
    "Recipes.tsx"
+  ],
+  "English": [
+   "shared/modtexts.ts"
   ],
   "English versions of other mods": [
    "shared/feed.ts"
@@ -3205,6 +3295,7 @@
   ],
   "Events": [
    "Modding.tsx",
+   "Translations.tsx",
    "Versions.tsx"
   ],
   "Every lewd mod that works with it ({n})": [
@@ -3231,6 +3322,7 @@
   "Everything": [
    "PlayWith.tsx",
    "Stats.tsx",
+   "Translations.tsx",
    "shared/setups.ts"
   ],
   "Everything in {size}": [
@@ -3552,13 +3644,17 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Frameworks": [
    "Stats.tsx"
   ],
   "Free lord": [
    "PlayWith.tsx"
+  ],
+  "French": [
+   "shared/modtexts.ts"
   ],
   "Friends enter this code in the app and get exactly this playset: the same mods, the same files, the same load order. Nothing is published.": [
    "Friends.tsx"
@@ -3779,6 +3875,9 @@
   "General mods (gameplay, UI, visuals)": [
    "ProfileEditor.tsx"
   ],
+  "German": [
+   "shared/modtexts.ts"
+  ],
   "Get {mod}": [
    "ModActions.tsx"
   ],
@@ -3817,11 +3916,17 @@
    "Coop.tsx",
    "Friends.tsx"
   ],
+  "Goal": [
+   "shared/modtexts.ts"
+  ],
   "gone": [
    "ProfileEditor.tsx"
   ],
   "Gone from the catalog with the next build, for everyone.": [
    "ReviewView.tsx"
+  ],
+  "Good": [
+   "Translations.tsx"
   ],
   "Good to know": [
    "Author.tsx",
@@ -3975,8 +4080,14 @@
    "CommunityView.tsx",
    "ShareDialog.tsx"
   ],
+  "How is it?": [
+   "Translations.tsx"
+  ],
   "How it gets into the game": [
    "Modding.tsx"
+  ],
+  "how it was made: choose above": [
+   "Translations.tsx"
   ],
   "how many players had a list or mod running 1 h+ without a crash": [
    "Stats.tsx"
@@ -4002,6 +4113,9 @@
   "How to make one: GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token → Repository access: only {repo} → Permissions: Issues “Read and write”.": [
    "SettingsView.tsx"
   ],
+  "How were these texts made?": [
+   "Translations.tsx"
+  ],
   "I don't know": [
    "Author.tsx"
   ],
@@ -4013,6 +4127,9 @@
   ],
   "I hope you, your family and your friends are healthy and well.": [
    "Greeting.tsx"
+  ],
+  "I wrote them": [
+   "Translations.tsx"
   ],
   "Idea": [
    "CommunityView.tsx",
@@ -4161,7 +4278,8 @@
    "ModRules.tsx"
   ],
   "In use": [
-   "Recipes.tsx"
+   "Recipes.tsx",
+   "Translations.tsx"
   ],
   "In use: loaded with the mod at every start": [
    "Recipes.tsx"
@@ -4263,6 +4381,9 @@
   ],
   "Interface": [
    "Workshop.tsx"
+  ],
+  "Into": [
+   "Translations.tsx"
   ],
   "Invite a mod author": [
    "Author.tsx"
@@ -4394,6 +4515,9 @@
   "It works with the current game version ({game})": [
    "Author.tsx"
   ],
+  "Italian": [
+   "shared/modtexts.ts"
+  ],
   "Italic": [
    "EventEditor.tsx"
   ],
@@ -4423,6 +4547,9 @@
   ],
   "Its texts, choices and links go too.": [
    "EventEditor.tsx"
+  ],
+  "Japanese": [
+   "shared/modtexts.ts"
   ],
   "Join {server}": [
    "InstallPanel.tsx"
@@ -4539,6 +4666,9 @@
   ],
   "Ko-fi": [
    "look.tsx"
+  ],
+  "Korean": [
+   "shared/modtexts.ts"
   ],
   "Language": [
    "SettingsView.tsx",
@@ -4673,6 +4803,9 @@
   "Lewd story": [
    "PlayView.tsx",
    "Start.tsx"
+  ],
+  "Like the app": [
+   "Translate.tsx"
   ],
   "line {n}": [
    "ModRules.tsx",
@@ -4853,6 +4986,27 @@
   "low confidence": [
    "ModDetail.tsx"
   ],
+  "Machine": [
+   "Translations.tsx"
+  ],
+  "machine {n} %": [
+   "Translations.tsx"
+  ],
+  "machine and checked {n} %": [
+   "Translations.tsx"
+  ],
+  "Machine only": [
+   "Translations.tsx"
+  ],
+  "Machine translated": [
+   "Translations.tsx"
+  ],
+  "Machine translated, then checked by me": [
+   "Translations.tsx"
+  ],
+  "Machine, checked by me": [
+   "Translations.tsx"
+  ],
   "Made by": [
    "Creators.tsx",
    "ProfileEditor.tsx"
@@ -4994,7 +5148,11 @@
    "TitleBar.tsx"
   ],
   "missing": [
-   "ProfilesView.tsx"
+   "ProfilesView.tsx",
+   "Translations.tsx"
+  ],
+  "Missing": [
+   "Translations.tsx"
   ],
   "Missing a mod?": [
    "CatalogView.tsx"
@@ -5012,6 +5170,7 @@
    "Modding.tsx"
   ],
   "Missions": [
+   "Translations.tsx",
    "Versions.tsx"
   ],
   "Mod": [
@@ -5091,6 +5250,9 @@
   ],
   "mods, {n} of them lewd": [
    "Stats.tsx"
+  ],
+  "Mods’ texts": [
+   "Translate.tsx"
   ],
   "More": [
    "PlayView.tsx"
@@ -5209,6 +5371,9 @@
   ],
   "Name of a mod, or paste its Steam / LoversLab / Nexus link": [
    "PlayWith.tsx"
+  ],
+  "Name of an installed mod": [
+   "Translations.tsx"
   ],
   "Name of the playset": [
    "ShareDialog.tsx"
@@ -5726,7 +5891,8 @@
    "Hints.tsx"
   ],
   "None yet.": [
-   "Author.tsx"
+   "Author.tsx",
+   "Translations.tsx"
   ],
   "None yet. Open a mod and use “Suggest a rule”.": [
    "CommunityView.tsx"
@@ -5799,6 +5965,9 @@
   "Not helpful": [
    "Hints.tsx"
   ],
+  "Not in {lang} yet": [
+   "Translations.tsx"
+  ],
   "Not in a setup yet. You pick the one it goes into.": [
    "shared/playwith.ts"
   ],
@@ -5810,6 +5979,9 @@
   ],
   "Not in the catalog. Steam downloads it, and the app reads its packs.": [
    "AddMods.tsx"
+  ],
+  "not in the original: {list}": [
+   "Translations.tsx"
   ],
   "not in this playset": [
    "ProfileEditor.tsx",
@@ -5879,6 +6051,9 @@
   "Not reviewed yet. It has mods the catalog does not know.": [
    "PlayView.tsx"
   ],
+  "Not said yet": [
+   "Translations.tsx"
+  ],
   "not saved yet": [
    "Modding.tsx"
   ],
@@ -5904,6 +6079,9 @@
   ],
   "Not started: you left the playset while its files were being compared.": [
    "ProfileEditor.tsx"
+  ],
+  "not stated how it was made": [
+   "Translations.tsx"
   ],
   "Not there?": [
    "ProfileEditor.tsx"
@@ -6004,6 +6182,9 @@
    "Translate.tsx",
    "Versions.tsx"
   ],
+  "Nothing here.": [
+   "Translations.tsx"
+  ],
   "Nothing in it yet": [
    "Start.tsx"
   ],
@@ -6092,6 +6273,12 @@
   ],
   "of {n} ratings are good": [
    "Workshop.tsx"
+  ],
+  "of {n} text": [
+   "Translations.tsx"
+  ],
+  "of {n} texts": [
+   "Translations.tsx"
   ],
   "Off": [
    "SettingsView.tsx"
@@ -6470,6 +6657,7 @@
    "App.tsx",
    "CrashReport.tsx",
    "ReportDialog.tsx",
+   "Translations.tsx",
    "shared/showcase.ts"
   ],
   "Other (write a reason)": [
@@ -6525,9 +6713,11 @@
   ],
   "outdated": [
    "ProfileEditor.tsx",
+   "Translations.tsx",
    "shared/fit.ts"
   ],
   "Outdated": [
+   "Translations.tsx",
    "shared/check.ts",
    "shared/playwith.ts"
   ],
@@ -6542,6 +6732,9 @@
   ],
   "Outdated: {mod} replaces it, but it does not go with this playset ({why}).": [
    "ProfileEditor.tsx"
+  ],
+  "Outdated: the original changed since this was translated.": [
+   "Translations.tsx"
   ],
   "Outdated.": [
    "ProfileEditor.tsx"
@@ -6629,7 +6822,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Patches": [
    "Stats.tsx"
@@ -6736,6 +6930,9 @@
   "Play {name} with this fix": [
    "PlayWith.tsx"
   ],
+  "Play a playset once first.": [
+   "Translations.tsx"
+  ],
   "Play anyway": [
    "Friends.tsx",
    "ProfileEditor.tsx",
@@ -6838,7 +7035,8 @@
    "ReviewView.tsx"
   ],
   "Players see:": [
-   "RecipeMaker.tsx"
+   "RecipeMaker.tsx",
+   "Translations.tsx"
   ],
   "Players see: {text}": [
    "ModRules.tsx"
@@ -6883,6 +7081,12 @@
   "plus {n} from the update": [
    "Modified.tsx"
   ],
+  "Polish": [
+   "shared/modtexts.ts"
+  ],
+  "Portuguese (Brazil)": [
+   "shared/modtexts.ts"
+  ],
   "Position": [
    "ProfileEditor.tsx"
   ],
@@ -6916,7 +7120,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Progressions": [
    "Stats.tsx"
@@ -6967,6 +7172,9 @@
   "Reading {n} packs…": [
    "ConflictList.tsx"
   ],
+  "Reading the mod’s texts…": [
+   "Translations.tsx"
+  ],
   "Reading the pack…": [
    "ModRules.tsx",
    "Modding.tsx",
@@ -6980,6 +7188,9 @@
   ],
   "reading…": [
    "Hints.tsx"
+  ],
+  "Reads like machine translation": [
+   "Translations.tsx"
   ],
   "Ready": [
    "Friends.tsx"
@@ -7255,7 +7466,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "reskins": [
    "shared/feed.ts"
@@ -7344,6 +7556,9 @@
   "Running Immortal Empires campaign": [
    "ReportDialog.tsx"
   ],
+  "Russian": [
+   "shared/modtexts.ts"
+  ],
   "Same as {host}'s": [
    "Friends.tsx"
   ],
@@ -7381,7 +7596,8 @@
    "PlayView.tsx"
   ],
   "Save as a pack…": [
-   "RecipeMaker.tsx"
+   "RecipeMaker.tsx",
+   "Translations.tsx"
   ],
   "Save as file…": [
    "CrashReport.tsx",
@@ -7432,6 +7648,9 @@
   ],
   "Saved game": [
    "Continue.tsx"
+  ],
+  "Saved on this PC as you type.": [
+   "Translations.tsx"
   ],
   "Saved: {path}": [
    "RecipeMaker.tsx",
@@ -7486,6 +7705,9 @@
   "Search the Steam Workshop for “{query}”": [
    "AddMods.tsx",
    "ProfileEditor.tsx"
+  ],
+  "Search the texts": [
+   "Translations.tsx"
   ],
   "See all {n}": [
    "PlayerPlaysets.tsx"
@@ -7636,7 +7858,8 @@
   ],
   "Share": [
    "ProfileEditor.tsx",
-   "ShareDialog.tsx"
+   "ShareDialog.tsx",
+   "Translations.tsx"
   ],
   "Share a fix…": [
    "PlayWith.tsx"
@@ -7649,6 +7872,9 @@
   ],
   "Share another fix…": [
    "PlayWith.tsx"
+  ],
+  "Share any time, also when it is not finished. Players get the rest in the original.": [
+   "Translations.tsx"
   ],
   "Share as {name} ✦ – shown first on the character's page, and yours to change later": [
    "ShareDialog.tsx"
@@ -7693,15 +7919,25 @@
   "Share your setup": [
    "PlayView.tsx"
   ],
+  "Share your translation": [
+   "Translations.tsx"
+  ],
   "Share yours": [
    "PlayView.tsx",
    "Scene.tsx"
   ],
+  "Share…": [
+   "Translations.tsx"
+  ],
   "shared {date}": [
-   "PlayWith.tsx"
+   "PlayWith.tsx",
+   "Translations.tsx"
   ],
   "Shared {date}": [
    "CommunityView.tsx"
+  ],
+  "Shared {date}. Share again to update it.": [
+   "Translations.tsx"
   ],
   "shared {n} days ago": [
    "shared/showcase.ts"
@@ -7755,6 +7991,9 @@
   ],
   "Sharing is open to mod authors with a key for now (Settings → Mod author).": [
    "ModRules.tsx"
+  ],
+  "Sharing…": [
+   "Translations.tsx"
   ],
   "Shift-click marks everything in between, the box of a folder what is in it.": [
    "ModRules.tsx"
@@ -7816,10 +8055,17 @@
   "Show it": [
    "ProfileEditor.tsx"
   ],
+  "Show it in {lang} again": [
+   "Translations.tsx"
+  ],
   "Show it in the list": [
    "App.tsx"
   ],
+  "Show it in the original": [
+   "Translations.tsx"
+  ],
   "Show more": [
+   "Translations.tsx",
    "Workshop.tsx"
   ],
   "Show the first": [
@@ -7909,6 +8155,9 @@
   "Some files are still missing. Install them, or play without them.": [
    "Friends.tsx"
   ],
+  "Some mistakes": [
+   "Translations.tsx"
+  ],
   "Some were missing": [
    "Coop.tsx"
   ],
@@ -7961,6 +8210,9 @@
   ],
   "Sources": [
    "ModDetail.tsx"
+  ],
+  "Spanish": [
+   "shared/modtexts.ts"
   ],
   "stable": [
    "Author.tsx"
@@ -8015,6 +8267,9 @@
   ],
   "Starts the game with this mod.": [
    "ModRules.tsx"
+  ],
+  "Starts the playset you played last, with your texts.": [
+   "Translations.tsx"
   ],
   "State": [
    "ProfileEditor.tsx"
@@ -8126,7 +8381,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Submods": [
    "Stats.tsx"
@@ -8333,10 +8589,14 @@
    "FlagDialog.tsx"
   ],
   "Take it back": [
-   "Recipes.tsx"
+   "Recipes.tsx",
+   "Translations.tsx"
   ],
   "Take it back…": [
    "Recipes.tsx"
+  ],
+  "Take it out": [
+   "Translations.tsx"
   ],
   "Take it out of this playset": [
    "ProfileEditor.tsx"
@@ -8433,7 +8693,8 @@
    "Versions.tsx"
   ],
   "Text": [
-   "ModRules.tsx"
+   "ModRules.tsx",
+   "shared/modtexts.ts"
   ],
   "Text (one or two sentences)": [
    "Author.tsx"
@@ -9095,6 +9356,9 @@
   "This lord needs no mod. The editor suggests looks and add-ons that fit.": [
    "ProfilesView.tsx"
   ],
+  "This mod has no texts of its own.": [
+   "Translations.tsx"
+  ],
   "This mod has them and is installed": [
    "UnitsDialog.tsx"
   ],
@@ -9172,7 +9436,8 @@
   ],
   "Title": [
    "Author.tsx",
-   "EventEditor.tsx"
+   "EventEditor.tsx",
+   "shared/modtexts.ts"
   ],
   "Title and text are there": [
    "Modding.tsx"
@@ -9228,8 +9493,17 @@
   "Traits": [
    "Versions.tsx"
   ],
+  "Translate another mod…": [
+   "Translations.tsx"
+  ],
   "Translate as many as you like; a maintainer checks them before they reach other players.": [
    "Translate.tsx"
+  ],
+  "Translate it into your language…": [
+   "Translations.tsx"
+  ],
+  "translated": [
+   "Translations.tsx"
   ],
   "Translated by {names}": [
    "Translate.tsx"
@@ -9245,15 +9519,18 @@
    "ModDetail.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
-   "ReviewView.tsx"
+   "ReviewView.tsx",
+   "Translations.tsx"
   ],
   "translations": [
    "shared/feed.ts"
   ],
   "Translations": [
    "CatalogView.tsx",
+   "Modding.tsx",
    "ProfileEditor.tsx",
    "Stats.tsx",
+   "Translations.tsx",
    "shared/feed.ts"
   ],
   "translations, patches, add-ons": [
@@ -9266,7 +9543,11 @@
    "Workshop.tsx"
   ],
   "Try it in the game": [
-   "Modding.tsx"
+   "Modding.tsx",
+   "Translations.tsx"
+  ],
+  "Turkish": [
+   "shared/modtexts.ts"
   ],
   "Turn": [
    "Continue.tsx"
@@ -9333,6 +9614,7 @@
    "ModDetail.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
+   "Translations.tsx",
    "Versions.tsx",
    "Workshop.tsx"
   ],
@@ -9413,6 +9695,9 @@
   "Updates": [
    "SettingsView.tsx"
   ],
+  "Use": [
+   "Translations.tsx"
+  ],
   "Use {n} file": [
    "InstallPanel.tsx"
   ],
@@ -9442,6 +9727,9 @@
   ],
   "Use mine anyway": [
    "InstallPanel.tsx"
+  ],
+  "Use my texts in the game": [
+   "Translations.tsx"
   ],
   "Use Steam's choice": [
    "SettingsView.tsx"
@@ -9502,7 +9790,8 @@
    "ContributeDialog.tsx",
    "ModDetail.tsx",
    "ProfileCheck.tsx",
-   "ProfileEditor.tsx"
+   "ProfileEditor.tsx",
+   "Translations.tsx"
   ],
   "Version": [
    "InstallView.tsx",
@@ -9807,6 +10096,9 @@
   "Where is the fix? One link per line (Discord post, LoversLab, Steam Workshop, Nexus Mods, Mega, Google Drive)": [
    "ContributeDialog.tsx"
   ],
+  "Where players shared a translation of a mod (Modding → Translations), the game shows its texts in this language.": [
+   "Translate.tsx"
+  ],
   "Where they come from": [
    "Stats.tsx"
   ],
@@ -9994,6 +10286,9 @@
   "Workshop {ids}": [
    "Stats.tsx"
   ],
+  "Workshop item": [
+   "Translations.tsx"
+  ],
   "Workshop item {id}": [
    "AddMods.tsx"
   ],
@@ -10111,8 +10406,14 @@
    "App.tsx",
    "ProfileEditor.tsx"
   ],
+  "You translated them yourself.": [
+   "Translations.tsx"
+  ],
   "Younger than the Workshop version: probably a changed file rather than a forgotten one.": [
    "InstallView.tsx"
+  ],
+  "Your {lang} translation": [
+   "Translations.tsx"
   ],
   "Your answer, shown to the player in their app (optional)": [
    "ReviewView.tsx"
@@ -10289,7 +10590,8 @@
    "CommunityView.tsx",
    "PlayerPlaysets.tsx",
    "RecipeMaker.tsx",
-   "Translate.tsx"
+   "Translate.tsx",
+   "Translations.tsx"
   ],
   "Your name – {host} sees it in the list of friends": [
    "Friends.tsx"
@@ -10401,7 +10703,8 @@
   ],
   "Yours": [
    "ProfilesView.tsx",
-   "Translate.tsx"
+   "Translate.tsx",
+   "Translations.tsx"
   ],
   "yours from {a}, the Workshop's from {b}": [
    "LocalCopies.tsx"

@@ -31,3 +31,11 @@ CREATE TABLE IF NOT EXISTS friend_members (code TEXT NOT NULL, who TEXT NOT NULL
 -- the same on both PCs; `who` is the install hash, `story` 1 for the PC of the player whose story it is. Deleted with the code.
 CREATE TABLE IF NOT EXISTS coop_results (id INTEGER PRIMARY KEY, code TEXT NOT NULL, run TEXT NOT NULL, who TEXT NOT NULL, story INTEGER NOT NULL, at TEXT NOT NULL, meta TEXT NOT NULL, log TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS coop_results_code ON coop_results (code);
+
+-- Translation Hub (relay/modtexts.js): the texts of a mod in another language, shared by a player. `data`: the lines as gzip, base64 (mods' event
+-- texts are explicit, so they stay here and never go to the public repository); `owner` the sharing install's hash; counts of how the texts were
+-- made (person, checked, machine). A withdrawn one keeps its row without data.
+CREATE TABLE IF NOT EXISTS mod_texts (id TEXT PRIMARY KEY, mod TEXT NOT NULL, mod_name TEXT NOT NULL, lang TEXT NOT NULL, by TEXT NOT NULL, owner TEXT NOT NULL, at TEXT NOT NULL, lines INTEGER NOT NULL, total INTEGER NOT NULL, person INTEGER NOT NULL, checked INTEGER NOT NULL, machine INTEGER NOT NULL, packs TEXT NOT NULL, data TEXT NOT NULL, withdrawn INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS mod_texts_owner ON mod_texts (owner, mod, lang);
+-- How players found a translation: one answer per install (good, mistakes, machine).
+CREATE TABLE IF NOT EXISTS mod_text_votes (id TEXT NOT NULL, who TEXT NOT NULL, verdict TEXT NOT NULL, PRIMARY KEY (id, who));

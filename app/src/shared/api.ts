@@ -1,3 +1,4 @@
+import type { ModTextInfo, Origin, SourceText, TextDraft } from './modtexts'
 import type { CoopAnswers, CoopPair, CoopSummary } from './coop'
 import type { ModRule, MyRule, RuleCheck, RuleFiles, RulePreview, RuleTable, RuleTake, RuleTest } from './modrules'
 import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
@@ -129,6 +130,8 @@ export interface Settings {
   relayUrl?: string
   /** The app's language (a code like "de"); unset = English. Its texts come from translations/<code>.json. */
   language?: string
+  /** Mods' texts in this language where players shared a translation (Translation Hub, shared/modtexts.ts): a code, "off", or unset = the app's language. */
+  modTexts?: string
   /** Folders with mod files the player already has; the install step looks there first. Unset = this PC's Downloads. */
   sourceFolders?: string[]
   /** Move a found file into the game instead of copying it (only loose packs, or archives the profile uses whole). */
@@ -472,6 +475,20 @@ export interface Api {
   checkRule(paths: string[], take: RuleTake[]): Promise<RuleCheck | { error: string }>
   testRule(paths: string[], take: RuleTake[], withIt: boolean): Promise<RuleTest>
   myRules(): Promise<MyRule[]>
+  /** Translation Hub (shared/modtexts.ts, main/modtexts.ts). */
+  textIndex(fresh?: boolean): Promise<ModTextInfo[]>
+  textSource(paths: string[]): Promise<SourceText[]>
+  textDrafts(): Promise<TextDraft[]>
+  textDraft(mod: string, lang: string): Promise<TextDraft | null>
+  saveTextDraft(d: TextDraft): Promise<void>
+  dropTextDraft(mod: string, lang: string): Promise<void>
+  shareText(mod: string, lang: string, by: string, fill: Origin | null, total: number): Promise<RelayResult>
+  withdrawText(id: string, asMaintainer?: boolean): Promise<RelayResult>
+  voteText(id: string, verdict: 'good' | 'mistakes' | 'machine' | 'none'): Promise<RelayResult>
+  textChoices(): Promise<Record<string, string>>
+  chooseText(mod: string, lang: string, id: string | null): Promise<void>
+  myTextVotes(): Promise<Record<string, string>>
+  exportText(paths: string[], mod: string, lang: string): Promise<RelayResult>
   saveMyRule(r: MyRule): Promise<MyRule[]>
   dropMyRule(id: string): Promise<MyRule[]>
   shareRule(id: string): Promise<RelayResult>

@@ -1,3 +1,4 @@
+import { Translations } from './Translations'
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { EventPack } from '@shared/api'
 import { formOf, isChanged, newForm, nextKey, plain, startCommand, type EventForm, type EventNext, type EventProblem, type EventReport, type EventStart, type ModEvent, type ScriptRef } from '@shared/events'
@@ -22,7 +23,7 @@ export function ModdingView() {
   const [report, setReport] = useState<EventReport | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [view, setView] = useNavState<'events' | 'versions' | 'recipes'>('modding.view', 'events')
+  const [view, setView] = useNavState<'events' | 'versions' | 'recipes' | 'translations'>('modding.view', 'events')
   const [recipe, setRecipe] = useRecipePlace()
   const data = useData()
   const scan = data.scan
@@ -80,6 +81,7 @@ export function ModdingView() {
           <a className={view === 'events' ? 'on' : ''} onClick={() => setView('events')}>{t('Events')}{report && <span className="n">{report.events.length}</span>}</a>
           <a className={view === 'versions' ? 'on' : ''} onClick={() => setView('versions')}>{t('Compare versions')}</a>
           <a className={view === 'recipes' ? 'on' : ''} onClick={() => { setView('recipes'); setRecipe('') }}>{t('Recipes')} <span className="beta">{t('Alpha')}</span></a>
+          <a className={view === 'translations' ? 'on' : ''} onClick={() => setView('translations')}>{t('Translations')} <span className="beta">{t('Alpha')}</span></a>
         </nav>
         {view === 'recipes' && !recipe && <div className="comm2-actions"><button className="primary" onClick={() => setRecipe('new')}>+ {t('Make a recipe…')}</button>{mayMakeRules(data) && <button className="primary" onClick={() => setRecipe('rule')}>+ {t('New rule…')}</button>}</div>}
         {view === 'events' && <div className="comm2-actions">
@@ -89,7 +91,7 @@ export function ModdingView() {
           <button onClick={() => void open()}>{t('Open a pack…')}</button>
         </div>}
       </header>
-      {view === 'recipes' ? (scan ? <Recipes place={recipe} setPlace={setRecipe} picked={(packs ?? []).filter((p) => p.picked)} /> : null) : view === 'versions' ? (scan ? <Versions pack={path} picked={(packs ?? []).filter((p) => p.picked)} /> : null) : path && report ? <EventColors.Provider value={report.colors}><Events key={report.path} report={report} reload={load} name={nameOf(data, packs?.find((p) => p.path === path)) ?? report.file} onChange={() => choose(null)} /></EventColors.Provider>
+      {view === 'translations' ? (scan ? <Translations /> : null) : view === 'recipes' ? (scan ? <Recipes place={recipe} setPlace={setRecipe} picked={(packs ?? []).filter((p) => p.picked)} /> : null) : view === 'versions' ? (scan ? <Versions pack={path} picked={(packs ?? []).filter((p) => p.picked)} /> : null) : path && report ? <EventColors.Provider value={report.colors}><Events key={report.path} report={report} reload={load} name={nameOf(data, packs?.find((p) => p.path === path)) ?? report.file} onChange={() => choose(null)} /></EventColors.Provider>
         : path && !error ? <p className="muted mdg-wait">{busy || !scan ? t('Reading the pack…') : ''}</p>
           : <PackList packs={packs} error={path ? error : ''} onPick={choose} />}
     </div>

@@ -1863,3 +1863,53 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .side-file small:not(.warn-text) { color: var(--muted); }
 .side-file.off > span { opacity: .6; }
 .side-file .get { display: grid; gap: 2px; text-align: right; font-size: 13px; }
+
+/* Translation Hub (Translations.tsx, mocks/tr1–tr3): the mod's texts with a field each, how each was made, sharing; and on a mod's page. */
+.trh { flex: 1; min-height: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr) 290px; box-shadow: 0 -1px 0 var(--edge); }
+.trh > div { min-height: 0; overflow: auto; padding: 18px 20px; }
+.trh-l, .trh-r { background: var(--panel); } .trh-l { border-right: 1px solid var(--line-soft); } .trh-r { border-left: 1px solid var(--line-soft); }
+.trh h3 { font-family: var(--fd); margin: 0 0 8px; font-size: 17px; }
+.trh-lang { display: flex; gap: 8px; align-items: center; margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+.trh-k { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 6px; }
+.trh-list { display: flex; flex-direction: column; margin: 0 0 16px; }
+.trh-list button { all: unset; cursor: pointer; padding: 7px 10px; border-radius: var(--radius); }
+.trh-list button:hover { background: var(--hover); } .trh-list button.on { background: var(--sel, var(--hover)); }
+.trh-list b { display: block; font-weight: 600; font-size: 13.5px; } .trh-list small { display: block; font-size: 12px; color: var(--muted); }
+.trh-l input[type=search] { width: 100%; box-sizing: border-box; margin: 0 0 8px; }
+.trh-empty { margin-top: 40px; text-align: center; }
+.trh-head h2 { font-family: var(--fd); font-size: 22px; margin: 0; }
+.trh-bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; margin: 10px 0 6px; } .trh-bar i { display: block; height: 100%; }
+.trh .s1, .trh-mod .s1 { background: var(--ok); } .trh .s2, .trh-mod .s2 { background: var(--accent); } .trh .s3, .trh-mod .s3 { background: var(--muted); } .trh .s0 { background: var(--line); }
+.trh-nums { display: flex; gap: 18px; font-size: 13px; color: var(--text-2); margin-bottom: 14px; } .trh-nums b { color: var(--text); font-weight: 600; }
+.trh-tools { display: flex; gap: 10px; align-items: center; margin: 0 0 6px; flex-wrap: wrap; } .trh-tools input[type=search] { width: 230px; }
+.trh-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.trh-seg a { padding: 5px 10px; font-size: 12.5px; color: var(--text-2); border-right: 1px solid var(--line); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.trh-seg a:last-child { border-right: 0; } .trh-seg a.on { background: var(--hover); color: var(--text); } .trh-seg a em { font-style: normal; color: var(--muted); margin-left: 5px; }
+.trh-scene { margin: 18px 0 0; } .trh-scene > header { display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.trh-scene > header b { font-family: var(--fd); font-size: 16px; } .trh-scene > header small { font-size: 12px; color: var(--muted); }
+.trh-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) minmax(0, 1fr) 200px; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); align-items: start; font-size: 13.5px; }
+.trh-row > .w { color: var(--muted); font-size: 12px; padding-top: 6px; overflow: hidden; text-overflow: ellipsis; }
+.trh-row > .o { color: var(--text-2); line-height: 1.5; padding-top: 5px; white-space: pre-line; overflow-wrap: anywhere; }
+.trh-row textarea { width: 100%; box-sizing: border-box; min-height: 34px; field-sizing: content; resize: none; font: inherit; line-height: 1.5; padding: 5px 8px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); }
+.trh-row textarea.bad { border-color: var(--danger); } .trh-row .err { color: var(--danger); font-size: 12px; margin-top: 4px; } .trh-row .old { color: var(--warn); font-size: 12px; margin-top: 4px; }
+.trh-row select { width: 100%; font-size: 12.5px; }
+.trh-r p { margin: 0 0 10px; line-height: 1.5; color: var(--text-2); font-size: 13.5px; } .trh-r .row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+.trh-orig { margin: 0 0 14px; font-size: 13.5px; } .trh-orig div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line-soft); } .trh-orig b { font-weight: 600; }
+.trh .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 7px; }
+.trh-check { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; font-size: 13.5px; }
+.trh-other { font-size: 13px; }
+.trh-dlg { width: 600px; max-width: calc(100vw - 40px); } .trh-dlg h2 { font-family: var(--fd); margin: 0 0 4px; font-size: 22px; } .trh-dlg > p.muted { margin: 0; }
+.trh-dlg .q { margin: 18px 0 8px; font-weight: 600; }
+.trh-dlg label.opt { display: grid; grid-template-columns: 22px 1fr; gap: 4px 6px; padding: 9px 10px; border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 6px; cursor: pointer; }
+.trh-dlg label.opt b { font-weight: 600; } .trh-dlg label.opt small { grid-column: 2; font-size: 12.5px; color: var(--muted); }
+.trh-dlg .f { display: block; margin: 16px 0 0; } .trh-dlg .f input { width: 100%; box-sizing: border-box; margin-top: 5px; }
+.trh-dlg .see { margin: 16px 0 0; padding: 10px 12px; background: var(--panel-2); border-radius: var(--radius); font-size: 13px; color: var(--text-2); }
+.trh-dlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.trh-mod { margin: 0 0 22px; } .trh-mod h3 { margin-bottom: 6px; }
+.trh-li { display: grid; grid-template-columns: 110px 150px minmax(0, 1fr) auto; gap: 12px; padding: 9px 6px; border-bottom: 1px solid var(--line-soft); align-items: center; }
+.trh-li b { font-weight: 600; } .trh-li small { display: block; font-size: 12px; color: var(--muted); }
+.trh-li .bar { height: 5px; background: var(--line); border-radius: 3px; overflow: hidden; display: flex; } .trh-li .bar i { height: 100%; }
+.trh-li .who { font-size: 12.5px; color: var(--text-2); line-height: 1.45; } .trh-li .who .w { color: var(--warn); }
+.trh-li.use { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.trh-vote { display: block; margin-top: 4px; color: var(--muted); } .trh-vote a { margin-left: 10px; cursor: pointer; } .trh-vote a.on { color: var(--text); font-weight: 600; }
+.trh-foot { margin: 10px 0 0; font-size: 13px; }

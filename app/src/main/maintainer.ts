@@ -29,6 +29,8 @@ export function canProtect(): boolean {
   return backend !== 'basic_text' && backend !== 'unknown'
 }
 
+/** The maintainer's token, for the relay to check who takes a shared translation out (modtexts.ts). */
+export const storedToken = (): Promise<string | null> => token()
 async function token(): Promise<string | null> {
   if (!existsSync(FILE()) || !canProtect()) return null
   return safeStorage.decryptString(await readFile(FILE()))

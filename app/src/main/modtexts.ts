@@ -1,0 +1,217 @@
+import { readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { gunzipSync } from 'node:zlib'
+import { join } from 'node:path'
+import { app, net } from 'electron'
+import type { InstalledPack } from '@shared/api'
+import type { ModRule } from '@shared/modrules'
+import { bestOf, langOf, linesToShare, sourceHash, takesFor, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
+import { openLoc, writeLoc } from './dbtable'
+import { readPackFiles } from './pack'
+import { readJson, writeJson } from './store'
+
+/**
+ * Translation Hub on this PC (shared/modtexts.ts): the relay's list of translations, their texts once fetched, the player's own drafts and choices,
+ * and the texts a start gives the game. Everything under userData/mod-texts.
+ */
+
+const DIR = 'mod-texts'
+const INDEX = `${DIR}/index.json`
+const CHOICE = `${DIR}/choice.json`
+const DAY_PARTS = 2 * 3600_000
+const safeName = (s: string) => s.replace(/[^a-z0-9._-]+/gi, '_').slice(0, 180)
+const draftFile = (mod: string, lang: string) => `${DIR}/drafts/${safeName(`${mod}__${lang}`)}.json`
+
+export interface TextCtx { relayBase(): Promise<string>; installId(): Promise<string> }
+
+async function getJson<T>(url: string, ms = 8000): Promise<T | null> {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), ms)
+  try {
+    const res = await net.fetch(url, { signal: ctl.signal })
+    return res.ok ? ((await res.json()) as T) : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+async function post(ctx: TextCtx, path: string, body: object): Promise<{ ok: boolean; message: string; id?: string }> {
+  const base = await ctx.relayBase()
+  if (!base) return { ok: false, message: 'Sending is not set up yet.' }
+  try {
+    const res = await net.fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+    const r = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; id?: string }
+    return { ok: res.ok && !!r.ok, message: r.message ?? `The relay answered ${res.status}.`, ...(r.id ? { id: r.id } : {}) }
+  } catch (e) {
+    return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
+  }
+}
+
+/** The shared translations: asked at most every two hours (or at once with `fresh`); offline the last list. */
+export async function textIndex(ctx: TextCtx, fresh = false): Promise<ModTextInfo[]> {
+  const saved = await readJson<{ fetched: number; list: ModTextInfo[] }>(INDEX, { fetched: 0, list: [] })
+  if (!fresh && Date.now() - saved.fetched < DAY_PARTS) return saved.list
+  const base = await ctx.relayBase()
+  const r = base ? await getJson<{ ok: boolean; list: ModTextInfo[] }>(`${base}/modtext/index`) : null
+  if (!r?.ok || !Array.isArray(r.list)) return saved.list
+  await writeJson(INDEX, { fetched: Date.now(), list: r.list })
+  return r.list
+}
+
+/** A shared translation's texts, fetched again when it changed since. */
+async function textsOf(ctx: TextCtx, t: ModTextInfo): Promise<TextLines | null> {
+  const file = `${DIR}/${safeName(t.id)}.json`
+  const have = await readJson<{ at: string; lines: TextLines } | null>(file, null)
+  if (have && have.at >= t.at) return have.lines
+  const base = await ctx.relayBase()
+  const r = base ? await getJson<{ ok: boolean; at: string; data: string }>(`${base}/modtext?id=${t.id}`) : null
+  if (!r?.ok) return have?.lines ?? null
+  const lines = JSON.parse(gunzipSync(Buffer.from(r.data, 'base64')).toString('utf8')) as TextLines
+  await writeJson(file, { at: r.at, lines })
+  return lines
+}
+
+// The texts of a pack, read once per file.
+const sources = new Map<string, SourceText[]>()
+async function sourceOfPack(p: { file: string; path: string }): Promise<SourceText[]> {
+  const s = await stat(p.path).catch(() => null)
+  if (!s) return []
+  const k = `${p.path}|${s.size}|${s.mtimeMs}`
+  const have = sources.get(k)
+  if (have) return have
+  const out: SourceText[] = []
+  for (const f of await readPackFiles(p.path, (x) => x.endsWith('.loc')).catch(() => [])) {
+    const loc = f.data && openLoc(f.path, f.data)
+    if (loc) for (const x of loc.texts) if (x.text.trim()) out.push({ pack: p.file, file: f.path, key: x.key, text: x.text })
+  }
+  sources.set(k, out)
+  return out
+}
+/** The texts of a mod's packs, as the first of them that has a key gives it. */
+export async function sourceOf(packs: { file: string; path: string }[]): Promise<SourceText[]> {
+  const seen = new Set<string>()
+  const out: SourceText[] = []
+  for (const p of packs) for (const s of await sourceOfPack(p)) if (!seen.has(s.key)) { seen.add(s.key); out.push(s) }
+  return out
+}
+
+// Drafts: the player's own translations, shared or not.
+export async function drafts(): Promise<TextDraft[]> {
+  const dir = join(app.getPath('userData'), DIR, 'drafts')
+  const names = await readdir(dir).catch(() => [] as string[])
+  const all = await Promise.all(names.filter((n) => n.endsWith('.json')).map((n) => readJson<TextDraft | null>(`${DIR}/drafts/${n}`, null)))
+  return all.filter((d): d is TextDraft => !!d?.mod).sort((a, b) => b.updated.localeCompare(a.updated))
+}
+export const draftOf = (mod: string, lang: string) => readJson<TextDraft | null>(draftFile(mod, lang), null)
+export const saveDraft = (d: TextDraft) => writeJson(draftFile(d.mod, d.lang), { ...d, updated: new Date().toISOString() })
+export const dropDraft = (mod: string, lang: string) => rm(join(app.getPath('userData'), draftFile(mod, lang)), { force: true })
+
+/** Per mod and language: the translation the player picked, or "off". */
+export const textChoices = () => readJson<Record<string, string>>(CHOICE, {})
+export async function chooseText(mod: string, lang: string, id: string | null): Promise<void> {
+  const all = await textChoices()
+  const k = `${mod}|${lang}`
+  if (id === null) delete all[k]; else all[k] = id
+  await writeJson(CHOICE, all)
+}
+
+/** Shares a draft; texts that do not say yet how they were made take `fill`. */
+export async function shareDraft(ctx: TextCtx, mod: string, lang: string, by: string, fill: Origin | null, total: number): Promise<{ ok: boolean; message: string; id?: string }> {
+  const d = await draftOf(mod, lang)
+  if (!d) return { ok: false, message: 'There is nothing to share yet.' }
+  const lines = linesToShare(d.lines, fill)
+  if (!lines) return { ok: false, message: 'Say how the texts were made.' }
+  const r = await post(ctx, '/modtext', { installId: await ctx.installId(), mod, modName: d.modName, lang, by, total, lines })
+  if (r.ok && r.id) {
+    // What was filled in is the draft's now too.
+    await saveDraft({ ...d, lines, by, shared: r.id, sharedAt: new Date().toISOString() })
+    await textIndex(ctx, true)
+  }
+  return r
+}
+export async function withdrawText(ctx: TextCtx, id: string, token: string | null): Promise<{ ok: boolean; message: string }> {
+  const r = await post(ctx, '/modtext/withdraw', { id, installId: await ctx.installId(), ...(token ? { token } : {}) })
+  if (r.ok) {
+    for (const d of await drafts()) if (d.shared === id) await saveDraft({ ...d, shared: undefined, sharedAt: undefined })
+    await textIndex(ctx, true)
+  }
+  return r
+}
+export async function voteText(ctx: TextCtx, id: string, verdict: string): Promise<{ ok: boolean; message: string }> {
+  const r = await post(ctx, '/modtext/vote', { id, verdict, installId: await ctx.installId() })
+  const mine = await readJson<Record<string, string>>(`${DIR}/votes.json`, {})
+  if (r.ok) { if (verdict === 'none') delete mine[id]; else mine[id] = verdict; await writeJson(`${DIR}/votes.json`, mine) }
+  return r
+}
+export const myTextVotes = () => readJson<Record<string, string>>(`${DIR}/votes.json`, {})
+
+const low = (s: string) => s.toLowerCase()
+
+/**
+ * What a start gives the game in the player's language (`lang`; '' when they turned it off): per mod of the list one translation – their own draft
+ * when they play with it, the one they picked, else the best shared one – as a rule that gives the mod's .loc files those texts. A translation
+ * that cannot be fetched is left out; the start never waits on it for long.
+ */
+export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: string): Promise<ModRule[]> {
+  if (!lang) return []
+  const files = new Map(packs.map((p) => [low(p.file), p]))
+  const mine = (await drafts()).filter((d) => d.lang === lang && d.use && Object.keys(d.lines).some((f) => files.has(low(f))))
+  const index = (await textIndex(ctx).catch(() => [])).filter((t) => t.lang === lang && t.packs.some((f) => files.has(low(f))))
+  const choices = await textChoices()
+  const byMod = new Map<string, ModTextInfo[]>()
+  for (const t of index) byMod.set(t.mod, [...(byMod.get(t.mod) ?? []), t])
+  const picks: { id: string; mod: string; modName: string; by: string; lines: TextLines }[] = []
+  for (const d of mine) picks.push({ id: `draft-${safeName(d.mod)}`, mod: d.mod, modName: d.modName, by: d.by ?? '', lines: d.lines })
+  for (const [mod, list] of byMod) {
+    if (mine.some((d) => d.mod === mod)) continue
+    const chosen = choices[`${mod}|${lang}`]
+    if (chosen === 'off') continue
+    const t = list.find((x) => x.id === chosen) ?? bestOf(list)
+    const lines = t && (await textsOf(ctx, t).catch(() => null))
+    if (t && lines) picks.push({ id: t.id, mod, modName: t.modName, by: t.by, lines })
+  }
+  const name = langOf(lang)?.name ?? lang
+  const rules: ModRule[] = []
+  for (const p of picks) {
+    // The packs are named as the sharer had them; here they may differ in case.
+    const lines: TextLines = {}
+    for (const [f, keys] of Object.entries(p.lines)) { const here = files.get(low(f)); if (here) lines[here.file] = keys }
+    const source = await sourceOf(Object.keys(lines).map((f) => files.get(low(f))!))
+    const take = takesFor(lines, source)
+    if (take.length) rules.push({ id: `text-${p.id}`, when: { mods: [] }, take, what: `${name} texts of ${p.modName}`, by: p.by, at: '' })
+  }
+  return rules
+}
+
+/** A draft as a pack of its own (for a Workshop upload): the mod's .loc files with the translated texts. */
+export async function exportPack(packs: InstalledPack[], d: TextDraft, to: string): Promise<{ ok: boolean; message: string }> {
+  const files = new Map(packs.map((p) => [low(p.file), p]))
+  const out: { path: string; data: Buffer }[] = []
+  for (const [f, keys] of Object.entries(d.lines)) {
+    const p = files.get(low(f))
+    if (!p) continue
+    for (const x of await readPackFiles(p.path, (path) => path.endsWith('.loc'))) {
+      const loc = x.data && openLoc(x.path, x.data)
+      if (!loc) continue
+      let changed = false
+      const texts = loc.texts.map((t) => { const l = keys[t.key]; if (l?.[0].trim() && l[2] === sourceHash(t.text) && l[0] !== t.text) { changed = true; return { ...t, text: l[0] } } return t })
+      if (changed) out.push({ path: x.path, data: writeLoc({ ...loc, texts }) })
+    }
+  }
+  if (!out.length) return { ok: false, message: 'There is nothing translated to save yet.' }
+  await writeFile(to, packOf(out))
+  return { ok: true, message: '' }
+}
+
+/** A plain mod pack (PFH5, no time stamp) of these files. */
+function packOf(files: { path: string; data: Buffer }[]): Buffer {
+  const names = files.map((f) => Buffer.from(`${f.path.replace(/\//g, '\\')}\0`, 'utf8'))
+  const indexSize = names.reduce((n, b) => n + 5 + b.length, 0)
+  const head = Buffer.alloc(28)
+  head.write('PFH5', 0, 'latin1')
+  head.writeUInt32LE(3, 4)
+  head.writeUInt32LE(files.length, 16)
+  head.writeUInt32LE(indexSize, 20)
+  const index = names.flatMap((n, i) => { const s = Buffer.alloc(5); s.writeUInt32LE(files[i].data.length); return [s, n] })
+  return Buffer.concat([head, ...index, ...files.map((f) => f.data)])
+}

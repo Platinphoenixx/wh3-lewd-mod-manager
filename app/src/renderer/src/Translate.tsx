@@ -1,3 +1,4 @@
+import { langOf, TEXT_LANGS } from '@shared/modtexts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Settings, TranslationInfo } from '@shared/api'
 import template from './i18n-template.json'
@@ -118,6 +119,15 @@ export function LanguageSetting({ settings, save }: { settings: Settings; save(n
           <p className="tr-by">{t('Translated by {names}', { names: list.find((l) => l.language === current)!.credits!.join(', ') })}</p>
         )}
         <p className="small muted">{t('Texts a translation lacks stay English.')}</p>
+      </section>
+      <section>
+        <h2>{t('Mods’ texts')}</h2>
+        <select value={settings.modTexts ?? ''} onChange={(e) => void save({ ...settings, modTexts: e.target.value || undefined })}>
+          <option value="">{t('Like the app')} ({langOf(current)?.own ?? 'English'})</option>
+          {TEXT_LANGS.map((l) => <option key={l.code} value={l.code}>{l.own}</option>)}
+          <option value="off">{t('Always in the original')}</option>
+        </select>
+        <p className="small muted">{t('Where players shared a translation of a mod (Modding → Translations), the game shows its texts in this language.')}</p>
       </section>
       <YourCredits list={list ?? []} />
       <section>
