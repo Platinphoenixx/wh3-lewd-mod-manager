@@ -331,10 +331,16 @@
         "Version 1.0.0 (2026-12-31) runs on game 9.0.6 and is built on the merged Soil and TDW Workshop packs. Start a new campaign (old saves do not carry over), switch off the old Soil Miaoying units, Soil asset and TDW packs, and update miao and miao-assets together. Immortal Empires only, as Miao Ying; Realm of Chaos and co-op are not supported (author's change log)."
       ],
       "knownIssues-": [
-        "Launch test 2026-11-02"
+        "Launch test 2026-11-02",
+        "Resource bar can look overcrowded",
+        "Pleasure Host High Command Facility still in development",
+        "Lord ascension can delete the original lord",
+        "Shang-Yang Deep portal spawns inside a mountain",
+        "Some schemes do not complete"
       ],
+      "_knownIssuesNote": "Fixed in 1.0.0 by the author's change log of 2026-12-31 (top bar crest, Pleasure Host text, lords keep their items, Karak Vlag slot, Deeps portals, Schemes); Throt keeps his flesh lab there too (item 44).",
       "knownIssues+": [
-        "While it is loaded, Eltharion and Throt (also played by the AI) go without their prison and flesh lab: the mod gives them to Miao Ying."
+        "While it is loaded, Eltharion (also played by the AI) goes without his prison: the mod gives it to Miao Ying."
       ],
       "harmlessScriptErrors": [
         {

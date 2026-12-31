@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T10:08:43+00:00",
+  "generatedAt": "2026-12-31T10:08:52+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -44517,16 +44517,11 @@
       ],
       "status": "beta",
       "knownIssues": [
-        "Resource bar can look overcrowded.",
         "Minor UI inconsistencies in cauldron/prison/lab panels.",
         "Placeholder portraits for some lords in the flesh lab.",
-        "Pleasure Host High Command Facility still in development.",
         "Replaces Eltharion's prison mechanic and reskins Grom's cauldron UI when playing Cathay.",
         "After completing Cathay's Grand Scheme the Great Bastion panel disappears from the UI (the threat is forced to 0%).",
-        "Lord ascension can delete the original lord's equipment instead of returning it to the pool (acknowledged as a bug by the author), and the Karak Vlag landmark does not work because it needs a surviving faction and lacks slot data (2026-09-25).",
-        "While it is loaded, Eltharion and Throt (also played by the AI) go without their prison and flesh lab: the mod gives them to Miao Ying.",
-        "Shang-Yang Deep portal spawns inside a mountain",
-        "Some schemes do not complete, some unique locations stay locked"
+        "While it is loaded, Eltharion (also played by the AI) goes without his prison: the mod gives it to Miao Ying."
       ],
       "installNotes": [
         "DLC 'The Warden and the Paunch' required (Grom's cauldron, prison engine).",
