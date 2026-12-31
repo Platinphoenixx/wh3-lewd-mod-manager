@@ -37,6 +37,8 @@ export interface LastRun {
   stop?: string
   /** Mods with errors in the script log of this run. */
   scriptErrors?: number
+  /** Which mods those are: their packs and the first error line of each (#145, Jose 2026-12-31: a count alone said nothing). */
+  scriptMods?: { packs: string[]; line: string }[]
   /** When this playset last ran without a crash (GOOD_RUN_MS or longer), and what is new since; missing when that is not known. */
   since?: number
   fresh?: Fresh[]
@@ -75,6 +77,12 @@ const day = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}
 const time = (ms: number) => { const d = new Date(ms); return `${two(d.getHours())}:${two(d.getMinutes())}` }
 export const ranMinutes = (r: Pick<LastRun, 'ranMs'>): number => Math.round(r.ranMs / 60000)
 
+/** One error line, short and without folders (a full path names the player's user folder). */
+const scriptLine = (l: string) => {
+  const x = l.replace(/[A-Za-z]:[\\/][^\s:'"]*[\\/]([^\\/\s:'"]+)/g, '$1').replace(/\s+/g, ' ').trim()
+  return x.length > 200 ? `${x.slice(0, 199)}…` : x
+}
+
 /** The report as text for Discord: always English, whoever reads it. Folders and user names are not in it. */
 export function crashReport(r: LastRun, o: CrashReportOptions): string {
   const min = ranMinutes(r)
@@ -85,6 +93,7 @@ export function crashReport(r: LastRun, o: CrashReportOptions): string {
   out.push(`${r.end === 'ended' ? 'Did not close normally' : 'Crashed'}: ${day(ended)} ${time(ended)}, after ${min < 1 ? 'less than a minute' : `${min} minute${min === 1 ? '' : 's'}`}`)
   if (r.stop) out.push(r.stop)
   if (r.scriptErrors) out.push(`Script log: errors in ${r.scriptErrors} mod${r.scriptErrors === 1 ? '' : 's'}`)
+  for (const e of (r.scriptMods ?? []).slice(0, 6)) out.push(`  ${e.packs.length ? e.packs.join(', ') : '(no pack found)'}: ${scriptLine(e.line)}`)
   if (o.where) out.push(`Where: ${o.where}`)
   if (o.detail?.trim()) out.push(`What I did: ${o.detail.trim()}`)
   out.push(`Playset: ${r.profile.name} · ${r.mods.length} mod${r.mods.length === 1 ? '' : 's'}`)

@@ -536,7 +536,7 @@ export function App() {
       run = {
         at: startedAt, ranMs, ...(end ? { end } : {}), profile: snap.profile, game: { version: snap.game.version, build: snap.game.build }, mods,
         ...(snap.rules?.length ? { rules: snap.rules.map((x) => x.what || x.id) } : {}), ...(dbStop ? { stop: dbStopLine(dbStop) } : {}),
-        ...(real.length ? { scriptErrors: groupFailures(real).length } : {}), ...(good ? { since: good.at, fresh: freshSince(mods, good) } : {})
+        ...(real.length ? { scriptErrors: groupFailures(real).length, scriptMods: groupFailures(real).map((g) => ({ packs: g.packs, line: g.lines[0]?.line ?? '' })) } : {}), ...(good ? { since: good.at, fresh: freshSince(mods, good) } : {})
       }
       saveLastRun(run)
       if (!end && !dbStop && code === 0 && reached && ranMs >= GOOD_RUN_MS) saveGoodRun(snap.profile.id, { at: startedAt, mods })

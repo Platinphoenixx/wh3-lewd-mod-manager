@@ -40,6 +40,17 @@ describe('the crash report', () => {
       '', '### Load order (top = highest priority)', '1. Audio (LoversLab 39349)', '2. Base', '3. Same'
     ].join('\n'))
   })
+  it('names the mods with script errors, without folders', () => {
+    const text = crashReport({ ...run, scriptErrors: 2, scriptMods: [
+      { packs: ['kerb_Alarielle_Temptations_Bloom_steam.pack'], line: 'script/campaign/mod/x.lua:12: attempt to index a nil value' },
+      { packs: [], line: 'Failed to load C:\\Users\\Somebody\\AppData\\y.lua: oops' }] }, { app: '1', catalog: 'c', versions: false, order: false, fresh: false })
+    expect(text.split('\n').slice(2, 5)).toEqual([
+      'Script log: errors in 2 mods',
+      '  kerb_Alarielle_Temptations_Bloom_steam.pack: script/campaign/mod/x.lua:12: attempt to index a nil value',
+      '  (no pack found): Failed to load y.lua: oops'
+    ])
+    expect(text).not.toMatch(/Somebody/)
+  })
   it('leaves out what is unticked or not known', () => {
     const text = crashReport({ ...run, since: undefined, fresh: undefined, end: 'ended', ranMs: 20000 }, { app: '1', catalog: 'c', versions: false, order: false })
     expect(text).toBe(['## Crash report', 'Did not close normally: 2026-12-23 10:38, after less than a minute', 'Playset: Miao · 3 mods'].join('\n'))
