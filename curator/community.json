@@ -767,6 +767,18 @@
       "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/143",
       "issue": 143,
       "accepted": "2026-12-30"
+    },
+    {
+      "type": "flag",
+      "rule": "conflict|mod:dc-shenzoo-faction-mod-passingbyposts|mod:ll-23876",
+      "title": "Shenzoo: The Long March Home and Corrupted Compendium (Miao Ying) are both in the list",
+      "says": "The author advises turning Corrupted Compendium off: with it Lei Yue can get the wrong look.",
+      "source": "Discord post",
+      "decision": "keep",
+      "answer": "It does start and play together. The rule is about looks: the Shenzoo author advises turning Corrupted Compendium off because Lei Yue can get the wrong look with it. If she looks right in your campaign, keep both.",
+      "url": "https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/139",
+      "issue": 139,
+      "accepted": "2026-12-31"
     }
   ],
   "setupEdits": [
