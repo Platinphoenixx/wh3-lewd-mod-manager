@@ -1917,3 +1917,21 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .trh-sug-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; line-height: 1.45; white-space: pre-line; }
 .trh-sug-row .o { color: var(--muted); } .trh-sug-row .now { color: var(--text-2); } .trh-sug-row .new { color: var(--text); } .trh-sug-row small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
 .trh-app { grid-column: 2 / 4; min-height: 0; overflow: auto; padding: 18px 20px; }
+
+/* Compare (Compare.tsx, mocks/co5–co7): two lists of a character, what only each has. */
+.sizes-kicker { display: flex; align-items: center; gap: 16px; }
+.cmp-btn { margin-left: auto; font-size: 13.5px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--accent); }
+.modal.cmp { width: min(1080px, 92vw); max-height: 82vh; display: flex; flex-direction: column; }
+.cmp-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .cmp-head h2 { margin: 0; font-size: 24px; } .cmp-head .close { margin-left: auto; }
+.cmp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; min-height: 0; flex: 1; }
+.cmp-col { display: flex; flex-direction: column; min-height: 0; }
+.cmp-sel { width: 100%; padding: 9px 12px; font-size: 15px; font-weight: 700; }
+.cmp-n { margin: 12px 2px 6px; color: var(--text-2); font-size: 14px; } .cmp-n b { color: var(--accent); font-size: 17px; }
+.cmp-col ul { list-style: none; margin: 0; padding: 0 8px 16px 0; overflow-y: auto; min-height: 0; }
+.cmp-col li { display: flex; align-items: center; gap: 11px; padding: 5px 2px; font-size: 14.5px; cursor: pointer; } .cmp-col li.own { cursor: default; }
+.cmp-col li:hover .nm { color: var(--accent); } .cmp-col li.own:hover .nm { color: inherit; }
+.cmp-col li .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmp-col li .ph { flex: none; width: 44px; height: 32px; border-radius: 6px; background: var(--panel-2); overflow: hidden; }
+.cmp-col li .ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
+/* A mod opened from Compare shows above it (the mod page is a layer below dialogs otherwise). */
+.modal-backdrop:has(> .modal.cmp) { z-index: 25; }

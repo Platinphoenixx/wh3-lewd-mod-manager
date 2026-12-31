@@ -620,6 +620,7 @@
    "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
+   "Compare.tsx",
    "CrashReport.tsx",
    "Friends.tsx",
    "ImportDialog.tsx",
@@ -653,6 +654,9 @@
   ],
   "{n} mod in the catalog.": [
    "Author.tsx"
+  ],
+  "{n} mod is in both": [
+   "Compare.tsx"
   ],
   "{n} mod is not installed yet.": [
    "ProfileEditor.tsx"
@@ -697,6 +701,7 @@
    "AddMods.tsx",
    "Author.tsx",
    "CommunityView.tsx",
+   "Compare.tsx",
    "CrashReport.tsx",
    "Friends.tsx",
    "ImportDialog.tsx",
@@ -722,6 +727,9 @@
   ],
   "{n} mods added since this save": [
    "Continue.tsx"
+  ],
+  "{n} mods are in both": [
+   "Compare.tsx"
   ],
   "{n} mods are not installed yet.": [
    "ProfileEditor.tsx"
@@ -2648,6 +2656,7 @@
   ],
   "Close (Esc)": [
    "Author.tsx",
+   "Compare.tsx",
    "ModDetail.tsx",
    "ModRules.tsx",
    "Versions.tsx",
@@ -2768,7 +2777,9 @@
    "ModDetail.tsx"
   ],
   "Compare": [
-   "Modified.tsx"
+   "Compare.tsx",
+   "Modified.tsx",
+   "PlayView.tsx"
   ],
   "Compare versions": [
    "Modding.tsx"
@@ -3746,6 +3757,7 @@
    "Friends.tsx"
   ],
   "From the community": [
+   "Compare.tsx",
    "PlayView.tsx",
    "Recipes.tsx"
   ],
@@ -6288,6 +6300,9 @@
   "Nothing sent yet – the first send comes with the next start of the app.": [
    "Stats.tsx"
   ],
+  "nothing that {name} lacks": [
+   "Compare.tsx"
+  ],
   "Nothing the app can put into words. Write what you changed.": [
    "Versions.tsx"
   ],
@@ -6512,6 +6527,9 @@
   "Only for you": [
    "Recipes.tsx"
   ],
+  "only in here": [
+   "Compare.tsx"
+  ],
   "only its line ends differ": [
    "Modified.tsx"
   ],
@@ -6610,6 +6628,7 @@
    "Friends.tsx"
   ],
   "Open its page": [
+   "Compare.tsx",
    "ModActions.tsx"
   ],
   "Open Modding": [
@@ -8216,6 +8235,9 @@
   ],
   "Size": [
    "ModRules.tsx"
+  ],
+  "Sizes": [
+   "Compare.tsx"
   ],
   "Skills": [
    "Versions.tsx"
@@ -10827,6 +10849,7 @@
    "PlayView.tsx"
   ],
   "Your playsets": [
+   "Compare.tsx",
    "Start.tsx"
   ],
   "Your profile plays the old list until you decide. In a running campaign, keeping your list is safer.": [

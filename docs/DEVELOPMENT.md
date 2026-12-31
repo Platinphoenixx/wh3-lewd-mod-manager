@@ -38,7 +38,9 @@ community contributions. App UI and catalog texts are English.
     On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: one tile that opens
     Community → Full Playsets, showing the best of three characters, `topPlaysets` tested; *Share yours*).
     The search narrows the tiles and finds mods to play with; on the right the player's playsets. A character's page: portrait, sizes with
-    what vouches for each, Begin, the community's setups and Good to know.
+    what vouches for each, Begin, the community's setups and Good to know. ⇄ Compare next to "How much do you want?" (`renderer/src/Compare.tsx`,
+    `src/shared/compare.ts`, tested; mocks/co5–co7; asked for on Discord, 2026-12-19): two of the character's lists – its sizes, the community's setups,
+    the player's own playsets – side by side, each with what only it has, campaigns first and general mods last; a name opens the mod's page above it.
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates
     are grouped by character ("Play as", the first playAs, spellings joined; lords' names take the game's spelling from
     `curator/work/vanilla-lords.json`, `wiki_spellings` in the build) or by `theme`; a character's card names the other lords its

@@ -1,3 +1,4 @@
+import { CompareDialog } from './Compare'
 import { useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import type { Mod, Preset } from '@catalog/schema'
@@ -157,6 +158,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.filter((x) => x.has).map((x) => x.ti).sort((a, b) => a.size - b.size)[0] : undefined) ?? tiers.find(isRecommended) ?? own[0] ?? tiers[0])
   const [more, setMore] = useState(false)
   const [sharing, setSharing] = useState(false)
+  const [comparing, setComparing] = useState(false)
   const main = own.find((ti) => ti.recommended) ?? own[0] ?? tiers[0]
   const guide = main && guideFor(data.catalog.campaignGuides, main.preset)
   const late = lateListOf(subject)
@@ -212,7 +214,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
           {subject.alsoAs && <span>{t('Also as {names}', { names: subject.alsoAs.join(', ') })}</span>}
           {main?.preset.managedBy?.length ? <span className="managed"><ManagedBy preset={main.preset} /></span> : null}
         </div>
-        <div className="kicker">{t('How much do you want?')}</div>
+        <div className="kicker sizes-kicker">{t('How much do you want?')}{tiers.length + (favTier ? 1 : 0) + shared.length > 1 && <button className="link cmp-btn" onClick={() => setComparing(true)}>⇄ {t('Compare')}</button>}</div>
+        {comparing && <CompareDialog tiers={[...tiers, ...(favTier ? [favTier] : [])]} shared={shared.filter((x) => x !== favourite)} presetIds={subject.presets.map((x) => x.id)} first={chosen} onClose={() => setComparing(false)} />}
         <div className="sizes">
           {sized.filter((x) => x.ti.id === 'official').map(({ ti, has, conflicts }) => (
             <OfficialSize key={ti.preset.id} ti={ti} on={chosen?.preset === ti.preset} recommended={isRecommended(ti)} onPick={conflicts.length ? undefined : () => setChosen(ti)} onOpen={() => onOpenSetup(ti.preset)}
