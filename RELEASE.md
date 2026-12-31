@@ -25,6 +25,12 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.1
+
+**Compare two lists**
+
+- A character's page has ⇄ Compare next to the sizes: two of its lists side by side – sizes, setups players shared, your own playsets – each with what only it has. A name opens the mod's page.
+
 ## Notes for 1.6.0
 
 **Translation Hub: mods in your language**
