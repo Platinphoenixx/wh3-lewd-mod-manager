@@ -7,6 +7,9 @@ import { bugDetails, type BugContext } from '@shared/bugreport'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { lastErrors } from './bugs'
+import { lastRun } from './dbstopStore'
+import { harmlessNote } from '@shared/health'
+import { groupFailures } from '@shared/report'
 import { languageName, t } from './i18n'
 import { readLook } from './look'
 import { placeValue } from './nav'
@@ -48,7 +51,10 @@ export function BugDialog({ onClose }: { onClose(): void }) {
   // Taken once, when the dialog opens: where the player was then.
   useEffect(() => {
     void (async () => {
-      const [info, home, profiles] = await Promise.all([window.api.bugInfo(), window.api.homeDir(), window.api.listProfiles().catch(() => [] as Profile[])])
+      const [info, home, profiles, scripts] = await Promise.all([window.api.bugInfo(), window.api.homeDir(), window.api.listProfiles().catch(() => [] as Profile[]), window.api.scriptReport().catch(() => null)])
+      const run = lastRun()
+      // The log belongs to that start only when it was written after it.
+      const failed = run && scripts?.written && scripts.written >= run.at ? scripts.failed.filter((f) => !harmlessNote(data.catalog, f)) : []
       const selected = placeValue('profiles.selected') as { kind: string; id: string } | null
       const p = placeValue('tab') === 'profiles' && selected?.kind === 'profile' ? profiles.find((x) => x.id === selected.id) : undefined
       const base = p && templateOf(data.catalog, p.presetId)
@@ -64,7 +70,13 @@ export function BugDialog({ onClose }: { onClose(): void }) {
           added: p.extras.length, off: p.removed.length + (p.off?.length ?? 0), moved: Object.keys(p.moved ?? {}).length,
           imported: !!p.imported && !p.friend, friend: !!p.friend
         },
-        errors: lastErrors()
+        errors: lastErrors(),
+        ...(run ? {
+          lastStart: {
+            at: run.at, minutes: Math.round(run.ranMs / 60000), ...(run.end ? { end: run.end } : {}), ...(run.stop ? { stop: run.stop } : {}),
+            scriptErrors: groupFailures(failed).map((g) => ({ packs: g.packs, line: g.lines[0]?.line ?? '' }))
+          }
+        } : {})
       }
       setDetails(bugDetails(context, { home, gamePath: data.scan?.gamePath, workshopPaths: data.scan?.workshopPaths, playsets: profiles.map((x) => x.name) }))
     })().catch((e) => setDetails(`(${String((e as Error).message ?? e)})`))

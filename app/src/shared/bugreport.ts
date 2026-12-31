@@ -21,6 +21,8 @@ export interface BugContext {
   errors: { at: number; text: string }[]
   /** What the app wrote down when a part of it crashed (main process, a window). */
   crash?: string
+  /** The last game the app started: how it ended and the mods with script errors in its log (harmless ones left out). */
+  lastStart?: { at: number; minutes: number; end?: 'crash' | 'ended'; stop?: string; scriptErrors: { packs: string[]; line: string }[] }
 }
 
 /** "Windows 11 (build 26300)": Windows 11 still calls itself 10.0 in its version number. */
@@ -44,12 +46,27 @@ export function bugDetails(c: BugContext, hide: { home?: string; gamePath?: stri
     ...(p ? [`Playset: ${[`built on ${p.builtOn}`, `${p.mods} mod${p.mods === 1 ? '' : 's'}`, p.added ? `${p.added} added` : '', p.off ? `${p.off} switched off` : '', p.moved ? `${p.moved} moved` : '',
       p.imported ? 'imported' : '', p.friend ? 'from a friend' : ''].filter(Boolean).join(', ')}`] : []),
     ...(c.errors.length ? ['Last errors in the app:', ...c.errors.map((e) => `  ${clock(e.at)} UTC  ${oneLine(e.text, 400)}`)] : ['Last errors in the app: none']),
-    ...(c.crash ? [`Last crash: ${oneLine(c.crash, 600)}`] : [])
+    ...(c.crash ? [`Last crash: ${oneLine(c.crash, 600)}`] : []),
+    ...(c.lastStart ? lastStartLines(c.lastStart) : [])
   ]
   let out = lines.join('\n')
   // A playset's name can say anything; error messages quote it. (Very short names would take normal words with them.)
   for (const n of [...(hide.playsets ?? [])].sort((a, b) => b.length - a.length)) if (n.trim().length >= 4) out = out.split(n).join('<playset>')
   return anonymize(out.replace(/file:\/\/\/\S*\/([^/\s]+)/g, '$1'), hide)
+}
+
+/** #145: "2 mods had script errors" told nothing; the report names them (pack names, the first line of each). */
+function lastStartLines(l: NonNullable<BugContext['lastStart']>): string[] {
+  const how = l.end === 'crash' ? 'crashed' : l.end === 'ended' ? 'was ended from outside' : 'closed normally'
+  const head = `Last game start: ${new Date(l.at).toISOString().slice(0, 16).replace('T', ' ')} UTC, ${l.minutes} min, ${how}`
+  const shown = l.scriptErrors.slice(0, 8)
+  return [
+    head,
+    ...(l.stop ? [`  Database stop: ${oneLine(l.stop, 300)}`] : []),
+    ...(l.scriptErrors.length ? [`  Script errors in ${l.scriptErrors.length} mod${l.scriptErrors.length === 1 ? '' : 's'}:`] : ['  Script errors: none']),
+    ...shown.map((e) => `    ${e.packs.length ? e.packs.join(', ') : '(no pack found)'}: ${oneLine(e.line, 240)}`),
+    ...(l.scriptErrors.length > shown.length ? [`    … and ${l.scriptErrors.length - shown.length} more`] : [])
+  ]
 }
 
 /** The last line of the app's log that tells of a crash, if it is from the last three days. */

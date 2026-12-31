@@ -26,6 +26,19 @@ describe('bug reports', () => {
     expect(out).toContain('Cannot save “<playset>” | at f (index-1.js:2:3)')
     expect(out).toContain('<workshop>')
   })
+  it('name the mods with script errors of the last start (#145)', () => {
+    const out = bugDetails({
+      ...c, lastStart: { at: Date.parse('2026-12-31T09:20:00Z'), minutes: 11, end: 'crash', scriptErrors: [
+        { packs: ['kerb_Alarielle_Temptations_Bloom_steam.pack'], line: 'script/campaign/mod/x.lua:12: attempt to index a nil value' },
+        { packs: [], line: 'C:\\Users\\Somebody\\y.lua: oops' }] }
+    }, { home: 'C:\\Users\\Somebody' }).split('\n')
+    expect(out.slice(-4)).toEqual([
+      'Last game start: 2026-12-31 09:20 UTC, 11 min, crashed',
+      '  Script errors in 2 mods:',
+      '    kerb_Alarielle_Temptations_Bloom_steam.pack: script/campaign/mod/x.lua:12: attempt to index a nil value',
+      '    (no pack found): <user folder>\\y.lua: oops'
+    ])
+  })
   it('know Windows 11 by its build', () => {
     expect([osName('win32', '10.0.26300'), osName('win32', '10.0.19045'), osName('linux', '6.8.0')]).toEqual(['Windows 11 (build 26300)', 'Windows 10 (build 19045)', 'Linux 6.8.0'])
   })
