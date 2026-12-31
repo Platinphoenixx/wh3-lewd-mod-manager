@@ -57,7 +57,7 @@ import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft,
 import { modifiedReport, modifiedSummary } from './modified'
 import * as texts from './modtexts'
 import { storedToken } from './maintainer'
-import type { TextDraft, Origin, TextSuggestion } from '@shared/modtexts'
+import { modLang, type TextDraft, type Origin, type TextSuggestion } from '@shared/modtexts'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -310,7 +310,9 @@ ipcMain.handle('game:launch', async (e, paths: string[], snapshot?: LaunchSnapsh
   const scanNow0 = await currentScan()
   const byPath = new Map(scanNow0.packs.map((p) => [p.path, p]))
   const textLang = settings.modTexts === 'off' ? '' : settings.modTexts || settings.language || 'en'
-  const textRuleList = await texts.textRules(textCtx, paths.flatMap((p) => byPath.get(p) ?? []), textLang).catch(() => [])
+  const cat = await currentCatalog().catch(() => null)
+  const modTags = new Map((cat?.mods ?? []).map((m) => [`mod:${m.id}`, m.tags]))
+  const textRuleList = await texts.textRules(textCtx, paths.flatMap((p) => byPath.get(p) ?? []), textLang, (mod) => { const tags = modTags.get(mod); return tags ? modLang(tags) : undefined }).catch(() => [])
   rules.push(...textRuleList)
   const r = await launchGame(scanNow0, paths, settings.protonPath, settings.scriptGuard !== false, (ranMs, code) => {
     void (coop ? currentScan().then((s) => takeCoopLog(s.gamePath)).catch(() => {}) : Promise.resolve()).then(() => dbStopSince(startedAt)).then(async (stop) => stop && ruleStop((await currentScan()).gamePath, stop)).then(async (dbStop) => {
@@ -334,6 +336,12 @@ async function countRules(ids: string[]): Promise<void> {
 }
 // Translation Hub (main/modtexts.ts): the relay's list, the player's drafts and choices; texts of installed packs only.
 const textCtx: texts.TextCtx = { relayBase: async () => ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, ''), installId }
+/** The maintainer's token goes only to the project's own relay (or one on this PC, for tests): it checks it with GitHub. */
+const tokenForRelay = async (): Promise<string | null> => {
+  const base = ((await getSettings()).relayUrl || DEFAULTS.relayUrl).replace(/\/$/, '')
+  const ok = base === DEFAULTS.relayUrl.replace(/\/$/, '') || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(base)
+  return ok ? storedToken().catch(() => null) : null
+}
 const installedPaths = async (paths: string[]) => { const scan = lastScan ?? (await currentScan()); return paths.flatMap((x) => scan.packs.find((p) => p.path === x) ?? []) }
 ipcMain.handle('text:index', (_e, fresh?: boolean) => texts.textIndex(textCtx, !!fresh).catch(() => []))
 ipcMain.handle('text:source', async (_e, paths: string[]) => texts.sourceOf(await installedPaths(paths)))
@@ -343,11 +351,11 @@ ipcMain.handle('text:save', (_e, d: TextDraft) => texts.saveDraft(d))
 ipcMain.handle('text:drop', (_e, mod: string, lang: string, to?: string) => texts.dropDraft(mod, lang, to))
 ipcMain.handle('text:lines', (_e, id: string) => texts.linesOf(textCtx, id).catch(() => null))
 ipcMain.handle('text:suggest', (_e, mod: string, lang: string, to: string, by: string, fill: Origin | null) => texts.sendSuggestion(textCtx, mod, lang, to, by, fill))
-ipcMain.handle('text:suggestions', async (_e, id: string, asMaintainer?: boolean) => texts.suggestionsFor(textCtx, id, asMaintainer ? await storedToken().catch(() => null) : null))
-ipcMain.handle('text:decide', async (_e, s: TextSuggestion, take: boolean, own: { mod: string; lang: string } | null, asMaintainer?: boolean) => texts.decideSuggestion(textCtx, s, take, own, asMaintainer ? await storedToken().catch(() => null) : null))
+ipcMain.handle('text:suggestions', async (_e, id: string, asMaintainer?: boolean) => texts.suggestionsFor(textCtx, id, asMaintainer ? await tokenForRelay() : null))
+ipcMain.handle('text:decide', async (_e, s: TextSuggestion, take: boolean, own: { mod: string; lang: string } | null, asMaintainer?: boolean) => texts.decideSuggestion(textCtx, s, take, own, asMaintainer ? await tokenForRelay() : null))
 ipcMain.handle('text:mySuggestions', () => texts.mySuggestions(textCtx))
 ipcMain.handle('text:share', (_e, mod: string, lang: string, by: string, fill: Origin | null, total: number) => texts.shareDraft(textCtx, mod, lang, by, fill, total))
-ipcMain.handle('text:withdraw', async (_e, id: string, asMaintainer?: boolean) => texts.withdrawText(textCtx, id, asMaintainer ? await storedToken().catch(() => null) : null))
+ipcMain.handle('text:withdraw', async (_e, id: string, asMaintainer?: boolean) => texts.withdrawText(textCtx, id, asMaintainer ? await tokenForRelay() : null))
 ipcMain.handle('text:vote', (_e, id: string, verdict: string) => texts.voteText(textCtx, id, verdict))
 ipcMain.handle('text:choices', () => texts.textChoices())
 ipcMain.handle('text:choose', (_e, mod: string, lang: string, id: string | null) => texts.chooseText(mod, lang, id))

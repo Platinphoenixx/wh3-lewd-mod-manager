@@ -95,12 +95,12 @@ export default {
       if (request.method === 'POST' && url.pathname === '/mod-rule/withdraw') return await recipeCall(request, env, modrules.withdraw)
       if (request.method === 'GET' && url.pathname === '/mod-rule') { const { status, ...r } = await modrules.get(env, url); return json(r, status ?? 200) }
       if (request.method === 'POST' && url.pathname === '/modtext') return await textCall(request, env, modtexts.send)
-      if (request.method === 'POST' && url.pathname === '/modtext/vote') return json(await modtexts.vote(request, env, { hash, str }))
+      if (request.method === 'POST' && url.pathname === '/modtext/vote') return await textCall(request, env, modtexts.vote)
       if (request.method === 'POST' && url.pathname === '/modtext/withdraw') return await textCall(request, env, modtexts.withdraw)
       if (request.method === 'POST' && url.pathname === '/modtext/suggest') return await textCall(request, env, modtexts.suggest)
-      if (request.method === 'POST' && url.pathname === '/modtext/suggestions') return json(await modtexts.suggestions(request, env, { hash, str, plain, githubUser }))
-      if (request.method === 'POST' && url.pathname === '/modtext/decide') return json(await modtexts.decide(request, env, { hash, str, plain, githubUser }))
-      if (request.method === 'POST' && url.pathname === '/modtext/mine') return json(await modtexts.mine(request, env, { hash, str }))
+      if (request.method === 'POST' && url.pathname === '/modtext/suggestions') return await textCall(request, env, modtexts.suggestions)
+      if (request.method === 'POST' && url.pathname === '/modtext/decide') return await textCall(request, env, modtexts.decide)
+      if (request.method === 'POST' && url.pathname === '/modtext/mine') return await textCall(request, env, modtexts.mine)
       if (request.method === 'GET' && url.pathname === '/modtext/index') return json(await modtexts.index(env))
       if (request.method === 'GET' && url.pathname === '/modtext') { const { status, ...r } = await modtexts.get(env, url); return json(r, status ?? 200) }
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
@@ -720,7 +720,7 @@ async function recipeCall(request, env, run) {
   return json(await run(request, env, { github, hash, str, plain, safe, listAll, resolveKey: authors.resolveKey }))
 }
 
-/** The Translation Hub (modtexts.js): sharing and taking back count against the sender's limit. */
+/** The Translation Hub (modtexts.js): every call counts against the sender's limit (votes, and asking for suggestions, too). */
 async function textCall(request, env, run) {
   if (await limited(request, env)) return json({ ok: false, message: 'Too many sends from here; please wait a minute.' }, 429)
   if (!env.STATS) return json({ ok: false, message: 'Translations cannot be shared right now.' }, 503)

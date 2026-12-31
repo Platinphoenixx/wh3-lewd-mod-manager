@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { areaOf, bestOf, linesToShare, originShares, progressOf, sceneOf, soundsMachine, sourceHash, takesFor, tokenProblem, type ModTextInfo, type SourceText, type TextLines } from './modtexts'
+import { areaOf, bestOf, lineFor, linesToShare, mergeLines, modLang, originShares, progressOf, sceneOf, soundsMachine, sourceHash, takesFor, tokenProblem, type ModTextInfo, type SourceText, type TextLines } from './modtexts'
 
 const src: SourceText[] = [
   { pack: 'atb.pack', file: 'text/db/alar_dilemmas.loc', key: 'dilemmas_localised_title_wh2_main_hef_treeman_selection', text: 'Rite of Awakening' },
@@ -27,6 +27,16 @@ describe('the Translation Hub', () => {
       { file: 'text/db/alar_dilemmas.loc', key: src[0].key, values: { text: 'Ritus des Erwachens' } },
       { file: 'text/db/alar_dilemmas.loc', key: src[1].key, values: { text: 'Bösartiger uralter Baummensch (Schatten)' } }
     ] }])
+  })
+  it('finds a text by its key in any case of the pack\'s name, or in another pack of the mod, and leaves out lost markup', () => {
+    const l: TextLines = { 'ATB.PACK': { a: ['A', 1, '00000000'] }, 'light.pack': { b: ['B', 1, '00000000'] } }
+    expect(lineFor(l, 'atb.pack', 'a')?.[0]).toBe('A')
+    expect(lineFor(l, 'atb.pack', 'b')?.[0]).toBe('B')
+    expect(lineFor(l, 'atb.pack', 'constructor')).toBeUndefined()
+    expect(mergeLines({ 'ATB.pack': { a: ['A', 1, 'x'] } }, { 'atb.pack': { b: ['B', 2, 'y'] } })).toEqual({ 'ATB.pack': { a: ['A', 1, 'x'], b: ['B', 2, 'y'] } })
+    const m = src[2]
+    expect(takesFor({ 'atb.pack': { [m.key]: ['Erobert Evershale zurück', 1, sourceHash(m.text)] } }, [m])).toEqual([]) // the colour tag is gone
+    expect([modLang(['units', 'chinese']), modLang(['english', 'translation']), modLang([])]).toEqual(['zh-CN', 'en', 'en'])
   })
   it('finds markup a translation lost', () => {
     expect(tokenProblem('Rescue the [[col:red]]Legendary Handmaiden:[[/col]] Vaeri', 'Rettet die legendäre Zofe: Vaeri')).toEqual({ missing: ['[[/col]]', '[[col:red]]'], extra: [] })

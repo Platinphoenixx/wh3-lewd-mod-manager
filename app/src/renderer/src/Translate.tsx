@@ -78,7 +78,7 @@ function YourCredits({ list }: { list: TranslationInfo[] }) {
 export function appOrigin(l: TranslationInfo): string {
   const o = l.origin
   if (!o) return t('Not stated how it was made')
-  const n = Math.max(1, l.count)
+  const n = Math.max(1, l.texts ?? l.count) // the app's texts it has; `count` also holds texts the app no longer shows
   const pct = (x: number) => Math.round((x / n) * 100)
   const left = 100 - pct(o.person) - pct(o.checked) - pct(o.machine)
   return [o.person ? t('by a person {n} %', { n: pct(o.person) }) : '', o.checked ? t('machine and checked {n} %', { n: pct(o.checked) }) : '', o.machine ? t('machine {n} %', { n: pct(o.machine) }) : '', left > 0 ? t('not stated {n} %', { n: left }) : ''].filter(Boolean).join(', ')

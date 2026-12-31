@@ -230,6 +230,7 @@ describe('which rules apply', () => {
     expect(ruleState({ ...base, author: 'a', votes: { up: 1, down: 4 } }, undefined, false)).toBe('off')
     expect(ruleState({ ...base, author: 'a' }, false, false)).toBe('off')
     expect(ruleState({ ...base, votes: { up: 1, down: 4 } }, true, false)).toBe('on')
+    expect(ruleState({ ...base, votes: { up: 9, down: 0 } }, undefined, false)).toBe('offered') // without a key: votes cannot switch it on
   })
 })
 

@@ -95,7 +95,7 @@ export async function send(request, env, { hash, str, plain }) {
       .bind(id, b.mod, modName, b.lang, by, owner, at, n.lines, total, n.person, n.checked, n.machine, packs, data).run()
   }
   await remake(env)
-  return { ok: true, id, message: before ? 'Updated – players get the new texts at their next start.' : 'Thank you – players who choose it get it at their next start.' }
+  return { ok: true, id, at, message: before ? 'Updated – players get the new texts at their next start.' : 'Thank you – players who choose it get it at their next start.' }
 }
 
 export async function get(env, url) {
@@ -111,19 +111,21 @@ export async function index(env) {
   return row ? JSON.parse(row.json) : await remake(env)
 }
 
+/** The list as one row: read by every app every two hours. A failure here never undoes the change it follows; the list is made again with the next. */
 async function remake(env) {
+  try { return await remakeNow(env) } catch (e) { console.error(e); return { ok: true, at: new Date().toISOString(), list: [] } }
+}
+async function remakeNow(env) {
   const db = env.STATS
-  const rows = (await db.prepare('SELECT id, mod, mod_name, lang, by, at, lines, total, person, checked, machine, packs, helpers FROM mod_texts WHERE withdrawn = 0 ORDER BY at DESC').all()).results
+  const rows = (await db.prepare('SELECT id, mod, mod_name, lang, by, at, lines, total, person, checked, machine, packs, helpers, good, mistakes, machine_votes FROM mod_texts WHERE withdrawn = 0 ORDER BY at DESC').all()).results
   const open = (await db.prepare("SELECT id, COUNT(*) AS n FROM mod_text_suggestions WHERE status = 'open' GROUP BY id").all()).results
   const waiting = new Map(open.map((x) => [x.id, x.n]))
-  const votes = (await db.prepare('SELECT id, verdict, COUNT(*) AS n FROM mod_text_votes GROUP BY id, verdict').all()).results
-  const v = new Map()
-  for (const x of votes) v.set(x.id, { ...(v.get(x.id) ?? {}), [x.verdict]: x.n })
   const list = rows.map((r) => ({
     id: r.id, mod: r.mod, modName: r.mod_name, lang: r.lang, by: r.by, at: r.at, lines: r.lines, total: r.total,
-    origin: { person: r.person, checked: r.checked, machine: r.machine }, packs: JSON.parse(r.packs), helpers: JSON.parse(r.helpers ?? '[]'), suggestions: waiting.get(r.id) ?? 0, votes: { good: 0, mistakes: 0, machine: 0, ...(v.get(r.id) ?? {}) }
+    origin: { person: r.person, checked: r.checked, machine: r.machine }, packs: JSON.parse(r.packs), helpers: JSON.parse(r.helpers ?? '[]'), suggestions: waiting.get(r.id) ?? 0, votes: { good: r.good, mistakes: r.mistakes, machine: r.machine_votes }
   }))
   const out = { ok: true, at: new Date().toISOString(), list }
+  if (JSON.stringify(out).length > 1_900_000) throw new Error('the list of translations is too large for one row')
   await db.prepare("INSERT INTO snapshot (id, at, json) VALUES ('modtexts', ?, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at, json = excluded.json").bind(Date.now(), JSON.stringify(out)).run()
   return out
 }
@@ -139,6 +141,10 @@ export async function vote(request, env, { hash, str }) {
   if ((was?.verdict ?? 'none') === b.verdict) return { ok: true }
   if (b.verdict === 'none') await db.prepare('DELETE FROM mod_text_votes WHERE id = ? AND who = ?').bind(b.id, who).run()
   else await db.prepare('INSERT INTO mod_text_votes (id, who, verdict) VALUES (?, ?, ?) ON CONFLICT(id, who) DO UPDATE SET verdict = excluded.verdict').bind(b.id, who, b.verdict).run()
+  // The counts go with the translation, so the list reads no vote.
+  const col = { good: 'good', mistakes: 'mistakes', machine: 'machine_votes' }
+  if (was) await db.prepare(`UPDATE mod_texts SET ${col[was.verdict]} = MAX(0, ${col[was.verdict]} - 1) WHERE id = ?`).bind(b.id).run()
+  if (b.verdict !== 'none') await db.prepare(`UPDATE mod_texts SET ${col[b.verdict]} = ${col[b.verdict]} + 1 WHERE id = ?`).bind(b.id).run()
   await remake(env)
   return { ok: true }
 }
@@ -157,7 +163,7 @@ export async function withdraw(request, env, { hash, str, githubUser }) {
     allowed = !!login && maintainers.includes(login)
   }
   if (!allowed) bad('Only the app that shared it or a maintainer can take it back.')
-  await db.prepare('UPDATE mod_texts SET withdrawn = 1, data = ? WHERE id = ?').bind('', b.id).run()
+  await db.prepare('UPDATE mod_texts SET withdrawn = 1, data = ?, good = 0, mistakes = 0, machine_votes = 0 WHERE id = ?').bind('', b.id).run()
   await db.prepare('DELETE FROM mod_text_votes WHERE id = ?').bind(b.id).run()
   await remake(env)
   return { ok: true, message: 'Taken back – it goes from players’ apps within a few hours.' }
@@ -188,6 +194,7 @@ export async function suggest(request, env, { hash, str, plain }) {
   const { lines, n } = cleanLines(b.lines)
   if (n.lines > LIMITS.suggested) bad('This is more text than one suggestion can hold.')
   const data = await gzip(JSON.stringify(lines))
+  if (data.length > LIMITS.stored) bad('This is more text than one suggestion can hold.')
   const at = new Date().toISOString()
   const before = await db.prepare("SELECT sid FROM mod_text_suggestions WHERE id = ? AND who = ? AND status = 'open'").bind(b.id, who).first()
   const sid = before?.sid ?? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
@@ -216,12 +223,17 @@ export async function decide(request, env, ctx) {
   const s = await db.prepare('SELECT * FROM mod_text_suggestions WHERE sid = ?').bind(b.sid).first()
   if (!s || s.status !== 'open') return { ok: true, message: 'It was decided before.' }
   const row = await db.prepare('SELECT * FROM mod_texts WHERE id = ? AND withdrawn = 0').bind(s.id).first()
+  if (!row) bad('This translation was taken back.')
   const role = await whoIs(env, b, row, ctx)
   if (!role || (role === 'maintainer' && !waited(s.at))) bad('Only its translator decides, or a maintainer once it waited 30 days.')
   const at = new Date().toISOString()
-  if (b.take === true && row) {
+  if (b.take === true) {
+    // Packs by their name in any case: a suggestion may name one as the suggester's PC has it.
     const lines = JSON.parse(await gunzip(row.data))
-    for (const [pack, keys] of Object.entries(JSON.parse(await gunzip(s.data)))) lines[pack] = { ...(lines[pack] ?? {}), ...keys }
+    for (const [pack, keys] of Object.entries(JSON.parse(await gunzip(s.data)))) {
+      const name = Object.keys(lines).find((f) => f.toLowerCase() === pack.toLowerCase()) ?? pack
+      lines[name] = { ...(lines[name] ?? {}), ...keys }
+    }
     const { lines: clean, n } = cleanLines(lines)
     const data = await gzip(JSON.stringify(clean))
     if (data.length > LIMITS.stored) bad('This is more text than one translation can hold.')

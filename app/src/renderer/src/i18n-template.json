@@ -2975,6 +2975,9 @@
   "Decline": [
    "Translations.tsx"
   ],
+  "Declined.": [
+   "Translations.tsx"
+  ],
   "Delete": [
    "EventEditor.tsx",
    "Hints.tsx",
@@ -4479,7 +4482,7 @@
   "It has its own model for her corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.": [
    "shared/check.ts"
   ],
-  "It is offered to them until three players say it works.": [
+  "It is offered to them; each player switches it on.": [
    "ModRules.tsx"
   ],
   "It is out of date": [
@@ -4526,6 +4529,12 @@
   ],
   "It still looks wrong": [
    "App.tsx"
+  ],
+  "It was decided before.": [
+   "Translations.tsx"
+  ],
+  "It was taken back before.": [
+   "Translations.tsx"
   ],
   "It was true once but is out of date": [
    "FlagDialog.tsx",
@@ -6506,6 +6515,9 @@
   "only its line ends differ": [
    "Modified.tsx"
   ],
+  "Only its translator decides, or a maintainer once it waited 30 days.": [
+   "Translations.tsx"
+  ],
   "Only links and what you write here are sent, no files. Once a maintainer accepts it, players get it offered with this mod.": [
    "ContributeDialog.tsx"
   ],
@@ -6535,6 +6547,9 @@
   ],
   "Only texts worth a look (same as the English, links, addresses)": [
    "ReviewView.tsx"
+  ],
+  "Only the app that shared it or a maintainer can take it back.": [
+   "Translations.tsx"
   ],
   "only the partner’s PC so far": [
    "Coop.tsx"
@@ -7723,6 +7738,12 @@
    "EventEditor.tsx",
    "PlayerPlaysets.tsx"
   ],
+  "Say for every text how it was made.": [
+   "Translations.tsx"
+  ],
+  "Say how the texts were made.": [
+   "Translations.tsx"
+  ],
   "Scanning…": [
    "InstallView.tsx"
   ],
@@ -7859,6 +7880,9 @@
    "ProfileEditor.tsx"
   ],
   "Send your suggestions": [
+   "Translations.tsx"
+  ],
+  "Sending is not set up yet.": [
    "Translations.tsx"
   ],
   "Sending…": [
@@ -8717,6 +8741,9 @@
   "Take this rule back? Players no longer get it, and it stays here for you.": [
    "Recipes.tsx"
   ],
+  "Taken back – it goes from players’ apps within a few hours.": [
+   "Translations.tsx"
+  ],
   "Taken back – it goes from the app within a few hours.": [
    "Recipes.tsx"
   ],
@@ -8725,6 +8752,9 @@
   ],
   "Taken out. It is gone from the app in a few hours.": [
    "Recipes.tsx"
+  ],
+  "Taken over – players get it at their next start.": [
+   "Translations.tsx"
   ],
   "Taking them out changes nothing: {files}": [
    "ModRules.tsx"
@@ -8828,6 +8858,12 @@
   ],
   "Thank you – it changes scripts or the user interface, so a maintainer looks at it first.": [
    "Recipes.tsx"
+  ],
+  "Thank you – players who choose it get it at their next start.": [
+   "Translations.tsx"
+  ],
+  "Thank you – the translator sees your suggestion when they open it.": [
+   "Translations.tsx"
   ],
   "Thank you! It was sent. The answer is shown under Community → Your contributions.": [
    "FeedbackDialog.tsx"
@@ -9042,6 +9078,9 @@
    "ModRules.tsx",
    "RecipeMaker.tsx"
   ],
+  "The game shows mods’ texts in another language: Settings → Language → Mods’ texts.": [
+   "Translations.tsx"
+  ],
   "The game started without a rule: “{what}”. {why}": [
    "ProfileEditor.tsx"
   ],
@@ -9114,6 +9153,9 @@
   ],
   "The mod is not installed": [
    "Recipes.tsx"
+  ],
+  "The mod is not installed.": [
+   "Translations.tsx"
   ],
   "The mod is not on this PC in the version the recipe is for.": [
    "Recipes.tsx"
@@ -9335,6 +9377,15 @@
   "There is no Total War: WARHAMMER III in that folder.": [
    "App.tsx"
   ],
+  "There is nothing to share yet.": [
+   "Translations.tsx"
+  ],
+  "There is nothing to suggest yet.": [
+   "Translations.tsx"
+  ],
+  "There is nothing translated to save yet.": [
+   "Translations.tsx"
+  ],
   "these are changed:": [
    "ModRules.tsx"
   ],
@@ -9443,6 +9494,9 @@
   "This is what the row is found by: with another one, the row of the old name counts as the game or another mod has it.": [
    "ModRules.tsx"
   ],
+  "This is your own translation: change it and share it again.": [
+   "Translations.tsx"
+  ],
   "This issue has no readable data.": [
    "ReviewView.tsx"
   ],
@@ -9506,6 +9560,9 @@
    "Continue.tsx",
    "ProfileEditor.tsx"
   ],
+  "This translation was taken back.": [
+   "Translations.tsx"
+  ],
   "This value does not fit here.": [
    "ModRules.tsx"
   ],
@@ -9567,6 +9624,9 @@
   ],
   "Too many files changed for a recipe.": [
    "Recipes.tsx"
+  ],
+  "Too many sends from here; please wait a minute.": [
+   "Translations.tsx"
   ],
   "Too much is marked for one rule. Mark whole folders or a whole table instead of single files and rows.": [
    "ModRules.tsx"
@@ -9766,6 +9826,9 @@
    "CommunityView.tsx",
    "Scene.tsx",
    "shared/feed.ts"
+  ],
+  "Updated – players get the new texts at their next start.": [
+   "Translations.tsx"
   ],
   "updated {date}": [
    "Scene.tsx"
@@ -10708,6 +10771,9 @@
   "Your name in the catalog…": [
    "Author.tsx"
   ],
+  "Your name is missing (without links).": [
+   "Translations.tsx"
+  ],
   "Your name on your translation": [
    "Translate.tsx"
   ],
@@ -10737,6 +10803,9 @@
   ],
   "Your own support links are on your page (Your mods → Edit your page) and count for all your mods.": [
    "Author.tsx"
+  ],
+  "Your own texts are in use (Modding → Translations).": [
+   "Translations.tsx"
   ],
   "Your page": [
    "Author.tsx",

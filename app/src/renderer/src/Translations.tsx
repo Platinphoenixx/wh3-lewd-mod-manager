@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Mod } from '@catalog/schema'
 import type { InstalledPack, TranslationInfo } from '@shared/api'
 import { matchInstalled } from '@shared/match'
-import { AREAS, areaOf, bestOf, type MySuggestion, type TextLine, type TextSuggestion, langOf, originShares, soundsMachine, progressOf, sceneOf, sourceHash, TEXT_LANGS, tokenProblem, type Area, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
+import { AREAS, areaOf, bestOf, modLang, TAG_LANG, type MySuggestion, type TextLine, type TextSuggestion, langOf, originShares, soundsMachine, progressOf, sceneOf, sourceHash, TEXT_LANGS, tokenProblem, type Area, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
 import { KIND_LABEL, useData, type AppData } from './data'
 import { useEscape } from './escape'
 import { mark, t, tn } from './i18n'
@@ -10,6 +10,12 @@ import { mark, t, tn } from './i18n'
 /** A text known only when it is shown: a language's name (marked in shared/modtexts.ts), the relay's answer. */
 const tx = (text: string) => t(text)
 const NONE_YET = mark('None yet.')
+/** What the relay and main answer (relay/modtexts.js, main/modtexts.ts), shown through tx(): in the translators' list. */
+export const ANSWERS = [mark('Thank you – players who choose it get it at their next start.'), mark('Updated – players get the new texts at their next start.'), mark('Taken back – it goes from players’ apps within a few hours.'),
+  mark('It was taken back before.'), mark('Thank you – the translator sees your suggestion when they open it.'), mark('Taken over – players get it at their next start.'), mark('Declined.'), mark('It was decided before.'),
+  mark('Only its translator decides, or a maintainer once it waited 30 days.'), mark('Only the app that shared it or a maintainer can take it back.'), mark('This translation was taken back.'), mark('Say how the texts were made.'),
+  mark('Sending is not set up yet.'), mark('There is nothing to share yet.'), mark('There is nothing to suggest yet.'), mark('There is nothing translated to save yet.'), mark('Too many sends from here; please wait a minute.'),
+  mark('This is your own translation: change it and share it again.'), mark('Say for every text how it was made.'), mark('Your name is missing (without links).')]
 import { openPlace, useNavState } from './nav'
 import { playNow } from './playnow'
 import { appOrigin, TranslateEditor } from './Translate'
@@ -59,8 +65,8 @@ export function Translations() {
   // The app's own languages (translations/index.json): the app is in the hub too, with the same marks.
   const [appLangs, setAppLangs] = useState<TranslationInfo[]>([])
   useEffect(() => void window.api.translations().then(setAppLangs, () => {}), [])
-  const appLang = appLangs.find((l) => l.language === lang)
   const [lang, setLang] = useState(() => writeLang(data.settings))
+  const appLang = appLangs.find((l) => l.language === lang)
   const [drafts, setDrafts] = useState<TextDraft[]>([])
   const [index, setIndex] = useState<ModTextInfo[]>([])
   const [find, setFind] = useState('')
@@ -91,7 +97,7 @@ export function Translations() {
           <div className="trh-list">{drafts.map((d) => {
             const sug = mine.find((x) => x.sid === d.shared)
             return (
-              <button key={`${d.mod}|${d.lang}|${d.suggestTo ?? ''}`} className={d.mod === mod && d.lang === lang && (d.suggestTo ?? '') === to ? 'on' : ''} onClick={() => { setLang(d.lang); setModOnly(d.mod); setTo(d.suggestTo ?? '') }}>
+              <button key={`${d.mod}|${d.lang}|${d.suggestTo ?? ''}`} className={d.mod === mod && d.lang === lang && (d.suggestTo ?? '') === to ? 'on' : ''} disabled={!mods.has(d.mod)} title={mods.has(d.mod) ? undefined : t('The mod is not installed.')} onClick={() => { setLang(d.lang); setModOnly(d.mod); setTo(d.suggestTo ?? '') }}>
                 <b>{d.modName}</b>
                 <small>{tx(langOf(d.lang)?.name ?? d.lang)} · {d.suggestTo ? (sug && sug.status !== 'open' ? t(sug.status === 'taken' ? 'suggestion taken over by {name}' : 'suggestion declined by {name}', { name: d.toBy ?? '' }) : d.shared ? t('suggestion to {name}, sent', { name: d.toBy ?? '' }) : t('suggestion to {name}, not sent', { name: d.toBy ?? '' }))
                   : d.shared ? t('shared {date}', { date: (d.sharedAt ?? '').slice(0, 10) }) : t('draft, not shared')}</small>
@@ -110,13 +116,13 @@ export function Translations() {
       </div>
       {mod === APP ? <div className="trh-app">{lang === 'en' ? <p className="muted trh-empty">{t('The app is written in English. Choose another language above.')}</p>
         : <TranslateEditor key={lang} language={lang} name={appLang?.name ?? langOf(lang)?.own ?? lang} onClose={() => setMod('')} />}</div>
-        : mod && mods.get(mod) ? <Editor key={`${mod}|${lang}|${to}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} to={to} onSuggest={(id) => setTo(id)} onChange={() => reload()} />
+        : mod && mods.get(mod) ? <Editor key={`${mod}|${lang}|${to}`} mod={mod} name={mods.get(mod)!.name} packs={mods.get(mod)!.packs} lang={lang} index={index} to={to} onSuggest={(id) => setTo(id)} onChange={() => reload()} onSaved={() => void window.api.textDrafts().then(setDrafts, () => {})} />
         : <div className="trh-m"><p className="muted trh-empty">{t('Choose a mod on the left.')}</p></div>}
     </div>
   )
 }
 
-function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange }: { mod: string; name: string; packs: InstalledPack[]; lang: string; index: ModTextInfo[]; to: string; onSuggest(id: string): void; onChange(): void }) {
+function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange, onSaved }: { mod: string; name: string; packs: InstalledPack[]; lang: string; index: ModTextInfo[]; to: string; onSuggest(id: string): void; onChange(): void; onSaved(): void }) {
   const data = useData()
   const [source, setSource] = useState<SourceText[] | null>(null)
   const [draft, setDraft] = useState<TextDraft | null>(null)
@@ -138,19 +144,29 @@ function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange }: { mo
     void window.api.textDraft(mod, lang, to || undefined).then((d) => {
       const fresh: TextDraft = { mod, modName: name, lang, lines: {}, updated: '', ...(to ? { suggestTo: to, toBy: target?.by } : {}) }
       setDraft(d ?? fresh)
-      // A maintainer took a suggestion into one's shared translation while one was away: its texts come into the draft, unless it was changed since.
-      const shared = !to && d?.shared ? index.find((x) => x.id === d.shared) : undefined
-      if (d && shared && shared.at > (d.sharedAt ?? '') && Date.parse(d.updated) <= Date.parse(d.sharedAt ?? '') + 5000) {
-        void window.api.textLines(shared.id).then((lines) => { if (lines) { const next = { ...d, lines, sharedAt: shared.at }; setDraft(next); void window.api.saveTextDraft(next) } })
-      }
-      if (!to && d?.shared && (index.find((x) => x.id === d.shared)?.suggestions ?? 0) > 0) void window.api.textSuggestions(d.shared).then((r) => setWaiting({ list: r.list ?? [], maintainer: false }))
+      setLoaded(d ?? fresh)
     })
   }, [mod, lang, to])
+  // What needs the list of translations, once both are there (the list may come after the draft): the translator's waiting suggestions, and
+  // a suggestion a maintainer took into their shared translation while they were away – its texts come into the draft unless it was changed since.
+  const [loaded, setLoaded] = useState<TextDraft | null>(null)
+  useEffect(() => {
+    const d = loaded
+    if (!d || to || !d.shared) return
+    const shared = index.find((x) => x.id === d.shared)
+    if (!shared) return
+    if (shared.at > (d.sharedAt ?? '') && Date.parse(d.updated) <= Date.parse(d.sharedAt ?? '') + 5000) {
+      void window.api.textLines(shared.id).then((lines) => { if (lines) { const next = { ...d, lines, sharedAt: shared.at }; setDraft(next); void window.api.saveTextDraft(next) } })
+    }
+    if ((shared.suggestions ?? 0) > 0) void window.api.textSuggestions(d.shared).then((r) => setWaiting({ list: r.list ?? [], maintainer: false }))
+    setLoaded(null)
+  }, [loaded, index, to])
+  useEffect(() => { if (to && target && draft && !draft.toBy) setDraft({ ...draft, toBy: target.by }) }, [to, target, draft])
   useEffect(() => () => window.clearTimeout(saveTimer.current), [])
   const change = (d: TextDraft, now = false) => {
     setDraft(d)
     window.clearTimeout(saveTimer.current)
-    const save = () => void window.api.saveTextDraft(d).then(onChange)
+    const save = () => void window.api.saveTextDraft(d).then(onSaved)
     if (now) save(); else saveTimer.current = window.setTimeout(save, 700)
   }
 
@@ -165,7 +181,9 @@ function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange }: { mo
   const problemOf = (s: SourceText) => { const l = lineOf(s); return l?.[0].trim() ? tokenProblem(s.text, l[0]) : null }
   const p = progressOf(to ? Object.fromEntries([...new Set(source.map((s) => s.pack))].map((pk) => [pk, Object.fromEntries(source.filter((s) => s.pack === pk).flatMap((s) => { const l = lineOf(s); return l ? [[s.key, l]] : [] }))])) : draft.lines, source)
   const changed = Object.values(draft.lines).reduce((n, k) => n + Object.keys(k).length, 0)
-  const faults = source.filter((s) => { const x = problemOf(s); return x && (x.missing.length || x.extra.length) })
+  // A save still waiting would write the draft as it was over what sharing saves.
+  const openShare = async () => { window.clearTimeout(saveTimer.current); await window.api.saveTextDraft(draft); setSharing(true) }
+  const faults = source.filter((s) => { if (to && !draft.lines[s.pack]?.[s.key]) return false; const x = problemOf(s); return x && (x.missing.length || x.extra.length) })
   const areas = new Map<Area, number>()
   for (const s of source) areas.set(areaOf(s.key, s.file), (areas.get(areaOf(s.key, s.file)) ?? 0) + 1)
   const q = find.trim().toLowerCase()
@@ -253,7 +271,7 @@ function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange }: { mo
           <h3>{t('Your suggestions to {name}’s translation', { name: target?.by ?? draft.toBy ?? '' })}</h3>
           <p>{tn(changed, '{n} text changed.', '{n} texts changed.')} {t('Saved on this PC as you type.')}{faults.length > 0 && ' ' + tn(faults.length, '{n} text has a fault and is left out until it is fixed.', '{n} texts have a fault and are left out until they are fixed.')}</p>
           <p>{draft.shared ? t('Sent {date}. Send again to update it.', { date: (draft.sharedAt ?? '').slice(0, 10) }) : t('{name} sees your suggestions and decides whether to take them over.', { name: target?.by ?? draft.toBy ?? '' })}</p>
-          <div className="row"><button className="primary" disabled={!changed} onClick={() => setSharing(true)}>{t('Send suggestions…')}</button></div>
+          <div className="row"><button className="primary" disabled={!changed} onClick={() => void openShare()}>{t('Send suggestions…')}</button></div>
           <p><a onClick={() => onSuggest('')}>{t('Translate it yourself instead')}</a></p>
           {note && <p className="muted">{note}</p>}
         </div>
@@ -268,11 +286,11 @@ function Editor({ mod, name, packs, lang, index, to, onSuggest, onChange }: { mo
         </div>
         <p>{t('Saved on this PC as you type.')}{faults.length > 0 && ' ' + tn(faults.length, '{n} text has a fault and is left out until it is fixed.', '{n} texts have a fault and are left out until they are fixed.')}</p>
         <label className="trh-check"><input type="checkbox" checked={!!draft.use} onChange={(e) => change({ ...draft, use: e.target.checked }, true)} /> {t('Use my texts in the game')}</label>
-        <div className="row"><button className="primary" disabled={!last || !p.done} title={last ? t('Starts the playset you played last, with your texts.') : t('Play a playset once first.')} onClick={tryIt}>{t('Try it in the game')}</button></div>
+        <div className="row"><button className="primary" disabled={!last || !p.done || textLangOf(data.settings) !== lang} title={textLangOf(data.settings) !== lang ? t('The game shows mods’ texts in another language: Settings → Language → Mods’ texts.') : last ? t('Starts the playset you played last, with your texts.') : t('Play a playset once first.')} onClick={tryIt}>{t('Try it in the game')}</button></div>
         <h3>{t('Share')}</h3>
         <p>{draft.shared ? t('Shared {date}. Share again to update it.', { date: (draft.sharedAt ?? '').slice(0, 10) }) : t('Share any time, also when it is not finished. Players get the rest in the original.')}</p>
         <div className="row">
-          <button className="primary" disabled={!p.done} onClick={() => setSharing(true)}>{t('Share…')}</button>
+          <button className="primary" disabled={!p.done} onClick={() => void openShare()}>{t('Share…')}</button>
           <button disabled={!p.done} onClick={() => void saveAs()}>{t('Save as a pack…')}</button>
           {draft.shared && <button onClick={() => void window.api.withdrawText(draft.shared!).then((r) => { setNote(tx(r.message)); void window.api.textDraft(mod, lang).then((d) => d && setDraft(d)); onChange() })}>{t('Take it back')}</button>}
         </div>
@@ -392,7 +410,6 @@ function ShareTexts({ draft, total, faults, percent, onClose, onShared }: { draf
   )
 }
 
-const TAG_LANG: Record<string, string> = { english: 'en', german: 'de', french: 'fr', spanish: 'es', italian: 'it', polish: 'pl', portuguese: 'pt-BR', russian: 'ru', czech: 'cs', turkish: 'tr', chinese: 'zh-CN', korean: 'ko', japanese: 'ja' }
 type Verdict = 'good' | 'mistakes' | 'machine'
 
 /** A mod's translations (mocks/tr3): what players shared here, and the catalog's own translation mods, which say nothing about how they were made. */
@@ -402,15 +419,17 @@ export function ModTranslations({ mod, installed }: { mod: Mod; installed: boole
   const [index, setIndex] = useState<ModTextInfo[]>([])
   const [choices, setChoices] = useState<Record<string, string>>({})
   const [votes, setVotes] = useState<Record<string, string>>({})
-  const reload = () => { void window.api.textIndex().then(setIndex, () => {}); void window.api.textChoices().then(setChoices, () => {}); void window.api.myTextVotes().then(setVotes, () => {}) }
-  useEffect(reload, [mod.id])
   const lang = textLangOf(data.settings)
+  const [ownUse, setOwnUse] = useState(false)
+  const reload = () => { void window.api.textIndex().then(setIndex, () => {}); void window.api.textChoices().then(setChoices, () => {}); void window.api.myTextVotes().then(setVotes, () => {}); void window.api.textDraft(key, lang).then((d) => setOwnUse(!!d?.use), () => {}) }
+  useEffect(reload, [mod.id])
   const shared = index.filter((x) => x.mod === key)
   const workshop = data.catalog.mods.filter((m) => m.kind === 'translation' && m.relations.some((r) => r.kind === 'extends' && 'mod' in r.target && r.target.mod === mod.id))
   if (!shared.length && !workshop.length && !installed) return null
   const chosen = choices[`${key}|${lang}`]
   const mine = shared.filter((x) => x.lang === lang)
-  const inUse = chosen === 'off' ? undefined : mine.find((x) => x.id === chosen) ?? bestOf(mine)
+  // At a start the player's own texts come first, when they play with them.
+  const inUse = chosen === 'off' || ownUse ? undefined : mine.find((x) => x.id === chosen) ?? (modLang(mod.tags) === lang ? undefined : bestOf(mine))
   const order = [...shared].sort((a, b) => Number(b.lang === lang) - Number(a.lang === lang) || a.lang.localeCompare(b.lang) || b.lines - a.lines)
   const choose = (id: string | null) => void window.api.chooseText(key, lang, id).then(reload)
   const vote = (id: string, v: Verdict) => void window.api.voteText(id, votes[id] === v ? 'none' : v).then(reload)
@@ -447,6 +466,7 @@ export function ModTranslations({ mod, installed }: { mod: Mod; installed: boole
           </div>
         )
       })}
+      {ownUse && <p className="trh-foot">{t('Your own texts are in use (Modding → Translations).')}</p>}
       <p className="trh-foot">
         {inUse && <><a onClick={() => choose('off')}>{t('Show it in the original')}</a> · </>}
         {chosen === 'off' && mine.length > 0 && <><a onClick={() => choose(null)}>{t('Show it in {lang} again', { lang: tx(langOf(lang)?.name ?? lang) })}</a> · </>}

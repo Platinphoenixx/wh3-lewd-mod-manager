@@ -733,7 +733,7 @@ function CheckStep({ rule, take, paths, missing, change, stamp, onBack, onShared
         {canSolve(rule.when) && <label className="toggle"><input type="checkbox" checked={!!rule.solves} onChange={(e) => { const solves = e.target.checked || undefined; change((r) => ({ ...r, solves }), true) }} /> {t('With it these mods go together: the app no longer calls them a conflict')}</label>}
         {!me && RULES_FOR_ALL && <label>{t('Your name')}<input type="text" maxLength={40} value={rule.by} onChange={(e) => { const name = e.target.value; change((r) => ({ ...r, by: name }), true) }} /></label>}
         {me ? <p className="muted">{t('Players see: {text}', { text: ruleLine(me.names[0]) })}</p>
-          : RULES_FOR_ALL ? <p className="muted">{t('Players see: {text}', { text: ruleLine(by || '…') })} · {t('It is offered to them until three players say it works.')}</p>
+          : RULES_FOR_ALL ? <p className="muted">{t('Players see: {text}', { text: ruleLine(by || '…') })} · {t('It is offered to them; each player switches it on.')}</p>
           : <p className="muted">{t('Sharing is open to mod authors with a key for now (Settings → Mod author).')}</p>}
         <button className="primary wide" disabled={!canShare || sending} title={!rule.tested ? t('Test it in the game first.') : undefined} onClick={() => void share()}>{sending ? t('Sending…') : rule.shared ? t('Share the change') : t('Share the rule')}</button>
         <h4>{t('After an update of a mod')}</h4>

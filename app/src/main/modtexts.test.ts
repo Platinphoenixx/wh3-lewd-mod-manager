@@ -61,6 +61,8 @@ describe('the Translation Hub at a start', () => {
     expect(await textOf(list, 'desc_k')).toBe('Kerberos changed this one') // made from an older original: left out
     expect(await textRules(ctx, [atb], 'ru')).toEqual([])
     expect(await textRules(ctx, [atb], '')).toEqual([])
+    // Into the mod's own language only when the player picks it.
+    expect(await textRules(ctx, [atb], 'de', () => 'de')).toEqual([])
   })
   it('takes the one the player picked, or none', async () => {
     await chooseText('mod:ll-42028', 'de', 'bbbbbbbbbbbb')

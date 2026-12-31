@@ -135,7 +135,7 @@ def write_index(today: str | None = None) -> None:
             "count": len(have),
             **({"coverage": round(100 * len(have & template) / len(template))} if template else {}),
             **({"credits": names} if names else {}),
-            **({"origin": origin} if any(origin.values()) else {}),
+            **({"origin": origin, "texts": len(have & template) if template else len(have)} if any(origin.values()) else {}),
             "updated": d.get("updated") or today or date.today().isoformat(),
         })
     write(DIR / "index.json", {"languages": languages})

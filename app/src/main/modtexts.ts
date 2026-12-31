@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { app, net } from 'electron'
 import type { InstalledPack } from '@shared/api'
 import type { ModRule } from '@shared/modrules'
-import { bestOf, langOf, linesToShare, sourceHash, takesFor, type ModTextInfo, type MySuggestion, type Origin, type SourceText, type TextDraft, type TextLines, type TextSuggestion } from '@shared/modtexts'
+import { bestOf, langOf, linesToShare, mergeLines, sourceHash, takesFor, type ModTextInfo, type MySuggestion, type Origin, type SourceText, type TextDraft, type TextLines, type TextSuggestion } from '@shared/modtexts'
 import { openLoc, writeLoc } from './dbtable'
 import { readPackFiles } from './pack'
 import { readJson, writeJson } from './store'
@@ -23,7 +23,7 @@ const draftFile = (mod: string, lang: string, to?: string) => `${DIR}/drafts/${s
 
 export interface TextCtx { relayBase(): Promise<string>; installId(): Promise<string> }
 
-async function getJson<T>(url: string, ms = 8000): Promise<T | null> {
+async function getJson<T>(url: string, ms = 5000): Promise<T | null> {
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), ms)
   try {
@@ -35,13 +35,13 @@ async function getJson<T>(url: string, ms = 8000): Promise<T | null> {
     clearTimeout(timer)
   }
 }
-async function post(ctx: TextCtx, path: string, body: object): Promise<{ ok: boolean; message: string; id?: string }> {
+async function post(ctx: TextCtx, path: string, body: object): Promise<{ ok: boolean; message: string; id?: string; at?: string }> {
   const base = await ctx.relayBase()
   if (!base) return { ok: false, message: 'Sending is not set up yet.' }
   try {
     const res = await net.fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-    const r = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; id?: string }
-    return { ok: res.ok && !!r.ok, message: r.message ?? `The relay answered ${res.status}.`, ...(r.id ? { id: r.id } : {}) }
+    const r = (await res.json().catch(() => ({}))) as { ok?: boolean; message?: string; id?: string; at?: string }
+    return { ok: res.ok && !!r.ok, message: r.message ?? `The relay answered ${res.status}.`, ...(r.id ? { id: r.id } : {}), ...(r.at ? { at: r.at } : {}) }
   } catch (e) {
     return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
   }
@@ -52,7 +52,7 @@ export async function textIndex(ctx: TextCtx, fresh = false): Promise<ModTextInf
   const saved = await readJson<{ fetched: number; list: ModTextInfo[] }>(INDEX, { fetched: 0, list: [] })
   if (!fresh && Date.now() - saved.fetched < DAY_PARTS) return saved.list
   const base = await ctx.relayBase()
-  const r = base ? await getJson<{ ok: boolean; list: ModTextInfo[] }>(`${base}/modtext/index`) : null
+  const r = base ? await getJson<{ ok: boolean; list: ModTextInfo[] }>(`${base}/modtext/index`, 4000) : null
   if (!r?.ok || !Array.isArray(r.list)) return saved.list
   await writeJson(INDEX, { fetched: Date.now(), list: r.list })
   return r.list
@@ -87,11 +87,11 @@ async function sourceOfPack(p: { file: string; path: string }): Promise<SourceTe
   sources.set(k, out)
   return out
 }
-/** The texts of a mod's packs, as the first of them that has a key gives it. */
-export async function sourceOf(packs: { file: string; path: string }[]): Promise<SourceText[]> {
+/** The texts of a mod's packs, for the translator as the first of them that has a key gives it; `all` for a start: every pack's file with the key. */
+export async function sourceOf(packs: { file: string; path: string }[], all = false): Promise<SourceText[]> {
   const seen = new Set<string>()
   const out: SourceText[] = []
-  for (const p of packs) for (const s of await sourceOfPack(p)) if (!seen.has(s.key)) { seen.add(s.key); out.push(s) }
+  for (const p of packs) for (const s of await sourceOfPack(p)) if (all || !seen.has(s.key)) { seen.add(s.key); out.push(s) }
   return out
 }
 
@@ -123,8 +123,8 @@ export async function shareDraft(ctx: TextCtx, mod: string, lang: string, by: st
   if (!lines) return { ok: false, message: 'Say how the texts were made.' }
   const r = await post(ctx, '/modtext', { installId: await ctx.installId(), mod, modName: d.modName, lang, by, total, lines })
   if (r.ok && r.id) {
-    // What was filled in is the draft's now too.
-    await saveDraft({ ...d, lines, by, shared: r.id, sharedAt: new Date().toISOString() })
+    // What was filled in is the draft's now too; the time is the relay's, to tell a later change there (a suggestion a maintainer took over).
+    await saveDraft({ ...d, lines, by, shared: r.id, sharedAt: r.at ?? new Date().toISOString() })
     await textIndex(ctx, true)
   }
   return r
@@ -152,9 +152,11 @@ const low = (s: string) => s.toLowerCase()
  * when they play with it, the one they picked, else the best shared one – as a rule that gives the mod's .loc files those texts. A translation
  * that cannot be fetched is left out; the start never waits on it for long.
  */
-export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: string): Promise<ModRule[]> {
+export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: string, writtenIn: (mod: string) => string | undefined = () => undefined): Promise<ModRule[]> {
   if (!lang) return []
-  const files = new Map(packs.map((p) => [low(p.file), p]))
+  // Of two packs with one name the first counts, as in the rule engine.
+  const files = new Map<string, InstalledPack>()
+  for (const p of packs) if (!files.has(low(p.file))) files.set(low(p.file), p)
   const mine = (await drafts()).filter((d) => d.lang === lang && d.use && !d.suggestTo && Object.keys(d.lines).some((f) => files.has(low(f))))
   const index = (await textIndex(ctx).catch(() => [])).filter((t) => t.lang === lang && t.packs.some((f) => files.has(low(f))))
   const choices = await textChoices()
@@ -162,22 +164,22 @@ export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: stri
   for (const t of index) byMod.set(t.mod, [...(byMod.get(t.mod) ?? []), t])
   const picks: { id: string; mod: string; modName: string; by: string; lines: TextLines }[] = []
   for (const d of mine) picks.push({ id: `draft-${safeName(d.mod)}`, mod: d.mod, modName: d.modName, by: d.by ?? '', lines: d.lines })
-  for (const [mod, list] of byMod) {
-    if (mine.some((d) => d.mod === mod)) continue
+  // Fetched side by side: a slow relay delays a start once, not once per mod.
+  await Promise.all([...byMod].map(async ([mod, list]) => {
+    if (mine.some((d) => d.mod === mod)) return
     const chosen = choices[`${mod}|${lang}`]
-    if (chosen === 'off') continue
-    const t = list.find((x) => x.id === chosen) ?? bestOf(list)
+    if (chosen === 'off') return
+    // Into the language the mod is written in (an English mod "into English") it would only change the author's own words: only when the player picks it.
+    const t = list.find((x) => x.id === chosen) ?? (writtenIn(mod) === lang ? undefined : bestOf(list))
     const lines = t && (await textsOf(ctx, t).catch(() => null))
     if (t && lines) picks.push({ id: t.id, mod, modName: t.modName, by: t.by, lines })
-  }
+  }))
   const name = langOf(lang)?.name ?? lang
   const rules: ModRule[] = []
   for (const p of picks) {
-    // The packs are named as the sharer had them; here they may differ in case.
-    const lines: TextLines = {}
-    for (const [f, keys] of Object.entries(p.lines)) { const here = files.get(low(f)); if (here) lines[here.file] = keys }
-    const source = await sourceOf(Object.keys(lines).map((f) => files.get(low(f))!))
-    const take = takesFor(lines, source)
+    // The packs are named as the sharer had them; here they may differ in case (takesFor finds them in any case, and a key in another pack of the mod).
+    const here = [...new Set(Object.keys(p.lines).map(low))].flatMap((f) => files.get(f) ?? [])
+    const take = takesFor(p.lines, await sourceOf(here, true))
     if (take.length) rules.push({ id: `text-${p.id}`, when: { mods: [] }, take, what: `${name} texts of ${p.modName}`, by: p.by, at: '' })
   }
   return rules
@@ -214,11 +216,7 @@ export async function decideSuggestion(ctx: TextCtx, s: TextSuggestion, take: bo
   const r = await post(ctx, '/modtext/decide', { sid: s.sid, take, installId: await ctx.installId(), ...(token ? { token } : {}) })
   if (r.ok && take && own) {
     const d = await draftOf(own.mod, own.lang)
-    if (d) {
-      const lines: TextLines = { ...d.lines }
-      for (const [pack, keys] of Object.entries(s.lines)) lines[pack] = { ...lines[pack], ...keys }
-      await saveDraft({ ...d, lines, sharedAt: new Date().toISOString() })
-    }
+    if (d) await saveDraft({ ...d, lines: mergeLines(d.lines, s.lines), sharedAt: r.at ?? new Date().toISOString() })
   }
   if (r.ok) await textIndex(ctx, true)
   return r

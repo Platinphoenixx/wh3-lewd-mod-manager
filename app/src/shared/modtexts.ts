@@ -22,6 +22,10 @@ export const TEXT_LANGS: { code: string; name: string; own: string }[] = [
   { code: 'ko', name: mark('Korean'), own: '한국어' }, { code: 'ja', name: mark('Japanese'), own: '日本語' }
 ]
 export const langOf = (code: string) => TEXT_LANGS.find((l) => l.code === code)
+/** The catalog's language tags as language codes. */
+export const TAG_LANG: Record<string, string> = { english: 'en', german: 'de', french: 'fr', spanish: 'es', italian: 'it', polish: 'pl', portuguese: 'pt-BR', russian: 'ru', czech: 'cs', turkish: 'tr', chinese: 'zh-CN', korean: 'ko', japanese: 'ja' }
+/** The language a catalog mod is written in: its tag, else English (as nearly all are). */
+export const modLang = (tags: string[]): string => TAG_LANG[tags.find((x) => TAG_LANG[x] && x !== 'english') ?? ''] ?? 'en'
 
 /** A shared translation as the relay lists it (GET /modtext/index), without its lines. */
 export interface ModTextInfo {
@@ -125,11 +129,32 @@ export function sceneOf(key: string): { scene: string; part: string; order: numb
   return { scene: '', part: '', order: 0 }
 }
 
+/** A translation's line for a text: by the pack's name in any case, else from another pack of the mod with the same key (a key some editions share). */
+export function lineFor(lines: TextLines, pack: string, key: string): TextLine | undefined {
+  const own = (o: Record<string, TextLine> | undefined) => (o && Object.prototype.hasOwnProperty.call(o, key) ? o[key] : undefined)
+  const p = pack.toLowerCase()
+  for (const [f, keys] of Object.entries(lines)) if (f.toLowerCase() === p) { const l = own(keys); if (l) return l }
+  for (const keys of Object.values(lines)) { const l = own(keys); if (l) return l }
+  return undefined
+}
+
+/** Two sets of lines as one: packs by their name in any case, the second's texts over the first's. */
+export function mergeLines(a: TextLines, b: TextLines): TextLines {
+  const out: TextLines = {}
+  const name = new Map<string, string>()
+  for (const [f, keys] of [...Object.entries(a), ...Object.entries(b)]) {
+    const n = name.get(f.toLowerCase()) ?? f
+    name.set(f.toLowerCase(), n)
+    out[n] = { ...out[n], ...keys }
+  }
+  return out
+}
+
 /** How far a translation is for the mod's texts as they are now. */
 export function progressOf(lines: TextLines, source: SourceText[]): { done: number; outdated: number; missing: number; total: number; origin: Record<Origin, number> } {
   const r = { done: 0, outdated: 0, missing: 0, total: source.length, origin: { 0: 0, 1: 0, 2: 0, 3: 0 } as Record<Origin, number> }
   for (const s of source) {
-    const l = lines[s.pack]?.[s.key]
+    const l = lineFor(lines, s.pack, s.key)
     if (!l?.[0].trim()) r.missing++
     else if (l[2] !== sourceHash(s.text)) r.outdated++
     else { r.done++; r.origin[l[1]]++ }
@@ -137,12 +162,17 @@ export function progressOf(lines: TextLines, source: SourceText[]): { done: numb
   return r
 }
 
-/** What the game gets: per pack the texts whose original is still the one they were made from; the file is where the mod has the key now. */
+/**
+ * What the game gets: per pack the texts whose original is still the one they were made from, in every file of the mod that has the key. A text that lost
+ * or added markup against the original (a colour tag, a number) is left out: whoever made it, it would show wrong.
+ */
 export function takesFor(lines: TextLines, source: SourceText[]): RuleTake[] {
   const byPack = new Map<string, RuleTake>()
   for (const s of source) {
-    const l = lines[s.pack]?.[s.key]
+    const l = lineFor(lines, s.pack, s.key)
     if (!l?.[0].trim() || l[2] !== sourceHash(s.text) || l[0] === s.text) continue
+    const bad = tokenProblem(s.text, l[0])
+    if (bad.missing.length || bad.extra.length) continue
     const t = byPack.get(s.pack) ?? { pack: s.pack, set: [] }
     t.set!.push({ file: s.file, key: s.key, values: { text: l[0] } })
     byPack.set(s.pack, t)

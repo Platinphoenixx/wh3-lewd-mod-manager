@@ -35,11 +35,14 @@ CREATE INDEX IF NOT EXISTS coop_results_code ON coop_results (code);
 -- Translation Hub (relay/modtexts.js): the texts of a mod in another language, shared by a player. `data`: the lines as gzip, base64 (mods' event
 -- texts are explicit, so they stay here and never go to the public repository); `owner` the sharing install's hash; counts of how the texts were
 -- made (person, checked, machine). A withdrawn one keeps its row without data.
-CREATE TABLE IF NOT EXISTS mod_texts (id TEXT PRIMARY KEY, mod TEXT NOT NULL, mod_name TEXT NOT NULL, lang TEXT NOT NULL, by TEXT NOT NULL, owner TEXT NOT NULL, at TEXT NOT NULL, lines INTEGER NOT NULL, total INTEGER NOT NULL, person INTEGER NOT NULL, checked INTEGER NOT NULL, machine INTEGER NOT NULL, packs TEXT NOT NULL, data TEXT NOT NULL, withdrawn INTEGER NOT NULL DEFAULT 0, helpers TEXT NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS mod_texts (id TEXT PRIMARY KEY, mod TEXT NOT NULL, mod_name TEXT NOT NULL, lang TEXT NOT NULL, by TEXT NOT NULL, owner TEXT NOT NULL, at TEXT NOT NULL, lines INTEGER NOT NULL, total INTEGER NOT NULL, person INTEGER NOT NULL, checked INTEGER NOT NULL, machine INTEGER NOT NULL, packs TEXT NOT NULL, data TEXT NOT NULL, withdrawn INTEGER NOT NULL DEFAULT 0, helpers TEXT NOT NULL DEFAULT '[]', good INTEGER NOT NULL DEFAULT 0, mistakes INTEGER NOT NULL DEFAULT 0, machine_votes INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS mod_texts_owner ON mod_texts (owner, mod, lang);
--- How players found a translation: one answer per install (good, mistakes, machine).
+-- How players found a translation: one answer per install (good, mistakes, machine); mod_texts keeps the counts, so the list reads no vote.
 CREATE TABLE IF NOT EXISTS mod_text_votes (id TEXT NOT NULL, who TEXT NOT NULL, verdict TEXT NOT NULL, PRIMARY KEY (id, who));
 -- Suggestions to somebody else's translation: changed texts (`data`, gzip, base64) its translator takes over or declines; after 30 days without an answer a
 -- maintainer may decide. `status`: open, taken, declined. One open suggestion per install and translation.
 CREATE TABLE IF NOT EXISTS mod_text_suggestions (sid TEXT PRIMARY KEY, id TEXT NOT NULL, who TEXT NOT NULL, by TEXT NOT NULL, at TEXT NOT NULL, lines INTEGER NOT NULL, data TEXT NOT NULL, status TEXT NOT NULL, decided TEXT);
 CREATE INDEX IF NOT EXISTS mod_text_suggestions_id ON mod_text_suggestions (id, status);
+CREATE INDEX IF NOT EXISTS mod_text_suggestions_who ON mod_text_suggestions (who);
+CREATE INDEX IF NOT EXISTS mod_text_suggestions_status ON mod_text_suggestions (status);
+CREATE INDEX IF NOT EXISTS mod_texts_withdrawn ON mod_texts (withdrawn, at);

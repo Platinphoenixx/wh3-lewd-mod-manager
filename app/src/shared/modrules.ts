@@ -7,8 +7,8 @@ import type { CommunityRule, Mod, ModRule, RuleMod, RuleSet, RuleTake } from '@c
  */
 
 /**
- * Who may make and share rules: everyone since 2026-12-31 (first only mod authors with a key). A rule without a key behind it is offered to players first,
- * not switched on by itself (`ruleState`). The relay has the same switch (relay/modrules.js).
+ * Who may make and share rules: everyone since 2026-12-31 (first only mod authors with a key). A rule without a key behind it is offered to players,
+ * never switched on by itself (`ruleState`). The relay has the same switch (relay/modrules.js).
  */
 export const RULES_FOR_ALL = true
 
@@ -63,14 +63,15 @@ export function rulesFor<R extends ModRule>(rules: R[], loaded: LoadedMod[]): R[
 
 /**
  * Does it apply in a playset? The player's own word first (`choice`). Without one: what they made themselves and what comes with a mod author's key
- * is on; once rules are open to everyone, others only when players say they work. One most say does not work is off.
+ * is on; anybody else's is offered, and each player switches it on. One most say does not work is off.
  */
 export function ruleState(r: ModRule & { votes?: { up: number; down: number } }, choice: boolean | undefined, mine: boolean): 'on' | 'off' | 'offered' {
   if (choice !== undefined) return choice ? 'on' : 'off'
   const v = r.votes
   if (!mine && v && v.down >= 3 && v.down > v.up) return 'off'
   if (mine || r.author) return 'on'
-  return v && v.up >= 3 && v.up > v.down ? 'on' : 'offered'
+  // A rule nobody with a key stands for is only offered, however many say it works: a vote needs no more than a made-up install id.
+  return 'offered'
 }
 
 /**

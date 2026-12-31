@@ -25,6 +25,21 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.0
+
+**Translation Hub: mods in your language**
+
+- Modding → Translations (Alpha): translate a mod's texts and share them. Every text says whether a person wrote it or a machine made it, checked or not, and players see that.
+- The game shows a mod's texts in your language where players shared a translation. Settings → Language → Mods’ texts chooses the language, or always the original.
+- A mod's page lists its translations: use one, say how it reads, or keep the original.
+- Suggest changes to someone else's translation; its translator takes them over or declines them.
+- The app itself is in the hub too, and its languages say how they were made.
+- Rules for mods that do not go together are open to everyone now. A rule without a mod author behind it is offered to players, who switch it on themselves.
+
+Bugfixes:
+
+- Bug and crash reports name the mods with script errors, not only how many.
+
 ## Notes for 1.5.12
 
 **Small fixes**

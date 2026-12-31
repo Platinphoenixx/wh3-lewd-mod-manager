@@ -112,7 +112,7 @@ export interface SteamProgress {
 }
 
 /** A language players translated the app into (translations/index.json). */
-export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string; /** Who translated, by the names they gave. */ credits?: string[]; /** How its texts were made (Translation Hub): counts of the app's texts by a person, machine translated and checked, machine translated only; the rest is not stated. */ origin?: { person: number; checked: number; machine: number } }
+export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string; /** Who translated, by the names they gave. */ credits?: string[]; /** How its texts were made (Translation Hub): counts of the app's texts by a person, machine translated and checked, machine translated only; the rest is not stated. */ origin?: { person: number; checked: number; machine: number }; /** How many of the app's texts it has (origin counts these). */ texts?: number }
 /** One language's texts, English → translated (translations/<language>.json). */
 export interface TranslationFile { language: string; name: string; strings: Record<string, string>; updated?: string; /** The kept copy: the newest could not be fetched. */ offline?: boolean }
 
