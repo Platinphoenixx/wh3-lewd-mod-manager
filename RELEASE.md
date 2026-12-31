@@ -25,6 +25,14 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.2
+
+**Translations know a mod's language better**
+
+Bugfixes:
+
+- A mod the catalog does not mark as Chinese (or Korean, Russian, Japanese) is recognised by its own texts: Translations no longer offers to translate it into its own language, and nobody's texts in that language replace it by themselves.
+
 ## Notes for 1.6.1
 
 **Compare two lists**
