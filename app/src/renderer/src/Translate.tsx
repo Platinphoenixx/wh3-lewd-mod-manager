@@ -74,6 +74,16 @@ function YourCredits({ list }: { list: TranslationInfo[] }) {
   )
 }
 
+/** How a language of the app was made: "by a person 20 %, machine 80 %", the rest not stated. */
+export function appOrigin(l: TranslationInfo): string {
+  const o = l.origin
+  if (!o) return t('Not stated how it was made')
+  const n = Math.max(1, l.count)
+  const pct = (x: number) => Math.round((x / n) * 100)
+  const left = 100 - pct(o.person) - pct(o.checked) - pct(o.machine)
+  return [o.person ? t('by a person {n} %', { n: pct(o.person) }) : '', o.checked ? t('machine and checked {n} %', { n: pct(o.checked) }) : '', o.machine ? t('machine {n} %', { n: pct(o.machine) }) : '', left > 0 ? t('not stated {n} %', { n: left }) : ''].filter(Boolean).join(', ')
+}
+
 export function LanguageSetting({ settings, save }: { settings: Settings; save(next: Settings): Promise<void> }) {
   const [list, setList] = useState<TranslationInfo[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -118,6 +128,7 @@ export function LanguageSetting({ settings, save }: { settings: Settings; save(n
         {!!list?.find((l) => l.language === current)?.credits?.length && (
           <p className="tr-by">{t('Translated by {names}', { names: list.find((l) => l.language === current)!.credits!.join(', ') })}</p>
         )}
+        {!!list?.find((l) => l.language === current)?.origin && <p className="tr-by">{appOrigin(list.find((l) => l.language === current)!)}</p>}
         <p className="small muted">{t('Texts a translation lacks stay English.')}</p>
       </section>
       <section>
@@ -156,13 +167,15 @@ export function LanguageSetting({ settings, save }: { settings: Settings; save(n
 
 type Filter = 'missing' | 'all' | 'mine'
 
-function TranslateEditor({ language, name, onClose }: { language: string; name: string; onClose(): void }) {
+export function TranslateEditor({ language, name, onClose }: { language: string; name: string; onClose(): void }) {
   const [accepted, setAccepted] = useState<Record<string, string>>({})
   const [draft, setDraft] = useState<Record<string, string> | null>(null)
   const [filter, setFilter] = useState<Filter>('missing')
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(40)
   const [sending, setSending] = useState(false)
+  // How the texts to send were made: required, nothing chosen at first (Translation Hub).
+  const [origin, setOrigin] = useState<1 | 2 | 3 | null>(null)
   const [result, setResult] = useState<{ ok: boolean; message: string; url?: string } | null>(null)
   const sentKey = `trSent:${language}`
   const [sent, setSent] = useState<Record<string, string>>(() => {
@@ -200,7 +213,7 @@ function TranslateEditor({ language, name, onClose }: { language: string; name: 
 
   const send = async () => {
     setSending(true)
-    const r = await window.api.sendTranslation({ language, name, strings: toSend, ...(credit.trim() ? { credit: credit.trim() } : {}) })
+    const r = await window.api.sendTranslation({ language, name, strings: toSend, origin: origin!, ...(credit.trim() ? { credit: credit.trim() } : {}) })
     setSending(false)
     setResult(r)
     if (r.ok) {
@@ -229,7 +242,13 @@ function TranslateEditor({ language, name, onClose }: { language: string; name: 
           </button>
         ))}
         <span className="grow" />
-        <button className="primary" disabled={!Object.keys(toSend).length || sending} onClick={() => void send()}>
+        {Object.keys(toSend).length > 0 && <select value={origin ?? ''} onChange={(e) => setOrigin(Number(e.target.value) as 1 | 2 | 3)} title={t('How were these texts made?')}>
+          <option value="" disabled>{t('How were these texts made?')}</option>
+          <option value="1">{t('I wrote them')}</option>
+          <option value="2">{t('Machine translated, then checked by me')}</option>
+          <option value="3">{t('Machine translated')}</option>
+        </select>}
+        <button className="primary" disabled={!Object.keys(toSend).length || sending || !origin} title={!origin ? t('Choose how the texts were made.') : undefined} onClick={() => void send()}>
           {sending ? t('Sending…') : tn(Object.keys(toSend).length, 'Send {n} text', 'Send {n} texts')}
         </button>
       </div>

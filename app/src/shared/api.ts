@@ -1,4 +1,4 @@
-import type { ModTextInfo, Origin, SourceText, TextDraft } from './modtexts'
+import type { ModTextInfo, MySuggestion, Origin, SourceText, TextDraft, TextLines, TextSuggestion } from './modtexts'
 import type { CoopAnswers, CoopPair, CoopSummary } from './coop'
 import type { ModRule, MyRule, RuleCheck, RuleFiles, RulePreview, RuleTable, RuleTake, RuleTest } from './modrules'
 import type { MyRecipe, RecipeDraft, RecipeInside, RecipeTest } from './recipes'
@@ -112,7 +112,7 @@ export interface SteamProgress {
 }
 
 /** A language players translated the app into (translations/index.json). */
-export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string; /** Who translated, by the names they gave. */ credits?: string[] }
+export interface TranslationInfo { language: string; name: string; count: number; coverage?: number; updated?: string; /** Who translated, by the names they gave. */ credits?: string[]; /** How its texts were made (Translation Hub): counts of the app's texts by a person, machine translated and checked, machine translated only; the rest is not stated. */ origin?: { person: number; checked: number; machine: number } }
 /** One language's texts, English → translated (translations/<language>.json). */
 export interface TranslationFile { language: string; name: string; strings: Record<string, string>; updated?: string; /** The kept copy: the newest could not be fetched. */ offline?: boolean }
 
@@ -391,7 +391,7 @@ export interface Api {
   translationDraft(language: string): Promise<Record<string, string>>
   saveTranslationDraft(language: string, strings: Record<string, string>): Promise<void>
   /** Sends a translation (all or part of the texts) to the maintainers through the relay. */
-  sendTranslation(t: { language: string; name: string; strings: Record<string, string>; credit?: string }): Promise<RelayResult>
+  sendTranslation(t: { language: string; name: string; strings: Record<string, string>; credit?: string; origin?: 1 | 2 | 3 }): Promise<RelayResult>
   /** The name this install's translations into a language are credited by, also after sending; empty takes it away. */
   creditTranslation(t: { language: string; credit: string }): Promise<RelayResult>
   /** A sent translation as the relay keeps it (for the Review tab); null when it cannot be read. */
@@ -479,9 +479,14 @@ export interface Api {
   textIndex(fresh?: boolean): Promise<ModTextInfo[]>
   textSource(paths: string[]): Promise<SourceText[]>
   textDrafts(): Promise<TextDraft[]>
-  textDraft(mod: string, lang: string): Promise<TextDraft | null>
+  textDraft(mod: string, lang: string, to?: string): Promise<TextDraft | null>
   saveTextDraft(d: TextDraft): Promise<void>
-  dropTextDraft(mod: string, lang: string): Promise<void>
+  dropTextDraft(mod: string, lang: string, to?: string): Promise<void>
+  textLines(id: string): Promise<TextLines | null>
+  suggestText(mod: string, lang: string, to: string, by: string, fill: Origin | null): Promise<RelayResult>
+  textSuggestions(id: string, asMaintainer?: boolean): Promise<{ ok: boolean; message?: string; list?: TextSuggestion[] }>
+  decideSuggestion(s: TextSuggestion, take: boolean, own: { mod: string; lang: string } | null, asMaintainer?: boolean): Promise<RelayResult>
+  mySuggestions(): Promise<MySuggestion[]>
   shareText(mod: string, lang: string, by: string, fill: Origin | null, total: number): Promise<RelayResult>
   withdrawText(id: string, asMaintainer?: boolean): Promise<RelayResult>
   voteText(id: string, verdict: 'good' | 'mistakes' | 'machine' | 'none'): Promise<RelayResult>

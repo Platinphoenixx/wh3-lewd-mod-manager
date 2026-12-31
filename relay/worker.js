@@ -31,7 +31,7 @@
  *                       too: an issue (label translation) for a maintainer; taking the name away needs nobody's yes
  *   POST /recipe, /recipe/withdraw; GET /recipe?id=…   community fixes as recipes (recipes.js)
  *   POST /mod-rule, /mod-rule/withdraw; GET /mod-rule?id=…   rules for mods that do not go together as they are (modrules.js)
- *   POST /modtext, /modtext/vote, /modtext/withdraw; GET /modtext?id=…, /modtext/index   the Translation Hub: mods' texts in other languages (modtexts.js, D1)
+ *   POST /modtext, /modtext/vote, /modtext/withdraw, /modtext/suggest, /modtext/suggestions, /modtext/decide, /modtext/mine; GET /modtext?id=…, /modtext/index   the Translation Hub: mods' texts in other languages (modtexts.js, D1)
  *   GET  /setups, /votes, /flags, /hints  for the daily catalog update (Authorization: Bearer EXPORT_TOKEN); votes and flags as counts only
  *
  *   POST /supporter/redeem, /supporter/check   the supporter look's code (supporter.js), one install at a time
@@ -97,6 +97,10 @@ export default {
       if (request.method === 'POST' && url.pathname === '/modtext') return await textCall(request, env, modtexts.send)
       if (request.method === 'POST' && url.pathname === '/modtext/vote') return json(await modtexts.vote(request, env, { hash, str }))
       if (request.method === 'POST' && url.pathname === '/modtext/withdraw') return await textCall(request, env, modtexts.withdraw)
+      if (request.method === 'POST' && url.pathname === '/modtext/suggest') return await textCall(request, env, modtexts.suggest)
+      if (request.method === 'POST' && url.pathname === '/modtext/suggestions') return json(await modtexts.suggestions(request, env, { hash, str, plain, githubUser }))
+      if (request.method === 'POST' && url.pathname === '/modtext/decide') return json(await modtexts.decide(request, env, { hash, str, plain, githubUser }))
+      if (request.method === 'POST' && url.pathname === '/modtext/mine') return json(await modtexts.mine(request, env, { hash, str }))
       if (request.method === 'GET' && url.pathname === '/modtext/index') return json(await modtexts.index(env))
       if (request.method === 'GET' && url.pathname === '/modtext') { const { status, ...r } = await modtexts.get(env, url); return json(r, status ?? 200) }
       if (request.method === 'POST' && url.pathname.startsWith('/author/')) return await author(request, env, url.pathname.slice(8))
@@ -673,21 +677,24 @@ async function translation(request, env) {
   }
   const count = Object.keys(strings).length
   if (!count) throw new UserError('None of the texts can be used (each must keep the {words in braces} of the English).')
+  // How the texts were made (1 by a person, 2 machine translated and checked by a person, 3 machine translated only); apps before 1.6 do not say.
+  const origin = [1, 2, 3].includes(b.origin) ? b.origin : undefined
   const entry = {
     id: crypto.randomUUID().replace(/-/g, '').slice(0, 12),
     at: new Date().toISOString(),
     by: await hash(env, str(b.installId, 64, 'installId')),
-    language, name, strings, count, app: optStr(b.app, 20)
+    language, name, strings, count, app: optStr(b.app, 20), ...(origin ? { origin } : {})
   }
   // With a name, what this install sent into the language before is credited by it too.
   const credited = credit ? { credit: credit.replace(/`/g, "'"), translations: [...await translationsBy(env, entry.by, language), entry.id] } : {}
   const cell = (s, max) => safe(s).replace(/\|/g, '\\|').replace(/\n/g, ' ').slice(0, max)
   const sample = Object.entries(strings).slice(0, 25).map(([en, tr]) => `| ${cell(en, 120)} | ${cell(tr, 160)} |`)
   const body = [
-    `**Translation** into ${safe(name)} (\`${language}\`): ${count} texts${skipped ? ` (${skipped} left out: empty, too long or with other {placeholders})` : ''}.`, ...(credit ? ['', `**Credit**: ${safe(credit)} (shown in the app once accepted)`] : []), '',
+    `**Translation** into ${safe(name)} (\`${language}\`): ${count} texts${skipped ? ` (${skipped} left out: empty, too long or with other {placeholders})` : ''}.`,
+    `Made: ${origin === 1 ? 'by a person' : origin === 2 ? 'machine translated, checked by a person' : origin === 3 ? 'machine translated' : 'not stated'}.`, ...(credit ? ['', `**Credit**: ${safe(credit)} (shown in the app once accepted)`] : []), '',
     '| English | Translation |', '|---|---|', ...sample, count > 25 ? `| … | ${count - 25} more |` : '', '',
     'Label this issue `accepted` to merge it into the language file (texts already there are replaced); close it as not planned to drop it.', '',
-    '```json', JSON.stringify({ type: 'translation', translationId: entry.id, language, name, count, ...credited }), '```',
+    '```json', JSON.stringify({ type: 'translation', translationId: entry.id, language, name, count, ...(origin ? { origin } : {}), ...credited }), '```',
     '', '---', '*Sent from the app without a GitHub account.*'
   ].join('\n')
   const res = await github(env, '/issues', { method: 'POST', body: JSON.stringify({ title: `Translation: ${name} (${count} texts)`, body, labels: ['translation'] }) })

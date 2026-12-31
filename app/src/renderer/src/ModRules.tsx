@@ -679,14 +679,17 @@ function CheckStep({ rule, take, paths, missing, change, stamp, onBack, onShared
   const running = !!test && !test.r
   const files = check?.instead.reduce((n, i) => n + i.files + i.rows, 0) ?? 0
   const bad = !!check && !files && !check.copies.length
-  const canShare = !!me && !!rule.tested && !bad && rule.what.trim().length >= 8
+  // A mod author shares under their name; anybody else under the name they give (rules are open to everyone, RULES_FOR_ALL).
+  const by = me ? me.names[0] : rule.by.trim()
+  const canShare = (!!me || (RULES_FOR_ALL && !!by)) && !!rule.tested && !bad && rule.what.trim().length >= 8
   const share = async () => {
     setSending(true)
-    await window.api.saveMyRule({ ...rule, take, by: me!.names[0], at: new Date().toISOString() })
+    if (!me) localStorage.setItem('shareName', by)
+    await window.api.saveMyRule({ ...rule, take, by, at: new Date().toISOString() })
     const r = await window.api.shareRule(rule.id)
     setSending(false)
     data.notify({ kind: r.ok ? 'done' : 'error', text: saidRule(r.message) })
-    if (r.ok) onShared({ by: me!.names[0], shared: r.id, url: r.url })
+    if (r.ok) onShared({ by, shared: r.id, url: r.url })
   }
   const line = (ok: boolean | null, text: ReactNode, note?: ReactNode) => <li className={ok === null ? 'p' : ok ? undefined : 'w'}>{text}{note && <small>{note}</small>}</li>
   return (
@@ -728,7 +731,10 @@ function CheckStep({ rule, take, paths, missing, change, stamp, onBack, onShared
         <p className="muted">{t('Only names of files and rows and the values you typed are in it, nothing of the mods. It goes in right away, and players say whether it works.')}</p>
         <label>{t('What does it solve?')}<textarea rows={3} maxLength={300} value={rule.what} onChange={(e) => { const what = e.target.value; change((r) => ({ ...r, what }), true) }} placeholder={t('e.g. Miao Ying keeps her own face next to the Warmaidens packs.')} /></label>
         {canSolve(rule.when) && <label className="toggle"><input type="checkbox" checked={!!rule.solves} onChange={(e) => { const solves = e.target.checked || undefined; change((r) => ({ ...r, solves }), true) }} /> {t('With it these mods go together: the app no longer calls them a conflict')}</label>}
-        {me ? <p className="muted">{t('Players see: {text}', { text: ruleLine(me.names[0]) })}</p> : <p className="muted">{t('Sharing is open to mod authors with a key for now (Settings → Mod author).')}</p>}
+        {!me && RULES_FOR_ALL && <label>{t('Your name')}<input type="text" maxLength={40} value={rule.by} onChange={(e) => { const name = e.target.value; change((r) => ({ ...r, by: name }), true) }} /></label>}
+        {me ? <p className="muted">{t('Players see: {text}', { text: ruleLine(me.names[0]) })}</p>
+          : RULES_FOR_ALL ? <p className="muted">{t('Players see: {text}', { text: ruleLine(by || '…') })} · {t('It is offered to them until three players say it works.')}</p>
+          : <p className="muted">{t('Sharing is open to mod authors with a key for now (Settings → Mod author).')}</p>}
         <button className="primary wide" disabled={!canShare || sending} title={!rule.tested ? t('Test it in the game first.') : undefined} onClick={() => void share()}>{sending ? t('Sending…') : rule.shared ? t('Share the change') : t('Share the rule')}</button>
         <h4>{t('After an update of a mod')}</h4>
         <p className="muted">{t('The rule goes on working while the marked files are still there under the same names.')}</p>

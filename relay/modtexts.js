@@ -11,6 +11,10 @@
  *   GET  /modtext/index      every translation without its lines, with counts and votes (one row of D1: table snapshot, made anew on each change)
  *   POST /modtext/vote       {id, installId, verdict: good | mistakes | machine | none}
  *   POST /modtext/withdraw   {id, installId} by the install that shared it, or {id, token}: a maintainer's GitHub token (the repository's owner)
+ *   POST /modtext/suggest    {id, installId, by, lines}  changed texts for somebody else's translation (one open suggestion per install and translation)
+ *   POST /modtext/suggestions {id, installId | token}    the open suggestions, for its translator – or for a maintainer once they waited 30 days
+ *   POST /modtext/decide     {sid, take, installId | token}  the translator (or after 30 days a maintainer) takes a suggestion over or declines it
+ *   POST /modtext/mine       {installId}  what became of this install's suggestions
  */
 
 export class TextError extends Error {}
@@ -23,7 +27,8 @@ const KEY = /^[^\u0000-\u001f]{1,600}$/
 const HASH = /^[0-9a-f]{8}$/
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/
 const VERDICTS = ['good', 'mistakes', 'machine']
-export const LIMITS = { lines: 60000, text: 20000, stored: 1_900_000 }
+export const LIMITS = { lines: 60000, text: 20000, stored: 1_900_000, suggested: 5000 }
+export const WAIT_DAYS = 30
 const bad = (m) => { throw new TextError(m) }
 
 async function gzip(s) {
@@ -32,6 +37,12 @@ async function gzip(s) {
   const b = new Uint8Array(out)
   for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000))
   return btoa(bin)
+}
+
+async function gunzip(b64) {
+  const bin = atob(b64)
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0))
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
 }
 
 /** The lines as sent, checked; with how many of each kind there are. */
@@ -102,13 +113,15 @@ export async function index(env) {
 
 async function remake(env) {
   const db = env.STATS
-  const rows = (await db.prepare('SELECT id, mod, mod_name, lang, by, at, lines, total, person, checked, machine, packs FROM mod_texts WHERE withdrawn = 0 ORDER BY at DESC').all()).results
+  const rows = (await db.prepare('SELECT id, mod, mod_name, lang, by, at, lines, total, person, checked, machine, packs, helpers FROM mod_texts WHERE withdrawn = 0 ORDER BY at DESC').all()).results
+  const open = (await db.prepare("SELECT id, COUNT(*) AS n FROM mod_text_suggestions WHERE status = 'open' GROUP BY id").all()).results
+  const waiting = new Map(open.map((x) => [x.id, x.n]))
   const votes = (await db.prepare('SELECT id, verdict, COUNT(*) AS n FROM mod_text_votes GROUP BY id, verdict').all()).results
   const v = new Map()
   for (const x of votes) v.set(x.id, { ...(v.get(x.id) ?? {}), [x.verdict]: x.n })
   const list = rows.map((r) => ({
     id: r.id, mod: r.mod, modName: r.mod_name, lang: r.lang, by: r.by, at: r.at, lines: r.lines, total: r.total,
-    origin: { person: r.person, checked: r.checked, machine: r.machine }, packs: JSON.parse(r.packs), votes: { good: 0, mistakes: 0, machine: 0, ...(v.get(r.id) ?? {}) }
+    origin: { person: r.person, checked: r.checked, machine: r.machine }, packs: JSON.parse(r.packs), helpers: JSON.parse(r.helpers ?? '[]'), suggestions: waiting.get(r.id) ?? 0, votes: { good: 0, mistakes: 0, machine: 0, ...(v.get(r.id) ?? {}) }
   }))
   const out = { ok: true, at: new Date().toISOString(), list }
   await db.prepare("INSERT INTO snapshot (id, at, json) VALUES ('modtexts', ?, ?) ON CONFLICT(id) DO UPDATE SET at = excluded.at, json = excluded.json").bind(Date.now(), JSON.stringify(out)).run()
@@ -148,4 +161,82 @@ export async function withdraw(request, env, { hash, str, githubUser }) {
   await db.prepare('DELETE FROM mod_text_votes WHERE id = ?').bind(b.id).run()
   await remake(env)
   return { ok: true, message: 'Taken back – it goes from players’ apps within a few hours.' }
+}
+
+/** Who asks: the translation's own install, or a maintainer (a GitHub token of the repository's owner or of MAINTAINERS). */
+async function whoIs(env, b, row, { hash, str, githubUser }) {
+  if (typeof b.installId === 'string' && b.installId && row && row.owner === (await hash(env, str(b.installId, 64, 'installId')))) return 'owner'
+  if (typeof b.token === 'string' && b.token) {
+    const login = (await githubUser(b.token))?.toLowerCase()
+    const maintainers = [env.REPO.split('/')[0], ...String(env.MAINTAINERS ?? '').split(',')].map((x) => x.trim().toLowerCase()).filter(Boolean)
+    if (login && maintainers.includes(login)) return 'maintainer'
+  }
+  return null
+}
+const waited = (at) => Date.now() - Date.parse(at) >= WAIT_DAYS * 86400_000
+
+export async function suggest(request, env, { hash, str, plain }) {
+  const b = await request.json()
+  if (!ID.test(b.id ?? '')) bad('Unknown translation.')
+  const who = await hash(env, str(b.installId, 64, 'installId'))
+  const by = plain(b.by, 40)
+  if (!by) bad('Your name is missing (without links).')
+  const db = env.STATS
+  const row = await db.prepare('SELECT owner FROM mod_texts WHERE id = ? AND withdrawn = 0').bind(b.id).first()
+  if (!row) bad('Unknown translation.')
+  if (row.owner === who) bad('This is your own translation: change it and share it again.')
+  const { lines, n } = cleanLines(b.lines)
+  if (n.lines > LIMITS.suggested) bad('This is more text than one suggestion can hold.')
+  const data = await gzip(JSON.stringify(lines))
+  const at = new Date().toISOString()
+  const before = await db.prepare("SELECT sid FROM mod_text_suggestions WHERE id = ? AND who = ? AND status = 'open'").bind(b.id, who).first()
+  const sid = before?.sid ?? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+  if (before) await db.prepare('UPDATE mod_text_suggestions SET by = ?, at = ?, lines = ?, data = ? WHERE sid = ?').bind(by, at, n.lines, data, sid).run()
+  else await db.prepare("INSERT INTO mod_text_suggestions (sid, id, who, by, at, lines, data, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'open')").bind(sid, b.id, who, by, at, n.lines, data).run()
+  await remake(env)
+  return { ok: true, id: sid, message: 'Thank you – the translator sees your suggestion when they open it.' }
+}
+
+export async function suggestions(request, env, ctx) {
+  const b = await request.json()
+  if (!ID.test(b.id ?? '')) bad('Unknown translation.')
+  const db = env.STATS
+  const row = await db.prepare('SELECT owner FROM mod_texts WHERE id = ? AND withdrawn = 0').bind(b.id).first()
+  const role = await whoIs(env, b, row, ctx)
+  if (!role) bad('Only its translator or a maintainer sees the suggestions.')
+  const all = (await db.prepare("SELECT sid, by, at, lines, data FROM mod_text_suggestions WHERE id = ? AND status = 'open' ORDER BY at").bind(b.id).all()).results
+  const list = role === 'owner' ? all : all.filter((x) => waited(x.at))
+  return { ok: true, list: await Promise.all(list.map(async (x) => ({ sid: x.sid, by: x.by, at: x.at, count: x.lines, lines: JSON.parse(await gunzip(x.data)) }))) }
+}
+
+export async function decide(request, env, ctx) {
+  const b = await request.json()
+  if (!ID.test(b.sid ?? '')) bad('Unknown suggestion.')
+  const db = env.STATS
+  const s = await db.prepare('SELECT * FROM mod_text_suggestions WHERE sid = ?').bind(b.sid).first()
+  if (!s || s.status !== 'open') return { ok: true, message: 'It was decided before.' }
+  const row = await db.prepare('SELECT * FROM mod_texts WHERE id = ? AND withdrawn = 0').bind(s.id).first()
+  const role = await whoIs(env, b, row, ctx)
+  if (!role || (role === 'maintainer' && !waited(s.at))) bad('Only its translator decides, or a maintainer once it waited 30 days.')
+  const at = new Date().toISOString()
+  if (b.take === true && row) {
+    const lines = JSON.parse(await gunzip(row.data))
+    for (const [pack, keys] of Object.entries(JSON.parse(await gunzip(s.data)))) lines[pack] = { ...(lines[pack] ?? {}), ...keys }
+    const { lines: clean, n } = cleanLines(lines)
+    const data = await gzip(JSON.stringify(clean))
+    if (data.length > LIMITS.stored) bad('This is more text than one translation can hold.')
+    const helpers = [...new Set([...JSON.parse(row.helpers ?? '[]'), s.by])].slice(0, 50)
+    await db.prepare('UPDATE mod_texts SET at = ?, lines = ?, person = ?, checked = ?, machine = ?, packs = ?, data = ?, helpers = ? WHERE id = ?')
+      .bind(at, n.lines, n.person, n.checked, n.machine, JSON.stringify(Object.keys(clean)), data, JSON.stringify(helpers), row.id).run()
+  }
+  await db.prepare('UPDATE mod_text_suggestions SET status = ?, decided = ?, data = ? WHERE sid = ?').bind(b.take === true ? 'taken' : 'declined', at, b.take === true ? '' : s.data, b.sid).run()
+  await remake(env)
+  return { ok: true, message: b.take === true ? 'Taken over – players get it at their next start.' : 'Declined.' }
+}
+
+export async function mine(request, env, { hash, str }) {
+  const b = await request.json()
+  const who = await hash(env, str(b.installId, 64, 'installId'))
+  const list = (await env.STATS.prepare('SELECT s.sid, s.id, s.at, s.lines, s.status, s.decided, t.mod, t.mod_name, t.lang, t.by FROM mod_text_suggestions s JOIN mod_texts t ON t.id = s.id WHERE s.who = ? ORDER BY s.at DESC LIMIT 100').bind(who).all()).results
+  return { ok: true, list: list.map((x) => ({ sid: x.sid, id: x.id, at: x.at, count: x.lines, status: x.status, decided: x.decided, mod: x.mod, modName: x.mod_name, lang: x.lang, to: x.by })) }
 }

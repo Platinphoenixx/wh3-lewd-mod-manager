@@ -1132,6 +1132,12 @@
   "{n} suggested": [
    "Suggestions.tsx"
   ],
+  "{n} suggestion waits": [
+   "Translations.tsx"
+  ],
+  "{n} suggestions wait": [
+   "Translations.tsx"
+  ],
   "{n} switched off": [
    "ProfileEditor.tsx"
   ],
@@ -1165,7 +1171,14 @@
   ],
   "{n} text": [
    "ModRules.tsx",
-   "ReviewView.tsx"
+   "ReviewView.tsx",
+   "Translations.tsx"
+  ],
+  "{n} text changed": [
+   "Translations.tsx"
+  ],
+  "{n} text changed.": [
+   "Translations.tsx"
   ],
   "{n} text file": [
    "ModRules.tsx",
@@ -1183,7 +1196,14 @@
   ],
   "{n} texts": [
    "ModRules.tsx",
-   "ReviewView.tsx"
+   "ReviewView.tsx",
+   "Translations.tsx"
+  ],
+  "{n} texts changed": [
+   "Translations.tsx"
+  ],
+  "{n} texts changed.": [
+   "Translations.tsx"
   ],
   "{n} texts have a fault and are left out until they are fixed.": [
    "Translations.tsx"
@@ -1277,6 +1297,9 @@
   ],
   "{name} overrides {n} of its files": [
    "OwnMods.tsx"
+  ],
+  "{name} sees your suggestions and decides whether to take them over.": [
+   "Translations.tsx"
   ],
   "{name} was downloaded again and can be repaired now.": [
    "ProfileEditor.tsx"
@@ -2271,6 +2294,7 @@
    "shared/feed.ts"
   ],
   "by a person {n} %": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "by hand": [
@@ -2535,6 +2559,7 @@
    "SettingsView.tsx"
   ],
   "Choose how the texts were made.": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "Choose Proton folder…": [
@@ -2946,6 +2971,9 @@
   ],
   "Decided #{n}. It is in the catalog in a few minutes.": [
    "ReviewView.tsx"
+  ],
+  "Decline": [
+   "Translations.tsx"
   ],
   "Delete": [
    "EventEditor.tsx",
@@ -4114,6 +4142,7 @@
    "SettingsView.tsx"
   ],
   "How were these texts made?": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "I don't know": [
@@ -4129,6 +4158,7 @@
    "Greeting.tsx"
   ],
   "I wrote them": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "Idea": [
@@ -4449,6 +4479,9 @@
   "It has its own model for her corruption stages and swaps it as she falls. Other looks for her only hold until her first stage.": [
    "shared/check.ts"
   ],
+  "It is offered to them until three players say it works.": [
+   "ModRules.tsx"
+  ],
   "It is out of date": [
    "ReviewView.tsx"
   ],
@@ -4544,6 +4577,9 @@
   ],
   "Its mods – a list of its own": [
    "PlayView.tsx"
+  ],
+  "its own language": [
+   "Translations.tsx"
   ],
   "Its texts, choices and links go too.": [
    "EventEditor.tsx"
@@ -4875,6 +4911,9 @@
   "Look around in Mods": [
    "AddMods.tsx"
   ],
+  "Look at it": [
+   "Translations.tsx"
+  ],
   "Look at it yourself": [
    "ModRules.tsx"
   ],
@@ -4990,18 +5029,22 @@
    "Translations.tsx"
   ],
   "machine {n} %": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "machine and checked {n} %": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "Machine only": [
    "Translations.tsx"
   ],
   "Machine translated": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "Machine translated, then checked by me": [
+   "Translate.tsx",
    "Translations.tsx"
   ],
   "Machine, checked by me": [
@@ -5877,6 +5920,9 @@
   "None in the last start": [
    "InstallView.tsx"
   ],
+  "None of them has waited 30 days yet: until then only its translator decides.": [
+   "Translations.tsx"
+  ],
   "None of these": [
    "PlayView.tsx",
    "Suggestions.tsx"
@@ -5964,6 +6010,9 @@
   ],
   "Not helpful": [
    "Hints.tsx"
+  ],
+  "not in {lang} yet": [
+   "Translations.tsx"
   ],
   "Not in {lang} yet": [
    "Translations.tsx"
@@ -6080,8 +6129,14 @@
   "Not started: you left the playset while its files were being compared.": [
    "ProfileEditor.tsx"
   ],
+  "not stated {n} %": [
+   "Translate.tsx"
+  ],
   "not stated how it was made": [
    "Translations.tsx"
+  ],
+  "Not stated how it was made": [
+   "Translate.tsx"
   ],
   "Not there?": [
    "ProfileEditor.tsx"
@@ -6498,6 +6553,10 @@
   ],
   "Only to try another catalog: the address of its catalog.json.": [
    "SettingsView.tsx"
+  ],
+  "open": [
+   "CatalogView.tsx",
+   "ModDetail.tsx"
   ],
   "Open": [
    "Author.tsx",
@@ -7751,7 +7810,8 @@
   "Send": [
    "Author.tsx",
    "BugDialog.tsx",
-   "FeedbackDialog.tsx"
+   "FeedbackDialog.tsx",
+   "Translations.tsx"
   ],
   "Send (no account needed)": [
    "ContributeDialog.tsx"
@@ -7780,6 +7840,9 @@
   "Send it to them yourself, e.g. on Discord. It covers every mod under these names and mods they add later.": [
    "Author.tsx"
   ],
+  "Send suggestions…": [
+   "Translations.tsx"
+  ],
   "Send the report on the right to the catalog maintainers?\n\nSent: this text and a random id of this install, so each player counts once. From 3 players with the same error, the catalog lists it as a known problem.": [
    "ReportDialog.tsx"
   ],
@@ -7795,6 +7858,9 @@
   "Send this report to the catalog maintainers?": [
    "ProfileEditor.tsx"
   ],
+  "Send your suggestions": [
+   "Translations.tsx"
+  ],
   "Sending…": [
    "BugDialog.tsx",
    "Coop.tsx",
@@ -7802,10 +7868,14 @@
    "ModRules.tsx",
    "ReportDialog.tsx",
    "ShareDialog.tsx",
-   "Translate.tsx"
+   "Translate.tsx",
+   "Translations.tsx"
   ],
   "sent": [
    "CommunityView.tsx"
+  ],
+  "Sent {date}. Send again to update it.": [
+   "Translations.tsx"
   ],
   "Sent along: the rule and your game version. No user name, no folders, not your list.": [
    "FlagDialog.tsx"
@@ -7991,9 +8061,6 @@
   ],
   "Sharing is open to mod authors with a key for now (Settings → Mod author).": [
    "ModRules.tsx"
-  ],
-  "Sharing…": [
-   "Translations.tsx"
   ],
   "Shift-click marks everything in between, the box of a folder what is in it.": [
    "ModRules.tsx"
@@ -8443,6 +8510,9 @@
   "Suggest a rule": [
    "ModDetail.tsx"
   ],
+  "Suggest changes": [
+   "Translations.tsx"
+  ],
   "Suggest it": [
    "PlayWith.tsx"
   ],
@@ -8454,6 +8524,24 @@
   ],
   "Suggested first: authors whose mods are in your playsets.": [
    "Scene.tsx"
+  ],
+  "Suggestion by {name}": [
+   "Translations.tsx"
+  ],
+  "suggestion declined by {name}": [
+   "Translations.tsx"
+  ],
+  "suggestion taken over by {name}": [
+   "Translations.tsx"
+  ],
+  "suggestion to {name}, not sent": [
+   "Translations.tsx"
+  ],
+  "suggestion to {name}, sent": [
+   "Translations.tsx"
+  ],
+  "Suggestions": [
+   "Translations.tsx"
   ],
   "Summary (one to three sentences, shown in lists)": [
    "Author.tsx"
@@ -8602,7 +8690,8 @@
    "ProfileEditor.tsx"
   ],
   "Take it over": [
-   "ModRules.tsx"
+   "ModRules.tsx",
+   "Translations.tsx"
   ],
   "Take it over from the WH3 Mod Manager or the game’s launcher.": [
    "AddMods.tsx"
@@ -8805,6 +8894,9 @@
   ],
   "The app in numbers is for the players who share statistics": [
    "Stats.tsx"
+  ],
+  "The app is written in English. Choose another language above.": [
+   "Translations.tsx"
   ],
   "The app leads with this mod until {date}. Its title and text there are yours.": [
    "Author.tsx"
@@ -9315,7 +9407,8 @@
    "ProfileEditor.tsx"
   ],
   "This app": [
-   "BugDialog.tsx"
+   "BugDialog.tsx",
+   "Translations.tsx"
   ],
   "This campaign was saved with {n} mod that is no longer in the playset:": [
    "Continue.tsx"
@@ -9500,6 +9593,9 @@
    "Translate.tsx"
   ],
   "Translate it into your language…": [
+   "Translations.tsx"
+  ],
+  "Translate it yourself instead": [
    "Translations.tsx"
   ],
   "translated": [
@@ -9855,6 +9951,9 @@
    "Author.tsx",
    "ReviewView.tsx"
   ],
+  "Waiting since {date}:": [
+   "Translations.tsx"
+  ],
   "waiting, {n} player flagged it": [
    "CommunityView.tsx"
   ],
@@ -10205,6 +10304,9 @@
   ],
   "with game {v}": [
    "Stats.tsx"
+  ],
+  "with help from {names}": [
+   "Translations.tsx"
   ],
   "With it these mods go together: the app no longer calls them a conflict": [
    "ModRules.tsx"
@@ -10588,6 +10690,7 @@
   ],
   "Your name": [
    "CommunityView.tsx",
+   "ModRules.tsx",
    "PlayerPlaysets.tsx",
    "RecipeMaker.tsx",
    "Translate.tsx",
@@ -10681,6 +10784,9 @@
   ],
   "Your subscriptions": [
    "Scene.tsx"
+  ],
+  "Your suggestions to {name}’s translation": [
+   "Translations.tsx"
   ],
   "Your support links": [
    "Author.tsx"

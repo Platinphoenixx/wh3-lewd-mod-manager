@@ -13,8 +13,9 @@
 
 export class RuleError extends Error {}
 
-/** Only mod authors with a key for now; meant to be opened to everyone later (RULES_FOR_ALL in app/src/shared/modrules.ts, together). */
-const FOR_ALL = false
+/** Open to everyone since 2026-12-31 (RULES_FOR_ALL in app/src/shared/modrules.ts, together): a rule without a mod author's key is only offered to players
+ * until they say it works (ruleState). */
+const FOR_ALL = true
 
 const LIMITS = { mods: 12, packs: 12, files: 4000, rows: 6000, bytes: 400_000 }
 const ID = /^[a-f0-9]{12}$/

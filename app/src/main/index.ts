@@ -57,7 +57,7 @@ import { draftRecipe, forgetMine, insideOf, myRecipes, saveRepaired, shareDraft,
 import { modifiedReport, modifiedSummary } from './modified'
 import * as texts from './modtexts'
 import { storedToken } from './maintainer'
-import type { TextDraft, Origin } from '@shared/modtexts'
+import type { TextDraft, Origin, TextSuggestion } from '@shared/modtexts'
 import {
   backupPacks, downloadFromLoversLab, downloadFromNexus, downloadQueueFromLoversLab, installFile, installFiles, setCatalogPacks, type InstalledRecord, type QueueJob
 } from './installer'
@@ -338,9 +338,14 @@ const installedPaths = async (paths: string[]) => { const scan = lastScan ?? (aw
 ipcMain.handle('text:index', (_e, fresh?: boolean) => texts.textIndex(textCtx, !!fresh).catch(() => []))
 ipcMain.handle('text:source', async (_e, paths: string[]) => texts.sourceOf(await installedPaths(paths)))
 ipcMain.handle('text:drafts', () => texts.drafts())
-ipcMain.handle('text:draft', (_e, mod: string, lang: string) => texts.draftOf(mod, lang))
+ipcMain.handle('text:draft', (_e, mod: string, lang: string, to?: string) => texts.draftOf(mod, lang, to))
 ipcMain.handle('text:save', (_e, d: TextDraft) => texts.saveDraft(d))
-ipcMain.handle('text:drop', (_e, mod: string, lang: string) => texts.dropDraft(mod, lang))
+ipcMain.handle('text:drop', (_e, mod: string, lang: string, to?: string) => texts.dropDraft(mod, lang, to))
+ipcMain.handle('text:lines', (_e, id: string) => texts.linesOf(textCtx, id).catch(() => null))
+ipcMain.handle('text:suggest', (_e, mod: string, lang: string, to: string, by: string, fill: Origin | null) => texts.sendSuggestion(textCtx, mod, lang, to, by, fill))
+ipcMain.handle('text:suggestions', async (_e, id: string, asMaintainer?: boolean) => texts.suggestionsFor(textCtx, id, asMaintainer ? await storedToken().catch(() => null) : null))
+ipcMain.handle('text:decide', async (_e, s: TextSuggestion, take: boolean, own: { mod: string; lang: string } | null, asMaintainer?: boolean) => texts.decideSuggestion(textCtx, s, take, own, asMaintainer ? await storedToken().catch(() => null) : null))
+ipcMain.handle('text:mySuggestions', () => texts.mySuggestions(textCtx))
 ipcMain.handle('text:share', (_e, mod: string, lang: string, by: string, fill: Origin | null, total: number) => texts.shareDraft(textCtx, mod, lang, by, fill, total))
 ipcMain.handle('text:withdraw', async (_e, id: string, asMaintainer?: boolean) => texts.withdrawText(textCtx, id, asMaintainer ? await storedToken().catch(() => null) : null))
 ipcMain.handle('text:vote', (_e, id: string, verdict: string) => texts.voteText(textCtx, id, verdict))
@@ -712,7 +717,7 @@ ipcMain.handle('relay:getTranslation', async (_e, id: string) => {
     return null
   }
 })
-ipcMain.handle('relay:translation', async (_e, t: { language: string; name: string; strings: Record<string, string>; credit?: string }) =>
+ipcMain.handle('relay:translation', async (_e, t: { language: string; name: string; strings: Record<string, string>; credit?: string; origin?: 1 | 2 | 3 }) =>
   relay('/translation', { ...t, app: app.getVersion(), installId: await installId() }))
 ipcMain.handle('relay:translationCredit', async (_e, t: { language: string; credit: string }) =>
   relay('/translation/credit', { language: t.language, credit: t.credit, installId: await installId() }))

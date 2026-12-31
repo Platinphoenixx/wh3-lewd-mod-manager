@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { app, net } from 'electron'
 import type { InstalledPack } from '@shared/api'
 import type { ModRule } from '@shared/modrules'
-import { bestOf, langOf, linesToShare, sourceHash, takesFor, type ModTextInfo, type Origin, type SourceText, type TextDraft, type TextLines } from '@shared/modtexts'
+import { bestOf, langOf, linesToShare, sourceHash, takesFor, type ModTextInfo, type MySuggestion, type Origin, type SourceText, type TextDraft, type TextLines, type TextSuggestion } from '@shared/modtexts'
 import { openLoc, writeLoc } from './dbtable'
 import { readPackFiles } from './pack'
 import { readJson, writeJson } from './store'
@@ -19,7 +19,7 @@ const INDEX = `${DIR}/index.json`
 const CHOICE = `${DIR}/choice.json`
 const DAY_PARTS = 2 * 3600_000
 const safeName = (s: string) => s.replace(/[^a-z0-9._-]+/gi, '_').slice(0, 180)
-const draftFile = (mod: string, lang: string) => `${DIR}/drafts/${safeName(`${mod}__${lang}`)}.json`
+const draftFile = (mod: string, lang: string, to?: string) => `${DIR}/drafts/${safeName(`${mod}__${lang}${to ? `__${to}` : ''}`)}.json`
 
 export interface TextCtx { relayBase(): Promise<string>; installId(): Promise<string> }
 
@@ -102,9 +102,9 @@ export async function drafts(): Promise<TextDraft[]> {
   const all = await Promise.all(names.filter((n) => n.endsWith('.json')).map((n) => readJson<TextDraft | null>(`${DIR}/drafts/${n}`, null)))
   return all.filter((d): d is TextDraft => !!d?.mod).sort((a, b) => b.updated.localeCompare(a.updated))
 }
-export const draftOf = (mod: string, lang: string) => readJson<TextDraft | null>(draftFile(mod, lang), null)
-export const saveDraft = (d: TextDraft) => writeJson(draftFile(d.mod, d.lang), { ...d, updated: new Date().toISOString() })
-export const dropDraft = (mod: string, lang: string) => rm(join(app.getPath('userData'), draftFile(mod, lang)), { force: true })
+export const draftOf = (mod: string, lang: string, to?: string) => readJson<TextDraft | null>(draftFile(mod, lang, to), null)
+export const saveDraft = (d: TextDraft) => writeJson(draftFile(d.mod, d.lang, d.suggestTo), { ...d, updated: new Date().toISOString() })
+export const dropDraft = (mod: string, lang: string, to?: string) => rm(join(app.getPath('userData'), draftFile(mod, lang, to)), { force: true })
 
 /** Per mod and language: the translation the player picked, or "off". */
 export const textChoices = () => readJson<Record<string, string>>(CHOICE, {})
@@ -155,7 +155,7 @@ const low = (s: string) => s.toLowerCase()
 export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: string): Promise<ModRule[]> {
   if (!lang) return []
   const files = new Map(packs.map((p) => [low(p.file), p]))
-  const mine = (await drafts()).filter((d) => d.lang === lang && d.use && Object.keys(d.lines).some((f) => files.has(low(f))))
+  const mine = (await drafts()).filter((d) => d.lang === lang && d.use && !d.suggestTo && Object.keys(d.lines).some((f) => files.has(low(f))))
   const index = (await textIndex(ctx).catch(() => [])).filter((t) => t.lang === lang && t.packs.some((f) => files.has(low(f))))
   const choices = await textChoices()
   const byMod = new Map<string, ModTextInfo[]>()
@@ -181,6 +181,58 @@ export async function textRules(ctx: TextCtx, packs: InstalledPack[], lang: stri
     if (take.length) rules.push({ id: `text-${p.id}`, when: { mods: [] }, take, what: `${name} texts of ${p.modName}`, by: p.by, at: '' })
   }
   return rules
+}
+
+/** A shared translation's lines (to suggest changes to it, or to take a maintainer's merge into one's own draft). */
+export async function linesOf(ctx: TextCtx, id: string): Promise<TextLines | null> {
+  const t = (await textIndex(ctx, true)).find((x) => x.id === id)
+  return t ? textsOf(ctx, t) : null
+}
+
+/** Sends a suggestion draft: only the texts it changes; those that do not say yet how they were made take `fill`. */
+export async function sendSuggestion(ctx: TextCtx, mod: string, lang: string, to: string, by: string, fill: Origin | null): Promise<{ ok: boolean; message: string; id?: string }> {
+  const d = await draftOf(mod, lang, to)
+  if (!d) return { ok: false, message: 'There is nothing to suggest yet.' }
+  const lines = linesToShare(d.lines, fill)
+  if (!lines) return { ok: false, message: 'Say how the texts were made.' }
+  const r = await post(ctx, '/modtext/suggest', { id: to, installId: await ctx.installId(), by, lines })
+  if (r.ok) await saveDraft({ ...d, lines, by, shared: r.id, sharedAt: new Date().toISOString() })
+  return r
+}
+export async function suggestionsFor(ctx: TextCtx, id: string, token: string | null): Promise<{ ok: boolean; message?: string; list?: TextSuggestion[] }> {
+  const base = await ctx.relayBase()
+  if (!base) return { ok: false, message: 'Sending is not set up yet.' }
+  try {
+    const res = await net.fetch(`${base}/modtext/suggestions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, installId: await ctx.installId(), ...(token ? { token } : {}) }) })
+    return (await res.json()) as { ok: boolean; message?: string; list?: TextSuggestion[] }
+  } catch (e) {
+    return { ok: false, message: `Could not reach the relay: ${(e as Error).message}` }
+  }
+}
+/** The translator takes a suggestion over (into their own draft too) or declines it; after 30 days a maintainer may. */
+export async function decideSuggestion(ctx: TextCtx, s: TextSuggestion, take: boolean, own: { mod: string; lang: string } | null, token: string | null): Promise<{ ok: boolean; message: string }> {
+  const r = await post(ctx, '/modtext/decide', { sid: s.sid, take, installId: await ctx.installId(), ...(token ? { token } : {}) })
+  if (r.ok && take && own) {
+    const d = await draftOf(own.mod, own.lang)
+    if (d) {
+      const lines: TextLines = { ...d.lines }
+      for (const [pack, keys] of Object.entries(s.lines)) lines[pack] = { ...lines[pack], ...keys }
+      await saveDraft({ ...d, lines, sharedAt: new Date().toISOString() })
+    }
+  }
+  if (r.ok) await textIndex(ctx, true)
+  return r
+}
+export async function mySuggestions(ctx: TextCtx): Promise<MySuggestion[]> {
+  const base = await ctx.relayBase()
+  if (!base) return []
+  try {
+    const res = await net.fetch(`${base}/modtext/mine`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ installId: await ctx.installId() }) })
+    const r = (await res.json()) as { ok: boolean; list?: MySuggestion[] }
+    return r.ok ? r.list ?? [] : []
+  } catch {
+    return []
+  }
 }
 
 /** A draft as a pack of its own (for a Workshop upload): the mod's .loc files with the translated texts. */

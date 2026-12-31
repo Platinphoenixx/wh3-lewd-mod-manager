@@ -1913,3 +1913,7 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .trh-li.use { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .trh-vote { display: block; margin-top: 4px; color: var(--muted); } .trh-vote a { margin-left: 10px; cursor: pointer; } .trh-vote a.on { color: var(--text); font-weight: 600; }
 .trh-foot { margin: 10px 0 0; font-size: 13px; }
+.trh-sug { width: 860px; } .trh-sug-rows { max-height: 55vh; overflow: auto; margin: 12px 0 0; }
+.trh-sug-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; line-height: 1.45; white-space: pre-line; }
+.trh-sug-row .o { color: var(--muted); } .trh-sug-row .now { color: var(--text-2); } .trh-sug-row .new { color: var(--text); } .trh-sug-row small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.trh-app { grid-column: 2 / 4; min-height: 0; overflow: auto; padding: 18px 20px; }

@@ -27,7 +27,7 @@ const rule = {
 }
 
 let r = await post('/mod-rule', { ...rule, key: undefined })
-assert.equal(r.message, 'Only mod authors can share rules for now.') // to be opened later
+assert.equal(r.message, 'Your name is missing (without links).') // open to everyone: without a key the sender names themselves
 r = await post('/mod-rule', { ...rule, key: KEY.replace('AAAA', 'ZZZZ') })
 assert.equal(r.ok, false)
 r = await post('/mod-rule', { ...rule, by: 'Somebody else' })
@@ -76,4 +76,9 @@ assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i2' })).o
 assert.ok(![...store.keys()].some((k) => k.startsWith('modrule:')))
 assert.equal((await post('/mod-rule/withdraw', { id: r.id, installId: 'i2' })).ok, true) // twice is fine
 assert.equal((await worker.fetch(new Request(`https://relay.test/mod-rule?id=${r.id}`), env)).status, 404)
+// Open to everyone: a player without a key shares under the name they give, and no mod author stands for it.
+r = await post('/mod-rule', { ...rule, key: undefined, installId: 'player', by: 'A player' })
+assert.equal(r.ok, true, r.message)
+const open = await (await worker.fetch(new Request(`https://relay.test/mod-rule?id=${r.id}`), env)).json()
+assert.deepEqual([open.rule.by, open.rule.author], ['A player', undefined])
 console.log('ok')

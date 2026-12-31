@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { gunzipSync } from 'node:zlib'
-import { cleanLines, get, index, send, TextError, vote, withdraw } from './modtexts.js'
+import { cleanLines, decide, get, index, mine, send, suggest, suggestions, TextError, vote, withdraw } from './modtexts.js'
 
 const sqlite = new DatabaseSync(':memory:')
 sqlite.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
@@ -75,5 +75,33 @@ assert.equal(ix.list.length, 0)
 // Shared again after it was taken back: there again.
 assert.equal((await call(send, base)).id, a.id)
 assert.equal((await index(env)).list.length, 1)
+
+// Suggestions: not to one's own translation; the translator sees them, a maintainer only after 30 days.
+const sug = { 'atb.pack': { dilemmas_localised_title_x: ['Ritus des Erweckens', 1, '0a1b2c3d'] } }
+await assert.rejects(call(suggest, { id: a.id, installId: 'pc-1', by: 'Lena', lines: sug }), /your own/)
+const s1 = await call(suggest, { id: a.id, installId: 'pc-3', by: 'Mara', lines: sug })
+assert.equal(s1.ok, true)
+assert.equal((await call(suggest, { id: a.id, installId: 'pc-3', by: 'Mara', lines: sug })).id, s1.id) // the same install again: the same suggestion
+assert.equal((await index(env)).list.find((x) => x.id === a.id).suggestions, 1)
+await assert.rejects(call(suggestions, { id: a.id, installId: 'pc-3' }), /Only its translator/)
+let open = await call(suggestions, { id: a.id, installId: 'pc-1' })
+assert.deepEqual(open.list.map((x) => [x.by, x.count, x.lines]), [['Mara', 1, sug]])
+assert.deepEqual((await call(suggestions, { id: a.id, token: 'owner-token' })).list, []) // not yet 30 days
+await assert.rejects(call(decide, { sid: s1.id, take: true, token: 'owner-token' }), /30 days/)
+// The translator takes it over: the translation has the text, the helper is named, the suggester sees it.
+assert.equal((await call(decide, { sid: s1.id, take: true, installId: 'pc-1' })).ok, true)
+const merged = JSON.parse(gunzipSync(Buffer.from((await get(env, url(a.id))).data, 'base64')).toString())
+assert.equal(merged['atb.pack'].dilemmas_localised_title_x[0], 'Ritus des Erweckens')
+assert.equal(merged['atb.pack'].effects_x[0], 'Rüstung: %+n') // the rest stays
+ix = await index(env)
+assert.deepEqual([ix.list[0].helpers, ix.list[0].suggestions], [['Mara'], 0])
+assert.deepEqual((await call(mine, { installId: 'pc-3' })).list.map((x) => [x.status, x.to]), [['taken', 'Lena']])
+// Thirty days without an answer: a maintainer may decide.
+const s2 = await call(suggest, { id: a.id, installId: 'pc-4', by: 'Kim', lines: sug })
+sqlite.prepare('UPDATE mod_text_suggestions SET at = ? WHERE sid = ?').run(new Date(Date.now() - 40 * 86400_000).toISOString(), s2.id)
+assert.equal((await call(suggestions, { id: a.id, token: 'owner-token' })).list.length, 1)
+await assert.rejects(call(decide, { sid: s2.id, take: false, token: 'other-token' }), /Only its translator/)
+assert.equal((await call(decide, { sid: s2.id, take: false, token: 'owner-token' })).message, 'Declined.')
+assert.equal((await call(decide, { sid: s2.id, take: true, installId: 'pc-1' })).message, 'It was decided before.')
 
 console.log('modtexts: ok')

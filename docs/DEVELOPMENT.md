@@ -312,7 +312,14 @@ community contributions. App UI and catalog texts are English.
     mod's page lists the shared translations and the catalog's translation mods ("not stated how it was made"), with Use, Show it in the original, a vote and,
     for maintainers, Take it out; "Save as a pack…" writes the mod's .loc files with the texts for a Workshop upload. The texts stay at the relay (D1 `mod_texts`,
     gzip; event texts are explicit, so never in the public repository); its list is one row (`snapshot` 'modtexts', made anew on each change), fetched at most every
-    two hours. Not yet: an author's opt-out, suggestions to someone else's translation, importing one's own Workshop translation, marking the app's own languages.
+    two hours. Suggestions: "Suggest changes" on someone else's translation opens it in the editor; only the texts one changes are kept (a draft of its own,
+    `TextDraft.suggestTo`) and sent (relay `/modtext/suggest`, one open suggestion per install and translation); its translator sees them next to their
+    translation, side by side with the original and what they have, and takes one over (merged at the relay and into their draft, the suggester named under
+    "with help from") or declines it; a suggestion nobody answered for 30 days a maintainer may decide; the suggester sees what became of it (`/modtext/mine`).
+    The app itself is the hub's first entry: its own translation editor (Translate.tsx `TranslateEditor`, also in Settings → Language) with the same
+    required mark how the texts were made (relay `/translation` `origin` → `origins` in translations/<lang>.json, counted in index.json, curator/translations.py;
+    shown as "by a person 20 %, machine 80 %, not stated …"; the German texts were written by an AI and are marked so). Not yet: an author's opt-out,
+    importing one's own Workshop translation.
   - Rules for mods that do not go together as they are (Modding → Recipes → New rule, Alpha; `renderer/src/ModRules.tsx`, `src/shared/modrules.ts`,
     `src/main/modrules.ts`, `ruleDesk.ts`, `anytable.ts`, tested; mocks/ru1–ru4): "when these mods are loaded together (all or any of them, but not with …, in any or only this
     version), take these files, folders, table rows, texts or required packs out of that pack, or give single values of its rows another one" (`RuleTake.set`: field → value, the row's key included, the text of a .loc entry). A rule holds only names and the values its maker typed, nothing of a mod. No pack is changed: before a start
@@ -329,8 +336,9 @@ community contributions. App UI and catalog texts are English.
     (`Profile.ruleChoice`); rated after a session like a fix (`rule-<id>`). A changed rule is a new one that names its earlier versions (`replaced`): a player's choice for them holds on (`choiceOf`), and the
     catalog drops them. A mod counts under every key a pack belongs to (`loadedMods`); keys of mods the catalog has learned since are mapped by the build. A rule that cannot be applied never keeps the game from
     starting: it is left out and named (`LaunchResult.rulesFailed`, launch.log); a rule's test says it instead. Copies stay as long as their own pack and what goes from it are the same, and packs that require
-    a copied one ask for the original no more. A database stop on the pack on top names the mod and the rule (`ruleStop`). Friends get the host's rules with the playset (an app that knows none is told to update). **Only mod authors with a key can make and share rules for now
-    (`RULES_FOR_ALL`, `FOR_ALL` in the relay); it is meant to be opened to everyone later**, then a rule without a key behind it is offered first (`ruleState`).
+    a copied one ask for the original no more. A database stop on the pack on top names the mod and the rule (`ruleStop`). Friends get the host's rules with the playset (an app that knows none is told to update). Since 2026-12-31 everyone can make and share rules
+    (`RULES_FOR_ALL`, `FOR_ALL` in the relay; first only mod authors with a key): one without a key behind it goes under the name its maker gives and is only
+    offered to players until three say it works (`ruleState`); `solves` counts only with a key (`withoutSolved`).
   - Script guard (`src/main/guard.ts`, `src/shared/luafind.ts`, tested): game 9.0.6's own `string.find` leaves the script memory broken when it
     gets a fourth argument (`find(s, "x", 1, true)`; seen in the main menu without any mod, 2026-12-18), and the game crashes some time
     later. Each start reads the scripts of the list's packs (once per file, userData/script-guard.json); when one holds such a call, a

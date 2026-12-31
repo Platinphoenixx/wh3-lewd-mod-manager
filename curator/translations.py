@@ -8,6 +8,10 @@ and the file of the language a player picks; texts a file lacks stay English.
 translations/template.json lists every English text of the app (written by app/scripts/i18n-template.mjs); the index
 says how much of it each language covers.
 
+How the texts were made: "origins" in the language's file, English text → 1 by a person, 2 machine translated and checked by
+a person, 3 machine translated only (the sender says it, apps before 1.6 did not); a text without one is "not stated". The index counts them
+for the app's texts (Translation Hub, Settings → Language).
+
 Who translated: "credits" in the language's file, a name with the translations it stands for and the issue it came
 from; a later issue of the same sender replaces it (an empty name takes it away). The index lists the names.
 """
@@ -82,15 +86,26 @@ def merge(sent: dict, url: str = "", number=None, today: str | None = None, cred
     path = DIR / f"{language}.json"
     current = load(language)
     strings = dict(current.get("strings") or {})
+    origins = dict(current.get("origins") or {})
+    origin = sent.get("origin") if sent.get("origin") in (1, 2, 3) else None
     for en, tr in (sent.get("strings") or {}).items():
         if isinstance(en, str) and isinstance(tr, str) and tr.strip() and placeholders(en) == placeholders(tr):
             strings[en] = tr.strip()
+            if origin:
+                origins[en] = origin
+            else:
+                origins.pop(en, None)  # replaced by a text nobody said anything about
     current.update({
         "language": language,
         "name": (current.get("name") or sent.get("name") or language)[:40],  # the first send names it; after that only a maintainer does
         "strings": strings,
         "updated": today or date.today().isoformat(),
     })
+    origins = {k: v for k, v in sorted(origins.items()) if k in strings}
+    if origins:
+        current["origins"] = origins
+    else:
+        current.pop("origins", None)
     if url and url not in (current.get("from") or []):
         current["from"] = [*(current.get("from") or []), url]
     if credit and credit.get("credit"):
@@ -112,12 +127,15 @@ def write_index(today: str | None = None) -> None:
         if not have:
             continue  # only a credit so far: its texts are not accepted yet
         names = list(dict.fromkeys(c["name"] for c in d.get("credits") or [] if c.get("name")))
+        known = [v for k, v in (d.get("origins") or {}).items() if k in have and (not template or k in template)]
+        origin = {"person": known.count(1), "checked": known.count(2), "machine": known.count(3)}
         languages.append({
             "language": d.get("language") or p.stem,
             "name": d.get("name") or p.stem,
             "count": len(have),
             **({"coverage": round(100 * len(have & template) / len(template))} if template else {}),
             **({"credits": names} if names else {}),
+            **({"origin": origin} if any(origin.values()) else {}),
             "updated": d.get("updated") or today or date.today().isoformat(),
         })
     write(DIR / "index.json", {"languages": languages})

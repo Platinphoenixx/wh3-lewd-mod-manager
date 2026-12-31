@@ -38,7 +38,16 @@ export interface ModTextInfo {
   origin: { person: number; checked: number; machine: number }
   packs: string[]
   votes: { good: number; mistakes: number; machine: number }
+  /** Who helped through suggestions its translator took over. */
+  helpers?: string[]
+  /** Suggestions waiting for its translator. */
+  suggestions?: number
 }
+
+/** A suggestion to somebody else's translation, as its translator (or a maintainer) sees it. */
+export interface TextSuggestion { sid: string; by: string; at: string; count: number; lines: TextLines }
+/** What became of one's own suggestion. */
+export interface MySuggestion { sid: string; id: string; at: string; count: number; status: 'open' | 'taken' | 'declined'; decided?: string; mod: string; modName: string; lang: string; to: string }
 
 /** A translation on this PC, shared or not (userData/mod-texts/drafts). `use`: its maker plays with it. */
 export interface TextDraft {
@@ -51,6 +60,10 @@ export interface TextDraft {
   sharedAt?: string
   use?: boolean
   updated: string
+  /** A suggestion to somebody else's translation (its id): `lines` holds only what is changed. */
+  suggestTo?: string
+  /** Whose translation it is. */
+  toBy?: string
 }
 
 /** A text of the mod as its pack has it. */

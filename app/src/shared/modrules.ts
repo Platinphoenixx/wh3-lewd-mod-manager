@@ -7,11 +7,10 @@ import type { CommunityRule, Mod, ModRule, RuleMod, RuleSet, RuleTake } from '@c
  */
 
 /**
- * Who may make and share rules. Only mod authors with a key ("Exalted") for now, to try it in a small group; it is meant to be opened to everyone
- * later. Then a rule without a key behind it has to be offered to players first, not switched on by itself (`ruleState`). The relay has the same
- * switch (relay/modrules.js).
+ * Who may make and share rules: everyone since 2026-12-31 (first only mod authors with a key). A rule without a key behind it is offered to players first,
+ * not switched on by itself (`ruleState`). The relay has the same switch (relay/modrules.js).
  */
-export const RULES_FOR_ALL = false
+export const RULES_FOR_ALL = true
 
 export type { CommunityRule, ModRule, RuleMod, RuleRows, RuleSet, RuleTake } from '@catalog/schema'
 
