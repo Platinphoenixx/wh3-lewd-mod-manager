@@ -115,13 +115,21 @@ export function parseManifest(text: string): Set<string> {
   return names
 }
 
-async function packsIn(dir: string, source: InstalledPack['source'], steamId?: string): Promise<InstalledPack[]> {
+/** The packs of a folder. A pack that cannot be read (a link to a file that is gone, one another program holds) is
+ * left out and named in `errors`: one such file never stops the scan. */
+async function packsIn(dir: string, source: InstalledPack['source'], steamId?: string, errors?: string[]): Promise<InstalledPack[]> {
   const out: InstalledPack[] = []
   for (const file of await readdir(dir)) {
     if (!file.toLowerCase().endsWith('.pack')) continue
     const path = join(dir, file)
-    const s = await stat(path)
-    out.push({ file, source, steamId, path, size: s.size, mtime: s.mtimeMs })
+    const s = await stat(path).catch((e: NodeJS.ErrnoException) => {
+      if (!errors) throw e
+      errors.push(e.code === 'ENOENT'
+        ? `${path} is a link to a file that is no longer there; it was left out. Delete it, or put the file back.`
+        : `${path} could not be read (${e.code ?? e.message}); it was left out.`)
+      return null
+    })
+    if (s) out.push({ file, source, steamId, path, size: s.size, mtime: s.mtimeMs })
   }
   return out
 }
@@ -164,7 +172,7 @@ export async function scanGame(gamePathOverride?: string, installed: { pack: str
     const manifestPath = join(scan.dataPath, 'manifest.txt')
     const vanilla = existsSync(manifestPath) ? parseManifest(await readFile(manifestPath, 'utf8')) : new Set<string>()
     if (!vanilla.size) scan.errors.push('data/manifest.txt is missing; vanilla packs cannot be told apart from mods.')
-    const dataPacks = await packsIn(scan.dataPath, 'data')
+    const dataPacks = await packsIn(scan.dataPath, 'data', undefined, scan.errors)
     // `installed` = the app's own install records: they name the catalog mod a pack was downloaded for.
     const installedFor = new Map(installed.filter((r) => r.modId).map((r) => [r.pack.toLowerCase(), r.modId]))
     const fixes = new Map(installed.filter((r) => r.fix).map((r) => [r.pack.toLowerCase(), r.fix]))
@@ -181,7 +189,7 @@ export async function scanGame(gamePathOverride?: string, installed: { pack: str
   for (const workshop of scan.workshopPaths) {
     for (const id of await readdir(workshop)) {
       try {
-        scan.packs.push(...(await packsIn(join(workshop, id), 'workshop', id)))
+        scan.packs.push(...(await packsIn(join(workshop, id), 'workshop', id, scan.errors)))
       } catch (e) {
         scan.errors.push(`Workshop item ${id}: ${(e as Error).message}`)
       }

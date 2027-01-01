@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
-import { copyFile, mkdir, mkdtemp, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
+import { copyFile, lstat, mkdir, mkdtemp, readdir, readFile, rename, rm, stat } from 'node:fs/promises'
 import { basename, extname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, BrowserWindow, session, shell, type DownloadItem } from 'electron'
@@ -95,6 +95,7 @@ export async function installFile(file: string, dataPath: string, modId?: string
     const known = await packsOfMod(modId).catch(() => [])
     const kept: string[] = []
     const done: string[] = []
+    let linked = false
     // only: the packs to take (file name in lower case -> the catalog's name), for a file found in the player's folders.
     const taken = only ? packs.filter((p) => only[basename(p).toLowerCase()]) : packs
     if (only && !taken.length) {
@@ -109,7 +110,14 @@ export async function installFile(file: string, dataPath: string, modId?: string
         kept.push(name)
         continue
       }
-      await copyFile(p, join(dataPath, name))
+      const dest = join(dataPath, name)
+      // A link in data (another mod manager's) to this very file: copying would write through it onto the file itself,
+      // and moving would then delete the only copy. The link gives way to a real file, and the source stays.
+      if ((await lstat(dest).catch(() => null))?.isSymbolicLink()) {
+        linked = true
+        await rm(dest, { force: true })
+      }
+      await copyFile(p, dest)
       done.push(name)
       const rec: InstalledRecord = { pack: name, modId, source: basename(file), installedAt: new Date().toISOString(), ...(fix ? { fix } : {}) }
       records.push(rec)
@@ -121,7 +129,7 @@ export async function installFile(file: string, dataPath: string, modId?: string
       return [...by.values()]
     })
     // An archive is only moved when nothing else in it was left behind.
-    const moved = moveSource && taken.length === packs.length && join(file, '..').toLowerCase() !== dataPath.toLowerCase()
+    const moved = moveSource && !linked && taken.length === packs.length && join(file, '..').toLowerCase() !== dataPath.toLowerCase()
     if (moved) await rm(file, { force: true })
     const keptNote = kept.length ? `; kept the ${kept.join(', ')} already in data (this download's copy is an older one)` : ''
     return {
