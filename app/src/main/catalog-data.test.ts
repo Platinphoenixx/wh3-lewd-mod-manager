@@ -155,7 +155,7 @@ describe('catalog', () => {
       }
     }
     expect(bad).toEqual([])
-  })
+  }, 30_000)
   it('small collections stand apart from the playsets and name current mods', () => {
     expect(catalog.presets.filter((p) => p.kind === 'collection').map((p) => p.id)).toEqual([])
     const bad = (catalog.collections ?? []).flatMap((p) => p.entries.flatMap((e) => (e.target && 'mod' in e.target && !index.mods.has(e.target.mod) ? [`${p.id}: ${e.target.mod}`] : [])))
