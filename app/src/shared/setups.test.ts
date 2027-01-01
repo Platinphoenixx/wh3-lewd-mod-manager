@@ -392,3 +392,14 @@ describe('ranking shared playsets', () => {
     expect(farFromNotes()).toBeUndefined()
   })
 })
+
+describe('sizes and lists players tried', () => {
+  it('counts a size as tried when it was played or launch-tested as it is, or ran without a crash', async () => {
+    const { triedTier, triedSetup, triedAlternative } = await import('./setups')
+    expect([triedTier({ tested: true }, 0), triedTier({ tested: false }, 5), triedTier({ tested: false }, 0)]).toEqual([true, true, false])
+    const p = (id: string, up: number, down: number) => ({ id, votes: { up, down } }) as unknown as Preset
+    expect([triedSetup(p('a', 3, 0), 0), triedSetup(p('b', 3, 3), 0), triedSetup(p('c', 0, 1), 5), triedSetup({ votes: undefined }, 0)]).toEqual([true, false, true, false])
+    expect(triedAlternative([p('x', 1, 0), p('y', 7, 0), p('z', 9, 0)], () => 0)?.id).toBe('y')
+    expect(triedAlternative([p('x', 1, 0)], () => 0)).toBeUndefined()
+  })
+})

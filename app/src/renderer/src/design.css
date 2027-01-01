@@ -1936,3 +1936,10 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 /* A mod opened from Compare shows above it (the mod page is a layer below dialogs otherwise). */
 .modal-backdrop:has(> .modal.cmp) { z-index: 25; }
 .trh-drop { color: var(--text-2); } .trh-drop a { margin: 0 2px; }
+
+/* Sizes nobody tried yet, and a list players did try (PlayView.tsx, mocks/ut1–ut2). */
+.size .untried { display: block; margin-top: 6px; font-size: 12.5px; color: var(--warn); }
+.size.untested .proof { color: var(--muted); }
+.tried-alt { display: flex; align-items: center; gap: 14px; margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--edge); font-size: 13.5px; }
+.tried-alt .k { color: var(--muted); white-space: nowrap; } .tried-alt b { font-weight: 700; } .tried-alt .f { color: var(--text-2); }
+.tried-alt button { margin-left: auto; white-space: nowrap; }

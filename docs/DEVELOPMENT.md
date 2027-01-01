@@ -41,6 +41,10 @@ community contributions. App UI and catalog texts are English.
     what vouches for each, Begin, the community's setups and Good to know. ⇄ Compare next to "How much do you want?" (`renderer/src/Compare.tsx`,
     `src/shared/compare.ts`, tested; mocks/co5–co7; asked for on Discord, 2026-12-19): two of the character's lists – its sizes, the community's setups,
     the player's own playsets – side by side, each with what only it has, campaigns first and general mods last; a name opens the mod's page above it.
+    A size nobody tried yet – neither played or launch-tested as it is nor run an hour without a crash by players (`triedTier` in setups.ts; the public
+    statistics count from 5 players on) – says "Not tried by players yet" on its card and keeps no "Recommended" (the largest tried size of the app's own takes
+    it); under the sizes a list players shared that counts as tried (`triedSetup`: 1 h+ without a crash, or 3+ "worked" and more than "didn't") stands as
+    "Tried by players" with Look at it (`triedAlternative`; not while the community favourite already stands as a size; mocks/ut1–ut2).
   - "Play" (the start tab, `renderer/src/PlayView.tsx` + `src/shared/setups.ts`, tested): the guided way in. Templates
     are grouped by character ("Play as", the first playAs, spellings joined; lords' names take the game's spelling from
     `curator/work/vanilla-lords.json`, `wiki_spellings` in the build) or by `theme`; a character's card names the other lords its

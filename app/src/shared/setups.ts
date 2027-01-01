@@ -626,3 +626,13 @@ export function sharedBy(catalog: Catalog, p: Preset): string | null {
   const n = p.source.author?.trim()
   return n && n.toLowerCase() !== 'anonymous' ? n : null
 }
+
+/**
+ * Tried by players (mocks/ut1–ut2): a size that was played or launch-tested as it is, or that players ran an hour or more without a crash (the public
+ * statistics, from 5 players on). A size that is neither is marked on its card, and keeps no "Recommended".
+ */
+export const triedTier = (ti: Pick<Tier, 'tested'>, players: number): boolean => ti.tested || players > 0
+/** A list players shared counts as tried when players ran it an hour without a crash, or at least three say it worked and more than say it did not. */
+export const triedSetup = (p: Pick<Preset, 'votes'>, players: number): boolean => players > 0 || (!!p.votes && p.votes.up >= 3 && p.votes.up > p.votes.down)
+/** The list players tried that stands next to sizes nobody tried yet: the first of `ranked` (best first) that counts as tried. */
+export const triedAlternative = (ranked: Preset[], players: (p: Preset) => number): Preset | undefined => ranked.find((p) => triedSetup(p, players(p)))

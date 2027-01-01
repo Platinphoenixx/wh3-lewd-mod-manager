@@ -8,7 +8,7 @@ import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
-  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, lateListOf, listAuthor, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
+  byMaker, communityOf, favouriteOf, ranOf, guidedProfile, triedAlternative, triedTier, lateListOf, listAuthor, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
   type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
 import { useData } from './data'
@@ -150,9 +150,18 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const tiers = sized.filter((x) => !x.conflicts.length).map((x) => x.ti)
   const own = tiers.filter((ti) => ti.id !== 'official') // the app's sizes: what the page says about the campaign comes from them
   const theirs = tiers.find((ti) => ti.id === 'official' && ti.recommended)
-  const isRecommended = (ti: Tier) => (theirs ? ti === theirs : ti.recommended)
+  // Tried by players (mocks/ut1–ut2): played or launch-tested as it is, or run an hour without a crash. A size nobody tried is marked and recommended no more:
+  // the largest tried size of the app's own takes its place.
+  const tried = (ti: Tier) => triedTier(ti, tierPlayers(data.catalog.stats, subject, ti.id)?.players ?? 0)
+  const ownRec = own.find((ti) => ti.recommended)
+  const recOwn = ownRec && !tried(ownRec) ? [...own].filter(tried).sort((a, b) => b.size - a.size)[0] ?? ownRec : ownRec
+  const isRecommended = (ti: Tier) => (theirs ? ti === theirs : ti === recOwn)
   const shared = communityOf(subject, ranOf(data.catalog))
   const favourite = pin ? undefined : favouriteOf(shared)
+  // A list players tried, next to sizes nobody tried yet (none while the community favourite already stands as a size).
+  const setupRan = (x: Preset) => setupPlayers(data.catalog.stats, x.id)?.players ?? 0
+  const untried = sized.some((x) => x.ti.id !== 'official' && !x.conflicts.length && !tried(x.ti))
+  const alt = untried && !favourite ? triedAlternative(shared, setupRan) : undefined
   // The community favourite stands next to the sizes and is chosen like one; Begin takes it as it was shared.
   const favTier = useMemo<Tier | undefined>(() => (favourite ? { ...setupTier(favourite), id: 'community' } : undefined), [favourite])
   const [chosen, setChosen] = useState<Tier | undefined>(() => (pin ? sized.filter((x) => x.has).map((x) => x.ti).sort((a, b) => a.size - b.size)[0] : undefined) ?? tiers.find(isRecommended) ?? own[0] ?? tiers[0])
@@ -222,7 +231,7 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
               pin={pinned && (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name }))} />
           ))}
           {sized.filter((x) => x.ti.id !== 'official').map(({ ti, has, conflicts }) => (
-            <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
+            <div key={ti.id} className={`size${chosen?.id === ti.id ? ' on' : ''}${conflicts.length ? ' dim' : ''}${tried(ti) ? '' : ' untested'}`} title={ti.lines.join('\n')} onClick={() => !conflicts.length && setChosen(ti)}>
               <div className="top"><b className="fd">{ti.name}</b><span className="num">{tn(ti.size, '{n} mod', '{n} mods')}</span></div>
               {(isRecommended(ti) || listAuthor(data.catalog, ti)) && (
                 <div className="marks">
@@ -231,7 +240,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
                 </div>
               )}
               <p>{pinned ? (conflicts.length ? t('Not with {names}', { names: conflicts.slice(0, 2).join(', ') }) : has ? t('Includes {mod}', { mod: pinned.name }) : t('Adds {mod}', { mod: pinned.name })) : ti.lines[0] ?? ''}</p>
-              <p className="proof">{ti.proof}{!ti.extras.length && ti.preset.votes ? ` · ▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ''}</p>
+              <p className="proof">{tried(ti) ? ti.proof : ti.proof.split(' · ')[0]}{!ti.extras.length && ti.preset.votes ? ` · ▲ ${ti.preset.votes.up} · ▼ ${ti.preset.votes.down}` : ''}</p>
+              {!tried(ti) && <span className="untried">{t('Not tried by players yet')}</span>}
               {(() => {
                 const n = tierPlayers(data.catalog.stats, subject, ti.id)
                 if (!n) return null
@@ -249,6 +259,14 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
             </div>
           )}
         </div>
+        {alt && (
+          <div className="tried-alt">
+            <span className="k">{t('Tried by players')}</span>
+            <span><b>{alt.name}</b> <span className="f">· {tn(alt.entries.length, '{n} mod', '{n} mods')}{alt.votes ? ` · ▲ ${alt.votes.up} · ▼ ${alt.votes.down}` : ''}</span>
+              {setupRan(alt) > 0 && statsOn(data.settings) && <> · <span className="ok-text">✓ {tn(setupRan(alt), '{n} player: 1 h+ without a crash', '{n} players: 1 h+ without a crash')}</span></>}</span>
+            <button onClick={() => onOpenSetup(alt)}>{t('Look at it')}</button>
+          </div>
+        )}
         <div className="go">
           {chosen && <button className="btn primary big play" onClick={() => onContinue(chosen)}>{t('Begin: {size}', { size: chosen.name })}</button>}
           <span className="muted">{chosen?.id === 'official' && chosen.preset.asIs ? t('Next: a look at the list, then install.') : t('Next: a few choices with pictures, then install.')}</span>
