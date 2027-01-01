@@ -34,7 +34,7 @@ community contributions. App UI and catalog texts are English.
     Something big leads the page: a pick of manual.json `featured` with a `headline` (title, `character`, who else can be played, `with`: the mods
     that alone turn with it in the banner; `Headline` in `catalog/schema.ts`, `headliner`/`bannerMods` in feed.ts, tested; mocks/pu1) stands first in
     the featured banner with *Play as …* to the character's page, and that character's tile comes first in its row with a burning frame, a
-    sweeping light and a *New* ribbon (`.who.fresh`; still with reduced motion). The first one: Libinde's Rebels (Dust's Corrupted Heroes, Pulvis) with MrDustV's mods, until 2027-01-20.
+    sweeping light and a *New* ribbon (`.who.fresh`; still with reduced motion). The first one: Libinde's Rebels (Dust's Corrupted Heroes, Pulvis) with MrDustV's mods, 2026-12-19 to 2026-12-31. A pick with `"why": "version"` (or `"new"`) shows as a maker's new version rather than as a pick ("New version from MrDustV ✦").
     On top, side by side (`.top-row`, mocks/cp1–cp4): the featured mods and *Community Playsets* (`CommunityPlaysets` in Scene.tsx: one tile that opens
     Community → Full Playsets, showing the best of three characters, `topPlaysets` tested; *Share yours*).
     The search narrows the tiles and finds mods to play with; on the right the player's playsets. A character's page: portrait, sizes with

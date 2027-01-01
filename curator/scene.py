@@ -158,7 +158,8 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
         elif e.get("versionSeen") and date.fromisoformat(e["versionSeen"]) >= day - timedelta(days=VERSION_DAYS):
             m["featured"] = {"why": "version", "since": e["versionSeen"],
                              "until": (date.fromisoformat(e["versionSeen"]) + timedelta(days=VERSION_DAYS)).isoformat()}
-    # A maintainer's own picks (manual.json "featured": mod, text, since, until) come first while they last; without
+    # A maintainer's own picks (manual.json "featured": mod, text, since, until; "why": "version" or "new" shows it as a
+    # maker's new version or new mod rather than as a pick) come first while they last; without
     # "until" a pick stays, without "since" it counts from the mod's first day in the catalog (a fixed day, so the
     # catalog does not change with every build).
     for f in manual.get("featured", []):
@@ -167,7 +168,8 @@ def apply(mods: dict, authors: list, manual: dict, today: str | None = None) -> 
         until = str(f.get("until") or "9999-12-31")
         if until >= today:
             since = str(f.get("since") or (seen.get(f["mod"]) or {}).get("added") or "2026-01-01")
-            mods[f["mod"]]["featured"] = {"why": "pick", "since": since, "until": until, **({"text": f["text"]} if f.get("text") else {}),
+            why = f.get("why") if f.get("why") in ("new", "version") else "pick"
+            mods[f["mod"]]["featured"] = {"why": why, "since": since, "until": until, **({"text": f["text"]} if f.get("text") else {}),
                                          **({"headline": f["headline"]} if f.get("headline") else {})}
     # The title and text its maker wrote for the mod the start page leads with (authors_layer.py).
     for m in mods.values():

@@ -1717,34 +1717,24 @@
   "featured": [
     {
       "mod": "dc-dust-s-corrupted-heroes-dch",
-      "since": "2026-12-19",
-      "until": "2027-01-20",
-      "text": "A Dark Elf Dreadlord, two elven kindreds in one army, an Everqueen to win over. Alone, or with four corruption stories at once.",
-      "headline": {
-        "title": "Libinde's Rebels",
-        "character": "Pulvis Libinde",
-        "also": [
-          {
-            "name": "Pulvis Libinde",
-            "note": "Libinde's Rebels"
-          },
-          {
-            "name": "Melvina",
-            "note": "Citadel of Dusk"
-          },
-          {
-            "name": "Anziana",
-            "note": "Deadwood Sentinels"
-          }
-        ],
-        "with": [
-          "dc-dust-pulvis-atb-azr-compat",
-          "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
-          "dc-tdw-corrupted-buildings-merged",
-          "steam-3832569070",
-          "dc-imrik-dragon-taming-mrdustv"
-        ]
-      }
+      "why": "version",
+      "since": "2027-01-01",
+      "until": "2027-01-15",
+      "text": "Mikaela and Nicola now grow harder to assassinate as they level, and a confederated Aislinn brings his Dragon ship."
+    },
+    {
+      "mod": "steam-3832569070",
+      "why": "version",
+      "since": "2027-01-01",
+      "until": "2027-01-15",
+      "text": "Lyra gets a fourth look, made to lead a stack of corrupted White Lions."
+    },
+    {
+      "mod": "ll-42028",
+      "why": "version",
+      "since": "2026-12-30",
+      "until": "2027-01-13",
+      "text": "At Alarielle's seventh stage: the Scions of the Everwhore in the Breeding Sanctuary (with Azazel's Realm) and a new hero, Lizarel."
     }
   ]
 }

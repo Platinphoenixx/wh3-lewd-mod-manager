@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T13:56:45+00:00",
+  "generatedAt": "2027-01-01T15:37:52+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2027-01-01T13:56:16+00:00",
+      "fetchedAt": "2026-12-28T18:00:46+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -7941,7 +7941,7 @@
         "steam": [
           {
             "id": "3644437727",
-            "updated": "2026-12-22",
+            "updated": "2026-12-30",
             "unlisted": true,
             "role": "main"
           },
@@ -8983,7 +8983,7 @@
           "role": "art"
         }
       ],
-      "updated": "2026-12-22",
+      "updated": "2026-12-30",
       "changesData": true,
       "confirmed": "2026-12-20",
       "makers": [
@@ -9019,7 +9019,13 @@
         }
       ],
       "added": "2026-10-31",
-      "hearts": 1
+      "hearts": 1,
+      "featured": {
+        "why": "version",
+        "since": "2026-12-30",
+        "until": "2027-01-13",
+        "text": "At Alarielle's seventh stage: the Scions of the Everwhore in the Breeding Sanctuary (with Azazel's Realm) and a new hero, Lizarel."
+      }
     },
     {
       "id": "steam-3760360240",
@@ -9472,8 +9478,8 @@
             "id": "3832569070",
             "title": "Alivia's Lake Tales (Heroes: Ymira, Nymeria and Lyra)",
             "unlisted": false,
-            "updated": "2026-12-09",
-            "subscribers": 1909
+            "updated": "2027-01-01",
+            "subscribers": 1967
           }
         ]
       },
@@ -9543,14 +9549,20 @@
           "source": "steam"
         }
       ],
-      "updated": "2026-12-09",
+      "updated": "2027-01-01",
       "changesData": true,
       "confirmed": "2026-12-20",
       "makers": [
         "mrdustv"
       ],
       "added": "2026-11-09",
-      "hearts": 4
+      "hearts": 4,
+      "featured": {
+        "why": "version",
+        "since": "2027-01-01",
+        "until": "2027-01-15",
+        "text": "Lyra gets a fourth look, made to lead a stack of corrupted White Lions."
+      }
     },
     {
       "id": "ll-27144",
@@ -11702,6 +11714,7 @@
         "steam": [
           {
             "id": "3643871692",
+            "updated": "2026-12-28",
             "unlisted": true,
             "role": "main"
           },
@@ -12419,7 +12432,7 @@
           "role": "writing"
         }
       ],
-      "updated": "2026-10-11",
+      "updated": "2026-12-28",
       "changesData": true,
       "confirmed": "2026-12-20",
       "makers": [
@@ -25745,8 +25758,8 @@
           {
             "id": "3815990781",
             "title": "Dusts Corrupted Heroes",
-            "updated": "2026-12-28",
-            "subscribers": 6077
+            "updated": "2027-01-01",
+            "subscribers": 6208
           }
         ]
       },
@@ -25943,7 +25956,7 @@
         "The original story as Alarielle"
       ],
       "recommendedFor": "Players who want a lewd story campaign with the Elves, on its own or with every corruption campaign at once.",
-      "updated": "2026-12-28",
+      "updated": "2027-01-01",
       "changesData": true,
       "confirmed": "2026-12-20",
       "makers": [
@@ -25952,35 +25965,10 @@
       "added": "2026-10-31",
       "hearts": 9,
       "featured": {
-        "why": "pick",
-        "since": "2026-12-19",
-        "until": "2027-01-20",
-        "text": "A Dark Elf Dreadlord, two elven kindreds in one army, an Everqueen to win over. Alone, or with four corruption stories at once.",
-        "headline": {
-          "title": "Libinde's Rebels",
-          "character": "Pulvis Libinde",
-          "also": [
-            {
-              "name": "Pulvis Libinde",
-              "note": "Libinde's Rebels"
-            },
-            {
-              "name": "Melvina",
-              "note": "Citadel of Dusk"
-            },
-            {
-              "name": "Anziana",
-              "note": "Deadwood Sentinels"
-            }
-          ],
-          "with": [
-            "dc-dust-pulvis-atb-azr-compat",
-            "dc-soil-merged-pack-azazel-miao-elf-corrupted-units",
-            "dc-tdw-corrupted-buildings-merged",
-            "steam-3832569070",
-            "dc-imrik-dragon-taming-mrdustv"
-          ]
-        }
+        "why": "version",
+        "since": "2027-01-01",
+        "until": "2027-01-15",
+        "text": "Mikaela and Nicola now grow harder to assassinate as they level, and a confederated Aislinn brings his Dragon ship."
       }
     },
     {
@@ -155649,7 +155637,7 @@
       "names": [
         "MrDustV"
       ],
-      "reach": 8885,
+      "reach": 9074,
       "mods": 8,
       "big": true
     },
