@@ -25,6 +25,16 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.5
+
+**Your own mods as a list**
+
+- "Your mods" in a playset is folded at first; opened, each mod is one line with its check in a few words, and Details shows the rest.
+
+Bugfixes:
+
+- The game's own lords' look lists are no longer marked as not tried by players.
+
 ## Notes for 1.6.4
 
 **Sizes nobody has tried yet**
