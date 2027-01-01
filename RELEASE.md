@@ -25,6 +25,15 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.6
+
+**A lost link no longer stops the app**
+
+Bugfixes:
+
+- A link in the data folder to a file that is no longer there (another mod manager puts such links there) no longer keeps the app from starting; it is left out and named under Game check.
+- A file dropped onto the app that another manager links into the data folder is copied as a real file, and the original stays where it was.
+
 ## Notes for 1.6.5
 
 **Your own mods as a list**
