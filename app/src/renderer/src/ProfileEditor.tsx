@@ -23,7 +23,7 @@ import { keyOfPack, RuleDialog, ruleLine, ruleSays } from './ModRules'
 import { communityLine } from './Recipes'
 import { oldMods, type OldMod } from '@shared/repair'
 import { choiceOf, loadedMods as modsForRules, rulesFor, ruleState, type CommunityRule, type ModRule, type MyRule, type RuleTake } from '@shared/modrules'
-import { AddOwnMod, CheckLines, INSTALLED_EVENT, installedFiles, keysForInstalled, OwnCard, ownName, type InstalledDetail } from './OwnMods'
+import { AddOwnMod, CheckLines, INSTALLED_EVENT, installedFiles, keysForInstalled, ownName, OwnRow, type InstalledDetail } from './OwnMods'
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
 import { asksForFiles, cleanFiles, fileClash, filesHere, hasFileChoices, leftOutUnpicked, withPick, type FilePick } from '@shared/modfiles'
@@ -176,6 +176,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     return m ? (m[1] === 'options' ? 'choices' : (m[1] as View)) : null
   })
   const [browsing, setBrowsing] = useState(false)
+  // The player's own mods: folded at first, as the player left them after that.
+  const [ownOpen, setOwnOpenNow] = useState(() => localStorage.getItem('ownModsOpen') === '1')
+  const setOwnOpen = (v: boolean) => { localStorage.setItem('ownModsOpen', v ? '1' : '0'); setOwnOpenNow(v) }
   const [sharing, setSharing] = useState(false)
   // Play with friends: the host's code dialog, and a friend's check before the game starts.
   const [hostOpen, setHostOpen] = useState(false)
@@ -1327,14 +1330,17 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           <section>
             <h3>{tr('Your mods ({n})', { n: ownKeys.length })}</h3>
             <AddOwnMod find={findIn} />
-            {ownKeys.length > 0 && (
-              <div className="options">
+            {/* Folded at first (Discord, 2027-01-01: many own mods as tiles filled the page); open, a line each. A search always shows them. */}
+            {ownKeys.length > 0 && !ownOpen && !q && <button className="link own-toggle" onClick={() => setOwnOpen(true)}>▸ {tn(ownKeys.length, 'Show your {n} mod', 'Show your {n} mods')}</button>}
+            {ownKeys.length > 0 && (ownOpen || q) && !q && <button className="link own-toggle" onClick={() => setOwnOpen(false)}>▾ {tr('Hide them')}</button>}
+            {ownKeys.length > 0 && (ownOpen || q) && (
+              <div className="own-rows">
                 {ownKeys.map(({ k }) => {
                   const on = extras.has(k)
                   const packs = installed.get(k) ?? []
                   const preview = on ? order : placeOwnMods(order, [{ key: k, name: ownName(data, k, packs), paths: packs.map((p) => p.path) }], facts ?? NO_FACTS)
                   return (
-                    <OwnCard key={k} k={k} packs={packs} on={on} toggle={() => toggleExtra(k)} order={facts ? preview : null}
+                    <OwnRow key={k} k={k} packs={packs} on={on} toggle={() => toggleExtra(k)} order={facts ? preview : null}
                       facts={facts} installedKeys={installedKeys} onAdd={addExtra} />
                   )
                 })}

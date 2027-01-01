@@ -7,7 +7,7 @@ import type { Profile } from '@shared/profile'
 import { steamWords } from '@shared/workshop'
 import { checkOwnMod, type FactsReport, type OrderedEntry, type OwnCheck } from '@shared/own'
 import { useData, type AppData } from './data'
-import { t as tr } from './i18n'
+import { t as tr, tn } from './i18n'
 
 /** Fired on window after the app installed something, so an open profile can switch it on. */
 export const INSTALLED_EVENT = 'wh3lmm:installed'
@@ -173,5 +173,41 @@ export function OwnCard({ k, packs, on, toggle, order, facts, installedKeys, onA
         {steamId && <a className="small" onClick={() => window.api.openExternal(`https://steamcommunity.com/sharedfiles/filedetails/?id=${steamId}`)}>{tr('Workshop page')}</a>}
       </div>
     </article>
+  )
+}
+
+/**
+ * One own mod as a line (Discord, 2027-01-01: 64 of them as tiles were a hassle): switch, name, packs and the short result of the check; Details shows
+ * where it goes and the whole check.
+ */
+export function OwnRow({ k, packs, on, toggle, order, facts, installedKeys, onAdd }: Parameters<typeof OwnCard>[0]) {
+  const data = useData()
+  const [open, setOpen] = useState(false)
+  const steamId = k.startsWith('steamId:') ? k.slice(8) : undefined
+  const placed = order?.find((e) => e.key === k)
+  const check = order && facts ? checkOwnMod(order, k, facts, installedKeys) : null
+  const short = !check ? <span className="muted">{tr('Reading the pack…')}</span>
+    : check.missing.length ? <span className="danger">{tr('Needs a pack that is not installed')}</span>
+    : check.notInProfile.length ? <span className="warn-text">{tr('Needs a mod that is not in this playset')}</span>
+    : check.overlaps.length ? <span className="muted">{tn(check.overlaps.length, 'Shares files with {n} mod', 'Shares files with {n} mods')}</span>
+    : check.sharedTables.length ? <span className="muted">{tn(check.sharedTables.length, 'Same tables as {n} mod', 'Same tables as {n} mods')}</span>
+    : <span className="ok-text">{tr('No overlap')}</span>
+  return (
+    <div className={`own-row${on ? ' on' : ''}`}>
+      <div className="own-line">
+        <input type="checkbox" checked={on} onChange={toggle} />
+        <span className="ph">{steamId ? <img src={`wh3lmm://workshop/${steamId}`} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.display = 'none')} /> : null}</span>
+        <span className="nm"><b>{ownName(data, k, packs)}</b><small>{steamId ? tr('Workshop') : tr('data folder')} · {packs.map((p) => p.file).join(', ')}</small></span>
+        <span className="st">{short}</span>
+        <a onClick={() => setOpen(!open)}>{open ? tr('Less') : tr('Details')}</a>
+      </div>
+      {open && (
+        <div className="own-more">
+          {placed?.own && <p className="small">{on ? '' : `${tr('Would go:')} `}{placed.own.reason}</p>}
+          {check && <CheckLines check={check} onAdd={onAdd} />}
+          {steamId && <a className="small" onClick={() => window.api.openExternal(`https://steamcommunity.com/sharedfiles/filedetails/?id=${steamId}`)}>{tr('Workshop page')}</a>}
+        </div>
+      )}
+    </div>
   )
 }

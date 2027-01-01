@@ -3039,6 +3039,7 @@
   ],
   "Details": [
    "App.tsx",
+   "OwnMods.tsx",
    "PlayView.tsx",
    "PlayWith.tsx",
    "ProfileEditor.tsx",
@@ -4083,6 +4084,7 @@
    "Recipes.tsx"
   ],
   "Hide them": [
+   "ProfileEditor.tsx",
    "Suggestions.tsx"
   ],
   "Hide this": [
@@ -4853,6 +4855,7 @@
    "PlayView.tsx"
   ],
   "Less": [
+   "OwnMods.tsx",
    "PlayView.tsx"
   ],
   "less than a minute": [
@@ -5539,6 +5542,12 @@
   "Needs a download": [
    "Friends.tsx"
   ],
+  "Needs a mod that is not in this playset": [
+   "OwnMods.tsx"
+  ],
+  "Needs a pack that is not installed": [
+   "OwnMods.tsx"
+  ],
   "needs this mod and would not work without it.": [
    "ProfileEditor.tsx"
   ],
@@ -5838,6 +5847,9 @@
   ],
   "No numbers yet – they come with the daily catalog update.": [
    "Stats.tsx"
+  ],
+  "No overlap": [
+   "OwnMods.tsx"
   ],
   "No overlap with this playset.": [
    "OwnMods.tsx"
@@ -7700,6 +7712,12 @@
   "Same person? Shares a profile page:": [
    "Author.tsx"
   ],
+  "Same tables as {n} mod": [
+   "OwnMods.tsx"
+  ],
+  "Same tables as {n} mods": [
+   "OwnMods.tsx"
+  ],
   "Save": [
    "Author.tsx",
    "CommunityView.tsx",
@@ -8126,6 +8144,12 @@
   "shared yesterday": [
    "shared/showcase.ts"
   ],
+  "Shares files with {n} mod": [
+   "OwnMods.tsx"
+  ],
+  "Shares files with {n} mods": [
+   "OwnMods.tsx"
+  ],
   "Shares no files with the other mods of this profile, so its position does not matter.": [
    "shared/own.ts"
   ],
@@ -8217,6 +8241,12 @@
   "Show them": [
    "LocalCopies.tsx",
    "Suggestions.tsx"
+  ],
+  "Show your {n} mod": [
+   "ProfileEditor.tsx"
+  ],
+  "Show your {n} mods": [
+   "ProfileEditor.tsx"
   ],
   "shown as": [
    "ReviewView.tsx"

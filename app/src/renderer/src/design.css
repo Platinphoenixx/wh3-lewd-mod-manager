@@ -1943,3 +1943,15 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .tried-alt { display: flex; align-items: center; gap: 14px; margin: 10px 0 0; padding: 10px 14px; border-radius: var(--radius); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--edge); font-size: 13.5px; }
 .tried-alt .k { color: var(--muted); white-space: nowrap; } .tried-alt b { font-weight: 700; } .tried-alt .f { color: var(--text-2); }
 .tried-alt button { margin-left: auto; white-space: nowrap; }
+
+/* The player's own mods as lines (OwnMods.tsx OwnRow), folded at first. */
+.own-toggle { display: block; margin: 10px 0 4px; font-weight: 600; }
+.own-rows { display: flex; flex-direction: column; margin-top: 6px; }
+.own-row { border-bottom: 1px solid var(--line-soft); }
+.own-line { display: grid; grid-template-columns: 20px 44px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 6px 2px; font-size: 13.5px; }
+.own-line .ph { width: 44px; height: 30px; border-radius: 5px; background: var(--panel-2); overflow: hidden; } .own-line .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.own-line .nm { min-width: 0; } .own-line .nm b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.own-line .nm small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.own-line .st { font-size: 12.5px; white-space: nowrap; } .own-line > a { font-size: 12.5px; cursor: pointer; }
+.own-row:not(.on) .own-line .nm b { color: var(--text-2); }
+.own-more { padding: 0 2px 10px 76px; }

@@ -152,7 +152,8 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const theirs = tiers.find((ti) => ti.id === 'official' && ti.recommended)
   // Tried by players (mocks/ut1–ut2): played or launch-tested as it is, or run an hour without a crash. A size nobody tried is marked and recommended no more:
   // the largest tried size of the app's own takes its place.
-  const tried = (ti: Tier) => triedTier(ti, tierPlayers(data.catalog.stats, subject, ti.id)?.players ?? 0)
+  // The game's own lords' lists are looks and add-ons, no campaign to break: they are not marked (the maintainer, 2027-01-01).
+  const tried = (ti: Tier) => !!subject.vanilla || triedTier(ti, tierPlayers(data.catalog.stats, subject, ti.id)?.players ?? 0)
   const ownRec = own.find((ti) => ti.recommended)
   const recOwn = ownRec && !tried(ownRec) ? [...own].filter(tried).sort((a, b) => b.size - a.size)[0] ?? ownRec : ownRec
   const isRecommended = (ti: Tier) => (theirs ? ti === theirs : ti === recOwn)
