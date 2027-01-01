@@ -133,6 +133,7 @@ const api: Api = {
   myRules: () => ipcRenderer.invoke('rule:mine'),
   textIndex: (fresh) => ipcRenderer.invoke('text:index', fresh),
   textSource: (paths) => ipcRenderer.invoke('text:source', paths),
+  textCounts: (mods) => ipcRenderer.invoke('text:counts', mods),
   textDrafts: () => ipcRenderer.invoke('text:drafts'),
   textDraft: (mod, lang, to) => ipcRenderer.invoke('text:draft', mod, lang, to),
   saveTextDraft: (d) => ipcRenderer.invoke('text:save', d),

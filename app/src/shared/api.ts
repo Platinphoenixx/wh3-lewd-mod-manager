@@ -478,6 +478,7 @@ export interface Api {
   /** Translation Hub (shared/modtexts.ts, main/modtexts.ts). */
   textIndex(fresh?: boolean): Promise<ModTextInfo[]>
   textSource(paths: string[]): Promise<SourceText[]>
+  textCounts(mods: { key: string; paths: string[] }[]): Promise<Record<string, number>>
   textDrafts(): Promise<TextDraft[]>
   textDraft(mod: string, lang: string, to?: string): Promise<TextDraft | null>
   saveTextDraft(d: TextDraft): Promise<void>

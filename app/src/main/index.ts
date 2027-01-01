@@ -345,6 +345,7 @@ const tokenForRelay = async (): Promise<string | null> => {
 const installedPaths = async (paths: string[]) => { const scan = lastScan ?? (await currentScan()); return paths.flatMap((x) => scan.packs.find((p) => p.path === x) ?? []) }
 ipcMain.handle('text:index', (_e, fresh?: boolean) => texts.textIndex(textCtx, !!fresh).catch(() => []))
 ipcMain.handle('text:source', async (_e, paths: string[]) => texts.sourceOf(await installedPaths(paths)))
+ipcMain.handle('text:counts', async (_e, mods: { key: string; paths: string[] }[]) => texts.textCounts(await Promise.all(mods.map(async (m) => ({ key: m.key, packs: await installedPaths(m.paths) })))).catch(() => ({})))
 ipcMain.handle('text:drafts', () => texts.drafts())
 ipcMain.handle('text:draft', (_e, mod: string, lang: string, to?: string) => texts.draftOf(mod, lang, to))
 ipcMain.handle('text:save', (_e, d: TextDraft) => texts.saveDraft(d))

@@ -73,6 +73,8 @@ export function Translations() {
   const [picking, setPicking] = useState(false)
   // The catalog may not know a mod's language: the translator can say it is not the one picked.
   const [anyway, setAnyway] = useState('')
+  const [counts, setCounts] = useState<Record<string, number> | null>(null)
+  useEffect(() => { if (mods.size) void window.api.textCounts([...mods].map(([key, m]) => ({ key, paths: m.packs.map((p) => p.path) }))).then(setCounts, () => setCounts({})) }, [mods])
   // Fresh from the relay when the page opens (one row there), from the app's copy after that.
   const reload = (fresh = false) => { void window.api.textDrafts().then(setDrafts, () => {}); void window.api.textIndex(fresh).then(setIndex, () => {}); void window.api.mySuggestions().then(setMine, () => {}) }
   useEffect(() => reload(true), [])
@@ -84,7 +86,8 @@ export function Translations() {
   const rank = (key: string) => { const k = data.index.mods.get(key.slice(4))?.kind; return k === 'campaign' || k === 'progression' ? 0 : k === 'submod' ? 1 : 2 }
   // Mods already written in this language are no work to do (an English mod "into English").
   const writtenIn = (k: string) => { const m = data.index.mods.get(k.slice(4)); return m ? modLang(m.tags) : undefined }
-  const notYet = [...mods].filter(([k]) => !has(k) && writtenIn(k) !== lang && !data.index.mods.get(k.slice(4))?.tags.includes('general')).sort(([a, x], [b, y]) => rank(a) - rank(b) || x.name.localeCompare(y.name)).slice(0, 8)
+  // Every installed mod with texts of its own (xxxx, Discord 2027-01-01: mods without any took room in the list): the stories first, then by how much there is.
+  const notYet = counts ? [...mods].filter(([k]) => (counts[k] ?? 0) > 0 && !has(k) && writtenIn(k) !== lang && data.index.mods.get(k.slice(4))?.kind !== 'translation').sort(([a], [b]) => rank(a) - rank(b) || (counts[b] ?? 0) - (counts[a] ?? 0)) : []
   const found = find.trim() ? [...mods].filter(([, m]) => m.name.toLowerCase().includes(find.trim().toLowerCase())).slice(0, 30) : []
 
   return (
@@ -109,9 +112,10 @@ export function Translations() {
             )
           })}</div>
         </>}
+        {!counts && mods.size > 0 && <p className="muted small">{t('Counting the mods’ texts…')}</p>}
         {notYet.length > 0 && <>
           <p className="trh-k">{t('Not in {lang} yet', { lang: langName })}</p>
-          <div className="trh-list">{notYet.map(([k, m]) => <button key={k} className={k === mod ? 'on' : ''} onClick={() => setMod(k)}><b>{m.name}</b><small>{t(KIND_LABEL[data.index.mods.get(k.slice(4))!.kind])}</small></button>)}</div>
+          <div className="trh-list">{notYet.map(([k, m]) => <button key={k} className={k === mod ? 'on' : ''} onClick={() => setMod(k)}><b>{m.name}</b><small>{t(KIND_LABEL[data.index.mods.get(k.slice(4))!.kind])} · {tn(counts?.[k] ?? 0, '{n} text', '{n} texts')}</small></button>)}</div>
         </>}
         {picking ? <>
           <input type="search" autoFocus placeholder={t('Name of an installed mod')} value={find} onChange={(e) => setFind(e.target.value)} />

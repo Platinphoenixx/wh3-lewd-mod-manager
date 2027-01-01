@@ -87,6 +87,27 @@ async function sourceOfPack(p: { file: string; path: string }): Promise<SourceTe
   sources.set(k, out)
   return out
 }
+/** How many texts each mod's packs have (the hub lists only mods with texts of their own): counted once per file, kept in userData/mod-texts/counts.json. */
+export async function textCounts(mods: { key: string; packs: { file: string; path: string }[] }[]): Promise<Record<string, number>> {
+  const FILE = `${DIR}/counts.json`
+  const saved = await readJson<Record<string, number>>(FILE, {})
+  const next: Record<string, number> = {}
+  const out: Record<string, number> = {}
+  for (const m of mods) {
+    let n = 0
+    for (const p of m.packs) {
+      const s = await stat(p.path).catch(() => null)
+      if (!s) continue
+      const k = `${p.path}|${s.size}|${s.mtimeMs}`
+      next[k] = next[k] ?? saved[k] ?? (await sourceOfPack(p)).length
+      n += next[k] // packs of one mod seldom share keys: close enough for a list
+    }
+    out[m.key] = n
+  }
+  await writeJson(FILE, next)
+  return out
+}
+
 /** The texts of a mod's packs, for the translator as the first of them that has a key gives it; `all` for a start: every pack's file with the key. */
 export async function sourceOf(packs: { file: string; path: string }[], all = false): Promise<SourceText[]> {
   const seen = new Set<string>()
