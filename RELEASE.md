@@ -25,6 +25,13 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.4
+
+**Sizes nobody has tried yet**
+
+- A character's page marks a size no player has tried yet ("Not tried by players yet"); such a size is not recommended, and a list players did try stands under the sizes.
+- Translations lists every installed mod that has texts of its own, with how many, the stories first.
+
 ## Notes for 1.6.3
 
 **Delete a translation draft**
