@@ -705,7 +705,7 @@ community contributions. App UI and catalog texts are English.
     (`renderer/src/ProfileCheck.tsx`): **Check** (`src/shared/check.ts`, tested) says what the catalog would warn about (conflict,
     does not start, outdated, missing requirement, load order, against the setup, older than the last big update), each with its
     reason and source, as hints, since the list runs for the player: change it, `Profile.keptPoints` ("Keep as it is"), or flag it.
-    **Ideas** (`ideaGroups` in `suggest.ts`, tested) sorts the suggestions into other looks, add-ons, what lists for the same
+    **Ideas** (also in a playset started empty; `ideaGroups` in `suggest.ts`, tested) sorts the suggestions into other looks, add-ons, what lists for the same
     character use and what is for its characters, with the list's own mods as the template.
   - Looks by stage (`Mod.stageLooks`, from reading a mod's packs and scripts, in `work/followup-archives.json`; `suggest.ts`, tested): a mod
     can change a character's model by itself as a campaign goes on (Temptation's Bloom has 8 stages for Alarielle). A reskin that

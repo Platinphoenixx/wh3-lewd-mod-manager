@@ -25,6 +25,12 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.7
+
+**Ideas for empty playsets**
+
+- A playset you started empty now has the Ideas tab too: other looks, add-ons for its mods, what is often played with them and what fits its characters.
+
 ## Notes for 1.6.6
 
 **A lost link no longer stops the app**

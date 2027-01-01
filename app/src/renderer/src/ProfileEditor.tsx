@@ -339,7 +339,9 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     [imported, data.catalog, data.index, preset, active, profile.fixes, resolved, apart, orderKeys.join('\n')]
   )
   const openPoints = points.filter((p) => !kept.includes(p.rule) && !profile.flagged?.[p.rule])
-  const ideaCount = imported ? ideaGroups(entries, declined).reduce((n, g) => n + g.ideas.length, 0) : 0
+  // Ideas: the wider suggestions for a list of the player's own (imported or started empty), its own mods as the template.
+  const ideas = imported || loose
+  const ideaCount = ideas ? ideaGroups(entries, declined).reduce((n, g) => n + g.ideas.length, 0) : 0
   const view: View = (locked && chosenView && ['choices', 'check', 'ideas'].includes(chosenView) ? null : chosenView) ?? (locked
     ? (missingEntries.length ? 'install' : 'order')
     : imported
@@ -1233,7 +1235,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
         </button>
         <button className={view === 'order' ? 'on' : ''} disabled={!orderAll.length} onClick={() => goTo('order')}>{tr('Load order')}</button>
         {imported && <button className={view === 'check' ? 'on' : ''} onClick={() => goTo('check')}>{tr('Check')}<small>{openPoints.length}</small></button>}
-        {imported && <button className={view === 'ideas' ? 'on' : ''} onClick={() => goTo('ideas')}>{tr('Ideas')}<small>{ideaCount}</small></button>}
+        {ideas && <button className={view === 'ideas' ? 'on' : ''} onClick={() => goTo('ideas')}>{tr('Ideas')}<small>{ideaCount}</small></button>}
         <span className="spacer" />
         <button className={view === 'credits' ? 'on' : ''} disabled={!order.length} onClick={() => goTo('credits')}>{tr('Made by')}</button>
       </nav>
