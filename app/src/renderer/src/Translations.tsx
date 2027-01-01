@@ -83,7 +83,8 @@ export function Translations() {
   const langName = tx(langOf(lang)?.name ?? lang)
   const has = (key: string) => drafts.some((d) => d.mod === key && d.lang === lang) || index.some((x) => x.mod === key && x.lang === lang)
   // Mods to start on: campaigns and stories first, then the rest of what is installed and not in this language yet.
-  const rank = (key: string) => { const k = data.index.mods.get(key.slice(4))?.kind; return k === 'campaign' || k === 'progression' ? 0 : k === 'submod' ? 1 : 2 }
+  // The lewd stories first, general mods (big overhauls, UI) after the lewd ones.
+  const rank = (key: string) => { const m = data.index.mods.get(key.slice(4)); const k = m?.kind; return (m?.tags.includes('general') ? 10 : 0) + (k === 'campaign' || k === 'progression' ? 0 : k === 'submod' ? 1 : 2) }
   // Mods already written in this language are no work to do (an English mod "into English").
   const writtenIn = (k: string) => { const m = data.index.mods.get(k.slice(4)); return m ? modLang(m.tags) : undefined }
   // Every installed mod with texts of its own (xxxx, Discord 2027-01-01: mods without any took room in the list): the stories first, then by how much there is.
