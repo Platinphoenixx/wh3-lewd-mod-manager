@@ -77,6 +77,14 @@ describe('candidates', () => {
     const got = new Map(candidates(cat, ix, cat.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c]))
     expect(got.get('mod:cards')?.reasons ?? []).not.toContain('Extends story')
     expect(got.get('mod:flags')?.reasons ?? []).not.toContain('Recommended by story')
+    // An added mod that needs the story's own pack by name brings it: both count again. So does a list with the story but not what it uses.
+    const need = mod('need', { relations: [{ kind: 'requires', target: { mod: 'story' }, pack: 'story.pack', source: src }] })
+    const withNeed: Catalog = { ...cat, mods: [...cat.mods, need] }
+    const brought = new Map(candidates(withNeed, buildIndex(withNeed), cat.presets[0], { extras: ['mod:need'], removed: [] }).map((c) => [c.key, c]))
+    expect(brought.get('mod:cards')?.reasons).toContain('Extends story')
+    expect(new Map(candidates(withNeed, buildIndex(withNeed), cat.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c])).get('mod:need')?.needsWhole).toEqual(['mod:story'])
+    const bare: Catalog = { ...cat, presets: [{ ...preset, entries: [...preset.entries, { pack: 'story.pack', from: 'steam', target: { mod: 'story' } }] }] }
+    expect(new Map(candidates(bare, buildIndex(bare), bare.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c])).get('mod:cards')?.reasons).toContain('Extends story')
     // The whole mod: both count again.
     const whole: Catalog = { ...cat, presets: [{ ...cat.presets[0], entries: [...cat.presets[0].entries, { pack: 'story.pack', from: 'steam', target: { mod: 'story' } }] }] }
     const all = new Map(candidates(whole, buildIndex(whole), whole.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c]))

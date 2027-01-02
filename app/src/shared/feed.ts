@@ -6,6 +6,7 @@
 import type { Catalog, Mod, SceneAuthor } from '@catalog/schema'
 import { normName } from './authors'
 import { FACTIONS } from './suggest'
+import { notSuggested } from './install'
 import { mark, say } from './text'
 
 export type SubKind = 'author' | 'faction' | 'character' | 'theme'
@@ -160,7 +161,11 @@ const cap = (s: string) => s.replace(/\b\p{L}/gu, (c) => c.toUpperCase())
  */
 export function forYou(catalog: Catalog, ctx: FeedContext, limit = 40): FeedItem[] {
   const items = new Map<string, FeedItem>()
+  // What the app recommends nowhere, and its translations; "New" and a subscription list them all the same.
+  const aside = new Set(catalog.mods.filter(notSuggested).map((m) => m.id))
+  const ofAside = (m: Mod) => aside.has(m.id) || (m.kind === 'translation' && m.relations.some((r) => r.kind === 'extends' && 'mod' in r.target && aside.has(r.target.mod)))
   const add = (m: Mod, why: Why, base: string, weight: number) => {
+    if (ofAside(m)) return
     if (ctx.notForMe.has(m.id) || ctx.playsetMods.has(m.id) || !showable(m)) return
     const r = reasonsFor(catalog, m, ctx)
     const score = weight + r.score

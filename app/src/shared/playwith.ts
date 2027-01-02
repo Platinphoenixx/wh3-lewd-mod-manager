@@ -89,6 +89,7 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
   const successor = catalog.mods.find((m) => m.relations.some((r) => r.kind === 'supersedes' && 'mod' in r.target && r.target.mod === mod.id) && !['superseded', 'abandoned'].includes(m.status ?? ''))
   const characters = [...new Set([
     ...(mod.playAs ?? []).flatMap((p) => p.character.split(/\s*[/,]\s*/)),
+    ...(mod.onlyFor ?? []),
     ...facts.flatMap((f) => f.offers.get(key)?.look ?? [])
   ])].filter(Boolean)
   const about = (s: Subject) => s.characters.some((c) => characters.some((x) => sameCharacter(c, x)))
@@ -108,6 +109,8 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
       continue
     }
     const from = f.has.get(key)
+    // A play-as pack belongs only in its own character's campaign.
+    if (mod.onlyFor?.length && !own && !from) continue
     const offer = f.offers.get(key)
     const look = offer?.look
     const army = offer?.army

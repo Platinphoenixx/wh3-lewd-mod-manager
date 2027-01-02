@@ -31,6 +31,7 @@ const catalog = {
     mod('cn', 'translation', { relations: [on('extends', 'compendium')] }),
     mod('ru', 'translation', { relations: [on('extends', 'base')] }),
     mod('seduce', 'submod', { relations: [on('extends', 'compendium')] }),
+    mod('quiet', 'submod', { relations: [on('extends', 'compendium')], tags: ['not suggested'] }),
     mod('broken', 'submod', { relations: [on('extends', 'compendium')], stopsGame: 'stops' }),
     mod('look', 'reskin', { packs: [{ file: 'look-a.pack', from: 'steam', exclusiveGroup: 'v' }, { file: 'look-b.pack', from: 'steam', exclusiveGroup: 'v' }] } as Partial<Mod>),
     mod('enemy', 'campaign', { relations: [on('incompatible', 'base')] }),

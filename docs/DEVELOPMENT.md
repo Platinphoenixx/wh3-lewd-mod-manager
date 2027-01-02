@@ -663,11 +663,13 @@ community contributions. App UI and catalog texts are English.
     plays it is asked as for a change by its makers, and a load order its maker set before they saw them does not take them out again.
     An entry that stood for a series of mods of their own (superseded, all its packs optional: DOVAKIN's reskins, split 2026-12-20) is
     replaced in a playset by the mods of the packs its list loads or that are on the PC (`splitKeys`), so nothing offers to remove it.
-  - A mod that counts for nothing in the suggestions (`candidates` in `profile.ts`, tested): one the list loads only part of (Miao Ying's lists take
+  - A mod that counts for nothing in the suggestions (`candidates` in `profile.ts`, tested): one of which the list loads only what it uses, not itself (its first needed pack is missing: Miao Ying's lists take
     ATB's pack of Kerberos' assets, Katarin's the framework pack of Lazy's Miao Ying progression), and one that is only here because others
     need some of its files: nobody added it, every mod needing it says so (`Relation.files`, set with `{"ref", "files", "wholeFor"}` in `discord-mods.json`;
-    Azazel's Realm needs of ATB only the assets), and the playset plays nobody its story is for (its `playAs`, `Relation.wholeFor`). What needs more of it than
-    the list loads (`Candidate.needsWhole`) would bring that story along and is not suggested either. **What a playset loads is not touched by any of this.** Splitting the
+    Azazel's Realm needs of ATB only the assets), and the playset plays nobody its story is for (its `playAs`, `Relation.wholeFor`). What would bring the story itself
+    along (`Candidate.needsWhole`: it names the missing pack, or needs a mod that is here only for its files) is not suggested either; a requirement
+    that names no pack counts as met by a mod the list loads only part of. The tag `not suggested` (`notSuggested`) keeps a mod out of every recommendation of
+    the app (suggestions, Made for these mods, For you); searches, New and its page have it. **What a playset loads is not touched by any of this.** Splitting the
     assets into a mod of their own was built and dropped (2027-01-02): every app version reads the same catalog, so older apps would have taken ATB's
     campaign out of playsets with running saves. A change of the catalog that changes what existing playsets load needs a real defect as its reason.
   - Play-as overwrites and compat packs (`Mod.onlyFor`, `src/shared/onlyfor.ts`, tested): MrDustV's Miao Ying and Pulvis packs replace scripts of

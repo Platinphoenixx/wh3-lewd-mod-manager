@@ -3,6 +3,7 @@ import { parseTargetKey, targetKey, type CatalogIndex } from './match'
 import { missingDependencies, nameOf, type Candidate, type ResolvedEntry } from './profile'
 import { goneNeeds, unobtainable } from './gone'
 import { isHeldBack } from './suggest'
+import { notSuggested } from './install'
 
 /**
  * The "Add mods" step of a playset that started empty (mocks/ep1, ep2): what a pasted link names, what came along with
@@ -72,7 +73,7 @@ export function madeForThese(catalog: Catalog, index: CatalogIndex, options: Can
   const major = (catalog.gameUpdates ?? []).map((u) => u.date.slice(0, 10)).sort().pop() ?? ''
   const rank = (c: Candidate) => (madeFor(catalog, index, c.mod, added).length ? 0 : 2) + (c.mod?.kind === 'translation' ? 0 : 1)
   return options
-    .filter((c) => c.mod && !c.conflicts.length && !c.alternativeTo.length && !c.superseded && !notUsable(index, c.mod) && !isHeldBack(c.mod, major))
+    .filter((c) => c.mod && !notSuggested(c.mod) && !c.conflicts.length && !c.alternativeTo.length && !c.superseded && !notUsable(index, c.mod) && !isHeldBack(c.mod, major))
     .map((c) => ({ c, for: madeFor(catalog, index, c.mod, keys) }))
     .filter((x) => x.for.length > 0 && (x.c.group === 'recommended' || x.c.group === 'translation'))
     .sort((a, b) => rank(a.c) - rank(b.c) || a.c.name.localeCompare(b.c.name))

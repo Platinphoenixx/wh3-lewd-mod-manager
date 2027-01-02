@@ -27,6 +27,7 @@ const catalog: Catalog = {
     mod('old-ui', { name: 'Old UI', kind: 'utility', status: 'superseded' }),
     mod('alchemy-fix', { name: 'Alchemy patch', kind: 'submod', relations: [{ kind: 'requires', target: { mod: 'alchemy' }, source: src }] }),
     mod('new-ui', { name: 'New UI', kind: 'utility', relations: [{ kind: 'supersedes', target: { mod: 'old-ui' }, source: src }] }),
+    mod('as-miao', { name: 'Play as Miao', kind: 'submod', onlyFor: ['Miao Ying'] }),
     mod('sfo', { name: 'SFO', kind: 'utility', tags: ['general'] }),
     mod('anti-sfo', { name: 'Anti SFO', relations: [{ kind: 'incompatible', target: { mod: 'sfo' }, source: src }] })
   ],
@@ -52,6 +53,10 @@ describe('playWith', () => {
     // Her look is among the add-ons of the larger sizes.
     expect(p.options[0]).toMatchObject({ how: 'in', from: 'extended', own: true })
     expect(p.options[0].subject.name).toBe('Sigvald')
+  })
+
+  it('offers a play-as pack only for its own character', () => {
+    expect(get('as-miao').options.map((o) => [o.subject.name, o.own])).toEqual([['Miao Ying', true]])
   })
 
   it('names what keeps a setup from taking it', () => {

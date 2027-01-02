@@ -504,9 +504,11 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                     report.append(f"author edit #{e.get('issue')}: {m['id']}.relations is locked")
                     continue
                 r = op.get("addRelation") or op["removeRelation"]
+                # An author's edit knows nothing of `files` (Relation.files): the same requirement keeps them.
+                kept = next(({k: x[k] for k in ("files", "wholeFor") if x.get(k)} for x in m.get("relations", []) if x["kind"] == r["kind"] and same_target(x.get("target"), r["target"])), {})
                 m["relations"] = [x for x in m.get("relations", []) if not (x["kind"] == r["kind"] and same_target(x.get("target"), r["target"]))]
                 if "addRelation" in op:
-                    m["relations"].append({**r, "source": src})
+                    m["relations"].append({**kept, **r, "source": src})
             elif "loadOrder" in op:
                 if (m["id"], "loadOrder") in locked:
                     report.append(f"author edit #{e.get('issue')}: {m['id']}.loadOrder is locked")

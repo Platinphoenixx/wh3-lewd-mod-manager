@@ -374,6 +374,11 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   // (An imported list pulls nothing in: what its mods miss is not part of it, so nothing is offered as an add-on of that.)
   const asPlayed = new Set(profile.imported?.order ?? [])
   const current = [...chosen, ...missingDependencies(index, chosen.filter((k) => !asPlayed.has(k)), new Set(chosen), packsOf).keys()]
+  // A pack an added mod needs by name loads too, where the list itself names only others of that mod (Readman's CCC and ATB's campaign).
+  for (const k of current) if (!asPlayed.has(k)) for (const r of relationsOf(index, k)) {
+    const t = targetKey(r.target), have = known.get(t)
+    if (r.kind === 'requires' && r.pack && !r.condition && have && !loads(t, r.pack)) known.set(t, [...have, r.pack])
+  }
   const inProfile = new Set(current)
   const found = new Map<string, Candidate>()
 
@@ -420,13 +425,14 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   }
 
   // A mod the list loads only part of (Katarin's lists take the framework pack of Lazy's Miao Ying progression, not its story)
-  // is no mod of the list for what builds on it or what it recommends: its add-ons are for those who play it.
+  // is no mod of the list for what builds on it or what it recommends: its add-ons are for those who play it. The first needed
+  // pack is the mod itself, the others are what it uses (main + assets).
   const partly = (k: string) => {
     const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
     const needed = (mod?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup)
     const got = packsOf(k)?.map((p) => p.toLowerCase())
     if (!mod || !got?.length) return false
-    return needed.length > 1 && needed.some((p) => !got.includes(p.file.toLowerCase()))
+    return needed.length > 1 && !got.includes(needed[0].file.toLowerCase())
   }
   // Nor is a mod that is only here because others need some of its files (Azazel's Realm needs Kerberos' assets, and ATB comes along
   // whole): nobody added it, and the playset plays nobody its story is for.

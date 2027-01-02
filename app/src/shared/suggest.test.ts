@@ -227,6 +227,13 @@ describe('play-as packs in suggestions', () => {
   }
   const empty = { id: 'empty', name: 'Empty playset', playAs: [], phase: 'any', origin: 'guide', source: { type: 'derived' }, entries: [] } as unknown as Preset
   const imported = { extras: ['mod:miao'], removed: [], imported: { source: 'x', at: '', order: ['mod:miao'], packs: {} } }
+  it('brings no whole story along for one: Pulvis\' pack in his small list, which has none of the campaigns it is for', () => {
+    const c: Catalog = { ...catalog, mods: [...catalog.mods, mod('big-story', { kind: 'campaign', playAs: [{ character: 'Katarin' }] }),
+      mod('compat', { kind: 'submod', onlyFor: ['Miao Ying'], relations: [{ kind: 'requires', target: { mod: 'big-story' }, source: src }, { kind: 'extends', target: { mod: 'miao' }, source: src }] })] }
+    const ix = buildIndex(c)
+    const r = suggestForProfile(c, ix, c.presets[0], { extras: [], removed: [] }, candidates(c, ix, c.presets[0], { extras: [], removed: [] }))
+    expect(keys([...r.lewd, ...r.general])).not.toContain('mod:compat')
+  })
   it('follows whom the player said the list plays, not what its campaigns could play', () => {
     expect(offered(cat.presets[0], { extras: [], removed: [] })).toBe(false) // a Miao Ying list
     expect(offered(empty, imported)).toBe(false) // an imported list whose campaign plays Miao Ying

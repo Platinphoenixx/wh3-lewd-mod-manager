@@ -88,6 +88,17 @@ describe('community feed', () => {
     expect(feed.find((f) => f.mod.id === 'addon')!.reasons[0]).toBe('Builds on atb in your playsets')
   })
 
+  it('recommends nothing the catalog keeps out of suggestions, nor its translation; New lists both', () => {
+    const quiet = { ...cat.mods.find((m) => m.id === 'we-new')!, id: 'quiet', tags: ['not suggested'] }
+    const en = { ...quiet, id: 'quiet-en', kind: 'translation' as const, tags: [], relations: [{ kind: 'extends' as const, target: { mod: 'quiet' }, source: { type: 'steam' as const } }] }
+    const c = { ...cat, mods: [...cat.mods, quiet, en] }
+    const ids = forYou(c, ctx()).map((f) => f.mod.id)
+    expect(ids).toContain('we-new')
+    expect(ids).not.toContain('quiet')
+    expect(ids).not.toContain('quiet-en')
+    expect(newMods(c, today).map((m) => m.id)).toEqual(expect.arrayContaining(['quiet', 'quiet-en']))
+  })
+
   it('shows subscriptions’ new mods and versions, and tells each once, nothing on the first run', () => {
     const subs = [authorSub('Endo', 'endo'), characterSub('Alarielle')]
     expect(fromSubscriptions(cat, subs, today).map((f) => [f.mod.id, f.why])).toEqual([['endo-new', 'new'], ['kerb-update', 'version']])

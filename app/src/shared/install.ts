@@ -308,5 +308,8 @@ export function shouldHoldPack(file: string, packs: { from?: string; archive?: s
 /** Source files for modders (Blender models): nothing the game loads, so nothing to install. */
 export const isResource = (mod: { tags: string[] } | undefined): boolean => !!mod?.tags.includes('modder-resource')
 
+/** In the catalog for who looks for it, but the app recommends it nowhere (new and untried, with a known catch: its page says which). */
+export const notSuggested = (mod: { tags: string[] } | undefined): boolean => !!mod?.tags.includes('not suggested')
+
 /** Whether a file the catalog names is not on the page at all: then the catalog's source is out of date. */
 export const missingOnPage = (rows: DownloadRow[], archives?: string[]): boolean => !!archives?.some((a) => !rowsOf(rows, a).length)
