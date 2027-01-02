@@ -24,7 +24,7 @@
  },
  "community-5cc4a478b2d0": {
   "down": 0,
-  "up": 1
+  "up": 2
  },
  "community-619729e3558f": {
   "down": 1,
@@ -34,8 +34,11 @@
   "up": 1
  },
  "community-6d5644280430": {
-  "down": 0,
-  "up": 7
+  "down": 1,
+  "reasons": {
+   "campaign": 1
+  },
+  "up": 6
  },
  "community-8955d478fba2": {
   "down": 0,
@@ -66,7 +69,7 @@
   "reasons": {
    "campaign": 1
   },
-  "up": 52
+  "up": 54
  },
  "community-c281ff5b8eb0": {
   "down": 0,
@@ -96,7 +99,7 @@
  },
  "community-dac5a0deff00": {
   "down": 0,
-  "up": 2
+  "up": 3
  },
  "community-e079d6914508": {
   "down": 0,
@@ -145,6 +148,10 @@
   "down": 0,
   "up": 18
  },
+ "derived-steam-2859968660": {
+  "down": 0,
+  "up": 1
+ },
  "dust-pulvis-corruption": {
   "down": 5,
   "reasons": {
@@ -191,7 +198,7 @@
    "other": 1,
    "start": 2
   },
-  "up": 223
+  "up": 229
  },
  "readman-alarielle-late": {
   "down": 1,
@@ -206,7 +213,7 @@
    "content": 5,
    "other": 1
   },
-  "up": 55
+  "up": 56
  },
  "readman-miao-early": {
   "down": 10,
@@ -216,7 +223,7 @@
    "other": 1,
    "start": 2
   },
-  "up": 240
+  "up": 243
  },
  "readman-miao-late": {
   "down": 1,
@@ -258,7 +265,7 @@
  },
  "setup-beastmen": {
   "down": 0,
-  "up": 73
+  "up": 75
  },
  "setup-corrupted-ascension": {
   "down": 0,
