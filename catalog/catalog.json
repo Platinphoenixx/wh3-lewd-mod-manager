@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T13:24:18+00:00",
+  "generatedAt": "2027-01-02T13:38:43+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -84875,6 +84875,18 @@
             "mod": "nx-45"
           },
           "note": "Its Slaanesh Legion packs turn Azazel himself into a woman – her own model, portraits and Dechala's voice lines (read from the packs) – which runs against an Azazel campaign."
+        },
+        {
+          "target": {
+            "mod": "ll-32374"
+          },
+          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
+        },
+        {
+          "target": {
+            "mod": "ll-36002"
+          },
+          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
         }
       ]
     },
@@ -84886,6 +84898,9 @@
       "phase": "any",
       "retired": true,
       "depth": "none",
+      "retiredAs": [
+        "Miao Ying"
+      ],
       "phaseNote": "Built from the mod's own page: the mod and everything it requires, ordered by type. Not a tested list; check the mod page for extra steps.",
       "source": {
         "type": "derived",

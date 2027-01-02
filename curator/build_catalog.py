@@ -263,7 +263,7 @@ def guide_and_derived_presets(mods: dict, external: dict, presets: list, guides:
 
         built = [x for t in sorted(targets, key=rank, reverse=True) for x in preset_entries(mods, external, steam, t) if x]
         out.append({"id": f"derived-{m['id']}", "name": f"{m['name']}", "origin": "derived",
-                    "playAs": chars, "phase": "any", **({"retired": True, "depth": "none"} if gone else {}),
+                    "playAs": chars, "phase": "any", **({"retired": True, "depth": "none", **({"retiredAs": was} if (was := (retired[f"derived-{m['id']}"] or {}).get("playAs")) else {})} if gone else {}),
                     "phaseNote": "Built from the mod's own page: the mod and everything it requires, ordered by type. "
                                  "Not a tested list; check the mod page for extra steps.",
                     "source": {"type": "derived", "url": (m.get("sources", {}).get("loverslab") or {}).get("url")},
@@ -380,9 +380,22 @@ def community_presets(presets: list, mods: dict, external: dict, pack_owner: dic
                 top += learned(o, top)
         base = by_id.get(s.get("base") or "") if s.get("kind") != "collection" else None
         notes = shown_text(s.get("notes") or "", 1500)
+        # Whom it plays: what the sharer said, else its template (one that was taken back names its character apart), else
+        # whom most of its campaigns and progressions are for. A list for nobody would stand on the start page under its own name.
+        plays = s.get("playAs") or (base or {}).get("playAs") or (base or {}).get("retiredAs") or []
+        if not plays and s.get("kind") != "collection" and not (s.get("theme") or (base or {}).get("theme")):
+            count: dict = {}
+            for mid in {(e.get("target") or {}).get("mod") for e in entries}:
+                if (m := mods.get(mid) or {}).get("kind") in ("campaign", "progression"):
+                    for c in {x["character"] for x in m.get("playAs") or [] if not re.match(r"(any|all|every\w*)\b", x["character"], re.I)}:
+                        count[c] = count.get(c, 0) + 1
+            if not count:
+                unresolved.append(f"shared setup {s['id']}: left out, it says for no character or theme who plays it")
+                continue
+            plays = [max(sorted(count), key=count.get)]
         out.append({
             "id": f"community-{s['id']}", **({"kind": "collection"} if s.get("kind") == "collection" else {}), "name": shared_name(s, base),
-            "playAs": s.get("playAs") or (base or {}).get("playAs", []),
+            "playAs": plays,
             **({"theme": s.get("theme") or base.get("theme")} if s.get("theme") or (base or {}).get("theme") else {}),
             "phase": "any", "origin": "community",
             "source": {"type": "community", "author": shown_text(s.get("shownAs") or "", 40) or "anonymous", "date": s["at"][:10]},

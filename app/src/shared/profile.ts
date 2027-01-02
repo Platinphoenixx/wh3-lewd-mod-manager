@@ -92,8 +92,14 @@ export const EMPTY_PRESET: Preset = { id: EMPTY_ID, name: 'Empty playset', playA
 
 /** What a profile (or a vote) builds on: a template or shared setup, a small collection, or nothing. */
 export function templateOf(catalog: Catalog, id: string): Preset | undefined {
-  return id === EMPTY_ID ? EMPTY_PRESET : catalog.presets.find((p) => p.id === id) ?? catalog.collections?.find((p) => p.id === id)
+  const p = id === EMPTY_ID ? EMPTY_PRESET : catalog.presets.find((x) => x.id === id) ?? catalog.collections?.find((x) => x.id === id)
+  // A template that was taken back stands for no character in the catalog (apps before 1.7.0 offer it otherwise); the playsets on it still play theirs.
+  if (!p?.retiredAs?.length) return p
+  let as = playedAs.get(p)
+  if (!as) playedAs.set(p, as = { ...p, playAs: p.retiredAs })
+  return as
 }
+const playedAs = new WeakMap<Preset, Preset>()
 
 /** A playset for no character – started empty or from a small collection: the player adds mods, nothing is suggested for a lord. */
 export const isLoose = (p: Pick<Preset, 'id' | 'kind'>): boolean => p.id === EMPTY_ID || p.kind === 'collection'
@@ -426,7 +432,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     const out = new Map<string, string[]>()
     for (const k of keys) for (const r of relationsOf(index, k)) {
       const t = targetKey(r.target)
-      if (r.kind !== 'requires' || !r.pack || r.condition || (asPlayed.has(t) && (asPlayed.has(k) || !index.mods.get(k.slice(4))?.story))) continue
+      if (r.kind !== 'requires' || !r.pack || r.condition || (asPlayed.has(t) && !index.mods.get(k.slice(4))?.story)) continue
       const have = out.get(t) ?? packsIn(t) ?? []
       const same = (f: string) => f.toLowerCase() === r.pack!.toLowerCase()
       if (have.some(same)) continue
@@ -738,8 +744,11 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     entries.splice(pos, 0, e)
   }
   if (!listed.size) keepOrderRules(index, entries, endAt)
-  // (An imported list keeps its order, but a play-as patch added to it has to win over the campaign, also one that only came along with it.)
-  else for (const e of entries.filter((x) => tellsStory(x.key) && !listed.has(x.key))) {
+  // (An imported list keeps its order, but a play-as patch has to win over the campaign where the list was not played with both: a patch the
+  // player added, or a campaign that only comes along now.)
+  const without = (x: ResolvedEntry) => relationsOf(index, x.key).some((r) => r.kind === 'requires' && r.pack && !r.condition &&
+    entries.some((d) => d.key === targetKey(r.target) && !(listed.has(d.key) && d.packs?.some((f) => f.toLowerCase() === r.pack!.toLowerCase()))))
+  if (listed.size) for (const e of entries.filter((x) => tellsStory(x.key) && (!listed.has(x.key) || without(x)))) {
     const over = (index.mods.get(e.key.slice(4))!.loadOrder?.above ?? []).map((t) => entries.findIndex((x) => x.key === targetKey(t))).filter((i) => i >= 0)
     const at = entries.indexOf(e)
     if (over.length && Math.min(...over) < at) entries.splice(Math.min(...over), 0, ...entries.splice(at, 1))
@@ -749,12 +758,14 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     for (const r of relationsOf(index, e.key)) {
       if (r.kind !== 'requires' || !r.pack || r.condition) continue
       const dep = entries.find((x) => x.key === targetKey(r.target))
-      // What an imported list names of a mod stays as played – unless the player added a patch that plays all of its campaign.
-      const told = tellsStory(e.key) && !listed.has(e.key)
+      // What an imported list names of a mod stays as played – unless it has a patch that plays all of its campaign, which does not
+      // start without it (also one the list came with: nobody played it that way).
+      const told = tellsStory(e.key)
       if (!dep || (listed.has(dep.key) && !told)) continue
       if (!dep.exact?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.exact = [...(dep.exact ?? []), r.pack]
       // A template entry keeps its packs and gets the needed one too; of an added mod with versions just that version loads.
-      if (dep.origin === 'base' || listed.has(dep.key)) {
+      // (A listed mod the player took out comes back as a whole mod, without the packs the list names.)
+      if (dep.origin === 'base' || (listed.has(dep.key) && dep.packs)) {
         if (dep.packs?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) continue
         // The campaign itself stands above its files, as in every list that was played with it, and is what the row names.
         dep.packs = told ? [r.pack, ...(dep.packs ?? [])] : [...(dep.packs ?? []), r.pack]

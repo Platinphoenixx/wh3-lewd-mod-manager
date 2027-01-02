@@ -80,3 +80,19 @@ test('the patch is no suggestion of its own, and with the story what needs the c
   expect(of(plain).find((c) => c.key === 'mod:more')!.needsWhole).toEqual(['mod:atb'])
   expect(of(withStory(plain, storyFor(index, miao)!, true)).find((c) => c.key === 'mod:more')!.needsWhole).toEqual([])
 })
+
+test('an imported list with the patch and only the assets gets the campaign; ATB taken out comes back whole with an added patch', () => {
+  const packs = { 'mod:realm': ['realm.pack'], 'mod:atb': ['assets.pack'], 'mod:patch': ['patch.pack'] }
+  const came = { ...plain, extras: ['mod:realm', 'mod:atb', 'mod:patch'], playAs: ['Miao Ying'], imported: { source: 't', at: '', order: ['mod:realm', 'mod:atb', 'mod:patch'], packs } } as Profile
+  expect(load(came, EMPTY_PRESET)).toEqual(['realm.pack', 'patch.pack', 'atb.pack', 'assets.pack'])
+  const s = storyFor(index, EMPTY_PRESET, came)!
+  const off = withStory(came, s, false)
+  expect(load(off, EMPTY_PRESET)).toEqual(['realm.pack', 'assets.pack'])
+  expect(load(withStory(off, s, true), EMPTY_PRESET)).toContain('atb.pack')
+  // A list that was played with both keeps its order.
+  const both = { ...came, imported: { ...came.imported!, packs: { ...packs, 'mod:atb': ['atb.pack', 'assets.pack'] } } } as Profile
+  expect(load(both, EMPTY_PRESET)).toEqual(['realm.pack', 'atb.pack', 'assets.pack', 'patch.pack'])
+  // Taken out of the list and needed by a patch the player added, ATB comes back as a whole mod, not as its campaign alone.
+  const out = { ...came, extras: ['mod:realm', 'mod:patch'], imported: { ...came.imported!, order: ['mod:realm', 'mod:atb'], packs: { 'mod:realm': ['realm.pack'], 'mod:atb': ['assets.pack'] } } } as Profile
+  expect(load(out, EMPTY_PRESET)).toContain('mod:atb')
+})

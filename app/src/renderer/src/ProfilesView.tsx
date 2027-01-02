@@ -312,7 +312,7 @@ export function ProfilesView() {
               [count === null ? tn(pr.extras.length, '{n} extra', '{n} extras') : count ? tn(count, '{n} mod', '{n} mods') : t('empty'), when].filter(Boolean).join(' · '), () => setSelected({ kind: 'profile', id: pr.id }), { id: pr.id })
           })}
           {(['official', 'tested', 'guide', 'derived', 'community', 'vanilla'] as const).map((origin) => {
-            const list = data.catalog.presets.filter((x) => groupOf(x) === origin)
+            const list = data.catalog.presets.filter((x) => groupOf(x) === origin && !x.retired)
             if (!list.length) return null
             // The small collections stand above the long list of the game's own lords.
             return (

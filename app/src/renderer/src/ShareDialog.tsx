@@ -75,7 +75,8 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   const preset = profile && base && presetForProfile(base, profile).preset
   // A playset for a character, or a small collection: a few mods that belong together, for any playset (Community →
   // Collections). One that started empty is a collection unless its player says otherwise.
-  const loose = !!preset && isLoose(preset)
+  // (A list on a template for nobody – one that was taken back – says whom it is for like one on no template.)
+  const loose = !!preset && (isLoose(preset) || (!!preset.retired && !preset.playAs.length))
   const modCount = useMemo(() => {
     if (!profile || !preset) return 0
     const played = activeProfile(profile) // what is shared, the mods the catalog does not know included
@@ -88,7 +89,7 @@ export function ShareDialog({ profile: given, presetIds, onClose }: { profile?: 
   // for the character or theme the player picks.
   const OWN = '__own'
   const subjects = useMemo(() => subjectsOf(data.catalog, data.index).filter((x) => x.depth !== 'none'), [data.catalog, data.index])
-  const templates = useMemo(() => data.catalog.presets.filter((p) => p.origin !== 'community'), [data.catalog])
+  const templates = useMemo(() => data.catalog.presets.filter((p) => p.origin !== 'community' && !p.retired), [data.catalog])
   const [baseId, setBaseId] = useState('')
   const [subjectKey, setSubjectKey] = useState('')
   const chosen = baseId === OWN || (loose && !baseId) ? null : baseId ? templates.find((p) => p.id === baseId) ?? preset : preset

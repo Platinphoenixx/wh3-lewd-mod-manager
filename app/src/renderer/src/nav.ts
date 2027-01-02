@@ -53,6 +53,26 @@ function replacePlace(): void {
   }, 0)
 }
 
+/**
+ * Choices that stay while the player steps through the pages they are made on (Play's guide): the value of `of` says which guide it is.
+ * Going back within it moves the step, not what was picked since.
+ */
+const KEPT_WITHIN: { of: string; keys: string[] } = { of: 'play.tier', keys: ['play.chosen', 'play.dropped', 'play.story'] }
+
+/** The place to go to, with the choices as they are now when it is a page of the same guide. */
+function withChoices(s: Snapshot): Snapshot {
+  const { of, keys } = KEPT_WITHIN
+  if (s[of] == null || registry.get(of)?.get() !== s[of]) return s
+  const out = { ...s }
+  for (const k of keys) {
+    const e = registry.get(k)
+    if (!e) continue
+    if (e.get() === e.initial) delete out[k]
+    else out[k] = e.get()
+  }
+  return out
+}
+
 function restore(s: Snapshot): void {
   restoring = true
   pending = { ...s }
@@ -71,13 +91,13 @@ function restore(s: Snapshot): void {
 export function goBack(): void {
   if (at <= 0) return
   at -= 1
-  restore(stack[at])
+  restore(stack[at] = withChoices(stack[at]))
 }
 
 export function goForward(): void {
   if (at >= stack.length - 1) return
   at += 1
-  restore(stack[at])
+  restore(stack[at] = withChoices(stack[at]))
 }
 
 /** Goes to a place in one step (tab and the values of the view it opens), e.g. Play's page for a mod. */

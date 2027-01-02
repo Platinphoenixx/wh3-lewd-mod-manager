@@ -21,8 +21,8 @@
   },
   "retiredTemplates": {
     "_comment": "Derived templates that were a mistake (a suggestion taken for a campaign) but may be what a player's playset builds on: they keep their id and mods, play nobody and stand nowhere (depth none), so no list is offered from them and no playset loses its base.",
-    "derived-steam-2923872575": "A spell mod for Miao Ying, no campaign: it had become her Essentials size (2026-12-30).",
-    "derived-steam-2859968660": "MIXER makes every faction playable: it had become a character called \"all\" (2026-12-26)."
+    "derived-steam-2923872575": { "why": "A spell mod for Miao Ying, no campaign: it had become her Essentials size (2026-12-30).", "playAs": ["Miao Ying"] },
+    "derived-steam-2859968660": { "why": "MIXER makes every faction playable: it had become a character called \"all\" (2026-12-26)." }
   },
   "characterTips": {
     "_comment": "A hint for every list that plays the character and has the target mod (templates, guides, shared setups): shown as 'Good to know' on the character's page and in Play's review (build_catalog.py character_tips).",
@@ -128,7 +128,8 @@
       {
         "target": "ll-32374",
         "with": [
-          "ll-27930"
+          "ll-27930",
+          "ll-52142"
         ],
         "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them.",
         "tip": "This list still names one of Soil's separate packs. Soil Corrupted Units on the Workshop holds all of them since 19 December 2026; next to it an old pack can crash the game."
@@ -136,7 +137,8 @@
       {
         "target": "ll-36002",
         "with": [
-          "ll-27930"
+          "ll-27930",
+          "ll-52142"
         ],
         "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them.",
         "tip": "This list still names one of Habu's separate building packs. TDW corrupted buildings on the Workshop holds them since 19 December 2026 (only the Slaangor add-on is still separate)."

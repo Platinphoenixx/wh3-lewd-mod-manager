@@ -181,6 +181,7 @@ export function profileFromImport(catalog: Catalog, index: CatalogIndex, mods: I
   let best = EMPTY_PRESET // a list that shares no mod with any template builds on nothing
   let bestScore = 0
   for (const p of catalog.presets) {
+    if (p.retired) continue
     const base = new Set(baseKeys(p))
     const shared = [...base].filter((k) => wanted.has(k)).length
     const score = shared / (base.size + wanted.size - shared || 1)

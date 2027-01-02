@@ -321,6 +321,8 @@ export interface Preset {
   depth?: "full" | "story" | "faction" | "looks" | "none";
   /** A template that was a mistake but may be what a playset builds on: kept for those, offered nowhere (manual.json `retiredTemplates`). */
   retired?: boolean;
+  /** Whom the playsets on a retired template play (`playAs` stays empty, so older apps do not offer it). */
+  retiredAs?: string[];
   /**
    * curator/launch_test.py started the game with exactly this list's packs (only kept while the list still has
    * the same packs): "main menu" = the game loaded every mod.

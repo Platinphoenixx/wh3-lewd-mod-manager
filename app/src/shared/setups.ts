@@ -22,6 +22,8 @@ export interface Subject {
    * also for Archaon, Be'lakor and a Daemon Prince), so the card names them. */
   alsoAs?: string[]
   presets: Preset[]
+  /** Templates that were taken back: in no list, but the playsets on them are this character's. */
+  retired?: string[]
   /** Mods whose pictures stand for the subject, best first. */
   coverMods: string[]
   /** A lord played in the game's own campaign: no mod makes the character playable, the lists are what fits them. */
@@ -94,6 +96,11 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
     s.factions = [...new Set([...(s.factions ?? []), ...(p.factions ?? []).map((f) => FACTIONS[f.toLowerCase()] ?? f)])]
     subjects.set(key, s)
   }
+  // A template that was taken back is offered nowhere, but the playsets on it are still this character's.
+  for (const p of catalog.presets) {
+    const s = p.retired && p.retiredAs?.length ? subjects.get(`character:${letters(canon(p.retiredAs[0]))}`) : undefined
+    if (s) s.retired = [...(s.retired ?? []), p.id]
+  }
   // Lords a character's lists also play who have no subject of their own: named on the character's card.
   const own = new Set([...subjects.values()].filter((s) => s.kind === 'character').map((s) => s.name))
   for (const s of subjects.values()) {
@@ -153,7 +160,7 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
 export function subjectOf(subjects: Subject[], profile: Pick<Profile, 'presetId' | 'playAs'>): Subject | undefined {
   const who = profile.playAs?.[0]
   const plays = (s: Subject) => s.presets.some((p) => p.origin !== 'community' && p.playAs[0] === who)
-  return subjects.find((s) => s.presets.some((p) => p.id === profile.presetId))
+  return subjects.find((s) => s.presets.some((p) => p.id === profile.presetId) || s.retired?.includes(profile.presetId))
     ?? (who ? subjects.find((s) => s.name === who) ?? subjects.find(plays) ?? subjects.find((s) => s.characters.includes(who)) : undefined)
 }
 
@@ -261,7 +268,12 @@ export function tiersFor(catalog: Catalog, index: CatalogIndex, subject: Subject
   const optionKeys = s.picks.flatMap((g) => g.pick.map((x) => x.key))
   const clashesWithOption = (x: Suggestion) => conflictsIn(index, [x.key, ...optionKeys]).some((c) => c.a === x.key || c.b === x.key)
   // A mod the catalog keeps for the editor's suggestions (`Mod.suggestOnly`: gameplay changes a player adds by choice) is in no size.
-  const sized = (x: Suggestion) => !x.mod.suggestOnly
+  // A theme built on one story (Khalida's Corruption) takes in nobody else's campaign by itself: that is another playset.
+  const isStory = (k: string) => { const m = index.mods.get(k.slice(4)); return m?.kind === 'campaign' && !!m.playAs?.length }
+  const ownStory = new Set(resolveProfile(catalog, index, base, fresh).entries.map((e) => e.key))
+  const otherStory = (x: Suggestion) => subject.kind === 'theme' && subject.depth === 'story' &&
+    resolveProfile(catalog, index, base, { extras: [x.key], removed: [] }).entries.some((e) => isStory(e.key) && !ownStory.has(e.key))
+  const sized = (x: Suggestion) => !x.mod.suggestOnly && !otherStory(x)
   s.lewd = together(s.lewd.filter((x) => sized(x) && (base === vanilla || !x.anyFaction) && !(x.anyFaction && clashesWithOption(x))))
   s.general = together(s.general.filter(sized))
   // Extended is the template's own world: everything built on or recommended by its mods, then the best of what is

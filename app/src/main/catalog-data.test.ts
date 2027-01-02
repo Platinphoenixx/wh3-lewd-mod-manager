@@ -6,7 +6,7 @@ import type { Catalog } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { buildIndex, staleFor, targetKey } from '@shared/match'
 import { installSourceFor, missingPacks } from '@shared/install'
-import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile } from '@shared/profile'
+import { baseKeys, candidates, conflictsIn, missingDependencies, resolveProfile, templateOf } from '@shared/profile'
 import { isPickOne, suggestForProfile } from '@shared/suggest'
 import { wrongCharacter } from '@shared/onlyfor'
 import { guidedProfile, offeredTiers, stepsFor, subjectOf, subjectsOf, suggestedFor, tiersFor } from '@shared/setups'
@@ -276,4 +276,29 @@ describe('official lists', () => {
       expect(cleanFiles(m, start.files, start.variants), m.id).toEqual(start.files)
     }
   })
+})
+
+describe('templates that were taken back', () => {
+  it('are in no list, but the playsets on them keep their character', () => {
+    const gone = catalog.presets.filter((p) => p.retired)
+    expect(gone.length).toBeGreaterThan(0)
+    const subjects = subjectsOf(catalog, index)
+    expect(subjects.flatMap((s) => s.presets).filter((p) => p.retired)).toEqual([])
+    for (const p of gone) {
+      expect(p.playAs).toEqual([]) // apps before 1.7.0 would offer it
+      expect(templateOf(catalog, p.id)!.playAs).toEqual(p.retiredAs ?? [])
+      if (p.retiredAs) expect(subjectOf(subjects, { presetId: p.id })?.characters).toContain(p.retiredAs[0])
+    }
+  })
+  it('every list stands for a character or a theme', () => {
+    expect(catalog.presets.filter((p) => !p.retired && !p.playAs.length && !p.theme).map((p) => p.id)).toEqual([])
+  })
+})
+
+it("Khalida's Corruption takes in no other campaign by itself", () => {
+  const s = subjectsOf(catalog, index).find((x) => x.name === "Khalida's corruption")!
+  for (const t of offeredTiers(catalog, index, s)) {
+    const keys = resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries.map((e) => e.key)
+    expect(keys.filter((k) => ['mod:ll-27930', 'mod:ll-42028', 'mod:ll-32374'].includes(k))).toEqual([])
+  }
 })
