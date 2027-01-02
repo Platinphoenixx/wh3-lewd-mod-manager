@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Markdown from 'react-markdown'
 import type { Mod, Preset } from '@catalog/schema'
 import { lastMajorUpdate } from '@shared/health'
-import { installSourceFor } from '@shared/install'
+import { installSourceFor, missingPacks } from '@shared/install'
 import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
@@ -743,18 +743,19 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     ]
     const lewd = mods.filter(({ m }) => !m.tags.includes('general'))
     const general = mods.filter(({ m }) => m.tags.includes('general'))
-    // Counted as the install step counts them: per Workshop item, and tools like MCT included.
-    const sources = r.entries.filter((e) => !installed.has(e.key)).map((e) => installSourceFor(data.catalog, data.index, e))
+    // Counted as the install step counts them: per Workshop item, tools like MCT included, and a mod that is here only in part is not installed.
+    const here = new Set(r.entries.filter((e) => installed.has(e.key) && !missingPacks(e.key.startsWith('mod:') ? data.index.mods.get(e.key.slice(4)) : undefined, e.packs ?? e.pack, installed.get(e.key) ?? [], [...(e.exact ?? []), ...(e.picked ?? [])], e.asListed).length).map((e) => e.key))
+    const sources = r.entries.filter((e) => !here.has(e.key)).map((e) => installSourceFor(data.catalog, data.index, e))
     const steam = new Set(sources.flatMap((s) => (s.kind === 'steam' ? [s.id] : []))).size
     const ll = sources.filter((s) => s.kind === 'loverslab').length
     const other = sources.filter((s) => s.kind !== 'steam' && s.kind !== 'loverslab').length
     const missing = sources
     const n = (k: number) => `${k} mod${k === 1 ? '' : 's'}`
-    const where = (m: Mod) => (installed.has(`mod:${m.id}`) ? t('Installed') : m.sources.steam?.length ? 'Steam Workshop' : m.sources.loverslab ? 'LoversLab' : m.sources.nexus ? 'Nexus Mods' : m.sources.discord ? 'Discord' : '')
+    const where = (m: Mod) => (here.has(`mod:${m.id}`) ? t('Installed') : m.sources.steam?.length ? 'Steam Workshop' : m.sources.loverslab ? 'LoversLab' : m.sources.nexus ? 'Nexus Mods' : m.sources.discord ? 'Discord' : '')
     const chip = ({ m }: { m: Mod }) => (
       <div key={m.id} className="get-tile" onClick={() => data.openMod(m.id)}>
         <span className="ph"><ModCover mods={[m]} placeholder={m.name.slice(0, 1)} /></span>
-        <span className="tx"><b>{m.name}</b><small className={installed.has(`mod:${m.id}`) ? 'ok-text' : ''}>{where(m)}</small></span>
+        <span className="tx"><b>{m.name}</b><small className={here.has(`mod:${m.id}`) ? 'ok-text' : ''}>{where(m)}</small></span>
       </div>
     )
     const used = new Set<string>()

@@ -3,6 +3,7 @@ import type { CatalogIndex } from './match'
 import { missingDependencies, resolveProfile } from './profile'
 import { goneNeeds, goneWhy, unobtainable } from './gone'
 import { offeredTiers, suggestedFor, type Subject, type Tier, type TierId } from './setups'
+import { storyFor } from './story'
 import { say } from './text'
 import { linkIn, modsOfLink } from './addmods'
 
@@ -39,6 +40,9 @@ export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Su
       const s = suggestedFor(catalog, index, base.preset, { extras: [], removed: [] })
       for (const g of s.picks) for (const x of g.pick) offers.set(x.key, { ...(g.look ? { look: g.look } : {}), ...(g.army ? { army: g.army } : {}) })
       for (const x of [...s.lewd, ...s.general]) offers.set(x.key, {})
+      // The patch for another character's story is asked about before the suggestions (story.ts).
+      const story = storyFor(index, base.preset)
+      if (story) offers.set(story.pack, {})
     }
     return { subject, tiers, has, offers }
   })

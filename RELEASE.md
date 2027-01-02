@@ -34,7 +34,7 @@ release is all it takes for players to hear about it.
 
 Bugfixes:
 
-- "Play as Miao Ying in ATB" now loads above Azazel's Realm. Below it a second N'Kari could come back and Miao Ying's portals closed.
+- "Play as Miao Ying in ATB" now loads above Azazel's Realm. Below it a second N'Kari could come back and Miao Ying's portals could close.
 - The patch is no longer suggested on its own in lists without ATB's campaign, where it does nothing.
 
 ## Notes for 1.6.8

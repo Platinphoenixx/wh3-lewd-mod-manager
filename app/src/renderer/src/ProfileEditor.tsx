@@ -425,7 +425,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       const there = new Map(resolveProfile(data.catalog, data.index, preset, p).entries.map((x) => [x.key, x.packs]))
       const picked = new Set(Object.entries(p.files ?? {}).filter(([k]) => there.has(k)).flatMap(([, l]) => l).map((f) => f.toLowerCase()))
       const add = keysForInstalled(data.index, { ...detail, packs: detail.packs?.filter((f) => !picked.has(f.toLowerCase())) }).filter((k) => !p.extras.includes(k))
-      const next = add.length ? putModsBack(p, new Set(baseKeys(preset)), add) : p
+      const next = add.length ? withStoryOf(data.index, preset, putModsBack(p, new Set(baseKeys(preset)), add), add) : p
       // An optional file of a mod whose files the player picked: they just put it in, so it is picked too.
       const withFiles = installedFiles(data.index, next, detail, (k) => there.get(k))
       if (withFiles !== p) onChange(withFiles)
@@ -444,11 +444,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     setFilesFor(mod)
     return true
   }
+  // Every way a mod comes in goes through this one: a play-as patch brings the campaign it needs (story.ts).
+  const added = (p: Profile, keys: string[]) => withStoryOf(data.index, preset, putModsBack(p, new Set(baseKeys(preset)), keys), keys.filter((k) => !p.extras.includes(k)))
   const toggleExtra = (key: string) => {
     if (extras.has(key)) return onChange(withoutPlaces(takeModsOut(profile, new Set(), [key])))
-    if (!askFiles(key)) onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
+    if (!askFiles(key)) onChange(added(profile, [key]))
   }
-  const added = (p: Profile, keys: string[]) => withStoryOf(data.index, preset, putModsBack(p, new Set(baseKeys(preset)), keys), keys)
   const addExtra = (key: string) => !extras.has(key) && !askFiles(key) && onChange(added(profile, [key]))
   const addExtras = (keys: string[]) => {
     const add = keys.filter((k) => !extras.has(k))
@@ -490,7 +491,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     return character && said && !e.only ? null : { only: !!e.only, wants: !!profile.filesOnly?.includes(key), character: said ? character : undefined, ask: !!character && !said && !e.only, by: short(e.needed.by), whole: short(e.needed.whole) }
   }
   // Another character's story the template has only the files of (ATB in Miao Ying's lists): with its patch, or not at all.
-  const story = useMemo(() => (locked ? null : storyFor(data.index, preset)), [locked, data.index, preset])
+  const story = useMemo(() => (locked ? null : storyFor(data.index, preset, profile)), [locked, data.index, preset, profile.imported, profile.playAs])
   const storyAt = (key: string) => {
     if (!story || (key !== story.target && key !== story.pack) || !loadedKeys.includes(story.target)) return null
     const now = hasStory(story, profile, loadedKeys) ? 'with' as const : loadedKeys.includes(story.pack) ? 'patch' as const : 'without' as const
@@ -953,7 +954,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   const addAndPlay = (keys: string[]) => {
     setUnits(null)
-    onChange(putModsBack(profile, new Set(baseKeys(preset)), keys))
+    onChange(added(profile, keys))
     setPlayAfterOn(keys)
   }
   const moveStale = async (paths: string[], andPlay: boolean) => {
@@ -1341,7 +1342,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             onApply={(add, no) => {
               const keep = add.filter((k) => !extras.has(k))
               onChange({
-                ...putModsBack(profile, new Set(baseKeys(preset)), keep),
+                ...added(profile, keep),
                 declined: [...new Set([...(profile.declined ?? []), ...no])]
               })
             }}
@@ -1740,7 +1741,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 {on && story && o.key === story.target && storyAt(o.key) && (
                   <SideStory story={story} now={storyAt(o.key)!} onPick={(with_) => {
                     const next = withStory(profile, story, with_)
-                    onChange(with_ ? next : withoutPlaces(next))
+                    // "Played as Miao Ying" says whom an imported list plays: its patch has nothing to ask.
+                    onChange(with_ ? { ...next, ...(loose ? { playAs: [story.plays], playAsChosen: true } : {}) } : withoutPlaces(next))
                     if (with_ && [story.mod, story.of].some((x) => missingPacks(x, undefined, installed.get(`mod:${x.id}`) ?? []).length)) goTo('install')
                   }} />
                 )}

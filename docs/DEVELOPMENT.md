@@ -680,7 +680,7 @@ community contributions. App UI and catalog texts are English.
   - Another character's story (`shared/story.ts`, tested; mocks/as1–as2): Miao Ying's lists load only Kerberos' assets, and MrDustV's patch lets Miao Ying go through ATB's campaign. Both are one choice: the first step in Play
     ("Do you want Alarielle's story too?", none by default) and *Alarielle's story* at ATB in the load order. With it the patch is added and the template's entry loads the whole campaign (`Profile.storyBy`); it goes
     off and on with the patch. The patch's entry says what to call the campaign and what to know (`Mod.story`, with `onlyFor`), so only such a patch is offered this way (`storyFor`), and it is no suggestion of its own there.
-    A patch added before 1.6.9 changes nothing by itself (running saves): its row says what is missing. Apps before 1.6.9 ignore `storyBy` and load the patch without the campaign.
+    Imported lists get the choice from the packs they name; every way of adding the patch goes through `withStoryOf`. A patch added before 1.6.9 changes nothing by itself (running saves): its row says what is missing. Apps before 1.6.9 ignore `storyBy` and load the patch without the campaign.
   - Play-as overwrites and compat packs (`Mod.onlyFor`, `src/shared/onlyfor.ts`, tested): MrDustV's Miao Ying and Pulvis packs replace scripts of
     ATB, Azazel's Realm, Lazy's Morathi, TDW and the Compendium and belong only in a campaign as their character (read from the packs, 2026-12-30;
     wh3-dev-tools/overrides). For a playset that plays someone else (`playsetCharacters`: the template's, the import's, in a list of the player's

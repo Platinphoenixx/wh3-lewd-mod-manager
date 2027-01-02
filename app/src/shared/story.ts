@@ -21,24 +21,29 @@ export interface Story {
   plays: string
   /** The needed packs of `of` the list does not load. */
   rest: string[]
+  /** The list itself has the patch (shared by someone who had it without the campaign). */
+  listed: boolean
 }
+
+type From = Partial<Pick<Profile, 'imported' | 'playAs'>>
 
 const low = (s: string) => s.toLowerCase()
 /** The packs a mod needs, the mod itself first. */
 const mainPacks = (mod: Mod) => mod.packs.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file)
 
-/** The story a template can take in: null when it has the patch or the whole campaign already, or plays someone else. */
-export function storyFor(index: CatalogIndex, preset: Pick<Preset, 'entries' | 'playAs'>): Story | null {
-  if (!preset.playAs.length) return null
-  const files = new Map<string, string[]>()
+/** The story a list – a template, or one the player imported – can take in: null when it has the whole campaign already, or plays someone else. */
+export function storyFor(index: CatalogIndex, preset: Pick<Preset, 'entries' | 'playAs'>, profile: From = {}): Story | null {
+  const playAs = [...preset.playAs, ...(profile.imported ? profile.playAs ?? [] : [])]
+  if (!playAs.length) return null
+  const files = new Map(Object.entries(profile.imported?.packs ?? {}).map(([k, l]) => [k, l.map(low)]))
   for (const e of preset.entries) {
     const k = targetKey(e.target ?? (e.steamId ? { steamId: e.steamId } : { pack: e.pack }))
     files.set(k, [...(files.get(k) ?? []), low(e.pack)])
   }
   for (const mod of index.mods.values()) {
-    const plays = mod.story && preset.playAs.find((c) => mod.onlyFor?.some((x) => sameCharacter(x, c)))
+    const plays = mod.story && playAs.find((c) => mod.onlyFor?.some((x) => sameCharacter(x, c)))
     const pack = `mod:${mod.id}`
-    if (!plays || files.has(pack) || unobtainable(mod) || ['superseded', 'abandoned'].includes(mod.status ?? '')) continue
+    if (!plays || unobtainable(mod) || ['superseded', 'abandoned'].includes(mod.status ?? '')) continue
     for (const r of mod.relations) {
       const of = r.kind === 'requires' && !r.condition && !r.pack && !r.files?.length && 'mod' in r.target ? index.mods.get(r.target.mod) : undefined
       const has = of && files.get(`mod:${of.id}`)
@@ -46,7 +51,7 @@ export function storyFor(index: CatalogIndex, preset: Pick<Preset, 'entries' | '
       const main = mainPacks(of)
       // Only a list that names some of its files and leaves the campaign itself out.
       if (!main.some((f) => has.includes(low(f))) || has.includes(low(main[0]))) continue
-      return { pack, mod, target: `mod:${of.id}`, of, character: of.playAs?.[0]?.character ?? of.name, plays, rest: main.filter((f) => !has.includes(low(f))) }
+      return { pack, mod, target: `mod:${of.id}`, of, character: of.playAs?.[0]?.character ?? of.name, plays, rest: main.filter((f) => !has.includes(low(f))), listed: preset.entries.some((e) => e.target && targetKey(e.target) === pack) }
     }
   }
   return null
@@ -57,11 +62,12 @@ export const hasStory = (story: Story | null, profile: Pick<Profile, 'storyBy'>,
   !!story && !!profile.storyBy?.includes(story.pack) && [...loaded].includes(story.pack)
 
 /** The playset with the story, or without it. */
-export function withStory<P extends Pick<Profile, 'extras' | 'off' | 'forcedOff' | 'takenOut' | 'storyBy'>>(profile: P, story: Story, on: boolean): P {
+export function withStory<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'storyBy'>>(profile: P, story: Story, on: boolean): P {
   const without = (l: string[]) => l.filter((k) => k !== story.pack)
   return {
     ...profile,
-    extras: [...without(profile.extras), ...(on ? [story.pack] : [])],
+    extras: [...without(profile.extras), ...(on && !story.listed ? [story.pack] : [])],
+    removed: [...without(profile.removed), ...(!on && story.listed ? [story.pack] : [])],
     storyBy: [...without(profile.storyBy ?? []), ...(on ? [story.pack] : [])],
     ...(profile.off ? { off: without(profile.off) } : {}),
     ...(profile.forcedOff ? { forcedOff: without(profile.forcedOff) } : {}),
@@ -69,8 +75,8 @@ export function withStory<P extends Pick<Profile, 'extras' | 'off' | 'forcedOff'
   }
 }
 
-/** The playset after mods were added: the patch among them brings its whole campaign, one that was there before changes nothing. */
-export function withStoryOf<P extends Pick<Profile, 'extras' | 'off' | 'forcedOff' | 'takenOut' | 'storyBy'>>(index: CatalogIndex, preset: Pick<Preset, 'entries' | 'playAs'>, profile: P, added: string[]): P {
-  const story = added.length ? storyFor(index, preset) : null
+/** The playset after mods were added that were not in it: the patch among them brings its whole campaign. */
+export function withStoryOf<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'storyBy'> & From>(index: CatalogIndex, preset: Pick<Preset, 'entries' | 'playAs'>, profile: P, added: string[]): P {
+  const story = added.length ? storyFor(index, preset, profile) : null
   return story && added.includes(story.pack) && !profile.storyBy?.includes(story.pack) ? withStory(profile, story, true) : profile
 }

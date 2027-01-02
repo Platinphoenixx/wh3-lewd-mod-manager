@@ -174,7 +174,7 @@ export function suggestForProfile(
   const isStory = (m?: Mod) => !!m && STORY_KINDS.includes(m.kind)
   const lastMajor = [...(catalog.gameUpdates ?? [])].map((u) => u.date.slice(0, 10)).sort().pop() ?? ''
   const heldBack = (m: Mod) => isHeldBack(m, lastMajor)
-  const story = storyFor(index, preset)
+  const story = storyFor(index, preset, profile)
   const avoid = new Set((preset.avoid ?? []).map((x) => targetKey(x.target)))
   const out = { lewd: [] as Suggestion[], general: [] as Suggestion[], character: leadName }
   for (const c of options) {

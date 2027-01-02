@@ -927,6 +927,9 @@ def character_tips(man: dict, mods: dict, presets: list) -> None:
             tips = p.get("tips") or []
             for x in items:
                 t = x["target"].get("mod")
+                # `pack`: only where the list loads that pack of it; `without`: not where it has that mod.
+                if x.get("pack") and x["pack"] not in {e.get("pack") for e in p.get("entries") or []} or x.get("without") in has:
+                    continue
                 if t in mods and t in has and not any(y["target"] == x["target"] and y["text"] == x["text"] for y in tips):
                     tips.append({"target": x["target"], "text": x["text"]})
             if tips:

@@ -414,7 +414,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
     if (mod) known.set(k, packsWithPick(mod, files, profile.variants?.[k], fromPreset.has(k) ? known.get(k) : undefined))
   }
-  const story = profile.storyBy?.length ? storyFor(index, preset) : null
+  const story = profile.storyBy?.length ? storyFor(index, preset, profile) : null
   if (hasStory(story, profile, chosen) && known.has(story!.target)) known.set(story!.target, [...story!.rest, ...known.get(story!.target)!])
   const packsOf = defaultPacksOf(index, preset.playAs, known)
   // A relation that holds for one version of a mod ("with the full version") counts while the list loads that version.
@@ -638,7 +638,7 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[], endAt: (k
  * Base entries keep the preset's tested order. Extras are placed by their load-order rules, otherwise
  * right above the profile mod they extend or relate to, otherwise reskins on top and the rest at the bottom.
  */
-export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly' | 'storyBy'>>): ResolvedProfile {
+export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly' | 'storyBy' | 'playAs'>>): ResolvedProfile {
   const removed = new Set(profile.removed)
   const entries: ResolvedEntry[] = []
   preset.entries.forEach((e, i) => {
@@ -765,8 +765,8 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     }
   }
   // The campaign a play-as pack brings into a list that has only files of it: all of it loads, where those files stand.
-  const story = profile.storyBy?.length ? storyFor(index, preset) : null
-  const told = hasStory(story, profile, entries.map((e) => e.key)) ? entries.find((e) => e.key === story!.target && e.origin === 'base') : undefined
+  const story = profile.storyBy?.length ? storyFor(index, preset, profile) : null
+  const told = hasStory(story, profile, entries.map((e) => e.key)) ? entries.find((e) => e.key === story!.target && (e.origin === 'base' || listed.has(e.key))) : undefined
   if (told) {
     const ref = story!.of.packs.find((p) => p.file === story!.rest[0])
     told.packs = [...new Map([...story!.rest, ...(told.packs ?? [])].map((f) => [f.toLowerCase(), f])).values()]

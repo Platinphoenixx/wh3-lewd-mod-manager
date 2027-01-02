@@ -155,7 +155,8 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   const add = async (p: Profile, pick?: FilePick) => {
     const base = templateOf(data.catalog, p.presetId)
     const plain = withMod(p, key, baseOf(p))
-    const added = base ? withStoryOf(data.index, presetForProfile(base, p).preset, plain, [key]) : plain
+    // (Only switched on again, it loads what it did before.)
+    const added = base && !p.extras.includes(key) ? withStoryOf(data.index, presetForProfile(base, p).preset, plain, [key]) : plain
     const next = pick ? withPick(added, key, pick) : added
     await saveOutside(next)
     setOpen(false)

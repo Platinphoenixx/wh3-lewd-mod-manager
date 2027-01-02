@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
-import { candidates, resolveProfile, takeModsOut, putModsBack, type Profile } from './profile'
+import { candidates, EMPTY_PRESET, resolveProfile, takeModsOut, putModsBack, type Profile } from './profile'
 import { partsOf } from './saves'
 import { hasStory, storyFor, withStory, withStoryOf } from './story'
 import { suggestForProfile } from './suggest'
@@ -26,7 +26,22 @@ test('a list that has only files of the campaign can take its story in, for the 
   expect(storyFor(index, list(['Katarin'], 'assets.pack'))).toBeNull()
   expect(storyFor(index, list(['Miao Ying']))).toBeNull()
   expect(storyFor(index, list([], 'assets.pack'))).toBeNull()
-  expect(storyFor(index, { ...miao, entries: [...miao.entries, entry('patch', 'patch.pack')] })).toBeNull()
+})
+
+test('a list that has the patch without the campaign, and an imported one, can take it in too', () => {
+  const shared = { ...miao, entries: [...miao.entries, entry('patch', 'patch.pack')] }
+  const s = storyFor(index, shared)!
+  expect(s.listed).toBe(true)
+  expect(load({}, shared)).toEqual(['realm.pack', 'assets.pack', 'patch.pack'])
+  const on = withStory(plain, s, true)
+  expect(on.extras).toEqual([])
+  expect(load(on, shared)).toEqual(['realm.pack', 'atb.pack', 'assets.pack', 'patch.pack'])
+  expect(load(withStory(on, s, false), shared)).toEqual(['realm.pack', 'assets.pack'])
+  const imported = { ...plain, extras: ['mod:realm', 'mod:atb'], playAs: ['Miao Ying'], imported: { source: 't', at: '', order: ['mod:realm', 'mod:atb'], packs: { 'mod:realm': ['realm.pack'], 'mod:atb': ['assets.pack'] } } } as Profile
+  const t = storyFor(index, EMPTY_PRESET, imported)!
+  expect(load(imported, EMPTY_PRESET)).toEqual(['realm.pack', 'assets.pack'])
+  expect(load(withStory(imported, t, true), EMPTY_PRESET)).toEqual(['realm.pack', 'mod:patch', 'atb.pack', 'assets.pack'])
+  expect(storyFor(index, EMPTY_PRESET, { ...imported, playAs: ['Katarin'] })).toBeNull()
 })
 
 test('with the story the patch and the whole campaign load, without it nothing changes', () => {
