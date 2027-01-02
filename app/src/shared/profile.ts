@@ -501,6 +501,9 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     add(`mod:${m.id}`, m.tags.includes('general') ? 'general' : 'other', '')
   }
   const list = [...found.values()]
+  // A clash the list has already is no candidate's doing, also when the candidate changes the version of a mod in it.
+  const clash = (p: { a: string; b: string }) => [p.a, p.b].sort().join('|')
+  const before = new Set(conflictsIn(index, current, packsOf).map(clash))
   for (const c of list) {
     c.alternativeTo = alternativesOf(c.key)
     c.addsDependencies = [...missingDependencies(index, [c.key], inProfile, packsOf).keys()]
@@ -514,7 +517,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     const named = needsPack([c.key, ...c.addsDependencies], packsOf)
     const brings = new Set([c.key, ...c.addsDependencies, ...named.keys()])
     c.conflicts = [...new Set(conflictsIn(index, [...new Set([...current, ...brings])], (k) => named.get(k) ?? packsOf(k))
-      .filter((p) => brings.has(p.a) !== brings.has(p.b))
+      .filter((p) => brings.has(p.a) !== brings.has(p.b) && !before.has(clash(p)))
       .map((p) => (brings.has(p.a) ? p.b : p.a)))]
   }
   return list.sort((a, b) => GROUP_RANK[a.group] - GROUP_RANK[b.group] || a.name.localeCompare(b.name))

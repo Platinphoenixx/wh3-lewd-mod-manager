@@ -103,6 +103,9 @@ describe('candidates', () => {
     expect(of({ extras: ['mod:vassals'], removed: [] }, 'mod:beasts').conflicts).toEqual([])
     expect(of({ extras: ['mod:vassals'], removed: [] }, 'mod:version').conflicts).toEqual(['mod:vassals'])
     expect(of({ extras: ['mod:version'], removed: [] }, 'mod:vassals').conflicts).toEqual(['mod:beasts'])
+    // A clash that was there before is not the candidate's.
+    const old = { ...cat, mods: [{ ...beasts, relations: [{ kind: 'incompatible' as const, target: { mod: 'vassals' }, source: src }] }, vassals, version] }
+    expect(candidates(old, buildIndex(old), EMPTY_PRESET, { extras: ['mod:vassals', 'mod:beasts'], removed: [] }).find((c) => c.key === 'mod:version')!.conflicts).toEqual([])
     const imported = { source: 't', at: '', order: ['mod:beasts'], packs: { 'mod:beasts': ['light.pack'] } }
     expect(of({ extras: ['mod:beasts', 'mod:version'], removed: [], imported }, 'mod:vassals').conflicts).toEqual([])
   })

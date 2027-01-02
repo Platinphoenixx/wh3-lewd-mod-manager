@@ -25,6 +25,20 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.8
+
+**Suggestions that fit who you play**
+
+- Playsets with Miao Ying Alchemy, Soil's units or Azazel's Realm no longer get a pile of Alarielle add-ons suggested when you don't play her. Nothing changes in the playsets you have.
+- New playsets "Miao Ying – Extended" and "– Everything" no longer bring Alarielle's campaign along.
+
+Bugfixes:
+
+- "Made for these mods" and "Play with a mod" offer play-as packs (Miao Ying in Temptation's Bloom, Pulvis) only for their own character.
+- A suggestion that needs a certain version of a mod is no longer offered when that version clashes with your list (Community Beastmen's Slaanesh version and Vassal Dilemmas).
+- Play with friends: a mod that has finished downloading says "Installed" instead of "Waiting".
+- Ideas in a playset of your own name whom it plays instead of "Empty playset".
+
 ## Notes for 1.6.7
 
 **Ideas for empty playsets**
