@@ -50,7 +50,7 @@ export interface Profile {
   filesOnly?: string[]
   /**
    * Play-as packs the player chose together with the whole campaign they need, in a list that has only files of it (story.ts: ATB in
-   * Miao Ying's lists). Holds while the pack is loaded. A pack added before 1.6.9 is not in here: what it loads stays as it was.
+   * Miao Ying's lists). Holds while the pack is loaded. A pack added before 1.7.0 is not in here: what it loads stays as it was.
    */
   storyBy?: string[]
   /** Suggestions the player turned down ("None of these"); they are not offered again. */

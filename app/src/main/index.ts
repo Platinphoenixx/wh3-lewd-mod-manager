@@ -760,6 +760,7 @@ const GAME_ICONS: Record<string, string> = {
   'slaanesh-icon': 'ui/flags/wh3_main_sla_seducers_of_slaanesh/mon_icon.png',
   'avelorn-icon': 'ui/flags/wh2_main_hef_avelorn/mon_icon.png',
   'cathay-icon': 'ui/flags/wh3_main_cth_the_northern_provinces/mon_icon.png',
+  'warpstone-icon': 'ui/flags/wh2_main_skv_clan_mors/mon_icon.png',
   'parchment-icon': 'ui/flags/wh_main_emp_empire/mon_icon.png'
 }
 const gameIcons = new Map<string, Promise<Buffer | null>>()

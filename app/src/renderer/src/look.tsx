@@ -4,15 +4,16 @@ import { authorByName, catalogNames } from '@shared/authors'
 import { useExaltedPreview } from './Author'
 import { t, tn } from './i18n'
 import { SUPPORT_URL } from '@shared/api'
+import { Vermin } from './Vermin'
 
 /**
  * The app's look (mocks/g1–g8, sk1–sk8, bold1–bold7): Steel & Ember, the default ("bronze" in storage), Slaanesh – rose
  * and lilac, ornaments, a few headings in the theme's voice and pictures from Slaanesh mods –, Exalted for mod authors, and
- * the faction skins Avelorn, Grand Cathay and Parchment, each with its own shapes and the faction's mark
+ * the faction skins Avelorn, Grand Cathay, Warpstone (Skaven, warpstone.css) and Parchment, each with its own shapes and the faction's mark
  * from the game. Kept per PC in the app's own storage and set on <html data-theme> before the first render (main.tsx),
  * so the app never flashes the other look.
  */
-export const SKINS = ['avelorn', 'cathay', 'parchment'] as const
+export const SKINS = ['avelorn', 'cathay', 'warpstone', 'parchment'] as const
 export type Skin = (typeof SKINS)[number]
 /** Looks not everyone has: Astrolabe for those who supported the app on Ko-fi (a code), Exalted for mod authors (a key). */
 export const EXCLUSIVE = ['astrolabe', 'exalted'] as const
@@ -141,6 +142,7 @@ export function LookCorner() {
   const data = useData()
   const look = useLook()
   const pic = look === 'slaanesh' ? lookCorner(data) : null
+  if (look === 'warpstone') return <Vermin />
   return pic ? <div className="look-corner" aria-hidden="true" style={{ backgroundImage: `url("${pic.url}")` }} /> : null
 }
 
@@ -168,7 +170,7 @@ export function LookPreview({ look }: { look: Look }) {
       <div className="lp-bar"><span className="lp-title">{s && <><SlaMark />{' '}</>}{skin && <i className="lp-mark" aria-hidden="true" style={{ backgroundImage: `url("wh3lmm://game/${look}-icon")` }} />}<span className="lp-name">WH3 Lewd Mod Manager</span>{look === 'exalted' && <span className="lp-ex"> {t('Exalted')}</span>}</span><span className="lp-play">▶ {t('Play')}</span></div>
       <div className="lp-line" />
       <div className="lp-body">
-        <div className="lp-head">{s ? <><SlaMark /> {t('Who will you indulge as?')}</> : look === 'exalted' ? t('Your mods') : t('Who do you want to play?')}</div>
+        <div className="lp-head">{s ? <><SlaMark /> {t('Who will you indulge as?')}</> : look === 'warpstone' ? t('Who-who to play?') : look === 'exalted' ? t('Your mods') : t('Who do you want to play?')}</div>
         <div className="lp-cards"><i /><i className="hot" /><i /></div>
       </div>
     </div>
@@ -179,6 +181,7 @@ export function LookPreview({ look }: { look: Look }) {
 const SKIN_LABEL: Record<Skin, [string, string]> = {
   avelorn: ['Avelorn', '(forest and gold leaf, elven arches)'],
   cathay: ['Grand Cathay', '(red lacquer, gold frames, jade)'],
+  warpstone: ['Warpstone', '(Skaven scrap metal, glowing warpstone, rats)'],
   parchment: ['Parchment', '(a light page of a book)']
 }
 

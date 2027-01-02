@@ -73,6 +73,9 @@
   "(red lacquer, gold frames, jade)": [
    "look.tsx"
   ],
+  "(Skaven scrap metal, glowing warpstone, rats)": [
+   "look.tsx"
+  ],
   "{a} and {b} (and {n} more) models": [
    "shared/suggest.ts"
   ],
@@ -10178,6 +10181,9 @@
   "warnings when a download is broken for other players": [
    "Stats.tsx"
   ],
+  "Warpstone": [
+   "look.tsx"
+  ],
   "was not on this PC": [
    "Friends.tsx"
   ],
@@ -10454,6 +10460,10 @@
   "Who you are, what you make, where players find you.": [
    "Author.tsx"
   ],
+  "Who-who to play?": [
+   "Start.tsx",
+   "look.tsx"
+  ],
   "whole campaign": [
    "ProfilesView.tsx"
   ],
@@ -10653,6 +10663,9 @@
   "Yes": [
    "Author.tsx",
    "Coop.tsx"
+  ],
+  "Yes-yes, more mods!": [
+   "TitleBar.tsx"
   ],
   "You": [
    "Coop.tsx"

@@ -24,12 +24,14 @@ export function TitleBar({ who, openUpdates }: { who?: React.ReactNode; openUpda
     return window.api.onWinMax(setMax)
   }, [])
   // Slaanesh: the game's Slaanesh mark (or the rosette) and the look's motto instead of the app's icon.
-  const slaanesh = useLook() === 'slaanesh'
+  const look = useLook()
+  const slaanesh = look === 'slaanesh'
   return (
     <div className="titlebar" onDoubleClick={() => void window.api.winToggleMax()}>
       {slaanesh ? <SlaMark /> : <img className="tb-icon" src={appIcon} alt="" />}
       {who ? <span className="tb-who">{who}</span> : <span className="tb-name">WH3 Lewd Mod Manager</span>}
       {slaanesh && !who && <span className="tb-motto">{t('Excess in all things')}</span>}
+      {look === 'warpstone' && !who && <span className="tb-motto">{t('Yes-yes, more mods!')}</span>}
       {version && (ready
         ? <span className="tb-ver ready" title={t('Version {v} is ready – click to restart and install it', { v: ready })} onClick={() => void window.api.installUpdate()} onDoubleClick={(e) => e.stopPropagation()}>{version} → {ready} · {t('Restart')}</span>
         : <span className="tb-ver" title={t('Version {v} – Settings → Updates', { v: version })} onClick={openUpdates} onDoubleClick={(e) => e.stopPropagation()}>{version}</span>)}

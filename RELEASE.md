@@ -25,10 +25,11 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
-## Notes for 1.6.9
+## Notes for 1.7.0
 
-**Alarielle's story for Miao Ying**
+**Warpstone: a look for the Skaven**
 
+- New look in Settings → Look: rusty scrap metal, lashed frames, a glowing crack, warpstone buttons, and rats that run along the menu. Yes-yes.
 - Setting up Miao Ying now asks whether you want Alarielle's story too: Alarielle, Temptation's Bloom (ATB) by Kerberos together with MrDustV's patch for Miao Ying. Without it your list is the same as before.
 - In a playset you have, pick it in the load order at Temptation's Bloom under "Alarielle's story". Do it for a new campaign.
 

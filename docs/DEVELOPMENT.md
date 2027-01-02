@@ -443,7 +443,8 @@ community contributions. App UI and catalog texts are English.
     a translation sent without one is asked about once, when its language is in the app (`uncredited`, localStorage `trCredit:<lang>`).
   - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default, now Steel & Ember), Slaanesh, Exalted (authors) or a faction look
     (`skins.css`, mocks/bold1–bold7: Avelorn – elven arches; Grand Cathay – red lacquer, gold frames, a jade Play; Parchment – a light book
-    page with framed pictures and a wax-seal Play; Khorne and Kislev were tried and dropped), each
+    page with framed pictures and a wax-seal Play; Khorne and Kislev were tried and dropped; **Warpstone** for the Skaven, `warpstone.css` and `assets/warpstone`: scrap metal, lashed
+    frames, warpstone crystals, and the rats of `Vermin.tsx`, which run along the menu now and then, never with reduced motion), each
     with the faction's mark from the player's `data/ui.pack` (`wh3lmm://game/<look>-icon`, `GAME_ICONS` in `main/index.ts`; `<html
     data-skin-icon="game">` once loaded, no mark without the game) in the title bar, before the start page's heading and as a faint
     watermark. Per PC in localStorage `look`, set on
@@ -453,7 +454,7 @@ community contributions. App UI and catalog texts are English.
     address, resolved through the catalog, credited on Play and in Settings, blurred with "Blur images"). Its mark is the
     game's own Slaanesh icon, read at runtime from the player's `data/ui.pack` (`readPackFile` in `main/pack.ts`, zstd;
     served as `wh3lmm://game/slaanesh-icon` with CORS for the CSS mask; `<html data-sla-icon="game">` once it loaded);
-    without the game a drawn rosette. `LookOffer` ("Pick a look") shows the five looks anyone can pick once at a player's first start, a click tries one on the whole window (localStorage `lookOffered`).
+    without the game a drawn rosette. `LookOffer` ("Pick a look") shows the looks anyone can pick once at a player's first start, a click tries one on the whole window (localStorage `lookOffered`).
     Exclusive looks (Settings → Look, mocks/cel1–cel9, ex1–ex2): **Astrolabe** for people who supported the app on Ko-fi and
     **Exalted** for mod authors; everyone sees both, locked with a short hint on hover, a maintainer may use both. Astrolabe
     (`skins.css`): black and gold, instrument dials before the headings, viewfinder corners on tiles, a knurled Play; it moves
@@ -680,7 +681,7 @@ community contributions. App UI and catalog texts are English.
   - Another character's story (`shared/story.ts`, tested; mocks/as1–as2): Miao Ying's lists load only Kerberos' assets, and MrDustV's patch lets Miao Ying go through ATB's campaign. Both are one choice: the first step in Play
     ("Do you want Alarielle's story too?", none by default) and *Alarielle's story* at ATB in the load order. With it the patch is added and the template's entry loads the whole campaign (`Profile.storyBy`); it goes
     off and on with the patch. The patch's entry says what to call the campaign and what to know (`Mod.story`, with `onlyFor`), so only such a patch is offered this way (`storyFor`), and it is no suggestion of its own there.
-    Imported lists get the choice from the packs they name; every way of adding the patch goes through `withStoryOf`. A patch added before 1.6.9 changes nothing by itself (running saves): its row says what is missing. Apps before 1.6.9 ignore `storyBy` and load the patch without the campaign.
+    Imported lists get the choice from the packs they name; every way of adding the patch goes through `withStoryOf`. A patch added before 1.7.0 changes nothing by itself (running saves): its row says what is missing. Apps before 1.7.0 ignore `storyBy` and load the patch without the campaign.
   - Play-as overwrites and compat packs (`Mod.onlyFor`, `src/shared/onlyfor.ts`, tested): MrDustV's Miao Ying and Pulvis packs replace scripts of
     ATB, Azazel's Realm, Lazy's Morathi, TDW and the Compendium and belong only in a campaign as their character (read from the packs, 2026-12-30;
     wh3-dev-tools/overrides). For a playset that plays someone else (`playsetCharacters`: the template's, the import's, in a list of the player's

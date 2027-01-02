@@ -149,7 +149,8 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
   subjects: Subject[]; query: string; search: React.ReactNode; onSelect(key: string): void; onGroup(g: 'faction' | 'looks'): void
 }) {
   const data = useData()
-  const slaanesh = useLook() === 'slaanesh'
+  const look = useLook()
+  const slaanesh = look === 'slaanesh'
   const [profiles, setProfiles] = useState<Profile[]>([])
   const [importing, setImporting] = useState(false)
   const [joining, setJoining] = useState(false)
@@ -238,7 +239,7 @@ export function StartPage({ subjects, query, search, onSelect, onGroup }: {
           </div>
         )}
         <div className="start-head">
-          <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : t('Who will you play?')}</h2>
+          <h2 className="fd">{slaanesh ? t('Who will you indulge as?') : look === 'warpstone' ? t('Who-who to play?') : t('Who will you play?')}</h2>
           <button className="btn import" title={t('CA launcher, WH3 Mod Manager, .twmods')} onClick={() => setImporting(true)}><span className="ico">⇪</span>{t('Import Modlist')}</button>
           <button className="btn import" title={t('Play with friends: enter the code a friend gave you')} onClick={() => setJoining(true)}><span className="ico">⚔</span>{t('Join with a code')}</button>
           <div className="start-search">{search}</div>
