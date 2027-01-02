@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T12:37:49+00:00",
+  "generatedAt": "2027-01-02T13:00:54+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2027-01-02T12:37:24+00:00",
+      "fetchedAt": "2026-12-28T18:00:46+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -50296,13 +50296,21 @@
         "above": [
           {
             "mod": "ll-42028"
+          },
+          {
+            "mod": "ll-27930"
           }
         ],
-        "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\"."
+        "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\". Above Azazel's Realm, too: it replaces that mod's script for N'Kari's revival (1f_azzy_revive_azazel_nkari.lua), which otherwise can bring a second N'Kari back and close Miao Ying's portals (read from both packs, 2027-01-02)."
       },
       "onlyFor": [
         "Miao Ying"
       ],
+      "story": {
+        "short": "ATB",
+        "text": "Alarielle's story opens at Miao Ying's fifth corruption stage.",
+        "warn": "The patch is unofficial; Kerberos has not tested it."
+      },
       "installNotes": [
         "Switch it off when you play anyone but Miao Ying: the game runs with it, but the AI's Miao Ying can then get Slaaneshi and High Elven followers (ATB's author, 2026-11-14)."
       ],
@@ -79774,14 +79782,6 @@
           "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
       "managedBy": [
         "kerberos",
         "readman"
@@ -80297,14 +80297,6 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "note": "Only for a campaign as Pulvis Libinde."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ],
       "managedBy": [
@@ -80880,14 +80872,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ],
       "managedBy": [
@@ -82717,44 +82701,6 @@
           "note": "Only for a campaign as Miao Ying."
         }
       ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
-        }
-      ],
       "managedBy": [
         "mrdustv"
       ]
@@ -83248,14 +83194,6 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "note": "Only for a campaign as Pulvis Libinde."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -83828,14 +83766,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ]
     },
@@ -84885,14 +84815,6 @@
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
         }
       ],
       "managedBy": [
@@ -87247,14 +87169,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ]
     },
@@ -90267,14 +90181,6 @@
           "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
       "authorChanges": [
         {
           "date": "2026-12-22",
@@ -92401,12 +92307,6 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ],
       "avoid": [
@@ -117733,14 +117633,6 @@
           },
           "note": "Only for a campaign as Miao Ying."
         }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        }
       ]
     },
     {
@@ -120023,14 +119915,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
         }
       ]
     },
@@ -123380,50 +123264,6 @@
           "note": "Only for a campaign as Miao Ying."
         }
       ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
-        },
-        {
-          "target": {
-            "mod": "steam-3236567583"
-          },
-          "text": "The big list is heavy: the first loading of a campaign took over four minutes and almost 20 GB of memory in our test (game 9.0.6), a turn over a minute. With 16 GB, take Full campaign."
-        }
-      ],
       "managedBy": [
         "mrdustv"
       ],
@@ -124552,50 +124392,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
-        },
-        {
-          "target": {
-            "mod": "ll-24004"
-          },
-          "text": "Leave Corrupted Valkia switched off until the Valkia endgame starts: the mission tells you when to switch it on. Until then Azazel's Realm takes her off the map, so there is nothing of her to play (MrDustV, 2026-12-22)."
         }
       ]
     },
@@ -129165,12 +128961,6 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -131083,12 +130873,6 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "text": "Play as Pulvis: Corruption Campaigns is only for a campaign as Pulvis Libinde; this list plays Miao Ying. Switch it off unless you start as Pulvis Libinde."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -132224,12 +132008,6 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -136181,14 +135959,6 @@
           "note": "Only for a campaign as Pulvis Libinde."
         }
       ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
       "authorChanges": [
         {
           "date": "2026-12-23",
@@ -139145,54 +138915,6 @@
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
-        },
-        {
-          "target": {
-            "mod": "ll-24004"
-          },
-          "text": "Leave Corrupted Valkia switched off until the Valkia endgame starts: the mission tells you when to switch it on. Until then Azazel's Realm takes her off the map, so there is nothing of her to play (MrDustV, 2026-12-22)."
-        },
-        {
-          "target": {
-            "mod": "steam-3236567583"
-          },
-          "text": "The big list is heavy: the first loading of a campaign took over four minutes and almost 20 GB of memory in our test (game 9.0.6), a turn over a minute. With 16 GB, take Full campaign."
         }
       ]
     },
@@ -141456,14 +141178,6 @@
           },
           "note": "Only for a campaign as Pulvis Libinde."
         }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
       ]
     },
     {
@@ -142420,44 +142134,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
         }
       ]
     },
@@ -148953,42 +148629,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "text": "Play as Miao Ying in ATB (MrDustV) is only for a campaign as Miao Ying; this list plays Pulvis Libinde. Switch it off unless you start as Miao Ying."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
         }
       ]
     },
@@ -150311,50 +149951,6 @@
             "mod": "dc-dust-atb-play-as-miao-override"
           },
           "note": "Only for a campaign as Miao Ying."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "dc-dust-s-corrupted-heroes-dch"
-          },
-          "text": "Start a new Immortal Empires campaign and pick Dark Elves, then Libinde's Rebels. Melvina (Citadel of Dusk) and Anziana (Deadwood Sentinels) are playable with the same list."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "The first events of turn 1 bring you into war with Alarielle. She attacks, and you are meant to lose that fight: it starts her storyline, then you get peace. Morathi's part begins once she builds her tier 3 landmark."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "If the game crashes at the end of the first turn, when the battle with Alarielle comes up: set Porthole Quality to 2D in the graphics settings (Advanced). It depends on the PC (MrDustV, 2026-12-23)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "MrDustV's own order: play it like this first, and add other mods only once it runs. Use only Morathi's version of Readman's UUU, and leave the Play as Azazel overwrite off."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "Keep Alarielle alive: her part of the story ends when her faction is wiped out, and her neighbours can overrun her around turn 35–40. Send help in time. For the spice mission, trade with N'Kari (Fallen Gates) or sail to Cathay; Pulvis can use the sea lanes (MrDustV, 2026-12-21)."
-        },
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "text": "“A Necessary Evil” wants defensive alliances made by diplomacy; ones made with a console command may not count (MrDustV, 2026-12-20)."
-        },
-        {
-          "target": {
-            "mod": "steam-3236567583"
-          },
-          "text": "The big list is heavy: the first loading of a campaign took over four minutes and almost 20 GB of memory in our test (game 9.0.6), a turn over a minute. With 16 GB, take Full campaign."
         }
       ]
     },
@@ -154764,14 +154360,6 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "note": "Only for a campaign as Pulvis Libinde."
-        }
-      ],
-      "tips": [
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
