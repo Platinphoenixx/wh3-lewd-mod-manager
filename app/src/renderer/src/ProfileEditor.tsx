@@ -27,7 +27,7 @@ import { AddOwnMod, CheckLines, INSTALLED_EVENT, installedFiles, keysForInstalle
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
 import { asksForFiles, cleanFiles, fileClash, filesHere, hasFileChoices, leftOutUnpicked, withPick, type FilePick } from '@shared/modfiles'
-import { FilesDialog, shortName, SideFiles, SideWhole } from './ModFiles'
+import { FilesDialog, shortName, SideFiles, SideStory, SideWhole } from './ModFiles'
 import { findMods, matchedPack, matchScore } from '@shared/findmod'
 import { MadeBy, MakersLine, worksOf } from './Creators'
 import { PlaysetChanged } from './Author'
@@ -45,6 +45,7 @@ import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { replacementFor, replaceMod } from '@shared/replaced'
 import { askWhom, onlyForIssues, playsetCharacters } from '@shared/onlyfor'
+import { hasStory, storyFor, withStory, withStoryOf } from '@shared/story'
 import { subjectsOf } from '@shared/setups'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
@@ -447,11 +448,12 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     if (extras.has(key)) return onChange(withoutPlaces(takeModsOut(profile, new Set(), [key])))
     if (!askFiles(key)) onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
   }
-  const addExtra = (key: string) => !extras.has(key) && !askFiles(key) && onChange(putModsBack(profile, new Set(baseKeys(preset)), [key]))
+  const added = (p: Profile, keys: string[]) => withStoryOf(data.index, preset, putModsBack(p, new Set(baseKeys(preset)), keys), keys)
+  const addExtra = (key: string) => !extras.has(key) && !askFiles(key) && onChange(added(profile, [key]))
   const addExtras = (keys: string[]) => {
     const add = keys.filter((k) => !extras.has(k))
     if (add.length === 1 && askFiles(add[0])) return
-    if (add.length) onChange(putModsBack(profile, new Set(baseKeys(preset)), add))
+    if (add.length) onChange(added(profile, add))
   }
   const toggleBase = (key: string) =>
     onChange({ ...profile, removed: profile.removed.includes(key) ? profile.removed.filter((k) => k !== key) : [...profile.removed, key], takenOut: profile.takenOut?.filter((k) => k !== key) })
@@ -487,7 +489,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const short = (l: string[]) => l.map((k) => { const m = modAt(k); return m ? shortName(m) : nameOf(data.catalog, data.index, k) })
     return character && said && !e.only ? null : { only: !!e.only, wants: !!profile.filesOnly?.includes(key), character: said ? character : undefined, ask: !!character && !said && !e.only, by: short(e.needed.by), whole: short(e.needed.whole) }
   }
+  // Another character's story the template has only the files of (ATB in Miao Ying's lists): with its patch, or not at all.
+  const story = useMemo(() => (locked ? null : storyFor(data.index, preset)), [locked, data.index, preset])
+  const storyAt = (key: string) => {
+    if (!story || (key !== story.target && key !== story.pack) || !loadedKeys.includes(story.target)) return null
+    const now = hasStory(story, profile, loadedKeys) ? 'with' as const : loadedKeys.includes(story.pack) ? 'patch' as const : 'without' as const
+    // Something else of the list needs the whole campaign: there is nothing to choose.
+    return now !== 'with' && story.rest.every((f) => byKey.get(story.target)?.packs?.includes(f)) ? null : now
+  }
   const loadOnly = (key: string, only: boolean) => onChange({ ...profile, filesOnly: [...(profile.filesOnly ?? []).filter((k) => k !== key), ...(only ? [key] : [])] })
+  const toSide = (key: string) => { setPicked(key); setTimeout(() => document.querySelector<HTMLElement>('.order-side .side-files select')?.focus(), 50) }
   const askPlaysAs = () => { const el = playsAsRef.current; el?.scrollIntoView({ block: 'center' }); el?.focus(); try { el?.showPicker() } catch { /* not every select can open by itself */ } }
   const needersOf = (loaded: string[], key: string) => dependentsOf(data.index, loaded, key, packsOf)
   const isOn = (key: string) => loadedKeys.includes(key)
@@ -1542,8 +1553,14 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         const part = partOf(o.key)
                         if (!part || part.only) return null
                         if (part.whole.length) return part.wants && <div className="small muted">{tr('The whole mod loads: {names} needs it.', { names: part.whole.join(', ') })}{' '}<button className="link" onClick={() => loadOnly(o.key, false)}>{tr('Keep it so')}</button></div>
-                        return <div className="small muted">{tr('{mod} needs only some files of this mod.', { mod: part.by.join(', ') })}{' '}<button className="link" onClick={() => { setPicked(o.key); setTimeout(() => document.querySelector<HTMLElement>('.order-side .side-files select')?.focus(), 50) }}>{tr('Choose what loads')}</button></div>
+                        return <div className="small muted">{tr('{mod} needs only some files of this mod.', { mod: part.by.join(', ') })}{' '}<button className="link" onClick={() => toSide(o.key)}>{tr('Choose what loads')}</button></div>
                       })()}
+                      {on && story && o.key === story.target && storyAt(o.key) === 'without' && (
+                        <div className="small muted">{tr("{name}'s story does not load.", { name: story.character })}{' '}<button className="link" onClick={() => toSide(o.key)}>{tr('Choose what loads')}</button></div>
+                      )}
+                      {on && story && o.key === story.pack && storyAt(o.key) === 'patch' && (
+                        <div className="small warn-text">{tr('It needs all of {mod}; this list loads only part of it.', { mod: story.mod.story!.short })}{' '}<button className="link" onClick={() => toSide(story.target)}>{tr('Choose what loads')}</button></div>
+                      )}
                       {!e?.pack && !locked && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">
                           {v.caption}{' '}
@@ -1720,6 +1737,13 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
                   <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) && !stopCopiesOf(o.key).length ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : stopCopiesOf(o.key).length ? tr('Installed, but an old copy loads') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? fixAt(repairedOf(o.key)) ? tr('Installed, repaired') : tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
+                {on && story && o.key === story.target && storyAt(o.key) && (
+                  <SideStory story={story} now={storyAt(o.key)!} onPick={(with_) => {
+                    const next = withStory(profile, story, with_)
+                    onChange(with_ ? next : withoutPlaces(next))
+                    if (with_ && [story.mod, story.of].some((x) => missingPacks(x, undefined, installed.get(`mod:${x.id}`) ?? []).length)) goTo('install')
+                  }} />
+                )}
                 {on && m && (() => {
                   const part = partOf(o.key)
                   return part && <SideWhole {...part} onAsk={askPlaysAs} onPick={(only) => {

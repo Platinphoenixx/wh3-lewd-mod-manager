@@ -6,6 +6,7 @@ import { missingPacks, wantedPacks } from './install'
 import { namesFiles, packsWithPick } from './modfiles'
 import { say } from './text'
 import { playsetCharacters, sameCharacter } from './onlyfor'
+import { hasStory, storyFor } from './story'
 import type { FriendLink, HostLink } from './friends'
 
 /** A user's profile: a community preset as base, plus switched-on extras and switched-off base entries. */
@@ -47,6 +48,11 @@ export interface Profile {
    * needs Kerberos' assets, not ATB's campaign): entry keys. It holds while nothing loaded needs more of the mod (`neededFiles`).
    */
   filesOnly?: string[]
+  /**
+   * Play-as packs the player chose together with the whole campaign they need, in a list that has only files of it (story.ts: ATB in
+   * Miao Ying's lists). Holds while the pack is loaded. A pack added before 1.6.9 is not in here: what it loads stays as it was.
+   */
+  storyBy?: string[]
   /** Suggestions the player turned down ("None of these"); they are not offered again. */
   declined?: string[]
   /** Outdated mods the app replaced by the current one (replaced.ts). `there`: the new one was in the playset already. */
@@ -288,6 +294,7 @@ export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off'
     ...(profile.variants ? { variants: Object.fromEntries(Object.entries(profile.variants).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
     ...(profile.files ? { files: Object.fromEntries(Object.entries(profile.files).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
     ...(profile.filesOnly ? { filesOnly: without(profile.filesOnly) } : {})
+    // (`storyBy` stays: put back, the patch comes with its campaign again as before, or without it.)
   }
 }
 
@@ -392,7 +399,7 @@ function isSuperseded(index: CatalogIndex, key: string): boolean {
  * Everything the user could add to a profile, grouped by how closely it relates to it.
  * Translations are offered only when they translate something in the profile.
  */
-export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen' | 'filesOnly'>>): Candidate[] {
+export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen' | 'filesOnly' | 'storyBy'>>): Candidate[] {
   const removed = new Set(profile.removed)
   const chosen = [...baseKeys(preset).filter((k) => !removed.has(k)), ...profile.extras]
   // What the extras pull in is part of the profile too (a conflict with SFO counts when a switched-on patch needs SFO).
@@ -407,6 +414,8 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
     if (mod) known.set(k, packsWithPick(mod, files, profile.variants?.[k], fromPreset.has(k) ? known.get(k) : undefined))
   }
+  const story = profile.storyBy?.length ? storyFor(index, preset) : null
+  if (hasStory(story, profile, chosen) && known.has(story!.target)) known.set(story!.target, [...story!.rest, ...known.get(story!.target)!])
   const packsOf = defaultPacksOf(index, preset.playAs, known)
   // A relation that holds for one version of a mod ("with the full version") counts while the list loads that version.
   const loads = (key: string, pack?: string) => !pack || !!packsOf(key)?.some((p) => p.toLowerCase() === pack.toLowerCase())
@@ -629,7 +638,7 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[], endAt: (k
  * Base entries keep the preset's tested order. Extras are placed by their load-order rules, otherwise
  * right above the profile mod they extend or relate to, otherwise reskins on top and the rest at the bottom.
  */
-export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly'>>): ResolvedProfile {
+export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly' | 'storyBy'>>): ResolvedProfile {
   const removed = new Set(profile.removed)
   const entries: ResolvedEntry[] = []
   preset.entries.forEach((e, i) => {
@@ -754,6 +763,14 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
         dep.pack = dep.packs[0]
       }
     }
+  }
+  // The campaign a play-as pack brings into a list that has only files of it: all of it loads, where those files stand.
+  const story = profile.storyBy?.length ? storyFor(index, preset) : null
+  const told = hasStory(story, profile, entries.map((e) => e.key)) ? entries.find((e) => e.key === story!.target && e.origin === 'base') : undefined
+  if (told) {
+    const ref = story!.of.packs.find((p) => p.file === story!.rest[0])
+    told.packs = [...new Map([...story!.rest, ...(told.packs ?? [])].map((f) => [f.toLowerCase(), f])).values()]
+    Object.assign(told, { pack: story!.rest[0], steamId: ref?.steamId, from: ref?.from, exact: [...new Set([...(told.exact ?? []), ...story!.rest])] })
   }
   // A version the player chose for an added mod (Community Beastmen's Light version) is the one it needs and loads, even
   // when another version is installed (its Steam full version): the install step fetches it, the launch takes exactly it.

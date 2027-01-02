@@ -9,9 +9,11 @@ import { playWith, subjectFacts } from '@shared/playwith'
 import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
 import {
   byMaker, communityOf, favouriteOf, ranOf, guidedProfile, triedAlternative, triedTier, lateListOf, listAuthor, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
-  type Step, type Subject, type Tier, profileName } from '@shared/setups'
+  storyStep, type Step, type Subject, type Tier, profileName } from '@shared/setups'
 import { FACTIONS, containedIn, hiddenBy, lookGiver, lookedAt, type PickOne, type Suggestion } from '@shared/suggest'
+import { storyFor, withStory } from '@shared/story'
 import { useData } from './data'
+import { StoryBy } from './ModFiles'
 import { ModCover } from './ModCover'
 import { DEPTH_ONE, DEPTH_TITLE, Pic, StartPage, SubjectGrid, subjectPictures } from './Start'
 import { guideFor } from './ProfilesView'
@@ -512,7 +514,13 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
     const m = e.key.startsWith('mod:') ? data.index.mods.get(e.key.slice(4)) : undefined
     return m?.tags.includes('general') ? [{ key: e.key, mod: m }] : []
   }), [base, data.index])
-  const steps = useMemo(() => stepsFor(subject, picks, qol.length > 0, !!subject.vanilla && tier.id === 'essentials'), [subject, picks, qol, tier])
+  // Another character's story the size has only files of (ATB for Miao Ying): with the patch and the campaign, or without. Who came for the patch has it.
+  const story = useMemo(() => {
+    const s = storyFor(data.index, tier.preset)
+    return s && !s.rest.every((f) => base.entries.find((e) => e.key === s.target)?.packs?.includes(f)) ? s : null
+  }, [data.index, tier, base])
+  const [storyOn, setStoryOn] = useState(!!story && story.pack === `mod:${pinned?.id}`)
+  const steps = useMemo(() => [...(story && story.mod !== pinned ? [storyStep(story)] : []), ...stepsFor(subject, picks, qol.length > 0, !!subject.vanilla && tier.id === 'essentials')], [story, pinned, subject, picks, qol, tier])
   // The official list is played as its author shared it: straight to the review, the choices stay one click away.
   const [at, setAt] = useNavState('play.step', () => (tier.id === 'official' && tier.preset.asIs ? steps.length - 1 : 0))
   // What is picked per choice: one key, or several where options go together (`PickOne.multi`).
@@ -585,6 +593,7 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
 
   // What the player has picked so far, one line per step (right column).
   const pickedLabel = (st: Step): string => {
+    if (st.kind === 'story') return storyOn ? t('With {mod}', { mod: story!.mod.story!.short }) : t('None')
     if (st.kind === 'pick') {
       const g = st.groups[0]
       const keys = sel(g)
@@ -621,6 +630,24 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
             <h1 className="question">{step.question}</h1>
             {step.kind === 'pick' && step.groups[0].stage && <p className="play-lead">{step.groups[0].stage.campaign ? t('Her campaign brings its own look for every stage.') : t('Your list brings its own look for every stage.')}</p>}
             {step.kind === 'pick' && group(step.groups[0], keepLabel(step))}
+            {step.kind === 'story' && story && (
+              <div className="play-opts story-opts">
+                <div className={`play-opt none${storyOn ? '' : ' sel'}`} onClick={() => setStoryOn(false)}>
+                  <div className="ph"><span className="placeholder">{story.plays}</span></div>
+                  <div className="body"><div className="tag">{t('Recommended')}</div><div className="t">{t("{name}'s story only", { name: story.plays })}</div><div className="why">{t('Nothing extra to download')}</div></div>
+                </div>
+                <div className={`play-opt${storyOn ? ' sel' : ''}`} onClick={() => setStoryOn(true)}>
+                  <div className="ph"><ModCover mods={[story.of]} placeholder={story.character} /></div>
+                  <div className="body">
+                    <div className="t">{t('With {mod}', { mod: `${story.of.name} (${story.mod.story!.short})` })}</div>
+                    <StoryBy story={story} />
+                    <div className="why">{story.mod.story!.text}</div>
+                    {story.mod.story!.warn && <div className="why">{story.mod.story!.warn}</div>}
+                    <div className="src" onClick={(e) => e.stopPropagation()}><a onClick={() => data.openMod(story.of.id)}>{t('Campaign')} ›</a> · <a onClick={() => data.openMod(story.mod.id)}>{t('Patch')} ›</a></div>
+                  </div>
+                </div>
+              </div>
+            )}
             {step.kind === 'others' && (
               <>
                 <p className="play-lead">{t('Optional. Each changes how one character looks.')}</p>
@@ -691,7 +718,8 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
       .flatMap((c) => [c.a, c.b]).filter((k) => tier.extras.includes(k) && !picked.some((m) => `mod:${m.id}` === k)))
     const kept = tier.extras.filter((k) => { const m = k.startsWith('mod:') ? data.index.mods.get(k.slice(4)) : undefined; return !clash.has(k) && (!m || !containedIn(picked, m)) })
     const p = guidedProfile({ ...tier, extras: kept }, effective, picks, dropped, profileName(subject.name, tier.en ?? tier.name, pinned?.name), data.index)
-    const withFlags = Object.keys(flagged).length ? { ...p, flagged } : p
+    const told = story && storyOn ? withStory(p, story, true) : p
+    const withFlags = Object.keys(flagged).length ? { ...told, flagged } : told
     return pin?.fix ? { ...withFlags, fixes: { [pin.mod]: pin.fix } } : withFlags
   }
 

@@ -503,6 +503,11 @@ export interface Mod {
    * In a playset for anyone else it is never suggested, cannot be added, its row says so and ▶ Play asks first.
    */
   onlyFor?: string[];
+  /**
+   * A play-as pack that brings another character's story into a list that has only files of its campaign (shared/story.ts): what to call
+   * that campaign, and what to know before choosing it.
+   */
+  story?: { short: string; text: string; warn?: string };
   /** The game does not start with it (the catalog's own launch test, manual.json "noTemplate"); it is never suggested. */
   stopsGame?: string;
   /** It stops the game only for a table in the format from before game 9.0, and it started in the launch test once the app had written that table again (raw/old_tables.json). */

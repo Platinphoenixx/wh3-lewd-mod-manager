@@ -3,6 +3,7 @@ import { targetKey, type CatalogIndex } from './match'
 import { baseKeys, conflictsIn, type Candidate, type Profile } from './profile'
 import { goneNeeds, unobtainable } from './gone'
 import { isResource, notSuggested } from './install'
+import { storyFor } from './story'
 import { say } from './text'
 
 /**
@@ -170,9 +171,10 @@ export function suggestForProfile(
   // What the list's own mods do to a character's look as the campaign goes on.
   const stageMods = profileMods.flatMap((m) => (m.stageLooks ?? []).map((x) => ({ ...x, mod: m })))
   const stageOf = (m: Mod) => (m.kind === 'reskin' ? stageMods.find((x) => reskinSubjects(m, characters).includes(x.character)) : undefined)
-  const story = (m?: Mod) => !!m && STORY_KINDS.includes(m.kind)
+  const isStory = (m?: Mod) => !!m && STORY_KINDS.includes(m.kind)
   const lastMajor = [...(catalog.gameUpdates ?? [])].map((u) => u.date.slice(0, 10)).sort().pop() ?? ''
   const heldBack = (m: Mod) => isHeldBack(m, lastMajor)
+  const story = storyFor(index, preset)
   const avoid = new Set((preset.avoid ?? []).map((x) => targetKey(x.target)))
   const out = { lewd: [] as Suggestion[], general: [] as Suggestion[], character: leadName }
   for (const c of options) {
@@ -196,6 +198,9 @@ export function suggestForProfile(
     if (avoid.has(c.key) || c.addsDependencies.some((k) => avoid.has(k))) continue
     // A play-as overwrite belongs only in a campaign as its own character (MrDustV's Miao Ying and Pulvis packs).
     if (m.onlyFor?.length && chars.length && !m.onlyFor.some(isChar)) continue
+    // A patch that brings another character's story is a choice of its own, with the campaign it needs (story.ts).
+    // Where another mod brings all of that campaign already (Readman's CCC), only the patch is missing: then it is one.
+    if (m.story && story?.pack === c.key && !profileMods.some((x) => x.relations.some((r) => r.kind === 'requires' && !!r.pack && story.rest.includes(r.pack)))) continue
     // Nothing that would bring back what the player removed, or pull in a whole other campaign.
     if (c.addsDependencies.some((d) => removed.has(d))) continue
     // Nothing the game does not start with (the catalog's launch test), and nothing that pulls such a mod in.
@@ -215,7 +220,7 @@ export function suggestForProfile(
     // Nor an add-on that brings another character's campaign along (a Katarin option that needs Lazy's Katarin).
     const otherStory = (d: string) => {
       const dm = d.startsWith('mod:') ? index.mods.get(d.slice(4)) : undefined
-      return story(dm) && !!dm!.playAs?.length && !dm!.playAs.some((p) => isChar(p.character))
+      return isStory(dm) && !!dm!.playAs?.length && !dm!.playAs.some((p) => isChar(p.character))
     }
     if (c.addsDependencies.some(otherStory)) continue
     // The same when the list has only files of that story and this one needs the story itself (Readman's CCC in Miao Ying's lists) –
@@ -224,10 +229,10 @@ export function suggestForProfile(
     const fits = [...new Set(themeOf(m).filter((t) => theme.has(t)))]
     // Another character's story, or something built on one, does not belong in this template.
     if (!tie && !forChar) {
-      if (story(m)) continue
-      if (c.addsDependencies.some((d) => d.startsWith('mod:') && story(index.mods.get(d.slice(4))))) continue
+      if (isStory(m)) continue
+      if (c.addsDependencies.some((d) => d.startsWith('mod:') && isStory(index.mods.get(d.slice(4))))) continue
       const builtOn = m.relations.filter((r) => (r.kind === 'requires' || r.kind === 'extends') && 'mod' in r.target)
-      if (builtOn.some((r) => 'mod' in r.target && story(index.mods.get(r.target.mod)) && !inProfile.has(`mod:${r.target.mod}`))) continue
+      if (builtOn.some((r) => 'mod' in r.target && isStory(index.mods.get(r.target.mod)) && !inProfile.has(`mod:${r.target.mod}`))) continue
     }
     const general = m.tags.includes('general')
     const k = inLists.get(m.id) ?? 0

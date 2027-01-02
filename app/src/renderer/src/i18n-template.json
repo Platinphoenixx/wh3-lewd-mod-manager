@@ -227,6 +227,10 @@
   "{mod} brings it already.": [
    "ModFiles.tsx"
   ],
+  "{mod} by {name}": [
+   "ModFiles.tsx",
+   "shared/setups.ts"
+  ],
   "{mod} has its own look for {who}": [
    "PlayView.tsx"
   ],
@@ -1349,6 +1353,16 @@
   "{name}'s look:": [
    "PlayView.tsx"
   ],
+  "{name}'s story": [
+   "ModFiles.tsx",
+   "shared/setups.ts"
+  ],
+  "{name}'s story does not load.": [
+   "ProfileEditor.tsx"
+  ],
+  "{name}'s story only": [
+   "PlayView.tsx"
+  ],
   "{names} and {n} more": [
    "AddMods.tsx",
    "ModFiles.tsx",
@@ -2302,6 +2316,7 @@
   ],
   "by {name}": [
    "CommunityView.tsx",
+   "ModFiles.tsx",
    "Modified.tsx",
    "ProfilesView.tsx",
    "Recipes.tsx",
@@ -2343,6 +2358,8 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "ModFiles.tsx",
+   "PlayView.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
    "Translations.tsx",
@@ -3139,6 +3156,9 @@
   ],
   "Do you only leave out files of the mod? A rule does that whatever its version is, so it survives updates.": [
    "RecipeMaker.tsx"
+  ],
+  "Do you want {name}'s story too?": [
+   "shared/setups.ts"
   ],
   "Does {mod} work with the community fix by {name}? Your answer decides whether others are offered it.": [
    "App.tsx"
@@ -4563,6 +4583,9 @@
   ],
   "It needs {mod}, which stops the game since the last big game update.": [
    "PlayWith.tsx"
+  ],
+  "It needs all of {mod}; this list loads only part of it.": [
+   "ProfileEditor.tsx"
   ],
   "It plays {who}, like {list}.": [
    "ImportDialog.tsx"
@@ -6591,6 +6614,9 @@
   "only its line ends differ": [
    "Modified.tsx"
   ],
+  "Only its patch, without the campaign": [
+   "ModFiles.tsx"
+  ],
   "Only its translator decides, or a maintainer once it waited 30 days.": [
    "Translations.tsx"
   ],
@@ -6978,9 +7004,13 @@
    "CatalogView.tsx",
    "ContributeDialog.tsx",
    "ModDetail.tsx",
+   "PlayView.tsx",
    "ProfileCheck.tsx",
    "ProfileEditor.tsx",
    "Translations.tsx"
+  ],
+  "Patch for {character}": [
+   "ModFiles.tsx"
   ],
   "Patches": [
    "Stats.tsx"
@@ -10493,6 +10523,9 @@
   "With it these mods go together: the app no longer calls them a conflict": [
    "ModRules.tsx"
   ],
+  "With it, played as {character}": [
+   "ModFiles.tsx"
+  ],
   "With none picked, the game's look stays.": [
    "PlayView.tsx"
   ],
@@ -10509,6 +10542,7 @@
    "ModRules.tsx"
   ],
   "Without it": [
+   "ModFiles.tsx",
    "PlayWith.tsx"
   ],
   "Without it the game takes": [

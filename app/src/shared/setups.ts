@@ -5,6 +5,7 @@ import { applyMoves } from './moves'
 import { listedFiles, placeApart } from './apart'
 import { activeProfile, baseKeys, candidates, conflictsIn, everythingOn, isLoose, resolveProfile, type Profile } from './profile'
 import { FACTIONS, isPickOne, suggestForProfile, type PickOne, type Suggestion } from './suggest'
+import type { Story } from './story'
 import { say, sayN } from './text'
 
 /**
@@ -312,12 +313,18 @@ export interface Step {
   title: string
   subtitle?: string
   question: string
-  kind: 'pick' | 'others' | 'qol' | 'review'
+  kind: 'story' | 'pick' | 'others' | 'qol' | 'review'
   groups: PickOne[]
   /** What choosing none of a look's options keeps: the look the list already has, or the game's own. */
   keep?: 'list' | 'game'
 }
 
+
+/** Another character's story the list has only files of (story.ts), asked before anything else. */
+export const storyStep = (story: Story): Step => ({
+  id: 'story', title: say("{name}'s story", { name: story.character }), subtitle: say('{mod} by {name}', { mod: story.mod.story!.short, name: story.of.authors[0] ?? '' }),
+  question: say("Do you want {name}'s story too?", { name: story.character }), kind: 'story', groups: []
+})
 
 /**
  * The choices of a profile as steps, in a player's words: the main character's look first, then the add-ons and

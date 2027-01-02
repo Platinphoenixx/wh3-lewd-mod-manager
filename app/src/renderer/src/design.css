@@ -1857,6 +1857,12 @@ table.entries .warn-text button.link { padding: 0; margin: 0; font-size: inherit
 .side-files { margin: 14px 0 12px; }
 .side-files .kicker { margin: 10px 0 4px; }
 .side-files select { width: 100%; }
+/* Another character's story (shared/story.ts): whose the campaign and its patch are. */
+.story-by { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 14px; margin: 8px 0 6px; font-size: 14px; }
+.story-by span { color: var(--muted); }
+.story-by b { font-weight: 600; }
+.story-opts { grid-template-columns: repeat(2, minmax(0, 340px)); gap: 16px; margin-top: 18px; }
+.story-opts .why + .why { margin-top: 6px; }
 .side-files p { margin: 6px 0 0; line-height: 1.4; }
 .side-file { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .side-file small { display: block; font-size: 12.5px; line-height: 1.35; }

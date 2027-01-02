@@ -27,9 +27,12 @@
         "above": [
           {
             "mod": "ll-42028"
+          },
+          {
+            "mod": "ll-27930"
           }
         ],
-        "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\"."
+        "note": "It builds on the scripts of Alarielle, Temptation's Bloom and has to win over them; below it the game can show \"Missing ATB adapter\". Above Azazel's Realm, too: it replaces that mod's script for N'Kari's revival (1f_azzy_revive_azazel_nkari.lua), which otherwise brings a second N'Kari back and closes Miao Ying's portals (read from both packs, 2027-01-02)."
       },
       "installNotes+": [
         "Switch it off when you play anyone but Miao Ying: the game runs with it, but the AI's Miao Ying can then get Slaaneshi and High Elven followers (ATB's author, 2026-11-14)."
@@ -681,7 +684,12 @@
       "id": "dc-dust-atb-play-as-miao-override",
       "onlyFor": [
         "Miao Ying"
-      ]
+      ],
+      "story": {
+        "short": "ATB",
+        "text": "Alarielle's story opens at Miao Ying's fifth corruption stage.",
+        "warn": "The patch is unofficial; Kerberos has not tested it."
+      }
     },
     {
       "id": "dc-dust-pulvis-atb-azr-compat",

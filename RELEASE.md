@@ -25,6 +25,18 @@ release is all it takes for players to hear about it.
    a tag it re-attaches a Linux fix to that release without a new Windows build; without a tag it only builds one for
    testers (the run's artifact).
 
+## Notes for 1.6.9
+
+**Alarielle's story for Miao Ying**
+
+- Setting up Miao Ying now asks whether you want Alarielle's story too: Alarielle, Temptation's Bloom (ATB) by Kerberos together with MrDustV's patch for Miao Ying. Without it your list is the same as before.
+- In a playset you have, pick it in the load order at Temptation's Bloom under "Alarielle's story". Do it for a new campaign.
+
+Bugfixes:
+
+- "Play as Miao Ying in ATB" now loads above Azazel's Realm. Below it a second N'Kari could come back and Miao Ying's portals closed.
+- The patch is no longer suggested on its own in lists without ATB's campaign, where it does nothing.
+
 ## Notes for 1.6.8
 
 **Suggestions that fit who you play**

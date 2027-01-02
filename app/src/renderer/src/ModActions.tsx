@@ -8,6 +8,7 @@ import { activeProfile, baseKeys, collectionFit, emptyProfile, resolveProfile, t
 import { presetForProfile } from '@shared/authors'
 import { steamWords } from '@shared/workshop'
 import { asksForFiles, filesHere, withPick, type FilePick } from '@shared/modfiles'
+import { withStoryOf } from '@shared/story'
 import { useData } from './data'
 import { FilesDialog } from './ModFiles'
 import { InstallPanel } from './InstallPanel'
@@ -152,7 +153,9 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
     return true
   }
   const add = async (p: Profile, pick?: FilePick) => {
-    const added = withMod(p, key, baseOf(p))
+    const base = templateOf(data.catalog, p.presetId)
+    const plain = withMod(p, key, baseOf(p))
+    const added = base ? withStoryOf(data.index, presetForProfile(base, p).preset, plain, [key]) : plain
     const next = pick ? withPick(added, key, pick) : added
     await saveOutside(next)
     setOpen(false)

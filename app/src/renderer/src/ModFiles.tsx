@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Mod, PackRef } from '@catalog/schema'
 import { cleanFiles, fileChoices, fileClash, fileElsewhere, fileNeeds, startPick, type FileChoice, type FilePick } from '@shared/modfiles'
+import type { Story } from '@shared/story'
 import { useData } from './data'
 import { useEscape } from './escape'
 import { t, tn } from './i18n'
@@ -165,6 +166,32 @@ export function SideWhole({ only, by, whole, character, ask, onPick, onAsk }: {
         : ask ? <p className="small"><a onClick={onAsk}>{t('Say whom you play first')}</a></p>
         : only && character ? <p className="small warn-text">{t('Not when you play {character}.', { character })}</p>
           : <p className="small muted">{t('Change it only for a new campaign.')}</p>}
+    </div>
+  )
+}
+
+/** Whose the campaign and its patch are: "ATB by Kerberos", "by MrDustV". */
+export const StoryBy = ({ story }: { story: Story }) => (
+  <div className="story-by">
+    <span>{t('Campaign')}</span><b>{t('{mod} by {name}', { mod: story.mod.story!.short, name: story.of.authors[0] ?? '' })}</b>
+    <span>{t('Patch for {character}', { character: story.plays })}</span><b>{t('by {name}', { name: story.mod.authors[0] ?? '' })}</b>
+  </div>
+)
+
+/** At the mod whose files the list has: another character's story with it, or not (shared/story.ts). `patch`: only its patch is in the list. */
+export function SideStory({ story, now, onPick }: { story: Story; now: 'with' | 'without' | 'patch'; onPick(on: boolean): void }) {
+  const title = t("{name}'s story", { name: story.character })
+  return (
+    <div className="side-files">
+      <div className="kicker">{title}</div>
+      <select value={now} aria-label={title} onChange={(e) => e.target.value !== 'patch' && onPick(e.target.value === 'with')}>
+        <option value="without">{t('Without it')}</option>
+        {now === 'patch' && <option value="patch">{t('Only its patch, without the campaign')}</option>}
+        <option value="with">{t('With it, played as {character}', { character: story.plays })}</option>
+      </select>
+      <StoryBy story={story} />
+      {story.mod.story!.warn && <p className="small muted">{story.mod.story!.warn}</p>}
+      <p className="small muted">{t('Change it only for a new campaign.')}</p>
     </div>
   )
 }
