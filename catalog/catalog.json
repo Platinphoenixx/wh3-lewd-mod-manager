@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T04:13:57+00:00",
+  "generatedAt": "2027-01-02T10:25:01+00:00",
   "sources": [
     {
       "source": "loverslab",
-      "fetchedAt": "2027-01-02T04:13:23+00:00",
+      "fetchedAt": "2026-12-28T18:00:46+00:00",
       "detail": "Club 208 Warhammer 3: Mods, Models, Textures, Translations"
     },
     {
@@ -12153,6 +12153,15 @@
             "mod": "ll-42028"
           },
           "note": "Kerberos Mod Assets pack",
+          "files": [
+            "kerberos_mod_assets.pack"
+          ],
+          "wholeFor": [
+            "Archaon",
+            "Be'lakor",
+            "Daemon Prince",
+            "Sigvald"
+          ],
           "source": {
             "type": "discord"
           }
@@ -40182,7 +40191,13 @@
       ],
       "kind": "assets",
       "summary": "Collection of banner files for the factions of Miao Ying and Alarielle plus an all-in-one package of loading screens for several factions (including Chaos incl. the 4 Champions of Chaos characters such as Azazel). Purely cosmetic.",
-      "tags": [],
+      "tags": [
+        "miao ying",
+        "alarielle",
+        "katarin",
+        "flags",
+        "loading screens"
+      ],
       "sources": {
         "loverslab": {
           "fileId": "41124",
@@ -79269,6 +79284,12 @@
       "avoid": [
         {
           "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Kerberos, its author: Azazel's Realm will break playing as Katarin (Discord, 2026-05-19; he said the same in 2024). Whoever is played, its start script puts her on corruption stage 1 when the campaign begins, and its diplomacy table takes her faction's confederation away; her story in it is played from Azazel's or Miao Ying's side."
+        },
+        {
+          "target": {
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
@@ -84202,6 +84223,12 @@
       "avoid": [
         {
           "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Kerberos, its author: Azazel's Realm will break playing as Katarin (Discord, 2026-05-19; he said the same in 2024). Whoever is played, its start script puts her on corruption stage 1 when the campaign begins, and its diplomacy table takes her faction's confederation away; her story in it is played from Azazel's or Miao Ying's side."
+        },
+        {
+          "target": {
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
@@ -84947,7 +84974,8 @@
             "mod": "steam-2923872575"
           }
         }
-      ]
+      ],
+      "avoid": []
     },
     {
       "id": "derived-steam-2859968660",
@@ -89079,20 +89107,6 @@
         "down": 0
       },
       "uses": 51,
-      "tips": [
-        {
-          "target": {
-            "mod": "nx-22"
-          },
-          "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
       "avoid": [
         {
           "target": {
@@ -89111,6 +89125,20 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "nx-22"
+          },
+          "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -93111,20 +93139,26 @@
         "down": 0
       },
       "uses": 7,
+      "avoid": [
+        {
+          "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Kerberos, its author: Azazel's Realm will break playing as Katarin (Discord, 2026-05-19; he said the same in 2024). Whoever is played, its start script puts her on corruption stage 1 when the campaign begins, and its diplomacy table takes her faction's confederation away; her story in it is played from Azazel's or Miao Ying's side."
+        },
+        {
+          "target": {
+            "mod": "dc-dust-pulvis-atb-azr-compat"
+          },
+          "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
       "tips": [
         {
           "target": {
             "mod": "nx-22"
           },
           "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        }
-      ],
-      "avoid": [
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "note": "Only for a campaign as Pulvis Libinde."
         }
       ]
     },
@@ -95584,6 +95618,12 @@
       },
       "uses": 17,
       "avoid": [
+        {
+          "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Kerberos, its author: Azazel's Realm will break playing as Katarin (Discord, 2026-05-19; he said the same in 2024). Whoever is played, its start script puts her on corruption stage 1 when the campaign begins, and its diplomacy table takes her faction's confederation away; her story in it is played from Azazel's or Miao Ying's side."
+        },
         {
           "target": {
             "mod": "nx-22"
@@ -99316,6 +99356,7 @@
         "down": 0
       },
       "uses": 4,
+      "avoid": [],
       "tips": [
         {
           "target": {
@@ -119329,6 +119370,12 @@
       "avoid": [
         {
           "target": {
+            "mod": "ll-27930"
+          },
+          "note": "Kerberos, its author: Azazel's Realm will break playing as Katarin (Discord, 2026-05-19; he said the same in 2024). Whoever is played, its start script puts her on corruption stage 1 when the campaign begins, and its diplomacy table takes her faction's confederation away; her story in it is played from Azazel's or Miao Ying's side."
+        },
+        {
+          "target": {
             "mod": "nx-22"
           },
           "note": "Total Warmaidens III and the corruption mods change the same files (Miao Ying's head); modders advise against the two together."
@@ -120819,20 +120866,6 @@
         "down": 0
       },
       "uses": 8,
-      "tips": [
-        {
-          "target": {
-            "mod": "nx-22"
-          },
-          "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
       "avoid": [
         {
           "target": {
@@ -120851,6 +120884,20 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "nx-22"
+          },
+          "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -129079,6 +129126,20 @@
         "game": "9.0.6"
       },
       "uses": 14,
+      "avoid": [
+        {
+          "target": {
+            "mod": "ll-32374"
+          },
+          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
+        },
+        {
+          "target": {
+            "mod": "ll-36002"
+          },
+          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        }
+      ],
       "tips": [
         {
           "target": {
@@ -129097,20 +129158,6 @@
             "mod": "ll-42028"
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
-      "avoid": [
-        {
-          "target": {
-            "mod": "ll-32374"
-          },
-          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
-        },
-        {
-          "target": {
-            "mod": "ll-36002"
-          },
-          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
         }
       ]
     },
@@ -130997,6 +131044,20 @@
       "community": {
         "game": "9.0.6"
       },
+      "avoid": [
+        {
+          "target": {
+            "mod": "ll-32374"
+          },
+          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
+        },
+        {
+          "target": {
+            "mod": "ll-36002"
+          },
+          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        }
+      ],
       "tips": [
         {
           "target": {
@@ -131015,20 +131076,6 @@
             "mod": "ll-42028"
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
-      "avoid": [
-        {
-          "target": {
-            "mod": "ll-32374"
-          },
-          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
-        },
-        {
-          "target": {
-            "mod": "ll-36002"
-          },
-          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
         }
       ]
     },
@@ -132138,20 +132185,6 @@
         ]
       },
       "uses": 5,
-      "tips": [
-        {
-          "target": {
-            "mod": "nx-22"
-          },
-          "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
-        },
-        {
-          "target": {
-            "mod": "ll-42028"
-          },
-          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
       "avoid": [
         {
           "target": {
@@ -132170,6 +132203,20 @@
             "mod": "dc-dust-pulvis-atb-azr-compat"
           },
           "note": "Only for a campaign as Pulvis Libinde."
+        }
+      ],
+      "tips": [
+        {
+          "target": {
+            "mod": "nx-22"
+          },
+          "text": "This list also loads Total Warmaidens III. It changes some of the same files as the corruption mods, so faces can look broken, Miao Ying's above all. Modders advise against the combination: if something looks wrong, switch off Total Warmaidens III and the mods that need it."
+        },
+        {
+          "target": {
+            "mod": "ll-42028"
+          },
+          "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
         }
       ]
     },
@@ -143413,6 +143460,20 @@
         ],
         "reviewed": false
       },
+      "avoid": [
+        {
+          "target": {
+            "mod": "ll-32374"
+          },
+          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
+        },
+        {
+          "target": {
+            "mod": "ll-36002"
+          },
+          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
+        }
+      ],
       "tips": [
         {
           "target": {
@@ -143431,20 +143492,6 @@
             "mod": "ll-42028"
           },
           "text": "Alarielle, Temptation's Bloom is part of this list, but as Miao Ying it can fire dilemmas meant for the AI Alarielle faction. Its author points to MrDustV's unofficial patch \"Play as Miao Ying in ATB\" (untested by him); the editor suggests it."
-        }
-      ],
-      "avoid": [
-        {
-          "target": {
-            "mod": "ll-32374"
-          },
-          "note": "Soil's separate packs: with Azazel's Realm in the list use Soil Corrupted Units from the Workshop, which holds all of them."
-        },
-        {
-          "target": {
-            "mod": "ll-36002"
-          },
-          "note": "Habu's separate packs: with Azazel's Realm in the list use TDW corrupted buildings from the Workshop, which holds them."
         }
       ]
     },

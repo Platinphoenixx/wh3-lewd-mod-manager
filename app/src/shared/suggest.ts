@@ -184,6 +184,7 @@ export function suggestForProfile(
     if (stage?.fromStart && !exempt) continue
     if (['abandoned', 'superseded'].includes(m.status ?? '')) continue
     if (isResource(m)) continue // source files for modders (Blender models), nothing the game loads
+    if (m.tags.includes('not suggested')) continue // only added by hand (new and untried, with a known catch: the catalog says why)
     // A mod that changes game data and was not updated since the last big game update often stops the game; it is only
     // offered once a launch test after that update confirmed it (the catalog's Mod.confirmed).
     if (heldBack(m)) continue
@@ -216,7 +217,9 @@ export function suggestForProfile(
       const dm = d.startsWith('mod:') ? index.mods.get(d.slice(4)) : undefined
       return story(dm) && !!dm!.playAs?.length && !dm!.playAs.some((p) => isChar(p.character))
     }
-    if (c.addsDependencies.some(otherStory)) continue
+    // …unless it is made to play that story as this list's character (MrDustV's Play as Miao Ying in ATB brings ATB along).
+    // The same when the list has only files of that story and this one needs the story itself (Readman's CCC in Miao Ying's lists).
+    if ([...c.addsDependencies, ...c.needsWhole].some(otherStory) && !m.onlyFor?.some(isChar)) continue
     const fits = [...new Set(themeOf(m).filter((t) => theme.has(t)))]
     // Another character's story, or something built on one, does not belong in this template.
     if (!tie && !forChar) {

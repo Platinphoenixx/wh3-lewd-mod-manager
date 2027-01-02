@@ -663,6 +663,13 @@ community contributions. App UI and catalog texts are English.
     plays it is asked as for a change by its makers, and a load order its maker set before they saw them does not take them out again.
     An entry that stood for a series of mods of their own (superseded, all its packs optional: DOVAKIN's reskins, split 2026-12-20) is
     replaced in a playset by the mods of the packs its list loads or that are on the PC (`splitKeys`), so nothing offers to remove it.
+  - A mod that counts for nothing in the suggestions (`candidates` in `profile.ts`, tested): one the list loads only part of (Miao Ying's lists take
+    ATB's pack of Kerberos' assets, Katarin's the framework pack of Lazy's Miao Ying progression), and one that is only here because others
+    need some of its files: nobody added it, every mod needing it says so (`Relation.files`, set with `{"ref", "files", "wholeFor"}` in `discord-mods.json`;
+    Azazel's Realm needs of ATB only the assets), and the playset plays nobody its story is for (its `playAs`, `Relation.wholeFor`). What needs more of it than
+    the list loads (`Candidate.needsWhole`) would bring that story along and is not suggested either. **What a playset loads is not touched by any of this.** Splitting the
+    assets into a mod of their own was built and dropped (2027-01-02): every app version reads the same catalog, so older apps would have taken ATB's
+    campaign out of playsets with running saves. A change of the catalog that changes what existing playsets load needs a real defect as its reason.
   - Play-as overwrites and compat packs (`Mod.onlyFor`, `src/shared/onlyfor.ts`, tested): MrDustV's Miao Ying and Pulvis packs replace scripts of
     ATB, Azazel's Realm, Lazy's Morathi, TDW and the Compendium and belong only in a campaign as their character (read from the packs, 2026-12-30;
     wh3-dev-tools/overrides). For a playset that plays someone else (`playsetCharacters`: the template's, the import's, in a list of the player's

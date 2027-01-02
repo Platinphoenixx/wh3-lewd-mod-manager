@@ -9927,5 +9927,31 @@
    "battle"
   ],
   "description": "It was simple, but things... are getting added to the mod, so here's a list of what this mod does:\n\n[list]\n[*] [b]Units can no longer get ladders out of thin air in sieges[/b].\n[*] [b]Besieger armies can now build ladders as siege equipment[/b].\n[*] [b]Fort battles now play like normal siege battles[/b], allowing you to build siege equipment.\n[/list]\n\n[h1]FAQ[/h1]\n\n[list]\n[*] Custom factions (like Cataph's TEB factions) by default do not have buildable ladders and [b]require either a submod or using a launcher with TWPatcher[/b] in order to allow them to have siege ladders. For those using a launcher with TWPatcher (like Runcher), the changes needed for giving them ladders will be done automatically in the background. For those not using TWPatcher, for a submod you need:\n\n[list]\n[*] Add an entry to db/battle_siege_vehicle_permissions_tables for each custom faction, with the vehicle being one of the siege ladders from the mod.\n[*] Give one of the effects from the mod the faction through a bundle, with scope \"faction_to_force_own\", and value \"1\".\n[/list]\n\n[*] Only works on vanilla walls, or walls reusing vanilla walls' logic. Walls with custom logic added by mods may require a patch. THIS IS VERY, VERY RARE. So far, all the custom maps I've seen work.\n\n[*] If the AI attacks without any siege engine or artillery (due to having Siege Attacker in a unit in the army), it will advance to the walls, send one unit to break the nearest gate, and let the rest wait until the gate is broken, which can be cheesy if you have a lot of missile troops. I recommend you to play with a mod that either [b]removes Siege Attacker[/b] or [b]reduces the HP of the gates[/b] if the AI tries to attack without artillery or equipment too often.\n\n[list]\n[*] To help mitigate the AI issues, I've updated TWPatcher to be able to create a patch for your load order removing Siege Attacker from every unit except those classified as \"Warmachines\". To use it, [url=https://github.com/Frodo45127/twpatcher/releases/tag/v0.9.2]download it from here[/url], unpack it somewhere in your PC, then open that folder, Shift+Right-Click, then hit \"Open PowerShell Window Here\", and then run TWPatcher with a command like this: \n[code]\n./twpatcher.exe -g warhammer_3 -l used_mods.txt -a\n[/code]\n[*] The patch it generates will be in your data folder, meaning you'll just need to launch the game, and \"it should just work\". And as the patch is load-order-specific, you'll need to regenerate the patch if you change anything in your load order (like if a mod updates, or you add another mod). And if you use Runcher, it'll do all this automatically in the next update. \n[*] Also, the \"Remove Siege Attacker\" feature has just been made, so if it misses a unit or removes Siege Attacker from a specific unit that should have it, leave me know.\n[/list]\n\n[*] This has been done by patching the logic of all the walls to remove the part of the logic that enables units to dock ladders on them. This means its possible I've missed a wall piece. If you see the AI still using assladders, let me know in what map to patch it out.\n\n[*] Yes, the AI will build ladders before the battle, if it doesn't attack on turn one. They're a cheaper and faster-to-build alternative to siege towers, so it may choose to use them instead of siege towers.\n\n[*] No, there's no way (that I could find, and I've been looking for two days already) to give free ladders to the attackers in case they attack on turn one. And there's also no way to give assladders only to a few selected units.\n[/list]\n\n[h1]Credits[/h1]\n\n[list]\n[*]Frodo45127: table work, and research.\n[*]ChaosRobie: custom buildable ladders and research.\n[/list]\n"
+ },
+ "3865800837": {
+  "title": "【Lazy堕落妙影子mod】堕落五行罗盘大修",
+  "public": true,
+  "updated": 1798817790,
+  "preview_url": "https://images.steamusercontent.com/ugc/11887749203837509621/21C6A070FDCAAC64746BDD97F94733131A1F4B18/",
+  "creator": "76561199287317921",
+  "subscriptions": 278,
+  "tags": [
+   "mod",
+   "graphical"
+  ],
+  "description": "“华者色也，土为内事，为女孽也。”\r\n————《汉书·五行志》\r\n\r\n◆ 关于本模组\r\n本模组是《堕落升魔》的子mod，对震旦原有的五行罗盘机制进行了重制。\r\n\r\n当一位龙帝之女逐渐受到混沌的侵蚀，她所掌控的神器、她所履行的职责，乃至她所统治的北疆，又会发生怎样的变化？\r\n\r\n出于这样的想法，我制作了这个 MOD。\r\n\r\n◆ 模组特色\r\n- 六套独立设计的动态界面\r\n- 全面重制的视觉表现。\r\n- 沉浸式音效设计\r\n不同阶段拥有各自的声音表现，建议佩戴耳机体验。\r\n- 逐步重构的战役机制\r\n重新设计罗盘所带来的各项效果，为不同阶段的战役提供独特的策略体验。\r\n- 专属事件与叙事文本\r\n让玩家从细微之处感受这位卫北督师正在经历的变化。\r\n- 更多内容，留待自行探索。\r\n\r\n【必需前置】\r\n- Mod Configuration Tool（MCT）\r\n- Lazy's Corruption Framework\r\n- Lazy 堕落妙影\r\n\r\n【兼容性说明】\r\n- 本版本专为 Lazy 堕落妙影制作。\r\n- 已内置 Soboro 相关外观适配。\r\n- 与其他修改罗盘机制mod不兼容。\r\n- 建议开启新战役游玩。\r\n-适配soil兵种"
+ },
+ "3866421157": {
+  "title": "Corrupted Wu Xing Compass Overhaul (Lazy Version) - English Translation",
+  "public": true,
+  "updated": 1798817697,
+  "preview_url": "https://images.steamusercontent.com/ugc/11272752059263308530/B751920FE2759673151B513FD6C947F1DFA80D7B/",
+  "creator": "76561199287317921",
+  "subscriptions": 138,
+  "tags": [
+   "mod",
+   "ui"
+  ],
+  "description": "这是堕落五行罗盘大修的英译，⏰️玩家不需要订阅\r\nThis is the English translation of Corrupted Wu Xing Compass Overhaul."
  }
 }

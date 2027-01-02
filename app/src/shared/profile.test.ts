@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog, Mod } from '@catalog/schema'
 import { buildIndex } from './match'
-import { activeProfile, candidates, defaultPacksOf, dependentsOf, everythingOn, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Profile } from './profile'
+import { activeProfile, candidates, defaultPacksOf, dependentsOf, EMPTY_PRESET, everythingOn, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Profile } from './profile'
 
 function mod(id: string, extra: Partial<Mod> = {}): Mod {
   return {
@@ -64,6 +64,46 @@ describe('candidates', () => {
     const got = new Map(candidates(cat, ix, cat.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c]))
     expect(got.get('mod:overhaul')?.reasons ?? []).not.toContain('Extends mixer')
     expect(got.get('mod:addon')?.reasons).toContain('Extends atb')
+  })
+
+  it('takes nothing from a mod the list loads only part of (Katarin lists: the framework pack of Lazy\'s Miao Ying progression)', () => {
+    const story = mod('story', { kind: 'progression', packs: [{ file: 'story.pack', from: 'steam' }, { file: 'fw.pack', from: 'steam' }],
+      relations: [{ kind: 'recommends', target: { mod: 'flags' }, source: src }] })
+    const cards = mod('cards', { kind: 'submod', relations: [{ kind: 'requires', target: { mod: 'story' }, source: src }] })
+    const flags = mod('flags')
+    const cat: Catalog = { ...catalog, mods: [...catalog.mods, story, cards, flags],
+      presets: [{ ...preset, entries: [...preset.entries, { pack: 'fw.pack', from: 'steam', target: { mod: 'story' } }] }] }
+    const ix = buildIndex(cat)
+    const got = new Map(candidates(cat, ix, cat.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c]))
+    expect(got.get('mod:cards')?.reasons ?? []).not.toContain('Extends story')
+    expect(got.get('mod:flags')?.reasons ?? []).not.toContain('Recommended by story')
+    // The whole mod: both count again.
+    const whole: Catalog = { ...cat, presets: [{ ...cat.presets[0], entries: [...cat.presets[0].entries, { pack: 'story.pack', from: 'steam', target: { mod: 'story' } }] }] }
+    const all = new Map(candidates(whole, buildIndex(whole), whole.presets[0], { extras: [], removed: [] }).map((c) => [c.key, c]))
+    expect(all.get('mod:cards')?.reasons).toContain('Extends story')
+    expect(all.get('mod:flags')?.reasons).toContain('Recommended by story')
+  })
+
+  it('sets a mod aside that is only here for its files, unless its story is played', () => {
+    const story = mod('story', { kind: 'campaign', playAs: [{ character: 'Alarielle' }] as never, packs: [{ file: 'story.pack', from: 'steam' }, { file: 'assets.pack', from: 'steam' }] })
+    const realm = mod('realm', { kind: 'campaign', playAs: [{ character: 'Miao Ying' }] as never, relations: [{ kind: 'requires', target: { mod: 'story' }, files: ['assets.pack'], wholeFor: ['Sigvald'], source: src }] })
+    const looks = mod('looks', { kind: 'submod', relations: [{ kind: 'requires', target: { mod: 'story' }, source: src }] })
+    const other = mod('other', { kind: 'submod', relations: [{ kind: 'requires', target: { mod: 'story' }, source: src }] })
+    const cat: Catalog = { ...catalog, mods: [story, realm, looks, other], presets: [] }
+    const ix = buildIndex(cat)
+    const look = (extras: string[], playAs?: string[]) => {
+      const c = candidates(cat, ix, EMPTY_PRESET, { extras, removed: [], ...(playAs ? { playAs, playAsChosen: true } : {}) }).find((x) => x.key === 'mod:looks')!
+      return { tied: c.reasons.includes('Extends story'), needsWhole: c.needsWhole }
+    }
+    // What loads is the same either way: the story comes along whole.
+    expect(resolveProfile(cat, ix, EMPTY_PRESET, { extras: ['mod:realm'], removed: [] }).entries.map((e) => e.key).sort()).toEqual(['mod:realm', 'mod:story'])
+    expect(look(['mod:realm'])).toEqual({ tied: false, needsWhole: ['mod:story'] })
+    expect(look(['mod:realm'], ['Miao Ying'])).toEqual({ tied: false, needsWhole: ['mod:story'] })
+    expect(look(['mod:realm'], ['Alarielle'])).toEqual({ tied: true, needsWhole: [] })
+    expect(look(['mod:realm'], ['Sigvald'])).toEqual({ tied: true, needsWhole: [] })
+    // Added by the player, or needed whole by another mod: it counts.
+    expect(look(['mod:realm', 'mod:story'], ['Miao Ying'])).toEqual({ tied: true, needsWhole: [] })
+    expect(look(['mod:realm', 'mod:other'], ['Miao Ying'])).toEqual({ tied: true, needsWhole: [] })
   })
 
   it('reports dependencies and conflicts of each option', () => {

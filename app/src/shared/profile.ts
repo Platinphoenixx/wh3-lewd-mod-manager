@@ -5,6 +5,7 @@ import { isOwnKey } from './own'
 import { missingPacks, wantedPacks } from './install'
 import { namesFiles, packsWithPick } from './modfiles'
 import { say } from './text'
+import { playsetCharacters, sameCharacter } from './onlyfor'
 import type { FriendLink, HostLink } from './friends'
 
 /** A user's profile: a community preset as base, plus switched-on extras and switched-off base entries. */
@@ -115,6 +116,8 @@ export interface Candidate {
   alternativeTo: string[]
   /** Dependencies that would be added automatically. */
   addsDependencies: string[]
+  /** Mods of the list it needs more of than the list loads (ATB's campaign where only its files are there): it would bring that in. */
+  needsWhole: string[]
   /** Outdated/abandoned; only switched-on mods can have this (such mods are not offered). */
   superseded: boolean
 }
@@ -350,7 +353,7 @@ function isSuperseded(index: CatalogIndex, key: string): boolean {
  * Everything the user could add to a profile, grouped by how closely it relates to it.
  * Translations are offered only when they translate something in the profile.
  */
-export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'>): Candidate[] {
+export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen'>>): Candidate[] {
   const removed = new Set(profile.removed)
   const chosen = [...baseKeys(preset).filter((k) => !removed.has(k)), ...profile.extras]
   // What the extras pull in is part of the profile too (a conflict with SFO counts when a switched-on patch needs SFO).
@@ -358,6 +361,8 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   preset.entries.forEach((e, i) => { const k = baseKeys(preset)[i]; known.set(k, [...(known.get(k) ?? []), e.pack]) })
   // The version the player chose for an added mod is the one it loads (resolveProfile does the same).
   for (const k of profile.extras) if (!known.has(k) && profile.variants?.[k]) known.set(k, Object.values(profile.variants[k]))
+  // An imported list loads exactly the packs it names of each mod.
+  for (const [k, files] of Object.entries(profile.imported?.packs ?? {})) if (!known.has(k) && files.length) known.set(k, files)
   const fromPreset = new Set(baseKeys(preset))
   for (const [k, files] of Object.entries(profile.files ?? {})) {
     const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
@@ -410,12 +415,35 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     }
     found.set(key, {
       key, mod, name: nameOf(catalog, index, key), group, reasons: reason ? [reason] : [],
-      conflicts: [], alternativeTo: [], addsDependencies: [], superseded: false
+      conflicts: [], alternativeTo: [], addsDependencies: [], needsWhole: [], superseded: false
     })
   }
 
+  // A mod the list loads only part of (Katarin's lists take the framework pack of Lazy's Miao Ying progression, not its story)
+  // is no mod of the list for what builds on it or what it recommends: its add-ons are for those who play it.
+  const partly = (k: string) => {
+    const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
+    const needed = (mod?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup)
+    const got = packsOf(k)?.map((p) => p.toLowerCase())
+    if (!mod || !got?.length) return false
+    return needed.length > 1 && needed.some((p) => !got.includes(p.file.toLowerCase()))
+  }
+  // Nor is a mod that is only here because others need some of its files (Azazel's Realm needs Kerberos' assets, and ATB comes along
+  // whole): nobody added it, and the playset plays nobody its story is for.
+  const needing = (k: string) => current.flatMap((x) => relationsOf(index, x).filter((r) => r.kind === 'requires' && !r.condition && targetKey(r.target) === k))
+  const played = playsetCharacters(index, preset, profile, chosen)
+  const forFiles = (k: string) => {
+    if (chosen.includes(k)) return false
+    const needs = needing(k)
+    if (!needs.length || needs.some((r) => !r.files?.length)) return false
+    const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
+    const plays = [...(mod?.playAs ?? []).map((p) => p.character), ...needs.flatMap((r) => r.wholeFor ?? [])]
+    return !plays.some((p) => played.some((c) => sameCharacter(p, c)))
+  }
+  const aside = (k: string) => partly(k) || forFiles(k)
   // 1. What the profile's mods recommend, and what extends them (submods, patches, translations).
   for (const k of current) {
+    if (aside(k)) continue
     const from = nameOf(catalog, index, k)
     for (const r of relationsOf(index, k)) {
       if (OPTIONAL_KINDS.includes(r.kind) && loads(k, r.whenPack)) add(targetKey(r.target), 'recommended', `${r.kind === 'optional' ? 'Optional for' : 'Recommended by'} ${from}${r.note ? `: ${r.note}` : ''}`)
@@ -429,13 +457,13 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   const general = (k: string) => (k.startsWith('mod:') ? index.mods.get(k.slice(4))?.tags?.includes('general') : false)
   for (const m of catalog.mods) {
     for (const r of m.relations) {
-      if (r.kind === 'extends' && inProfile.has(targetKey(r.target)) && !general(targetKey(r.target)) && loads(targetKey(r.target), r.pack)) {
+      if (r.kind === 'extends' && inProfile.has(targetKey(r.target)) && !general(targetKey(r.target)) && !aside(targetKey(r.target)) && loads(targetKey(r.target), r.pack)) {
         add(`mod:${m.id}`, 'recommended', `Extends ${nameOf(catalog, index, targetKey(r.target))}`)
       }
       // An add-on that needs a profile mod is built on it too (Community Beastmen slaves for Marks of the Wild), unless
       // what it needs is only a framework or shared assets many unrelated mods use, or it is a campaign of its own.
       const base = r.kind === 'requires' && 'mod' in r.target ? index.mods.get(r.target.mod) : undefined
-      if (base && inProfile.has(`mod:${base.id}`) && !['framework', 'utility', 'assets'].includes(base.kind) && !general(`mod:${base.id}`) &&
+      if (base && inProfile.has(`mod:${base.id}`) && !aside(`mod:${base.id}`) && !['framework', 'utility', 'assets'].includes(base.kind) && !general(`mod:${base.id}`) &&
           !['campaign', 'progression'].includes(m.kind) && !r.condition && loads(`mod:${base.id}`, r.pack)) {
         add(`mod:${m.id}`, 'recommended', `Extends ${base.name}`)
       }
@@ -458,6 +486,11 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   for (const c of list) {
     c.alternativeTo = alternativesOf(c.key)
     c.addsDependencies = [...missingDependencies(index, [c.key], inProfile, packsOf).keys()]
+    c.needsWhole = [...new Set([c.key, ...c.addsDependencies].flatMap((k) => relationsOf(index, k)).flatMap((r) => {
+      const t = targetKey(r.target)
+      if (r.kind !== 'requires' || r.condition || !inProfile.has(t)) return []
+      return (forFiles(t) ? !r.files?.length : !!r.pack && !loads(t, r.pack)) ? [t] : []
+    }))]
     // What it brings along counts too: a submod that pulls in SFO conflicts with what SFO conflicts with.
     const brings = new Set([c.key, ...c.addsDependencies])
     c.conflicts = [...new Set(conflictsIn(index, [...current, ...brings], packsOf)

@@ -704,6 +704,13 @@ export interface Relation {
   condition?: string;
   /** For "requires": the pack of the target mod that is needed, when the target has versions (Community Beastmen full vs. light). */
   pack?: string;
+  /**
+   * For "requires": all it needs of the target is these files (Azazel's Realm: Kerberos' assets, which the catalog has as a pack of ATB).
+   * The target still loads whole, so no playset changes; it only does not count for suggestions when nobody it is for is played.
+   */
+  files?: string[];
+  /** With `files`: characters beyond the target's own `playAs` who get story of their own from all of it. */
+  wholeFor?: string[];
   /** For a conditional "requires": it holds whenever this pack of the mod itself is loaded (from the condition text). */
   whenPack?: string;
   /** Alternatives: of all "recommends"/"optional" relations sharing a group, pick at most one. */

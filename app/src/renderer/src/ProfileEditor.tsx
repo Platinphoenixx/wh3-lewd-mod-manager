@@ -721,7 +721,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       const t = parseTargetKey(k)
       const mod = 'mod' in t ? data.index.mods.get(t.mod) : undefined
       const superseded = ['superseded', 'abandoned'].includes(mod?.status ?? '')
-      return { key: k, mod, name: nameOf(data.catalog, data.index, k), group: 'recommended', reasons: [tr('Switched on')], conflicts: [], alternativeTo: [], addsDependencies: [], superseded }
+      return { key: k, mod, name: nameOf(data.catalog, data.index, k), group: 'recommended', reasons: [tr('Switched on')], conflicts: [], alternativeTo: [], addsDependencies: [], needsWhole: [], superseded }
     })
   const ownKeys = [...new Set([...ownGroups.keys(), ...profile.extras.filter(isOwnKey)])]
     .map((k) => ({ k, name: ownName(data, k, installed.get(k) ?? []) }))

@@ -151,6 +151,22 @@
         },
         "note": "Azazel's Realm takes Valkia off the map, so there is nothing to see of it, and it does not go with Corrupted Valkia, which the Valkia endgame asks for."
       }
+    ],
+    "Katarin": [
+      {
+        "target": {
+          "mod": "ll-27930"
+        },
+        "note": "Kerberos, its author: Azazel's Realm will break playing as Katarin (Discord, 2026-05-19; he said the same in 2024). Whoever is played, its start script puts her on corruption stage 1 when the campaign begins, and its diplomacy table takes her faction's confederation away; her story in it is played from Azazel's or Miao Ying's side."
+      }
+    ],
+    "Miao Ying": [
+      {
+        "target": {
+          "mod": "steam-3865800837"
+        },
+        "note": "New (2026-12-29) and not yet tried in any list: it reworks Miao Ying's compass deeply, replaces her faction's row and wants a new campaign. Its Slaanesh items are taken away again by its script if a character gets one before her first corruption stage, equipping included. Add it yourself if you want it, and keep those items in the treasury until stage 1."
+      }
     ]
   },
   "conditionPacks": {

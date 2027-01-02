@@ -561,6 +561,9 @@ export function FriendPlay({ profile, onChange, onStart, onInstall, onClose, fet
       if (p.status === 'downloading') return { state: p.total ? t('Downloading {pct} %', { pct: Math.round((100 * (p.current ?? 0)) / p.total) }) : t('Downloading'), cls: 'run' }
       if (p.status === 'subscribed') return { state: t('Subscribed'), cls: 'run' }
       if (p.status === 'failed') return { state: t('Failed'), cls: 'warn', problem: true }
+      // Done downloading a mod that was not here: the check still has the copy from before until the folder is read again.
+      // (A copy downloaded again only counts once the check says so: Steam may have kept the old files.)
+      if (p.status === 'installed' && !(e.steamId && again.has(e.steamId))) return { state: t('Installed'), cls: 'ok' }
     }
     if (!c || c.state === 'ok') return { state: e.steamId && again.has(e.steamId) ? t("Same as {host}'s", { host }) : t('Done'), cls: 'ok' }
     if (c.state === 'missing') {

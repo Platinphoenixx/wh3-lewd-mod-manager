@@ -802,8 +802,10 @@ def character_avoid(man: dict, mods: dict, presets: list) -> None:
         if character.startswith("_"):
             continue
         rules = [x for x in items if x["target"].get("mod") in mods]
+        # A shorter name counts, as in characterTips ("Miao" for "Miao Ying").
+        same = lambda c: c.lower() == character.lower() or character.lower().startswith(c.lower() + " ") or c.lower().startswith(character.lower() + " ")
         for p in presets:
-            if not any(character.lower() == c.lower() for c in p.get("playAs") or []):
+            if not any(same(c) for c in p.get("playAs") or []):
                 continue
             have = {(x["target"].get("mod")) for x in p.get("avoid") or []}
             p["avoid"] = (p.get("avoid") or []) + [x for x in rules if x["target"]["mod"] not in have]
@@ -1569,6 +1571,8 @@ def main():
         # {"ref": "...", "pack": "x.pack"}: it needs exactly that pack of a mod with versions (Relation.pack).
         cond = raw.get("condition") if isinstance(raw, dict) else None
         need_pack = raw.get("pack") if isinstance(raw, dict) else None
+        # {"files": [...], "wholeFor": [...]}: all it needs of the target is these files (Relation.files).
+        only_files = {k: raw[k] for k in ("files", "wholeFor") if raw.get(k)} if isinstance(raw, dict) else {}
         raw = raw["ref"] if isinstance(raw, dict) else raw
         t = parse_ref(raw)
         if t == {"mod": mid}:  # "Do not combine ATB and X" names the mod itself: it is a rule, not a link
@@ -1582,7 +1586,7 @@ def main():
             unresolved.append(f"{mid} {kind}: Freitext '{raw}' (als installNote übernommen)")
             continue
         mods[mid]["relations"].append({"kind": kind, "target": t, "note": raw, **({"condition": cond} if cond else {}),
-                                       **({"pack": need_pack} if need_pack else {}), "source": {"type": "discord"}})
+                                       **({"pack": need_pack} if need_pack else {}), **only_files, "source": {"type": "discord"}})
 
     kpw_path = CURATOR / "work" / "kpw.json"
     kpw = load(kpw_path) if kpw_path.exists() else {"docs": [], "steamNames": {}}

@@ -1002,7 +1002,18 @@
      "ref": "SEU's Miao mod",
      "condition": "For Miao Ying campaigns: Readman's lists for Alarielle, Morathi, Sigvald, the daemons and Warriors of Chaos run without it."
     },
-    "Kerberos Mod Assets pack",
+    {
+     "ref": "Kerberos Mod Assets pack",
+     "files": [
+      "kerberos_mod_assets.pack"
+     ],
+     "wholeFor": [
+      "Archaon",
+      "Be'lakor",
+      "Daemon Prince",
+      "Sigvald"
+     ]
+    },
     "Compendium_Play_as_Azazel_Overwrite.pack when playing anyone but Miao"
    ],
    "recommends": [

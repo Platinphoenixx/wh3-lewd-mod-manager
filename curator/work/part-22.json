@@ -1,0 +1,141 @@
+{
+  "_from": "2027-01-07",
+  "_comment": "Corrupted Wu Xing Compass Overhaul (Lazy version) and its English translation, found by a player (Discord, 2027-01-02). Both Workshop items subscribed and their packs read 2027-01-02 (versions of 2027-01-01); not started in game. The English pack holds a translated copy of the mod's main script, line for line the same code on that day.",
+  "mods": [
+    {
+      "id": "steam-3865800837",
+      "name": "Corrupted Wu Xing Compass Overhaul (Lazy version)",
+      "authors": [
+        "热爱生命的惊世巨神"
+      ],
+      "kind": "submod",
+      "suggestOnly": "New (2026-12-29) and in no tested list yet; it changes Miao Ying's compass, items and conquest options.",
+      "summary": "Reworks Miao Ying's Wu Xing compass for Lazy's Miao Ying corruption: new panels, effects and events for each stage, Slaanesh items as loot and a subjugation option after conquests.",
+      "description": "A submod of Lazy's Corrupted Miao Ying that rebuilds Cathay's Wu Xing compass around her corruption. Each stage has its own compass panel, sounds and effects, and directions that change as she falls; there are events of its own, a Keeper of Secrets army at a late stage, and Soboro's looks and Soil's units are taken into account.\n\nMiao Ying's faction also gets its own copies of Slaanesh and daemon items (Siren Standard, Ring of Sensation, Dechala's gifts and more) as loot after won battles from her first stage on, a subjugation option that turns a conquered faction into a vassal, and the Slaanesh look for its interface. The texts are Chinese; the English translation is a separate item.",
+      "features": [
+        "A new compass panel and effects for each corruption stage",
+        "Events of its own, a Keeper of Secrets army at a late stage",
+        "Slaanesh items as loot for Miao Ying's faction",
+        "Subjugate a conquered faction as a vassal"
+      ],
+      "recommendedFor": "Players of Lazy's Corrupted Miao Ying who want the compass to change with her corruption.",
+      "tags": [
+        "lewd",
+        "submod",
+        "miao ying",
+        "cathay",
+        "corruption",
+        "slaanesh",
+        "chinese",
+        "not suggested"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3865800837",
+            "title": "【Lazy堕落妙影子mod】堕落五行罗盘大修"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "zjt_wuxing_lazy.pack",
+          "from": "steam",
+          "steamId": "3865800837"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "requires",
+          "target": {
+            "mod": "ll-23878"
+          },
+          "note": "Lazy's Corruption Framework and Lazy's Corrupted Miao Ying (its Workshop page).",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3865800837"
+          }
+        },
+        {
+          "kind": "requires",
+          "target": {
+            "external": "ext-mct"
+          },
+          "note": "Mod Configuration Tool (its Workshop page).",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3865800837"
+          }
+        }
+      ],
+      "installNotes": [
+        "Start a new campaign (its Workshop page). It does not go with other mods that change the Wu Xing compass.",
+        "Its Slaanesh items (names starting with zjt14_ in the game's files) are taken away again by its script when a character gets one while Miao Ying is below her first corruption stage, and equipping one counts as getting it: keep them in the treasury until stage 1.",
+        "It replaces the row of Miao Ying's faction to give it the Slaanesh interface; Slaanesh UI theme for Miao Ying, Katarin, and Alarielle does the same and wins, which only changes colours."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2027-01-02",
+        "confidence": "medium",
+        "openQuestions": [
+          "Not started in game. A player saw the game crash when equipping one of its Slaanesh items (Discord, 2027-01-02); the item gate above may be why.",
+          "onlyFor Miao Ying from its Workshop page (made for Lazy's Miao Ying) and zjt_court.lua, which acts only when Miao Ying's faction is the player's; zjt_wuxing.lua was not read through for this."
+        ]
+      },
+      "onlyFor": [
+        "Miao Ying"
+      ]
+    },
+    {
+      "id": "steam-3866421157",
+      "name": "Corrupted Wu Xing Compass Overhaul (Lazy version) - English translation",
+      "authors": [
+        "热爱生命的惊世巨神"
+      ],
+      "kind": "translation",
+      "summary": "English texts for Corrupted Wu Xing Compass Overhaul (Lazy version), by its author.",
+      "description": "The English texts of Corrupted Wu Xing Compass Overhaul (Lazy version), made by the mod's author. Besides the texts it holds a translated copy of the mod's main script, so it has to be of the same update as the mod.",
+      "tags": [
+        "english",
+        "translation",
+        "miao ying"
+      ],
+      "sources": {
+        "steam": [
+          {
+            "id": "3866421157",
+            "title": "Corrupted Wu Xing Compass Overhaul (Lazy Version) - English Translation"
+          }
+        ]
+      },
+      "packs": [
+        {
+          "file": "!zjt_wuxing_lazy_en.pack",
+          "from": "steam",
+          "steamId": "3866421157"
+        }
+      ],
+      "relations": [
+        {
+          "kind": "extends",
+          "target": {
+            "mod": "steam-3865800837"
+          },
+          "note": "English translation by the mod's author.",
+          "source": {
+            "type": "steam",
+            "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3866421157"
+          }
+        }
+      ],
+      "installNotes": [
+        "It replaces the mod's main script with a translated copy: when the mod is updated and this translation is not, the older script is the one that runs."
+      ],
+      "status": "stable",
+      "curation": {
+        "lastChecked": "2027-01-02",
+        "confidence": "high"
+      }
+    }
+  ]
+}
