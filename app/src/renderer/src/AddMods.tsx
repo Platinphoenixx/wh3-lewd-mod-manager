@@ -4,6 +4,7 @@ import type { InstalledPack } from '@shared/api'
 import { cameAlong, lacksBase, linkIn, madeFor, madeForThese, modsOfLink, notUsable } from '@shared/addmods'
 import { findMods, matchScore, type FindItem } from '@shared/findmod'
 import { parseTargetKey } from '@shared/match'
+import { playsetCharacters } from '@shared/onlyfor'
 import { isOwnKey } from '@shared/own'
 import { baseKeys, nameOf, type Candidate, type Profile, type ResolvedEntry } from '@shared/profile'
 import { KIND_LABEL, useData } from './data'
@@ -64,7 +65,7 @@ export function AddMods({ profile, preset, entries, options, inList, own, catalo
   const byKey = useMemo(() => new Map(options.map((c) => [c.key, c])), [options])
   const keys = useMemo(() => new Set(entries.map((e) => e.key)), [entries])
   const along = useMemo(() => cameAlong(data.index, entries), [data.index, entries])
-  const made = useMemo(() => madeForThese(data.catalog, data.index, options, entries), [data.catalog, data.index, options, entries])
+  const made = useMemo(() => madeForThese(data.catalog, data.index, options, entries, playsetCharacters(data.index, preset, profile, entries.map((e) => e.key))), [data.catalog, data.index, options, entries, preset, profile])
   const modOf = (key: string) => { const k = parseTargetKey(key); return 'mod' in k ? data.index.mods.get(k.mod) : undefined }
   const names = (list: string[], max = 2) => (list.length > max ? t('{names} and {n} more', { names: list.slice(0, max).join(', '), n: list.length - max }) : list.join(', '))
 

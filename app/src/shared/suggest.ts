@@ -154,7 +154,7 @@ export function suggestForProfile(
   const templateMods = templateKeys.filter((k) => k.startsWith('mod:')).flatMap((k) => index.mods.get(k.slice(4)) ?? [])
   const theme = new Set([...templateMods.flatMap(themeOf), ...preset.playAs, ...listedChars, ...(preset.factions ?? []).map((f) => FACTIONS[norm(f)] ?? f)])
   // Templates may say "Miao"; the catalog's characters say "Miao Ying".
-  const lead = preset.playAs[0] ?? preset.name
+  const lead = preset.playAs[0] ?? profile.playAs?.[0] ?? listedChars[0] ?? preset.name
   const leadName = [...characters.values()].find((c) => norm(c).startsWith(norm(lead))) ?? lead
 
   // Looks the player added (not the template's, not an imported list's own).

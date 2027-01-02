@@ -374,11 +374,23 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   // (An imported list pulls nothing in: what its mods miss is not part of it, so nothing is offered as an add-on of that.)
   const asPlayed = new Set(profile.imported?.order ?? [])
   const current = [...chosen, ...missingDependencies(index, chosen.filter((k) => !asPlayed.has(k)), new Set(chosen), packsOf).keys()]
-  // A pack an added mod needs by name loads too, where the list itself names only others of that mod (Readman's CCC and ATB's campaign).
-  for (const k of current) if (!asPlayed.has(k)) for (const r of relationsOf(index, k)) {
-    const t = targetKey(r.target), have = known.get(t)
-    if (r.kind === 'requires' && r.pack && !r.condition && have && !loads(t, r.pack)) known.set(t, [...have, r.pack])
+  // A pack a mod needs by name loads too (resolveProfile does the same): next to those the list itself or the player names of the
+  // mod (Readman's CCC and ATB's campaign), else instead of the version it would take. What an imported list names stays as played.
+  const needsPack = (keys: Iterable<string>, packsIn: PacksOf) => {
+    const out = new Map<string, string[]>()
+    for (const k of keys) for (const r of relationsOf(index, k)) {
+      const t = targetKey(r.target)
+      if (r.kind !== 'requires' || !r.pack || r.condition || asPlayed.has(t)) continue
+      const have = out.get(t) ?? packsIn(t) ?? []
+      const same = (f: string) => f.toLowerCase() === r.pack!.toLowerCase()
+      if (have.some(same)) continue
+      const packs = (t.startsWith('mod:') ? index.mods.get(t.slice(4))?.packs : undefined) ?? []
+      const main = packs.some((p) => (p.optional || !p.exclusiveGroup) && same(p.file)) ? packs.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
+      out.set(t, [...new Set([...(fromPreset.has(t) || profile.files?.[t] ? have : main), r.pack])])
+    }
+    return out
   }
+  for (const [k, packs] of needsPack(current, packsOf)) known.set(k, packs)
   const inProfile = new Set(current)
   const found = new Map<string, Candidate>()
 
@@ -498,8 +510,10 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
       return (forFiles(t) ? !r.files?.length : !!r.pack && !loads(t, r.pack)) ? [t] : []
     }))]
     // What it brings along counts too: a submod that pulls in SFO conflicts with what SFO conflicts with.
-    const brings = new Set([c.key, ...c.addsDependencies])
-    c.conflicts = [...new Set(conflictsIn(index, [...current, ...brings], packsOf)
+    // So does the version it needs (the Community Beastmen Slaanesh version needs the full pack, which does not go with Vassal Dilemmas).
+    const named = needsPack([c.key, ...c.addsDependencies], packsOf)
+    const brings = new Set([c.key, ...c.addsDependencies, ...named.keys()])
+    c.conflicts = [...new Set(conflictsIn(index, [...new Set([...current, ...brings])], (k) => named.get(k) ?? packsOf(k))
       .filter((p) => brings.has(p.a) !== brings.has(p.b))
       .map((p) => (brings.has(p.a) ? p.b : p.a)))]
   }

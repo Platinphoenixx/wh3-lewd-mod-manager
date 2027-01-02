@@ -4,6 +4,7 @@ import { missingDependencies, nameOf, type Candidate, type ResolvedEntry } from 
 import { goneNeeds, unobtainable } from './gone'
 import { isHeldBack } from './suggest'
 import { notSuggested } from './install'
+import { wrongCharacter } from './onlyfor'
 
 /**
  * The "Add mods" step of a playset that started empty (mocks/ep1, ep2): what a pasted link names, what came along with
@@ -67,13 +68,13 @@ export function notUsable(index: CatalogIndex, mod?: Mod): 'stops' | 'gone' | nu
  * Translations, patches and add-ons made for the mods of the list: those for a mod the player added first, translations
  * on top, then by name. Nothing that conflicts, replaces one in the list, does not start or waits for a game update.
  */
-export function madeForThese(catalog: Catalog, index: CatalogIndex, options: Candidate[], entries: ResolvedEntry[]): { c: Candidate; for: string[] }[] {
+export function madeForThese(catalog: Catalog, index: CatalogIndex, options: Candidate[], entries: ResolvedEntry[], characters: string[] = []): { c: Candidate; for: string[] }[] {
   const keys = new Set(entries.map((e) => e.key))
   const added = new Set(entries.filter((e) => e.origin !== 'dependency').map((e) => e.key))
   const major = (catalog.gameUpdates ?? []).map((u) => u.date.slice(0, 10)).sort().pop() ?? ''
   const rank = (c: Candidate) => (madeFor(catalog, index, c.mod, added).length ? 0 : 2) + (c.mod?.kind === 'translation' ? 0 : 1)
   return options
-    .filter((c) => c.mod && !notSuggested(c.mod) && !c.conflicts.length && !c.alternativeTo.length && !c.superseded && !notUsable(index, c.mod) && !isHeldBack(c.mod, major))
+    .filter((c) => c.mod && !notSuggested(c.mod) && !wrongCharacter(c.mod, characters) && !c.conflicts.length && !c.alternativeTo.length && !c.superseded && !notUsable(index, c.mod) && !isHeldBack(c.mod, major))
     .map((c) => ({ c, for: madeFor(catalog, index, c.mod, keys) }))
     .filter((x) => x.for.length > 0 && (x.c.group === 'recommended' || x.c.group === 'translation'))
     .sort((a, b) => rank(a.c) - rank(b.c) || a.c.name.localeCompare(b.c.name))

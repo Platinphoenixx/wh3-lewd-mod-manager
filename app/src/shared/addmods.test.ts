@@ -66,6 +66,11 @@ describe('a playset that starts empty', () => {
     const entries = resolveProfile(catalog, index, EMPTY_PRESET, p).entries
     const made = madeForThese(catalog, index, candidates(catalog, index, EMPTY_PRESET, p), entries)
     expect(made.map((x) => x.c.key)).toEqual(['mod:cn', 'mod:seduce', 'mod:ru'])
+    // A play-as pack for someone else is not for this playset.
+    const own = { ...catalog, mods: catalog.mods.map((m) => (m.id === 'seduce' ? { ...m, onlyFor: ['Pulvis Libinde'] } : m)) } as Catalog, ix = buildIndex(own)
+    const keysFor = (who: string[]) => madeForThese(own, ix, candidates(own, ix, EMPTY_PRESET, p), entries, who).map((x) => x.c.key)
+    expect(keysFor(['Miao Ying'])).toEqual(['mod:cn', 'mod:ru'])
+    expect(keysFor(['Pulvis Libinde'])).toContain('mod:seduce')
     expect(madeFor(catalog, index, index.mods.get('cn'), new Set(entries.map((e) => e.key)))).toEqual(['compendium'])
   })
   it('finds a translation before its mod is in the list, and says what it lacks', () => {

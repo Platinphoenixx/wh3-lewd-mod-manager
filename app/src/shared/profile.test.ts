@@ -92,6 +92,21 @@ describe('candidates', () => {
     expect(all.get('mod:flags')?.reasons).toContain('Recommended by story')
   })
 
+  it('counts the version a mod needs by name in what it conflicts with, and never changes what an imported list names', () => {
+    const beasts = mod('beasts', { packs: [{ file: 'light.pack', from: 'steam', exclusiveGroup: 'v' }, { file: 'full.pack', from: 'steam', exclusiveGroup: 'v' }],
+      relations: [{ kind: 'incompatible', target: { mod: 'vassals' }, condition: 'with the full version', whenPack: 'full.pack', source: src }] })
+    const vassals = mod('vassals')
+    const version = mod('version', { relations: [{ kind: 'requires', target: { mod: 'beasts' }, pack: 'full.pack', source: src }] })
+    const cat: Catalog = { ...catalog, mods: [beasts, vassals, version], presets: [] }
+    const ix = buildIndex(cat)
+    const of = (p: Parameters<typeof candidates>[3], key: string) => candidates(cat, ix, EMPTY_PRESET, p).find((c) => c.key === key)!
+    expect(of({ extras: ['mod:vassals'], removed: [] }, 'mod:beasts').conflicts).toEqual([])
+    expect(of({ extras: ['mod:vassals'], removed: [] }, 'mod:version').conflicts).toEqual(['mod:vassals'])
+    expect(of({ extras: ['mod:version'], removed: [] }, 'mod:vassals').conflicts).toEqual(['mod:beasts'])
+    const imported = { source: 't', at: '', order: ['mod:beasts'], packs: { 'mod:beasts': ['light.pack'] } }
+    expect(of({ extras: ['mod:beasts', 'mod:version'], removed: [], imported }, 'mod:vassals').conflicts).toEqual([])
+  })
+
   it('sets a mod aside that is only here for its files, unless its story is played', () => {
     const story = mod('story', { kind: 'campaign', playAs: [{ character: 'Alarielle' }] as never, packs: [{ file: 'story.pack', from: 'steam' }, { file: 'assets.pack', from: 'steam' }] })
     const realm = mod('realm', { kind: 'campaign', playAs: [{ character: 'Miao Ying' }] as never, relations: [{ kind: 'requires', target: { mod: 'story' }, files: ['assets.pack'], wholeFor: ['Sigvald'], source: src }] })
