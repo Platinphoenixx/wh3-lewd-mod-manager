@@ -30,11 +30,11 @@ export async function rememberCampaigns(profileId: string, since: number): Promi
 export interface MySave extends SaveGame { profile?: Profile; fit?: SaveFit }
 
 /** The mods a playset would start with now, of those that are installed. */
-function loadedOf(data: AppData, profile: Profile, here: (key: string) => boolean): Loaded {
+function loadedOf(data: AppData, profile: Profile, here: (key: string) => boolean, files: Set<string>): Loaded {
   const base = templateOf(data.catalog, profile.presetId)
   const active = activeProfile(profile)
   const entries = base ? resolveProfile(data.catalog, data.index, presetForProfile(base, profile).preset, active).entries : []
-  return { loaded: new Set([...entries.map((e) => e.key), ...active.extras.filter(isOwnKey)].filter(here)), parts: partsOf(data.index, entries) }
+  return { loaded: new Set([...entries.map((e) => e.key), ...active.extras.filter(isOwnKey)].filter(here)), parts: partsOf(data.index, entries, files) }
 }
 
 /** The game's newest saves, each with its playset. Read again when the app is looked at again. `profiles`: the one used last first. */
@@ -53,7 +53,8 @@ export function useSaves(profiles: Profile[]): MySave[] {
     if (!saves.length || !data.scan) return []
     const { known } = matchInstalled(data.index, data.scan.packs)
     const own = new Set(data.scan.packs.map((p) => (p.steamId ? `steamId:${p.steamId}` : `pack:${p.file}`)))
-    return profiles.map((p) => ({ id: p.id, profile: p, ...loadedOf(data, p, (k) => known.has(k) || own.has(k)) }))
+    const files = new Set(data.scan.packs.map((p) => p.file.toLowerCase()))
+    return profiles.map((p) => ({ id: p.id, profile: p, ...loadedOf(data, p, (k) => known.has(k) || own.has(k), files) }))
   }, [profiles, data.catalog, data.index, data.scan, saves.length > 0]) // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
     const of = assignSaves(saves.map((save) => ({ save, mods: modsOfSave(data.index, save) })), playsets, remembered())
@@ -119,12 +120,14 @@ function SaveList({ list, save, onPick, onClose }: { list: MySave[]; save: MySav
 }
 
 const modName = (data: AppData, k: string) => (isOwnKey(k) ? (k.startsWith('steamId:') ? data.workshopDetails[k.slice(8)]?.title ?? k.slice(8) : k.slice(5)) : nameOf(data.catalog, data.index, k))
+/** A mod that is gone since the save, or of which only some files load now. */
+const goneName = (data: AppData, fit: SaveFit, k: string) => (fit.part?.includes(k) ? t('{mod} (only some of its files load now)', { mod: modName(data, k) }) : modName(data, k))
 
 /** Asked before a save is loaded without mods it was made with: the game often crashes then (seen in 9.0.6). */
 export function loadAnyway(data: AppData, s: MySave): boolean {
   const gone = s.fit?.gone ?? []
   if (!gone.length) return true
-  return confirm(`${tn(gone.length, 'This campaign was saved with {n} mod that is no longer in the playset:', 'This campaign was saved with {n} mods that are no longer in the playset:')}\n\n${gone.slice(0, 15).map((k) => modName(data, k)).join('\n')}${gone.length > 15 ? `\n${t('…and {n} more', { n: gone.length - 15 })}` : ''}\n\n${t('The game can crash while loading it. Load it anyway?')}`)
+  return confirm(`${tn(gone.length, 'This campaign was saved with {n} mod that is no longer in the playset:', 'This campaign was saved with {n} mods that are no longer in the playset:')}\n\n${gone.slice(0, 15).map((k) => goneName(data, s.fit!, k)).join('\n')}${gone.length > 15 ? `\n${t('…and {n} more', { n: gone.length - 15 })}` : ''}\n\n${t('The game can crash while loading it. Load it anyway?')}`)
 }
 
 /** What changed in the playset since the save was written, as a line of the card; a click names the mods. */
@@ -132,12 +135,12 @@ export function ChangedSince({ fit }: { fit: SaveFit }) {
   const data = useData()
   const [open, setOpen] = useState(false)
   if (!fit.added.length && !fit.gone.length) return <li className="ok"><span className="ic">✓</span><span>{t('Same mods as in this save')}</span></li>
-  const names = (l: string[]) => l.slice(0, 12).map((k) => modName(data, k)).join(', ') + (l.length > 12 ? ' …' : '')
+  const names = (l: string[], gone = false) => l.slice(0, 12).map((k) => (gone ? goneName(data, fit, k) : modName(data, k))).join(', ') + (l.length > 12 ? ' …' : '')
   const [a, g] = [fit.added.length, fit.gone.length]
   return (
     <li className="warn link" onClick={() => setOpen(!open)}><span className="ic">!</span><span>
       {a && g ? t('Since this save: {a} added, {g} removed', { a, g }) : a ? tn(a, '{n} mod added since this save', '{n} mods added since this save') : tn(g, '{n} mod removed since this save', '{n} mods removed since this save')}
-      {open && <small>{a > 0 && <><b>{t('Added')}:</b> {names(fit.added)}<br /></>}{g > 0 && <><b>{t('Removed')}:</b> {names(fit.gone)}</>}</small>}
+      {open && <small>{a > 0 && <><b>{t('Added')}:</b> {names(fit.added)}<br /></>}{g > 0 && <><b>{t('Removed')}:</b> {names(fit.gone, true)}</>}</small>}
     </span></li>
   )
 }

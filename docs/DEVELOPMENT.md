@@ -674,7 +674,8 @@ community contributions. App UI and catalog texts are English.
     campaign out of playsets with running saves. A change of the catalog that changes what existing playsets load needs a real defect as its reason.
     Loading only those files is the player's choice per playset (`Profile.filesOnly`, `SideWhole` in `ModFiles.tsx`: *What loads* in the load order's side column; whole unless they pick it): offered where the mod is
     there only as a requirement, nobody its story is for is played (`wholePlayed`) and nothing loaded needs or builds on all of it (`neededFiles`; `Relation.wholeWith` names mods that do without saying so, read from the packs
-    with wh3-dev-tools/moddb/atb_only.mjs). Added later, such a mod brings the whole one back and the row says who needs it. Continue campaign compares mods, so `partsOf` tells it of these: a save made with the
+    with wh3-dev-tools/moddb/atb_only.mjs). A playset of the player's own has to say whom it plays first (*Plays as*) where its campaigns could be
+    that character's; one that plays them later says so above the load order with *Load the whole mod*. Added later, a mod that needs it all brings it back and the row says who needs it. Continue campaign compares mods, so `partsOf` tells it of these: a save made with the
     whole mod counts as made with one that is gone, and the app asks before loading it. Apps before 1.6.8 ignore the choice and load the whole mod.
   - Play-as overwrites and compat packs (`Mod.onlyFor`, `src/shared/onlyfor.ts`, tested): MrDustV's Miao Ying and Pulvis packs replace scripts of
     ATB, Azazel's Realm, Lazy's Morathi, TDW and the Compendium and belong only in a campaign as their character (read from the packs, 2026-12-30;

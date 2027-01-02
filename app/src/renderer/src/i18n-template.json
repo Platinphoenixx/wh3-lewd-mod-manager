@@ -218,6 +218,9 @@
   "{mod} (last big game update {major})": [
    "shared/check.ts"
   ],
+  "{mod} (only some of its files load now)": [
+   "Continue.tsx"
+  ],
   "{mod} (updated {updated}, last big game update {major})": [
    "shared/check.ts"
   ],
@@ -261,7 +264,7 @@
   "{mod} needs a unit that no mod in this playset has.": [
    "UnitsDialog.tsx"
   ],
-  "{mod} needs only some of its files.": [
+  "{mod} needs only some files of this mod.": [
    "ProfileEditor.tsx"
   ],
   "{mod} replaces {other}": [
@@ -4684,6 +4687,9 @@
   "Keep it on": [
    "ProfileEditor.tsx"
   ],
+  "Keep it so": [
+   "ProfileEditor.tsx"
+  ],
   "Keep it there": [
    "look.tsx"
   ],
@@ -4926,6 +4932,9 @@
   ],
   "Load order as the player had it. Their picks are already in; the next step shows the rest.": [
    "PlayView.tsx"
+  ],
+  "Load the whole mod": [
+   "ProfileEditor.tsx"
   ],
   "loaded a save": [
    "Coop.tsx"
@@ -6609,6 +6618,9 @@
   "Only packs on your PC can be changed, not Workshop mods.": [
    "EventEditor.tsx"
   ],
+  "Only some files of {mod} load, but its story is for {character}, whom this playset plays.": [
+   "ProfileEditor.tsx"
+  ],
   "Only tables and texts": [
    "RecipeMaker.tsx"
   ],
@@ -7820,6 +7832,9 @@
   ],
   "Say how the texts were made.": [
    "Translations.tsx"
+  ],
+  "Say whom you play first": [
+   "ModFiles.tsx"
   ],
   "Scanning…": [
    "InstallView.tsx"

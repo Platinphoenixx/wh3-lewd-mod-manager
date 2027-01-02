@@ -306,7 +306,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   )
   const ownOn = useMemo(() => ownAll.filter((o) => !profile.off?.includes(o.key)), [ownAll, profile.off])
   const orderOf = (r: typeof resolved, own: typeof ownAll, reference: string[] = []): OrderedEntry[] => placeOwnMods(
-    r.entries.map((e) => ({ key: e.key, name: e.name, paths: (installed.get(e.key) ?? []).map((p) => p.path) })), own, facts ?? NO_FACTS, profile.pins ?? {}, reference)
+    r.entries.map((e) => ({ key: e.key, name: e.name, paths: (installed.get(e.key) ?? []).filter((p) => !e.only || e.packs?.some((f) => f.toLowerCase() === p.file.toLowerCase())).map((p) => p.path) })), own, facts ?? NO_FACTS, profile.pins ?? {}, reference)
   // The order the app recommends (everything on), and the order as the player has it: mods they dragged elsewhere
   // stand where they put them (Profile.moved).
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -356,7 +356,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   }
   const withoutPlaces = (next: Profile): Profile => {
     const { all, leaves } = leaving(next)
-    return { ...next, ...(next.moved ? { moved: placesWithout(next.moved, all, leaves) } : {}), ...(next.pins ? { pins: placesWithout(next.pins, recommendedAll.map((o) => o.key), leaves) } : {}) }
+    return { ...next, ...(next.filesOnly ? { filesOnly: next.filesOnly.filter((k) => !leaves.includes(k)) } : {}), ...(next.moved ? { moved: placesWithout(next.moved, all, leaves) } : {}), ...(next.pins ? { pins: placesWithout(next.pins, recommendedAll.map((o) => o.key), leaves) } : {}) }
   }
   const doAction = (a: CheckAction) => {
     if (a.type === 'fix') return data.contribute({ type: 'fix', modId: a.key.replace(/^mod:/, '') })
@@ -479,10 +479,16 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const partOf = (key: string) => {
     const e = resolved.entries.find((x) => x.key === key)
     if (!e?.needed || e.origin !== 'dependency' || locked) return null
-    const character = wholePlayed(data.index, loadedKeys, key, playsetCharacters(data.index, preset, profile, loadedKeys))
+    // As the suggestions see it: who the mods play that only came along (the story itself) is nobody's choice.
+    const removed = new Set(profile.removed)
+    const character = wholePlayed(data.index, loadedKeys, key, playsetCharacters(data.index, preset, profile, [...baseKeys(preset).filter((k) => !removed.has(k)), ...active.extras]))
+    // A list of the player's own plays anyone its campaigns can until they say whom.
+    const said = !isLoose(preset) || !!(profile.playAsChosen && profile.playAs?.length)
     const short = (l: string[]) => l.map((k) => { const m = modAt(k); return m ? shortName(m) : nameOf(data.catalog, data.index, k) })
-    return character && !e.only ? null : { only: !!e.only, wants: !!profile.filesOnly?.includes(key), character, by: short(e.needed.by), whole: short(e.needed.whole) }
+    return character && said && !e.only ? null : { only: !!e.only, wants: !!profile.filesOnly?.includes(key), character: said ? character : undefined, ask: !!character && !said && !e.only, by: short(e.needed.by), whole: short(e.needed.whole) }
   }
+  const loadOnly = (key: string, only: boolean) => onChange({ ...profile, filesOnly: [...(profile.filesOnly ?? []).filter((k) => k !== key), ...(only ? [key] : [])] })
+  const askPlaysAs = () => { const el = playsAsRef.current; el?.scrollIntoView({ block: 'center' }); el?.focus(); try { el?.showPicker() } catch { /* not every select can open by itself */ } }
   const needersOf = (loaded: string[], key: string) => dependentsOf(data.index, loaded, key, packsOf)
   const isOn = (key: string) => loadedKeys.includes(key)
   const [asking, setAsking] = useState<{ key: string; dependents: string[]; remove?: boolean } | null>(null)
@@ -1280,6 +1286,12 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           ))}
         </div>
       )}
+      {resolved.entries.filter((e) => e.only && partOf(e.key)?.character).map((e) => (
+        <div key={e.key} className="callout warn">
+          <p>{tr('Only some files of {mod} load, but its story is for {character}, whom this playset plays.', { mod: e.name, character: partOf(e.key)!.character! })}{' '}
+            <a onClick={() => loadOnly(e.key, false)}>{tr('Load the whole mod')}</a></p>
+        </div>
+      ))}
       {!imported && resolved.conflicts.length > 0 && (
         <div className="callout warn">
           <strong>{tr('Conflicts in this playset')}</strong>
@@ -1487,7 +1499,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
             <tbody>
               {(locked ? order : orderAll).filter((o) => hit(o.key, o.name)).map((o) => {
                 const on = isOn(o.key)
-                const e = byKeyAll.get(o.key)
+                const e = (on ? byKey.get(o.key) : undefined) ?? byKeyAll.get(o.key)
                 const isInstalled = friendMissing ? !friendMissing.has(o.key) : installed.has(o.key) && !incomplete.has(o.key)
                 const ask = asking?.key === o.key ? asking : null
                 const drop = dropAt?.key === o.key && dragging && dragging !== o.key ? (dropAt.after ? ' drop-after' : ' drop-before') : ''
@@ -1529,8 +1541,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                       {on && (() => {
                         const part = partOf(o.key)
                         if (!part || part.only) return null
-                        if (part.whole.length) return part.wants && <div className="small muted">{tr('The whole mod loads: {names} needs it.', { names: part.whole.join(', ') })}</div>
-                        return <div className="small muted">{tr('{mod} needs only some of its files.', { mod: part.by.join(', ') })}{' '}<button className="link" onClick={() => { setPicked(o.key); setTimeout(() => document.querySelector<HTMLElement>('.order-side .side-files select')?.focus(), 50) }}>{tr('Choose what loads')}</button></div>
+                        if (part.whole.length) return part.wants && <div className="small muted">{tr('The whole mod loads: {names} needs it.', { names: part.whole.join(', ') })}{' '}<button className="link" onClick={() => loadOnly(o.key, false)}>{tr('Keep it so')}</button></div>
+                        return <div className="small muted">{tr('{mod} needs only some files of this mod.', { mod: part.by.join(', ') })}{' '}<button className="link" onClick={() => { setPicked(o.key); setTimeout(() => document.querySelector<HTMLElement>('.order-side .side-files select')?.focus(), 50) }}>{tr('Choose what loads')}</button></div>
                       })()}
                       {!e?.pack && !locked && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">
@@ -1586,7 +1598,7 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                         <div className="small warn-text">
                           {tr('Only for a campaign as {character}. Whom does this playset play?', { character: asked.get(o.key)! })}{' '}
                           <button className="link" onClick={() => setPlaysAs(asked.get(o.key)!)}>{asked.get(o.key)}</button>{' '}
-                          <button className="link" onClick={() => { const el = playsAsRef.current; el?.scrollIntoView({ block: 'center' }); el?.focus(); try { el?.showPicker() } catch { /* not every select can open by itself */ } }}>{tr('Someone else…')}</button>
+                          <button className="link" onClick={askPlaysAs}>{tr('Someone else…')}</button>
                         </div>
                       )}
                       {on && !asked.has(o.key) && onlyForWrong.has(o.key) && (() => {
@@ -1684,8 +1696,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
           {(() => {
             const o = orderAll.find((x) => x.key === picked) ?? orderAll[0]
             if (!o) return null
-            const e = byKeyAll.get(o.key)
             const on = isOn(o.key)
+            const e = (on ? byKey.get(o.key) : undefined) ?? byKeyAll.get(o.key)
             const tk = parseTargetKey(o.key)
             const m = 'mod' in tk ? data.index.mods.get(tk.mod) : undefined
             const isInstalled = friendMissing ? !friendMissing.has(o.key) : installed.has(o.key) && !incomplete.has(o.key)
@@ -1710,8 +1722,8 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                 </div>
                 {on && m && (() => {
                   const part = partOf(o.key)
-                  return part && <SideWhole {...part} onPick={(only) => {
-                    onChange({ ...profile, filesOnly: [...(profile.filesOnly ?? []).filter((k) => k !== o.key), ...(only ? [o.key] : [])] })
+                  return part && <SideWhole {...part} onAsk={askPlaysAs} onPick={(only) => {
+                    loadOnly(o.key, only)
                     if (!only && missingPacks(m, undefined, installed.get(o.key) ?? []).length) goTo('install')
                   }} />
                 })()}

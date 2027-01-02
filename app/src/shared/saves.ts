@@ -46,18 +46,18 @@ export function modsOfSave(index: CatalogIndex, save: Pick<SaveGame, 'packs'>): 
   return { mods: all.filter((p) => !needed.has(p.path)).map((p) => p.keys), also: all.filter((p) => needed.has(p.path)).flatMap((p) => p.keys), files: new Set(packs.map((p) => p.file.toLowerCase())) }
 }
 
-export interface SaveFit { added: string[]; gone: string[]; /** 0–1: how much of both lists is the same. */ alike: number }
+export interface SaveFit { added: string[]; gone: string[]; /** Of `gone`: mods that are still there, but of which only some files load now. */ part?: string[]; /** 0–1: how much of both lists is the same. */ alike: number }
 /** A mod of which others need only some files: the packs that are the rest of it, and whether the playset loads them. */
 export type Part = { rest: string[]; on: boolean }
 /** A playset as its saves are compared with: the mods it would start with now. `parts`: of which mods only some files may load. */
 export interface Loaded { loaded: Set<string>; parts?: Map<string, Part> }
-/** The mods of a resolved playset others need only some files of (ATB, whose assets Azazel's Realm needs): with the campaign itself on or off it is another game. */
-export function partsOf(index: CatalogIndex, entries: Pick<ResolvedEntry, 'key' | 'needed' | 'packs'>[]): Map<string, Part> {
+/** The mods of a resolved playset others need only some files of (ATB, whose assets Azazel's Realm needs): with the campaign itself on or off it is another game. `here`: the packs on this PC, lower case. */
+export function partsOf(index: CatalogIndex, entries: Pick<ResolvedEntry, 'key' | 'needed' | 'packs'>[], here?: Set<string>): Map<string, Part> {
   return new Map(entries.flatMap((e) => {
     const low = (l: string[]) => l.map((f) => f.toLowerCase())
     const files = low(e.needed?.files ?? [])
     const rest = files.length ? low((index.mods.get(e.key.slice(4))?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file)).filter((f) => !files.includes(f)) : []
-    return rest.length ? [[e.key, { rest, on: !e.packs || low(e.packs).some((f) => rest.includes(f)) }] as const] : []
+    return rest.length ? [[e.key, { rest, on: rest.some((f) => (!e.packs || low(e.packs).includes(f)) && (!here || here.has(f))) }] as const] : []
   }))
 }
 
@@ -67,13 +67,15 @@ export function fitOf(save: SaveMods, loaded: Set<string>, parts?: Map<string, P
   const both = loaded.size - added.length
   const all = both + added.length + gone.length
   // The mod is in both, but all of it only in one: said, though it is the same playset (of two that differ only in this, the other one is).
+  const part: string[] = []
   let differ = 0
   for (const [k, { rest, on }] of parts ?? []) {
     if (!loaded.has(k) || !has.has(k) || !save.files || rest.some((f) => save.files!.has(f)) === on) continue
     ;(on ? added : gone).push(k)
+    if (!on) part.push(k)
     differ++
   }
-  return { added, gone, alike: all ? both / all - differ / 1000 : 0 }
+  return { added, gone, ...(part.length ? { part } : {}), alike: all ? both / all - differ / 1000 : 0 }
 }
 
 /** Below this a save counts as made with other mods. */

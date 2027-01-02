@@ -39,11 +39,13 @@ test('a mod of which only some files load now, or did then, counts as removed or
   const now = (packs?: string[]) => partsOf(ix, [{ key: 'mod:a' }, { key: 'mod:s', needed: { files: ['assets.pack'], by: ['mod:a'], whole: [] }, packs }])
   const all = new Set(['mod:a', 'mod:s'])
   const [whole, part] = [save('a.pack', 'assets.pack', 'Story.pack'), save('a.pack', 'assets.pack')]
-  expect(fitOf(whole, all, now(['assets.pack']))).toEqual({ added: [], gone: ['mod:s'], alike: 0.999 })
+  expect(fitOf(whole, all, now(['assets.pack']))).toEqual({ added: [], gone: ['mod:s'], part: ['mod:s'], alike: 0.999 })
   // It stays this playset's save, unless another one has all of the mod.
   expect(playsetOf(whole, [{ id: 'part', loaded: all, parts: now(['assets.pack']) }])?.id).toBe('part')
   expect(playsetOf(whole, [{ id: 'part', loaded: all, parts: now(['assets.pack']) }, { id: 'whole', loaded: all, parts: now() }])?.id).toBe('whole')
   expect(fitOf(part, all, now())).toMatchObject({ added: ['mod:s'], gone: [] })
+  // The rest of it is not on this PC: it did not load then and does not now.
+  expect(fitOf(part, all, partsOf(ix, [{ key: 'mod:s', needed: { files: ['assets.pack'], by: ['mod:a'], whole: [] } }], new Set(['assets.pack'])))).toMatchObject({ added: [], gone: [], alike: 1 })
   expect(fitOf(whole, all, now())).toMatchObject({ added: [], gone: [], alike: 1 })
   expect(fitOf(part, all, now(['assets.pack']))).toMatchObject({ added: [], gone: [], alike: 1 })
   expect(fitOf(save('a.pack'), all, now())).toMatchObject({ added: ['mod:s'], gone: [] })

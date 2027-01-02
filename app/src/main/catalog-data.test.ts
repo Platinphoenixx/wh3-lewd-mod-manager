@@ -169,6 +169,15 @@ describe('catalog', () => {
     }
     expect(bad).toEqual([])
   })
+  it('what a mod needs only files of has those files, and the mods named for all of it exist', () => {
+    const parts = catalog.mods.flatMap((m) => m.relations.filter((r) => r.files?.length).map((r) => ({ m, r })))
+    expect(parts.length).toBeGreaterThan(0)
+    for (const { m, r } of parts) {
+      const target = index.mods.get((r.target as { mod: string }).mod)
+      for (const f of r.files!) expect(target?.packs.some((p) => p.file === f), `${m.id}: ${f}`).toBe(true)
+      for (const id of r.wholeWith ?? []) expect(index.mods.has(id), `${m.id}: ${id}`).toBe(true)
+    }
+  })
   it('no size and no list of the catalog\'s own brings a play-as pack for another character (Mod.onlyFor)', () => {
     const bad: string[] = []
     const forOther = (playAs: string[], key: string) => !!wrongCharacter(key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined, playAs)

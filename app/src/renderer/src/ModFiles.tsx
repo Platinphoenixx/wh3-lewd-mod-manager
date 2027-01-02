@@ -142,23 +142,27 @@ export function FilesDialog({ mod, action, playset, onPick, onClose, ...place }:
 }
 
 /** The same column for a mod that is only here because others need some of its files: all of it, or just those (`Profile.filesOnly`). */
-export function SideWhole({ only, by, whole, character, onPick }: {
+export function SideWhole({ only, by, whole, character, ask, onPick, onAsk }: {
   only: boolean
   /** Who needs only some files of it, and which loaded mods need it all (then there is nothing to choose). */
   by: string[]; whole: string[]
   /** The playset plays someone all of it is for. */
   character?: string
+  /** Nobody said whom the playset plays, and it could be one of those: that comes first. */
+  ask: boolean
   onPick(only: boolean): void
+  onAsk(): void
 }) {
   const some = (names: string[]) => (names.length > 2 ? t('{names} and {n} more', { names: names.slice(0, 2).join(', '), n: names.length - 2 }) : names.join(', '))
   return (
     <div className="side-files">
       <div className="kicker">{t('What loads')}</div>
-      <select value={only ? 'only' : ''} disabled={!!whole.length} aria-label={t('What loads')} onChange={(e) => onPick(!!e.target.value)}>
+      <select value={only ? 'only' : ''} disabled={!!whole.length || ask} aria-label={t('What loads')} onChange={(e) => onPick(!!e.target.value)}>
         <option value="">{t('The whole mod')}</option>
         <option value="only">{t('Only what {mod} needs', { mod: some(by) })}</option>
       </select>
       {whole.length ? <p className="small muted">{t('Needed by {name}', { name: some(whole) })}</p>
+        : ask ? <p className="small"><a onClick={onAsk}>{t('Say whom you play first')}</a></p>
         : only && character ? <p className="small warn-text">{t('Not when you play {character}.', { character })}</p>
           : <p className="small muted">{t('Change it only for a new campaign.')}</p>}
     </div>
