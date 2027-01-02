@@ -156,7 +156,7 @@ def steam_collections() -> set:
     return _collections
 
 
-def guide_and_derived_presets(mods: dict, external: dict, presets: list, guides: list, steam: dict) -> list:
+def guide_and_derived_presets(mods: dict, external: dict, presets: list, guides: list, steam: dict, retired: dict | None = None) -> list:
     """
     Presets that need no hand-made list: one per KPW guide, and one per campaign/progression mod whose
     characters no tested list covers (the mod plus everything it requires). They follow the catalog
@@ -243,10 +243,14 @@ def guide_and_derived_presets(mods: dict, external: dict, presets: list, guides:
 
 
     for m in sorted(mods.values(), key=lambda m: m["name"].lower()):
-        if m.get("kind") not in ("campaign", "progression") or m.get("status") in INACTIVE or not m.get("playAs"):
+        gone = f"derived-{m['id']}" in (retired or {})
+        if not gone and (m.get("kind") not in ("campaign", "progression") or m.get("status") in INACTIVE or not m.get("playAs")):
             continue
-        chars = [p["character"] for p in m["playAs"] if not p["character"].lower().startswith("any ")]
-        if not chars or m["id"] in tested_mains:
+        # A player's suggestion nobody looked at is no campaign to offer on its word (a spell mod became Miao Ying's smallest size).
+        if not gone and (m.get("curation") or {}).get("confidence") == "low" and any("Community suggestion" in q for q in (m.get("curation") or {}).get("openQuestions") or []):
+            continue
+        chars = [] if gone else [p["character"] for p in m["playAs"] if not re.match(r"(any|all|every\w*)\b", p["character"], re.I)]
+        if not gone and (not chars or m["id"] in tested_mains):
             continue
         # Progression mods only when their character has no list yet; every other campaign gets its own preset.
         if m["kind"] == "progression" and all(c.lower().split()[0] in covered for c in chars):
@@ -259,7 +263,7 @@ def guide_and_derived_presets(mods: dict, external: dict, presets: list, guides:
 
         built = [x for t in sorted(targets, key=rank, reverse=True) for x in preset_entries(mods, external, steam, t) if x]
         out.append({"id": f"derived-{m['id']}", "name": f"{m['name']}", "origin": "derived",
-                    "playAs": chars, "phase": "any",
+                    "playAs": chars, "phase": "any", **({"retired": True, "depth": "none"} if gone else {}),
                     "phaseNote": "Built from the mod's own page: the mod and everything it requires, ordered by type. "
                                  "Not a tested list; check the mod page for extra steps.",
                     "source": {"type": "derived", "url": (m.get("sources", {}).get("loverslab") or {}).get("url")},
@@ -867,6 +871,26 @@ def only_for(mods: dict, presets: list, only: set | None = None) -> None:
                     p["tips"] = (p.get("tips") or []) + [{"target": {"mod": mid}, "text": text}]
             elif has & needs and not any(x["target"].get("mod") == mid for x in p.get("avoid") or []):
                 p["avoid"] = (p.get("avoid") or []) + [{"target": {"mod": mid}, "note": f"Only for a campaign as {who}."}]
+
+
+def story_order(mods: dict, presets: list) -> None:
+    """A play-as pack that brings another character's story (`Mod.story`) stands above what it has to win over in every list that plays
+    its character, the shared ones included: three Miao Ying lists had it below Azazel's Realm, whose N'Kari script then won."""
+    for mid, m in mods.items():
+        if not m.get("story"):
+            continue
+        beats = {t["mod"] for t in (m.get("loadOrder") or {}).get("above") or [] if "mod" in t}
+        for p in presets:
+            if not any(c.lower() == x.lower() or c.lower().startswith(x.lower() + " ") for c in m.get("onlyFor") or [] for x in p.get("playAs") or []):
+                continue
+            entries = p.get("entries") or []
+            of = lambda e: (e.get("target") or {}).get("mod")
+            mine = [e for e in entries if of(e) == mid]
+            first = next((n for n, e in enumerate(entries) if of(e) in beats), None)
+            if mine and first is not None and any(of(e) == mid for e in entries[first:]):
+                rest = [e for e in entries if of(e) != mid]
+                at = next(n for n, e in enumerate(rest) if of(e) in beats)
+                p["entries"] = rest[:at] + mine + rest[at:]
 
 
 def pack_moves(man: dict, mods: dict, presets: list) -> None:
@@ -1513,6 +1537,9 @@ def main():
 
     unresolved, self_refs = [], []
     apply_community(mods, steam)
+    for mid, fix in ((load(manual) if manual.exists() else {}).get("suggestionFixes") or {}).items():
+        if mid in mods:
+            mods[mid].update(fix)
     # A mod players suggested is known from here on too: a shared list that names it by its Workshop item or pack has it.
     for m in mods.values():
         for sid in [s["id"] for s in m.get("sources", {}).get("steam") or [] if m.get("kind") != "collection"]:
@@ -1819,7 +1846,7 @@ def main():
                        "recommends": s.get("recommends"), "avoid": s.get("avoid"),
                        "entries": [{"name": e.get("note") or e["mod"], "target": {"mod": e["mod"]}, **({"pack": e["pack"]} if e.get("pack") else {}),
                                     "optional": False} for e in s["entries"] if e["mod"] in mods]})
-    presets += guide_and_derived_presets(mods, external, presets, guides, steam)
+    presets += guide_and_derived_presets(mods, external, presets, guides, steam, man.get("retiredTemplates"))
 
     # The same replacements for guide and derived templates. An entry that names its mod instead of a pack (a mod made
     # of pick-one packs) is replaced when the mod's first needed pack has a replacement. manual.json "noTemplate":
@@ -2253,6 +2280,7 @@ def main():
     character_avoid(man, mods, presets)
     mod_avoid(man, mods, presets)
     only_for(mods, presets)
+    story_order(mods, presets)
     character_tips(man, mods, presets)
     rule_flags = apply_rule_flags(mods, presets)
     gone_needs(mods)

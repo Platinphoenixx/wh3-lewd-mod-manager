@@ -6,7 +6,6 @@ import { missingPacks, wantedPacks } from './install'
 import { namesFiles, packsWithPick } from './modfiles'
 import { say } from './text'
 import { playsetCharacters, sameCharacter } from './onlyfor'
-import { hasStory, storyFor } from './story'
 import type { FriendLink, HostLink } from './friends'
 
 /** A user's profile: a community preset as base, plus switched-on extras and switched-off base entries. */
@@ -48,11 +47,6 @@ export interface Profile {
    * needs Kerberos' assets, not ATB's campaign): entry keys. It holds while nothing loaded needs more of the mod (`neededFiles`).
    */
   filesOnly?: string[]
-  /**
-   * Play-as packs the player chose together with the whole campaign they need, in a list that has only files of it (story.ts: ATB in
-   * Miao Ying's lists). Holds while the pack is loaded. A pack added before 1.7.0 is not in here: what it loads stays as it was.
-   */
-  storyBy?: string[]
   /** Suggestions the player turned down ("None of these"); they are not offered again. */
   declined?: string[]
   /** Outdated mods the app replaced by the current one (replaced.ts). `there`: the new one was in the playset already. */
@@ -238,6 +232,13 @@ export function wholePlayed(index: CatalogIndex, loaded: string[], key: string, 
   return played.find((c) => plays.some((p) => sameCharacter(p, c)))
 }
 
+/** Whether these packs are only what others use of a mod – its first needed pack, the mod itself, is not among them (Kerberos' assets in Miao Ying's lists). */
+export function onlyPart(index: CatalogIndex, key: string, packs: string[] | undefined): boolean {
+  const main = (key.startsWith('mod:') ? index.mods.get(key.slice(4))?.packs : undefined)?.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file.toLowerCase()) ?? []
+  const got = packs?.map((p) => p.toLowerCase()) ?? []
+  return main.length > 1 && got.length > 0 && !got.includes(main[0])
+}
+
 /** All dependencies (transitively) of the given keys that are not in `have`. */
 export function missingDependencies(index: CatalogIndex, keys: string[], have: Set<string>, packsOf?: PacksOf): Map<string, string> {
   const added = new Map<string, string>() // dependency key -> required by key
@@ -294,7 +295,6 @@ export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off'
     ...(profile.variants ? { variants: Object.fromEntries(Object.entries(profile.variants).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
     ...(profile.files ? { files: Object.fromEntries(Object.entries(profile.files).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
     ...(profile.filesOnly ? { filesOnly: without(profile.filesOnly) } : {})
-    // (`storyBy` stays: put back, the patch comes with its campaign again as before, or without it.)
   }
 }
 
@@ -399,7 +399,7 @@ function isSuperseded(index: CatalogIndex, key: string): boolean {
  * Everything the user could add to a profile, grouped by how closely it relates to it.
  * Translations are offered only when they translate something in the profile.
  */
-export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen' | 'filesOnly' | 'storyBy'>>): Candidate[] {
+export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen' | 'filesOnly'>>): Candidate[] {
   const removed = new Set(profile.removed)
   const chosen = [...baseKeys(preset).filter((k) => !removed.has(k)), ...profile.extras]
   // What the extras pull in is part of the profile too (a conflict with SFO counts when a switched-on patch needs SFO).
@@ -414,8 +414,6 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
     if (mod) known.set(k, packsWithPick(mod, files, profile.variants?.[k], fromPreset.has(k) ? known.get(k) : undefined))
   }
-  const story = profile.storyBy?.length ? storyFor(index, preset, profile) : null
-  if (hasStory(story, profile, chosen) && known.has(story!.target)) known.set(story!.target, [...story!.rest, ...known.get(story!.target)!])
   const packsOf = defaultPacksOf(index, preset.playAs, known)
   // A relation that holds for one version of a mod ("with the full version") counts while the list loads that version.
   const loads = (key: string, pack?: string) => !pack || !!packsOf(key)?.some((p) => p.toLowerCase() === pack.toLowerCase())
@@ -428,7 +426,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     const out = new Map<string, string[]>()
     for (const k of keys) for (const r of relationsOf(index, k)) {
       const t = targetKey(r.target)
-      if (r.kind !== 'requires' || !r.pack || r.condition || asPlayed.has(t)) continue
+      if (r.kind !== 'requires' || !r.pack || r.condition || (asPlayed.has(t) && (asPlayed.has(k) || !index.mods.get(k.slice(4))?.story))) continue
       const have = out.get(t) ?? packsIn(t) ?? []
       const same = (f: string) => f.toLowerCase() === r.pack!.toLowerCase()
       if (have.some(same)) continue
@@ -494,13 +492,9 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
   // A mod the list loads only part of (Katarin's lists take the framework pack of Lazy's Miao Ying progression, not its story)
   // is no mod of the list for what builds on it or what it recommends: its add-ons are for those who play it. The first needed
   // pack is the mod itself, the others are what it uses (main + assets).
-  const partly = (k: string) => {
-    const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
-    const needed = (mod?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup)
-    const got = packsOf(k)?.map((p) => p.toLowerCase())
-    if (!mod || !got?.length) return false
-    return needed.length > 1 && !got.includes(needed[0].file.toLowerCase())
-  }
+  const partly = (k: string) => onlyPart(index, k, packsOf(k))
+  // The mods some mod of the list needs only files of: who needs one of them without a word about files needs all of it.
+  const inFiles = new Set(current.flatMap((k) => relationsOf(index, k).filter((r) => r.files?.length).map((r) => targetKey(r.target))))
   // Nor is a mod that is only here because others need some of its files (Azazel's Realm needs Kerberos' assets, and ATB comes along
   // whole): nobody added it, and the playset plays nobody its story is for.
   const needing = (k: string) => current.flatMap((x) => relationsOf(index, x).filter((r) => r.kind === 'requires' && !r.condition && targetKey(r.target) === k))
@@ -563,7 +557,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     c.needsWhole = [...new Set([c.key, ...c.addsDependencies].flatMap((k) => relationsOf(index, k)).flatMap((r) => {
       const t = targetKey(r.target)
       if (r.kind !== 'requires' || r.condition || !inProfile.has(t)) return []
-      return (only.has(t) || forFiles(t) ? !r.files?.length : !!r.pack && !loads(t, r.pack)) ? [t] : []
+      return (only.has(t) || forFiles(t) || (inFiles.has(t) && partly(t)) ? !r.files?.length : !!r.pack && !loads(t, r.pack)) ? [t] : []
     }))]
     // What it brings along counts too: a submod that pulls in SFO conflicts with what SFO conflicts with.
     // So does the version it needs (the Community Beastmen Slaanesh version needs the full pack, which does not go with Vassal Dilemmas).
@@ -638,7 +632,7 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[], endAt: (k
  * Base entries keep the preset's tested order. Extras are placed by their load-order rules, otherwise
  * right above the profile mod they extend or relate to, otherwise reskins on top and the rest at the bottom.
  */
-export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly' | 'storyBy' | 'playAs'>>): ResolvedProfile {
+export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly'>>): ResolvedProfile {
   const removed = new Set(profile.removed)
   const entries: ResolvedEntry[] = []
   preset.entries.forEach((e, i) => {
@@ -668,6 +662,7 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     }
   }
   const extras = allExtras.filter((k) => !listed.has(k))
+  const tellsStory = (k: string) => k.startsWith('mod:') && !!index.mods.get(k.slice(4))?.story
   // The files the player picked of a mod: known before its requirements, since a file can bring one of its own.
   const pickOf = (key: string, base?: string[], exact?: string[]): string[] | undefined => {
     const files = profile.files?.[key]
@@ -743,34 +738,42 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     entries.splice(pos, 0, e)
   }
   if (!listed.size) keepOrderRules(index, entries, endAt)
+  // (An imported list keeps its order, but a play-as patch added to it has to win over the campaign, also one that only came along with it.)
+  else for (const e of entries.filter((x) => tellsStory(x.key) && !listed.has(x.key))) {
+    const over = (index.mods.get(e.key.slice(4))!.loadOrder?.above ?? []).map((t) => entries.findIndex((x) => x.key === targetKey(t))).filter((i) => i >= 0)
+    const at = entries.indexOf(e)
+    if (over.length && Math.min(...over) < at) entries.splice(Math.min(...over), 0, ...entries.splice(at, 1))
+  }
   // A requirement can name the pack it needs of a mod with versions; an entry that does not fix its pack takes that one.
   for (const e of entries) {
     for (const r of relationsOf(index, e.key)) {
       if (r.kind !== 'requires' || !r.pack || r.condition) continue
       const dep = entries.find((x) => x.key === targetKey(r.target))
-      if (!dep || listed.has(dep.key)) continue
+      // What an imported list names of a mod stays as played – unless the player added a patch that plays all of its campaign.
+      const told = tellsStory(e.key) && !listed.has(e.key)
+      if (!dep || (listed.has(dep.key) && !told)) continue
       if (!dep.exact?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.exact = [...(dep.exact ?? []), r.pack]
       // A template entry keeps its packs and gets the needed one too; of an added mod with versions just that version loads.
-      if (dep.origin === 'base') { if (!dep.packs?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) dep.packs = [...(dep.packs ?? []), r.pack] }
+      if (dep.origin === 'base' || listed.has(dep.key)) {
+        if (dep.packs?.some((x) => x.toLowerCase() === r.pack!.toLowerCase())) continue
+        // The campaign itself stands above its files, as in every list that was played with it, and is what the row names.
+        dep.packs = told ? [r.pack, ...(dep.packs ?? [])] : [...(dep.packs ?? []), r.pack]
+        const ref = told ? index.mods.get(dep.key.slice(4))?.packs.find((p) => p.file.toLowerCase() === r.pack!.toLowerCase()) : undefined
+        if (ref) Object.assign(dep, { pack: ref.file, steamId: ref.steamId, from: ref.from })
+      }
       // With an optional edition or one of the main packs, the mod's other main packs stay (Slaanesh Expanded's visuals need Total
       // Warmaidens' Original Females Edition, which takes its models from the resource packs; CCC names ATB's campaign pack, which
       // needs ATB's assets).
       else {
         const t = parseTargetKey(dep.key)
         const packs = 'mod' in t ? index.mods.get(t.mod)?.packs ?? [] : []
+        // (All of the mod loads anyway, with what the player has of its optional files.)
+        if (told && !dep.packs && packs.some((p) => !p.optional && !p.exclusiveGroup && p.file.toLowerCase() === r.pack!.toLowerCase())) continue
         const main = packs.some((p) => (p.optional || !p.exclusiveGroup) && p.file.toLowerCase() === r.pack!.toLowerCase()) ? packs.filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file) : []
         dep.packs = [...new Map([...main, r.pack].map((p) => [p.toLowerCase(), p])).values()]
         dep.pack = dep.packs[0]
       }
     }
-  }
-  // The campaign a play-as pack brings into a list that has only files of it: all of it loads, where those files stand.
-  const story = profile.storyBy?.length ? storyFor(index, preset, profile) : null
-  const told = hasStory(story, profile, entries.map((e) => e.key)) ? entries.find((e) => e.key === story!.target && (e.origin === 'base' || listed.has(e.key))) : undefined
-  if (told) {
-    const ref = story!.of.packs.find((p) => p.file === story!.rest[0])
-    told.packs = [...new Map([...story!.rest, ...(told.packs ?? [])].map((f) => [f.toLowerCase(), f])).values()]
-    Object.assign(told, { pack: story!.rest[0], steamId: ref?.steamId, from: ref?.from, exact: [...new Set([...(told.exact ?? []), ...story!.rest])] })
   }
   // A version the player chose for an added mod (Community Beastmen's Light version) is the one it needs and loads, even
   // when another version is installed (its Steam full version): the install step fetches it, the launch takes exactly it.

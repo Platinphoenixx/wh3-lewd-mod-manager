@@ -45,7 +45,7 @@ import { useNavState } from './nav'
 import { goneNeeds, goneText, goneWhy, unobtainable } from '@shared/gone'
 import { replacementFor, replaceMod } from '@shared/replaced'
 import { askWhom, onlyForIssues, playsetCharacters } from '@shared/onlyfor'
-import { hasStory, storyFor, withStory, withStoryOf } from '@shared/story'
+import { storyFor, withStory } from '@shared/story'
 import { subjectsOf } from '@shared/setups'
 import { compareCopies, friendCandidates, friendList, importedMods } from '@shared/friends'
 import { keyForImported } from '@shared/importlist'
@@ -425,7 +425,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
       const there = new Map(resolveProfile(data.catalog, data.index, preset, p).entries.map((x) => [x.key, x.packs]))
       const picked = new Set(Object.entries(p.files ?? {}).filter(([k]) => there.has(k)).flatMap(([, l]) => l).map((f) => f.toLowerCase()))
       const add = keysForInstalled(data.index, { ...detail, packs: detail.packs?.filter((f) => !picked.has(f.toLowerCase())) }).filter((k) => !p.extras.includes(k))
-      const next = add.length ? withStoryOf(data.index, preset, putModsBack(p, new Set(baseKeys(preset)), add), add) : p
+      const next = add.length ? putModsBack(p, new Set(baseKeys(preset)), add) : p
       // An optional file of a mod whose files the player picked: they just put it in, so it is picked too.
       const withFiles = installedFiles(data.index, next, detail, (k) => there.get(k))
       if (withFiles !== p) onChange(withFiles)
@@ -444,8 +444,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     setFilesFor(mod)
     return true
   }
-  // Every way a mod comes in goes through this one: a play-as patch brings the campaign it needs (story.ts).
-  const added = (p: Profile, keys: string[]) => withStoryOf(data.index, preset, putModsBack(p, new Set(baseKeys(preset)), keys), keys.filter((k) => !p.extras.includes(k)))
+  const added = (p: Profile, keys: string[]) => putModsBack(p, new Set(baseKeys(preset)), keys)
   const toggleExtra = (key: string) => {
     if (extras.has(key)) return onChange(withoutPlaces(takeModsOut(profile, new Set(), [key])))
     if (!askFiles(key)) onChange(added(profile, [key]))
@@ -494,7 +493,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   const story = useMemo(() => (locked ? null : storyFor(data.index, preset, profile)), [locked, data.index, preset, profile.imported, profile.playAs])
   const storyAt = (key: string) => {
     if (!story || (key !== story.target && key !== story.pack) || !loadedKeys.includes(story.target)) return null
-    const now = hasStory(story, profile, loadedKeys) ? 'with' as const : loadedKeys.includes(story.pack) ? 'patch' as const : 'without' as const
+    const now = loadedKeys.includes(story.pack) ? 'with' as const : 'without' as const
     // Something else of the list needs the whole campaign: there is nothing to choose.
     return now !== 'with' && story.rest.every((f) => byKey.get(story.target)?.packs?.includes(f)) ? null : now
   }
@@ -1558,9 +1557,6 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                       })()}
                       {on && story && o.key === story.target && storyAt(o.key) === 'without' && (
                         <div className="small muted">{tr("{name}'s story does not load.", { name: story.character })}{' '}<button className="link" onClick={() => toSide(o.key)}>{tr('Choose what loads')}</button></div>
-                      )}
-                      {on && story && o.key === story.pack && storyAt(o.key) === 'patch' && (
-                        <div className="small warn-text">{tr('It needs all of {mod}; this list loads only part of it.', { mod: story.mod.story!.short })}{' '}<button className="link" onClick={() => toSide(story.target)}>{tr('Choose what loads')}</button></div>
                       )}
                       {!e?.pack && !locked && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">

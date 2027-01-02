@@ -42,7 +42,7 @@ import { supportAsked, supportDue, type SupportAsk, type SupportState } from '@s
 import { CrashReportDialog, crashText, freshText, ranText } from './CrashReport'
 import { clearDbStop, goodRun, lastGoodStart, saveDbStop, saveGoodRun, saveGoodStart, saveLastRun, saveLastStart } from './dbstopStore'
 import { Greeting, greetingIsDue } from './Greeting'
-import { LookCorner, LookOffer, lookOffered, readLook, setLook, useLook } from './look'
+import { LookCorner, LookOffer, lookOffered, readLook, setLook, skaven, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
 import { t, tn } from './i18n'
 import { playNow } from './playnow'
@@ -547,7 +547,7 @@ export function App() {
       const r = run
       const fresh = r?.fresh ?? []
       notify({
-        id: 'crash', kind: 'error', timeout: 0, title: end === 'crash' ? t('The game crashed') : t('The game did not close normally'),
+        id: 'crash', kind: 'error', timeout: 0, title: end === 'crash' ? skaven(t('The game crashed'), t('Broken-broken! The game crashed, not our fault')) : t('The game did not close normally'),
         text: (
           <>
             {r ? t('After {time}, without a hint which mod it was.', { time: ranText(r) }) : t('It left no hint which mod it was.')}
@@ -789,7 +789,7 @@ export function App() {
 
   // The title bar stays while loading or after an error, so the window can always be moved and closed.
   if (error) return <div className="app"><TitleBar /><div className="fatal">{t('Could not start: {error}', { error })}</div></div>
-  if (!effective || !index) return <div className="app"><TitleBar /><div className="loading">{t('Loading catalog…')}</div></div>
+  if (!effective || !index) return <div className="app"><TitleBar /><div className="loading">{skaven(t('Loading catalog…'), t('Scurry-scurry! Loading catalog…'))}</div></div>
 
   // The Exalted look belongs to a mod author: their own page in the catalog (or their names until the next update).
   const exalted = author?.ok && author.author

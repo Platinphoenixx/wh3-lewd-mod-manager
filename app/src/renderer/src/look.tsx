@@ -91,6 +91,9 @@ export function setLook(look: Look): void {
   window.dispatchEvent(new Event(EVENT))
 }
 
+/** A short line in the Skaven's own words while the Warpstone look is on; instructions and warnings stay as they are. */
+export const skaven = (plain: string, theirs: string): string => (readLook() === 'warpstone' ? theirs : plain)
+
 export function useLook(): Look {
   const [look, set] = useState(readLook)
   useEffect(() => {

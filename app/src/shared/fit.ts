@@ -1,9 +1,10 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
-import { activeProfile, candidates, everythingOn, isLoose, nameOf, resolveProfile, type Profile } from './profile'
+import { activeProfile, candidates, everythingOn, isLoose, nameOf, onlyPart, resolveProfile, type Profile } from './profile'
 import { goneNames, goneNeeds, goneWhy, unobtainable } from './gone'
 import { say, sayN } from './text'
 import { wrongCharacter } from './onlyfor'
+import { storyFor } from './story'
 
 /**
  * How a catalog mod would fit one of the player's profiles ("Add to profile ▾" in the catalog): already in it, fits (and
@@ -27,7 +28,15 @@ export function fitInProfile(catalog: Catalog, index: CatalogIndex, preset: Pres
   const mod = key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
   const names = (keys: string[]) => keys.map((k) => nameOf(catalog, index, k))
   const all = resolveProfile(catalog, index, preset, everythingOn(profile))
-  if (all.entries.some((e) => e.key === key)) {
+  const there = all.entries.find((e) => e.key === key)
+  if (there && onlyPart(index, key, there.packs)) {
+    // Only files of it are here: its campaign comes as a story with its patch, or – where it only came along – as a mod of the player's own.
+    const story = storyFor(index, preset, profile)
+    if (story?.target === key) return { state: 'fits', canAdd: true, adds: [story.mod.name], text: say("only its files are here; added, it brings {name}'s story with {mod}", { name: story.character, mod: story.mod.name }) }
+    if (there.origin === 'dependency') return { state: 'fits', canAdd: true, adds: [], text: say('only its files are here; added, all of it loads') }
+    return { state: 'in', text: say('only the files this list needs of it'), canAdd: false, adds: [] }
+  }
+  if (there) {
     const on = resolveProfile(catalog, index, preset, activeProfile(profile)).entries.some((e) => e.key === key)
     return on ? { state: 'in', text: say('already in this profile'), canAdd: false, adds: [] }
       : { state: 'off', text: say('in this profile, switched off'), canAdd: true, adds: [] }

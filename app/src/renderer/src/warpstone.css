@@ -56,6 +56,16 @@
 
 :root[data-theme="warpstone"] :is(.play-opt, .play-keep, .play-tier, .callout, .look-choice, .look-preview, .order-side, .order-side .pic, .modal, .drawer, .notice, .other-app, .feat-hero, .feat-side, .cpage-pic .pic, .start-row .pic, .cont-card .pic, .roster-item .pic, .setup-row, .ask-box) { border-radius: 2px; }
 
+/* gnawed: bites out of cards and rows, not all in the same place (drawn over them: cutting a card would cut off its menus, too) */
+:root[data-theme="warpstone"] :is(.mod-tile, .feed-card, .play-opt, .look-choice, .order-side) { position: relative; border-radius: 2px; }
+:root[data-theme="warpstone"] :is(.mod-tile, .feed-card, .play-opt, .order-side)::after { content: ''; position: absolute; z-index: 2; pointer-events: none; right: -1px; top: -1px; width: 38px; height: 28px; background: url("./assets/warpstone/bite1.svg") right top / contain no-repeat; }
+:root[data-theme="warpstone"] :is(.mod-tile, .feed-card, .play-opt):nth-child(3n+2)::after { right: auto; left: -1px; top: auto; bottom: -1px; width: 34px; height: 22px; background-image: url("./assets/warpstone/bite2.svg"); background-position: left bottom; }
+:root[data-theme="warpstone"] :is(.mod-tile, .feed-card, .play-opt):nth-child(3n)::after { right: auto; left: -1px; transform: scaleX(-1); width: 28px; height: 21px; }
+:root[data-theme="warpstone"] .mod-tile .im { border-radius: 0; }
+:root[data-theme="warpstone"] table.entries tr:nth-child(4n+1) > td:last-child, :root[data-theme="warpstone"] table.entries tr:nth-child(4n+3) > td:first-child { position: relative; }
+:root[data-theme="warpstone"] table.entries tr:nth-child(4n+1) > td:last-child::after { content: ''; position: absolute; right: 0; top: 0; width: 30px; height: 22px; pointer-events: none; background: url("./assets/warpstone/bite1.svg") right top / contain no-repeat; }
+:root[data-theme="warpstone"] table.entries tr:nth-child(4n+3) > td:first-child::after { content: ''; position: absolute; left: 0; bottom: 0; width: 26px; height: 17px; pointer-events: none; background: url("./assets/warpstone/bite2.svg") left bottom / contain no-repeat; }
+
 /* the main button: a cut piece of warpstone */
 :root[data-theme="warpstone"] :is(.btn.primary, button.primary) { position: relative; isolation: isolate; background: none !important; box-shadow: none; border: 0; border-radius: 0; color: #071003; text-shadow: 0 1px 0 rgba(225,255,190,.45); filter: drop-shadow(0 0 9px rgba(125,255,58,.45)); }
 :root[data-theme="warpstone"] :is(.btn.primary, button.primary)::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(7px 18%, 16px 0, calc(100% - 22px) 3%, calc(100% - 5px) 22%, 100% 62%, calc(100% - 13px) 100%, 20px 96%, 0 70%);

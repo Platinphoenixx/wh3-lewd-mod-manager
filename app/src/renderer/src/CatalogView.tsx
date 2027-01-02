@@ -6,6 +6,7 @@ import { ModCover, withParents } from './ModCover'
 import { ModDetailBody } from './ModDetail'
 import { useNavState } from './nav'
 import { useWorkshop, WorkshopBody, WorkshopFilters, WorkshopGrid, WorkshopPage } from './Workshop'
+import { skaven } from './look'
 import { t } from './i18n'
 
 type Source = 'loverslab' | 'steam' | 'nexus' | 'discord'
@@ -233,7 +234,7 @@ export function CatalogView() {
             )
           })}
         </div>}
-        {!workshop && result.length === 0 && <p className="muted pad">{t('No mods match. Try fewer filters or another search.')}</p>}
+        {!workshop && result.length === 0 && <p className="muted pad">{skaven(t('No mods match. Try fewer filters or another search.'), t('Nothing-nothing! Try fewer filters or another search.'))}</p>}
       </section>
       {beside && (
         <aside className="side mods-side">

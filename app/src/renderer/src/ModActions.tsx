@@ -8,7 +8,7 @@ import { activeProfile, baseKeys, collectionFit, emptyProfile, resolveProfile, t
 import { presetForProfile } from '@shared/authors'
 import { steamWords } from '@shared/workshop'
 import { asksForFiles, filesHere, withPick, type FilePick } from '@shared/modfiles'
-import { withStoryOf } from '@shared/story'
+import { storyFor, withStory } from '@shared/story'
 import { useData } from './data'
 import { FilesDialog } from './ModFiles'
 import { InstallPanel } from './InstallPanel'
@@ -155,8 +155,9 @@ export function AddToProfile({ mod, primary, float, onOpen }: { mod: Mod; primar
   const add = async (p: Profile, pick?: FilePick) => {
     const base = templateOf(data.catalog, p.presetId)
     const plain = withMod(p, key, baseOf(p))
-    // (Only switched on again, it loads what it did before.)
-    const added = base && !p.extras.includes(key) ? withStoryOf(data.index, presetForProfile(base, p).preset, plain, [key]) : plain
+    // A campaign the list has only files of comes as a story, with its patch (story.ts).
+    const story = base ? storyFor(data.index, presetForProfile(base, p).preset, p) : null
+    const added = story?.target === key ? withStory(plain, story, true) : plain
     const next = pick ? withPick(added, key, pick) : added
     await saveOutside(next)
     setOpen(false)

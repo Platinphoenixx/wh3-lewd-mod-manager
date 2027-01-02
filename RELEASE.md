@@ -31,12 +31,18 @@ release is all it takes for players to hear about it.
 
 - New look in Settings → Look: rusty scrap metal, lashed frames, a glowing crack, warpstone buttons, and rats that run along the menu. Yes-yes.
 - Setting up Miao Ying now asks whether you want Alarielle's story too: Alarielle, Temptation's Bloom (ATB) by Kerberos together with MrDustV's patch for Miao Ying. Without it your list is the same as before.
-- In a playset you have, pick it in the load order at Temptation's Bloom under "Alarielle's story". Do it for a new campaign.
+- In a playset whose list loads only ATB's files, pick it in the load order at Temptation's Bloom under "Alarielle's story". Do it for a new campaign.
 
 Bugfixes:
 
-- "Play as Miao Ying in ATB" now loads above Azazel's Realm. Below it a second N'Kari could come back and Miao Ying's portals could close.
-- The patch is no longer suggested on its own in lists without ATB's campaign, where it does nothing.
+- "Play as Miao Ying in ATB" always brings ATB's campaign along now. Miao Ying's lists could take it without, and then the game most likely closes while loading.
+- It also loads above Azazel's Realm. Below it a second N'Kari could come back and Miao Ying's portals could close.
+- Miao Ying's Essentials is KPW's list again. An old spell mod had taken its place.
+- The start page no longer shows a character called "all".
+- Play with a mod, Compare and Add to playset no longer say a list has a mod when it loads only some of its files, and Play with a mod says when a setup avoids it.
+- Miao Ying's lists no longer claim that Alarielle changes her look by stage when her story is not in them.
+- Your choices in Play stay when you look at another page and come back.
+- Ideas for an imported list count the lists of its own character only.
 
 ## Notes for 1.6.8
 

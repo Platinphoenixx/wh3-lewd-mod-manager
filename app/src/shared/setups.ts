@@ -83,6 +83,7 @@ export function subjectsOf(catalog: Catalog, index: CatalogIndex): Subject[] {
   const canon = characterNames(catalog)
   const subjects = new Map<string, Subject>()
   for (const p of catalog.presets) {
+    if (p.retired) continue
     const chars = [...new Set(p.playAs.map(canon))]
     const kind = p.theme ? 'theme' : 'character'
     const name = p.theme ?? chars[0] ?? p.name

@@ -224,6 +224,9 @@
   "{mod} (only some of its files load now)": [
    "Continue.tsx"
   ],
+  "{mod} (only some of its files)": [
+   "Compare.tsx"
+  ],
   "{mod} (updated {updated}, last big game update {major})": [
    "shared/check.ts"
   ],
@@ -1866,6 +1869,12 @@
   "All files": [
    "ModRules.tsx"
   ],
+  "All here, yes-yes!": [
+   "Start.tsx"
+  ],
+  "All here, yes-yes! Everything in this playset is installed.": [
+   "InstallPanel.tsx"
+  ],
   "All installed": [
    "ProfileEditor.tsx"
   ],
@@ -2249,6 +2258,9 @@
   ],
   "Broken or incomplete list": [
    "ReviewView.tsx"
+  ],
+  "Broken-broken! The game crashed, not our fault": [
+   "App.tsx"
   ],
   "Browse all {n}": [
    "ProfileEditor.tsx",
@@ -4587,9 +4599,6 @@
   "It needs {mod}, which stops the game since the last big game update.": [
    "PlayWith.tsx"
   ],
-  "It needs all of {mod}; this list loads only part of it.": [
-   "ProfileEditor.tsx"
-  ],
   "It plays {who}, like {list}.": [
    "ImportDialog.tsx"
   ],
@@ -6413,6 +6422,9 @@
   "Nothing was written down yet. The log starts with a co-op campaign.": [
    "Coop.tsx"
   ],
+  "Nothing-nothing! Try fewer filters or another search.": [
+   "CatalogView.tsx"
+  ],
   "nothing, only this mod has it": [
    "ModRules.tsx"
   ],
@@ -6614,11 +6626,14 @@
   "only in here": [
    "Compare.tsx"
   ],
+  "only its files are here; added, all of it loads": [
+   "shared/fit.ts"
+  ],
+  "only its files are here; added, it brings {name}'s story with {mod}": [
+   "shared/fit.ts"
+  ],
   "only its line ends differ": [
    "Modified.tsx"
-  ],
-  "Only its patch, without the campaign": [
-   "ModFiles.tsx"
   ],
   "Only its translator decides, or a maintainer once it waited 30 days.": [
    "Translations.tsx"
@@ -6658,6 +6673,9 @@
   ],
   "Only the app that shared it or a maintainer can take it back.": [
    "Translations.tsx"
+  ],
+  "only the files this list needs of it": [
+   "shared/fit.ts"
   ],
   "only the partner’s PC so far": [
    "Coop.tsx"
@@ -7897,6 +7915,9 @@
   ],
   "Scripts that react to it": [
    "Modding.tsx"
+  ],
+  "Scurry-scurry! Loading catalog…": [
+   "App.tsx"
   ],
   "Search": [
    "Translate.tsx"
@@ -9705,6 +9726,9 @@
   "This save is not there any more.": [
    "Continue.tsx",
    "ProfileEditor.tsx"
+  ],
+  "This setup avoids it: {why}": [
+   "PlayWith.tsx"
   ],
   "This translation was taken back.": [
    "Translations.tsx"

@@ -1,6 +1,6 @@
 import type { Catalog, Mod } from '@catalog/schema'
-import type { CatalogIndex } from './match'
-import { missingDependencies, resolveProfile } from './profile'
+import { targetKey, type CatalogIndex } from './match'
+import { missingDependencies, onlyPart, resolveProfile } from './profile'
 import { goneNeeds, goneWhy, unobtainable } from './gone'
 import { offeredTiers, suggestedFor, type Subject, type Tier, type TierId } from './setups'
 import { storyFor } from './story'
@@ -32,7 +32,7 @@ export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Su
     const tiers = offeredTiers(catalog, index, subject)
     const has = new Map<string, TierId>()
     for (const t of [...tiers].sort((a, b) => a.size - b.size)) { // the smallest that has a mod counts
-      for (const e of resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries) if (!has.has(e.key)) has.set(e.key, t.id)
+      for (const e of resolveProfile(catalog, index, t.preset, { extras: t.extras, removed: [] }).entries) if (!has.has(e.key) && !onlyPart(index, e.key, e.packs)) has.set(e.key, t.id)
     }
     const offers = new Map<string, Offer>()
     const base = mainTier(tiers)
@@ -42,7 +42,7 @@ export function subjectFacts(catalog: Catalog, index: CatalogIndex, subjects: Su
       for (const x of [...s.lewd, ...s.general]) offers.set(x.key, {})
       // The patch for another character's story is asked about before the suggestions (story.ts).
       const story = storyFor(index, base.preset)
-      if (story) offers.set(story.pack, {})
+      if (story) { offers.set(story.pack, {}); offers.set(story.target, {}) }
     }
     return { subject, tiers, has, offers }
   })
@@ -55,6 +55,8 @@ export interface PlayWithOption {
   subject: Subject
   /** in = a size of the subject has it already; fits = its list offers it; add = it can go in, nobody suggests it. */
   how: 'in' | 'fits' | 'add'
+  /** The setup avoids it, or what it brings along: why (shown; still the player's choice). */
+  avoid?: string
   /** For "in": the smallest size that has it. */
   from?: TierId
   /** What it is in that setup ("Sigvald's look"). */
@@ -125,14 +127,17 @@ export function playWith(catalog: Catalog, index: CatalogIndex, facts: SubjectFa
     const base = mainTier(f.tiers)
     if (!base) continue
     const r = resolveProfile(catalog, index, base.preset, { extras: [...base.extras, key], removed: [] })
+    // A mod the list has only files of stays that way: adding it again changes nothing (Lazy's Miao Ying mod in Katarin's lists).
+    if (r.entries.some((e) => e.key === key && onlyPart(index, key, e.packs))) continue
     const mine = new Set([key, ...r.entries.filter((e) => e.origin === 'dependency').map((e) => e.key)])
     const conflicts = r.conflicts.filter((c) => mine.has(c.a) !== mine.has(c.b)).map((c) => r.entries.find((e) => e.key === (mine.has(c.a) ? c.b : c.a))?.name ?? '')
-    options.push({ subject: f.subject, how: 'add', own, conflicts: [...new Set(conflicts)].filter(Boolean) })
+    const avoid = base.preset.avoid?.find((a) => mine.has(targetKey(a.target)))
+    options.push({ subject: f.subject, how: 'add', own, ...(avoid ? { avoid: avoid.note ?? '' } : {}), conflicts: [...new Set(conflicts)].filter(Boolean) })
   }
   // Her own setup is the character's, not a theme that also has her.
   if (options.some((o) => o.own && o.subject.kind === 'character')) for (const o of options) if (o.subject.kind === 'theme') o.own = false
   const SIZE: TierId[] = ['essentials', 'full', 'extended', 'everything']
-  const rank = (o: PlayWithOption) => [Number(!!o.conflicts.length), Number(!o.own), ['in', 'fits', 'add'].indexOf(o.how), o.from ? SIZE.indexOf(o.from) : 9]
+  const rank = (o: PlayWithOption) => [Number(!!o.conflicts.length), Number(o.avoid !== undefined), Number(!o.own), ['in', 'fits', 'add'].indexOf(o.how), o.from ? SIZE.indexOf(o.from) : 9]
   options.sort((a, b) => rank(a).map((x, i) => x - rank(b)[i]).find((x) => x !== 0) ?? 0)
   return { mod, ...(blocked ? { blocked } : {}), ...(blockedBy ? { blockedBy } : {}), ...(gone.length ? { gone } : {}), ...(successor ? { successor } : {}), characters, options }
 }

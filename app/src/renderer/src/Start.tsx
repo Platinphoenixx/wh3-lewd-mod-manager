@@ -14,7 +14,7 @@ import { ImportDialog } from './ImportDialog'
 import { JoinDialog } from './Friends'
 import { ShareDialog } from './ShareDialog'
 import { OtherApps } from './OtherApps'
-import { LookBanner, useLook } from './look'
+import { LookBanner, skaven, useLook } from './look'
 import { ExaltedBanner } from './Author'
 import { t, tn } from './i18n'
 import { ChangedSince, loadAnyway, SaveBox, useSaves, type MySave } from './Continue'
@@ -358,7 +358,7 @@ function ContinueCard({ profile, subjects, used, saves, picked, onPick }: { prof
     status?.n === 0 ? { icon: '–', text: t('Nothing in it yet') }
       : status?.missing
       ? { icon: '!', text: tn(status.missing, '{n} mod to install', '{n} mods to install'), tone: 'warn', go: openIt('install') }
-      : { icon: '✓', text: t('Everything installed'), tone: 'ok' },
+      : { icon: '✓', text: skaven(t('Everything installed'), t('All here, yes-yes!')), tone: 'ok' },
     news
       ? {
           icon: '↻', go: openIt('order'),

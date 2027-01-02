@@ -178,15 +178,14 @@ export const StoryBy = ({ story }: { story: Story }) => (
   </div>
 )
 
-/** At the mod whose files the list has: another character's story with it, or not (shared/story.ts). `patch`: only its patch is in the list. */
-export function SideStory({ story, now, onPick }: { story: Story; now: 'with' | 'without' | 'patch'; onPick(on: boolean): void }) {
+/** At the mod whose files the list has: another character's story with it, or not (shared/story.ts). */
+export function SideStory({ story, now, onPick }: { story: Story; now: 'with' | 'without'; onPick(on: boolean): void }) {
   const title = t("{name}'s story", { name: story.character })
   return (
     <div className="side-files">
       <div className="kicker">{title}</div>
-      <select value={now} aria-label={title} onChange={(e) => e.target.value !== 'patch' && onPick(e.target.value === 'with')}>
+      <select value={now} aria-label={title} onChange={(e) => onPick(e.target.value === 'with')}>
         <option value="without">{t('Without it')}</option>
-        {now === 'patch' && <option value="patch">{t('Only its patch, without the campaign')}</option>}
         <option value="with">{t('With it, played as {character}', { character: story.plays })}</option>
       </select>
       <StoryBy story={story} />

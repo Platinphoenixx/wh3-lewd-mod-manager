@@ -3,14 +3,14 @@ import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { buildIndex } from './match'
 import { candidates, EMPTY_PRESET, resolveProfile, takeModsOut, putModsBack, type Profile } from './profile'
 import { partsOf } from './saves'
-import { hasStory, storyFor, withStory, withStoryOf } from './story'
+import { storyFor, withStory } from './story'
 import { suggestForProfile } from './suggest'
 
 const mod = (id: string, extra: Partial<Mod> = {}): Mod => ({ id, name: id, authors: ['x'], kind: 'submod', summary: '', tags: [], sources: {}, packs: [], relations: [], curation: { lastChecked: '2026-10-31', confidence: 'high' }, ...extra } as Mod)
 const src = { type: 'discord' as const }
 const atb = mod('atb', { kind: 'campaign', playAs: [{ character: 'Alarielle' }] as never, packs: [{ file: 'atb.pack', from: 'steam', steamId: '1' }, { file: 'assets.pack', from: 'steam', steamId: '2' }, { file: 'extra.pack', from: 'download', optional: true }] })
 const realm = mod('realm', { kind: 'campaign', playAs: [{ character: 'Miao Ying' }] as never, packs: [{ file: 'realm.pack', from: 'steam' }], relations: [{ kind: 'requires', target: { mod: 'atb' }, files: ['assets.pack'], source: src }] })
-const patch = mod('patch', { onlyFor: ['Miao Ying'], story: { short: 'ATB', text: '' }, packs: [{ file: 'patch.pack', from: 'download' }], loadOrder: { above: [{ mod: 'atb' }] }, relations: [{ kind: 'requires', target: { mod: 'atb' }, source: src }] })
+const patch = mod('patch', { onlyFor: ['Miao Ying'], story: { short: 'ATB', text: '' }, packs: [{ file: 'patch.pack', from: 'download' }], loadOrder: { above: [{ mod: 'atb' }] }, relations: [{ kind: 'requires', target: { mod: 'atb' }, pack: 'atb.pack', source: src }] })
 const more = mod('more', { relations: [{ kind: 'requires', target: { mod: 'atb' }, pack: 'atb.pack', source: src }] })
 const catalog = { mods: [atb, realm, patch, more], external: [], presets: [], collections: [] } as unknown as Catalog
 const index = buildIndex(catalog)
@@ -32,7 +32,7 @@ test('a list that has the patch without the campaign, and an imported one, can t
   const shared = { ...miao, entries: [...miao.entries, entry('patch', 'patch.pack')] }
   const s = storyFor(index, shared)!
   expect(s.listed).toBe(true)
-  expect(load({}, shared)).toEqual(['realm.pack', 'assets.pack', 'patch.pack'])
+  expect(load({}, shared)).toEqual(['realm.pack', 'atb.pack', 'assets.pack', 'patch.pack'])
   const on = withStory(plain, s, true)
   expect(on.extras).toEqual([])
   expect(load(on, shared)).toEqual(['realm.pack', 'atb.pack', 'assets.pack', 'patch.pack'])
@@ -56,14 +56,19 @@ test('with the story the patch and the whole campaign load, without it nothing c
   // Switched off, the patch takes the campaign with it; taken out and put back it is as it was.
   expect(load({ ...on, extras: [] })).toEqual(['realm.pack', 'assets.pack'])
   const back = putModsBack(takeModsOut(on, new Set(['mod:realm', 'mod:atb']), ['mod:patch']), new Set(['mod:realm', 'mod:atb']), ['mod:patch'])
-  expect(hasStory(story, back, back.extras)).toBe(true)
+  expect(load(back)).toContain('atb.pack')
 })
 
-test('a patch that was in the playset before changes nothing by itself; added now it brings the campaign', () => {
-  const old = { ...plain, extras: ['mod:patch'] }
-  expect(load(old)).toEqual(['realm.pack', 'mod:patch', 'assets.pack'])
-  expect(load(withStoryOf(index, miao, { ...plain, extras: ['mod:patch'] }, ['mod:patch']))).toContain('atb.pack')
-  expect(withStoryOf(index, miao, old, ['mod:more'])).toBe(old)
+test('the patch never loads without the campaign, however it came in, and wins over it', () => {
+  // Without the campaign its tables name things nobody has, and the game stops.
+  expect(load({ extras: ['mod:patch'] })).toEqual(['realm.pack', 'mod:patch', 'atb.pack', 'assets.pack'])
+  // A mod the catalog calls outdated later still brings it: a running campaign keeps what it has.
+  const old = buildIndex({ ...catalog, mods: [atb, realm, { ...patch, status: 'superseded' }, more] } as Catalog)
+  expect(resolveProfile(catalog, old, miao, { ...plain, extras: ['mod:patch'] }).entries.flatMap((e) => e.packs ?? [e.key])).toContain('atb.pack')
+  // Added to an imported list without the campaign, it stands above what comes along with it.
+  const own = { ...plain, extras: ['mod:more2', 'mod:patch'], playAs: ['Miao Ying'], imported: { source: 't', at: '', order: ['mod:more2'], packs: {} } } as Profile
+  const keys = resolveProfile(catalog, index, EMPTY_PRESET, own).entries.map((e) => e.key)
+  expect(keys.indexOf('mod:patch')).toBeLessThan(keys.indexOf('mod:atb'))
 })
 
 test('the patch is no suggestion of its own, and with the story what needs the campaign counts as at home', () => {

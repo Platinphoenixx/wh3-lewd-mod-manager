@@ -5,6 +5,25 @@
     "https://discord.gg/lazyicarus": "https://discord.gg/W4qkrNwUMk",
     " (also discord.com/invite/lazyicarus)": ""
   },
+  "suggestionFixes": {
+    "_comment": "Fields of mods that came in as a player's suggestion (community.json) and were put down as the wrong kind: set after the suggestions were applied, the rest stays as Steam and the suggestion say.",
+    "steam-2923872575": {
+      "kind": "submod",
+      "summary": "Miao Ying can learn every spell of the Lores of Yin, Heavens and Life, also in dragon form. Changes only her skill tree; from before game 9.0 and untested since.",
+      "tags": ["general", "miao"],
+      "suggestOnly": true
+    },
+    "steam-2859968660": {
+      "kind": "utility",
+      "tags": ["general", "not suggested"],
+      "playAs": []
+    }
+  },
+  "retiredTemplates": {
+    "_comment": "Derived templates that were a mistake (a suggestion taken for a campaign) but may be what a player's playset builds on: they keep their id and mods, play nobody and stand nowhere (depth none), so no list is offered from them and no playset loses its base.",
+    "derived-steam-2923872575": "A spell mod for Miao Ying, no campaign: it had become her Essentials size (2026-12-30).",
+    "derived-steam-2859968660": "MIXER makes every faction playable: it had become a character called \"all\" (2026-12-26)."
+  },
   "characterTips": {
     "_comment": "A hint for every list that plays the character and has the target mod (templates, guides, shared setups): shown as 'Good to know' on the character's page and in Play's review (build_catalog.py character_tips).",
     "Miao Ying": [

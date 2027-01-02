@@ -1,6 +1,6 @@
 import type { Catalog, Mod, Preset } from '@catalog/schema'
 import { targetKey, type CatalogIndex } from './match'
-import { baseKeys, conflictsIn, type Candidate, type Profile } from './profile'
+import { baseKeys, conflictsIn, resolveProfile, onlyPart, type Candidate, type Profile } from './profile'
 import { goneNeeds, unobtainable } from './gone'
 import { isResource, notSuggested } from './install'
 import { storyFor } from './story'
@@ -99,7 +99,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[-_]/g, ' ').trim()
 const short = (n: number) => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n))
 
 export function suggestForProfile(
-  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'playAs' | 'playAsChosen'>, options: Candidate[],
+  catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'playAs' | 'playAsChosen'> & Partial<Pick<Profile, 'variants' | 'files' | 'filesOnly'>>, options: Candidate[],
   /** The extras are the player's own decisions (a saved profile in the editor), not a size Play is putting together. */
   how: { decided?: boolean } = {}
 ): { lewd: SuggestionEntry[]; general: SuggestionEntry[]; character: string } {
@@ -115,9 +115,13 @@ export function suggestForProfile(
 
   // Community lists (tested lists and guides); those for one of the template's characters count most.
   // Whom the player said the list plays ("Plays as") counts instead of what its campaigns could play.
-  const chosen = profile.playAsChosen && profile.playAs?.length ? profile.playAs : null
+  // An imported list is most like one character's: that one counts, not everyone its campaigns could play (Azazel's Realm: three of them).
+  const chosen = (profile.playAsChosen || profile.imported) && profile.playAs?.length ? profile.playAs : null
   const chars = [...preset.playAs, ...(chosen ?? listedChars)].map(norm)
   const isChar = (c: string) => chars.some((x) => norm(c).includes(x.split(' ')[0]))
+  // (What an import is most like is a guess: a play-as pack goes by what the player said, or else by what its campaigns could play.)
+  const could = [...preset.playAs, ...(profile.playAsChosen && profile.playAs?.length ? profile.playAs : listedChars)].map(norm)
+  const mayPlay = (c: string) => could.some((x) => norm(c).includes(x.split(' ')[0]))
   // A list built on something the template cannot be combined with is another setup, even for the same character
   // (Readman's Miao lists run on Lazy's progression, which Lin's Corrupted Ascension is incompatible with).
   const templateKeys = [...baseKeys(preset).filter((k) => !removed.has(k)), ...listedKeys]
@@ -169,7 +173,9 @@ export function suggestForProfile(
   for (const m of profileMods) for (const f of m.factionLook ?? []) profileArmies.set(norm(f), [...(profileArmies.get(norm(f)) ?? []), m.name])
 
   // What the list's own mods do to a character's look as the campaign goes on.
-  const stageMods = profileMods.flatMap((m) => (m.stageLooks ?? []).map((x) => ({ ...x, mod: m })))
+  // (Not one the list has only files of: ATB gives Alarielle her stages by its campaign's scripts, and Miao Ying's lists load only its assets.)
+  const part = new Set(resolveProfile(catalog, index, preset, { ...profile, removed: profile.removed }).entries.filter((e) => onlyPart(index, e.key, e.packs)).map((e) => e.key))
+  const stageMods = profileMods.filter((m) => !part.has(`mod:${m.id}`)).flatMap((m) => (m.stageLooks ?? []).map((x) => ({ ...x, mod: m })))
   const stageOf = (m: Mod) => (m.kind === 'reskin' ? stageMods.find((x) => reskinSubjects(m, characters).includes(x.character)) : undefined)
   const isStory = (m?: Mod) => !!m && STORY_KINDS.includes(m.kind)
   const lastMajor = [...(catalog.gameUpdates ?? [])].map((u) => u.date.slice(0, 10)).sort().pop() ?? ''
@@ -197,7 +203,7 @@ export function suggestForProfile(
     // Runs against the setup's point (its community says so), itself or through what it would bring along.
     if (avoid.has(c.key) || c.addsDependencies.some((k) => avoid.has(k))) continue
     // A play-as overwrite belongs only in a campaign as its own character (MrDustV's Miao Ying and Pulvis packs).
-    if (m.onlyFor?.length && chars.length && !m.onlyFor.some(isChar)) continue
+    if (m.onlyFor?.length && could.length && !m.onlyFor.some(mayPlay)) continue
     // A patch that brings another character's story is a choice of its own, with the campaign it needs (story.ts).
     // Where another mod brings all of that campaign already (Readman's CCC), only the patch is missing: then it is one.
     if (m.story && story?.pack === c.key && !profileMods.some((x) => x.relations.some((r) => r.kind === 'requires' && !!r.pack && story.rest.includes(r.pack)))) continue

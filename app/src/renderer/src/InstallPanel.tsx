@@ -5,6 +5,7 @@ import { archivesFor, discordServerOf, downloadHints, installSourceFor, neededPa
 import type { ResolvedEntry } from '@shared/profile'
 import { useData } from './data'
 import { ModCover, withParents } from './ModCover'
+import { skaven } from './look'
 import { t as tr, tn } from './i18n'
 import { findLocal, type LocalMatch, type LocalScan } from '@shared/localfiles'
 import { steamWords } from '@shared/workshop'
@@ -233,7 +234,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
 
   if (!items.length) return fixes.length && fixes.some((u) => !u.installed)
     ? <div className="install-panel callout">{fixGroup}{log.length > 0 && <ul className="small install-log">{log.map((l, n) => <li key={n}>{l}</li>)}</ul>}</div>
-    : <p className="inst-done">✓ {tr('Everything in this playset is installed.')}</p>
+    : <p className="inst-done">✓ {skaven(tr('Everything in this playset is installed.'), tr('All here, yes-yes! Everything in this playset is installed.'))}</p>
 
   const thumb = (i: (typeof items)[number]) => {
     const m = i.modId ? data.index.mods.get(i.modId) : undefined

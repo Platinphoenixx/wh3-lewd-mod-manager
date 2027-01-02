@@ -319,6 +319,8 @@ export interface Preset {
    * only found by searching.
    */
   depth?: "full" | "story" | "faction" | "looks" | "none";
+  /** A template that was a mistake but may be what a playset builds on: kept for those, offered nowhere (manual.json `retiredTemplates`). */
+  retired?: boolean;
   /**
    * curator/launch_test.py started the game with exactly this list's packs (only kept while the list still has
    * the same packs): "main menu" = the game loaded every mod.

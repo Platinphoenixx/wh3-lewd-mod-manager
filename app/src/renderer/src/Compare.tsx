@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Preset } from '@catalog/schema'
 import { presetForProfile } from '@shared/authors'
 import { compareLists, compareOrder } from '@shared/compare'
-import { activeProfile, resolveProfile, templateOf, type Profile } from '@shared/profile'
+import { activeProfile, onlyPart, resolveProfile, templateOf, type Profile, type ResolvedEntry } from '@shared/profile'
 import type { Tier } from '@shared/setups'
 import { useData } from './data'
 import { useEscape } from './escape'
@@ -14,6 +14,7 @@ import { ModCover } from './ModCover'
  * player's own playsets – each with what only it has (shared/compare.ts). A mod's name opens its page.
  */
 
+const PART = '#part'
 interface Choice { id: string; group: 'sizes' | 'community' | 'yours'; name: string; entries(): { key: string; name: string }[] }
 
 export function CompareDialog({ tiers, shared, presetIds, first, onClose }: { tiers: Tier[]; shared: Preset[]; presetIds: string[]; first?: Tier; onClose(): void }) {
@@ -21,13 +22,15 @@ export function CompareDialog({ tiers, shared, presetIds, first, onClose }: { ti
   const data = useData()
   const [profiles, setProfiles] = useState<Profile[]>([])
   useEffect(() => void window.api.listProfiles().then(setProfiles, () => {}), [])
-  const of = (preset: Preset, extras: string[] = [], removed: string[] = []) => resolveProfile(data.catalog, data.index, preset, { extras, removed }).entries.map((e) => ({ key: e.key, name: e.name }))
+  // A mod of which a list has only files is another entry than all of it (ATB's campaign, or only Kerberos' assets).
+  const listed = (l: ResolvedEntry[]) => l.map((e) => (onlyPart(data.index, e.key, e.packs) ? { key: `${e.key}${PART}`, name: t('{mod} (only some of its files)', { mod: e.name }) } : { key: e.key, name: e.name }))
+  const of = (preset: Preset, extras: string[] = [], removed: string[] = []) => listed(resolveProfile(data.catalog, data.index, preset, { extras, removed }).entries)
   const choices = useMemo<Choice[]>(() => [
     ...tiers.map((ti) => ({ id: `size:${ti.id}:${ti.preset.id}`, group: 'sizes' as const, name: ti.name, entries: () => of(ti.preset, ti.extras) })),
     ...shared.map((p) => ({ id: `setup:${p.id}`, group: 'community' as const, name: p.name, entries: () => of(p) })),
     ...profiles.filter((p) => presetIds.includes(p.presetId)).flatMap((p) => {
       const base = templateOf(data.catalog, p.presetId)
-      return base ? [{ id: `mine:${p.id}`, group: 'yours' as const, name: p.name, entries: () => resolveProfile(data.catalog, data.index, presetForProfile(base, p).preset, activeProfile(p)).entries.map((e) => ({ key: e.key, name: e.name })) }] : []
+      return base ? [{ id: `mine:${p.id}`, group: 'yours' as const, name: p.name, entries: () => listed(resolveProfile(data.catalog, data.index, presetForProfile(base, p).preset, activeProfile(p)).entries) }] : []
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   ], [tiers, shared, profiles, presetIds, data.catalog, data.index])
@@ -38,7 +41,7 @@ export function CompareDialog({ tiers, shared, presetIds, first, onClose }: { ti
   const A = choices.find((c) => c.id === a), B = choices.find((c) => c.id === b)
   const lists = useMemo(() => (A && B ? { a: A.entries(), b: B.entries() } : null), [A, B])
   const names = new Map([...(lists?.a ?? []), ...(lists?.b ?? [])].map((e) => [e.key, e.name]))
-  const modOf = (k: string) => (k.startsWith('mod:') ? data.index.mods.get(k.slice(4)) : undefined)
+  const modOf = (k: string) => (k.startsWith('mod:') ? data.index.mods.get(k.slice(4).replace(PART, '')) : undefined)
   const order = compareOrder(modOf, (k) => names.get(k) ?? k)
   const cmp = lists && compareLists(lists.a.map((e) => e.key), lists.b.map((e) => e.key))
 

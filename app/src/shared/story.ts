@@ -7,8 +7,8 @@ import type { Profile } from './profile'
 /**
  * Another character's story in a list that has only the files of its campaign (mocks/as1–as2): Miao Ying's lists load Kerberos' assets, not
  * ATB's campaign, and MrDustV's patch lets Miao Ying go through that campaign. Both belong together, so the player chooses them as one:
- * with it the patch is added and the whole campaign loads (`Profile.storyBy`), without it the list stays as it is. The patch says so
- * itself (`Mod.story`).
+ * with it the patch is added and the whole campaign loads, since the patch needs it (`Relation.pack`, so older apps load it, too), without
+ * it the list stays as it is. The patch says so itself (`Mod.story`).
  */
 export interface Story {
   /** The patch, and the mod it needs all of. */
@@ -45,7 +45,7 @@ export function storyFor(index: CatalogIndex, preset: Pick<Preset, 'entries' | '
     const pack = `mod:${mod.id}`
     if (!plays || unobtainable(mod) || ['superseded', 'abandoned'].includes(mod.status ?? '')) continue
     for (const r of mod.relations) {
-      const of = r.kind === 'requires' && !r.condition && !r.pack && !r.files?.length && 'mod' in r.target ? index.mods.get(r.target.mod) : undefined
+      const of = r.kind === 'requires' && !r.condition && !r.files?.length && 'mod' in r.target ? index.mods.get(r.target.mod) : undefined
       const has = of && files.get(`mod:${of.id}`)
       if (!of || !has) continue
       const main = mainPacks(of)
@@ -57,26 +57,15 @@ export function storyFor(index: CatalogIndex, preset: Pick<Preset, 'entries' | '
   return null
 }
 
-/** Whether the playset has the story: its patch is in it and on, and the player chose it with all it needs. */
-export const hasStory = (story: Story | null, profile: Pick<Profile, 'storyBy'>, loaded: Iterable<string>): boolean =>
-  !!story && !!profile.storyBy?.includes(story.pack) && [...loaded].includes(story.pack)
-
-/** The playset with the story, or without it. */
-export function withStory<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'storyBy'>>(profile: P, story: Story, on: boolean): P {
+/** The playset with the story, or without it: its patch, which names the campaign as what it needs (`Relation.pack`), so all of it loads. */
+export function withStory<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut'>>(profile: P, story: Story, on: boolean): P {
   const without = (l: string[]) => l.filter((k) => k !== story.pack)
   return {
     ...profile,
     extras: [...without(profile.extras), ...(on && !story.listed ? [story.pack] : [])],
     removed: [...without(profile.removed), ...(!on && story.listed ? [story.pack] : [])],
-    storyBy: [...without(profile.storyBy ?? []), ...(on ? [story.pack] : [])],
     ...(profile.off ? { off: without(profile.off) } : {}),
     ...(profile.forcedOff ? { forcedOff: without(profile.forcedOff) } : {}),
     ...(profile.takenOut ? { takenOut: without(profile.takenOut) } : {})
   }
-}
-
-/** The playset after mods were added that were not in it: the patch among them brings its whole campaign. */
-export function withStoryOf<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'storyBy'> & From>(index: CatalogIndex, preset: Pick<Preset, 'entries' | 'playAs'>, profile: P, added: string[]): P {
-  const story = added.length ? storyFor(index, preset, profile) : null
-  return story && added.includes(story.pack) && !profile.storyBy?.includes(story.pack) ? withStory(profile, story, true) : profile
 }

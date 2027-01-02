@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T13:00:54+00:00",
+  "generatedAt": "2027-01-02T13:24:18+00:00",
   "sources": [
     {
       "source": "loverslab",
@@ -43752,7 +43752,10 @@
       "authors": [
         "D'Arcy"
       ],
-      "tags": [],
+      "tags": [
+        "general",
+        "miao"
+      ],
       "packs": [],
       "relations": [],
       "sources": {
@@ -43773,8 +43776,8 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/141"
         ]
       },
-      "kind": "campaign",
-      "summary": "Tired of the monotonous your beloved lord campaigns? Do you want to turn your lord into a real great wizard? Then this mod is for you)\n\nMod description:\n\nAdds the ability for the lord to learn all spells from the Lore of Yin, Heavens and Life.\nDon't be misled by the skill icons, because of the internal problems of the game, I can't install the ones I think are necessary.\nPlus, you can use spells in dragon form.\n\nCompatibility:\n\nThe mod only modifies the skill tree, so it should be fully compatible with mods aimed at changing other aspects of the game.\n\nP.S.\n\n1) If you find a bug, please report it, so that I can fix it.\n2) I will be glad, if you write an opinion on how to improve the mod.",
+      "kind": "submod",
+      "summary": "Miao Ying can learn every spell of the Lores of Yin, Heavens and Life, also in dragon form. Changes only her skill tree; from before game 9.0 and untested since.",
       "playAs": [
         {
           "character": "Miao Ying"
@@ -43782,6 +43785,7 @@
       ],
       "installNotes": [],
       "description": "Tired of the monotonous your beloved lord campaigns? Do you want to turn your lord into a real great wizard? Then this mod is for you)\n\nMod description:\n\nAdds the ability for the lord to learn all spells from the Lore of Yin, Heavens and Life.\nDon't be misled by the skill icons, because of the internal problems of the game, I can't install the ones I think are necessary.\nPlus, you can use spells in dragon form.\n\nCompatibility:\n\nThe mod only modifies the skill tree, so it should be fully compatible with mods aimed at changing other aspects of the game.\n\nP.S.\n\n1) If you find a bug, please report it, so that I can fix it.\n2) I will be glad, if you write an opinion on how to improve the mod.\n\n*Suggested by a player; not reviewed yet.*",
+      "suggestOnly": true,
       "authorPages": [
         {
           "site": "steam",
@@ -45121,7 +45125,8 @@
         "Mixu"
       ],
       "tags": [
-        "general"
+        "general",
+        "not suggested"
       ],
       "packs": [
         {
@@ -45160,13 +45165,9 @@
           "Community suggestion, not reviewed in detail: https://github.com/Platinphoenixx/wh3-lewd-mod-manager/issues/122"
         ]
       },
-      "kind": "campaign",
+      "kind": "utility",
       "summary": "This is a startpos mod that makes all factions in Realms of Chaos and Immortal Empires campaigns playable.\nThis mod also adds some modder utilities like ability to increase number of building slots, additional hero categories and other things that require startpos modding.",
-      "playAs": [
-        {
-          "character": "all"
-        }
-      ],
+      "playAs": [],
       "installNotes": [
         "Mod Configuration Tool - v0.9 Beta"
       ],
@@ -50276,7 +50277,8 @@
           "target": {
             "mod": "ll-42028"
           },
-          "note": "An override for ATB; on its own it does nothing.",
+          "pack": "kerb_Alarielle_Temptations_Bloom_steam.pack",
+          "note": "An override for ATB's campaign, not only its assets: 23 rows of its tables name ancillaries only the campaign has, and no list with such open rows ever reached the main menu in the launch tests (read from the packs, 2027-01-02).",
           "source": {
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"
@@ -84880,16 +84882,16 @@
       "id": "derived-steam-2923872575",
       "name": "Miao Ying - Expanded Spells",
       "origin": "derived",
-      "playAs": [
-        "Miao Ying"
-      ],
+      "playAs": [],
       "phase": "any",
+      "retired": true,
+      "depth": "none",
       "phaseNote": "Built from the mod's own page: the mod and everything it requires, ordered by type. Not a tested list; check the mod page for extra steps.",
       "source": {
         "type": "derived",
         "url": null
       },
-      "description": "Tired of the monotonous your beloved lord campaigns? Do you want to turn your lord into a real great wizard? Then this mod is for you)\n\nMod description:\n\nAdds the ability for the lord to learn all spells from the Lore of Yin, Heavens and Life.\nDon't be misled by the skill icons, because of the internal problems of the game, I can't install the ones I think are necessary.\nPlus, you can use spells in dragon form.\n\nCompatibility:\n\nThe mod only modifies the skill tree, so it should be fully compatible with mods aimed at changing other aspects of the game.\n\nP.S.\n\n1) If you find a bug, please report it, so that I can fix it.\n2) I will be glad, if you write an opinion on how to improve the mod.",
+      "description": "Miao Ying can learn every spell of the Lores of Yin, Heavens and Life, also in dragon form. Changes only her skill tree; from before game 9.0 and untested since.",
       "coverMods": [
         "steam-2923872575"
       ],
@@ -84902,17 +84904,16 @@
             "mod": "steam-2923872575"
           }
         }
-      ],
-      "avoid": []
+      ]
     },
     {
       "id": "derived-steam-2859968660",
       "name": "MIXER - Mixu's Unlocker",
       "origin": "derived",
-      "playAs": [
-        "all"
-      ],
+      "playAs": [],
       "phase": "any",
+      "retired": true,
+      "depth": "none",
       "phaseNote": "Built from the mod's own page: the mod and everything it requires, ordered by type. Not a tested list; check the mod page for extra steps.",
       "source": {
         "type": "derived",
@@ -84943,15 +84944,7 @@
       "votes": {
         "up": 1,
         "down": 0
-      },
-      "avoid": [
-        {
-          "target": {
-            "mod": "dc-dust-pulvis-atb-azr-compat"
-          },
-          "note": "Only for a campaign as Pulvis Libinde."
-        }
-      ]
+      }
     },
     {
       "id": "derived-ll-24004",
@@ -85041,19 +85034,19 @@
           }
         },
         {
-          "pack": "!b_mixer.pack",
-          "from": "steam",
-          "steamId": "2859968660",
-          "target": {
-            "mod": "steam-2859968660"
-          }
-        },
-        {
           "pack": "!marthvariantselector.pack",
           "from": "steam",
           "steamId": "2888171970",
           "target": {
             "mod": "steam-2888171970"
+          }
+        },
+        {
+          "pack": "!b_mixer.pack",
+          "from": "steam",
+          "steamId": "2859968660",
+          "target": {
+            "mod": "steam-2859968660"
           }
         },
         {
@@ -127518,6 +127511,13 @@
           }
         },
         {
+          "pack": "!dust_atb_play_as_miao_override.pack",
+          "from": "download",
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          }
+        },
+        {
           "pack": "kerb_Azazel's_Realm_steam.pack",
           "from": "steam",
           "steamId": "3643871692",
@@ -127911,13 +127911,6 @@
           "steamId": "3556421071",
           "target": {
             "mod": "steam-3556421071"
-          }
-        },
-        {
-          "pack": "!dust_atb_play_as_miao_override.pack",
-          "from": "download",
-          "target": {
-            "mod": "dc-dust-atb-play-as-miao-override"
           }
         },
         {
@@ -129431,6 +129424,13 @@
           }
         },
         {
+          "pack": "!dust_atb_play_as_miao_override.pack",
+          "from": "download",
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          }
+        },
+        {
           "pack": "kerb_Azazel's_Realm_steam.pack",
           "from": "steam",
           "steamId": "3643871692",
@@ -129824,13 +129824,6 @@
           "steamId": "3556421071",
           "target": {
             "mod": "steam-3556421071"
-          }
-        },
-        {
-          "pack": "!dust_atb_play_as_miao_override.pack",
-          "from": "download",
-          "target": {
-            "mod": "dc-dust-atb-play-as-miao-override"
           }
         },
         {
@@ -135170,6 +135163,13 @@
           }
         },
         {
+          "pack": "!dust_atb_play_as_miao_override.pack",
+          "from": "download",
+          "target": {
+            "mod": "dc-dust-atb-play-as-miao-override"
+          }
+        },
+        {
           "pack": "kerb_Azazel's_Realm_steam.pack",
           "from": "steam",
           "steamId": "3643871692",
@@ -135183,13 +135183,6 @@
           "steamId": "3534460647",
           "target": {
             "mod": "steam-3534460647"
-          }
-        },
-        {
-          "pack": "!dust_atb_play_as_miao_override.pack",
-          "from": "download",
-          "target": {
-            "mod": "dc-dust-atb-play-as-miao-override"
           }
         },
         {
@@ -136519,6 +136512,13 @@
               }
             },
             {
+              "pack": "!dust_atb_play_as_miao_override.pack",
+              "from": "download",
+              "target": {
+                "mod": "dc-dust-atb-play-as-miao-override"
+              }
+            },
+            {
               "pack": "kerb_Azazel's_Realm_steam.pack",
               "from": "steam",
               "steamId": "3643871692",
@@ -136532,13 +136532,6 @@
               "steamId": "3534460647",
               "target": {
                 "mod": "steam-3534460647"
-              }
-            },
-            {
-              "pack": "!dust_atb_play_as_miao_override.pack",
-              "from": "download",
-              "target": {
-                "mod": "dc-dust-atb-play-as-miao-override"
               }
             },
             {

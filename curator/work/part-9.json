@@ -433,7 +433,8 @@
           "target": {
             "mod": "ll-42028"
           },
-          "note": "An override for ATB; on its own it does nothing.",
+          "pack": "kerb_Alarielle_Temptations_Bloom_steam.pack",
+          "note": "An override for ATB's campaign, not only its assets: 23 rows of its tables name ancillaries only the campaign has, and no list with such open rows ever reached the main menu in the launch tests (read from the packs, 2027-01-02).",
           "source": {
             "type": "discord",
             "url": "https://discord.com/channels/965342581745668136/1239642838778511552/1571216959675043921"

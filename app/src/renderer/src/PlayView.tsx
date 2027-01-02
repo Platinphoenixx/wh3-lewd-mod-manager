@@ -6,7 +6,7 @@ import { lastMajorUpdate } from '@shared/health'
 import { installSourceFor, missingPacks } from '@shared/install'
 import { matchInstalled, parseTargetKey, targetKey } from '@shared/match'
 import { playWith, subjectFacts } from '@shared/playwith'
-import { conflictsIn, resolveProfile, type Profile } from '@shared/profile'
+import { baseKeys, conflictsIn, onlyPart, resolveProfile, type Profile } from '@shared/profile'
 import {
   byMaker, communityOf, favouriteOf, ranOf, guidedProfile, triedAlternative, triedTier, lateListOf, listAuthor, offeredTiers, setupDiff, stepsFor, subjectsOf, suggestedFor, voteLine,
   storyStep, type Step, type Subject, type Tier, profileName } from '@shared/setups'
@@ -142,8 +142,9 @@ function SubjectView({ subject, pin, onHome, onUnpin, onContinue, onOpenSetup, o
   const sized = useMemo(() => offeredTiers(data.catalog, data.index, subject).map((ti) => {
     if (!pin) return { ti, has: false, conflicts: [] as string[] }
     const key = `mod:${pin.mod}`
-    if (resolveProfile(data.catalog, data.index, ti.preset, { extras: ti.extras, removed: [] }).entries.some((e) => e.key === key)) return { ti, has: true, conflicts: [] }
-    const extras = [...ti.extras, key]
+    if (resolveProfile(data.catalog, data.index, ti.preset, { extras: ti.extras, removed: [] }).entries.some((e) => e.key === key && !onlyPart(data.index, e.key, e.packs))) return { ti, has: true, conflicts: [] }
+    // (The size has files of it already: with its story, asked about first, all of it comes.)
+    const extras = baseKeys(ti.preset).includes(key) ? ti.extras : [...ti.extras, key]
     const r = resolveProfile(data.catalog, data.index, ti.preset, { extras, removed: [] })
     const mine = new Set([key, ...r.entries.filter((e) => e.origin === 'dependency').map((e) => e.key)])
     const conflicts = [...new Set(r.conflicts.filter((c) => mine.has(c.a) !== mine.has(c.b)).map((c) => r.entries.find((e) => e.key === (mine.has(c.a) ? c.b : c.a))?.name ?? ''))]
@@ -501,14 +502,18 @@ function NoneCard({ label, why, by, selected, onClick }: { label: string; why?: 
 }
 
 const NONE = 'none'
+const NOTHING: Record<string, string[]> = {}
+const KEPT = new Set<string>()
 
 function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier: Tier; pin: Pin | null; onBack(): void; onHome(): void }) {
   const data = useData()
   const pinned = pin ? data.index.mods.get(pin.mod) : undefined
   // The choices are worked out once for the chosen size; picking an option does not reshuffle the questions. The mod
   // the player came for is decided already: no choice offers to replace it.
-  const picks = useMemo(() => suggestedFor(data.catalog, data.index, tier.preset, { extras: tier.extras, removed: [] }).picks
-    .filter((g) => !pinned || !g.pick.some((s) => s.key === `mod:${pinned.id}` || s.replaces?.includes(pinned.name))), [data.catalog, data.index, tier, pinned])
+  const told = useMemo(() => storyFor(data.index, tier.preset), [data.index, tier])
+  const [storyOn, setStoryOn] = useNavState('play.story', () => !!told && (told.mod === pinned || told.of === pinned))
+  const picks = useMemo(() => suggestedFor(data.catalog, data.index, tier.preset, { extras: [...tier.extras, ...(told && storyOn && !told.listed ? [told.pack] : [])], removed: [] }).picks
+    .filter((g) => !pinned || !g.pick.some((s) => s.key === `mod:${pinned.id}` || s.replaces?.includes(pinned.name))), [data.catalog, data.index, tier, pinned, told, storyOn])
   const base = useMemo(() => resolveProfile(data.catalog, data.index, tier.preset, { extras: tier.extras, removed: [] }), [data.catalog, data.index, tier])
   const qol = useMemo(() => base.entries.flatMap((e) => {
     const m = e.key.startsWith('mod:') ? data.index.mods.get(e.key.slice(4)) : undefined
@@ -516,16 +521,18 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
   }), [base, data.index])
   // Another character's story the size has only files of (ATB for Miao Ying): with the patch and the campaign, or without. Who came for the patch has it.
   const story = useMemo(() => {
-    const s = storyFor(data.index, tier.preset)
+    const s = told
     return s && !s.rest.every((f) => base.entries.find((e) => e.key === s.target)?.packs?.includes(f)) ? s : null
-  }, [data.index, tier, base])
-  const [storyOn, setStoryOn] = useState(!!story && story.pack === `mod:${pinned?.id}`)
-  const steps = useMemo(() => [...(story && story.mod !== pinned ? [storyStep(story)] : []), ...stepsFor(subject, picks, qol.length > 0, !!subject.vanilla && tier.id === 'essentials')], [story, pinned, subject, picks, qol, tier])
+  }, [told, base])
+  const steps = useMemo(() => [...(story && story.mod !== pinned && story.of !== pinned ? [storyStep(story)] : []), ...stepsFor(subject, picks, qol.length > 0, !!subject.vanilla && tier.id === 'essentials')], [story, pinned, subject, picks, qol, tier])
   // The official list is played as its author shared it: straight to the review, the choices stay one click away.
   const [at, setAt] = useNavState('play.step', () => (tier.id === 'official' && tier.preset.asIs ? steps.length - 1 : 0))
   // What is picked per choice: one key, or several where options go together (`PickOne.multi`).
-  const [chosen, setChosen] = useState<Record<string, string[]>>({})
-  const [dropped, setDropped] = useState<Set<string>>(new Set())
+  // (Part of the place, so they are still there after a look at another page and back.)
+  const [chosen, setChosenNav] = useNavState<Record<string, string[]>>('play.chosen', NOTHING)
+  const setChosen = (v: (c: Record<string, string[]>) => Record<string, string[]>) => setChosenNav(v, { replace: true })
+  const [dropped, setDroppedNav] = useNavState<Set<string>>('play.dropped', KEPT)
+  const setDropped = (v: (d: Set<string>) => Set<string>) => setDroppedNav(v, { replace: true })
   const step = steps[Math.min(at, steps.length - 1)]
   const sel = (g: PickOne) => chosen[g.pick[0].key] ?? g.preselects ?? (g.preselect ? [g.preselect] : [])
   const choice = (g: PickOne) => sel(g)[0] ?? NONE
@@ -632,11 +639,11 @@ function Guide({ subject, tier, pin, onBack, onHome }: { subject: Subject; tier:
             {step.kind === 'pick' && group(step.groups[0], keepLabel(step))}
             {step.kind === 'story' && story && (
               <div className="play-opts story-opts">
-                <div className={`play-opt none${storyOn ? '' : ' sel'}`} onClick={() => setStoryOn(false)}>
+                <div className={`play-opt none${storyOn ? '' : ' sel'}`} onClick={() => setStoryOn(false, { replace: true })}>
                   <div className="ph"><span className="placeholder">{story.plays}</span></div>
                   <div className="body"><div className="tag">{t('Recommended')}</div><div className="t">{t("{name}'s story only", { name: story.plays })}</div><div className="why">{t('Nothing extra to download')}</div></div>
                 </div>
-                <div className={`play-opt${storyOn ? ' sel' : ''}`} onClick={() => setStoryOn(true)}>
+                <div className={`play-opt${storyOn ? ' sel' : ''}`} onClick={() => setStoryOn(true, { replace: true })}>
                   <div className="ph"><ModCover mods={[story.of]} placeholder={story.character} /></div>
                   <div className="body">
                     <div className="t">{t('With {mod}', { mod: `${story.of.name} (${story.mod.story!.short})` })}</div>
