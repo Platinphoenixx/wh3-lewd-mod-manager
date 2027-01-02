@@ -1571,8 +1571,8 @@ def main():
         # {"ref": "...", "pack": "x.pack"}: it needs exactly that pack of a mod with versions (Relation.pack).
         cond = raw.get("condition") if isinstance(raw, dict) else None
         need_pack = raw.get("pack") if isinstance(raw, dict) else None
-        # {"files": [...], "wholeFor": [...]}: all it needs of the target is these files (Relation.files).
-        only_files = {k: raw[k] for k in ("files", "wholeFor") if raw.get(k)} if isinstance(raw, dict) else {}
+        # {"files": [...], "wholeFor": [...], "wholeWith": [...]}: all it needs of the target is these files (Relation.files).
+        only_files = {k: raw[k] for k in ("files", "wholeFor", "wholeWith") if raw.get(k)} if isinstance(raw, dict) else {}
         raw = raw["ref"] if isinstance(raw, dict) else raw
         t = parse_ref(raw)
         if t == {"mod": mid}:  # "Do not combine ATB and X" names the mod itself: it is a rule, not a link

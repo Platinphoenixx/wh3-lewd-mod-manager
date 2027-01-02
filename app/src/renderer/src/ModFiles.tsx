@@ -141,6 +141,30 @@ export function FilesDialog({ mod, action, playset, onPick, onClose, ...place }:
   )
 }
 
+/** The same column for a mod that is only here because others need some of its files: all of it, or just those (`Profile.filesOnly`). */
+export function SideWhole({ only, by, whole, character, onPick }: {
+  only: boolean
+  /** Who needs only some files of it, and which loaded mods need it all (then there is nothing to choose). */
+  by: string[]; whole: string[]
+  /** The playset plays someone all of it is for. */
+  character?: string
+  onPick(only: boolean): void
+}) {
+  const some = (names: string[]) => (names.length > 2 ? t('{names} and {n} more', { names: names.slice(0, 2).join(', '), n: names.length - 2 }) : names.join(', '))
+  return (
+    <div className="side-files">
+      <div className="kicker">{t('What loads')}</div>
+      <select value={only ? 'only' : ''} disabled={!!whole.length} aria-label={t('What loads')} onChange={(e) => onPick(!!e.target.value)}>
+        <option value="">{t('The whole mod')}</option>
+        <option value="only">{t('Only what {mod} needs', { mod: some(by) })}</option>
+      </select>
+      {whole.length ? <p className="small muted">{t('Needed by {name}', { name: some(whole) })}</p>
+        : only && character ? <p className="small warn-text">{t('Not when you play {character}.', { character })}</p>
+          : <p className="small muted">{t('Change it only for a new campaign.')}</p>}
+    </div>
+  )
+}
+
 /** The load order's side column: the version and the extras of the selected mod, what loads now and what can be fetched. */
 export function SideFiles({ mod, pick, loaded, fixed, held, onPick, ...place }: Place & {
   mod: Mod; pick: FilePick; loaded: string[]

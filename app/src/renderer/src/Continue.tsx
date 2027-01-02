@@ -3,7 +3,7 @@ import { matchInstalled } from '@shared/match'
 import { isOwnKey } from '@shared/own'
 import { presetForProfile } from '@shared/authors'
 import { activeProfile, nameOf, resolveProfile, templateOf, type Profile } from '@shared/profile'
-import { assignSaves, modsOfSave, shownSaves, type SaveFit, type SaveGame } from '@shared/saves'
+import { assignSaves, modsOfSave, partsOf, shownSaves, type Loaded, type SaveFit, type SaveGame } from '@shared/saves'
 import { useData, type AppData } from './data'
 import { useEscape } from './escape'
 import { mark, t, tn } from './i18n'
@@ -30,11 +30,11 @@ export async function rememberCampaigns(profileId: string, since: number): Promi
 export interface MySave extends SaveGame { profile?: Profile; fit?: SaveFit }
 
 /** The mods a playset would start with now, of those that are installed. */
-function loadedOf(data: AppData, profile: Profile, here: (key: string) => boolean): Set<string> {
+function loadedOf(data: AppData, profile: Profile, here: (key: string) => boolean): Loaded {
   const base = templateOf(data.catalog, profile.presetId)
   const active = activeProfile(profile)
-  const entries = base ? resolveProfile(data.catalog, data.index, presetForProfile(base, profile).preset, active).entries.map((e) => e.key) : []
-  return new Set([...entries, ...active.extras.filter(isOwnKey)].filter(here))
+  const entries = base ? resolveProfile(data.catalog, data.index, presetForProfile(base, profile).preset, active).entries : []
+  return { loaded: new Set([...entries.map((e) => e.key), ...active.extras.filter(isOwnKey)].filter(here)), parts: partsOf(data.index, entries) }
 }
 
 /** The game's newest saves, each with its playset. Read again when the app is looked at again. `profiles`: the one used last first. */
@@ -53,7 +53,7 @@ export function useSaves(profiles: Profile[]): MySave[] {
     if (!saves.length || !data.scan) return []
     const { known } = matchInstalled(data.index, data.scan.packs)
     const own = new Set(data.scan.packs.map((p) => (p.steamId ? `steamId:${p.steamId}` : `pack:${p.file}`)))
-    return profiles.map((p) => ({ id: p.id, profile: p, loaded: loadedOf(data, p, (k) => known.has(k) || own.has(k)) }))
+    return profiles.map((p) => ({ id: p.id, profile: p, ...loadedOf(data, p, (k) => known.has(k) || own.has(k)) }))
   }, [profiles, data.catalog, data.index, data.scan, saves.length > 0]) // eslint-disable-line react-hooks/exhaustive-deps
   return useMemo(() => {
     const of = assignSaves(saves.map((save) => ({ save, mods: modsOfSave(data.index, save) })), playsets, remembered())

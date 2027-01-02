@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Mod, Preset } from '@catalog/schema'
 import type { InstalledPack } from '@shared/api'
 import { matchInstalled, parseTargetKey, staleFor, staleDataPacks } from '@shared/match'
-import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, withNeeds, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
+import { activeProfile, baseKeys, candidates, defaultPacksOf, dependentsOf, EMPTY_ID, everythingOn, isLoose, nameOf, neededButOff, putModsBack, resolveProfile, switched, takeModsOut, wholePlayed, withNeeds, type Candidate, type CandidateGroup, type Profile } from '@shared/profile'
 import { checkProfile, conflictPoint, moveAbove, oldPoint, onlyForPoint, requiresPoint, withFlag, type CheckAction, type CheckPoint } from '@shared/check'
 import { checkOwnMod, isOwnKey, ownKeyOf, placeOwnMods, type FactsReport, type OrderedEntry } from '@shared/own'
 import { apartOf, filesAbove, listedFiles, placeApart } from '@shared/apart'
@@ -27,7 +27,7 @@ import { AddOwnMod, CheckLines, INSTALLED_EVENT, installedFiles, keysForInstalle
 import { editionsLeftOut, pickVariants, planLaunch, variantGroups, variantLabels } from '@shared/launch'
 import { missingPacks } from '@shared/install'
 import { asksForFiles, cleanFiles, fileClash, filesHere, hasFileChoices, leftOutUnpicked, withPick, type FilePick } from '@shared/modfiles'
-import { FilesDialog, shortName, SideFiles } from './ModFiles'
+import { FilesDialog, shortName, SideFiles, SideWhole } from './ModFiles'
 import { findMods, matchedPack, matchScore } from '@shared/findmod'
 import { MadeBy, MakersLine, worksOf } from './Creators'
 import { PlaysetChanged } from './Author'
@@ -474,6 +474,15 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
   // What needs a mod, also only through one of its packs (`whenPack`: Lazy's Miao progression and its reskins) – the same rule that would
   // bring the mod straight back.
   const packsOf = defaultPacksOf(data.index, preset.playAs, new Map(resolvedAll.entries.flatMap((e) => (e.packs?.length ? [[e.key, e.packs] as const] : []))))
+  // A mod that is only here for some of its files (ATB for Azazel's Realm): all of it or only those is the player's to say, unless the
+  // playset plays someone its story is for.
+  const partOf = (key: string) => {
+    const e = resolved.entries.find((x) => x.key === key)
+    if (!e?.needed || e.origin !== 'dependency' || locked) return null
+    const character = wholePlayed(data.index, loadedKeys, key, playsetCharacters(data.index, preset, profile, loadedKeys))
+    const short = (l: string[]) => l.map((k) => { const m = modAt(k); return m ? shortName(m) : nameOf(data.catalog, data.index, k) })
+    return character && !e.only ? null : { only: !!e.only, wants: !!profile.filesOnly?.includes(key), character, by: short(e.needed.by), whole: short(e.needed.whole) }
+  }
   const needersOf = (loaded: string[], key: string) => dependentsOf(data.index, loaded, key, packsOf)
   const isOn = (key: string) => loadedKeys.includes(key)
   const [asking, setAsking] = useState<{ key: string; dependents: string[]; remove?: boolean } | null>(null)
@@ -1517,6 +1526,12 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                       {on && !locked && apart.get(o.key)?.map((a) => (
                         <div className="small muted" key={a.file}>{a.above ? tr('{pack} loads further down, above {mod}, as in the list', { pack: a.file, mod: order.find((x) => x.key === a.above)?.name ?? '' }) : tr('{pack} loads at the bottom, as in the list', { pack: a.file })}</div>
                       ))}
+                      {on && (() => {
+                        const part = partOf(o.key)
+                        if (!part || part.only) return null
+                        if (part.whole.length) return part.wants && <div className="small muted">{tr('The whole mod loads: {names} needs it.', { names: part.whole.join(', ') })}</div>
+                        return <div className="small muted">{tr('{mod} needs only some of its files.', { mod: part.by.join(', ') })}{' '}<button className="link" onClick={() => { setPicked(o.key); setTimeout(() => document.querySelector<HTMLElement>('.order-side .side-files select')?.focus(), 50) }}>{tr('Choose what loads')}</button></div>
+                      })()}
                       {!e?.pack && !locked && variantChoices(o.key).map((v) => (
                         <div key={v.group} className="small variant-choice">
                           {v.caption}{' '}
@@ -1693,7 +1708,14 @@ ${tr('Only this text and a random id of this installation are sent. From 3 playe
                   {(e?.pack || o.own) && <><span>{tr('File')}</span><span className="file">{e?.pack ?? (installed.get(o.key) ?? []).map((x) => x.file).join(', ')}</span></>}
                   <span>{tr('State')}</span><span className={!on ? '' : isInstalled && !oldOf(o.key) && !stopCopiesOf(o.key).length ? 'ok-text' : 'warn-text'}>{!on ? tr('Switched off') : stopCopiesOf(o.key).length ? tr('Installed, but an old copy loads') : oldOf(o.key) ? tr('Installed, does not start since 9.0') : repairedOf(o.key).length ? fixAt(repairedOf(o.key)) ? tr('Installed, repaired') : tr('Installed, repaired for 9.0') : isInstalled ? tr('Installed') : goneMod(o.key) ? tr('Nobody can get it any more') : tr('Not installed')}</span>
                 </div>
-                {on && !locked && m && hasFileChoices(m) && (
+                {on && m && (() => {
+                  const part = partOf(o.key)
+                  return part && <SideWhole {...part} onPick={(only) => {
+                    onChange({ ...profile, filesOnly: [...(profile.filesOnly ?? []).filter((k) => k !== o.key), ...(only ? [o.key] : [])] })
+                    if (!only && missingPacks(m, undefined, installed.get(o.key) ?? []).length) goTo('install')
+                  }} />
+                })()}
+                {on && !locked && m && hasFileChoices(m) && !partOf(o.key)?.only && (
                   <SideFiles mod={m} pick={pickOf(o.key, m)} loaded={loadedFiles(o.key)} fixed={!!e?.fixed} held={e?.exact?.length ? { files: e.exact, by: needs.map((k) => nameOf(data.catalog, data.index, k)).join(', ') } : undefined} keys={loadedKeys} characters={[...preset.playAs, ...(profile.playAs ?? [])]}
                     installed={onPc(m)}
                     onPick={(pick, get) => {

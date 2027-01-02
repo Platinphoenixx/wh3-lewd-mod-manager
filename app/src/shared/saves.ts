@@ -1,6 +1,7 @@
 import type { InstalledPack } from './api'
 import { matchInstalled, type CatalogIndex } from './match'
 import { ownKeyOf } from './own'
+import type { ResolvedEntry } from './profile'
 
 /**
  * Continue campaign on the start page (mocks/cc1–cc3): each save of the game says which packs it was made with (main/saves.ts), so the app knows
@@ -29,7 +30,7 @@ export interface SaveGame {
 const NO_MOD = /^!*wh3lmm_|^wh3_main_[a-z_]+\.pack$/i
 
 /** `mods`: for each pack the keys it can stand for (a Workshop item counts for every mod that names it). `also`: the keys of packs another one brings along. */
-export interface SaveMods { mods: string[][]; also: string[] }
+export interface SaveMods { mods: string[][]; also: string[]; /** The names of the packs themselves, lower case. */ files?: Set<string> }
 /** A mod's pack without what a rule takes out of it (main/modrules.ts) is that mod. */
 const RULED = /^wh3lmm_without_/i
 export function modsOfSave(index: CatalogIndex, save: Pick<SaveGame, 'packs'>): SaveMods {
@@ -42,25 +43,46 @@ export function modsOfSave(index: CatalogIndex, save: Pick<SaveGame, 'packs'>): 
   const by = new Map(packs.map((p) => [p.path, [] as string[]]))
   for (const [key, own] of matchInstalled(index, packs).known) for (const p of own) by.get(p.path)?.push(key)
   const all = packs.map((p) => ({ path: p.path, keys: [...by.get(p.path)!, ownKeyOf(p)] }))
-  return { mods: all.filter((p) => !needed.has(p.path)).map((p) => p.keys), also: all.filter((p) => needed.has(p.path)).flatMap((p) => p.keys) }
+  return { mods: all.filter((p) => !needed.has(p.path)).map((p) => p.keys), also: all.filter((p) => needed.has(p.path)).flatMap((p) => p.keys), files: new Set(packs.map((p) => p.file.toLowerCase())) }
 }
 
 export interface SaveFit { added: string[]; gone: string[]; /** 0–1: how much of both lists is the same. */ alike: number }
-/** `loaded`: the mods the playset would start with now. */
-export function fitOf(save: SaveMods, loaded: Set<string>): SaveFit {
+/** A mod of which others need only some files: the packs that are the rest of it, and whether the playset loads them. */
+export type Part = { rest: string[]; on: boolean }
+/** A playset as its saves are compared with: the mods it would start with now. `parts`: of which mods only some files may load. */
+export interface Loaded { loaded: Set<string>; parts?: Map<string, Part> }
+/** The mods of a resolved playset others need only some files of (ATB, whose assets Azazel's Realm needs): with the campaign itself on or off it is another game. */
+export function partsOf(index: CatalogIndex, entries: Pick<ResolvedEntry, 'key' | 'needed' | 'packs'>[]): Map<string, Part> {
+  return new Map(entries.flatMap((e) => {
+    const low = (l: string[]) => l.map((f) => f.toLowerCase())
+    const files = low(e.needed?.files ?? [])
+    const rest = files.length ? low((index.mods.get(e.key.slice(4))?.packs ?? []).filter((p) => !p.optional && !p.exclusiveGroup).map((p) => p.file)).filter((f) => !files.includes(f)) : []
+    return rest.length ? [[e.key, { rest, on: !e.packs || low(e.packs).some((f) => rest.includes(f)) }] as const] : []
+  }))
+}
+
+export function fitOf(save: SaveMods, loaded: Set<string>, parts?: Map<string, Part>): SaveFit {
   const has = new Set([...save.mods.flat(), ...save.also])
   const added = [...loaded].filter((k) => !has.has(k)), gone = [...new Set(save.mods.filter((keys) => !keys.some((k) => loaded.has(k))).map((keys) => keys[0]))]
   const both = loaded.size - added.length
-  return { added, gone, alike: both + added.length + gone.length ? both / (both + added.length + gone.length) : 0 }
+  const all = both + added.length + gone.length
+  // The mod is in both, but all of it only in one: said, though it is the same playset (of two that differ only in this, the other one is).
+  let differ = 0
+  for (const [k, { rest, on }] of parts ?? []) {
+    if (!loaded.has(k) || !has.has(k) || !save.files || rest.some((f) => save.files!.has(f)) === on) continue
+    ;(on ? added : gone).push(k)
+    differ++
+  }
+  return { added, gone, alike: all ? both / all - differ / 1000 : 0 }
 }
 
 /** Below this a save counts as made with other mods. */
 const ALIKE = 0.75
 /** The playset a save belongs to: the one with most of the same mods; of equals the first (the one used last). */
-export function playsetOf(save: SaveMods, playsets: { id: string; loaded: Set<string> }[]): { id: string; fit: SaveFit } | null {
+export function playsetOf(save: SaveMods, playsets: ({ id: string } & Loaded)[]): { id: string; fit: SaveFit } | null {
   let best: { id: string; fit: SaveFit } | null = null
   for (const p of playsets) {
-    const fit = fitOf(save, p.loaded)
+    const fit = fitOf(save, p.loaded, p.parts)
     if (fit.alike >= ALIKE && (!best || fit.alike > best.fit.alike)) best = { id: p.id, fit }
   }
   return best
@@ -70,7 +92,7 @@ export function playsetOf(save: SaveMods, playsets: { id: string; loaded: Set<st
  * Each save's playset. All saves of a campaign belong to one: the playset it was played with from the app (`certain`: campaign → playset), else the
  * one the campaign's newest save that is like one belongs to; mods may have come and gone in the later ones.
  */
-export function assignSaves<S extends Pick<SaveGame, 'campaign' | 'at'>>(saves: { save: S; mods: SaveMods }[], playsets: { id: string; loaded: Set<string> }[], certain: Record<string, string> = {}): Map<S, { id: string; fit: SaveFit }> {
+export function assignSaves<S extends Pick<SaveGame, 'campaign' | 'at'>>(saves: { save: S; mods: SaveMods }[], playsets: ({ id: string } & Loaded)[], certain: Record<string, string> = {}): Map<S, { id: string; fit: SaveFit }> {
   const of = new Map<string, string | null>()
   for (const { save, mods } of [...saves].sort((a, b) => b.save.at - a.save.at)) {
     if (of.get(save.campaign)) continue
@@ -79,7 +101,7 @@ export function assignSaves<S extends Pick<SaveGame, 'campaign' | 'at'>>(saves: 
   }
   return new Map(saves.flatMap(({ save, mods }) => {
     const p = playsets.find((x) => x.id === of.get(save.campaign))
-    return p ? [[save, { id: p.id, fit: fitOf(mods, p.loaded) }] as const] : []
+    return p ? [[save, { id: p.id, fit: fitOf(mods, p.loaded, p.parts) }] as const] : []
   }))
 }
 

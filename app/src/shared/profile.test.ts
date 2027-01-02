@@ -132,6 +132,32 @@ describe('candidates', () => {
     expect(look(['mod:realm', 'mod:other'], ['Miao Ying'])).toEqual({ tied: true, needsWhole: [] })
   })
 
+  it('loads only the files others need of a mod when the player wants it so, and all of it once something needs more', () => {
+    const story = mod('story', { kind: 'campaign', packs: [{ file: 'story.pack', from: 'steam', steamId: '1' }, { file: 'assets.pack', from: 'steam', steamId: '2' }, { file: 'extra.pack', from: 'download', optional: true }] })
+    const realm = mod('realm', { kind: 'campaign', relations: [{ kind: 'requires', target: { mod: 'story' }, files: ['assets.pack'], wholeWith: ['sfo'], source: src }] })
+    const needs = mod('needs', { kind: 'submod', relations: [{ kind: 'requires', target: { mod: 'story' }, pack: 'story.pack', source: src }] })
+    const builds = mod('builds', { kind: 'submod', relations: [{ kind: 'extends', target: { mod: 'story' }, source: src }] })
+    const words = mod('words', { kind: 'translation', relations: [{ kind: 'extends', target: { mod: 'story' }, source: src }] })
+    const sfo = mod('sfo', { kind: 'patch' })
+    const cat: Catalog = { ...catalog, mods: [story, realm, needs, builds, words, sfo], presets: [] }
+    const ix = buildIndex(cat)
+    const of = (extras: string[], more: Partial<Profile> = {}) => resolveProfile(cat, ix, EMPTY_PRESET, { extras: extras.map((k) => `mod:${k}`), removed: [], filesOnly: ['mod:story'], ...more }).entries.find((e) => e.key === 'mod:story')!
+    // Without the player's word nothing is different from before.
+    expect(of(['realm'], { filesOnly: undefined })).toMatchObject({ origin: 'dependency', needed: { files: ['assets.pack'], by: ['mod:realm'], whole: [] } })
+    expect(of(['realm'], { filesOnly: undefined }).packs).toBeUndefined()
+    // Only the assets, from their own Workshop item and with no stand-in; a file picked of the whole mod goes, too.
+    expect(of(['realm', 'words'], { files: { 'mod:story': ['extra.pack'] } })).toMatchObject({ only: true, packs: ['assets.pack'], exact: ['assets.pack'], steamId: '2', from: 'steam', asListed: true })
+    for (const k of ['needs', 'builds', 'sfo']) expect(of(['realm', k]), k).toMatchObject({ needed: { whole: [`mod:${k}`] } })
+    for (const k of ['needs', 'builds', 'sfo']) expect(of(['realm', k]).only, k).toBeUndefined()
+    // Added by the player it is there for itself; taken out, the choice goes with it.
+    expect(of(['realm', 'story']).only).toBeUndefined()
+    expect(takeModsOut({ extras: ['mod:story'], removed: [], filesOnly: ['mod:story'] } as unknown as Profile, new Set(), ['mod:story']).filesOnly).toEqual([])
+    // What needs the whole mod would bring it back: said of the candidate.
+    const c = candidates(cat, ix, EMPTY_PRESET, { extras: ['mod:realm'], removed: [], filesOnly: ['mod:story'] })
+    expect(c.find((x) => x.key === 'mod:needs')!.needsWhole).toEqual(['mod:story'])
+    expect(c.find((x) => x.key === 'mod:builds')!.reasons).toEqual([])
+  })
+
   it('reports dependencies and conflicts of each option', () => {
     expect(byKey.get('mod:lyra')?.addsDependencies).toEqual(['mod:lyra-assets'])
     expect(byKey.get('mod:ascension')?.conflicts).toEqual(['mod:framework'])

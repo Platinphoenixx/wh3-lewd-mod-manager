@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { Catalog } from '@catalog/schema'
 import { buildIndex } from './match'
-import { assignSaves, fitOf, modsOfSave, playsetOf, shownSaves } from './saves'
+import { assignSaves, fitOf, modsOfSave, partsOf, playsetOf, shownSaves } from './saves'
 
 const mod = (id: string, file: string, steam?: string) => ({ id, name: id, kind: 'reskin', status: 'active', relations: [], characters: [], tags: [], packs: [{ file, role: 'main' }], sources: steam ? { steam: [{ id: steam, title: id }] } : {} })
 const index = buildIndex({ mods: [mod('a', 'a.pack', '111111111'), mod('b', 'b.pack')], external: [], presets: [], collections: [] } as unknown as Catalog)
@@ -31,6 +31,22 @@ test('a mod another one brings along, or one a rule loads a copy of, is there: n
   expect(fitOf(save, new Set(['mod:a'])).gone).toEqual([])
   const ruled = modsOfSave(index, { packs: [{ file: 'wh3lmm_without_a.pack', folder: 'wh3lmm_rules' }, packs[1]] })
   expect(fitOf(ruled, new Set(['mod:a', 'mod:b']))).toEqual({ added: [], gone: [], alike: 1 })
+})
+
+test('a mod of which only some files load now, or did then, counts as removed or added', () => {
+  const ix = buildIndex({ mods: [mod('a', 'a.pack', '111111111'), { ...mod('s', 'story.pack', '222222222'), packs: [{ file: 'story.pack' }, { file: 'assets.pack' }] }], external: [], presets: [], collections: [] } as unknown as Catalog)
+  const save = (...files: string[]) => modsOfSave(ix, { packs: files.map((file) => ({ file, folder: 'data' })) })
+  const now = (packs?: string[]) => partsOf(ix, [{ key: 'mod:a' }, { key: 'mod:s', needed: { files: ['assets.pack'], by: ['mod:a'], whole: [] }, packs }])
+  const all = new Set(['mod:a', 'mod:s'])
+  const [whole, part] = [save('a.pack', 'assets.pack', 'Story.pack'), save('a.pack', 'assets.pack')]
+  expect(fitOf(whole, all, now(['assets.pack']))).toEqual({ added: [], gone: ['mod:s'], alike: 0.999 })
+  // It stays this playset's save, unless another one has all of the mod.
+  expect(playsetOf(whole, [{ id: 'part', loaded: all, parts: now(['assets.pack']) }])?.id).toBe('part')
+  expect(playsetOf(whole, [{ id: 'part', loaded: all, parts: now(['assets.pack']) }, { id: 'whole', loaded: all, parts: now() }])?.id).toBe('whole')
+  expect(fitOf(part, all, now())).toMatchObject({ added: ['mod:s'], gone: [] })
+  expect(fitOf(whole, all, now())).toMatchObject({ added: [], gone: [], alike: 1 })
+  expect(fitOf(part, all, now(['assets.pack']))).toMatchObject({ added: [], gone: [], alike: 1 })
+  expect(fitOf(save('a.pack'), all, now())).toMatchObject({ added: ['mod:s'], gone: [] })
 })
 
 test('all saves of a campaign belong to one playset', () => {

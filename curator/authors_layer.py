@@ -506,7 +506,7 @@ def apply_author_edits(mods: dict, presets: list, data: dict, locks: list, rule_
                 r = op.get("addRelation") or op["removeRelation"]
                 # The author's form shows a relation's kind, target and note only: what else the same relation says stays (without its
                 # condition "playing as Miao Ying", Azazel's Realm and ATB would be a conflict in every list that has both).
-                kept = next(({k: x[k] for k in ("pack", "condition", "whenPack", "exclusiveGroup", "files", "wholeFor") if x.get(k)} for x in m.get("relations", []) if x["kind"] == r["kind"] and same_target(x.get("target"), r["target"])), {})
+                kept = next(({k: x[k] for k in ("pack", "condition", "whenPack", "exclusiveGroup", "files", "wholeFor", "wholeWith") if x.get(k)} for x in m.get("relations", []) if x["kind"] == r["kind"] and same_target(x.get("target"), r["target"])), {})
                 m["relations"] = [x for x in m.get("relations", []) if not (x["kind"] == r["kind"] and same_target(x.get("target"), r["target"]))]
                 if "addRelation" in op:
                     m["relations"].append({**kept, **r, "source": src})

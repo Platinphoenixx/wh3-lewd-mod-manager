@@ -261,6 +261,9 @@
   "{mod} needs a unit that no mod in this playset has.": [
    "UnitsDialog.tsx"
   ],
+  "{mod} needs only some of its files.": [
+   "ProfileEditor.tsx"
+  ],
   "{mod} replaces {other}": [
    "shared/check.ts"
   ],
@@ -2405,6 +2408,9 @@
   "Change it in every list at once": [
    "Author.tsx"
   ],
+  "Change it only for a new campaign.": [
+   "ModFiles.tsx"
+  ],
   "Change notes": [
    "RecipeMaker.tsx"
   ],
@@ -2612,6 +2618,9 @@
   ],
   "Choose two versions of a pack. You see what is new, changed and gone, and get a draft of the changelog.": [
    "Versions.tsx"
+  ],
+  "Choose what loads": [
+   "ProfileEditor.tsx"
   ],
   "Choose your changed copy of a mod and the original. You see every change and decide which ones go into the recipe.": [
    "RecipeMaker.tsx"
@@ -6627,6 +6636,9 @@
   "Only to try another catalog: the address of its catalog.json.": [
    "SettingsView.tsx"
   ],
+  "Only what {mod} needs": [
+   "ModFiles.tsx"
+  ],
   "open": [
    "CatalogView.tsx",
    "ModDetail.tsx"
@@ -9409,6 +9421,12 @@
   "The version you started from": [
    "RecipeMaker.tsx"
   ],
+  "The whole mod": [
+   "ModFiles.tsx"
+  ],
+  "The whole mod loads: {names} needs it.": [
+   "ProfileEditor.tsx"
+  ],
   "The whole table is taken out.": [
    "ModRules.tsx"
   ],
@@ -10213,6 +10231,9 @@
   ],
   "What it is good for, what you changed and why (no links)": [
    "CommunityView.tsx"
+  ],
+  "What loads": [
+   "ModFiles.tsx"
   ],
   "What makes it good? (optional)": [
    "ShareDialog.tsx"

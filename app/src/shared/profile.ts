@@ -42,6 +42,11 @@ export interface Profile {
    * packs, and what is not installed of them is fetched; a mod without an entry loads whatever of it is installed.
    */
   files?: Record<string, string[]>
+  /**
+   * Mods that are only here because others need some of their files, and of which the player wants only those loaded (Azazel's Realm
+   * needs Kerberos' assets, not ATB's campaign): entry keys. It holds while nothing loaded needs more of the mod (`neededFiles`).
+   */
+  filesOnly?: string[]
   /** Suggestions the player turned down ("None of these"); they are not offered again. */
   declined?: string[]
   /** Outdated mods the app replaced by the current one (replaced.ts). `there`: the new one was in the playset already. */
@@ -144,9 +149,16 @@ export interface ResolvedEntry {
   fixed?: boolean
   /** `packs` is all of the mod the list loads (an imported list, kept as it was played): nothing else of it is missing. */
   asListed?: boolean
+  /** Others need only these files of it; `whole`: loaded mods that need all of it, or build on it. */
+  needed?: NeededFiles
+  /** Only those files load (`Profile.filesOnly`). */
+  only?: boolean
   /** Set by the install step: the download packs of the mod still missing (all are fetched in one go). */
   need?: string[]
 }
+
+/** Of a mod others need only some files of: those files, who needs them (`by`), and the loaded mods all of it has to be there for (`whole`). */
+export interface NeededFiles { files: string[]; by: string[]; whole: string[] }
 
 export interface ResolvedProfile {
   entries: ResolvedEntry[]
@@ -194,6 +206,32 @@ export function defaultPacksOf(index: CatalogIndex, characters: string[] = [], k
   }
 }
 
+/** Whether mods of the list need only some files of `key` (`Relation.files`), and which ones are there for all of it. Null when nobody says so. */
+export function neededFiles(index: CatalogIndex, loaded: string[], key: string, packsOf?: PacksOf): NeededFiles | null {
+  const files: string[] = [], by: string[] = [], whole: string[] = []
+  for (const k of loaded) {
+    if (k === key) continue
+    for (const r of relationsOf(index, k)) {
+      if (targetKey(r.target) !== key) continue
+      // A translation of it only has texts: nothing breaks without what they belong to.
+      if (r.kind === 'extends') { if (index.mods.get(k.slice(4))?.kind !== 'translation') whole.push(k); continue }
+      if (r.kind !== 'requires' || (r.condition && !(r.whenPack && packsOf?.(k)?.some((p) => p.toLowerCase() === r.whenPack!.toLowerCase())))) continue
+      if (!r.files?.length) { whole.push(k); continue }
+      by.push(k)
+      files.push(...r.files)
+      whole.push(...(r.wholeWith ?? []).map((id) => `mod:${id}`).filter((x) => loaded.includes(x)))
+    }
+  }
+  return files.length ? { files: [...new Set(files)], by: [...new Set(by)], whole: [...new Set(whole)] } : null
+}
+
+/** Whom the playset plays of those all of a mod is for, though others need only some of its files: its own campaign's, or `wholeFor`. */
+export function wholePlayed(index: CatalogIndex, loaded: string[], key: string, played: string[]): string | undefined {
+  const mod = key.startsWith('mod:') ? index.mods.get(key.slice(4)) : undefined
+  const plays = [...(mod?.playAs ?? []).map((p) => p.character), ...loaded.flatMap((k) => relationsOf(index, k).filter((r) => r.kind === 'requires' && targetKey(r.target) === key).flatMap((r) => r.wholeFor ?? []))]
+  return played.find((c) => plays.some((p) => sameCharacter(p, c)))
+}
+
 /** All dependencies (transitively) of the given keys that are not in `have`. */
 export function missingDependencies(index: CatalogIndex, keys: string[], have: Set<string>, packsOf?: PacksOf): Map<string, string> {
   const added = new Map<string, string>() // dependency key -> required by key
@@ -232,7 +270,7 @@ export function everythingOn<P extends Pick<Profile, 'extras' | 'removed' | 'off
 }
 
 /** Taken out of the playset: gone from the load order, too. `anyway`: loaded mods need it and stay (it is not pulled back in). */
-export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants' | 'files'>>(profile: P, base: Set<string>, keys: string[], anyway = false): P {
+export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off' | 'forcedOff' | 'takenOut' | 'variants' | 'files' | 'filesOnly'>>(profile: P, base: Set<string>, keys: string[], anyway = false): P {
   const gone = new Set(keys)
   const without = (l: string[] | undefined) => (l ?? []).filter((k) => !gone.has(k))
   // A playset that started empty is put together by adding and removing: there only what stays out against a need is remembered.
@@ -248,7 +286,8 @@ export function takeModsOut<P extends Pick<Profile, 'extras' | 'removed' | 'off'
     ...(takenOut.length || profile.takenOut ? { takenOut } : {}),
     // The version chosen for an added mod goes with it; a template mod's is there again when it is put back.
     ...(profile.variants ? { variants: Object.fromEntries(Object.entries(profile.variants).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
-    ...(profile.files ? { files: Object.fromEntries(Object.entries(profile.files).filter(([k]) => !gone.has(k) || base.has(k))) } : {})
+    ...(profile.files ? { files: Object.fromEntries(Object.entries(profile.files).filter(([k]) => !gone.has(k) || base.has(k))) } : {}),
+    ...(profile.filesOnly ? { filesOnly: without(profile.filesOnly) } : {})
   }
 }
 
@@ -353,7 +392,7 @@ function isSuperseded(index: CatalogIndex, key: string): boolean {
  * Everything the user could add to a profile, grouped by how closely it relates to it.
  * Translations are offered only when they translate something in the profile.
  */
-export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen'>>): Candidate[] {
+export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files'> & Partial<Pick<Profile, 'playAs' | 'playAsChosen' | 'filesOnly'>>): Candidate[] {
   const removed = new Set(profile.removed)
   const chosen = [...baseKeys(preset).filter((k) => !removed.has(k)), ...profile.extras]
   // What the extras pull in is part of the profile too (a conflict with SFO counts when a switched-on patch needs SFO).
@@ -391,6 +430,13 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     return out
   }
   for (const [k, packs] of needsPack(current, packsOf)) known.set(k, packs)
+  // Only the files others need of it, where the player wants that (resolveProfile does the same).
+  const only = new Set((profile.filesOnly ?? []).filter((k) => {
+    const need = current.includes(k) && !chosen.includes(k) ? neededFiles(index, current, k, packsOf) : null
+    if (!need || need.whole.length) return false
+    known.set(k, need.files)
+    return true
+  }))
   const inProfile = new Set(current)
   const found = new Map<string, Candidate>()
 
@@ -454,9 +500,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     if (chosen.includes(k)) return false
     const needs = needing(k)
     if (!needs.length || needs.some((r) => !r.files?.length)) return false
-    const mod = k.startsWith('mod:') ? index.mods.get(k.slice(4)) : undefined
-    const plays = [...(mod?.playAs ?? []).map((p) => p.character), ...needs.flatMap((r) => r.wholeFor ?? [])]
-    return !plays.some((p) => played.some((c) => sameCharacter(p, c)))
+    return !wholePlayed(index, current, k, played)
   }
   const aside = (k: string) => partly(k) || forFiles(k)
   // 1. What the profile's mods recommend, and what extends them (submods, patches, translations).
@@ -510,7 +554,7 @@ export function candidates(catalog: Catalog, index: CatalogIndex, preset: Preset
     c.needsWhole = [...new Set([c.key, ...c.addsDependencies].flatMap((k) => relationsOf(index, k)).flatMap((r) => {
       const t = targetKey(r.target)
       if (r.kind !== 'requires' || r.condition || !inProfile.has(t)) return []
-      return (forFiles(t) ? !r.files?.length : !!r.pack && !loads(t, r.pack)) ? [t] : []
+      return (only.has(t) || forFiles(t) ? !r.files?.length : !!r.pack && !loads(t, r.pack)) ? [t] : []
     }))]
     // What it brings along counts too: a submod that pulls in SFO conflicts with what SFO conflicts with.
     // So does the version it needs (the Community Beastmen Slaanesh version needs the full pack, which does not go with Vassal Dilemmas).
@@ -585,7 +629,7 @@ function keepOrderRules(index: CatalogIndex, entries: ResolvedEntry[], endAt: (k
  * Base entries keep the preset's tested order. Extras are placed by their load-order rules, otherwise
  * right above the profile mod they extend or relate to, otherwise reskins on top and the rest at the bottom.
  */
-export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'>): ResolvedProfile {
+export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Preset, profile: Pick<Profile, 'extras' | 'removed' | 'imported' | 'variants' | 'files' | 'forcedOff'> & Partial<Pick<Profile, 'filesOnly'>>): ResolvedProfile {
   const removed = new Set(profile.removed)
   const entries: ResolvedEntry[] = []
   preset.entries.forEach((e, i) => {
@@ -738,6 +782,18 @@ export function resolveProfile(catalog: Catalog, index: CatalogIndex, preset: Pr
     e.packs = packs
     e.pack = packs.find((f) => !optional(f)) ?? packs[0]
     e.picked = packs.filter((f) => (optional(f) ? profile.files![e.key].some((x) => x.toLowerCase() === f.toLowerCase()) : !e.fixed && Object.values(profile.variants?.[e.key] ?? {}).includes(f)))
+  }
+  // Of a mod that is here only for some of its files just those, when the player wants it so and nothing loaded needs more of it.
+  const keys = entries.map((e) => e.key)
+  const inPart = new Set(keys.flatMap((k) => relationsOf(index, k).filter((r) => r.files?.length).map((r) => targetKey(r.target))))
+  for (const e of entries) {
+    const need = inPart.has(e.key) ? neededFiles(index, keys, e.key, (k) => entries.find((x) => x.key === k)?.packs) : null
+    if (!need) continue
+    e.needed = need
+    if (e.origin !== 'dependency' || need.whole.length || !profile.filesOnly?.includes(e.key)) continue
+    const ref = index.mods.get(e.key.slice(4))?.packs.find((p) => p.file.toLowerCase() === need.files[0].toLowerCase())
+    Object.assign(e, { only: true, asListed: true, packs: need.files, pack: need.files[0], exact: need.files, steamId: ref?.steamId, from: ref?.from })
+    delete e.picked
   }
   const loaded = new Map(entries.map((e) => [e.key, e.packs ?? (e.pack ? [e.pack] : undefined)]))
   const all = conflictsIn(index, entries.map((e) => e.key), (k) => loaded.get(k) ?? defaultPacksOf(index, preset.playAs)(k))

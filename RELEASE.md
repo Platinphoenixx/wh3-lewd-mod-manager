@@ -31,6 +31,7 @@ release is all it takes for players to hear about it.
 
 - Playsets with Miao Ying Alchemy, Soil's units or Azazel's Realm no longer get a pile of Alarielle add-ons suggested when you don't play her. Nothing changes in the playsets you have.
 - New playsets "Miao Ying – Extended" and "– Everything" no longer bring Alarielle's campaign along.
+- Azazel's Realm needs only the assets of Temptation's Bloom. In a playset where you play someone else, the load order now lets you load just those: select Temptation's Bloom there and pick under "What loads". Do it for a new campaign; the start page warns you when a save was made with the whole mod.
 
 Bugfixes:
 
