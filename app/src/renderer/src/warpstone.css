@@ -15,7 +15,7 @@
 /* plates of scrap metal, and the crack that lights them */
 :root[data-theme="warpstone"] .titlebar, :root[data-theme="warpstone"] .menu { background: var(--nail) -97px 2px / 210px 8px repeat-x, var(--nail) -113px 2px / 210px 8px repeat-x, linear-gradient(90deg, #0b0905 0 2px, rgba(255,214,150,.10) 2px 3px, transparent 3px) 0 0 / 210px 100%, var(--rust), linear-gradient(180deg, #342a19, #1b160c); }
 :root[data-theme="warpstone"] .titlebar { position: relative; z-index: 3; box-shadow: 0 2px 0 #0b0905; }
-:root[data-theme="warpstone"] .titlebar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 12px; pointer-events: none; background: url("./assets/warpstone/crack.svg") 0 50% / 220px 12px repeat-x; filter: drop-shadow(0 0 5px rgba(125,255,58,.8)); animation: warp-pulse 4.6s ease-in-out infinite; }
+:root[data-theme="warpstone"] .titlebar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -7px; height: 12px; pointer-events: none; background: url("./assets/warpstone/crack.svg") 0 50% / 220px 12px repeat-x; filter: drop-shadow(0 0 5px rgba(125,255,58,.8)); animation: warp-pulse 4.6s steps(14) infinite; }
 :root[data-theme="warpstone"] .titlebar .tb-name { color: #e4d8ab; letter-spacing: .06em; }
 :root[data-theme="warpstone"] .titlebar .tb-motto { color: #a6f56a; }
 :root[data-theme="warpstone"] .menu { box-shadow: 0 -1px 0 #6a5730, 0 -3px 0 #0b0905; }
@@ -24,8 +24,9 @@
 :root[data-theme="warpstone"] .menu > button.m.on { color: #c8ff8a; text-shadow: 0 0 14px rgba(125,255,58,.55); }
 :root[data-theme="warpstone"] .menu > button.m.on::before { left: 50%; right: auto; top: -4px; width: 16px; height: 13px; transform: translateX(-50%); box-shadow: none; background: linear-gradient(115deg, #3fae20 0 42%, #d7ffa6 42% 60%, #8dff3f 60%); clip-path: polygon(0 34%, 28% 0, 74% 6%, 100% 42%, 56% 100%); filter: none; }
 
-:root[data-theme="warpstone"] .titlebar .tb-icon { display: none; }
-:root[data-theme="warpstone"] .titlebar::before, :root[data-theme="warpstone"][data-skin-icon="game"] .titlebar::before { content: ''; width: 21px; height: 21px; flex: none; background: url("./assets/warpstone/mark.svg") center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(125,255,58,.7)); }
+:root[data-theme="warpstone"] .titlebar .tb-icon, :root[data-theme="warpstone"] .titlebar::before { display: none; }
+.warp-mark { width: 21px; height: 21px; flex: none; -webkit-app-region: no-drag; cursor: pointer; background: url("./assets/warpstone/mark.svg") center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(125,255,58,.7)); }
+.warp-mark:active { transform: scale(.86) rotate(-8deg); }
 
 /* headings: clawed in, and never quite straight */
 :root[data-theme="warpstone"] .tier-head, :root[data-theme="warpstone"] .start-side h3, :root[data-theme="warpstone"] .start-head h2 { display: flex; align-items: center; gap: 10px; color: #f2ecc8; text-shadow: 0 2px 0 #000; }
@@ -82,30 +83,70 @@
 :root[data-theme="warpstone"] .fresh-box::before, :root[data-theme="warpstone"] .fresh-in { border-radius: 2px; }
 
 /* the vein in the corner, behind everything */
-:root[data-theme="warpstone"] .app::before { content: ''; position: fixed; right: -24px; bottom: 58px; width: 430px; height: 246px; pointer-events: none; z-index: 0; background: url("./assets/warpstone/crystals.svg") center bottom / contain no-repeat; opacity: .30; animation: warp-pulse-dim 6s ease-in-out infinite; }
+:root[data-theme="warpstone"] .app::before { content: ''; position: fixed; right: -24px; bottom: 58px; width: 430px; height: 246px; pointer-events: none; z-index: 0; background: url("./assets/warpstone/crystals.svg") center bottom / contain no-repeat; opacity: .30; animation: warp-pulse-dim 6s steps(14) infinite; }
 :root[data-theme="warpstone"][data-skin-icon="game"] .app::after { right: auto; left: 34%; bottom: 40px; opacity: .06; filter: sepia(1) hue-rotate(50deg) saturate(3); }
 :root[data-theme="warpstone"] main { position: relative; z-index: 1; }
 
 /* the rats (Vermin.tsx) */
 .vermin { position: fixed; left: 0; bottom: 61px; z-index: 19; pointer-events: none; will-change: transform; }
-.vermin.back .rat { transform: scaleX(-1); }
-.rat { display: block; width: 62px; overflow: visible; filter: drop-shadow(0 1px 0 rgba(190,160,96,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.8)); }
+.vermin.back .rat { scale: -1 1; }
+.rat { display: block; width: 62px; overflow: visible; filter: drop-shadow(0 1px 0 rgba(190,160,96,.5)); }
 .rat .body, .rat .legs { fill: #40351f; } .rat .legs.far { fill: #1a150d; } .rat .tail { fill: none; stroke: #7a5a48; stroke-width: 3.2; stroke-linecap: round; }
-.rat .ear { fill: #7b5546; } .rat .eye { fill: #b6ff6a; filter: drop-shadow(0 0 3px #7dff3a) drop-shadow(0 0 5px #7dff3a); } .rat .teeth { fill: #e9dcae; } .rat .whisk { stroke: #a3946c; stroke-width: .8; fill: none; }
+.rat .ear { fill: #7b5546; } .rat .eye { fill: #b6ff6a; filter: drop-shadow(0 0 3px #7dff3a); } .rat .teeth { fill: #e9dcae; } .rat .whisk { stroke: #a3946c; stroke-width: .8; fill: none; }
 .rat .stone { fill: #3fae20; filter: drop-shadow(0 0 5px #7dff3a); } .rat .lit { fill: #c8ff8a; }
 .vermin.runs .rat { animation: rat-bob .22s ease-in-out infinite alternate; }
 .vermin.runs .legs { transform-box: fill-box; transform-origin: 50% 0; animation: rat-legs .22s linear infinite alternate; }
 .vermin.runs .legs.far { animation-direction: alternate-reverse; }
 .vermin .tail { transform-box: fill-box; transform-origin: 100% 60%; animation: rat-tail .5s ease-in-out infinite alternate; }
-.vermin.sniffs .body, .vermin.sniffs .ear, .vermin.sniffs .eye, .vermin.sniffs .whisk, .vermin.sniffs .teeth { animation: rat-sniff .28s ease-in-out infinite alternate; }
+.vermin.sniffs :is(.body, .ear, .eye, .whisk, .teeth) { animation: rat-sniff .28s ease-in-out infinite alternate; }
 @keyframes rat-legs { from { transform: skewX(-26deg) scaleX(.82); } to { transform: skewX(26deg) scaleX(1.06); } }
 @keyframes rat-bob { from { translate: 0 0; } to { translate: 0 -2px; } }
 @keyframes rat-tail { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
 @keyframes rat-sniff { from { transform: none; } to { transform: translate(.6px, -.7px); } }
+
+/* the charge at ▶ Play */
+.warp-flash { position: fixed; left: 0; right: 0; top: 26px; height: 24px; z-index: 30; pointer-events: none; opacity: 0; background: url("./assets/warpstone/crack.svg") 0 50% / 220px 24px repeat-x; filter: brightness(2.2) drop-shadow(0 0 9px #b6ff6a) drop-shadow(0 0 22px #7dff3a);
+  mask: linear-gradient(90deg, transparent, #000 40% 60%, transparent) -60% 0 / 55% 100% no-repeat; }
+:root[data-theme="warpstone"][data-warp="charge"] .app::before { transform-origin: 50% 100%; animation: warp-charge 2.6s ease-in-out; }
+:root[data-theme="warpstone"][data-warp="charge"] .btn.play { animation: warp-surge 1.5s ease-in-out; }
+@keyframes warp-charge { 0%, 100% { opacity: .3; transform: none; filter: none; } 45% { opacity: .9; transform: scaleY(1.06); filter: brightness(1.2) drop-shadow(0 0 20px #7dff3a); } 60% { opacity: 1; transform: scaleY(1.1); filter: brightness(1.9) drop-shadow(0 0 40px #b6ff6a); } }
+@keyframes warp-surge { 0%, 100% { scale: 1; } 33% { scale: .94; } 66% { scale: 1.1; filter: drop-shadow(0 0 30px #b6ff6a) brightness(1.5); } }
+
+/* warp fog and eyes, behind the page */
+.warp-fog, .warp-eyes { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.warp-fog i { position: absolute; left: 0; bottom: 34px; width: calc(100% + 1260px); height: 110px; background: radial-gradient(closest-side, rgba(125,255,58,.15), rgba(125,255,58,.06) 45%, transparent) 0 60% / 420px 110px repeat-x; animation: warp-fog 34s steps(250) infinite; will-change: transform; }
+.warp-fog i + i { bottom: 18px; background-size: 630px 84px; opacity: .8; animation-duration: 53s; animation-timing-function: steps(310); animation-direction: reverse; }
+@keyframes warp-fog { from { transform: translateX(-1260px); } to { transform: none; } }
+.warp-eyes span { position: absolute; left: 0; top: 0; display: flex; gap: 7px; transition: opacity .25s; }
+.warp-eyes i { width: 8px; height: 6px; border-radius: 50% 50% 45% 45%; background: #b6ff6a; box-shadow: 0 0 8px #7dff3a; animation: warp-blink 3.4s infinite; } .warp-eyes i + i { transform: translateY(1px); }
+@keyframes warp-blink { 0%, 44%, 50%, 100% { scale: 1 1; } 47% { scale: 1 .08; } }
+
+/* another window is in front (the game, above all): nothing moves */
+:root[data-warp-rest] :is(.warp-fog i, .warp-eyes i, .titlebar, .app)::before, :root[data-warp-rest] :is(.titlebar, .app)::after, :root[data-warp-rest] :is(.warp-fog i, .warp-eyes i) { animation-play-state: paused !important; }
+:root[data-warp-rest] .warp-fog, :root[data-warp-rest] .warp-eyes { display: none; }
+
+/* a download: warpstone in a brass pipe */
+.warp-pipe { position: relative; grid-column: 1 / -1; height: 26px; margin: 2px 4px 6px; border-radius: 6px; background: linear-gradient(180deg, #5c4620, #b08a42 16%, #4a3718 30%, #171208 36% 66%, #4a3718 70%, #8a6a30 86%, #33260f); box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+.warp-pipe::before, .warp-pipe::after { content: ''; position: absolute; top: -4px; bottom: -4px; width: 10px; border-radius: 3px; background: linear-gradient(90deg, #33260f, #c79d4e 45%, #4a3718); } .warp-pipe::before { left: -3px; } .warp-pipe::after { right: -3px; }
+.warp-pipe .in { position: absolute; left: 8px; right: 8px; top: 8px; height: 10px; overflow: hidden; border-radius: 3px; background: #0c0f07; }
+.warp-pipe .liq { position: relative; height: 100%; overflow: hidden; border-radius: 0 5px 5px 0; background: linear-gradient(180deg, #d7ffa6, #8dff3f 30%, #3fae20); box-shadow: 0 0 14px #7dff3a; transition: width .5s ease-out; }
+.warp-pipe .liq i { position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: rgba(240,255,215,.85); animation: warp-bubble 1.3s linear infinite; }
+.warp-pipe.stuck .liq { filter: saturate(.5) brightness(.75); }
+.warp-pipe .gnaws { position: absolute; top: 14px; } .warp-pipe .gnaws .rat { width: 40px; scale: -1 1; } .warp-pipe .gnaws :is(.body, .ear, .eye, .teeth, .whisk) { animation: rat-gnaw .11s linear infinite alternate; }
+@keyframes warp-bubble { from { transform: translateY(2px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-9px); opacity: 0; } }
+@keyframes rat-gnaw { to { transform: translate(1.6px, 1.4px); } }
+
+/* switches are brass levers with a warpstone lamp */
+:root[data-theme="warpstone"] button.switch { overflow: visible; border-radius: 4px; outline: none; background: radial-gradient(circle at calc(100% - 7px) 50%, #39331f 0 2.6px, transparent 3.2px), linear-gradient(180deg, #17120a, #33280f) !important; box-shadow: inset 0 0 0 1.5px #7d6538, inset 0 2px 4px #000; }
+:root[data-theme="warpstone"] button.switch.on { background: radial-gradient(circle at 7px 50%, #eaffc4 0 1.4px, #8dff3f 2.8px, rgba(125,255,58,.35) 3.6px, transparent 7px), linear-gradient(180deg, #17120a, #33280f) !important; }
+:root[data-theme="warpstone"] button.switch::after { left: calc(50% - 2.5px); top: calc(50% - 17px); width: 5px; height: 18px; border-radius: 3px; background: linear-gradient(90deg, #6d5430, #d9b970 45%, #5d4a28); transform-origin: 50% 100%; transform: rotate(-52deg); transition: transform .26s cubic-bezier(.3, 1.7, .5, 1); }
+:root[data-theme="warpstone"] button.switch.on::after { left: calc(50% - 2.5px); background: linear-gradient(90deg, #6d5430, #e9cd86 45%, #5d4a28); transform: rotate(40deg); }
+:root[data-theme="warpstone"] button.switch:hover { box-shadow: inset 0 0 0 1.5px #b08a42, inset 0 2px 4px #000, 0 0 8px rgba(125,255,58,.35); outline: none; }
 @keyframes warp-pulse { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
 @keyframes warp-pulse-dim { 0%, 100% { opacity: .24; } 50% { opacity: .36; } }
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme="warpstone"] .titlebar::after, :root[data-theme="warpstone"] .app::before, .vermin .tail { animation: none; }
+  :root[data-theme="warpstone"] button.switch::after { transition: none; }
   :root[data-theme="warpstone"] .who:hover { transform: none; }
 }
 

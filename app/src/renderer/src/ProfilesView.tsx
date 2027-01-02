@@ -15,6 +15,7 @@ import { presetForProfile } from '@shared/authors'
 import { sharedBy } from '@shared/setups'
 import { useNavState } from './nav'
 import { moveProfile, sortProfiles, usedLabel, type ProfileSort } from '@shared/profileSort'
+import { warpChange } from './warp'
 import { t, tn } from './i18n'
 
 /** KPW's guide for the characters of a preset (guides name characters loosely, e.g. "Miao"). */
@@ -238,7 +239,7 @@ export function ProfilesView() {
 
   // Saving on every change keeps profiles safe; the editor calls this per toggle.
   const save = useCallback((p: Profile) => {
-    setProfiles((list) => list.map((x) => (x.id === p.id ? p : x)))
+    setProfiles((list) => { const was = list.find((x) => x.id === p.id); if (was !== p) queueMicrotask(() => warpChange(was, p)); return list.map((x) => (x.id === p.id ? p : x)) })
     void window.api.saveProfile(p)
   }, [])
 

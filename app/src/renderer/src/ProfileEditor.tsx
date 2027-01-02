@@ -10,6 +10,7 @@ import { applyMoves, freezeMoves, indexForPlace, movedKeys, moveTarget, placesWi
 import { KIND_LABEL, useData } from './data'
 import { BigArt, ModCover, withParents } from './ModCover'
 import { useEscape } from './escape'
+import { warp } from './warp'
 import { t as tr, tn } from './i18n'
 import { SAVE_ERROR } from './Continue'
 import { playNow, PLAY_NOW_EVENT } from './playnow'
@@ -1065,6 +1066,7 @@ export function ProfileEditor({ profile, preset, cover = [], onChange, onDelete 
     const startedText = (files: number) => modsStarted && modsStarted !== files
       ? tn(modsStarted, 'Started with {n} mod ({files} files).', 'Started with {n} mods ({files} files).', { files })
       : tn(files, 'Started with {n} mod.', 'Started with {n} mods.')
+    warp('play')
     const r = await window.api.launchGame(launch.packs.map((p) => p.path), snapshot, startRules, save, coop)
     if (r.ok) saveLastStart(profile.id, { at: Date.now() }) // how it went is known once the game closes (App.tsx)
     data.notify({ id: 'launch', kind: r.ok ? 'done' : 'error', text: r.mods ? `${startedText(r.mods)}${save ? ` ${tr('The game loads your save right away.')}` : ''}` : r.message === SAVE_ERROR ? tr('This save is not there any more.') : r.message })

@@ -14,6 +14,7 @@ import { FilesDialog } from './ModFiles'
 import { InstallPanel } from './InstallPanel'
 import { openPlace } from './nav'
 import { useEscape } from './escape'
+import { warp } from './warp'
 import { t, tn } from './i18n'
 
 /** A playset changed outside the Playsets tab: the tab reads the list again, or its next change would bring the old one back. */
@@ -21,6 +22,7 @@ export const PLAYSETS_CHANGED = 'wh3lmm:playsets'
 export async function saveOutside(p: Profile): Promise<void> {
   await window.api.saveProfile(p)
   window.dispatchEvent(new Event(PLAYSETS_CHANGED))
+  warp('add') // everything that saves from outside puts mods in
 }
 
 /** Where the mod itself comes from, as its button says it. */

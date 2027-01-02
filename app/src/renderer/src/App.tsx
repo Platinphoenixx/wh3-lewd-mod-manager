@@ -44,6 +44,7 @@ import { clearDbStop, goodRun, lastGoodStart, saveDbStop, saveGoodRun, saveGoodS
 import { Greeting, greetingIsDue } from './Greeting'
 import { LookCorner, LookOffer, lookOffered, readLook, setLook, skaven, useLook } from './look'
 import { unseenChanges, WhatsNew } from './Changelog'
+import { warp } from './warp'
 import { t, tn } from './i18n'
 import { playNow } from './playnow'
 import { rememberCampaigns } from './Continue'
@@ -180,6 +181,10 @@ export function App() {
   const [contributing, setContributing] = useState<ContributeRequest | null>(null)
   const [blurImages, setBlurImages] = useState(() => localStorage.getItem('blurImages') === '1')
   const { notices, notify, dismiss } = useNotices()
+  // News comes with a rat in the Warpstone look.
+  const news = notices.filter((n) => n.kind === 'news').length
+  const newsBefore = useRef(0)
+  useEffect(() => { if (news > newsBefore.current) warp('news'); newsBefore.current = news }, [news])
   // The request for a tip, after a clean game session (see the game-exit handler below).
   const [supportAsk, setSupportAsk] = useState<{ ask: SupportAsk; ranMs: number } | null>(null)
   const [bugOpen, setBugOpen] = useState(false)

@@ -6,6 +6,7 @@ import type { ResolvedEntry } from '@shared/profile'
 import { useData } from './data'
 import { ModCover, withParents } from './ModCover'
 import { skaven } from './look'
+import { WarpPipe } from './Vermin'
 import { t as tr, tn } from './i18n'
 import { findLocal, type LocalMatch, type LocalScan } from '@shared/localfiles'
 import { steamWords } from '@shared/workshop'
@@ -289,6 +290,7 @@ export function InstallPanel({ missing, characters = [], fixes = [] }: { missing
                 <div className="tx"><b>{i.entry.name}</b>{partOf(i) && <small>{partOf(i)}</small>}</div>
                 <span className={`st${pr ? ' go' : ''}`}>{pr ? `${pr.status}${pr.status === 'downloading' && pr.total ? ` ${Math.round(((pr.current ?? 0) / pr.total) * 100)} %` : ''}` : tr('Waiting')}</span>
                 <span className="acts" />
+                {pr?.status === 'downloading' && <WarpPipe part={pr.total ? (pr.current ?? 0) / pr.total : undefined} />}
               </div>
             )
           })}

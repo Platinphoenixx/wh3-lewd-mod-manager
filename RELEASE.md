@@ -29,7 +29,7 @@ release is all it takes for players to hear about it.
 
 **Warpstone: a look for the Skaven**
 
-- New look in Settings → Look: rusty scrap metal, lashed frames, a glowing crack, warpstone buttons, and rats that run along the menu. Yes-yes.
+- New look in Settings → Look: rusty scrap metal, lashed frames, a glowing crack, warpstone buttons and brass levers. Rats run along the menu, carry your mods to the playsets and flee when you press Play. It all rests while you play. Yes-yes.
 - Setting up Miao Ying now asks whether you want Alarielle's story too: Alarielle, Temptation's Bloom (ATB) by Kerberos together with MrDustV's patch for Miao Ying. Without it your list is the same as before.
 - In a playset whose list loads only ATB's files, pick it in the load order at Temptation's Bloom under "Alarielle's story". Do it for a new campaign.
 

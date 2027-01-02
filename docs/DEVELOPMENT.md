@@ -444,7 +444,8 @@ community contributions. App UI and catalog texts are English.
   - Looks (`renderer/src/look.tsx`, mocks/g1–g8): Bronze (default, now Steel & Ember), Slaanesh, Exalted (authors) or a faction look
     (`skins.css`, mocks/bold1–bold7: Avelorn – elven arches; Grand Cathay – red lacquer, gold frames, a jade Play; Parchment – a light book
     page with framed pictures and a wax-seal Play; Khorne and Kislev were tried and dropped; **Warpstone** for the Skaven, `warpstone.css` and `assets/warpstone`: scrap metal, lashed
-    frames, warpstone crystals, and the rats of `Vermin.tsx`, which run along the menu now and then, never with reduced motion), each
+    frames, warpstone crystals; what moves is `Vermin.tsx` (mocks/wp_motion.html): rats now and then and with a job (`warp()` in `warp.ts`: ▶ Play, a mod added or taken out, news, five clicks on
+    the mark), eyes, fog, a pipe for Steam downloads; all of it rests behind another window and with reduced motion; `skaven()` in `look.tsx` gives a few lines in their words), each
     with the faction's mark from the player's `data/ui.pack` (`wh3lmm://game/<look>-icon`, `GAME_ICONS` in `main/index.ts`; `<html
     data-skin-icon="game">` once loaded, no mark without the game) in the title bar, before the start page's heading and as a faint
     watermark. Per PC in localStorage `look`, set on

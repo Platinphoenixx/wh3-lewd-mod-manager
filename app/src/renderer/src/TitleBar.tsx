@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import appIcon from './assets/wh3lmm-icon.png'
+import { warp } from './warp'
 import { t } from './i18n'
 import { SlaMark, useLook } from './look'
 
@@ -26,8 +27,10 @@ export function TitleBar({ who, openUpdates }: { who?: React.ReactNode; openUpda
   // Slaanesh: the game's Slaanesh mark (or the rosette) and the look's motto instead of the app's icon.
   const look = useLook()
   const slaanesh = look === 'slaanesh'
+  const clicks = useRef<number[]>([]) // five clicks on the Warpstone mark let the swarm out
   return (
     <div className="titlebar" onDoubleClick={() => void window.api.winToggleMax()}>
+      {look === 'warpstone' && <i className="warp-mark" aria-hidden="true" onDoubleClick={(e) => e.stopPropagation()} onClick={() => { const now = Date.now(); clicks.current = [...clicks.current.filter((x) => now - x < 3000), now]; if (clicks.current.length >= 5) { clicks.current = []; warp('swarm') } }} />}
       {slaanesh ? <SlaMark /> : <img className="tb-icon" src={appIcon} alt="" />}
       {who ? <span className="tb-who">{who}</span> : <span className="tb-name">WH3 Lewd Mod Manager</span>}
       {slaanesh && !who && <span className="tb-motto">{t('Excess in all things')}</span>}
